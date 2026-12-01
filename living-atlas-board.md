@@ -219,10 +219,10 @@ flowchart TD
 
 # 12/2 夜间金版量产成果总览 <!-- atlas:overnight-gold-1202 -->
 ## 四套可玩实机工程与全库 20 模块 CI 总览 <!-- atlas:overnight-builds -->
-- [核心][已验通] **Godot 4.4.1 六幕完整金版 Demo**（`GODOT_SIX_ACT_PASS` + `GODOT_GOLD_EDITION_PASS`）：完整六幕连通 + 鲸魂 Boss 头部判伤/躯干可穿追逐 + 三灵变三骸镜像反转，集成 **8 语种、Steam Deck 手柄 8 向瞄准、Celeste 级无障碍辅助、色盲 2×2 纹样 Shader、双语听障字幕与 16 项成就/速通计时**，详见 `Godot4_鲸魂曲原型工程/project.godot`。 <!-- atlas:ov-godot-gold -->
-- [核心][已验通] **Godot 4.4.1 三十房全图灰盒 & 实时手感调参实验室**（`GODOT_30_ROOMS_PASS` / `GODOT_TUNING_LAB_PASS`）：蓝图一键编译 `R01`–`R30` + `SEA`（57 门 / 13,518 瓦片格，支持 `M` 小地图瞬移、`Tab` 七问、`P` 相位、`G` 标尺）；另有 F1–F4 四靶场 16 滑块实时调参沙盒与轨迹残影，一键导出 `physics_tuned.json`。 <!-- atlas:ov-godot-30-lab -->
-- [核心][已验通] **鲸体关卡工坊 51 房出海金版 & 互动官网 ZIP**：浏览器版接入 18 张真像素 PNG、39 条 Ogg Opus 音轨（含海岸结局第 7 曲）、8 语种、HTML5 手柄与色盲纹样，51/51 房输入回放 0 死亡通关；同步交付 24.87 MB 可直传 Itch.io 的海外发行互动官网包与最新队友绿色版 ZIP。 <!-- atlas:ov-web-gold -->
-- [已验通] **全库 CI 质量门禁 20/20 PASS（27/27 项含 8 个 Godot 真机探针）**：附 30 房飞书策划蓝图（210/210 七问 + 82 段 60Hz 标尺）、8 语种本地化（672 项 320×180 视口 0 超宽）、海外 Press Kit / 盲测遥测分析器与四角色开发实操手册，详见 `工程化CI与团队开发规范/00_鲸魂曲_全库资产总目录与晨起收菜总报告.md`。 <!-- atlas:ov-ci-all -->
+- [核心][已验通] 六幕金版 Godot Demo：完整六幕连通 + 鲸魂 Boss 头部判伤/躯干可穿追逐 + 三灵变三骸镜像反转，已集成 8 语种、Steam Deck 手柄 8 向瞄准、Celeste 级无障碍辅助、色盲 2×2 纹样 Shader、双语听障字幕与 16 项成就/速通计时，主机真机通过 `GODOT_SIX_ACT_PASS` 与 `GODOT_GOLD_EDITION_PASS`（`Godot4_鲸魂曲原型工程/project.godot`）。 <!-- atlas:ov-godot-gold -->
+- [核心][已验通] 30 房全图灰盒与手感实验室：蓝图一键编译 `R01`–`R30` + `SEA`（57 门 / 13,518 瓦片格，支持 `M` 小地图瞬移、`Tab` 七问、`P` 相位、`G` 标尺，通过 `GODOT_30_ROOMS_PASS`）；另有 F1–F4 四靶场 16 滑块实时调参沙盒与轨迹残影，一键导出 `physics_tuned.json`（通过 `GODOT_TUNING_LAB_PASS`）。 <!-- atlas:ov-godot-30-lab -->
+- [核心][已验通] 51 房网页金版与互动官网：浏览器工坊接入 18 张真像素 PNG、39 条 Ogg Opus 音轨（含海岸结局第 7 曲）、8 语种、HTML5 手柄与色盲纹样，51/51 房回放 0 死亡通关；同步交付 24.87 MB 可直传 Itch.io 的互动官网包与最新队友绿色版 ZIP。 <!-- atlas:ov-web-gold -->
+- [已验通] 全库 20 模块 CI 质量门禁：实跑 20/20 模块、27/27 项（含全部 8 个 Godot 真机探针）0 失败全绿；附 30 房飞书策划蓝图（210/210 七问 + 82 段 60Hz 标尺）、8 语本地化（672 项 0 超宽）、Press Kit / 盲测遥测分析器与四角色实操手册（`工程化CI与团队开发规范/00_鲸魂曲_全库资产总目录与晨起收菜总报告.md`）。 <!-- atlas:ov-ci-all -->
 
 ## 生产级像素精灵、瓦片、Boss、VFX 与色盲实测检视图 <!-- atlas:overnight-visuals -->
 ![主角四形态像素精灵帧总览（4表 / 14动作 / 52帧 / Godot .tres 验通）](/Users/zongyi/Workspace/鲸鱼体内探索/美术精灵动画帧包/00_全套动画帧总览检视图.png)
@@ -236,7 +236,7 @@ flowchart TD
 ![2×2 材质三大色盲（红/绿/蓝盲）与灰度可读性科学实测检视图（配高对比纹样 Shader）](/Users/zongyi/Workspace/鲸鱼体内探索/手柄无障碍与成就套件/colorblind_audit/00_2x2材质三大色盲与灰度可读性检视图.png)
 
 ## 出海宣发、60s 预告片、7 曲原声专辑与双版 16:9 路演画册 <!-- atlas:overnight-launch -->
-- [已验通] **视听发行全套成品**：38 条游戏内音频（-18 LUFS-I）+ **7 曲完整编曲数字原声带专辑**（FLAC+320kbps MP3，-14.0 LUFS-I，含全新第 7 曲《海岸破晓尾声》）+ **60 秒 1080p MP4 首曝预告片**（00:38–00:40 精确 2 秒死寂反转接鲸吼）+ 6 张 Steam 循环 GIF + **中英双版 12 页 16:9 路演 Pitch Deck & 美术设定画册 PDF**（末页内嵌 51 房离线试玩包）。 <!-- atlas:ov-media-summary -->
+- [已验通] 视听与宣发全套成品：38 条游戏内音频（-18 LUFS-I）+ 7 曲完整编曲数字原声带专辑（FLAC+320kbps MP3，-14.0 LUFS-I，含全新第 7 曲《海岸破晓尾声》）+ 60 秒 1080p MP4 首曝预告片（00:38–00:40 精确 2 秒死寂反转接鲸吼）+ 6 张 Steam 循环 GIF + 中英双版 12 页 16:9 路演 Pitch Deck & 美术设定画册 PDF（末页内嵌 51 房离线试玩包）。 <!-- atlas:ov-media-summary -->
 
 ![六幕无字古代鲸族壁画 + Steam / Itch / OG 官方全尺寸商店头图总览画册](/Users/zongyi/Workspace/鲸鱼体内探索/叙事壁画与宣发资产包/00_壁画与宣发总览画册.png)
 
