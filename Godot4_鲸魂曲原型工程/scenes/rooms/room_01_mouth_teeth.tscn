@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/room.gd" id="room"]
 
@@ -11,6 +11,12 @@
 [ext_resource type="Script" path="res://scripts/prop.gd" id="prop"]
 
 [ext_resource type="Script" path="res://scripts/markers.gd" id="glyph"]
+
+[ext_resource type="SpriteFrames" path="res://assets/npc/ambient_creatures/ambient_creatures.tres" id="fauna"]
+
+[ext_resource type="Script" path="res://scripts/key_sign.gd" id="keys"]
+
+[ext_resource type="SpriteFrames" path="res://assets/npc/spirits_and_skeletons/shrimp_spirit.tres" id="spirit"]
 
 [sub_resource type="RectangleShape2D" id="R64x48"]
 size = Vector2(64, 48)
@@ -225,3 +231,53 @@ limit_right = 480
 limit_top = 0
 limit_bottom = 180
 position_smoothing_enabled = false
+
+[node name="Jellyfish" type="AnimatedSprite2D" parent="."]
+position = Vector2(74, 56)
+sprite_frames = ExtResource("fauna")
+animation = &"jellyfish"
+autoplay = "jellyfish"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="BoneCrab" type="AnimatedSprite2D" parent="."]
+position = Vector2(153, 121)
+sprite_frames = ExtResource("fauna")
+animation = &"bone_crab"
+autoplay = "bone_crab"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="Phosphor" type="AnimatedSprite2D" parent="."]
+position = Vector2(345, 66)
+sprite_frames = ExtResource("fauna")
+animation = &"phosphor"
+autoplay = "phosphor"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="BubbleColumn" type="AnimatedSprite2D" parent="."]
+position = Vector2(312, 150)
+sprite_frames = ExtResource("fauna")
+animation = &"bubble_column"
+autoplay = "bubble_column"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="Keys0" type="Node2D" parent="."]
+position = Vector2(8, 88)
+script = ExtResource("keys")
+keys = PackedStringArray("A", "D")
+
+[node name="Keys1" type="Node2D" parent="."]
+position = Vector2(71, 73)
+script = ExtResource("keys")
+keys = PackedStringArray("LMB")
+
+[node name="Keys2" type="Node2D" parent="."]
+position = Vector2(130, 84)
+script = ExtResource("keys")
+keys = PackedStringArray("SPACE")
+
+[node name="Companion" type="AnimatedSprite2D" parent="."]
+position = Vector2(52, 90)
+sprite_frames = ExtResource("spirit")
+animation = &"idle"
+autoplay = "idle"
+scale = Vector2(0.75,0.75)

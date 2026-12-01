@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/room.gd" id="room"]
 
@@ -11,6 +11,12 @@
 [ext_resource type="Script" path="res://scripts/prop.gd" id="prop"]
 
 [ext_resource type="Script" path="res://scripts/markers.gd" id="glyph"]
+
+[ext_resource type="SpriteFrames" path="res://assets/npc/ambient_creatures/ambient_creatures.tres" id="fauna"]
+
+[ext_resource type="Script" path="res://scripts/key_sign.gd" id="keys"]
+
+[ext_resource type="SpriteFrames" path="res://assets/vfx/vfx_world_magic.tres" id="world"]
 
 [sub_resource type="RectangleShape2D" id="R80x30"]
 size = Vector2(80, 30)
@@ -135,20 +141,6 @@ script = ExtResource("glyph")
 kind = 2
 position = Vector2(0, 0)
 
-[node name="Anchor" type="StaticBody2D" parent="." groups=["heavy_plug"]]
-position = Vector2(455, 117)
-collision_layer = 1
-collision_mask = 31
-
-[node name="Shape" type="CollisionShape2D" parent="Anchor"]
-shape = SubResource("R20x22")
-
-[node name="Art" type="Sprite2D" parent="Anchor"]
-script = ExtResource("prop")
-kind = "rust_anchor"
-scale = Vector2(1, 1)
-position = Vector2(0, 0)
-
 [node name="Gate" type="StaticBody2D" parent="."]
 position = Vector2(508, 56)
 collision_layer = 1
@@ -243,3 +235,47 @@ limit_right = 576
 limit_top = 0
 limit_bottom = 180
 position_smoothing_enabled = false
+
+[node name="SteppingStone" type="TileMapLayer" parent="."]
+tile_set = ExtResource("tiles")
+tile_map_data = PackedByteArray("AAANAAgAAAABAAAAAAA=")
+
+[node name="Jellyfish" type="AnimatedSprite2D" parent="."]
+position = Vector2(218, 52)
+sprite_frames = ExtResource("fauna")
+animation = &"jellyfish"
+autoplay = "jellyfish"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="BoneCrab" type="AnimatedSprite2D" parent="."]
+position = Vector2(45, 120)
+sprite_frames = ExtResource("fauna")
+animation = &"bone_crab"
+autoplay = "bone_crab"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="Phosphor" type="AnimatedSprite2D" parent="."]
+position = Vector2(399, 52)
+sprite_frames = ExtResource("fauna")
+animation = &"phosphor"
+autoplay = "phosphor"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="BubbleColumn" type="AnimatedSprite2D" parent="."]
+position = Vector2(208, 143)
+sprite_frames = ExtResource("fauna")
+animation = &"bubble_column"
+autoplay = "bubble_column"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="Keys0" type="Node2D" parent="."]
+position = Vector2(308, 84)
+script = ExtResource("keys")
+keys = PackedStringArray("D")
+
+[node name="Wind0" type="AnimatedSprite2D" parent="."]
+position = Vector2(241, 105)
+sprite_frames = ExtResource("world")
+animation = &"wind_streak"
+autoplay = "wind_streak"
+rotation = 0

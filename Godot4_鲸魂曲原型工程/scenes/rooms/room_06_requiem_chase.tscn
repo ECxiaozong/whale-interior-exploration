@@ -1,0 +1,330 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/chase_room.gd" id="room"]
+
+[ext_resource type="TileSet" path="res://assets/environment/tilesets/wall_2x2_tileset.tres" id="tiles"]
+
+[ext_resource type="PackedScene" path="res://assets/environment/parallax/act6_requiem/parallax.tscn" id="bg"]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
+
+[ext_resource type="Script" path="res://scripts/prop.gd" id="prop"]
+
+[ext_resource type="Script" path="res://scripts/markers.gd" id="glyph"]
+
+[ext_resource type="SpriteFrames" path="res://assets/npc/ambient_creatures/ambient_creatures.tres" id="fauna"]
+
+[ext_resource type="Script" path="res://scripts/key_sign.gd" id="keys"]
+
+[ext_resource type="SpriteFrames" path="res://assets/vfx/vfx_world_magic.tres" id="world"]
+
+[ext_resource type="Script" path="res://scripts/pulse_veins.gd" id="pulse"]
+
+[ext_resource type="Script" path="res://scripts/whale_ghost.gd" id="boss"]
+
+[sub_resource type="RectangleShape2D" id="R20x22"]
+size = Vector2(20, 22)
+
+[sub_resource type="RectangleShape2D" id="R16x144"]
+size = Vector2(16, 144)
+
+[sub_resource type="RectangleShape2D" id="R22x26"]
+size = Vector2(22, 26)
+
+[sub_resource type="RectangleShape2D" id="R16x34"]
+size = Vector2(16, 34)
+
+[sub_resource type="RectangleShape2D" id="R16x320"]
+size = Vector2(16, 320)
+
+[sub_resource type="RectangleShape2D" id="R608x28"]
+size = Vector2(1088, 28)
+
+[sub_resource type="RectangleShape2D" id="ShapeUpdraft"]
+size = Vector2(64, 56)
+
+[sub_resource type="RectangleShape2D" id="ShapeAcid"]
+size = Vector2(80, 28)
+
+[sub_resource type="RectangleShape2D" id="OrangeHull"]
+size = Vector2(12,14)
+
+[node name="Room" type="Node2D"]
+script = ExtResource("room")
+number = 6
+width = 1056
+
+[node name="Interior" parent="." instance=ExtResource("bg")]
+
+[node name="Terrain" type="TileMapLayer" parent="." groups=["safe_floor"]]
+tile_set = ExtResource("tiles")
+tile_map_data = PackedByteArray("AAAAAAgAAAAAAAAAAAAAAAkAAAAAAAEAAAAAAAoAAAAAAAEAAAAAAAsAAAAAAAIAAAABAAgAAAABAAAAAAABAAkAAAABAAEAAAABAAoAAAABAAEAAAABAAsAAAABAAIAAAACAAgAAAABAAAAAAACAAkAAAABAAEAAAACAAoAAAABAAEAAAACAAsAAAABAAIAAAADAAgAAAABAAAAAAADAAkAAAABAAEAAAADAAoAAAABAAEAAAADAAsAAAABAAIAAAAEAAgAAAABAAAAAAAEAAkAAAABAAEAAAAEAAoAAAABAAEAAAAEAAsAAAABAAIAAAAFAAgAAAABAAAAAAAFAAkAAAABAAEAAAAFAAoAAAABAAEAAAAFAAsAAAABAAIAAAAGAAgAAAABAAAAAAAGAAkAAAABAAEAAAAGAAoAAAABAAEAAAAGAAsAAAABAAIAAAAHAAgAAAABAAAAAAAHAAkAAAABAAEAAAAHAAoAAAABAAEAAAAHAAsAAAABAAIAAAAIAAgAAAABAAAAAAAIAAkAAAABAAEAAAAIAAoAAAABAAEAAAAIAAsAAAABAAIAAAAJAAgAAAABAAAAAAAJAAkAAAABAAEAAAAJAAoAAAABAAEAAAAJAAsAAAABAAIAAAAKAAgAAAABAAAAAAAKAAkAAAABAAEAAAAKAAoAAAABAAEAAAAKAAsAAAABAAIAAAALAAgAAAABAAAAAAALAAkAAAABAAEAAAALAAoAAAABAAEAAAALAAsAAAABAAIAAAAMAAgAAAACAAAAAAAMAAkAAAACAAEAAAAMAAoAAAACAAEAAAAMAAsAAAACAAIAAAANAAgAAAAKAAAAAAANAAkAAAAKAAEAAAANAAoAAAAKAAEAAAANAAsAAAAKAAIAAAAOAAgAAAALAAAAAAAOAAkAAAALAAEAAAAOAAoAAAALAAEAAAAOAAsAAAALAAIAAAAPAAgAAAALAAAAAAAPAAkAAAALAAEAAAAPAAoAAAALAAEAAAAPAAsAAAALAAIAAAAQAAgAAAALAAAAAAAQAAkAAAALAAEAAAAQAAoAAAALAAEAAAAQAAsAAAALAAIAAAARAAgAAAALAAAAAAARAAkAAAALAAEAAAARAAoAAAALAAEAAAARAAsAAAALAAIAAAASAAgAAAALAAAAAAASAAkAAAALAAEAAAASAAoAAAALAAEAAAASAAsAAAALAAIAAAATAAgAAAALAAAAAAATAAkAAAALAAEAAAATAAoAAAALAAEAAAATAAsAAAALAAIAAAAUAAgAAAALAAAAAAAUAAkAAAALAAEAAAAUAAoAAAALAAEAAAAUAAsAAAALAAIAAAAVAAgAAAAMAAAAAAAVAAkAAAAMAAEAAAAVAAoAAAAMAAEAAAAVAAsAAAAMAAIAAAAWAAgAAAAAAAUAAAAWAAkAAAAAAAYAAAAWAAoAAAAAAAYAAAAWAAsAAAAAAAcAAAAXAAgAAAABAAUAAAAXAAkAAAABAAYAAAAXAAoAAAABAAYAAAAXAAsAAAABAAcAAAAYAAgAAAABAAUAAAAYAAkAAAABAAYAAAAYAAoAAAABAAYAAAAYAAsAAAABAAcAAAAZAAgAAAABAAUAAAAZAAkAAAABAAYAAAAZAAoAAAABAAYAAAAZAAsAAAABAAcAAAAaAAgAAAABAAUAAAAaAAkAAAABAAYAAAAaAAoAAAABAAYAAAAaAAsAAAABAAcAAAAbAAgAAAABAAUAAAAbAAkAAAABAAYAAAAbAAoAAAABAAYAAAAbAAsAAAABAAcAAAAcAAgAAAABAAUAAAAcAAkAAAABAAYAAAAcAAoAAAABAAYAAAAcAAsAAAABAAcAAAAdAAgAAAACAAUAAAAdAAkAAAACAAYAAAAdAAoAAAACAAYAAAAdAAsAAAACAAcAAAAeAAoAAAAAAAAAAAAeAAsAAAAAAAIAAAAfAAoAAAABAAAAAAAfAAsAAAABAAIAAAAgAAoAAAABAAAAAAAgAAsAAAABAAIAAAAhAAoAAAABAAAAAAAhAAsAAAABAAIAAAAiAAoAAAACAAAAAAAiAAsAAAACAAIAAAAjAAgAAAAKAAUAAAAjAAkAAAAKAAYAAAAjAAoAAAAKAAYAAAAjAAsAAAAKAAcAAAAkAAgAAAALAAUAAAAkAAkAAAALAAYAAAAkAAoAAAALAAYAAAAkAAsAAAALAAcAAAAlAAgAAAALAAUAAAAlAAkAAAALAAYAAAAlAAoAAAALAAYAAAAlAAsAAAALAAcAAAAmAAgAAAALAAUAAAAmAAkAAAALAAYAAAAmAAoAAAALAAYAAAAmAAsAAAALAAcAAAAnAAgAAAALAAUAAAAnAAkAAAALAAYAAAAnAAoAAAALAAYAAAAnAAsAAAALAAcAAAAoAAgAAAALAAUAAAAoAAkAAAALAAYAAAAoAAoAAAALAAYAAAAoAAsAAAALAAcAAAApAAgAAAALAAUAAAApAAkAAAALAAYAAAApAAoAAAALAAYAAAApAAsAAAALAAcAAAAqAAgAAAALAAUAAAAqAAkAAAALAAYAAAAqAAoAAAALAAYAAAAqAAsAAAALAAcAAAArAAgAAAALAAUAAAArAAkAAAALAAYAAAArAAoAAAALAAYAAAArAAsAAAALAAcAAAAsAAgAAAALAAUAAAAsAAkAAAALAAYAAAAsAAoAAAALAAYAAAAsAAsAAAALAAcAAAAtAAgAAAAMAAUAAAAtAAkAAAAMAAYAAAAtAAoAAAAMAAYAAAAtAAsAAAAMAAcAAAAuAAgAAAAAAAAAAAAuAAkAAAAAAAEAAAAuAAoAAAAAAAEAAAAuAAsAAAAAAAIAAAAvAAgAAAABAAAAAAAvAAkAAAABAAEAAAAvAAoAAAABAAEAAAAvAAsAAAABAAIAAAAwAAgAAAABAAAAAAAwAAkAAAABAAEAAAAwAAoAAAABAAEAAAAwAAsAAAABAAIAAAAxAAgAAAABAAAAAAAxAAkAAAABAAEAAAAxAAoAAAABAAEAAAAxAAsAAAABAAIAAAAyAAgAAAABAAAAAAAyAAkAAAABAAEAAAAyAAoAAAABAAEAAAAyAAsAAAABAAIAAAAzAAgAAAABAAAAAAAzAAkAAAABAAEAAAAzAAoAAAABAAEAAAAzAAsAAAABAAIAAAA0AAgAAAABAAAAAAA0AAkAAAABAAEAAAA0AAoAAAABAAEAAAA0AAsAAAABAAIAAAA1AAgAAAABAAAAAAA1AAkAAAABAAEAAAA1AAoAAAABAAEAAAA1AAsAAAABAAIAAAA2AAgAAAABAAAAAAA2AAkAAAABAAEAAAA2AAoAAAABAAEAAAA2AAsAAAABAAIAAAA3AAgAAAABAAAAAAA3AAkAAAABAAEAAAA3AAoAAAABAAEAAAA3AAsAAAABAAIAAAA4AAgAAAABAAAAAAA4AAkAAAABAAEAAAA4AAoAAAABAAEAAAA4AAsAAAABAAIAAAA5AAgAAAABAAAAAAA5AAkAAAABAAEAAAA5AAoAAAABAAEAAAA5AAsAAAABAAIAAAA6AAgAAAABAAAAAAA6AAkAAAABAAEAAAA6AAoAAAABAAEAAAA6AAsAAAABAAIAAAA7AAgAAAABAAAAAAA7AAkAAAABAAEAAAA7AAoAAAABAAEAAAA7AAsAAAABAAIAAAA8AAgAAAABAAAAAAA8AAkAAAABAAEAAAA8AAoAAAABAAEAAAA8AAsAAAABAAIAAAA9AAgAAAABAAAAAAA9AAkAAAABAAEAAAA9AAoAAAABAAEAAAA9AAsAAAABAAIAAAA+AAgAAAABAAAAAAA+AAkAAAABAAEAAAA+AAoAAAABAAEAAAA+AAsAAAABAAIAAAA/AAgAAAABAAAAAAA/AAkAAAABAAEAAAA/AAoAAAABAAEAAAA/AAsAAAABAAIAAABAAAgAAAABAAAAAABAAAkAAAABAAEAAABAAAoAAAABAAEAAABAAAsAAAABAAIAAABBAAgAAAACAAAAAABBAAkAAAACAAEAAABBAAoAAAACAAEAAABBAAsAAAACAAIAAAA=")
+
+[node name="Updraft" type="Area2D" parent="." groups=["wind"]]
+position = Vector2(307, 100)
+collision_layer = 32
+collision_mask = 16
+metadata/wind_velocity = Vector2(1,-3)
+[node name="Shape" type="CollisionShape2D" parent="Updraft"]
+shape = SubResource("ShapeUpdraft")
+
+[node name="Acid" type="Area2D" parent="." groups=["acid"]]
+position = Vector2(520, 146)
+collision_layer = 32
+collision_mask = 16
+
+[node name="Shape" type="CollisionShape2D" parent="Acid"]
+shape = SubResource("ShapeAcid")
+
+[node name="AcidTiles" type="TileMapLayer" parent="."]
+tile_set = ExtResource("tiles")
+tile_map_data = PackedByteArray("AAAeAAgAAQAAAAEAAAAeAAkAAQAEAAEAAAAfAAgAAQAAAAEAAAAfAAkAAQAEAAEAAAAgAAgAAQAAAAEAAAAgAAkAAQAEAAEAAAAhAAgAAQAAAAEAAAAhAAkAAQAEAAEAAAAiAAgAAQAAAAEAAAAiAAkAAQAEAAEAAAA=")
+
+[node name="ReturnBone" type="TileMapLayer" parent="."]
+tile_set = ExtResource("tiles")
+tile_map_data = PackedByteArray("AAAgAAgAAAAAAAAAAAA=")
+
+[node name="Anchor" type="StaticBody2D" parent="." groups=["heavy_plug"]]
+position = Vector2(850, 117)
+collision_layer = 1
+collision_mask = 31
+
+[node name="Shape" type="CollisionShape2D" parent="Anchor"]
+shape = SubResource("R20x22")
+
+[node name="Art" type="Sprite2D" parent="Anchor"]
+script = ExtResource("prop")
+kind = "rust_anchor"
+scale = Vector2(1, 1)
+position = Vector2(0, 0)
+
+[node name="Gate" type="StaticBody2D" parent="."]
+position = Vector2(890, 56)
+collision_layer = 1
+collision_mask = 31
+metadata/surface = "hard_rough"
+
+[node name="Shape" type="CollisionShape2D" parent="Gate"]
+shape = SubResource("R16x144")
+
+[node name="Rib0" type="Sprite2D" parent="Gate"]
+position = Vector2(0,56)
+script = ExtResource("prop")
+kind = "heavy_hatch"
+
+[node name="Rib1" type="Sprite2D" parent="Gate"]
+position = Vector2(0,24)
+script = ExtResource("prop")
+kind = "heavy_hatch"
+
+[node name="Rib2" type="Sprite2D" parent="Gate"]
+position = Vector2(0,-8)
+script = ExtResource("prop")
+kind = "heavy_hatch"
+
+[node name="Rib3" type="Sprite2D" parent="Gate"]
+position = Vector2(0,-40)
+script = ExtResource("prop")
+kind = "heavy_hatch"
+
+[node name="Teeth" type="StaticBody2D" parent="."]
+position = Vector2(982, 56)
+metadata/surface = "hard_rough"
+
+[node name="Shape" type="CollisionShape2D" parent="Teeth"]
+shape = SubResource("R16x144")
+
+[node name="Tooth0" type="Sprite2D" parent="Teeth"]
+position = Vector2(0, -48)
+script = ExtResource("prop")
+kind = "teeth_gate"
+
+[node name="Tooth1" type="Sprite2D" parent="Teeth"]
+position = Vector2(0, -32)
+script = ExtResource("prop")
+kind = "teeth_gate"
+
+[node name="Tooth2" type="Sprite2D" parent="Teeth"]
+position = Vector2(0, -16)
+script = ExtResource("prop")
+kind = "teeth_gate"
+
+[node name="Tooth3" type="Sprite2D" parent="Teeth"]
+position = Vector2(0, 0)
+script = ExtResource("prop")
+kind = "teeth_gate"
+
+[node name="Tooth4" type="Sprite2D" parent="Teeth"]
+position = Vector2(0, 16)
+script = ExtResource("prop")
+kind = "teeth_gate"
+
+[node name="Tooth5" type="Sprite2D" parent="Teeth"]
+position = Vector2(0, 32)
+script = ExtResource("prop")
+kind = "teeth_gate"
+
+[node name="Tooth6" type="Sprite2D" parent="Teeth"]
+position = Vector2(0, 48)
+script = ExtResource("prop")
+kind = "teeth_gate"
+
+[node name="Tooth7" type="Sprite2D" parent="Teeth"]
+position = Vector2(0, 64)
+script = ExtResource("prop")
+kind = "teeth_gate"
+
+[node name="Altar" type="Area2D" parent="." groups=["altar"]]
+position = Vector2(732, 115)
+collision_layer = 32
+collision_mask = 16
+
+[node name="Shape" type="CollisionShape2D" parent="Altar"]
+shape = SubResource("R22x26")
+
+[node name="Art" type="Sprite2D" parent="Altar"]
+script = ExtResource("prop")
+kind = "altar_white"
+scale = Vector2(1, 1)
+position = Vector2(0, -3)
+
+[node name="Spawn" type="Marker2D" parent="Altar"]
+position = Vector2(0, 13)
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(1038, 111)
+collision_layer = 32
+collision_mask = 16
+
+[node name="Shape" type="CollisionShape2D" parent="Exit"]
+shape = SubResource("R16x34")
+
+[node name="Mark" type="Node2D" parent="Exit"]
+script = ExtResource("glyph")
+kind = 0
+position = Vector2(0, 17.0)
+
+[node name="LeftBound" type="StaticBody2D" parent="."]
+position = Vector2(-8, 32)
+collision_layer = 1
+collision_mask = 31
+
+[node name="Shape" type="CollisionShape2D" parent="LeftBound"]
+shape = SubResource("R16x320")
+
+[node name="RightBound" type="StaticBody2D" parent="."]
+position = Vector2(1064, 32)
+collision_layer = 1
+collision_mask = 31
+
+[node name="Shape" type="CollisionShape2D" parent="RightBound"]
+shape = SubResource("R16x320")
+
+[node name="Fall" type="Area2D" parent="." groups=["fall_return"]]
+position = Vector2(528, 194)
+collision_layer = 32
+collision_mask = 16
+
+[node name="Shape" type="CollisionShape2D" parent="Fall"]
+shape = SubResource("R608x28")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector2(25, 128)
+shrimp_unlocked = true
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(160, 90)
+limit_left = 0
+limit_right = 1056
+limit_top = 0
+limit_bottom = 180
+position_smoothing_enabled = false
+
+[node name="WhaleGhost" type="Node2D" parent="."]
+position = Vector2(-100, 112)
+script = ExtResource("boss")
+
+[node name="Jellyfish" type="AnimatedSprite2D" parent="."]
+position = Vector2(365, 58)
+sprite_frames = ExtResource("fauna")
+animation = &"jellyfish"
+autoplay = "jellyfish"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="BoneCrab" type="AnimatedSprite2D" parent="."]
+position = Vector2(810, 120)
+sprite_frames = ExtResource("fauna")
+animation = &"bone_crab"
+autoplay = "bone_crab"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="Phosphor" type="AnimatedSprite2D" parent="."]
+position = Vector2(182, 67)
+sprite_frames = ExtResource("fauna")
+animation = &"phosphor"
+autoplay = "phosphor"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="BubbleColumn" type="AnimatedSprite2D" parent="."]
+position = Vector2(517, 143)
+sprite_frames = ExtResource("fauna")
+animation = &"bubble_column"
+autoplay = "bubble_column"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="Keys0" type="Node2D" parent="."]
+position = Vector2(937, 79)
+script = ExtResource("keys")
+keys = PackedStringArray("LMB")
+
+[node name="Wind0" type="AnimatedSprite2D" parent="."]
+position = Vector2(308, 97)
+sprite_frames = ExtResource("world")
+animation = &"wind_streak"
+autoplay = "wind_streak"
+rotation = 0
+
+[node name="PulseVeins" type="Node2D" parent="."]
+position = Vector2(175, 123)
+script = ExtResource("pulse")
+span = 152
+
+[node name="MirrorEcho" type="Node2D" parent="."]
+position = Vector2(78, 145)
+modulate = Color(0.56,0.75,0.94,0.85)
+scale = Vector2(1,-1)
+
+[node name="Rib0" type="Sprite2D" parent="MirrorEcho"]
+position = Vector2(0,0)
+script = ExtResource("prop")
+kind = "bone_platform"
+
+[node name="Rib1" type="Sprite2D" parent="MirrorEcho"]
+position = Vector2(16,0)
+script = ExtResource("prop")
+kind = "bone_platform"
+
+[node name="Rib2" type="Sprite2D" parent="MirrorEcho"]
+position = Vector2(32,0)
+script = ExtResource("prop")
+kind = "bone_platform"
+
+[node name="Rib3" type="Sprite2D" parent="MirrorEcho"]
+position = Vector2(48,0)
+script = ExtResource("prop")
+kind = "bone_platform"
+
+[node name="Orange" type="Area2D" parent="." groups=["orange"]]
+position = Vector2(646, 101)
+collision_layer = 32
+collision_mask = 16
+
+[node name="Shape" type="CollisionShape2D" parent="Orange"]
+shape = SubResource("OrangeHull")
+
+[node name="Art" type="Sprite2D" parent="Orange"]
+script = ExtResource("prop")
+kind = "orange"
+
+[node name="Memory" type="Sprite2D" parent="."]
+z_index = -27

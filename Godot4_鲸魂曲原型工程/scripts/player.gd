@@ -5,6 +5,7 @@ signal altar_touched(area: Area2D)
 signal shot_impact(target: Object, contact: Vector2)
 signal slipped
 signal respawned_at_altar
+const FX := preload("res://scripts/pixel_fx.gd")
 const BASE := preload("res://assets/sprites/hippo_base_sheet.tres")
 const PUFFER := preload("res://assets/sprites/hippo_puffer_sheet.tres")
 const OCTO := preload("res://assets/sprites/octopus_hat_cling_sheet.tres")
@@ -40,8 +41,8 @@ const EPS := 0.001
 
 @export var room_root: Node2D
 @export var shrimp_unlocked := true
-@export var puffer_unlocked := true
-@export var octopus_unlocked := true
+@export var puffer_unlocked := false
+@export var octopus_unlocked := false
 
 var cfg: Dictionary
 var tile: float
@@ -69,6 +70,7 @@ var _release_left := 0.0
 var _invulnerable := 0.0
 var _float_depth := 0.0
 var _float_volume: Area2D
+var _inside_acid := false
 var _inside_altar: Area2D
 var _jump_requested := false
 var _toggle_requested := false
@@ -203,6 +205,8 @@ func _set_size(puff: bool) -> void:
 	_update_visual()
 
 func _try_toggle() -> void:
+	if not puffer_unlocked:
+		return
 	if inflated:
 		sound("puffer_deflate")
 		_set_size(false)
@@ -305,6 +309,8 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	sound(cue)
 	_flash(&"claw_flash", _center() + aim * tile * 0.5, aim)
 	_flash(&"ring_solid" if hard else &"ring_air", impact, aim)
+	if target != null:
+		FX.play(room_root, &"shrimp_hard_hitstop" if hard else &"shrimp_soft_muffle", impact)
 	shot_impact.emit(target, impact)
 	_cooldown = int(cfg.shrimp.cooldown_frames)
 	if (target != null and not hard) or (target == null and not air_shot_ready):
@@ -427,6 +433,7 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 		if before.y >= top - EPS and global_position.y <= top and velocity.y < 0.0:
 			var height := minf(float(cfg.water.surface_height_cap_tiles), _float_depth * float(cfg.water.exit_height_per_depth))
 			sound("puffer_water_breach")
+			FX.play(room_root, &"water_breach_spray", Vector2(position.x, top))
 			global_position.y = top
 			velocity.y = -_launch_speed(height, dt) * tile if height > 0.0 else 0.0
 			_float_volume = null
@@ -522,6 +529,9 @@ func _process_areas() -> bool:
 			return true
 		if area.is_in_group("acid"):
 			touching_acid = true
+			if not _inside_acid:
+				FX.play(room_root, &"acid_splash_bubble", _center())
+			_inside_acid = true
 			if not inflated:
 				_hurt(2)
 				return true
@@ -550,6 +560,7 @@ func _process_areas() -> bool:
 				altar_touched.emit(altar)
 	_inside_altar = altar
 	# 复位后是本体。免酸河豚站过的酸池底也不能作为本体的安全点。
+	_inside_acid = touching_acid
 	return touching_acid
 
 func _record_safe_floor() -> void:
@@ -578,8 +589,15 @@ func _spike_hit() -> void:
 	if puff:
 		_pose(&"spike_poke", 0.16)
 
-func _hurt(amount: int) -> void:
+func body_rect() -> Rect2:
+	return Rect2(_center() - _shape.size * 0.5, _shape.size)
+
+func take_whale_hit() -> void:
+	_hurt(2, false)
+
+func _hurt(amount: int, return_to_ground: bool = true) -> void:
 	if _invulnerable <= 0.0:
+		FX.play(room_root, &"hippo_hurt_flash", _center())
 		_set_health(half_hearts - amount)
 		_invulnerable = float(cfg.health.invulnerability_seconds)
 		sound("hippo_hurt")
@@ -587,7 +605,8 @@ func _hurt(amount: int) -> void:
 		if half_hearts == 0:
 			_die()
 			return
-	_respawn_at(last_safe)
+	if return_to_ground:
+		_respawn_at(last_safe)
 
 func _set_health(value: int) -> void:
 	half_hearts = clampi(value, 0, FULL_HEALTH)
@@ -627,6 +646,7 @@ func _respawn_at(feet: Vector2) -> void:
 	_surface_dir = Vector2.ZERO
 	_float_volume = null
 	_inside_altar = null
+	_inside_acid = false
 	_pulse_left = 0
 	_hitstop = 0
 	_cooldown = 0

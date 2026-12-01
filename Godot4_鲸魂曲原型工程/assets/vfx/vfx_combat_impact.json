@@ -1,0 +1,277 @@
+{
+  "image": "vfx_combat_impact_sheet.png",
+  "size": [
+    192,
+    128
+  ],
+  "origin": "top_left",
+  "units": "pixels",
+  "filter": "nearest",
+  "cell_size": [
+    32,
+    32
+  ],
+  "columns": 6,
+  "rows": 4,
+  "animations": {
+    "shrimp_hard_hitstop": {
+      "label": {
+        "en": "Hard recoil",
+        "zh_CN": "硬骨反冲"
+      },
+      "row": 0,
+      "fps": 60,
+      "loop": false,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "duration": 2
+        },
+        {
+          "rect": [
+            32,
+            0,
+            32,
+            32
+          ],
+          "duration": 2
+        },
+        {
+          "rect": [
+            64,
+            0,
+            32,
+            32
+          ],
+          "duration": 3
+        },
+        {
+          "rect": [
+            96,
+            0,
+            32,
+            32
+          ],
+          "duration": 3
+        },
+        {
+          "rect": [
+            128,
+            0,
+            32,
+            32
+          ],
+          "duration": 4
+        },
+        {
+          "rect": [
+            160,
+            0,
+            32,
+            32
+          ],
+          "duration": 4
+        }
+      ],
+      "contact_hold_ticks_60hz": 2
+    },
+    "shrimp_soft_muffle": {
+      "label": {
+        "en": "Soft absorption",
+        "zh_CN": "软肉吸能"
+      },
+      "row": 1,
+      "fps": 15,
+      "loop": false,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "rect": [
+            0,
+            32,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            32,
+            32,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            64,
+            32,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            96,
+            32,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            128,
+            32,
+            32,
+            32
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "rock_shatter": {
+      "label": {
+        "en": "Bone fracture",
+        "zh_CN": "脆骨碎裂"
+      },
+      "row": 2,
+      "fps": 18,
+      "loop": false,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "rect": [
+            0,
+            64,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            32,
+            64,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            64,
+            64,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            96,
+            64,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            128,
+            64,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            160,
+            64,
+            32,
+            32
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "hippo_hurt_flash": {
+      "label": {
+        "en": "Hurt flash",
+        "zh_CN": "受击闪环"
+      },
+      "row": 3,
+      "fps": 18,
+      "loop": false,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "rect": [
+            0,
+            96,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            32,
+            96,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            64,
+            96,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            96,
+            96,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            128,
+            96,
+            32,
+            32
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

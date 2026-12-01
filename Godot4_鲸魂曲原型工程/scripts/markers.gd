@@ -1,7 +1,7 @@
 @tool
 extends Node2D
 
-@export_enum("Passage","Shrimp","Plate","Wind","Finish") var kind := 0
+@export_enum("Passage","Shrimp","Plate","Wind","Finish","Brain core") var kind := 0
 var active := false
 var elapsed := 0.0
 
@@ -44,3 +44,12 @@ func _draw() -> void:
 				var x := roundf(sin(i * 7 + elapsed) * 10)
 				draw_line(Vector2(x,y),Vector2(x,y+3),Color(0.64,0.94,0.85,0.55))
 
+
+		5:
+			var pulse := roundf(sin(elapsed * 4.0))
+			draw_rect(Rect2(-3,-6,6,6), ink)
+			draw_colored_polygon(PackedVector2Array([Vector2(-9,-18),Vector2(-5,-25-pulse),
+				Vector2(2,-26-pulse),Vector2(9,-21),Vector2(8,-12),Vector2(1,-7),Vector2(-7,-11)]), Color("#d789a1"))
+			draw_polyline(PackedVector2Array([Vector2(-6,-19),Vector2(-2,-20),Vector2(0,-16),
+				Vector2(4,-18),Vector2(6,-15)]),Color("#754467"))
+			draw_rect(Rect2(-3,-23-pulse,4,2),Color("#ffe8c5"))

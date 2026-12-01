@@ -87,8 +87,8 @@
       "zh_CN": "鲸魂曲"
     },
     "ui.start": {
-      "en": "Start",
-      "zh_CN": "开始"
+      "en": "New Game",
+      "zh_CN": "新游戏"
     },
     "ui.continue": {
       "en": "Continue",
@@ -495,8 +495,8 @@
       "zh_CN": "三具骨骸留在了鲸腹。"
     },
     "slice.rooms": {
-      "en": "Select a room",
-      "zh_CN": "选择房间"
+      "en": "Select an act",
+      "zh_CN": "六幕直选"
     },
     "slice.room1": {
       "en": "Mouth of Teeth",
@@ -507,20 +507,16 @@
       "zh_CN": "胃囊酸崖"
     },
     "slice.room3": {
-      "en": "Brain Mirror",
-      "zh_CN": "脑海之镜"
+      "en": "Lung Airways",
+      "zh_CN": "肺气风管"
     },
     "slice.lang": {
       "en": "EN / 中文",
       "zh_CN": "EN / 中文"
     },
     "slice.complete": {
-      "en": "Requiem complete",
-      "zh_CN": "鲸魂曲 · 终章"
-    },
-    "slice.summary": {
-      "en": "You reached the far side of the mirror.",
-      "zh_CN": "你穿过了巨眼凝视的镜面。"
+      "en": "Daybreak on the shore",
+      "zh_CN": "海岸破晓"
     },
     "slice.count": {
       "en": "Oranges found · {count}",
@@ -546,10 +542,6 @@
       "en": "Touch the anchor. Hold Shift and fire into it.",
       "zh_CN": "贴近船锚，按住 Shift 朝锚射击。"
     },
-    "slice.door": {
-      "en": "The anchor and plate hold the gate shut.",
-      "zh_CN": "压板与船锚共同锁住机关门。"
-    },
     "slice.hints": {
       "en": "Hints",
       "zh_CN": "提示"
@@ -573,6 +565,58 @@
     "slice.crack": {
       "en": "The bone is cracking!",
       "zh_CN": "骨板正在开裂！"
+    },
+    "slice.act1": {
+      "en": "Act 1",
+      "zh_CN": "第一幕"
+    },
+    "slice.act2": {
+      "en": "Act 2",
+      "zh_CN": "第二幕"
+    },
+    "slice.act3": {
+      "en": "Act 3",
+      "zh_CN": "第三幕"
+    },
+    "slice.room4": {
+      "en": "Heart Vault",
+      "zh_CN": "心脏锚廊"
+    },
+    "slice.act4": {
+      "en": "Act 4",
+      "zh_CN": "第四幕"
+    },
+    "slice.room5": {
+      "en": "Brain Mirror",
+      "zh_CN": "脑海之镜"
+    },
+    "slice.act5": {
+      "en": "Act 5",
+      "zh_CN": "第五幕"
+    },
+    "slice.room6": {
+      "en": "Requiem Chase",
+      "zh_CN": "鲸魂归途"
+    },
+    "slice.act6": {
+      "en": "Act 6",
+      "zh_CN": "第六幕"
+    },
+    "slice.stats": {
+      "en": "{time}   ·   Acts {acts}/6   ·   Oranges {count}   ·   Spirits {holds}/3",
+      "zh_CN": "{time}   ·   幕数 {acts}/6   ·   橘子 {count}   ·   三灵 {holds}/3"
+    },
+    "slice.spirit": {
+      "en": "Return to the spirit stone to receive its gift.",
+      "zh_CN": "回到入口灵碑，接受灵体的赠礼。"
+    },
+    "slice.vane": {
+      "en": "Shoot the bone vane to turn the lower current.",
+      "zh_CN": "射击骨质风阀，切换下风道的方向。"
+    },
+    "slice.stones": {
+      "en": "Jump across the acid using the exposed bone.",
+      "zh_CN": "踩露出的骨石，跳过酸池。"
     }
   }
 }

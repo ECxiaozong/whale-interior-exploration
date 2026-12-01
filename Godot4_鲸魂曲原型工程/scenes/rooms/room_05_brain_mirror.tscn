@@ -1,6 +1,6 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=18 format=3]
 
-[ext_resource type="Script" path="res://scripts/room.gd" id="room"]
+[ext_resource type="Script" path="res://scripts/brain_room.gd" id="room"]
 
 [ext_resource type="TileSet" path="res://assets/environment/tilesets/wall_2x2_tileset.tres" id="tiles"]
 
@@ -13,6 +13,14 @@
 [ext_resource type="Script" path="res://scripts/markers.gd" id="glyph"]
 
 [ext_resource type="Shader" path="res://scripts/mirror.gdshader" id="mirror"]
+
+[ext_resource type="SpriteFrames" path="res://assets/npc/spirits_and_skeletons/shrimp_spirit.tres" id="sp0"]
+
+[ext_resource type="SpriteFrames" path="res://assets/npc/spirits_and_skeletons/puffer_spirit.tres" id="sp1"]
+
+[ext_resource type="SpriteFrames" path="res://assets/npc/spirits_and_skeletons/octopus_spirit.tres" id="sp2"]
+
+[ext_resource type="SpriteFrames" path="res://assets/npc/ambient_creatures/ambient_creatures.tres" id="fauna"]
 
 [sub_resource type="ShaderMaterial" id="Glass"]
 shader = ExtResource("mirror")
@@ -34,7 +42,7 @@ size = Vector2(352, 28)
 
 [node name="Room" type="Node2D"]
 script = ExtResource("room")
-number = 3
+number = 5
 width = 320
 
 [node name="Interior" parent="." instance=ExtResource("bg")]
@@ -100,7 +108,7 @@ shape = SubResource("R18x26")
 
 [node name="Mark" type="Node2D" parent="Exit"]
 script = ExtResource("glyph")
-kind = 4
+kind = 5
 position = Vector2(0, 13.0)
 
 [node name="LeftBound" type="StaticBody2D" parent="."]
@@ -138,3 +146,79 @@ limit_right = 320
 limit_top = 0
 limit_bottom = 180
 position_smoothing_enabled = false
+
+[node name="Spirit0" type="AnimatedSprite2D" parent="."]
+position = Vector2(109, 75)
+sprite_frames = ExtResource("sp0")
+animation = &"idle"
+autoplay = "idle"
+z_index = 14
+scale = Vector2(0.75, 0.75)
+
+[node name="Remains0" type="AnimatedSprite2D" parent="."]
+position = Vector2(109, 149)
+sprite_frames = ExtResource("sp0")
+animation = &"idle"
+autoplay = "idle"
+z_index = 15
+scale = Vector2(0.75, -0.75)
+
+[node name="Spirit1" type="AnimatedSprite2D" parent="."]
+position = Vector2(157, 75)
+sprite_frames = ExtResource("sp1")
+animation = &"idle"
+autoplay = "idle"
+z_index = 14
+scale = Vector2(0.75, 0.75)
+
+[node name="Remains1" type="AnimatedSprite2D" parent="."]
+position = Vector2(157, 149)
+sprite_frames = ExtResource("sp1")
+animation = &"idle"
+autoplay = "idle"
+z_index = 15
+scale = Vector2(0.75, -0.75)
+
+[node name="Spirit2" type="AnimatedSprite2D" parent="."]
+position = Vector2(205, 75)
+sprite_frames = ExtResource("sp2")
+animation = &"idle"
+autoplay = "idle"
+z_index = 14
+scale = Vector2(0.75, 0.75)
+
+[node name="Remains2" type="AnimatedSprite2D" parent="."]
+position = Vector2(205, 149)
+sprite_frames = ExtResource("sp2")
+animation = &"idle"
+autoplay = "idle"
+z_index = 15
+scale = Vector2(0.75, -0.75)
+
+[node name="Jellyfish" type="AnimatedSprite2D" parent="."]
+position = Vector2(35, 42)
+sprite_frames = ExtResource("fauna")
+animation = &"jellyfish"
+autoplay = "jellyfish"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="BoneCrab" type="AnimatedSprite2D" parent="."]
+position = Vector2(222, 73)
+sprite_frames = ExtResource("fauna")
+animation = &"bone_crab"
+autoplay = "bone_crab"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="Phosphor" type="AnimatedSprite2D" parent="."]
+position = Vector2(189, 33)
+sprite_frames = ExtResource("fauna")
+animation = &"phosphor"
+autoplay = "phosphor"
+modulate = Color(0.82, 0.95, 1, 0.82)
+
+[node name="BubbleColumn" type="AnimatedSprite2D" parent="."]
+position = Vector2(281, 95)
+sprite_frames = ExtResource("fauna")
+animation = &"bubble_column"
+autoplay = "bubble_column"
+modulate = Color(0.82, 0.95, 1, 0.82)

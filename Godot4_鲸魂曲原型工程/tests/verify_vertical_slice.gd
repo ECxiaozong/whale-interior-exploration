@@ -47,14 +47,30 @@ func _run() -> void:
 	game.save_path = save_file
 	root.add_child(game)
 	current_scene = game
-	check(game.ui.lines.title.text == "WHALE REQUIEM", "Default English title")
+	var legacy := FileAccess.open(save_file, FileAccess.WRITE)
+	legacy.store_string(JSON.stringify({"version":1,"oranges":["1/Orange"],"state":{
+		"room":3,"altar":true,"shrimp":true,"plate":false,"anchor":false,"hearts":4}}))
+	legacy.close()
+	var migrated: Dictionary = game._read_save()
+	check(migrated.state.room == 5 and migrated.state.puffer and migrated.state.octopus
+		and migrated.oranges == ["1/Orange"], "Read the original brain checkpoint")
+	check(game.ui.get_node("TitleLogo").texture.get_size() == Vector2(320,96) and game.ui.get_node("ui_start").text == "New Game", "Default English title")
 	game.ui.get_node("slice_lang").pressed.emit()
-	check(game.ui.lines.title.text == "鲸魂曲", "Chinese title from the dictionary")
+	check(game.ui.get_node("ui_start").text == "新游戏", "Chinese title from the dictionary")
+	for number in range(1,7):
+		game.ui.get_node("slice_act%d" % number).pressed.emit()
+		check(game.room.number == number and game.room.player.puffer_unlocked == (number > 3)
+			and game.room.player.octopus_unlocked == (number > 4), "Act select and prior gifts %d" % number)
+		check(root.get_node("AudioManager").current_track == game.MUSIC[number-1], "Regional music %d" % number)
+		game.title()
 	game.ui.get_node("ui_start").pressed.emit()
 	await ticks(8)
 	await _mouth()
 	await _stomach()
+	await _lung()
+	await _heart()
 	await _brain()
+	await _chase()
 	game.ui.get_node("slice_replay").pressed.emit()
 	check(game.room.number == 1 and game.gathered.is_empty(), "Replay starts a fresh run")
 	current_scene = null
@@ -68,6 +84,7 @@ func _run() -> void:
 	if FileAccess.file_exists(save_file):
 		DirAccess.remove_absolute(save_file)
 	if failures.is_empty():
+		print("GODOT_SIX_ACT_PASS")
 		print("GODOT_SLICE_PASS")
 		quit(0)
 	else:
@@ -91,19 +108,16 @@ func _mouth() -> void:
 	await enter_trigger(Vector2(52,128))
 	check(p.shrimp_unlocked, "Shrimp shrine contact")
 	var safe := Vector2(54,128)
-	for puff in [false, true]:
-		place(p,Vector2(176,149))
-		p.last_safe = safe
-		p._set_health(6)
-		if puff:
-			p._try_toggle()
-		p._process_areas()
-		check(p.half_hearts == (5 if puff else 4), "Spike damage, inflated=%s" % puff)
-		check(p.position.is_equal_approx(safe), "Spike returns to last safe support")
-	check(cues.has("puffer_spike_poke"), "Half-heart spike sound")
+	place(p,Vector2(176,149))
+	p.last_safe = safe
+	p._try_toggle()
+	check(not p.inflated and not p.octopus_unlocked, "Later gifts locked")
+	p._process_areas()
+	check(p.half_hearts == 4 and p.position == safe, "Spike costs a heart and returns to safety")
 	place(p,Vector2(211,115))
 	p._set_health(3)
 	p._process_areas()
+	check(has_fx(r,&"orange_heal_sparkle"), "Orange sparkle")
 	check(p.half_hearts == 5 and game.gathered.size() == 1 and not r.get_node("Orange").visible, "Orange heals exactly one heart")
 	place(p,Vector2(231,128))
 	p._fire(Vector2.RIGHT,false,DT)
@@ -117,14 +131,9 @@ func _mouth() -> void:
 	p._unhandled_input(reset)
 	p._physics_process(DT)
 	check(p.position == p.room_spawn and r.get_node("Brittle").visible and p.shrimp_unlocked, "R resets room mechanisms")
-	place(p,Vector2(304,156))
-	p._try_toggle()
-	check(p.inflated and p._water_at_feet() != null, "Inflate in clear water")
-	p.set_physics_process(true)
-	await ticks(75)
-	check(cues.has("puffer_water_breach"), "Buoyancy breached the waterline")
 	place(p,Vector2(396,128))
 	p._process_areas()
+	check(has_fx(r,&"altar_white_cleanse"), "White altar column")
 	check(p.half_hearts == 6 and game._read_save().state.altar, "Altar restores and persists")
 	game.title()
 	game.ui.get_node("ui_continue").pressed.emit()
@@ -149,6 +158,7 @@ func _stomach() -> void:
 		place(p,feet[i])
 		check(p._ray(aim,2.5).get("collider") == terrain,"Ray hits authored wall " + names[i])
 		var fired: bool = p._fire(aim,false,DT)
+		check(has_fx(r,&"shrimp_hard_hitstop" if hard else &"shrimp_soft_muffle"), "Material impact animation")
 		check(fired == hard and p._hitstop == (2 if hard else 0), "Recoil and hitstop " + names[i])
 		var kick: float = absf(p._pulse_vx) * DT * p._pulse_left
 		check(is_equal_approx(kick,80.0 if hard else 0.0), "Five-tile hard / zero soft impulse")
@@ -159,39 +169,97 @@ func _stomach() -> void:
 		check(p._surface_dir == (aim if rough else Vector2.ZERO), "Octopus grip " + names[i])
 		if not rough:
 			check(p.slip_contact and cues.back() == "octo_slip_mucus", "Slippery wall feedback")
-	place(p,Vector2(72,113))
-	p._hat = true
-	p._update_grip()
-	p._update_visual()
-	check(p._surface_dir == Vector2.UP and p.get_node("Visual").scale.y < 0, "Ceiling inversion")
-	for puff in [true,false]:
-		place(p,Vector2(214,152))
-		p.last_safe = Vector2(25,128)
-		p._set_health(6)
-		if puff:
-			p._try_toggle()
-		p._process_areas()
-		check(p.half_hearts == (6 if puff else 4), "Stomach acid, inflated=%s" % puff)
-		check((p.position.x == 214) == puff, "Acid return and immunity")
-	place(p,Vector2(241,143))
-	p._try_toggle()
-	p._move_player(0,0,false,null,DT)
-	check(p.velocity.y < 0 and cues.has("puffer_wind_float"), "Updraft lifts the inflated body")
+	place(p,Vector2(237,149))
+	p.last_safe = Vector2(25,128)
+	p._set_health(6)
+	p._process_areas()
+	check(has_fx(r,&"acid_splash_bubble") and has_fx(r,&"hippo_hurt_flash"), "Acid contact and hurt flash")
+	check(p.half_hearts == 4 and p.position.x == 25, "Acid damages the base body")
+	r.get_node("Salt").position = Vector2(188,146)
+	await ticks(5)
+	check(not r.get_node("Salt").visible and cues.has("salt_dissolve"), "Salt dissolves on acid contact")
 	place(p,Vector2(301,128))
 	# Walk the production controller into the box until the physical plate catches it.
 	p.set_physics_process(true)
 	Input.action_press("ui_right")
 	await ticks(82)
 	Input.action_release("ui_right")
-	check(r.plate_down and not r.gate_open, "Bone crate pressed the plate, anchor still locked")
-	place(p,Vector2(436,128))
+	check(r.plate_down and r.gate_open and r.get_node("Gate").collision_layer == 0, "Physical plate opens the gastric gate")
+	await enter_trigger(Vector2(562,128))
+	check(game.room.number == 3, "Stomach exit reaches lung")
+
+func has_fx(r, animation: StringName) -> bool:
+	for child in r.get_children():
+		if child is AnimatedSprite2D and child.animation == animation:
+			return true
+	return false
+
+func _lung() -> void:
+	var r = game.room
+	var p = r.player
+	await enter_trigger(Vector2(56,96))
+	check(p.puffer_unlocked and not p.octopus_unlocked and r.get_node("Companion").animation == &"cheer", "Puffer shrine")
+	place(p,Vector2(152,157))
+	p._try_toggle()
+	check(p.inflated and p._water_at_feet() != null, "Inflate deep in clear water")
+	p.set_physics_process(true)
+	var breached := false
+	for i in 110:
+		await physics_frame
+		if has_fx(r, &"water_breach_spray"):
+			breached = p.position.y <= 80 and p.velocity.y < 0
+			break
+	check(breached and cues.has("puffer_water_breach"), "Depth produces an upward breach, spray and sound")
+	place(p,Vector2(332,90))
+	p._try_toggle()
+	p._move_player(0,0,false,null,DT)
+	check(p.in_wind and p.velocity.y < 0, "Vertical lung duct")
+	place(p,Vector2(281,111))
+	p._fire(Vector2.RIGHT,false,DT)
+	check(r.wind_sideways and r.get_node("Wind0").rotation > 1.5, "Valve switches wind and particle direction")
+	place(p,Vector2(332,90))
+	p._try_toggle()
+	p._move_player(0,0,false,null,DT)
+	check(p.in_wind and p.velocity.x > 0, "Switched horizontal duct carries player")
+	place(p,Vector2(244,94))
+	p._fire(Vector2.RIGHT,false,DT)
+	check(not r.get_node("Brittle").visible and has_fx(r,&"rock_shatter"), "Lung fracture")
+	await enter_trigger(Vector2(494,64))
+	check(game.room.number == 4, "Lung exit reaches heart")
+
+func yank(r, feet: Vector2) -> void:
+	var p = r.player
+	place(p,feet)
+	p._fire(Vector2.RIGHT,false,DT)
+	check(not r.gate_open, "Claw alone cannot move K17")
+	place(p,feet)
 	p._hat = true
 	p._update_grip()
-	check(p._grip == r.get_node("Anchor") and not r.anchor_free, "Grip alone holds the anchor")
+	check(p._grip == r.get_node("Anchor") and not r.anchor_free, "Suction alone holds K17 shut")
 	p._fire(Vector2.RIGHT,false,DT)
-	check(r.gate_open and r.get_node("Gate").collision_layer == 0 and cues.has("octo_k17_heavy_yank"), "K17 grip plus recoil opens gate")
-	await enter_trigger(Vector2(562,128))
-	check(game.room.number == 3, "Stomach exit reaches brain")
+	check(r.gate_open and r.get_node("Gate").collision_layer == 0 and has_fx(r,&"k17_anchor_spark")
+		and cues.has("octo_k17_heavy_yank"), "Suction plus recoil yanks K17")
+
+func _heart() -> void:
+	var r = game.room
+	var p = r.player
+	await enter_trigger(Vector2(56,112))
+	check(p.octopus_unlocked and p.puffer_unlocked, "Octopus shrine keeps preceding gift")
+	place(p,Vector2(209,155))
+	p._set_health(6)
+	p._try_toggle()
+	p._process_areas()
+	check(p.half_hearts == 5 and cues.has("puffer_spike_poke"), "Inflated spikes cost half a heart")
+	place(p,Vector2(130,81))
+	p._hat = true
+	p._update_grip()
+	p._update_visual()
+	check(p._surface_dir == Vector2.UP and p.get_node("Visual").scale.y < 0, "Inverted ceiling traversal")
+	p._move_player(1,0,false,null,DT)
+	check(p.position.x > 130, "Crawl horizontally while attached")
+	yank(r,Vector2(365,112))
+	await enter_trigger(Vector2(494,112))
+	check(game.room.number == 5, "Heart exit reaches brain")
 
 func _brain() -> void:
 	var r = game.room
@@ -202,7 +270,17 @@ func _brain() -> void:
 	check(layer.get_used_cells() == reflection.get_used_cells(), "Mirror uses matching cells")
 	place(p,Vector2(122,54))
 	p.set_physics_process(true)
-	await ticks(36)
+	await ticks(5)
+	for i in 3:
+		var living = r.get_node("Spirit%d" % i)
+		var bones = r.get_node("Remains%d" % i)
+		check(living.animation == &"idle" and bones.animation == &"skeleton_reveal"
+			and living.position.x == bones.position.x and living.position.y + bones.position.y == 224,
+			"Waterline revelation %d" % i)
+	await ticks(52)
+	for i in 3:
+		check(r.get_node("Remains%d" % i).animation == &"skeleton_idle", "Skeleton settles %d" % i)
+	check(has_fx(r,&"mirror_ripple"), "Standing on mirror bone emits ripples")
 	check(p.is_on_floor() and absf(p.position.y-80) < 0.5, "Player lands on the invisible bridge")
 	check(p._ray(Vector2.DOWN,0.15).get("collider") == layer, "Bridge contact is physical")
 	place(p,Vector2(149,80))
@@ -214,8 +292,63 @@ func _brain() -> void:
 	p.position.x = 293
 	eye._process(0)
 	check(eye.target == p and left < 0 and eye.pupil.position.x > 0, "Eye tracks the player's screen position")
+	place(p,Vector2(249,80))
+	p._process_areas()
+	check(has_fx(r,&"altar_purple_corrupt") and game._read_save().state.room == 5, "Blood altar column and checkpoint")
 	game.ui.get_node("slice_language_hud").pressed.emit()
 	check(game.ui.lines.room.text == "Brain Mirror", "Live HUD language swap")
 	await enter_trigger(Vector2(296,80))
-	check(game.ui.mode == "complete" and game.ui.lines.gathered.text.contains("1"), "Exit monument and run summary")
+	check(r.leaving and has_fx(r,&"rock_shatter"), "Touching the brain core fractures it")
+	await ticks(34)
+	check(game.room.number == 6, "Fracture opens the return passage")
 
+func _chase() -> void:
+	var r = game.room
+	var p = r.player
+	var boss = r.get_node("WhaleGhost")
+	check(p.shrimp_unlocked and p.puffer_unlocked and p.octopus_unlocked, "All gifts carried into chase")
+	boss.set_physics_process(false)
+	place(p,Vector2(90,78))
+	p._set_health(6)
+	boss.position = Vector2(170,70)
+	boss.drifting_y = 70
+	boss._physics_process(DT)
+	check(p.half_hearts == 6 and p._center().distance_to(boss.segments[0].global_position) < 10
+		and not p.test_move(p.global_transform,Vector2(35,0)), "Whale shoulder overlaps and permits passage without damage")
+	check(boss.find_children("*","CollisionObject2D",true,false).is_empty(), "Ghost has no blocking physics geometry")
+	# Compare to the authored first frame, independently of the collision routine.
+	boss.head.play(&"chase_glide")
+	boss.head.frame = 0
+	check(boss.head_rect() == Rect2(boss.position + Vector2(-26,-9),Vector2(59,12)), "Mirrored first-frame head bounds")
+	boss.position = Vector2(90,70)
+	var roars := cues.count("whale_ghost_roar")
+	boss._physics_process(DT)
+	check(p.half_hearts == 4 and cues.count("whale_ghost_roar") == roars+1, "Head contact costs exactly one heart with roar")
+	boss.set_physics_process(true)
+	var moves := {}
+	for tick in 210:
+		await physics_frame
+		moves[boss.head.animation] = true
+	check(moves.has(&"chase_glide") and moves.has(&"roar_telegraph") and moves.has(&"chomp_lunge"), "Chase, warning and lunge cycle")
+	for i in 3:
+		await enter_trigger(Vector2(r.CROSSINGS[i]+2,115))
+		check(r.holds == i+1 and boss.head.animation == &"stunned_held"
+			and r.apparition.animation == &"hold_boss" and r.apparition.sprite_frames == r.SPIRITS[i], "Spirit holds in order %d" % i)
+		var held_x: float = boss.position.x
+		await ticks(5)
+		check(boss.position.x == held_x and p.shrimp_unlocked and p.puffer_unlocked and p.octopus_unlocked, "Hold freezes whale and preserves gifts")
+		await ticks(76)
+		check(boss.held_left == 0 and boss.head.animation != &"stunned_held", "Chase resumes")
+	place(p,Vector2(492,150))
+	p._set_health(4)
+	p._try_toggle()
+	check(p.inflated and p._process_areas() and p.half_hearts == 4, "Puffer gift still shields against acid on return")
+	yank(r,Vector2(831,128))
+	place(p,Vector2(956,128))
+	p._fire(Vector2.RIGHT,false,DT)
+	check(r.broken_teeth and r.get_node("Teeth").collision_layer == 0, "Final tooth barrier shattered")
+	await enter_trigger(Vector2(1038,128))
+	check(game.ui.mode == "complete" and game.ui.lines.end.text == "Daybreak on the shore"
+		and game.ui.lines.gathered.text.contains("Spirits 3/3"), "Coast and English stats")
+	game.ui.get_node("slice_lang").pressed.emit()
+	check(game.ui.lines.end.text == "海岸破晓" and game.ui.lines.gathered.text.contains("橘子 1"), "Chinese ending stats")

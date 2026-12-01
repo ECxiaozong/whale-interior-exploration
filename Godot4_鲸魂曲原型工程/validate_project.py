@@ -16,7 +16,8 @@ from functools import lru_cache
 
 ROOT = Path(__file__).resolve().parent
 ACTS = ("act1_mouth", "act2_stomach", "act3_lung", "act4_heart", "act5_brain", "act6_requiem")
-ROOMS = ("room_01_mouth_teeth", "room_02_stomach_acid_cliff", "room_03_brain_mirror")
+ROOMS = ("room_01_mouth_teeth", "room_02_stomach_acid_cliff", "room_03_lung_wind_dive",
+         "room_04_heart_anchor_vault", "room_05_brain_mirror", "room_06_requiem_chase")
 SHEETS = {"hippo_base_sheet": 32, "hippo_puffer_sheet": 48,
           "shrimp_claw_vfx_sheet": 48, "octopus_hat_cling_sheet": 32}
 COPY = "assets/data/03_海外提交英文与中英双语UI文案包.json"
@@ -60,7 +61,8 @@ def read_png(path):
         at += length + 12
         if tag == b"IHDR":
             width, height, bits, mode, comp, filt, interlace = struct.unpack(">IIBBBBB", block)
-            require((bits, mode, comp, filt, interlace) == (8, 6, 0, 0, 0), path)
+            require((bits, comp, filt, interlace) == (8, 0, 0, 0), path)
+            require(mode == 6 or (mode == 2 and path.parent.name == "reference"), path)
         elif tag == b"IDAT":
             compressed.extend(block)
         elif tag == b"IEND":
@@ -68,7 +70,7 @@ def read_png(path):
             break
     require(tag == b"IEND" and width > 0 and height > 0, path)
     raw = zlib.decompress(compressed)
-    stride = width * 4 + 1
+    stride = width * (4 if mode == 6 else 3) + 1
     require(len(raw) == stride * height and max(raw[::stride]) <= 4, path)
     return width, height
 
@@ -150,6 +152,77 @@ def verify_art(dimensions):
             require(0 <= x <= props["size"][0]-w and 0 <= y <= props["size"][1]-h, frame)
 
 
+def valid_rect(rect, size):
+    x, y, w, h = rect
+    return 0 < w <= size[0] and 0 < h <= size[1] and 0 <= x <= size[0]-w and 0 <= y <= size[1]-h
+
+
+def verify_integrated_art(dimensions):
+    npc = Path("assets/npc")
+    spirits = npc / "spirits_and_skeletons"
+    boss = npc / "whale_ghost_boss"
+    specs = [spirits / (animal + "_spirit.json") for animal in ("shrimp", "puffer", "octopus")]
+    specs += [boss / "whale_ghost_head.json", boss / "whale_ghost_body.json",
+              npc / "ambient_creatures/ambient_creatures.json",
+              Path("assets/vfx/vfx_combat_impact.json"), Path("assets/vfx/vfx_world_magic.json")]
+    counts = [0, 0]
+    for spec in specs:
+        data = document(spec)
+        image = resource(spec.parent / data["image"])
+        size = dimensions[image]
+        require(tuple(data["size"]) == size, spec)
+        animations = data["animations"]
+        for name, animation in animations.items():
+            for frame in animation["frames"]:
+                require(valid_rect(frame["rect"], size), (spec, name))
+                counts[int(spec.parent.name == "vfx")] += 1
+                if spec.stem == "whale_ghost_head":
+                    require(valid_rect(frame["hurtbox_rect"], data["cell_size"]), (spec, name))
+        if spec.stem == "whale_ghost_body":
+            require(data["solid"] is False and data["contact_damage_hearts"] == 0
+                    and data["hurtbox_rect"] is None, spec)
+            continue
+        tres = resource(spec.with_suffix(".tres")).read_text()
+        require(f'path="res://{image.relative_to(ROOT)}"' in tres, spec)
+        regions = {key: list(map(int, coords.split(","))) for key, coords in re.findall(
+            r'\[sub_resource type="AtlasTexture" id="([^"]+)"\][^\[]*?region = Rect2\(([^)]+)\)', tres)}
+        payload = tres.split("animations = ", 1)[1].replace('&"', '"')
+        payload = re.sub(r'SubResource\(("[^"]+")\)', r'\1', payload)
+        parsed = json.loads(payload)
+        require([item["name"] for item in parsed] == list(animations), spec)
+        for item in parsed:
+            info = animations[item["name"]]
+            require(item["speed"] == info["fps"] and item["loop"] == info["loop"], spec)
+            require([(regions[f["texture"]], f["duration"]) for f in item["frames"]] ==
+                    [(f["rect"], f.get("duration", 1)) for f in info["frames"]], spec)
+    require(counts == [104, 68], counts)
+    ui = Path("assets/ui")
+    for filename, collection in [("hud_icons", "groups"), ("keycaps", "keys"), ("ui_panels", "styles")]:
+        data = document(ui / (filename + ".json"))
+        size = dimensions[resource(ui / data["image"])]
+        require(tuple(data["size"]) == size, filename)
+        for name, item in data[collection].items():
+            if "copy_key" in item:
+                require(item["copy_key"] in document(COPY)["strings"], item["copy_key"])
+            frames = item.get("frames", {"style": item})
+            for frame in frames.values():
+                require(valid_rect(frame["rect"], size), (filename, name))
+            if collection == "styles":
+                theme = resource(ui / "whale_ui_theme.tres").read_text()
+                block = theme.split(f'id="{name}"]', 1)[1].split("[", 1)[0]
+                require("region_rect = Rect2(" + ", ".join(map(str, item["rect"])) + ")" in block, name)
+                for side, margin in item["patch_margin"].items():
+                    require(f"texture_margin_{side} = {margin}.0" in block, name)
+                for binding in item["theme_items"]:
+                    require(f'{binding} = SubResource("{name}")' in theme, binding)
+    require(dimensions[resource(ui / "whale_requiem_title_logo.png")] == (320,96), "Title logo")
+    roar_events = document(boss / "whale_ghost_head.json")["animations"]["roar_telegraph"]["frames"][0]["events"]
+    require(roar_events == [{"type": "audio", "file": "res://assets/audio/sfx/whale_ghost_roar.wav"}], "Roar event")
+    for ref in ["00_NPC与Boss动画总览检视图.png", "00_VFX与UI资产总览检视图.png",
+                "mouth_stage.png", "overview_lettering.json"]:
+        resource(Path("assets/reference") / ref)
+
+
 def verify_tiles():
     data = resource("assets/environment/tilesets/wall_2x2_tileset.tres").read_text()
     wall, fluid = data.split('[sub_resource type="TileSetAtlasSource" id="Fluid"]')
@@ -186,9 +259,11 @@ def verify_tiles():
                 cells[x, y] = atlas[src, ax, ay]
             layers[name] = cells
         require(bool(layers["Terrain"]), room)
+        require(f"number = {n}\n" in scene and f"/{ACTS[n-1]}/parallax.tscn" in scene, room)
+        require("ambient_creatures.tres" in scene and 'name="Exit"' in scene, room)
         if n == 2:
             require(set(names) <= set(layers["Terrain"].values()), "Missing playable material")
-        if n == 3:
+        if n == 5:
             require(layers["HiddenBone"] == layers["ReflectedBone"] and
                     set(layers["HiddenBone"].values()) == {"Hard Bone"}, "Mirror geometry mismatch")
 
@@ -210,20 +285,32 @@ def verify():
     dimensions = {path: read_png(path) for path in files if path.suffix == ".png"}
     verify_art(dimensions)
     verify_audio()
+    verify_integrated_art(dimensions)
     verify_tiles()
     copy = document(COPY)
     require(copy["default_locale"] == "en", "Default language")
+    main = resource("scripts/main.gd").read_text()
+    require(re.findall(r'res://scenes/rooms/(\w+)\.tscn', main) == list(ROOMS), "Route order")
+    tracks = sorted(p.stem for p in (ROOT / "assets/audio/bgm").glob("*.wav"))
+    require(re.findall(r'"(\d{2}_\w+)"', main) == tracks, "Music order")
+    require(len(list((ROOT / "scenes/rooms").glob("*.tscn"))) == 6, "Room count")
+    for i in range(1,7):
+        for prefix in ("slice.act", "slice.room"):
+            require(prefix + str(i) in copy["strings"], (prefix, i))
     for entry in copy["strings"].values():
+        require(set(re.findall(r"{(\w+)}", entry["en"])) ==
+                set(re.findall(r"{(\w+)}", entry["zh_CN"])), entry)
         require(all(entry.get(lang) for lang in ("en", "zh_CN")), entry)
     for file in (ROOT / "scripts").glob("*.gd"):
-        for key in re.findall(r'"((?:slice|ui|act|mouth|stomach|heart|lung|altar|brain)\.[\w.]+)"', file.read_text()):
+        for key in re.findall(r'"((?:slice|ui|act|mouth|stomach|heart|lung|altar|brain|return)\.[\w.]+)"', file.read_text()):
             require(key in copy["strings"], f"Missing UI key: {key}")
     cfg = document("assets/data/physics_calibrated.json")
     require(cfg["tile_px"] == 16 and cfg["simulation_hz"] == 60 and cfg["shrimp"]["hitstop_frames"] == 2, cfg)
     resource("assets/data/02_Godot4_玩家控制器与2x2材质原型.gd")
     resource("tests/verify_vertical_slice.gd")
-    print(f"STATIC_SLICE_PASS | {len(dimensions)} PNG | 52 animation frames | 38 verified WAV | "
-          "204 atlas cells | 3 rooms | EN + zh_CN", flush=True)
+    print(f"STATIC_SIX_ACT_PASS | {len(dimensions)} PNG | 52 player + 104 NPC/Boss + 68 VFX frames | 38 verified WAV | "
+          "204 atlas cells | 6 rooms + 6 BGM | EN + zh_CN", flush=True)
+    print("STATIC_SLICE_PASS", flush=True)
 
 
 def run_engine(binary):
@@ -238,7 +325,10 @@ def run_engine(binary):
                                "for _RegisterApplication; run --godot on the host to verify physics.")
         require(proc.returncode == 0 and not re.search(r"(?:SCRIPT ERROR|ERROR):", proc.stdout), command)
         if "--script" in args:
-            require("GODOT_SLICE_PASS" in proc.stdout.splitlines(), "Missing engine pass marker")
+            require({"GODOT_SIX_ACT_PASS", "GODOT_SLICE_PASS"} <= set(proc.stdout.splitlines()),
+                    "Missing engine pass markers")
+        require(not re.search(r"leaked|resources still in use|orphan.*RID", proc.stdout, re.I),
+                "Godot reported a resource leak")
 
 
 if __name__ == "__main__":

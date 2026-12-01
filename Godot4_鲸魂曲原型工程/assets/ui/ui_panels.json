@@ -1,0 +1,121 @@
+{
+  "image": "ui_panels_ninepatch.png",
+  "size": [
+    72,
+    48
+  ],
+  "origin": "top_left",
+  "units": "pixels",
+  "filter": "nearest",
+  "cell_size": [
+    24,
+    24
+  ],
+  "columns": 3,
+  "rows": 2,
+  "styles": {
+    "bone_panel": {
+      "rect": [
+        0,
+        0,
+        24,
+        24
+      ],
+      "patch_margin": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "theme_items": [
+        "Panel/styles/panel",
+        "PanelContainer/styles/panel"
+      ]
+    },
+    "altar_panel": {
+      "rect": [
+        24,
+        0,
+        24,
+        24
+      ],
+      "patch_margin": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "theme_items": [
+        "AltarPanel/styles/panel"
+      ]
+    },
+    "mirror_panel": {
+      "rect": [
+        48,
+        0,
+        24,
+        24
+      ],
+      "patch_margin": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "theme_items": [
+        "MirrorPanel/styles/panel"
+      ]
+    },
+    "normal": {
+      "rect": [
+        0,
+        24,
+        24,
+        24
+      ],
+      "patch_margin": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "theme_items": [
+        "Button/styles/normal"
+      ]
+    },
+    "hover": {
+      "rect": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "patch_margin": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "theme_items": [
+        "Button/styles/hover"
+      ]
+    },
+    "pressed": {
+      "rect": [
+        48,
+        24,
+        24,
+        24
+      ],
+      "patch_margin": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "theme_items": [
+        "Button/styles/pressed"
+      ]
+    }
+  }
+}
