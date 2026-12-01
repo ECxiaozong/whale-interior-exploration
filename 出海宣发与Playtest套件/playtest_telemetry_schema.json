@@ -1,0 +1,479 @@
+{
+  "type": "object",
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "sid": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "room": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(G0[1-6]|[a-z][a-z0-9_-]{0,40})$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "event": {
+      "enum": [
+        "session_start",
+        "room_enter",
+        "room_leave",
+        "rule_seen",
+        "hint",
+        "rule_solved",
+        "material",
+        "boss",
+        "health",
+        "reset",
+        "session_end"
+      ]
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "v",
+    "sid",
+    "seq",
+    "ms",
+    "room",
+    "event",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Whale Requiem • one active-time JSONL event",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "session_start"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "room": {
+            "type": "null"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "build": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$"
+              },
+              "variant": {
+                "enum": [
+                  "godot6",
+                  "forge51"
+                ]
+              },
+              "platform": {
+                "enum": [
+                  "macos",
+                  "windows",
+                  "html5"
+                ]
+              },
+              "language": {
+                "enum": [
+                  "en",
+                  "zh"
+                ]
+              },
+              "experience": {
+                "enum": [
+                  "new",
+                  "occasional",
+                  "regular",
+                  "expert"
+                ]
+              },
+              "source": {
+                "enum": [
+                  "synthetic",
+                  "observer",
+                  "runtime"
+                ]
+              },
+              "route": {
+                "enum": [
+                  "continuous",
+                  "spot"
+                ]
+              }
+            },
+            "required": [
+              "build",
+              "variant",
+              "platform",
+              "language",
+              "experience",
+              "source",
+              "route"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "room_enter"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "room": {
+            "type": "string",
+            "pattern": "^(G0[1-6]|[a-z][a-z0-9_-]{0,40})$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "room_leave"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "room": {
+            "type": "string",
+            "pattern": "^(G0[1-6]|[a-z][a-z0-9_-]{0,40})$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "enum": [
+                  "cleared",
+                  "backtrack",
+                  "skipped",
+                  "stopped"
+                ]
+              }
+            },
+            "required": [
+              "result"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "rule_seen"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "room": {
+            "type": "string",
+            "pattern": "^(G0[1-6]|[a-z][a-z0-9_-]{0,40})$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "type": "string",
+                "pattern": "^K([1-9]|1[0-7])$"
+              }
+            },
+            "required": [
+              "rule"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "hint"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "room": {
+            "type": "string",
+            "pattern": "^(G0[1-6]|[a-z][a-z0-9_-]{0,40})$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "type": "string",
+                "pattern": "^K([1-9]|1[0-7])$"
+              }
+            },
+            "required": [
+              "rule"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "rule_solved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "room": {
+            "type": "string",
+            "pattern": "^(G0[1-6]|[a-z][a-z0-9_-]{0,40})$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "type": "string",
+                "pattern": "^K([1-9]|1[0-7])$"
+              }
+            },
+            "required": [
+              "rule"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "material"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "room": {
+            "type": "string",
+            "pattern": "^(G0[1-6]|[a-z][a-z0-9_-]{0,40})$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "surface": {
+                "enum": [
+                  "hard_rough",
+                  "hard_smooth",
+                  "soft_rough",
+                  "soft_smooth"
+                ]
+              },
+              "shot": {
+                "enum": [
+                  "strong",
+                  "muted",
+                  "unknown"
+                ]
+              },
+              "hold": {
+                "enum": [
+                  "grip",
+                  "slip",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "surface",
+              "shot",
+              "hold"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "boss"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "room": {
+            "type": "string",
+            "pattern": "^(G0[1-6]|[a-z][a-z0-9_-]{0,40})$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "part": {
+                "enum": [
+                  "head",
+                  "body"
+                ]
+              },
+              "prediction": {
+                "enum": [
+                  "damage",
+                  "safe",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "part",
+              "prediction"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "health"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "room": {
+            "type": "string",
+            "pattern": "^(G0[1-6]|[a-z][a-z0-9_-]{0,40})$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "cause": {
+                "enum": [
+                  "head",
+                  "spike",
+                  "acid",
+                  "crush",
+                  "orange",
+                  "altar",
+                  "respawn"
+                ]
+              },
+              "before": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "after": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              }
+            },
+            "required": [
+              "cause",
+              "before",
+              "after"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "reset"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "room": {
+            "type": "string",
+            "pattern": "^(G0[1-6]|[a-z][a-z0-9_-]{0,40})$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "session_end"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "room": {
+            "type": "null"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "enum": [
+                  "coast",
+                  "timebox",
+                  "withdrew"
+                ]
+              }
+            },
+            "required": [
+              "result"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ]
+}
