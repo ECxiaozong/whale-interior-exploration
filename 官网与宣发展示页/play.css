@@ -1,0 +1,601 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0f18;
+  --panel: #121824;
+  --border: rgba(148, 175, 215, 0.12);
+  --muted: #8f9fb8;
+  --text: #e7eefb;
+  --green: #4ef2be;
+  --amber: #f7c96e;
+  --red: #ff756b;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font:
+    13px -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+button,
+select,
+input {
+  font: inherit;
+}
+button,
+select {
+  color: var(--text);
+  background: linear-gradient(180deg, #1d2737, #151e2c);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+button {
+  cursor: pointer;
+  transition:
+    border-color 110ms,
+    box-shadow 110ms,
+    color 110ms;
+}
+button:hover:not(:disabled),
+select:hover {
+  border-color: #4ef2be63;
+  box-shadow: 0 0 12px #4ef2be13;
+}
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+button.active {
+  color: #101c19;
+  background: linear-gradient(180deg, #7df8d4, var(--green));
+  border-color: var(--green);
+}
+kbd {
+  font: 10px sans-serif;
+  opacity: 0.65;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 2px 4px;
+  margin-left: 4px;
+}
+/* Standalone adventure and the editor's isolated room preview. */
+dialog.requiem {
+  --rq-accent: #a3d9db;
+  --rq-edge: #a5d1c63d;
+  color: #f3f1df;
+  background: #07121e;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif;
+  box-shadow: none;
+  text-align: left;
+}
+.requiem::backdrop {
+  background: #07121e;
+}
+.requiem [hidden] {
+  display: none !important;
+}
+.requiem button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: #0e2530e0;
+  border: 1px solid var(--rq-edge);
+  border-radius: 3px;
+  padding: 0.56em 0.95em;
+  line-height: 1.3;
+}
+.requiem button:hover,
+.requiem button:focus-visible {
+  background: #234451;
+  border-color: #acded3;
+  color: white;
+}
+.requiem button:focus-visible {
+  outline: 2px solid #c9f9e6;
+  outline-offset: 2px;
+}
+.rq-stage {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  outline: none;
+  cursor: crosshair;
+}
+.rq-hud,
+.rq-tools {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(12px, 2.5vw, 34px);
+  pointer-events: none;
+}
+.rq-hud {
+  top: 0;
+  align-items: flex-start;
+  background: linear-gradient(#071322db, transparent);
+}
+.rq-tools {
+  bottom: 0;
+  padding-bottom: max(13px, 2vh);
+  background: linear-gradient(transparent, #071322ee);
+  font-size: clamp(11px, 1.2vw, 15px);
+}
+.rq-hud button,
+.rq-tools button {
+  pointer-events: auto;
+}
+.rq-location {
+  border-left: 3px solid var(--rq-accent);
+  padding: 0 12px;
+  text-shadow: 0 2px 4px #07111c;
+}
+.requiem small {
+  display: block;
+  color: var(--rq-accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.rq-location strong {
+  display: block;
+  font-family: "Songti SC", "Noto Serif CJK SC", serif;
+  font-size: clamp(17px, 2.2vw, 34px);
+  line-height: 1.45;
+}
+.rq-vitals {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rq-vitals button {
+  height: 36px;
+  padding: 3px 8px;
+  min-width: 34px;
+}
+.rq-vitals canvas {
+  image-rendering: pixelated;
+}
+.rq-health {
+  display: flex;
+  gap: 2px;
+  margin-right: 8px;
+  font-size: 24px;
+}
+.rq-health i {
+  font-style: normal;
+  background: linear-gradient(90deg, #ff8d91 var(--fill), #655463 var(--fill));
+  color: transparent;
+  background-clip: text;
+}
+.rq-prompt {
+  color: #fff2d7;
+  text-align: center;
+  text-shadow: 0 1px 4px black;
+}
+.rq-skills {
+  color: #d2e7dc;
+  white-space: nowrap;
+}
+.rq-whisper {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  text-align: center;
+  max-width: min(80vw, 670px);
+  width: max-content;
+  font-size: clamp(12px, 1.5vw, 19px);
+  padding: 9px 18px;
+  color: #f5ebce;
+  background: #0a1c29ef;
+  border-bottom: 1px solid #d4ac76;
+  pointer-events: none;
+}
+.rq-whisper:empty {
+  display: none;
+}
+.rq-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #071624dc;
+  backdrop-filter: blur(5px);
+  overflow: auto;
+}
+.requiem:not([data-screen="game"]) :is(.rq-hud, .rq-tools, .rq-whisper) {
+  visibility: hidden;
+}
+.rq-cover {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #07172ad9, transparent 73%),
+    linear-gradient(0deg, #061326a3, transparent 60%),
+    url("assets/requiem/title.webp") 60% center/cover;
+  display: flex;
+  align-items: center;
+}
+.rq-cover-copy {
+  padding: clamp(28px, 8vw, 150px);
+}
+.rq-cover-copy small,
+.rq-ending > small {
+  color: #a7dadc;
+  font-size: clamp(0.7rem, 1.3vw, 1rem);
+}
+.requiem h1,
+.requiem h2 {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  color: #f2f1df;
+  letter-spacing: 0.06em;
+  margin: 0;
+  font-weight: 600;
+}
+.requiem h1 {
+  font-size: clamp(64px, 9vw, 160px);
+  line-height: 1.32;
+  text-shadow: 0 3px 18px #071524;
+}
+.rq-title-rule {
+  width: 4em;
+  height: 2px;
+  background: #9accbd;
+  margin: 1.3rem 0 2.4rem;
+}
+.rq-title-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rq-title-actions button,
+.rq-ending button {
+  padding: 12px 24px;
+}
+.requiem .rq-primary {
+  color: #09262f;
+  border-color: #c5e9d9;
+  background: #c5e9d9;
+  font-weight: 650;
+}
+.requiem .rq-primary:hover {
+  background: #ebffe8;
+  color: #0b3540;
+}
+.rq-card,
+.rq-instrument,
+.rq-ending {
+  width: min(90vw, 660px);
+  padding: clamp(20px, 3vw, 45px);
+  max-height: 95dvh;
+  overflow: auto;
+  background: linear-gradient(130deg, #19343e, #0c1d2b);
+  border: 1px solid var(--rq-edge);
+  box-shadow: 0 14px 70px #030a15a3;
+}
+.requiem h2 {
+  font-size: clamp(25px, 3.6vw, 44px);
+  margin: 0.22em 0 0.4em;
+}
+.requiem p {
+  color: #cbdbd7;
+  line-height: 1.7;
+}
+.rq-menu,
+.rq-card > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rq-controls {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 18px;
+  margin: 25px 0;
+  font-size: 14px;
+}
+.rq-controls dt {
+  color: #f2cd91;
+}
+.rq-controls dd {
+  margin: 0;
+  color: #d0dedc;
+}
+.rq-atlas {
+  width: min(96vw, 1100px);
+}
+.rq-map-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  margin: 10px 0;
+}
+.rq-map-row strong {
+  min-width: 90px;
+  align-self: center;
+}
+.rq-map-row :is(span, button) {
+  flex: 1;
+  border: 1px solid #5c7b804d;
+  color: #82a7a4;
+  border-radius: 3px;
+  width: 0;
+  min-width: 18px;
+  padding: 6px 2px;
+  text-align: center;
+  font-size: 11px;
+}
+.rq-map-row .visited {
+  background: #31505b;
+  color: #daf0e7;
+}
+.rq-map-row .secret {
+  border-style: dashed;
+}
+.rq-map-row .current {
+  border-color: #f3d393;
+  color: #ffe4ab;
+  background: #4a4941;
+}
+.rq-atlas footer {
+  margin-top: 24px;
+}
+.rq-ending {
+  width: min(90vw, 900px);
+  background:
+    linear-gradient(90deg, #0f2331f5, #10283bde),
+    url("assets/requiem/mouth.webp") center/cover;
+}
+.rq-ending h1 {
+  font-size: clamp(40px, 6vw, 88px);
+}
+.rq-end-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 22px 0 30px;
+}
+.rq-end-stats b {
+  color: #efcf91;
+  font-size: 22px;
+}
+.rq-end-stats small {
+  margin-top: 5px;
+  font-weight: 400;
+}
+.rq-instrument {
+  width: fit-content;
+  min-width: min(89vw, 480px);
+  max-width: 96vw;
+  padding: clamp(12px, 2vw, 32px);
+}
+.rq-paper-head,
+.rq-board-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rq-paper-head h2 {
+  font-size: clamp(22px, 3vw, 34px);
+  margin: 0.1em 0;
+}
+.rq-instrument > p {
+  max-width: 590px;
+  font-size: 13px;
+  margin: 8px 0 14px;
+}
+.rq-board-wrap {
+  display: flex;
+  justify-content: center;
+  overflow: auto;
+}
+.rq-board {
+  --cell: min(4.1vh, 4.5vw, 34px);
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--cell));
+  width: max-content;
+  touch-action: none;
+  user-select: none;
+}
+.rq-board.rq-organ,
+.rq-board.rq-hold {
+  --cell: min(6.8vh, 7vw, 50px);
+}
+.rq-board.rq-carving {
+  grid-template-columns: auto repeat(var(--columns), var(--cell));
+}
+.rq-board .rq-cell {
+  border-radius: 0;
+  border: 1px solid #799b932e;
+  width: var(--cell);
+  height: var(--cell);
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font: 400 calc(var(--cell) * 0.64)/1 monospace;
+  background: #162933;
+  color: #90b3ac;
+}
+.rq-board .rq-cell.ink {
+  background: #d2bd85;
+  box-shadow: inset 0 0 0 2px #9c8e6b;
+  color: #121d21;
+}
+.rq-board .rq-cell.rule-x {
+  border-right-color: #acc4b58c;
+}
+.rq-board .rq-cell.rule-y {
+  border-bottom-color: #acc4b58c;
+}
+.rq-clue {
+  color: #e2d7b7;
+  font: 500 min(2.15vh, 13px)/1.13 monospace;
+  text-align: center;
+}
+.rq-clue.col {
+  white-space: pre;
+  align-self: end;
+  padding: 0 0 4px;
+}
+.rq-clue.row {
+  padding: 0 7px 0 0;
+  align-self: center;
+  text-align: right;
+}
+.rq-organ .rq-cell {
+  font-size: calc(var(--cell) * 0.99);
+  color: #637a80;
+}
+.rq-organ .rq-cell.live {
+  color: #aff1d6;
+  background: #1e4c4c;
+}
+.rq-organ .rq-cell.source {
+  box-shadow: inset 0 0 0 3px #d6b677;
+}
+.rq-organ .rq-cell.void {
+  visibility: hidden;
+}
+.rq-hold .bulkhead {
+  background: repeating-linear-gradient(135deg, #566e71 0 3px, #47595d 3px 7px);
+}
+.rq-hold .box {
+  color: #edd294;
+}
+.rq-hold .target {
+  background: #5a5035;
+  color: #eddcbc;
+}
+.rq-hold .sailor {
+  color: #94b9ff;
+}
+.rq-board-actions {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.rq-board-actions span {
+  margin-right: auto;
+  color: #c0d3cc;
+}
+@media (max-width: 700px) {
+  .rq-tools {
+    flex-wrap: wrap;
+  }
+  .rq-prompt {
+    order: -1;
+    width: 100%;
+  }
+  .rq-map-row {
+    flex-wrap: wrap;
+  }
+  .rq-map-row strong {
+    width: 100%;
+  }
+  .rq-vitals {
+    gap: 3px;
+  }
+  .rq-title-actions {
+    max-width: 260px;
+  }
+  .rq-health {
+    font-size: 17px;
+  }
+  .rq-location {
+    padding-left: 7px;
+  }
+}
+
+.rq-ending {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  background: url("assets/requiem/shore.webp") center / cover;
+}
+.rq-ending-copy {
+  position: relative;
+  margin: clamp(12px, 4vw, 64px);
+  padding: clamp(16px, 2.5vw, 42px);
+  max-width: 610px;
+  background: #0b1d2ce8;
+  border-top: 2px solid #debc85;
+}
+.rq-ending-copy p {
+  font-size: clamp(13px, 1.2vw, 19px);
+}
+.rq-farewell-hippo {
+  position: absolute;
+  left: 27%;
+  bottom: 20%;
+  width: clamp(30px, 5vw, 70px);
+  transform: scaleX(-1);
+  image-rendering: pixelated;
+}
+@media (max-height: 520px) {
+  .rq-ending-copy {
+    margin: 8px;
+    padding: 14px;
+  }
+  .rq-ending h1 {
+    font-size: 36px;
+  }
+  .rq-end-stats {
+    padding: 8px 0;
+  }
+  .rq-ending-copy p {
+    margin: 4px 0;
+  }
+}
+
+.rq-logo {
+  display: block;
+  width: min(72vw, 500px);
+  height: auto;
+  image-rendering: pixelated;
+}
+.rq-inventory, .rq-buttons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.rq-inventory canvas, canvas.rq-health {
+  display: block;
+  image-rendering: pixelated;
+  height: clamp(18px, 3.4vh, 32px);
+  width: auto;
+}
+.rq-buttons button { white-space: nowrap; }
+.rq-location { min-width: 0; }
+.rq-location strong { line-height: 1.15; }

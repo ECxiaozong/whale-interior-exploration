@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#081517" />
+    <meta
+      name="description"
+      content="Explore Whale Requiem, a wordless pixel-art puzzle-platformer. Play the 51-room browser demo, listen to six original tracks and download press artwork."
+    />
+    <title>Whale Requiem · Official Field Guide &amp; Press Kit</title>
+    <link rel="icon" href="assets/hippo.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="assets/audio-reader.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-zh="跳到正文">Skip to content</a>
+    <header class="mast">
+      <div class="wrap mast-inner">
+        <a class="brand" href="#top"
+          ><img
+            src="assets/whale-mark.png"
+            width="65"
+            height="24"
+            alt=""
+          /><span>Whale Requiem</span></a
+        >
+        <nav aria-label="Main navigation" data-label-zh="主导航">
+          <a href="#field" data-zh="形态实验台">Field lab</a
+          ><a href="#mirror" data-zh="脑镜">Mirror</a
+          ><a href="#gallery" data-zh="壁画">Murals</a
+          ><a href="#sound" data-zh="原声带">Soundtrack</a
+          ><a href="#press" data-zh="媒体资料">Press kit</a>
+        </nav>
+        <div class="lang" role="group" aria-label="Language / 语言">
+          <button lang="en" id="en" aria-pressed="true">EN</button><span>/</span
+          ><button lang="zh-CN" id="zh" aria-pressed="false">中文</button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <section id="top" class="hero">
+        <div class="landscape" aria-hidden="true">
+          <div class="world" id="world">
+            <img src="assets/scenes/1-far.png" alt="" /><img
+              src="assets/scenes/1-mid.png"
+              alt=""
+            /><img src="assets/scenes/1-near.png" alt="" />
+          </div>
+          <div class="cover-art" id="coverArt"></div>
+        </div>
+        <div class="wrap hero-inner">
+          <div class="intro">
+            <p class="kicker">
+              <i></i
+              ><span data-zh="单人 · 像素解谜平台游戏"
+                >Single-player · Pixel puzzle-platformer</span
+              >
+            </p>
+            <h1>
+              <img
+                class="logo"
+                src="assets/requiem/pixel/whale_requiem_title_logo.png"
+                width="320"
+                height="96"
+                alt="Whale Requiem · 鲸魂曲"
+              />
+            </h1>
+            <p class="hook" data-zh="可爱河马。幽魂巨鲸。无言之旅。">
+              Cute hippo. Haunted whale. No words.
+            </p>
+            <p
+              class="lead"
+              data-zh="借着手枪虾的弹响，踏上穿越鲸腹的旅程。一只小河马，在这场平台解谜冒险里遇上了天大的难题。"
+            >
+              Borrow a pistol shrimp’s snap to find your way through a whale. A
+              small puzzle-platformer about a hippo in a very large predicament.
+            </p>
+            <div class="actions">
+              <a class="btn primary demo" href="play.html"
+                ><b aria-hidden="true">▶</b
+                ><span data-zh="试玩 51 房网页版"
+                  >Play the 51-room demo</span
+                ></a
+              ><a class="btn ghost" href="#press"
+                ><span aria-hidden="true">▤</span
+                ><span data-zh="媒体资料包">Press kit</span></a
+              >
+            </div>
+          </div>
+          <div class="scene-note"><i></i><span id="sceneLabel"></span></div>
+        </div>
+      </section>
+      <section class="route">
+        <div class="wrap">
+          <div class="route-top">
+            <span class="kicker"
+              ><i></i><span data-zh="预览六幕">Explore the six acts</span></span
+            ><span class="motion-tip" data-zh="移动指针，观察景深"
+              >Move your pointer for parallax</span
+            >
+          </div>
+          <div id="acts" class="acts"></div>
+        </div>
+      </section>
+      <section class="section wrap" id="field">
+        <div class="section-head">
+          <div>
+            <div class="kicker">
+              <i></i><span data-zh="交互实验台">Interactive field lab</span>
+            </div>
+            <h2 data-zh="借来的形态">Borrowed forms</h2>
+          </div>
+          <p
+            data-zh="选择形态，看看小河马能做什么。再敲一敲墙，听听它如何回应。"
+          >
+            Choose a form to see how the hippo moves. Then strike a surface and
+            listen for its answer.
+          </p>
+        </div>
+        <div class="lab-grid">
+          <article class="instrument">
+            <div class="panel-head">
+              <h3 data-zh="主角精灵">Character viewer</h3>
+              <span class="mono">4×</span>
+            </div>
+            <div class="specimen">
+              <div class="cross tl"></div>
+              <div class="cross br"></div>
+              <canvas
+                id="actor"
+                width="76"
+                height="52"
+                role="img"
+                aria-label="Animated hippo form"
+                data-label-zh="河马形态动画"
+              ></canvas>
+            </div>
+            <div id="forms" class="forms"></div>
+            <div class="panel-foot">
+              <div>
+                <strong id="formAction"></strong>
+                <p id="formHint"></p>
+              </div>
+              <button id="formSound" class="small-btn">
+                <span aria-hidden="true">♪</span>
+                <span data-zh="试听">Test SFX</span>
+              </button>
+            </div>
+          </article>
+          <article class="instrument">
+            <div class="panel-head">
+              <h3 data-zh="墙面材质矩阵">Material matrix</h3>
+              <span class="mono">2 × 2</span>
+            </div>
+            <div id="materials" class="materials"></div>
+            <div class="panel-foot material-result" aria-live="polite">
+              <div>
+                <span class="mono" data-zh="虾钳反冲">Shrimp recoil</span
+                ><strong id="recoil"></strong>
+              </div>
+              <div>
+                <span class="mono" data-zh="章鱼吸附">Octopus grip</span
+                ><strong id="grip"></strong>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="section wrap mirror-section" id="mirror">
+        <div class="section-head">
+          <div>
+            <div class="kicker">
+              <i></i><span data-zh="第五幕 · 大脑">Act V · Brain</span>
+            </div>
+            <h2 data-zh="镜子的另一侧">Beyond the mirror</h2>
+          </div>
+          <button class="small-btn" id="shield" hidden data-zh="合上帘幕">
+            Close shield
+          </button>
+        </div>
+        <div id="mirrorStage" class="mirror-stage">
+          <div class="veil">
+            <span class="sigil" aria-hidden="true">◇</span>
+            <h3 data-zh="第五幕剧透保护">Act 5 Spoiler Shield</h3>
+            <p data-zh="揭开帘幕，再左右拖动以观察两侧。">
+              Reveal the scene, then drag to explore both sides.
+            </p>
+            <button
+              class="btn ghost"
+              id="reveal"
+              aria-controls="mirrorComparison"
+              aria-expanded="false"
+            >
+              <span aria-hidden="true">◈</span
+              ><span data-zh="揭开帘幕">Reveal the mirror</span>
+            </button>
+          </div>
+          <div class="comparison" id="mirrorComparison" hidden>
+            <canvas
+              id="mirrorCanvas"
+              width="480"
+              height="140"
+              aria-label="Spirits and their reflection"
+              data-label-zh="三灵与它们的倒影"
+              role="img"
+            ></canvas
+            ><i class="divider" aria-hidden="true"><b>‹ ›</b></i
+            ><input
+              id="curtain"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Mirror curtain position"
+              data-label-zh="镜像帘幕位置"
+            />
+          </div>
+        </div>
+      </section>
+      <section class="section wrap" id="gallery">
+        <div class="section-head">
+          <div>
+            <div class="kicker">
+              <i></i
+              ><span data-zh="鲸腹中的叙事">Environmental storytelling</span>
+            </div>
+            <h2 data-zh="无字壁画">Wordless murals</h2>
+          </div>
+          <span class="meta" data-zh="六幅浮雕 · 点击放大"
+            >Six reliefs · Select to enlarge</span
+          >
+        </div>
+        <div class="gallery" id="murals"></div>
+      </section>
+      <dialog id="lightbox">
+        <div class="light-head">
+          <span id="muralCount" class="mono"></span
+          ><button class="small-btn" id="closeLight" data-zh="关闭">
+            Close
+          </button>
+        </div>
+        <img id="fullMural" alt="" />
+        <div class="light-foot">
+          <button class="small-btn" id="prevMural" data-zh="上一幅">
+            Previous</button
+          ><button class="small-btn" id="nextMural" data-zh="下一幅">
+            Next
+          </button>
+        </div>
+      </dialog>
+      <section class="section wrap" id="sound">
+        <div class="section-head">
+          <div>
+            <div class="kicker">
+              <i></i><span data-zh="音乐与音效">Music &amp; sound</span>
+            </div>
+            <h2 data-zh="鲸腹原声带">The soundtrack</h2>
+          </div>
+          <span class="meta" data-zh="六幕原声 · Ogg Opus"
+            >Six original loops · Ogg Opus</span
+          >
+        </div>
+        <div class="jukebox">
+          <div class="player">
+            <span class="mono" id="trackAct"></span>
+            <h3 id="trackName"></h3>
+            <canvas
+              width="200"
+              height="38"
+              id="meter"
+              aria-hidden="true"
+            ></canvas>
+            <div class="transport">
+              <button id="playTrack" class="btn primary"></button
+              ><button class="small-btn" id="loop" aria-pressed="true"></button>
+            </div>
+            <p id="audioStatus" role="status"></p>
+          </div>
+          <div id="tracks" class="tracks"></div>
+        </div>
+        <div class="cues">
+          <span class="mono" data-zh="音效试听">Sound effects</span>
+          <div id="sfx"></div>
+        </div>
+      </section>
+      <section class="section wrap" id="press">
+        <div class="section-head">
+          <div>
+            <div class="kicker">
+              <i></i><span data-zh="媒体与评委">For press &amp; jurors</span>
+            </div>
+            <h2 data-zh="媒体资料包">Press kit</h2>
+          </div>
+          <span class="meta" data-zh="游戏资料 · 宣传文案 · 商店原图"
+            >Fact sheet · Copy · Store artwork</span
+          >
+        </div>
+        <div class="press-grid">
+          <article class="instrument facts">
+            <h3 data-zh="游戏资料">Fact sheet</h3>
+            <dl id="facts"></dl>
+          </article>
+          <article class="instrument copy">
+            <h3 data-zh="英文宣传文案">English press copy</h3>
+            <div id="copyTabs"></div>
+            <blockquote lang="en" id="copyText"></blockquote>
+            <span id="copyStatus" role="status"></span>
+          </article>
+        </div>
+        <h3 class="downloads-head" data-zh="商店宣传图">Store artwork</h3>
+        <div id="downloads" class="downloads"></div>
+        <div class="review">
+          <div>
+            <h3 data-zh="试玩与工程">Review builds</h3>
+            <p
+              data-zh="网页战役含 51 个房间。Godot 原型每幕一个房间，标题画面可直接选幕。"
+            >
+              The browser campaign has 51 rooms. The Godot prototype has one
+              room per act, with act selection on the title screen.
+            </p>
+          </div>
+          <div>
+            <a class="btn primary demo" href="play.html"
+              ><b aria-hidden="true">▶</b
+              ><span data-zh="试玩网页版">Play in browser</span></a
+            >
+            <details>
+              <summary data-zh="打开 Godot 4.4.1 工程">
+                Open the Godot 4.4.1 project
+              </summary>
+              <p
+                data-zh="在仓库中找到下列文件，用 Godot 4.4.1 导入，等待资源导入完成后按 F5。"
+              >
+                In the repository, import the following project with Godot
+                4.4.1. Wait for the assets to import, then press F5.
+              </p>
+              <code>Godot4_鲸魂曲原型工程/project.godot</code>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <a class="brand" href="#top"
+          ><img src="assets/whale-mark.png" alt="" />Whale Requiem</a
+        ><a href="#top" data-zh="返回顶部">Back to top</a>
+      </div>
+    </footer>
+  </body>
+</html>
