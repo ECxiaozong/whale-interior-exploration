@@ -1,4 +1,6 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/06_whale_ghost_spectral_aura.gdshader" id="atmosphere"]
 
 [ext_resource type="Script" path="res://scripts/chase_room.gd" id="room"]
 
@@ -243,6 +245,7 @@ position_smoothing_enabled = false
 [node name="WhaleGhost" type="Node2D" parent="."]
 position = Vector2(-100, 112)
 script = ExtResource("boss")
+spectral_shader = ExtResource("atmosphere")
 
 [node name="Jellyfish" type="AnimatedSprite2D" parent="."]
 position = Vector2(365, 58)

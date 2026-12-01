@@ -14,31 +14,24 @@ void vertex() {
 	item_tint = COLOR;
 }
 
-vec4 bounded_texel(sampler2D image_tex, ivec2 q, ivec2 dims) {
-	if (any(lessThan(q, ivec2(0))) || any(greaterThanEqual(q, dims))) {
-		return vec4(0.0);
-	}
-	return texelFetch(image_tex, q, 0);
-}
-
-float neighbor_alpha(sampler2D image_tex, ivec2 q, ivec2 dims) {
-	float horizontal = max(bounded_texel(image_tex, q + ivec2(1, 0), dims).a,
-			bounded_texel(image_tex, q - ivec2(1, 0), dims).a);
-	float vertical = max(bounded_texel(image_tex, q + ivec2(0, 1), dims).a,
-			bounded_texel(image_tex, q - ivec2(0, 1), dims).a);
-	return max(horizontal, vertical);
+bool in_bounds(ivec2 q, ivec2 dims) {
+	return !any(lessThan(q, ivec2(0))) && !any(greaterThanEqual(q, dims));
 }
 
 void fragment() {
-	vec2 dims = vec2(textureSize(TEXTURE, 0));
+	ivec2 idims = textureSize(TEXTURE, 0);
+	vec2 dims = vec2(idims);
 	vec2 p = clamp(floor(UV * dims), vec2(0.0), dims - 1.0);
-	vec4 src = texelFetch(TEXTURE, ivec2(p), 0);
 	float t = clock_seconds < 0.0 ? TIME : clock_seconds;
 	float body = 1.0 - head_mask;
 	float wave = sin(p.x * 0.145 - t * 3.0 + sin(p.y * 0.09));
 	ivec2 q = ivec2(p) + ivec2(0, int(round(wave * aura * body)));
-	src = bounded_texel(TEXTURE, q, ivec2(dims));
-	float halo = neighbor_alpha(TEXTURE, q, ivec2(dims));
+	vec4 src = in_bounds(q, idims) ? texelFetch(TEXTURE, q, 0) : vec4(0.0);
+	float a_r = in_bounds(q + ivec2(1, 0), idims) ? texelFetch(TEXTURE, q + ivec2(1, 0), 0).a : 0.0;
+	float a_l = in_bounds(q - ivec2(1, 0), idims) ? texelFetch(TEXTURE, q - ivec2(1, 0), 0).a : 0.0;
+	float a_d = in_bounds(q + ivec2(0, 1), idims) ? texelFetch(TEXTURE, q + ivec2(0, 1), 0).a : 0.0;
+	float a_u = in_bounds(q - ivec2(0, 1), idims) ? texelFetch(TEXTURE, q - ivec2(0, 1), 0).a : 0.0;
+	float halo = max(max(a_r, a_l), max(a_d, a_u));
 	float flame = 0.5 + 0.5 * sin(p.x * 0.32 + p.y * 0.18 - t * 3.0);
 	vec3 glow = mix(vec3(0.28, 0.86, 0.88), vec3(1.0, 0.88, 0.67), head_mask);
 	if (src.a > 0.0) {

@@ -14,30 +14,25 @@ void vertex() {
 	item_tint = COLOR;
 }
 
-vec4 bounded_texel(sampler2D image_tex, ivec2 q, ivec2 dims) {
-	if (any(lessThan(q, ivec2(0))) || any(greaterThanEqual(q, dims))) {
-		return vec4(0.0);
-	}
-	return texelFetch(image_tex, q, 0);
-}
-
-float neighbor_alpha(sampler2D image_tex, ivec2 q, ivec2 dims) {
-	float horizontal = max(bounded_texel(image_tex, q + ivec2(1, 0), dims).a,
-			bounded_texel(image_tex, q - ivec2(1, 0), dims).a);
-	float vertical = max(bounded_texel(image_tex, q + ivec2(0, 1), dims).a,
-			bounded_texel(image_tex, q - ivec2(0, 1), dims).a);
-	return max(horizontal, vertical);
+bool in_bounds(ivec2 q, ivec2 dims) {
+	return !any(lessThan(q, ivec2(0))) && !any(greaterThanEqual(q, dims));
 }
 
 void fragment() {
-	vec2 dims = vec2(textureSize(TEXTURE, 0));
+	ivec2 idims = textureSize(TEXTURE, 0);
+	vec2 dims = vec2(idims);
 	vec2 p = clamp(floor(UV * dims), vec2(0.0), dims - 1.0);
-	vec4 src = texelFetch(TEXTURE, ivec2(p), 0);
+	ivec2 q = ivec2(p);
+	vec4 src = texelFetch(TEXTURE, q, 0);
 	float t = clock_seconds < 0.0 ? TIME : clock_seconds;
 	if (src.a > 0.0 && flash_mode > 0) {
 		src.rgb = flash_mode == 1 ? vec3(1.0) : (flash_mode == 2 ? vec3(0.79, 1.0, 1.0) : vec3(1.0, 0.22, 0.25));
 	} else if (src.a == 0.0) {
-		float halo = neighbor_alpha(TEXTURE, ivec2(p), ivec2(dims));
+		float a_r = in_bounds(q + ivec2(1, 0), idims) ? texelFetch(TEXTURE, q + ivec2(1, 0), 0).a : 0.0;
+		float a_l = in_bounds(q - ivec2(1, 0), idims) ? texelFetch(TEXTURE, q - ivec2(1, 0), 0).a : 0.0;
+		float a_d = in_bounds(q + ivec2(0, 1), idims) ? texelFetch(TEXTURE, q + ivec2(0, 1), 0).a : 0.0;
+		float a_u = in_bounds(q - ivec2(0, 1), idims) ? texelFetch(TEXTURE, q - ivec2(0, 1), 0).a : 0.0;
+		float halo = max(max(a_r, a_l), max(a_d, a_u));
 		src = vec4(1.0, 0.84, 0.48, halo * outline * (0.75 + 0.25 * sin(t * 3.0)));
 	}
 	COLOR = src * item_tint;

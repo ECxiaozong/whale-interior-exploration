@@ -1,5 +1,6 @@
 extends Node2D
 
+signal observed(event: String, data: Dictionary)
 signal exit_reached
 signal save_requested
 signal orange_found(id: String)
@@ -11,6 +12,7 @@ const FX := preload("res://scripts/pixel_fx.gd")
 @export var width := 320
 @onready var player := $Player
 var plate_down := false
+var anchor_exposed := false
 var anchor_free := false
 var gate_open := false
 var altar_active := false
@@ -22,9 +24,18 @@ var at_exit := false
 var wind_sideways := false
 
 func _ready() -> void:
+	var assist = get_node("/root/AccessibilityManager")
+	if number < 6:
+		var names := ["Caustics","AcidSurface","WindStream","HeartPulse","Reflection"]
+		var levels := [{"strength":0.72}, {"strength":0.83}, {"strength":0.78},
+			{"pressure":0.84}, {"ripple_px":2.0,"reveal":0.0}]
+		var region: Sprite2D = get_node(names[number - 1])
+		assist.bind_effect(region, region.material.shader, levels[number - 1])
+	player.observed.connect(observed.emit)
 	player.orange_taken.connect(_on_orange)
 	player.altar_touched.connect(_on_altar)
 	player.shot_impact.connect(_on_impact)
+	player.tugged.connect(_observed_grip)
 	player.heavy_released.connect(_on_heavy)
 	player.room_reset_requested.connect(_reset_mechanisms)
 	player.respawned_at_altar.connect(_restore_altar_gate)
@@ -34,6 +45,7 @@ func _audio(id: String) -> void:
 	get_node("/root/AudioManager").effect(id)
 
 func _on_orange(area: Area2D) -> void:
+	observed.emit("orange_collect", {"id":String(area.name)})
 	FX.play(self, &"orange_heal_sparkle", area.position)
 	get_node("/root/WRRun").record_event("orange_eaten")
 	orange_found.emit("%d/%s" % [number, area.name])
@@ -58,6 +70,7 @@ func _on_impact(target: Object, _point: Vector2) -> void:
 func _set_wind(sideways: bool) -> void:
 	wind_sideways = sideways
 	$Updraft.set_meta("wind_velocity", Vector2(5, 0) if sideways else Vector2(0, -5))
+	$WindStream.material.set_shader_parameter("wind", Vector2.RIGHT if sideways else Vector2.UP)
 	$Valve/Art.set_frame_index(int(sideways))
 	for wind in [$Wind0, $Wind1]:
 		wind.rotation = PI / 2 if sideways else 0.0
@@ -75,7 +88,18 @@ func _restore_altar_gate() -> void:
 	if number == 2 and altar_active:
 		_seat_crate(false)
 
+func _observed_grip(target: PhysicsBody2D) -> void:
+	if target == get_node_or_null("Anchor"):
+		_see_anchor()
+
+func _see_anchor() -> void:
+	if not anchor_exposed:
+		anchor_exposed = true
+		observed.emit("rule_seen", {"rule":"K17"})
+
 func _on_heavy(target: PhysicsBody2D, _direction: Vector2) -> void:
+	observed.emit("anchor_yank", {"id":String(target.name)})
+	observed.emit("rule_solved", {"rule":"K17"})
 	anchor_free = true
 	get_node("/root/WRRun").record_event("anchor_pulled")
 	FX.play(self, &"k17_anchor_spark", target.position)
@@ -130,6 +154,8 @@ func _reset_mechanisms() -> void:
 
 func _physics_process(dt: float) -> void:
 	elapsed += dt
+	if number in [4,6] and not anchor_free and player.octopus_unlocked and absf(player.position.x - $Anchor.position.x) <= 80:
+		_see_anchor()
 	$Camera.position.x = roundf(clampf(player.position.x, 160, width - 160))
 	if altar_active:
 		$Altar/Art.set_frame_index(1 if fmod(elapsed, 1.2) < 0.75 else 0)
@@ -171,6 +197,7 @@ func _shrine_step(dt: float) -> void:
 		1: player.shrimp_unlocked = true
 		3: player.puffer_unlocked = true
 		4: player.octopus_unlocked = true
+	observed.emit("ability_unlock", {"ability":{1:"shrimp", 3:"puffer", 4:"octopus"}[number]})
 	get_node("/root/WRRun").record_event({1:"gift_shrimp", 3:"gift_puffer", 4:"gift_octopus"}[number])
 	$Shrine/Mark.active = true
 	$Companion.play(&"cheer")

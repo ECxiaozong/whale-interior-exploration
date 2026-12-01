@@ -71,6 +71,8 @@ func configure(options: Dictionary, persist := true) -> void:
 		config.set_value("assist", "settings", values)
 		if config.save(config_path) != OK:
 			push_warning("Could not save assist settings")
+	for item in get_tree().get_nodes_in_group("pixel_effect"):
+		refresh_effect(item)
 	settings_changed.emit()
 
 func _update_tiles() -> void:
@@ -79,6 +81,25 @@ func _update_tiles() -> void:
 		var data := walls.get_tile_data(walls.get_tile_id(index), 0)
 		var kind := KINDS.find(data.get_custom_data("material_name"))
 		data.material = wall_material(kind) if high_contrast else null
+
+## Materials belong to the drawable, so masks, flash modes and reveal envelopes
+## never bleed between instances. Groups release nodes automatically on exit.
+func bind_effect(item: CanvasItem, shader: Shader, levels: Dictionary) -> ShaderMaterial:
+	var material := item.material as ShaderMaterial
+	if material == null or material.shader != shader:
+		material = ShaderMaterial.new()
+		material.shader = shader
+		item.material = material
+	item.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	item.set_meta("effect_levels", levels)
+	item.add_to_group("pixel_effect")
+	refresh_effect(item)
+	return material
+
+func refresh_effect(item: CanvasItem) -> void:
+	var levels: Dictionary = item.get_meta("effect_levels")
+	for param in levels:
+		item.material.set_shader_parameter(param, float(levels[param]) * flash_alpha(1.0))
 
 func max_hearts() -> int:
 	return 5 if extra_hearts else 3

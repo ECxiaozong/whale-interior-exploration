@@ -17,6 +17,9 @@ const SETTINGS_COPY := "res://assets/data/gold_ui.csv"
 @onready var assist = get_node("/root/AccessibilityManager")
 @onready var overlay := $Canvas/Overlay
 @onready var ui := $Canvas/Interface
+var telemetry := preload("res://scripts/telemetry_logger.gd").new()
+@export var telemetry_path := ""
+@export_enum("new","occasional","regular","expert") var telemetry_experience := "new"
 var room
 var gathered: Array = []
 var checkpoint := {}
@@ -29,6 +32,12 @@ var run_seconds: float:
 var first_act := 1
 
 func _ready() -> void:
+	add_child(telemetry)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--telemetry-experience="):
+			var value := arg.get_slice("=", 1)
+			if value in ["new","occasional","regular","expert"]:
+				telemetry_experience = value
 	var copy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(COPY))
 	ui.load_csv(TRANSLATIONS)
 	ui.load_csv(SETTINGS_COPY)
@@ -36,7 +45,7 @@ func _ready() -> void:
 	ui.locale = copy.default_locale
 	TranslationServer.set_locale(ui.locale)
 	assist.add_caption_capsule(overlay).name = "Captions"
-	$Canvas/Overlay/Pause.setup(ui, set_language, title)
+	$Canvas/Overlay/Pause.setup(ui, set_language, title, telemetry)
 	overlay.move_child($Canvas/Overlay/Pause, -1)
 	ui.start_chosen.connect(start)
 	ui.continue_chosen.connect(resume_save)
@@ -89,6 +98,7 @@ func _discard_room() -> void:
 	room = null
 
 func title() -> void:
+	telemetry.finish("withdrew")
 	records.running = false
 	_discard_room()
 	$TitleInterior.show()
@@ -111,7 +121,13 @@ func set_language(code: String) -> void:
 	if not focus_name.is_empty() and ui.has_node(focus_name):
 		ui.get_node(focus_name).grab_focus()
 
-func start(number: int) -> void:
+func _begin_telemetry(route: String) -> void:
+	telemetry.telemetry_path = telemetry_path
+	telemetry.experience = telemetry_experience
+	telemetry.begin(ui.locale, route)
+
+func start(number: int, route := "continuous") -> void:
+	_begin_telemetry(route)
 	gathered = []
 	previous_seconds = 0.0
 	first_act = number
@@ -121,6 +137,7 @@ func start(number: int) -> void:
 func resume_save() -> void:
 	if checkpoint.is_empty():
 		return
+	_begin_telemetry("spot")
 	gathered = checkpoint.oranges.duplicate()
 	first_act = int(checkpoint.get("first_act", 1))
 	var history = checkpoint.get("run", {})
@@ -135,6 +152,8 @@ func enter_room(number: int, state: Dictionary, health: int) -> void:
 	$Rooms.add_child(room)
 	room.restore(state, gathered)
 	room.player._set_health(health)
+	telemetry.enter(number)
+	room.observed.connect(telemetry.observe)
 	room.save_requested.connect(_save.bind(true))
 	room.orange_found.connect(_on_orange)
 	room.message.connect(ui.announce)
@@ -179,6 +198,7 @@ func _advance(source: Node2D) -> void:
 		return
 	records.finish_act(room.number)
 	if room.number == 6:
+		telemetry.finish("coast")
 		room.process_mode = Node.PROCESS_MODE_DISABLED
 		get_node("/root/AudioManager").change_music(MUSIC[0])
 		ui.seconds = int(run_seconds)
@@ -186,6 +206,7 @@ func _advance(source: Node2D) -> void:
 		ui.mode = "complete"
 		ui.rebuild()
 		return
+	telemetry.leave("cleared")
 	var next: int = room.number + 1
 	var hp: int = room.player.half_hearts
 	var gifts := {"shrimp": room.player.shrimp_unlocked, "puffer": room.player.puffer_unlocked,

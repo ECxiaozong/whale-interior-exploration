@@ -14,6 +14,9 @@ func _ready() -> void:
 	texture = SHEET
 	region_enabled = true
 	set_frame_index(0)
+	if not Engine.is_editor_hint() and kind in ["orange", "rust_anchor", "altar_white", "altar_blood"]:
+		get_node("/root/AccessibilityManager").bind_effect(self,
+			preload("res://assets/shaders/07_hitstop_flash_and_pixel_outline.gdshader"), {"outline":0.88})
 
 func set_frame_index(index: int) -> void:
 	if phase == index:

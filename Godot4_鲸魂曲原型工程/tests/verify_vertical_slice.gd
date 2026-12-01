@@ -6,6 +6,7 @@ var game
 var failures: Array[String] = []
 var cues: Array[String] = []
 var save_file := ""
+var telemetry_file := ""
 var assist
 var inputs
 var run
@@ -47,10 +48,17 @@ func _manager(id: String, script: Script) -> Node:
 	return root.get_node(id)
 
 func _run() -> void:
-	create_timer(45.0).timeout.connect(_timeout)
+	create_timer(75.0).timeout.connect(_timeout)
 	var v := Engine.get_version_info()
 	check([v.major,v.minor,v.patch] == [4,4,1], "Use Godot 4.4.1")
-	save_file = "user://slice_test_%s_%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var output_dir := ProjectSettings.globalize_path("res://").path_join(".godot/playtest")
+	DirAccess.make_dir_recursive_absolute(output_dir)
+	var prefix := "slice_test_%s_%s" % [OS.get_process_id(), Time.get_ticks_usec()]
+	telemetry_file = output_dir.path_join(prefix + ".jsonl")
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--telemetry-path="):
+			telemetry_file = arg.trim_prefix("--telemetry-path=")
+	save_file = telemetry_file.get_base_dir().path_join(prefix + ".json")
 	# --script can start a bare SceneTree. Use the same singleton order as F5.
 	inputs = _manager("WRInput", preload("res://scripts/addon/input_profile_manager.gd"))
 	assist = _manager("AccessibilityManager", preload("res://scripts/addon/accessibility_manager.gd"))
@@ -82,11 +90,18 @@ func _run() -> void:
 	check(game.ui.get_node("ui_start").text == "新游戏", "Chinese title from the dictionary")
 	_gold_languages_and_input()
 	for number in range(1,7):
+		game.telemetry_path = save_file + ".select%d.jsonl" % number
 		game.ui.get_node("slice_act%d" % number).pressed.emit()
 		check(game.room.number == number and game.room.player.puffer_unlocked == (number > 3)
 			and game.room.player.octopus_unlocked == (number > 4), "Act select and prior gifts %d" % number)
 		check(root.get_node("AudioManager").current_track == game.MUSIC[number-1], "Regional music %d" % number)
 		game.title()
+	game.telemetry_path = save_file + ".checkpoint.jsonl"
+	game.ui.get_node("ui_start").pressed.emit()
+	await ticks(8)
+	await _mouth(true)
+	game.title()
+	game.telemetry_path = telemetry_file
 	game.ui.get_node("ui_start").pressed.emit()
 	await ticks(8)
 	await _mouth()
@@ -105,8 +120,10 @@ func _run() -> void:
 		check(run.splits.get(key, -1) == act * 1000 and run.best_segments.get(key, -1) == 1000,
 			"One timed segment per real exit " + key)
 		check(run.unlocked.has("WR_ACT_%02d" % act), "Act completion %d" % act)
-	check(not run.running and run.pb.get("total_ms") == 6000, "Full-route finish after checkpoint resume")
+	check(not run.running and run.pb.get("total_ms") == 6000, "Full-route finish at the coast")
 	check(run.pb.get("splits_ms") == run.splits, "PB retains the same run's splits")
+	_verify_telemetry()
+	game.telemetry_path = save_file + ".replay.jsonl"
 	game.ui.get_node("slice_replay").pressed.emit()
 	check(game.room.number == 1 and game.gathered.is_empty(), "Replay starts a fresh run")
 	current_scene = null
@@ -125,6 +142,7 @@ func _run() -> void:
 		print("GODOT_SIX_ACT_PASS")
 		print("GODOT_SLICE_PASS")
 		print("GODOT_GOLD_EDITION_PASS")
+		print("GODOT_PLATINUM_PASS")
 		quit(0)
 	else:
 		print("GODOT_SLICE_FAIL ", failures)
@@ -180,6 +198,11 @@ func _gold_controller(p) -> void:
 	check(p._shot_aim.is_equal_approx(Vector2.RIGHT), "Deck trigger queues an eight-way shot")
 	p._physics_process(DT)
 	check(p._cooldown > 0 and p._hitstop > 0, "Deck trigger fires the claw into a real bone tile")
+	check(p.flash_layer.visible and p.flash_ticks == 2, "Cyan flash on the firing frame")
+	p._physics_process(DT)
+	check(p.flash_layer.visible and p.flash_ticks == 1, "Cyan flash on the second frozen frame")
+	p._physics_process(DT)
+	check(not p.flash_layer.visible, "Cyan flash ends when movement resumes")
 	fire.axis_value = 0.0
 	p._unhandled_input(fire)
 	inputs._on_connection(3, false)
@@ -192,10 +215,14 @@ func _gold_assists(r, p, cells: Array) -> void:
 	escape.pressed = true
 	menu._input(escape)
 	check(paused and menu.visible, "Esc keeps current room and pauses")
+	check(menu.details.get_node("TelemetryStatus").text.contains(telemetry_file), "Menu displays the active export path")
+	var telemetry_ms: int = game.telemetry.active_ms()
+	await create_timer(0.05, true).timeout
+	check(game.telemetry.active_ms() == telemetry_ms, "Active telemetry clock freezes in pause")
 	var frozen: int = run.elapsed_ms()
 	clock_now += 500
 	check(run.elapsed_ms() == frozen, "Paused wall time excluded")
-	var patterns: CheckButton = menu.details.get_child(0).get_node("high_contrast")
+	var patterns: CheckButton = menu.details.get_node("AssistOptions/high_contrast")
 	patterns.button_pressed = true
 	var terrain: TileMapLayer = r.get_node("Terrain")
 	for i in cells.size():
@@ -216,15 +243,17 @@ func _gold_assists(r, p, cells: Array) -> void:
 	check(p.position == Vector2(237,149) and p.half_hearts == 10, "Base body can stand in acid")
 	place(p, Vector2(55,88))
 	p._fire(Vector2.RIGHT, false, DT)
+	check(not p.flash_layer.visible, "Zero hitstop has no cyan flash")
 	var capsule = game.get_node("Canvas/Overlay/Captions")
 	check(p._hitstop == 0 and capsule.visible and capsule.label.text.contains("hard recoil"), "Hard impact triggers captions without hitstop")
 	assist.configure({"speed_percent":100, "extra_hearts":false, "acid_safe":false, "captions":false,
 		"hitstop_reduction":0, "timer_hud":false}, false)
 	check(p.half_hearts == 6 and not capsule.visible, "Restore base assists")
 
-func _mouth() -> void:
+func _mouth(resume_checkpoint := false) -> void:
 	var r = game.room
 	var p = r.player
+	_check_room_materials(r)
 	check(r.number == 1 and game.ui.lines.room.text == "齿隙口腔", "Room 01 and locale")
 	check(p.is_on_floor() and p.cfg.simulation_hz == 60, "Calibrated controller landed")
 	place(p,Vector2(159,124))
@@ -244,12 +273,12 @@ func _mouth() -> void:
 	p._try_toggle()
 	check(not p.inflated and not p.octopus_unlocked, "Later gifts locked")
 	p._process_areas()
+	_check_flash(p, 3)
 	check(p.half_hearts == 4 and p.position == safe, "Spike costs a heart and returns to safety")
 	place(p,Vector2(211,115))
-	p._set_health(3)
 	p._process_areas()
 	check(has_fx(r,&"orange_heal_sparkle"), "Orange sparkle")
-	check(p.half_hearts == 5 and game.gathered.size() == 1 and not r.get_node("Orange").visible, "Orange heals exactly one heart")
+	check(p.half_hearts == 6 and game.gathered.size() == 1 and not r.get_node("Orange").visible, "Orange heals exactly one heart")
 	place(p,Vector2(231,128))
 	p._fire(Vector2.RIGHT,false,DT)
 	check(r.candle_lit and cues.has("shrimp_ignite_candle"), "Candle ray hit")
@@ -262,13 +291,18 @@ func _mouth() -> void:
 	p._unhandled_input(reset)
 	p._physics_process(DT)
 	check(p.position == p.room_spawn and r.get_node("Brittle").visible and p.shrimp_unlocked, "R resets room mechanisms")
+	place(p,Vector2(176,149))
+	p._process_areas()
+	check(p.half_hearts == 4, "Health deficit before the white altar")
 	place(p,Vector2(396,128))
 	p._process_areas()
 	check(has_fx(r,&"altar_white_cleanse"), "White altar column")
 	check(p.half_hearts == 6 and game._read_save().state.altar, "Altar restores and persists")
-	game.title()
-	game.ui.get_node("ui_continue").pressed.emit()
-	check(game.room.player.position.distance_to(Vector2(396,128)) < 1 and game.gathered.size() == 1, "Resume at altar with oranges")
+	if resume_checkpoint:
+		game.title()
+		game.telemetry_path = save_file + ".continue.jsonl"
+		game.ui.get_node("ui_continue").pressed.emit()
+		check(game.room.player.position.distance_to(Vector2(396,128)) < 1 and game.gathered.size() == 1, "Resume at altar with oranges")
 	clock_now += 1000
 	await enter_trigger(Vector2(459,128))
 	check(game.room.number == 2 and game._read_save().state.room == 2, "Mouth exit and transition save")
@@ -276,10 +310,11 @@ func _mouth() -> void:
 func _stomach() -> void:
 	var r = game.room
 	var p = r.player
+	_check_room_materials(r)
 	var terrain: TileMapLayer = r.get_node("Terrain")
 	var cells := [Vector2i(4,4),Vector2i(7,4),Vector2i(9,4),Vector2i(12,4)]
 	_gold_controller(p)
-	_gold_assists(r, p, cells)
+	await _gold_assists(r, p, cells)
 	var names := ["Hard Bone","Soft Flesh","Slick Hard","Mucus Soft"]
 	var feet := [Vector2(55,88),Vector2(103,88),Vector2(169,88),Vector2(217,88)]
 	for i in 4:
@@ -293,6 +328,8 @@ func _stomach() -> void:
 		check(p._ray(aim,2.5).get("collider") == terrain,"Ray hits authored wall " + names[i])
 		var fired: bool = p._fire(aim,false,DT)
 		check(has_fx(r,&"shrimp_hard_hitstop" if hard else &"shrimp_soft_muffle"), "Material impact animation")
+		if hard:
+			_check_flash(p, 2)
 		check(fired == hard and p._hitstop == (2 if hard else 0), "Recoil and hitstop " + names[i])
 		var kick: float = absf(p._pulse_vx) * DT * p._pulse_left
 		check(is_equal_approx(kick,80.0 if hard else 0.0), "Five-tile hard / zero soft impulse")
@@ -332,6 +369,7 @@ func has_fx(r, animation: StringName) -> bool:
 func _lung() -> void:
 	var r = game.room
 	var p = r.player
+	_check_room_materials(r)
 	await enter_trigger(Vector2(56,96))
 	check(p.puffer_unlocked and not p.octopus_unlocked and r.get_node("Companion").animation == &"cheer", "Puffer shrine")
 	place(p,Vector2(152,157))
@@ -351,6 +389,7 @@ func _lung() -> void:
 	check(p.in_wind and p.velocity.y < 0, "Vertical lung duct")
 	place(p,Vector2(281,111))
 	p._fire(Vector2.RIGHT,false,DT)
+	check(r.get_node("WindStream").material.get_shader_parameter("wind") == Vector2.RIGHT, "Wind shader follows the valve")
 	check(r.wind_sideways and r.get_node("Wind0").rotation > 1.5, "Valve switches wind and particle direction")
 	place(p,Vector2(332,90))
 	p._try_toggle()
@@ -379,13 +418,14 @@ func yank(r, feet: Vector2) -> void:
 func _heart() -> void:
 	var r = game.room
 	var p = r.player
+	_check_room_materials(r)
 	await enter_trigger(Vector2(56,112))
 	check(p.octopus_unlocked and p.puffer_unlocked, "Octopus shrine keeps preceding gift")
 	place(p,Vector2(209,155))
-	p._set_health(6)
+	var before_spike: int = p.half_hearts
 	p._try_toggle()
 	p._process_areas()
-	check(p.half_hearts == 5 and cues.has("puffer_spike_poke"), "Inflated spikes cost half a heart")
+	check(p.half_hearts == before_spike - 1 and cues.has("puffer_spike_poke"), "Inflated spikes cost half a heart")
 	place(p,Vector2(130,81))
 	p._hat = true
 	p._update_grip()
@@ -401,6 +441,7 @@ func _heart() -> void:
 func _brain() -> void:
 	var r = game.room
 	var p = r.player
+	_check_room_materials(r)
 	var layer: TileMapLayer = r.get_node("HiddenBone")
 	var reflection: TileMapLayer = r.get_node("ReflectedBone")
 	check(not layer.visible and layer.collision_enabled and reflection.visible and not reflection.collision_enabled, "Reality and reflection layers")
@@ -408,6 +449,11 @@ func _brain() -> void:
 	place(p,Vector2(122,54))
 	p.set_physics_process(true)
 	await ticks(5)
+	var reveal: float = r.get_node("Reflection").material.get_shader_parameter("reveal")
+	check(reveal > 0.0, "Three remains drive a live reveal envelope")
+	assist.configure({"flash_reduction":50}, false)
+	check(is_equal_approx(r.get_node("Reflection").material.get_shader_parameter("reveal"), reveal * 0.5), "Reveal attenuation")
+	assist.configure({"flash_reduction":0}, false)
 	for i in 3:
 		var living = r.get_node("Spirit%d" % i)
 		var bones = r.get_node("Remains%d" % i)
@@ -417,9 +463,14 @@ func _brain() -> void:
 	await ticks(52)
 	for i in 3:
 		check(r.get_node("Remains%d" % i).animation == &"skeleton_idle", "Skeleton settles %d" % i)
+	check(is_zero_approx(r.get_node("Reflection").material.get_shader_parameter("reveal")), "Reveal decays to zero")
 	check(has_fx(r,&"mirror_ripple"), "Standing on mirror bone emits ripples")
 	check(p.is_on_floor() and absf(p.position.y-80) < 0.5, "Player lands on the invisible bridge")
 	check(p._ray(Vector2.DOWN,0.15).get("collider") == layer, "Bridge contact is physical")
+	Input.action_press("ui_right")
+	await ticks(24)
+	Input.action_release("ui_right")
+	check(r.crossed, "Walk one tile along the real mirror support")
 	place(p,Vector2(149,80))
 	check(p._fire(Vector2.RIGHT,false,DT) and p._hitstop == 2, "Reflected wall grants hard recoil")
 	var eye = r.get_node("Interior/Gaze/AbyssEye")
@@ -446,6 +497,7 @@ func _brain() -> void:
 func _chase() -> void:
 	var r = game.room
 	var p = r.player
+	_check_room_materials(r)
 	var boss = r.get_node("WhaleGhost")
 	check(p.shrimp_unlocked and p.puffer_unlocked and p.octopus_unlocked, "All gifts carried into chase")
 	boss.set_physics_process(false)
@@ -492,5 +544,102 @@ func _chase() -> void:
 	await enter_trigger(Vector2(1038,128))
 	check(game.ui.mode == "complete" and game.ui.lines.end.text == "Daybreak on the shore"
 		and game.ui.lines.gathered.text.contains("Spirits 3/3"), "Coast and English stats")
+	_check_effect(game.ui.get_node("Coast"), 8, "dawn", 0.80)
 	game.ui.get_node("slice_lang").pressed.emit()
 	check(game.ui.lines.end.text == "海岸破晓" and game.ui.lines.gathered.text.contains("橘子 1"), "Chinese ending stats")
+
+func _check_effect(item: CanvasItem, index: int, param: String, base: float) -> void:
+	var mat := item.material as ShaderMaterial
+	check(mat != null and mat.shader.resource_path.get_file().begins_with("%02d_" % index),
+		"Live shader %d on %s" % [index,item.name])
+	if mat == null:
+		return
+	for reduction in [0,50,100,0]:
+		assist.configure({"flash_reduction":reduction}, false)
+		check(is_equal_approx(mat.get_shader_parameter(param), base * (1.0 - reduction / 100.0)),
+			"%s follows %d%% reduction" % [param,reduction])
+	check(item.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Nearest pixels on " + String(item.name))
+
+func _check_flash(p, mode: int) -> void:
+	check(p.flash_layer.material.get_shader_parameter("flash_mode") == mode and p.flash_layer.visible, "Resolved impact mode %d" % mode)
+	assist.configure({"flash_reduction":50}, false)
+	check(is_equal_approx(p.flash_layer.self_modulate.a, 0.5), "Half flash blends over the original body")
+	assist.configure({"flash_reduction":100}, false)
+	check(not p.flash_layer.visible and p.body_sprite.visible, "Zero flash preserves the player")
+	assist.configure({"flash_reduction":0}, false)
+
+func _check_room_materials(r) -> void:
+	check(r.player.body_sprite.material.shader == r.player.IMPACT_SHADER, "Player feedback material")
+	for path in ["Orange/Art","Anchor/Art","Altar/Art"]:
+		if r.has_node(path):
+			_check_effect(r.get_node(path), 7, "outline", 0.88)
+	if r.number < 6:
+		var names := ["Caustics","AcidSurface","WindStream","HeartPulse","Reflection"]
+		var region = r.get_node(names[r.number - 1])
+		check(region.texture == region.source.get_texture() and region.source.size == region.source_rect.size
+			and (region.source.canvas_cull_mask & region.visibility_layer) == 0, "Native-size source excludes its own output")
+	match r.number:
+		1: _check_effect(r.get_node("Caustics"), 1, "strength", 0.72)
+		4: _check_effect(r.get_node("HeartPulse"), 4, "pressure", 0.84)
+		2: _check_effect(r.get_node("AcidSurface"), 2, "strength", 0.83)
+		3: _check_effect(r.get_node("WindStream"), 3, "strength", 0.78)
+		5: _check_effect(r.get_node("Reflection"), 5, "ripple_px", 2.0)
+		6:
+			var boss = r.get_node("WhaleGhost")
+			_check_effect(boss.head, 6, "aura", 0.86)
+			check(boss.head.material.get_shader_parameter("head_mask") == 1.0, "Head mask")
+			for segment in boss.segments:
+				_check_effect(segment, 6, "aura", 0.86)
+				check(segment.material != boss.head.material and segment.material.get_shader_parameter("head_mask") == 0.0, "Independent spectral body mask")
+
+func _read_events(path: String) -> Array:
+	var rows := []
+	var file := FileAccess.open(path, FileAccess.READ)
+	check(file != null, "Open engine output " + path)
+	if file == null:
+		return rows
+	var ms := 0
+	var csv_trace := path.ends_with(".csv")
+	if csv_trace:
+		check(file.get_csv_line() == PackedStringArray(["sid","seq","ms","room","action","data"]), "Action CSV header")
+	while file.get_position() < file.get_length():
+		var row: Variant
+		if csv_trace:
+			var fields := file.get_csv_line()
+			check(fields.size() == 6, "Action CSV columns")
+			if fields.size() != 6:
+				break
+			row = {"sid":fields[0], "seq":int(fields[1]), "ms":int(fields[2]),
+				"room":fields[3], "event":fields[4], "data":JSON.parse_string(fields[5])}
+		else:
+			row = JSON.parse_string(file.get_line())
+		check(row is Dictionary, "One JSON object per line")
+		if not row is Dictionary:
+			break
+		check(row.sid == game.telemetry.sid and row.seq == rows.size() + 1 and row.ms >= ms, "Ordered runtime events")
+		ms = int(row.ms)
+		rows.append(row)
+	file.close()
+	return rows
+
+func _verify_telemetry() -> void:
+	var required := {"shrimp_shot":"G02","player_damage":"G01","ability_unlock":"G03","anchor_yank":"G04",
+		"mirror_cross":"G05","boss_contact":"G06","orange_collect":"G01","room_reset":"G01"}
+	for path in [telemetry_file, telemetry_file.get_basename() + ".actions.csv"]:
+		var rows := _read_events(path)
+		if rows.is_empty():
+			check(false, "Nonempty six-act session")
+			continue
+		var entered := []
+		var exited := []
+		for row in rows:
+			if row.event == "room_enter":
+				entered.append(row.room)
+			elif row.event == "room_leave" and row.data.result == "cleared":
+				exited.append(row.room)
+			elif path != telemetry_file and required.get(row.event) == row.room:
+				required.erase(row.event)
+		check(rows[0].event == "session_start" and rows[0].ms == 0 and rows[0].data.source == "runtime"
+			and rows[-1].event == "session_end" and rows[-1].data.result == "coast", "Session brackets")
+		check(entered == ["G01","G02","G03","G04","G05","G06"] and exited == entered, "Six real room visits")
+	check(required.is_empty(), "Missing runtime actions " + str(required.keys()))

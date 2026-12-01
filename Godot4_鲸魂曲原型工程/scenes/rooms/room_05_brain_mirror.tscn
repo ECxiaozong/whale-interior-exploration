@@ -1,4 +1,7 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/05_brain_mirror_water_reflection.gdshader" id="atmosphere"]
+[ext_resource type="Script" path="res://scripts/pixel_region.gd" id="pixel_region"]
 
 [ext_resource type="Script" path="res://scripts/brain_room.gd" id="room"]
 
@@ -12,8 +15,6 @@
 
 [ext_resource type="Script" path="res://scripts/markers.gd" id="glyph"]
 
-[ext_resource type="Shader" path="res://scripts/mirror.gdshader" id="mirror"]
-
 [ext_resource type="SpriteFrames" path="res://assets/npc/spirits_and_skeletons/shrimp_spirit.tres" id="sp0"]
 
 [ext_resource type="SpriteFrames" path="res://assets/npc/spirits_and_skeletons/puffer_spirit.tres" id="sp1"]
@@ -22,8 +23,10 @@
 
 [ext_resource type="SpriteFrames" path="res://assets/npc/ambient_creatures/ambient_creatures.tres" id="fauna"]
 
-[sub_resource type="ShaderMaterial" id="Glass"]
-shader = ExtResource("mirror")
+[sub_resource type="ShaderMaterial" id="Atmosphere"]
+resource_local_to_scene = true
+shader = ExtResource("atmosphere")
+shader_parameter/waterline = 0.623
 
 [sub_resource type="RectangleShape2D" id="R112x8"]
 size = Vector2(112, 8)
@@ -56,15 +59,20 @@ tile_set = ExtResource("tiles")
 tile_map_data = PackedByteArray("AAAGAAUAAAAAAAAAAAAHAAUAAAABAAAAAAAIAAUAAAABAAAAAAAJAAUAAAABAAAAAAAKAAUAAAABAAAAAAALAAUAAAABAAAAAAAMAAUAAAACAAAAAAAKAAQAAAAAAAAAAAA=")
 visible = false
 
-[node name="Reflection" type="ColorRect" parent="."]
-offset_top = 112.0
-offset_right = 320.0
-offset_bottom = 180.0
-mouse_filter = 2
+[node name="Reflection" type="Sprite2D" parent="."]
+visibility_layer = 2
+texture_filter = 1
+centered = false
+position = Vector2(0, 112)
+region_enabled = true
+region_rect = Rect2(0, 112, 320, 68)
 z_index = 12
-material = SubResource("Glass")
+material = SubResource("Atmosphere")
+script = ExtResource("pixel_region")
+source_rect = Rect2i(0, 0, 320, 180)
 
 [node name="ReflectedBone" type="TileMapLayer" parent="."]
+visibility_layer = 2
 tile_set = ExtResource("tiles")
 tile_map_data = PackedByteArray("AAAGAAUAAAAAAAAAAAAHAAUAAAABAAAAAAAIAAUAAAABAAAAAAAJAAUAAAABAAAAAAAKAAUAAAABAAAAAAALAAUAAAABAAAAAAAMAAUAAAACAAAAAAAKAAQAAAAAAAAAAAA=")
 collision_enabled = false
@@ -148,6 +156,7 @@ limit_bottom = 180
 position_smoothing_enabled = false
 
 [node name="Spirit0" type="AnimatedSprite2D" parent="."]
+visibility_layer = 2
 position = Vector2(109, 75)
 sprite_frames = ExtResource("sp0")
 animation = &"idle"
@@ -156,6 +165,7 @@ z_index = 14
 scale = Vector2(0.75, 0.75)
 
 [node name="Remains0" type="AnimatedSprite2D" parent="."]
+visibility_layer = 2
 position = Vector2(109, 149)
 sprite_frames = ExtResource("sp0")
 animation = &"idle"
@@ -164,6 +174,7 @@ z_index = 15
 scale = Vector2(0.75, -0.75)
 
 [node name="Spirit1" type="AnimatedSprite2D" parent="."]
+visibility_layer = 2
 position = Vector2(157, 75)
 sprite_frames = ExtResource("sp1")
 animation = &"idle"
@@ -172,6 +183,7 @@ z_index = 14
 scale = Vector2(0.75, 0.75)
 
 [node name="Remains1" type="AnimatedSprite2D" parent="."]
+visibility_layer = 2
 position = Vector2(157, 149)
 sprite_frames = ExtResource("sp1")
 animation = &"idle"
@@ -180,6 +192,7 @@ z_index = 15
 scale = Vector2(0.75, -0.75)
 
 [node name="Spirit2" type="AnimatedSprite2D" parent="."]
+visibility_layer = 2
 position = Vector2(205, 75)
 sprite_frames = ExtResource("sp2")
 animation = &"idle"
@@ -188,6 +201,7 @@ z_index = 14
 scale = Vector2(0.75, 0.75)
 
 [node name="Remains2" type="AnimatedSprite2D" parent="."]
+visibility_layer = 2
 position = Vector2(205, 149)
 sprite_frames = ExtResource("sp2")
 animation = &"idle"

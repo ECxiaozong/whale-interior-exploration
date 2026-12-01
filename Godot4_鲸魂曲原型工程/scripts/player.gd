@@ -1,5 +1,6 @@
 extends CharacterBody2D
 ## Feet are the simulation origin. Velocities in the calibration file are in tiles/second.
+signal observed(event: String, data: Dictionary)
 signal orange_taken(area: Area2D)
 signal altar_touched(area: Area2D)
 signal shot_impact(target: Object, contact: Vector2)
@@ -16,6 +17,9 @@ const CALIBRATION := "res://assets/data/physics_calibrated.json"
 @onready var records = get_node("/root/WRRun")
 var pad_trigger_down := false
 @onready var body_sprite: AnimatedSprite2D = $Visual/Body
+const IMPACT_SHADER := preload("res://assets/shaders/07_hitstop_flash_and_pixel_outline.gdshader")
+var flash_layer: Sprite2D
+var flash_ticks := 0
 var coyote := 0.0
 var buffer := 0.0
 var stable_frames := 0
@@ -107,6 +111,13 @@ func _ready() -> void:
 	_shape = RectangleShape2D.new()
 	_shape_node.shape = _shape
 	_visual = get_node_or_null("Visual") as Node2D
+	assist.bind_effect(body_sprite, IMPACT_SHADER, {"outline":0.0})
+	flash_layer = Sprite2D.new()
+	body_sprite.add_child(flash_layer)
+	assist.bind_effect(flash_layer, IMPACT_SHADER, {"outline":0.0})
+	flash_layer.hide()
+	body_sprite.frame_changed.connect(_sync_flash)
+	assist.settings_changed.connect(_sync_flash)
 	_set_size(false)
 	# 矩形保留微小求解间隙，使本体可通过整 1 格白盒通道。
 	safe_margin = tile * 0.001
@@ -158,9 +169,30 @@ func _apply_health_limit() -> void:
 	if limit != health_limit:
 		var full := half_hearts == health_limit
 		health_limit = limit
-		_set_health(limit if full else half_hearts)
+		_change_health(limit if full else half_hearts, "capacity")
+
+func _sync_flash() -> void:
+	flash_layer.visible = flash_ticks > 0 and assist.flash_reduction < 100
+	if flash_layer.visible:
+		var frames := body_sprite.sprite_frames
+		if not frames.has_animation(body_sprite.animation) or body_sprite.frame >= frames.get_frame_count(body_sprite.animation):
+			flash_layer.hide()
+			return
+		flash_layer.self_modulate.a = assist.flash_alpha(1.0)
+		flash_layer.texture = body_sprite.sprite_frames.get_frame_texture(body_sprite.animation, body_sprite.frame)
+		flash_layer.centered = body_sprite.centered
+		flash_layer.offset = body_sprite.offset
+		flash_layer.flip_h = body_sprite.flip_h
+
+func _impact_flash(mode: int, frames: int) -> void:
+	flash_ticks = frames
+	flash_layer.material.set_shader_parameter("flash_mode", mode)
+	_sync_flash()
 
 func _physics_process(dt: float) -> void:
+	if flash_ticks > 0:
+		flash_ticks -= 1
+		_sync_flash()
 	if _reset_requested:
 		reset_room()
 		return
@@ -334,7 +366,12 @@ func _launch_speed(height: float, dt: float) -> float:
 func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	var hit := _ray(aim, float(cfg.shrimp.reach_tiles))
 	var target: Object = hit.get("collider")
-	var hard := target != null and bool(_material(hit)[0])
+	var traits := _material(hit)
+	var hard := target != null and bool(traits[0])
+	var surface := "air"
+	if target != null:
+		surface = ("hard_" if hard else "soft_") + ("rough" if traits[1] else "smooth")
+	observed.emit("shrimp_shot", {"surface":surface, "wet":wet, "recoil":hard or (target == null and air_shot_ready)})
 	var impact: Vector2 = hit.get("position", _center() + aim * tile * 2.5)
 	var cue := "shrimp_shoot_water" if wet else "shrimp_shoot_air"
 	if target != null:
@@ -364,6 +401,8 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	_pulse_left = int(cfg.shrimp.pulse_frames)
 	_pulse_vx = recoil.x * distance * tile / (_pulse_left * dt)
 	_hitstop = assist.hitstop_frames(int(cfg.shrimp.hitstop_frames)) if hard else 0
+	if hard:
+		_impact_flash(2, _hitstop)
 	if _grip != null and _hat:
 		if _is_heavy(_grip):
 			# K17：只接受已获反冲的八向射击。单独长按仍保持重门/栓的碰撞。
@@ -557,6 +596,7 @@ func _process_areas() -> bool:
 	for hit in contacts:
 		var area := hit.collider as Area2D
 		if area.is_in_group("fatal_crush"):
+			_change_health(0, "crush")
 			_die()
 			return true
 		if area.is_in_group("fall_return"):
@@ -568,7 +608,7 @@ func _process_areas() -> bool:
 				FX.play(room_root, &"acid_splash_bubble", _center())
 			_inside_acid = true
 			if not inflated and assist.damage("acid", 2) > 0:
-				_hurt(2)
+				_hurt(2, "acid")
 				return true
 		if area.is_in_group("spike_pit"):
 			_spike_hit()
@@ -582,7 +622,7 @@ func _process_areas() -> bool:
 		if area.is_in_group("orange") and area.visible:
 			area.hide()
 			area.collision_layer = 0
-			_set_health(half_hearts + 2)
+			_change_health(half_hearts + 2, "orange")
 			sound("hippo_eat_orange")
 			_pose(&"eat_orange", 0.55)
 			orange_taken.emit(area)
@@ -591,7 +631,7 @@ func _process_areas() -> bool:
 			if altar != _inside_altar:
 				var marker := altar.get_node_or_null("Spawn") as Marker2D
 				altar_spawn = marker.global_position if marker != null else last_safe
-				_set_health(health_limit)
+				_change_health(health_limit, "altar")
 				altar_touched.emit(altar)
 	_inside_altar = altar
 	# 复位后是本体。免酸河豚站过的酸池底也不能作为本体的安全点。
@@ -620,7 +660,7 @@ func _spike_hit() -> void:
 	var puff := inflated
 	if puff and _invulnerable <= 0.0:
 		sound("puffer_spike_poke")
-	_hurt(1 if puff else 2)
+	_hurt(1 if puff else 2, "spike")
 	if puff:
 		_pose(&"spike_poke", 0.16)
 
@@ -628,13 +668,14 @@ func body_rect() -> Rect2:
 	return Rect2(_center() - _shape.size * 0.5, _shape.size)
 
 func take_whale_hit() -> void:
-	_hurt(2, false)
+	_hurt(2, "head", false)
 
-func _hurt(amount: int, return_to_ground: bool = true) -> void:
+func _hurt(amount: int, cause: String, return_to_ground: bool = true) -> void:
 	if _invulnerable <= 0.0:
+		_impact_flash(3, 7)
 		records.record_event("hurt")
 		FX.play(room_root, &"hippo_hurt_flash", _center()).modulate.a = assist.flash_alpha(1.0)
-		_set_health(half_hearts - amount)
+		_change_health(half_hearts - amount, cause)
 		_invulnerable = float(cfg.health.invulnerability_seconds)
 		sound("hippo_hurt")
 		_pose(&"hurt", 0.18)
@@ -644,6 +685,14 @@ func _hurt(amount: int, return_to_ground: bool = true) -> void:
 	if return_to_ground:
 		_respawn_at(last_safe)
 
+func _change_health(value: int, cause: String) -> void:
+	var before := half_hearts
+	_set_health(value)
+	var data := {"cause":cause, "before":before, "after":half_hearts, "limit":health_limit}
+	if cause in ["head","spike","acid","crush"]:
+		observed.emit("player_damage", data)
+	observed.emit("health_change", data)
+
 func _set_health(value: int) -> void:
 	half_hearts = clampi(value, 0, health_limit)
 	health_changed.emit(half_hearts)
@@ -652,12 +701,13 @@ func _die() -> void:
 	records.record_event("death")
 	sound("hippo_death")
 	_reset_objects()
-	_set_health(health_limit)
+	_change_health(health_limit, "respawn")
 	last_safe = altar_spawn
 	_respawn_at(altar_spawn)
 	respawned_at_altar.emit()
 
 func reset_room() -> void:
+	observed.emit("room_reset", {})
 	_reset_objects()
 	last_safe = room_spawn
 	_respawn_at(room_spawn)
@@ -759,3 +809,4 @@ func _update_visual() -> void:
 	if still_frame >= 0:
 		body_sprite.pause()
 		body_sprite.frame = still_frame
+	_sync_flash()

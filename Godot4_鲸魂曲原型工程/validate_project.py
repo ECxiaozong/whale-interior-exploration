@@ -5,6 +5,8 @@ import base64
 import csv
 import hashlib
 import json
+import os
+import tempfile
 import re
 import shutil
 import struct
@@ -339,6 +341,28 @@ def verify_gold(project, dimensions, legacy):
     require("uniform int material_kind" in shader and "uniform float strength" in shader, "Pattern uniforms")
 
 
+def verify_platinum():
+    library = ROOT.parent / "Godot4_像素着色器与氛围特效库/shaders"
+    originals = sorted(library.glob("*.gdshader"))
+    copies = sorted((ROOT / "assets/shaders").glob("*.gdshader"))
+    require(len(originals) == len(copies) == 8, "Expected eight shader sources and eight copies")
+    for i, (src, dst) in enumerate(zip(originals, copies), 1):
+        require(src.name.startswith(f"{i:02}_") and src.name == dst.name and
+                src.read_bytes() == dst.read_bytes(), f"Shader copy differs: {dst.name}")
+    for i, room in enumerate(ROOMS, 1):
+        scene = resource(f"scenes/rooms/{room}.tscn").read_text()
+        require(f'path="res://assets/shaders/{copies[i-1].name}" id="atmosphere"' in scene, room)
+        if i == 6:
+            require(re.search(r'\[node name="WhaleGhost"[^\[]+spectral_shader = ExtResource\("atmosphere"\)', scene), room)
+        else:
+            name = {1:"Caustics", 2:"AcidSurface", 3:"WindStream", 4:"HeartPulse", 5:"Reflection"}[i]
+            require('shader = ExtResource("atmosphere")' in scene and
+                    re.search(rf'\[node name="{name}"[^\[]+material = SubResource\("Atmosphere"\)', scene), room)
+    for file, index in [("player", 7), ("prop", 7), ("coast", 8)]:
+        require(str(copies[index-1].relative_to(ROOT)) in resource(f"scripts/{file}.gd").read_text(), file)
+    resource("scripts/telemetry_logger.gd")
+
+
 def verify():
     project = resource("project.godot").read_text()
     for setting in ('run/main_scene="res://scenes/main.tscn"', 'viewport_width=320', 'viewport_height=180',
@@ -377,6 +401,8 @@ def verify():
     require(cfg["tile_px"] == 16 and cfg["simulation_hz"] == 60 and cfg["shrimp"]["hitstop_frames"] == 2, cfg)
     resource("assets/data/02_Godot4_玩家控制器与2x2材质原型.gd")
     resource("tests/verify_vertical_slice.gd")
+    verify_platinum()
+    print("STATIC_PLATINUM_PASS | 8 byte-identical shaders | six room bindings | local telemetry", flush=True)
     print(f"STATIC_SIX_ACT_PASS | {len(dimensions)} PNG | 52 player + 104 NPC/Boss + 68 VFX frames | 38 verified WAV | "
           "204 atlas cells | 6 rooms + 6 BGM | EN + zh_CN", flush=True)
     print("STATIC_SLICE_PASS", flush=True)
@@ -385,28 +411,54 @@ def verify():
 
 def run_engine(binary):
     binary = shutil.which(binary) or str(Path(binary).expanduser().resolve())
-    if not (ROOT / ".godot").exists():
-        # Warm up .godot/imported on a fresh checkout so custom theme fonts load cleanly on the checked import.
-        warm = subprocess.run([binary, "--headless", "--path", str(ROOT), "--import"],
-                              cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              text=True, errors="replace", timeout=180)
-        if warm.returncode in (-6, 134):
-            raise RuntimeError("Godot stopped with SIGABRT. On sandboxed macOS, check the crash report "
-                               "for _RegisterApplication; run --godot on the host to verify physics.")
-    for args in (["--import"], ["--script", "res://tests/verify_vertical_slice.gd"]):
-        command = [binary, "--headless", "--path", str(ROOT), *args]
-        proc = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              text=True, errors="replace", timeout=180)
-        print(proc.stdout, end="")
+    cold = not (ROOT / ".godot/imported").is_dir()
+    outputs = ROOT / ".godot/platinum"
+    outputs.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="run-", dir=outputs))
+    print(f"Validation output: {work}", flush=True)
+    log = work / "six-act.jsonl"
+    env = dict(os.environ, TMPDIR=str(work), XDG_DATA_HOME=str(work), XDG_CACHE_HOME=str(work),
+               XDG_CONFIG_HOME=str(work), PYTHONDONTWRITEBYTECODE="1")
+    # macOS also resolves its Library paths relative to the child's home.
+    env["HOME"] = str(work)
+    env["CFFIXED_USER_HOME"] = str(work)
+    base = [binary, "--headless", "--path", str(ROOT), "--log-file", str(work / "godot.log")]
+    def launch(args):
+        proc = subprocess.run(base + args, cwd=ROOT, env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, errors="replace", timeout=180)
+        # Publish platinum only after process shutdown and the real analyzer.
+        print(proc.stdout.replace("GODOT_PLATINUM_PASS", "[engine assertions passed]"), end="")
         if proc.returncode in (-6, 134):
-            raise RuntimeError("Godot stopped with SIGABRT. On sandboxed macOS, check the crash report "
-                               "for _RegisterApplication; run --godot on the host to verify physics.")
-        require(proc.returncode == 0 and not re.search(r"(?:SCRIPT ERROR|ERROR):", proc.stdout), command)
-        if "--script" in args:
-            require({"GODOT_SIX_ACT_PASS", "GODOT_SLICE_PASS", "GODOT_GOLD_EDITION_PASS"} <= set(proc.stdout.splitlines()),
-                    "Missing engine pass markers")
-        require(not re.search(r"leaked|resources still in use|orphan.*RID", proc.stdout, re.I),
+            raise RuntimeError("Godot stopped with SIGABRT. On sandboxed macOS run --godot on the host.")
+        require(proc.returncode == 0, f"Godot exited {proc.returncode}: {args}")
+        return proc.stdout
+
+    if cold:
+        launch(["--import"])
+    for args in (["--import"], ["--script", "res://tests/verify_vertical_slice.gd",
+                                "--", "--telemetry-path=" + str(log)]):
+        output = launch(args)
+        require(not re.search(r"(?:SCRIPT ERROR|ERROR):", output), args)
+        require(not re.search(r"leaked|resources still in use|orphan.*RID", output, re.I),
                 "Godot reported a resource leak")
+    markers = {"GODOT_SIX_ACT_PASS", "GODOT_SLICE_PASS", "GODOT_GOLD_EDITION_PASS", "GODOT_PLATINUM_PASS"}
+    require(markers <= set(output.splitlines()), "Missing engine pass markers")
+    kit = ROOT.parent / "出海宣发与Playtest套件"
+    # The official CLI calls telemetry_io.read_log (Draft 7 + ordered session checks)
+    # before generating a diagnosis. -B prevents writes in the external kit.
+    report = work / "diagnosis.md"
+    analyzer = kit / "04_Playtest_Log_and_30Room_Pacing_Analyzer.py"
+    command = [sys.executable, "-B", str(analyzer), "--analyze-telemetry", str(log), "--output", str(report)]
+    analysis = subprocess.run(command, cwd=work, env=env, capture_output=True, text=True, timeout=60)
+    require(analysis.returncode == 0 and report.is_file() and report.stat().st_size, analysis.stderr or "Missing diagnosis")
+    rows = [json.loads(line) for line in log.read_text().splitlines()]
+    solved = {(row["room"], row["data"]["rule"]) for row in rows if row["event"] == "rule_solved"}
+    require({("G04", "K17"), ("G05", "K13"), ("G06", "K17")} <= solved, "Missing resolved rule")
+    require({"acid","spike","head","altar","orange"} <=
+            {row["data"]["cause"] for row in rows if row["event"] == "health"}, "Missing resolved health")
+    require(any(row["event"] == "reset" for row in rows), "Missing manual reset")
+    print(f"Validated {len(rows)} engine records: {log}\nAnalyzer report: {report}")
+    print("GODOT_PLATINUM_PASS")
 
 
 if __name__ == "__main__":

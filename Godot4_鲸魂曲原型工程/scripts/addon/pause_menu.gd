@@ -9,6 +9,7 @@ var body := VBoxContainer.new()
 var details := VBoxContainer.new()
 var scroll := ScrollContainer.new()
 var catalog: Array
+var telemetry
 var ui: Control
 var select_language: Callable
 var to_title: Callable
@@ -41,7 +42,8 @@ func _ready() -> void:
 	language.item_selected.connect(_choose_language)
 	catalog = JSON.parse_string(FileAccess.get_file_as_string(CATALOG)).achievements
 
-func setup(interface_node: Control, set_language: Callable, title: Callable) -> void:
+func setup(interface_node: Control, set_language: Callable, title: Callable, logger: Node) -> void:
+	telemetry = logger
 	ui = interface_node
 	select_language = set_language
 	to_title = title
@@ -60,7 +62,22 @@ func _refresh() -> void:
 	resume.text = ui.localize("ui.resume")
 	language.tooltip_text = ui.localize("ui.language")
 	language.select(ui.LOCALES.find(ui.locale))
+	var status := Label.new()
+	status.name = "TelemetryStatus"
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var status_key := "ui.telemetry_off"
+	if telemetry.protocol != null:
+		status_key = "ui.telemetry_on"
+	elif telemetry.actions != null:
+		status_key = "ui.telemetry_actions"
+	status.text = ui.localize(status_key)
+	if telemetry.protocol != null or not telemetry.path.is_empty() and FileAccess.file_exists(telemetry.path):
+		status.text += "\n" + ProjectSettings.globalize_path(telemetry.path)
+	if telemetry.actions != null or not telemetry.action_path.is_empty() and FileAccess.file_exists(telemetry.action_path):
+		status.text += "\n" + ProjectSettings.globalize_path(telemetry.action_path)
+	details.add_child(status)
 	var options := Options.new()
+	options.name = "AssistOptions"
 	details.add_child(options)
 	options.populate(ui)
 	if ui.mode == "game":

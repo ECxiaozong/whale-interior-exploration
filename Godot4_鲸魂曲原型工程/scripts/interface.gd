@@ -1,6 +1,6 @@
 extends Control
 
-signal start_chosen(room_number: int)
+signal start_chosen(room_number: int, route: String)
 signal continue_chosen
 signal title_chosen
 signal language_chosen
@@ -141,13 +141,13 @@ func rebuild() -> void:
 		logo.tooltip_text = localize("ui.title")
 		add_child(logo)
 		panel(Rect2(7,2,306,33))
-		button("ui.start", Rect2(19,7,94,22), start_chosen.emit.bind(1)).grab_focus()
+		button("ui.start", Rect2(19,7,94,22), start_chosen.emit.bind(1, "continuous")).grab_focus()
 		button("ui.continue", Rect2(116,7,94,22), continue_chosen.emit).disabled = not has_save
 		button("slice.lang", Rect2(213,7,87,22), language_chosen.emit)
 		panel(Rect2(7,134,306,45))
 		caption("rooms", localize("slice.rooms"), Rect2(20,135,276,16), 10, AQUA)
 		for n in range(1,7):
-			var act := button("slice.act%d" % n, Rect2(18+(n-1)*48,151,44,22), start_chosen.emit.bind(n))
+			var act := button("slice.act%d" % n, Rect2(18+(n-1)*48,151,44,22), start_chosen.emit.bind(n, "spot"))
 			act.tooltip_text = localize("slice.room%d" % n)
 	elif mode == "game":
 		caption("count", str(oranges), Rect2(115,1,17,18), 10, GOLD)
@@ -164,7 +164,7 @@ func rebuild() -> void:
 		panel(Rect2(8,106,304,71), &"AltarPanel")
 		caption("end", localize("slice.complete"), Rect2(20,109,178,20), 13, GOLD)
 		caption("gathered", localize("slice.stats"), Rect2(20,129,278,18), 10)
-		button("slice.replay", Rect2(19,149,98,21), start_chosen.emit.bind(1)).grab_focus()
+		button("slice.replay", Rect2(19,149,98,21), start_chosen.emit.bind(1, "continuous")).grab_focus()
 		button("slice.title_back", Rect2(123,149,68,21), title_chosen.emit)
 		button("slice.lang", Rect2(219,149,80,21), language_chosen.emit)
 	queue_redraw()
@@ -189,6 +189,8 @@ func _update_hint() -> void:
 		var label: Label = lines.hint
 		var value := localize(key)
 		if label.text != value:
+			if key in ["slice.anchor","brain.bridge"]:
+				room.observed.emit("hint", {"rule":"K17" if key == "slice.anchor" else "K13"})
 			_fit_text(label, value, 9, 271)
 			label.text = value
 

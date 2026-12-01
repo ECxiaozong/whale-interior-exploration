@@ -1,4 +1,8 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/pixel_region.gd" id="pixel_region"]
+
+[ext_resource type="Shader" path="res://assets/shaders/01_deepsea_caustics_godrays.gdshader" id="atmosphere"]
 
 [ext_resource type="Script" path="res://scripts/room.gd" id="room"]
 
@@ -17,6 +21,10 @@
 [ext_resource type="Script" path="res://scripts/key_sign.gd" id="keys"]
 
 [ext_resource type="SpriteFrames" path="res://assets/npc/spirits_and_skeletons/shrimp_spirit.tres" id="spirit"]
+
+[sub_resource type="ShaderMaterial" id="Atmosphere"]
+resource_local_to_scene = true
+shader = ExtResource("atmosphere")
 
 [sub_resource type="RectangleShape2D" id="R64x48"]
 size = Vector2(64, 48)
@@ -281,3 +289,13 @@ sprite_frames = ExtResource("spirit")
 animation = &"idle"
 autoplay = "idle"
 scale = Vector2(0.75,0.75)
+
+[node name="Caustics" type="Sprite2D" parent="."]
+visibility_layer = 2
+texture_filter = 1
+centered = false
+z_index = 20
+material = SubResource("Atmosphere")
+script = ExtResource("pixel_region")
+source_rect = Rect2i(0, 0, 320, 180)
+follow_camera = true

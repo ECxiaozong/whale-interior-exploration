@@ -5,10 +5,13 @@ const BODY := preload("res://assets/npc/whale_ghost_boss/whale_ghost_body_segmen
 const SPEC := "res://assets/npc/whale_ghost_boss/whale_ghost_head.json"
 const BODY_SPEC := "res://assets/npc/whale_ghost_boss/whale_ghost_body.json"
 const CHAIN := ["shoulder","ribcage","ribcage","peduncle","flukes"]
+@export var spectral_shader: Shader
 var body_tracks: Dictionary
 var frames: Dictionary
 var head := AnimatedSprite2D.new()
 var segments: Array[Sprite2D] = []
+var touching_head := false
+var touching_body := false
 var held_left := 0.0
 var beat := 0.0
 var age := 0.0
@@ -27,13 +30,19 @@ func _ready() -> void:
 		segment.flip_h = true
 		segment.modulate.a = 0.62
 		add_child(segment)
+		var mat: ShaderMaterial = get_node("/root/AccessibilityManager").bind_effect(segment, spectral_shader, {"aura":0.86})
+		mat.set_shader_parameter("head_mask", 0.0)
 		segments.append(segment)
 	head.sprite_frames = HEAD
 	head.flip_h = true
 	add_child(head)
+	var head_mat: ShaderMaterial = get_node("/root/AccessibilityManager").bind_effect(head, spectral_shader, {"aura":0.86})
+	head_mat.set_shader_parameter("head_mask", 1.0)
 	reset_chase(player.position)
 
 func reset_chase(feet: Vector2) -> void:
+	touching_head = false
+	touching_body = false
 	position = feet - Vector2(116, 8)
 	held_left = 0.0
 	beat = 0.0
@@ -78,7 +87,21 @@ func _physics_process(dt: float) -> void:
 		position.y = drifting_y + 2.0 * sin(age * 3.0)
 	_pose_body()
 	var hull: Rect2 = player.body_rect()
-	if head_rect().intersects(hull) and player._invulnerable <= 0.0:
+	var on_head := head_rect().intersects(hull)
+	var on_body := false
+	for segment in segments:
+		# Transparent atlas padding belongs to neither contact surface.
+		var local_center := segment.to_local(hull.get_center())
+		if segment.get_rect().has_point(local_center) and segment.is_pixel_opaque(local_center):
+			on_body = true
+			break
+	if on_head and not touching_head:
+		get_parent().observed.emit("boss_contact", {"part":"head"})
+	if on_body and not touching_body:
+		get_parent().observed.emit("boss_contact", {"part":"body"})
+	touching_head = on_head
+	touching_body = on_body
+	if on_head and player._invulnerable <= 0.0:
 		player.sound("whale_ghost_roar")
 		player.take_whale_hit()
 		position.x = minf(position.x, player.position.x - 92.0)

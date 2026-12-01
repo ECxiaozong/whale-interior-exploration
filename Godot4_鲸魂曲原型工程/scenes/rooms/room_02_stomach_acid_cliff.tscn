@@ -1,4 +1,7 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/02_gastric_acid_surface_glow.gdshader" id="atmosphere"]
+[ext_resource type="Script" path="res://scripts/pixel_region.gd" id="pixel_region"]
 
 [ext_resource type="Script" path="res://scripts/room.gd" id="room"]
 
@@ -17,6 +20,11 @@
 [ext_resource type="Script" path="res://scripts/key_sign.gd" id="keys"]
 
 [ext_resource type="SpriteFrames" path="res://assets/vfx/vfx_world_magic.tres" id="world"]
+
+[sub_resource type="ShaderMaterial" id="Atmosphere"]
+resource_local_to_scene = true
+shader = ExtResource("atmosphere")
+shader_parameter/surface_y = 0.16
 
 [sub_resource type="RectangleShape2D" id="R80x30"]
 size = Vector2(80, 30)
@@ -279,3 +287,15 @@ sprite_frames = ExtResource("world")
 animation = &"wind_streak"
 autoplay = "wind_streak"
 rotation = 0
+
+[node name="AcidSurface" type="Sprite2D" parent="."]
+visibility_layer = 2
+texture_filter = 1
+centered = false
+position = Vector2(176, 124)
+region_enabled = true
+region_rect = Rect2(0, 0, 80, 36)
+z_index = 20
+material = SubResource("Atmosphere")
+script = ExtResource("pixel_region")
+source_rect = Rect2i(176, 124, 80, 36)

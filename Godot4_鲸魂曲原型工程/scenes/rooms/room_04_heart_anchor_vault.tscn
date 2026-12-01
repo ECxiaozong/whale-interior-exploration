@@ -1,4 +1,8 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/pixel_region.gd" id="pixel_region"]
+
+[ext_resource type="Shader" path="res://assets/shaders/04_heart_organ_pulse_vignette.gdshader" id="atmosphere"]
 
 [ext_resource type="Script" path="res://scripts/room.gd" id="room"]
 
@@ -19,6 +23,10 @@
 [ext_resource type="SpriteFrames" path="res://assets/npc/spirits_and_skeletons/octopus_spirit.tres" id="spirit"]
 
 [ext_resource type="Script" path="res://scripts/pulse_veins.gd" id="pulse"]
+
+[sub_resource type="ShaderMaterial" id="Atmosphere"]
+resource_local_to_scene = true
+shader = ExtResource("atmosphere")
 
 [sub_resource type="RectangleShape2D" id="R20x24"]
 size = Vector2(20, 24)
@@ -293,3 +301,13 @@ kind = "orange"
 [node name="SlickFins" type="TileMapLayer" parent="."]
 tile_set = ExtResource("tiles")
 tile_map_data = PackedByteArray("AAALAAYAAAAKAAUAAAALAAcAAAAKAAYAAAALAAgAAAAKAAYAAAALAAkAAAAKAAcAAAAPAAYAAAAAAAUAAAAPAAcAAAAAAAYAAAAPAAgAAAAAAAYAAAAPAAkAAAAAAAcAAAA=")
+
+[node name="HeartPulse" type="Sprite2D" parent="."]
+visibility_layer = 2
+texture_filter = 1
+centered = false
+z_index = 20
+material = SubResource("Atmosphere")
+script = ExtResource("pixel_region")
+source_rect = Rect2i(0, 0, 320, 180)
+follow_camera = true
