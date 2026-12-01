@@ -1,0 +1,342 @@
+{
+  "game": "Whale Requiem",
+  "provenance": "Art-directed offline reconstruction from Godot room data and game atlases",
+  "native": [
+    320,
+    180
+  ],
+  "output": [
+    1920,
+    1080
+  ],
+  "scale": 6,
+  "resample": "nearest",
+  "format": "PNG RGB8",
+  "hud_rectangles_native_xywh": [
+    [
+      0,
+      0,
+      320,
+      20
+    ],
+    [
+      0,
+      161,
+      320,
+      19
+    ]
+  ],
+  "scenes": [
+    {
+      "filename": "01_mouth_first_contrast.png",
+      "title": "Between the teeth",
+      "act": 1,
+      "room": "Godot4_鲸魂曲原型工程/scenes/rooms/room_01_mouth_teeth.tscn",
+      "camera_left_px": 127,
+      "spoiler": false,
+      "publication": "public selection",
+      "composition": "口腔橘子与水沟原位。齿隙光束照亮主角毛色。",
+      "hearts": 3,
+      "shield": false,
+      "abilities": {
+        "shrimp": "locked",
+        "puffer": "locked",
+        "octopus": "locked"
+      },
+      "oranges": 0,
+      "files": {
+        "with_hud": {
+          "path": "with_hud/01_mouth_first_contrast.png",
+          "bytes": 46897,
+          "sha256": "4223d73f42e1fc2e565bfb60474c6d02c297ac21a5be911a40a2798559125fc4"
+        },
+        "clean_no_hud": {
+          "path": "clean_no_hud/01_mouth_first_contrast.png",
+          "bytes": 44390,
+          "sha256": "4baf9579ebf2282945b3190a3ee2460f3184533eec7801c4ebfc09e22fb6fc05"
+        }
+      }
+    },
+    {
+      "filename": "02_shrimp_recoil_hitstop.png",
+      "title": "Hard contact",
+      "act": 1,
+      "room": "Godot4_鲸魂曲原型工程/scenes/rooms/room_01_mouth_teeth.tscn",
+      "camera_left_px": 160,
+      "spoiler": false,
+      "publication": "public selection",
+      "composition": "在脆骨边缘取八向射击中的右下方向，截取硬击后反冲的第一个空中姿势。",
+      "hearts": 3,
+      "shield": false,
+      "abilities": {
+        "shrimp": "active",
+        "puffer": "locked",
+        "octopus": "locked"
+      },
+      "oranges": 1,
+      "files": {
+        "with_hud": {
+          "path": "with_hud/02_shrimp_recoil_hitstop.png",
+          "bytes": 30838,
+          "sha256": "4f1099f21e3f54fc36e81f6c948062470f5d6b501e3687244d828cc25658b251"
+        },
+        "clean_no_hud": {
+          "path": "clean_no_hud/02_shrimp_recoil_hitstop.png",
+          "bytes": 27437,
+          "sha256": "806b5202f95f04aff35dd4f910866e9d4f111c628c4130d310686c11b25081d2"
+        }
+      }
+    },
+    {
+      "filename": "03_stomach_2x2_material_puzzle.png",
+      "title": "Four surfaces",
+      "act": 2,
+      "room": "Godot4_鲸魂曲原型工程/scenes/rooms/room_02_stomach_acid_cliff.tscn",
+      "camera_left_px": 40,
+      "spoiler": false,
+      "publication": "public selection",
+      "composition": "四种实墙样本编为二行二列，压板移至骨箱旁，酸池使用原房间范围。",
+      "hearts": 3,
+      "shield": false,
+      "abilities": {
+        "shrimp": "ready",
+        "puffer": "locked",
+        "octopus": "locked"
+      },
+      "oranges": 1,
+      "files": {
+        "with_hud": {
+          "path": "with_hud/03_stomach_2x2_material_puzzle.png",
+          "bytes": 50201,
+          "sha256": "09f2f1f4f5058be87af2fa34bd929e53b43ff9e8db5f47d555b5abd49a56a89b"
+        },
+        "clean_no_hud": {
+          "path": "clean_no_hud/03_stomach_2x2_material_puzzle.png",
+          "bytes": 49598,
+          "sha256": "159d545905637d27cc991c311a89e947bf064e9b6c10be9cdaa28f6e8136b3f0"
+        }
+      }
+    },
+    {
+      "filename": "04_puffer_acid_glide.png",
+      "title": "Across the acid",
+      "act": 2,
+      "room": "Godot4_鲸魂曲原型工程/scenes/rooms/room_02_stomach_acid_cliff.tscn",
+      "camera_left_px": 66,
+      "spoiler": false,
+      "publication": "public selection",
+      "composition": "展示已解锁能力返回酸池的状态。24 像素河豚静帧采用月牙眼，整景二倍近摄。",
+      "hearts": 3,
+      "shield": true,
+      "abilities": {
+        "shrimp": "ready",
+        "puffer": "active",
+        "octopus": "locked"
+      },
+      "oranges": 1,
+      "files": {
+        "with_hud": {
+          "path": "with_hud/04_puffer_acid_glide.png",
+          "bytes": 25806,
+          "sha256": "ccc4de4d75461e0a830cdc3e1333276001fd57c1470c203fa1e55819478f76ca"
+        },
+        "clean_no_hud": {
+          "path": "clean_no_hud/04_puffer_acid_glide.png",
+          "bytes": 20788,
+          "sha256": "557e2ec0cc59554de313e2c98490bb8fa55d42be40da3ccdd734e592796632ff"
+        }
+      }
+    },
+    {
+      "filename": "05_lung_deep_water_breach.png",
+      "title": "Breaking surface",
+      "act": 3,
+      "room": "Godot4_鲸魂曲原型工程/scenes/rooms/room_03_lung_wind_dive.tscn",
+      "camera_left_px": 62,
+      "spoiler": false,
+      "publication": "public selection",
+      "composition": "肺部水域与上升风场沿用房间坐标，破水位置取水池右缘。",
+      "hearts": 3,
+      "shield": true,
+      "abilities": {
+        "shrimp": "ready",
+        "puffer": "active",
+        "octopus": "locked"
+      },
+      "oranges": 2,
+      "files": {
+        "with_hud": {
+          "path": "with_hud/05_lung_deep_water_breach.png",
+          "bytes": 43091,
+          "sha256": "4672305ccb416eebc320c03c413f5b96330e1fb4d248037d6c89a963de492dc3"
+        },
+        "clean_no_hud": {
+          "path": "clean_no_hud/05_lung_deep_water_breach.png",
+          "bytes": 40526,
+          "sha256": "1386c0cdfcffd80a8611d062e562ddfff39e85b53d80e753ca4e5794fefef3a0"
+        }
+      }
+    },
+    {
+      "filename": "06_heart_octopus_ceiling.png",
+      "title": "Under the beam",
+      "act": 4,
+      "room": "Godot4_鲸魂曲原型工程/scenes/rooms/room_04_heart_anchor_vault.tscn",
+      "camera_left_px": 42,
+      "spoiler": false,
+      "publication": "public selection",
+      "composition": "步行动画叠加帽子图块后翻转，倒挂于心脏房骨梁，粘液鳍与尖刺使用房间坐标。",
+      "hearts": 3,
+      "shield": false,
+      "abilities": {
+        "shrimp": "ready",
+        "puffer": "ready",
+        "octopus": "active"
+      },
+      "oranges": 2,
+      "files": {
+        "with_hud": {
+          "path": "with_hud/06_heart_octopus_ceiling.png",
+          "bytes": 47495,
+          "sha256": "94b293bcbffc488fe4d4011a2324501d64ca9df5b32cb4189a2321b2bf1420a6"
+        },
+        "clean_no_hud": {
+          "path": "clean_no_hud/06_heart_octopus_ceiling.png",
+          "bytes": 45235,
+          "sha256": "259143f08f22a86d31a0057e3e1987593b2d56bd4a7b5eccfd7cc94e24496dc4"
+        }
+      }
+    },
+    {
+      "filename": "07_k17_heavy_anchor_yank.png",
+      "title": "Pull against the tide",
+      "act": 4,
+      "room": "Godot4_鲸魂曲原型工程/scenes/rooms/room_04_heart_anchor_vault.tscn",
+      "camera_left_px": 192,
+      "spoiler": false,
+      "publication": "public selection",
+      "composition": "锚槽与闸门原位，刻画两种能力同时生效的拔锚瞬间。",
+      "hearts": 3,
+      "shield": false,
+      "abilities": {
+        "shrimp": "active",
+        "puffer": "ready",
+        "octopus": "active"
+      },
+      "oranges": 2,
+      "files": {
+        "with_hud": {
+          "path": "with_hud/07_k17_heavy_anchor_yank.png",
+          "bytes": 29240,
+          "sha256": "1eef9588616b120a4f37652ebbdd60d8ffcc54b3050f32eb2cacf109316e3cd9"
+        },
+        "clean_no_hud": {
+          "path": "clean_no_hud/07_k17_heavy_anchor_yank.png",
+          "bytes": 25308,
+          "sha256": "92f24d72ba93c08e5fd09531c0cb75730f3547f149e4ce1383e3d5dae031b051"
+        }
+      }
+    },
+    {
+      "filename": "08_ancient_mural_and_altar.png",
+      "title": "The white altar",
+      "act": 1,
+      "room": "Godot4_鲸魂曲原型工程/scenes/rooms/room_01_mouth_teeth.tscn",
+      "camera_left_px": 160,
+      "spoiler": false,
+      "publication": "public selection",
+      "composition": "口腔白坛脉冲态，仅嵌入第一幅入鲸壁画，避开后续剧情。",
+      "hearts": 3,
+      "shield": false,
+      "abilities": {
+        "shrimp": "ready",
+        "puffer": "locked",
+        "octopus": "locked"
+      },
+      "oranges": 1,
+      "files": {
+        "with_hud": {
+          "path": "with_hud/08_ancient_mural_and_altar.png",
+          "bytes": 79688,
+          "sha256": "046adeeb28fcfc52b1ea378d70bf4b19cb9f5a787fb7269238cad6936f6c8436"
+        },
+        "clean_no_hud": {
+          "path": "clean_no_hud/08_ancient_mural_and_altar.png",
+          "bytes": 77323,
+          "sha256": "f2c85b41d0c0e3430d94f235c6e941d396ecc7ea99948f61821eeef1527385bb"
+        }
+      }
+    },
+    {
+      "filename": "09_SPOILER_brain_mirror_truth.png",
+      "title": "Beneath the mirror",
+      "act": 5,
+      "room": "Godot4_鲸魂曲原型工程/scenes/rooms/room_05_brain_mirror.tscn",
+      "camera_left_px": 0,
+      "spoiler": true,
+      "publication": "[SPOILER] jury / post-release",
+      "composition": "镜线、桥体、三组灵体和遗骨均读取第五幕坐标，瞳孔朝向主角。",
+      "hearts": 3,
+      "shield": false,
+      "abilities": {
+        "shrimp": "ready",
+        "puffer": "ready",
+        "octopus": "ready"
+      },
+      "oranges": 3,
+      "files": {
+        "with_hud": {
+          "path": "with_hud/09_SPOILER_brain_mirror_truth.png",
+          "bytes": 52781,
+          "sha256": "842a75bf84754faa14a18ad3a8c418ca0f94755781aa3cd43e14b342ce54ea1a"
+        },
+        "clean_no_hud": {
+          "path": "clean_no_hud/09_SPOILER_brain_mirror_truth.png",
+          "bytes": 50402,
+          "sha256": "d9329ba9c08db176b9b495f9defcc42ede5c55dfbcb5a941bbb0d9c30fd69959"
+        }
+      }
+    },
+    {
+      "filename": "10_SPOILER_whale_ghost_chase.png",
+      "title": "The closing jaws",
+      "act": 6,
+      "room": "Godot4_鲸魂曲原型工程/scenes/rooms/room_06_requiem_chase.tscn",
+      "camera_left_px": 304,
+      "spoiler": true,
+      "publication": "[SPOILER] jury / post-release",
+      "composition": "使用鲸魂接口连接五段躯干，三灵牵制姿态为同帧合围编排。",
+      "hearts": 3,
+      "shield": false,
+      "abilities": {
+        "shrimp": "ready",
+        "puffer": "ready",
+        "octopus": "ready"
+      },
+      "oranges": 4,
+      "files": {
+        "with_hud": {
+          "path": "with_hud/10_SPOILER_whale_ghost_chase.png",
+          "bytes": 61024,
+          "sha256": "cf84930416b1530d880ddcc14496acc2e9b8826f9c0d501e1748a5f5f6f049a9"
+        },
+        "clean_no_hud": {
+          "path": "clean_no_hud/10_SPOILER_whale_ghost_chase.png",
+          "bytes": 58211,
+          "sha256": "681e04058e360239a81d22b30c495272c54fee1490c62a93fe87515920767499"
+        }
+      }
+    }
+  ],
+  "contact_sheet": {
+    "path": "00_Steam商店十图预览接触表.png",
+    "bytes": 335113,
+    "sha256": "a492781f2d8e546f6db615d5743fcbd8dfcdc6aac1366d945b073354a04d556a",
+    "layout": [
+      5,
+      2
+    ],
+    "spoiler": true,
+    "publication": "[SPOILER] jury / post-release"
+  }
+}
