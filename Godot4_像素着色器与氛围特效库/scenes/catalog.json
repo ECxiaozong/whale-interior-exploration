@@ -1,0 +1,155 @@
+[
+  {
+    "cn": "口腔光井",
+    "en": "Caustic shafts",
+    "caption": "折射光穿过牙床，焦散沿组织表面游走。",
+    "color": "83DCCB",
+    "shader": "res://shaders/01_deepsea_caustics_godrays.gdshader",
+    "control": "strength",
+    "value": 0.72,
+    "max": 1,
+    "time": 1.8,
+    "crop": [166, 92],
+    "layers": [
+      ["res://assets/act1_mouth_far.png", 0, 0, "base"],
+      ["res://assets/act1_mouth_mid.png", 0, 0, "base"],
+      ["res://assets/act1_mouth_near.png", 0, 0, "base"],
+      ["res://assets/hippo.png", 153, 114, "base"]
+    ]
+  },
+  {
+    "cn": "胃酸潮线",
+    "en": "Acid tide",
+    "caption": "液面亮线标记危险边界，酸泡向上逸散。",
+    "color": "B7D77A",
+    "shader": "res://shaders/02_gastric_acid_surface_glow.gdshader",
+    "control": "strength",
+    "value": 0.83,
+    "max": 1,
+    "time": 1.8,
+    "crop": [170, 103],
+    "layers": [
+      ["res://assets/act2_stomach_far.png", 0, 0, "base"],
+      ["res://assets/act2_stomach_mid.png", 0, 0, "base"],
+      ["res://assets/act2_stomach_near.png", 0, 0, "base"],
+      ["res://assets/hippo.png", 145, 75, "base"]
+    ]
+  },
+  {
+    "cn": "肺管流场",
+    "en": "Bronchial drift",
+    "caption": "顺着长线与粒子亮头，读出气道的风向。",
+    "color": "9DD8E0",
+    "shader": "res://shaders/03_lung_wind_stream_distort.gdshader",
+    "control": "strength",
+    "value": 0.78,
+    "max": 1,
+    "time": 1.8,
+    "crop": [161, 90],
+    "layers": [
+      ["res://assets/act3_lung_far.png", 0, 0, "base"],
+      ["res://assets/act3_lung_mid.png", 0, 0, "base"],
+      ["res://assets/act3_lung_near.png", 0, 0, "base"],
+      ["res://assets/hippo.png", 141, 88, "base"]
+    ]
+  },
+  {
+    "cn": "双拍心室",
+    "en": "Ventricular pulse",
+    "caption": "每 0.625 秒一轮双拍，心肌向画面边缘收紧。",
+    "color": "F19C9C",
+    "shader": "res://shaders/04_heart_organ_pulse_vignette.gdshader",
+    "control": "pressure",
+    "value": 0.84,
+    "max": 1,
+    "time": 0.0375,
+    "crop": [67, 90],
+    "layers": [
+      ["res://assets/act4_heart_far.png", 0, 0, "base"],
+      ["res://assets/act4_heart_mid.png", 0, 0, "base"],
+      ["res://assets/act4_heart_near.png", 0, 0, "base"],
+      ["res://assets/hippo.png", 63, 109, "base"]
+    ]
+  },
+  {
+    "cn": "脑海镜面",
+    "en": "Cerebral mirror",
+    "caption": "水线下倒映巨眼，揭晓瞬间两侧色道错开。",
+    "color": "C3B2FA",
+    "shader": "res://shaders/05_brain_mirror_water_reflection.gdshader",
+    "control": "ripple_px",
+    "value": 2,
+    "max": 6,
+    "time": 0.9,
+    "crop": [162, 98],
+    "layers": [
+      ["res://assets/act5_brain_far.png", 0, 0, "base"],
+      ["res://assets/act5_brain_mid.png", 0, 0, "base"],
+      ["res://assets/act5_brain_near.png", 0, 0, "base"],
+      ["res://assets/eye_socket.png", 130, 50, "base"],
+      ["res://assets/eye_pupil.png", 154, 62, "base"],
+      ["res://assets/hippo.png", 223, 72, "base"]
+    ]
+  },
+  {
+    "cn": "鲸魂余焰",
+    "en": "Spectral anatomy",
+    "caption": "暖白骨面标记头部，冷青魂火透出躯干。",
+    "color": "93DEDF",
+    "shader": "res://shaders/06_whale_ghost_spectral_aura.gdshader",
+    "control": "aura",
+    "value": 0.86,
+    "max": 1,
+    "time": 0.65,
+    "crop": [112, 90],
+    "layers": [
+      ["res://assets/act6_requiem_far.png", 0, 0, "base"],
+      ["res://assets/act6_requiem_near.png", 0, 0, "base"],
+      ["res://assets/tail.png", 266, 59, "body"],
+      ["res://assets/ribs.png", 202, 59, "body"],
+      ["res://assets/shoulder.png", 138, 61, "body"],
+      ["res://assets/head.png", 42, 61, "head"]
+    ]
+  },
+  {
+    "cn": "冲击余像",
+    "en": "Impact response",
+    "caption": "冲击闪点亮轮廓，暖色细线标记可用机关。",
+    "color": "F0BC85",
+    "shader": "res://shaders/07_hitstop_flash_and_pixel_outline.gdshader",
+    "control": "outline",
+    "value": 0.88,
+    "max": 1,
+    "time": 0.6,
+    "crop": [161, 124],
+    "layers": [
+      ["res://assets/act1_mouth_far.png", 0, 0, "base"],
+      ["res://assets/act1_mouth_mid.png", 0, 0, "base"],
+      ["res://assets/act1_mouth_near.png", 0, 0, "base"],
+      ["res://assets/wall_2x2.png", 118, 141, "base"],
+      ["res://assets/wall_2x2.png", 150, 141, "base"],
+      ["res://assets/wall_2x2.png", 182, 141, "base"],
+      ["res://assets/hippo.png", 122, 109, "hero"],
+      ["res://assets/orange.png", 153, 122, "prop"],
+      ["res://assets/rust_anchor.png", 168, 108, "prop"],
+      ["res://assets/altar_white.png", 202, 107, "prop"]
+    ]
+  },
+  {
+    "cn": "破齿黎明",
+    "en": "First light",
+    "caption": "旭日从齿隙升起，深海冷调逐步转为暖金。",
+    "color": "EFD08D",
+    "shader": "res://shaders/08_coast_sunrise_bloom_palette.gdshader",
+    "control": "dawn",
+    "value": 0.8,
+    "max": 1,
+    "time": 0,
+    "crop": [192, 93],
+    "layers": [
+      ["res://assets/act6_requiem_far.png", 0, 0, "base"],
+      ["res://assets/act6_requiem_near.png", 0, 0, "base"],
+      ["res://assets/hippo.png", 155, 106, "base"]
+    ]
+  }
+]
