@@ -1,0 +1,66 @@
+name: Whale Requiem CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13']
+        node: ['22', '24']
+        include:
+          - python: '3.13'
+            node: '24'
+            full: true
+    env:
+      CI_KIT: 工程化CI与团队开发规范
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Clear reports from the checkout
+        run: rm -f "$CI_KIT/CI_HEALTH_REPORT.md" "$CI_KIT/ci_report.json"
+      - name: Install validator dependencies
+        run: |
+          python -m pip install 'Pillow==12.3.0' numpy scipy
+          sudo apt-get update -qq
+          sudo apt-get install -y glslc ffmpeg
+      - name: Install Chromium for the full gate
+        if: matrix.full == true
+        run: |
+          npm install --prefix "$RUNNER_TEMP/wr-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/wr-browser/node_modules/.bin/playwright" install --with-deps chromium
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/wr-browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+      - name: Run all validators
+        env:
+          MODE: ${{ matrix.full && '--full' || '--fast' }}
+        run: python "$CI_KIT/ci_verify_all.py" "$MODE"
+      - name: Lint changed PR assets
+        if: github.event_name == 'pull_request' && matrix.full == true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          set -o pipefail
+          git diff --no-renames --name-only -z --diff-filter=AMT "$BASE_SHA" HEAD -- |
+            xargs -0 -r python3 -B "$CI_KIT/team_asset_linter.py" --
+      - name: Upload health reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-python-${{ matrix.python }}-node-${{ matrix.node }}
+          path: |
+            工程化CI与团队开发规范/CI_HEALTH_REPORT.md
+            工程化CI与团队开发规范/ci_report.json
+          if-no-files-found: error
