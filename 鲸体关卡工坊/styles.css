@@ -1021,6 +1021,20 @@ canvas {
   font-size: 11px;
   color: var(--green);
 }
+.app-update-badge {
+  background: linear-gradient(135deg, #f59e0b, #fb923c) !important;
+  color: #0b0f18 !important;
+  border-color: transparent !important;
+  font-weight: 700;
+}
+.sync-update-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sync-update-actions button {
+  flex: 1;
+}
 .embed.atlas-widget #syncDrawer {
   display: none;
 }

@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$RootDir = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path,
   [switch]$ServerOnly,
   [int]$Port = 0
@@ -63,13 +63,83 @@ if ($ServerOnly) {
       $res.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
       $relPath = [System.Uri]::UnescapeDataString($req.Url.AbsolutePath)
       if ($relPath -eq "/__whaleforge_health") {
-        $json = (@{ ok = $true; root = $RootNorm } | ConvertTo-Json -Compress)
+        $isGit = $false
+        $probe = $RootNorm
+        for ($d = 0; $d -lt 3; $d++) {
+          if (Test-Path (Join-Path $probe ".git")) { $isGit = $true; break }
+          $parent = Split-Path $probe -Parent
+          if ([string]::IsNullOrEmpty($parent) -or $parent -eq $probe) { break }
+          $probe = $parent
+        }
+        $vInfo = @{ version = "1.1.0"; commitSha = "" }
+        $vFile = Join-Path $RootNorm "version.json"
+        if (Test-Path $vFile -PathType Leaf) {
+          try { $vInfo = (Get-Content -Raw -Encoding UTF8 $vFile | ConvertFrom-Json) } catch {}
+        }
+        $json = (@{ ok = $true; root = $RootNorm; selfUpdate = (-not $isGit); isGitRepo = $isGit; versionInfo = $vInfo } | ConvertTo-Json -Compress -Depth 4)
         $buf = [System.Text.Encoding]::UTF8.GetBytes($json)
         $res.StatusCode = 200
         $res.ContentType = "application/json; charset=utf-8"
         $res.ContentLength64 = $buf.Length
         $res.OutputStream.Write($buf, 0, $buf.Length)
         $res.Close()
+        continue
+      }
+      if ($relPath -eq "/__whaleforge_apply_update" -and $req.HttpMethod -eq "POST") {
+        $sendJson = {
+          param([int]$code, $obj)
+          $txt = ($obj | ConvertTo-Json -Compress -Depth 4)
+          $b = [System.Text.Encoding]::UTF8.GetBytes($txt)
+          $res.StatusCode = $code
+          $res.ContentType = "application/json; charset=utf-8"
+          $res.ContentLength64 = $b.Length
+          $res.OutputStream.Write($b, 0, $b.Length)
+          $res.Close()
+        }
+        $isGit = $false
+        $probe = $RootNorm
+        for ($d = 0; $d -lt 3; $d++) {
+          if (Test-Path (Join-Path $probe ".git")) { $isGit = $true; break }
+          $parent = Split-Path $probe -Parent
+          if ([string]::IsNullOrEmpty($parent) -or $parent -eq $probe) { break }
+          $probe = $parent
+        }
+        if ($isGit) { & $sendJson 403 @{ ok = $false; error = "当前位于 Git 开发库内，请使用 git pull 更新" }; continue }
+        try {
+          $reader = New-Object System.IO.StreamReader($req.InputStream, [System.Text.Encoding]::UTF8)
+          $body = ($reader.ReadToEnd() | ConvertFrom-Json)
+          $allowedRoot = @("index.html", "styles.css", "manifest.json", "version.json")
+          $allowedExts = @(".html", ".css", ".js", ".mjs", ".json", ".png", ".jpg", ".jpeg", ".svg")
+          $staged = @()
+          foreach ($item in $body.files) {
+            $rel = [string]$item.path
+            if ([string]::IsNullOrEmpty($rel) -or $rel.Contains("\") -or $rel.StartsWith("/") -or $rel.Contains("..")) {
+              throw "路径不在热更新白名单内：$rel"
+            }
+            $isOk = ($allowedRoot -contains $rel)
+            if (-not $isOk -and ($rel.StartsWith("js/") -or $rel.StartsWith("assets/"))) {
+              $extCheck = [System.IO.Path]::GetExtension($rel).ToLowerInvariant()
+              if ($allowedExts -contains $extCheck) { $isOk = $true }
+            }
+            if (-not $isOk) { throw "路径不在热更新白名单内：$rel" }
+            $target = [System.IO.Path]::GetFullPath((Join-Path $RootNorm ($rel.Replace("/", "\"))))
+            if (-not $target.StartsWith($RootNorm + "\", [System.StringComparison]::OrdinalIgnoreCase)) {
+              throw "非法写入路径：$rel"
+            }
+            $bytes = [System.Convert]::FromBase64String([string]$item.base64)
+            $staged += ,@($target, $bytes)
+          }
+          foreach ($pair in $staged) {
+            $dir = Split-Path $pair[0] -Parent
+            if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+            [System.IO.File]::WriteAllBytes($pair[0], $pair[1])
+          }
+          $vObj = @{ version = ([string]$body.version); commitSha = ([string]$body.commitSha); updatedAt = ([string]$body.updatedAt) }
+          [System.IO.File]::WriteAllText((Join-Path $RootNorm "version.json"), ($vObj | ConvertTo-Json -Depth 3), [System.Text.Encoding]::UTF8)
+          & $sendJson 200 @{ ok = $true; updatedCount = $staged.Count; versionInfo = $vObj }
+        } catch {
+          & $sendJson 403 @{ ok = $false; error = $_.Exception.Message }
+        }
         continue
       }
       if ($relPath -eq "/" -or [string]::IsNullOrEmpty($relPath)) {

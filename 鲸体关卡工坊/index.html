@@ -36,6 +36,15 @@
         </label>
         <button id="assetsBtn" aria-controls="assetDrawer" aria-expanded="false">🎨 素材</button>
         <button
+          id="appUpdateBadge"
+          type="button"
+          class="app-update-badge"
+          title="发现工坊新版本，点击一键热更新"
+          hidden
+        >
+          ✨ 有新版本
+        </button>
+        <button
           id="syncBtn"
           type="button"
           title="连接团队 GitHub 私有库，一站式拉取/提交关卡与素材"
@@ -227,6 +236,19 @@
             <button id="syncPullAssets" class="sync-primary" type="button" disabled>
               ⬇ 同步最新美术素材
             </button>
+          </section>
+          <section class="sync-card" aria-labelledby="syncUpdateTitle">
+            <div class="sync-card-head">
+              <h3 id="syncUpdateTitle">工坊程序热更新</h3>
+              <span id="appVersionLabel" class="muted">检测中…</span>
+            </div>
+            <p id="appUpdateNote" class="muted">队友绿色版支持从私有库 3 秒一键热更新工坊本身。</p>
+            <div class="sync-update-actions">
+              <button id="appCheckUpdate" type="button" disabled>🔍 检查工坊更新</button>
+              <button id="appApplyUpdate" class="sync-primary" type="button" hidden disabled>
+                🚀 3 秒一键热更新
+              </button>
+            </div>
           </section>
         </div>
         <div id="syncStatus" class="sync-status" role="status" aria-atomic="true"></div>

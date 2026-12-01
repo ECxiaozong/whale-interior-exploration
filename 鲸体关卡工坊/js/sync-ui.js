@@ -1,5 +1,10 @@
 import { mergeRoomBundles } from './rooms.js';
 import { GitHubSyncClient, loadSyncConfig, saveSyncConfig } from './sync.js';
+import {
+  checkRemoteAppUpdate,
+  downloadAndApplyAppUpdate,
+  probeLocalUpdater,
+} from './updater.js';
 
 const $ = (id) => document.getElementById(id);
 const targetKey = ({ owner, repo, branch, basePath }) =>
@@ -31,6 +36,8 @@ export class SyncPanel {
   connected = false;
   busy = false;
   attemptedConnection = false;
+  localUpdater = { supported: false, isGitRepo: false, versionInfo: { version: '1.1.0', commitSha: '' } };
+  availableUpdate = null;
 
   constructor(app) {
     this.app = app;
@@ -40,6 +47,7 @@ export class SyncPanel {
     this.bind();
     this.updateConnection();
     this.updateRooms();
+    this.initAppUpdater();
   }
 
   get scope() {
@@ -167,6 +175,109 @@ export class SyncPanel {
       this.run('正在同步美术素材…', async (client) => this.artResult(await this.pullArt(client)));
     $('syncExportRoom').onclick = () => $('exportRoom').click();
     $('syncSaveProject').onclick = () => $('save').click();
+    const badge = $('appUpdateBadge');
+    if (badge) {
+      badge.onclick = () => {
+        this.app.ui?.setDrawer?.('assetDrawer', 'assetsBtn', false);
+        this.app.ui?.setDrawer?.('syncDrawer', 'syncBtn', true);
+        this.opened();
+      };
+    }
+    const checkBtn = $('appCheckUpdate');
+    if (checkBtn) checkBtn.onclick = () => this.checkAppUpdate(false);
+    const applyBtn = $('appApplyUpdate');
+    if (applyBtn) applyBtn.onclick = () => this.applyAppUpdate();
+  }
+
+  async initAppUpdater() {
+    if (this.app.atlasActive || !$('appVersionLabel')) return;
+    this.localUpdater = await probeLocalUpdater();
+    this.renderUpdateUI();
+    if (this.localUpdater.supported && this.config.token?.trim()) {
+      this.checkAppUpdate(true);
+    }
+  }
+
+  renderUpdateUI() {
+    const verLabel = $('appVersionLabel');
+    const note = $('appUpdateNote');
+    const checkBtn = $('appCheckUpdate');
+    const applyBtn = $('appApplyUpdate');
+    const badge = $('appUpdateBadge');
+    if (!verLabel) return;
+    const vInfo = this.localUpdater.versionInfo ?? {};
+    const shortLocal = vInfo.commitSha ? vInfo.commitSha.slice(0, 7) : '本地';
+    verLabel.textContent = `v${vInfo.version || '1.1.0'} · ${shortLocal}`;
+    const hasToken = Boolean(this.config.token?.trim());
+    if (checkBtn) checkBtn.disabled = this.busy || !hasToken;
+    if (this.localUpdater.isGitRepo) {
+      if (note) note.textContent = '当前位于 Git 开发库内（已实时最新，请用 git pull 同步，不执行覆盖）。';
+      if (applyBtn) applyBtn.hidden = true;
+      if (badge) badge.hidden = true;
+      return;
+    }
+    if (!this.localUpdater.supported) {
+      if (note) note.textContent = '当前为静态/嵌入预览模式；使用双击桌面版工坊即可开启 3 秒一键热更新。';
+      if (applyBtn) applyBtn.hidden = true;
+      if (badge) badge.hidden = true;
+      return;
+    }
+    if (this.availableUpdate?.hasUpdate) {
+      const u = this.availableUpdate;
+      if (note) note.textContent = `✨ 发现新版 ${u.shortSha}：${u.message || '工坊程序更新'}`;
+      if (applyBtn) {
+        applyBtn.hidden = false;
+        applyBtn.disabled = this.busy;
+      }
+      if (badge) {
+        badge.hidden = false;
+        badge.textContent = `✨ 有新版本 (${u.shortSha})`;
+      }
+    } else {
+      if (note) note.textContent = this.availableUpdate ? '✅ 当前已是最新工坊版本。' : '填写团队同步密钥后可一键检查并热更新工坊。';
+      if (applyBtn) applyBtn.hidden = true;
+      if (badge) badge.hidden = true;
+    }
+  }
+
+  async checkAppUpdate(silent = false) {
+    if (!this.config.token?.trim()) return;
+    if (!silent) this.status('正在检查工坊程序更新…', 'busy');
+    try {
+      const result = await checkRemoteAppUpdate(this.config, this.localUpdater.versionInfo);
+      this.availableUpdate = result;
+      this.renderUpdateUI();
+      if (!silent) {
+        this.status(
+          result.hasUpdate ? `发现工坊新版本（${result.shortSha}），点击「3 秒一键热更新」升级` : '当前工坊已是最新版本',
+          'ok',
+        );
+      }
+    } catch (error) {
+      if (!silent) this.status(`检查更新失败：${error.message}`, 'error');
+    }
+  }
+
+  async applyAppUpdate() {
+    if (this.busy || !this.localUpdater.supported || !this.availableUpdate?.latestSha) return;
+    this.busy = true;
+    this.updateControls();
+    this.renderUpdateUI();
+    try {
+      const res = await downloadAndApplyAppUpdate(this.config, this.availableUpdate.latestSha, {
+        version: this.localUpdater.versionInfo?.version || '1.1.0',
+        onProgress: (msg) => this.status(msg, 'busy'),
+      });
+      this.status(`✅ 已热更新 ${res.updatedCount} 个文件，正在自动刷新…`, 'ok');
+      this.app.toast('✅ 工坊已升级至最新，正在刷新…');
+      setTimeout(() => location.reload(), 900);
+    } catch (error) {
+      this.status(`热更新失败：${error.message}`, 'error');
+    } finally {
+      this.busy = false;
+      this.updateControls();
+      this.renderUpdateUI();
+    }
   }
 
   opened() {
@@ -332,6 +443,7 @@ export class SyncPanel {
     $('syncPushAssets').disabled ||= !Object.keys(this.app.packs.pendingOverrides(this.scope))
       .length;
     for (const { input } of this.roomRows) input.disabled = this.busy;
+    this.renderUpdateUI();
   }
 
   update() {
