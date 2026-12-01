@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "whaleforge",
+  "name": "鲸体关卡工坊 WhaleForge",
+  "version": "1.0.0",
+  "description": "《鲸鱼体内探索》2D 像素关卡编辑器与三能力实时试玩插件",
+  "widget": {
+    "protocol": "atlas-widget-v1",
+    "entry": "index.html",
+    "actionLabel": "试玩 / 编辑",
+    "allowFileBridge": true,
+    "defaultWidth": 1080,
+    "defaultHeight": 720,
+    "defaultParams": {
+      "mode": "play",
+      "room": "room_01_mouth"
+    }
+  }
+}

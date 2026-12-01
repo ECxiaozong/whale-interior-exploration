@@ -1,0 +1,539 @@
+{
+  "format": "whaleforge",
+  "version": 1,
+  "name": "鲸体起始关卡",
+  "tileSize": 16,
+  "rooms": [
+    {
+      "id": "room_01_mouth",
+      "name": "01 口腔",
+      "cols": 24,
+      "rows": 15,
+      "worldX": 0,
+      "worldY": 0,
+      "terrain": [
+        "SSSSSSSSSSSSSSSSSSSS...S",
+        "S......................S",
+        "S......................S",
+        "S......................S",
+        "S......................S",
+        "S......................S",
+        "S..............HHHHHHHHS",
+        "S......................S",
+        "S......................S",
+        "S.........----..........",
+        "S.......................",
+        "S.......................",
+        "SSSSHHHSSSSSSSSSSSSSSSSS",
+        "S......................S",
+        "SSSSSSSSSSSSSSSSSSSS...S"
+      ],
+      "entities": [
+        {
+          "id": "room_01_mouth_spawn_1",
+          "type": "spawn",
+          "x": 2,
+          "y": 11,
+          "w": 1,
+          "h": 1,
+          "props": {}
+        },
+        {
+          "id": "room_01_mouth_teeth_2",
+          "type": "teeth",
+          "x": 7,
+          "y": 9,
+          "w": 2,
+          "h": 4,
+          "props": {
+            "period": 2.8,
+            "phase": 0
+          }
+        },
+        {
+          "id": "room_01_mouth_candle_3",
+          "type": "candle",
+          "x": 5,
+          "y": 11,
+          "w": 1,
+          "h": 1,
+          "props": {
+            "lit": false
+          }
+        },
+        {
+          "id": "room_01_mouth_spawn_4",
+          "type": "spawn",
+          "x": 17,
+          "y": 5,
+          "w": 1,
+          "h": 1,
+          "props": {}
+        }
+      ],
+      "decos": [
+        {
+          "id": "room_01_mouth_bg_eye_1",
+          "type": "bg_eye",
+          "x": 11,
+          "y": 3,
+          "scale": 3,
+          "layer": "bg"
+        },
+        {
+          "id": "room_01_mouth_deco_lamp_2",
+          "type": "deco_lamp",
+          "x": 18,
+          "y": 2,
+          "scale": 1,
+          "layer": "bg"
+        }
+      ]
+    },
+    {
+      "id": "room_02_cliff",
+      "name": "02 断崖",
+      "cols": 26,
+      "rows": 15,
+      "worldX": 24,
+      "worldY": 0,
+      "terrain": [
+        "SSSSSSSSSSSSSSSSSSSSSSSSSS",
+        "S.......SSSSSSS..........S",
+        "S.......SSSSSSS..........S",
+        "S.......SSSSSSS..........S",
+        "S.......SSSSSSS..........S",
+        "S.......SSSSSSS..........S",
+        "S........................S",
+        "S........................S",
+        "S.....SSSH................",
+        "......SSSH................",
+        "...SSSSSSH................",
+        "...SSSSSSH.....SSSSSSSSSSS",
+        "SSSSSSSSSS.....SSSSSSSSSSS",
+        "S..............SSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSS"
+      ],
+      "entities": [
+        {
+          "id": "room_02_cliff_spawn_1",
+          "type": "spawn",
+          "x": 1,
+          "y": 11,
+          "w": 1,
+          "h": 1,
+          "props": {}
+        },
+        {
+          "id": "room_02_cliff_acid_2",
+          "type": "acid",
+          "x": 10,
+          "y": 13,
+          "w": 5,
+          "h": 1,
+          "props": {
+            "risePerSalt": 0,
+            "channel": "cliff"
+          }
+        },
+        {
+          "id": "room_02_cliff_spike_3",
+          "type": "spike",
+          "x": 13,
+          "y": 12,
+          "w": 1,
+          "h": 1,
+          "props": {
+            "dir": "up"
+          }
+        }
+      ],
+      "decos": [
+        {
+          "id": "room_02_cliff_bg_eye_1",
+          "type": "bg_eye",
+          "x": 11,
+          "y": 8,
+          "scale": 2,
+          "layer": "bg"
+        },
+        {
+          "id": "room_02_cliff_deco_torch_2",
+          "type": "deco_torch",
+          "x": 9,
+          "y": 6,
+          "scale": 1,
+          "layer": "bg"
+        }
+      ]
+    },
+    {
+      "id": "room_03_switches",
+      "name": "03 双开关",
+      "cols": 35,
+      "rows": 15,
+      "worldX": 50,
+      "worldY": 0,
+      "terrain": [
+        "SSSSSSSSSSSSSSSSSSSSS...SSSSSSSSSSS",
+        "S....................---..........S",
+        "S.................................S",
+        "S.................................S",
+        "S......................----.......S",
+        "S.................................S",
+        "S..........................-----..S",
+        "S.............SSSSS...............S",
+        "..................................S",
+        "............................SSSSSSS",
+        "............................SSSSSSS",
+        "SS..........................SSSSSSS",
+        "SSSSSSSSSSSSSSSSSSSSS.......SSSSSSS",
+        "S...........................SSSSSSS",
+        "SSSSSSSSSSSSSSSSSSSSS...SSSSSSSSSSS"
+      ],
+      "entities": [
+        {
+          "id": "room_03_switches_spawn_1",
+          "type": "spawn",
+          "x": 4,
+          "y": 11,
+          "w": 1,
+          "h": 1,
+          "props": {}
+        },
+        {
+          "id": "room_03_switches_bone_box_2",
+          "type": "bone_box",
+          "x": 10,
+          "y": 11,
+          "w": 1,
+          "h": 1,
+          "props": {}
+        },
+        {
+          "id": "room_03_switches_pressure_plate_3",
+          "type": "pressure_plate",
+          "x": 8,
+          "y": 11,
+          "w": 1,
+          "h": 1,
+          "props": {
+            "channel": "G1",
+            "delay": 1.5
+          }
+        },
+        {
+          "id": "room_03_switches_pressure_plate_4",
+          "type": "pressure_plate",
+          "x": 13,
+          "y": 11,
+          "w": 1,
+          "h": 1,
+          "props": {
+            "channel": "G1",
+            "delay": 1.5
+          }
+        },
+        {
+          "id": "room_03_switches_gate_5",
+          "type": "gate",
+          "x": 16,
+          "y": 8,
+          "w": 1,
+          "h": 4,
+          "props": {
+            "channel": "G1",
+            "requireCount": 2
+          }
+        },
+        {
+          "id": "room_03_switches_acid_6",
+          "type": "acid",
+          "x": 21,
+          "y": 11.75,
+          "w": 7,
+          "h": 2.25,
+          "props": {
+            "risePerSalt": 1.5,
+            "channel": "A1"
+          }
+        },
+        {
+          "id": "room_03_switches_salt_block_7",
+          "type": "salt_block",
+          "x": 19,
+          "y": 11,
+          "w": 1,
+          "h": 1,
+          "props": {}
+        },
+        {
+          "id": "room_03_switches_float_platform_8",
+          "type": "float_platform",
+          "x": 23,
+          "y": 11,
+          "w": 4,
+          "h": 1,
+          "props": {
+            "channel": "A1"
+          }
+        }
+      ],
+      "decos": [
+        {
+          "id": "room_03_switches_deco_mushroom_1",
+          "type": "deco_mushroom",
+          "x": 6,
+          "y": 11,
+          "scale": 1,
+          "layer": "bg"
+        },
+        {
+          "id": "room_03_switches_deco_lamp_2",
+          "type": "deco_lamp",
+          "x": 20,
+          "y": 3,
+          "scale": 1,
+          "layer": "bg"
+        }
+      ]
+    },
+    {
+      "id": "room_04_wind",
+      "name": "04 风道",
+      "cols": 28,
+      "rows": 15,
+      "worldX": 47,
+      "worldY": -15,
+      "terrain": [
+        "SSSSSSSSSSSSSSSSSSSS----...S",
+        "SSSSSS.....................S",
+        "...........................S",
+        "...........................S",
+        "...........................S",
+        "SSSS.......................S",
+        "S..........................S",
+        "S..........................S",
+        "S..........................S",
+        "S..........................S",
+        "S..........................S",
+        "S..........................S",
+        "S..........................S",
+        "S..........................S",
+        "SSSSSSSSSSSSSSSSSSSS----...S"
+      ],
+      "entities": [
+        {
+          "id": "room_04_wind_spawn_1",
+          "type": "spawn",
+          "x": 23,
+          "y": 13,
+          "w": 1,
+          "h": 1,
+          "props": {}
+        },
+        {
+          "id": "room_04_wind_wind_2",
+          "type": "wind",
+          "x": 14,
+          "y": 8,
+          "w": 10,
+          "h": 6,
+          "props": {
+            "dir": "left",
+            "strength": 1,
+            "active": true,
+            "channel": ""
+          }
+        },
+        {
+          "id": "room_04_wind_wind_3",
+          "type": "wind",
+          "x": 8,
+          "y": 7,
+          "w": 6,
+          "h": 7,
+          "props": {
+            "dir": "right",
+            "strength": 1,
+            "active": true,
+            "channel": ""
+          }
+        },
+        {
+          "id": "room_04_wind_wind_4",
+          "type": "wind",
+          "x": 2,
+          "y": 2,
+          "w": 5,
+          "h": 12,
+          "props": {
+            "dir": "up",
+            "strength": 1,
+            "active": false,
+            "channel": "W1"
+          }
+        },
+        {
+          "id": "room_04_wind_bone_plug_5",
+          "type": "bone_plug",
+          "x": 5,
+          "y": 13,
+          "w": 1,
+          "h": 1,
+          "props": {
+            "channel": "W1"
+          }
+        },
+        {
+          "id": "room_04_wind_acid_6",
+          "type": "acid",
+          "x": 15,
+          "y": 13,
+          "w": 5,
+          "h": 1,
+          "props": {
+            "risePerSalt": 0,
+            "channel": "wind"
+          }
+        }
+      ],
+      "decos": [
+        {
+          "id": "room_04_wind_bg_eye_1",
+          "type": "bg_eye",
+          "x": 12,
+          "y": 3,
+          "scale": 2,
+          "layer": "bg"
+        },
+        {
+          "id": "room_04_wind_deco_vine_2",
+          "type": "deco_vine",
+          "x": 5,
+          "y": 2,
+          "scale": 1,
+          "layer": "bg"
+        },
+        {
+          "id": "room_04_wind_deco_torch_3",
+          "type": "deco_torch",
+          "x": 24,
+          "y": 4,
+          "scale": 1,
+          "layer": "bg"
+        }
+      ]
+    },
+    {
+      "id": "room_05_brain",
+      "name": "05 大脑镜像",
+      "cols": 28,
+      "rows": 15,
+      "worldX": 19,
+      "worldY": -15,
+      "terrain": [
+        "S...SSSSSSSSSSSSSSSSSSSSSSSS",
+        "S..........................S",
+        "S...........................",
+        "S....HHH....................",
+        "S...........................",
+        "S...S............SSSSSSSSSSS",
+        "S..........................S",
+        "S..........................S",
+        "S..........................S",
+        "S...SHHHHHHHHHHHHS.........S",
+        "S..........................S",
+        "S........................HHS",
+        "S..........................S",
+        "S..........................S",
+        "S...SSSSSSSSSSSSSSSSSSSSSSSS"
+      ],
+      "entities": [
+        {
+          "id": "room_05_brain_spawn_1",
+          "type": "spawn",
+          "x": 4,
+          "y": 4,
+          "w": 1,
+          "h": 1,
+          "props": {}
+        },
+        {
+          "id": "room_05_brain_mirror_line_2",
+          "type": "mirror_line",
+          "x": 1,
+          "y": 7,
+          "w": 26,
+          "h": 1,
+          "props": {}
+        },
+        {
+          "id": "room_05_brain_wind_3",
+          "type": "wind",
+          "x": 19,
+          "y": 8,
+          "w": 6,
+          "h": 5,
+          "props": {
+            "dir": "down",
+            "strength": 1,
+            "active": true,
+            "channel": ""
+          }
+        },
+        {
+          "id": "room_05_brain_exit_4",
+          "type": "exit",
+          "x": 6,
+          "y": 1,
+          "w": 1,
+          "h": 2,
+          "props": {
+            "toRoom": "room_01_mouth",
+            "toSpawnId": "room_01_mouth_spawn_4",
+            "label": "口腔高台"
+          }
+        },
+        {
+          "id": "room_05_brain_acid_5",
+          "type": "acid",
+          "x": 18,
+          "y": 13,
+          "w": 9,
+          "h": 1,
+          "props": {
+            "risePerSalt": 0,
+            "channel": "brain"
+          }
+        }
+      ],
+      "decos": [
+        {
+          "id": "room_05_brain_deco_lamp_1",
+          "type": "deco_lamp",
+          "x": 3,
+          "y": 3,
+          "scale": 1,
+          "layer": "bg"
+        },
+        {
+          "id": "room_05_brain_bg_eye_2",
+          "type": "bg_eye",
+          "x": 10,
+          "y": 10,
+          "scale": 3,
+          "layer": "bg"
+        },
+        {
+          "id": "room_05_brain_deco_torch_3",
+          "type": "deco_torch",
+          "x": 25,
+          "y": 2,
+          "scale": 1,
+          "layer": "bg"
+        }
+      ]
+    }
+  ]
+}

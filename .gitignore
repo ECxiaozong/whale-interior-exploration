@@ -1,0 +1,18 @@
+# macOS & Python caches
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# 重型本地参考 / 生成导出 / 旧版原型存档（不入协作仓库）
+逆向/
+画板导出/
+地图编辑器/
+关卡白盒/
+跳跃实验室/
+交接文档.md
+
+# 本地临时导出产物
+鲸体关卡工坊/godot_export/
+*.tmp

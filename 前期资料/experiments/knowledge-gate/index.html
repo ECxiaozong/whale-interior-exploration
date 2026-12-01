@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071c20"><title>知识的回声 · 声学遗址</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header><a href="../index.html">← 返回实验台</a><span class="serial">HADAL FIELD SURVEY &nbsp; / &nbsp; ACOUSTICS</span><div class="tools"><button id="sound" aria-pressed="false">声音关</button><button id="pause">暂停</button></div></header>
+  <section class="heading"><div><p class="eyebrow"><i></i> 深海声学考察记录</p><h1>知识的回声</h1></div><div class="station"><span>当前舱室</span><strong id="roomName">听潮廊</strong></div></section>
+  <div class="viewport"><canvas id="world" width="960" height="460" aria-label="深海遗址探索地图，使用方向键移动，E 调查，走进通道切换房间"></canvas>
+    <section id="layer" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden></section>
+  </div>
+  <div class="readout"><span class="lamp"></span><span id="status" role="status"></span></div>
+  <footer><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> 移动 &nbsp; <kbd>E</kbd> 调查或敲击</span><span><kbd>R</kbd> 清空回声 &nbsp; <kbd>Esc</kbd> 暂停</span></footer>
+</main>
+<script src="game.js"></script>
+</body></html>

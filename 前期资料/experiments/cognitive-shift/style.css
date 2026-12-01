@@ -1,0 +1,28 @@
+:root{color-scheme:dark;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#dcece0;background:#06161b;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 28%,#103037,#06161b 72%)}
+button,a{font:inherit;color:inherit}
+header{max-width:1120px;margin:auto;display:grid;align-items:center;grid-template-columns:1fr auto 1fr;padding:24px 28px;border-bottom:1px solid #2d4447}
+.back{text-decoration:none;color:#a6c1bd;font-size:13px;justify-self:start}.back:hover{text-decoration:underline}
+.brand{display:flex;gap:10px;align-items:center;letter-spacing:.16em;font-size:15px;font-weight:650}
+.brand i{display:block;width:13px;height:13px;border:2px solid #86d1be;transform:rotate(45deg);box-shadow:inset 0 0 0 2px #10272e,inset 0 0 0 3px #86d1be}
+.small{justify-self:end;padding:6px 10px;background:transparent;border:1px solid #395454;border-radius:3px;font-size:12px;cursor:pointer}.small:disabled{opacity:.4;cursor:default}
+main{width:min(1064px,95%);margin:clamp(12px,4vh,40px) auto}
+.instrument{border:1px solid #48605d;background:#0b2024;box-shadow:0 18px 70px #0004;border-radius:5px;overflow:hidden}
+.telemetry,.track{min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:8px 21px;font-size:12px;letter-spacing:.1em;color:#a0b9b6}
+.telemetry{border-bottom:1px solid #3c5352}.telemetry strong{font-weight:500;color:#ccded8}
+.beacon{display:inline-block;width:6px;height:6px;background:#94dac0;border-radius:50%;box-shadow:0 0 8px #9fddad;margin-right:5px}
+.viewport{position:relative;isolation:isolate;aspect-ratio:2;overflow:hidden;background:#102c35}canvas{display:block;width:100%;height:100%}
+#panel{position:absolute;inset:0;display:flex;align-items:center;padding:6%;background:linear-gradient(90deg,#07191cee 0%,#0a1e21c9 36%,transparent 77%);pointer-events:auto}
+#panel[hidden]{display:none}.tag{font-size:clamp(10px,1.4vw,13px);letter-spacing:.24em;color:#b7ceab}
+h1{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:clamp(32px,6.3vw,78px);font-weight:600;letter-spacing:.05em;margin:.1em 0 .16em;color:#e6efda}
+#intro{color:#c4d8d1;line-height:1.75;font-size:clamp(12px,1.6vw,16px);margin:0 0 1.5em;white-space:pre-line}
+#action{background:#cfddb1;color:#15292b;border:none;border-radius:2px;padding:.78em 1.4em;font-size:clamp(12px,1.7vw,15px);font-weight:650;cursor:pointer}
+button:hover:not(:disabled){filter:brightness(1.14)}button:focus-visible,a:focus-visible{outline:2px solid #f4cf8f;outline-offset:3px}
+#notice{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);background:#071a20ed;color:#e1ebd9;font-size:clamp(11px,1.5vw,15px);border:1px solid #718b7b;border-radius:2px;padding:.5em .85em;max-width:91%;width:max-content;pointer-events:none;opacity:0;transition:opacity .15s;text-align:center}
+#notice.visible{opacity:1}.track{font-size:11px;border-top:1px solid #3b5552;min-height:36px}
+.rail{height:2px;background:#344e4c;flex:1;position:relative}.rail i{display:block;background:#bad79e;height:100%;width:0}.rail b{position:absolute;top:-2px;width:2px;height:6px;background:#81948b}
+.controls{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin:16px 0;font-size:12px;color:#adc1bc;align-items:center}kbd{font-family:ui-monospace,monospace;display:inline-block;background:#15292d;color:#c9d7cb;padding:2px 5px;border:1px solid #49605d;border-radius:3px;font-size:.94em;margin:0 2px}.touch{display:none;gap:12px;justify-content:center}.touch button{background:#1c393d;border:1px solid #456364;padding:10px 16px;border-radius:3px;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(pointer:coarse){.touch{display:flex}.controls{display:none}}
+@media(max-width:650px){header{padding:12px 10px}.telemetry,.track{min-height:27px;padding:5px 8px}.controls{gap:8px}.touch{margin-top:12px}.small kbd{display:none}main{width:98%;margin:12px auto}#intro{margin-bottom:.6em}.brand{font-size:13px}.track{font-size:10px}}
+@media(max-height:620px) and (min-aspect-ratio:14/10){header{padding:5px 20px}main{width:min(95vw,calc((100dvh - 125px)*2));margin:5px auto}.track,.telemetry{min-height:22px;padding:3px 8px}.controls,.touch{margin:4px 0}.touch button{padding:5px 18px}}

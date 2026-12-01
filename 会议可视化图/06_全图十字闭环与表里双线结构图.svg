@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" width="1400" height="900">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#08111e"/>
+      <stop offset="68%" stop-color="#0d1b2c"/>
+      <stop offset="72%" stop-color="#130e24"/>
+      <stop offset="100%" stop-color="#090612"/>
+    </linearGradient>
+    <linearGradient id="whaleBand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#142b42" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#1b3a54" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#142b42" stop-opacity="0.35"/>
+    </linearGradient>
+    <filter id="glowCyan" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowPurple" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5ce1e6"/>
+    </marker>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f6b95c"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="900" fill="url(#bgGrad)"/>
+
+  <!-- Whale silhouette band -->
+  <rect x="40" y="96" width="1320" height="534" rx="28" fill="url(#whaleBand)" stroke="#234563" stroke-width="1.5"/>
+  <text x="68" y="128" fill="#6aa2c8" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="600" letter-spacing="2">▲ 巨鲸体内区域（表线常规探索 · 技能锁主轴 + 知识锁提早发现）</text>
+
+  <!-- Header -->
+  <text x="700" y="46" text-anchor="middle" fill="#eaf6ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="28" font-weight="700">鲸鱼体内探索 · 全图十字闭环与「表 / 里双线」结构图</text>
+  <text x="700" y="76" text-anchor="middle" fill="#8fb3cc" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="15">主角：小河马（落水沉底 · 不游泳 · 无憋气条） ｜ 总规模：8–10 间紧凑房间 ｜ MVP 保底：河豚 + 手枪虾 + 大脑折返</text>
+
+  <!-- TOP EXIT: Normal Ending -->
+  <rect x="490" y="136" width="420" height="78" rx="14" fill="#102a38" stroke="#6ee7b7" stroke-width="2.2" filter="url(#glowCyan)"/>
+  <text x="700" y="166" text-anchor="middle" fill="#6ee7b7" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="700">【表线 · 普通结局】高处白布出口</text>
+  <text x="700" y="192" text-anchor="middle" fill="#d1fae5" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5">冲破碎船帆跃出海面，爬上旧救生圈（留白细思极恐余味）</text>
+
+  <!-- CENTER HUB: Stomach -->
+  <rect x="470" y="302" width="460" height="162" rx="18" fill="#132d46" stroke="#5ce1e6" stroke-width="2.8" filter="url(#glowCyan)"/>
+  <text x="700" y="335" text-anchor="middle" fill="#5ce1e6" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="20" font-weight="700">【第一幕 · 核心枢纽】起点：胃囊深水池（3 房）</text>
+  <text x="700" y="362" text-anchor="middle" fill="#e2f1fc" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5">入口水囊（旧救生圈 + 白布地标）→ 河豚浅池 → 深浅双槽教学井</text>
+  <rect x="496" y="378" width="408" height="34" rx="8" fill="#0d2235" stroke="#38bdf8" stroke-width="1"/>
+  <text x="700" y="400" text-anchor="middle" fill="#7dd3fc" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="600">获得能力①：河豚（浮 / 风 / 弹） ｜ 知识锁①：先沉深再鼓起 = 高跃</text>
+  <text x="700" y="438" text-anchor="middle" fill="#93c5fd" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5">埋下全部岔路记忆点：左侧碎岩封口 · 右侧肺气道 · 上方高口 · 池底未知暗缝</text>
+
+  <!-- LEFT WING: Heart & Dark Cavity -->
+  <rect x="76" y="294" width="320" height="196" rx="16" fill="#2b1724" stroke="#fb923c" stroke-width="2.2"/>
+  <text x="236" y="326" text-anchor="middle" fill="#fdba74" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="700">【第二幕】心脏 / 暗腔（2–3 房）</text>
+  <text x="236" y="354" text-anchor="middle" fill="#ffedd5" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="600">获得能力②：手枪虾（破 / 冲 / 光 / 火）</text>
+  <text x="98" y="382" fill="#fed7aa" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 技能锁：8 向钳击碎裂钙化岩石，打通旧岔路</text>
+  <text x="98" y="406" fill="#fed7aa" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 知识锁②：空拳反冲二段跳（落地前限 1 次）</text>
+  <text x="98" y="430" fill="#fed7aa" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 知识锁③：5400°C 虾光暗室照明 + 点燃蜡烛</text>
+  <text x="98" y="454" fill="#fde68a" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 双能力关：河豚浮水避刺 + 虾反冲滑过刺池</text>
+  <text x="98" y="476" fill="#fca5a5" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5">• 心壁节拍：心壁收缩帧鼓起触发超级弹跳</text>
+
+  <!-- RIGHT WING: Lungs & Airway -->
+  <rect x="1004" y="366" width="324" height="186" rx="16" fill="#17243b" stroke="#60a5fa" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="1166" y="396" text-anchor="middle" fill="#93c5fd" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="17.5" font-weight="700">【第三幕 · 可伸缩】肺与气道（2 房）</text>
+  <text x="1166" y="422" text-anchor="middle" fill="#dbeafe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="600">获得能力③：章鱼（吸 / 拉 / 拔）</text>
+  <text x="1024" y="450" fill="#bfdbfe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 技能锁：吸墙爬高够开关；凹槽倒退拉石压踏板</text>
+  <text x="1024" y="474" fill="#bfdbfe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 双能力关：拔出弹性船锚/肉栓通气 → 切河豚乘风</text>
+  <text x="1024" y="498" fill="#bfdbfe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 知识锁④：吸天花板倒吊避酸 / 吸移动物体搭便车</text>
+  <text x="1024" y="528" fill="#7dd3fc" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12">（砍掉喷墨/变色/再生，时间紧可作为第三幕弹性增减）</text>
+
+  <!-- UPPER RIGHT: Brain Mirror -->
+  <rect x="1004" y="148" width="324" height="160" rx="16" fill="#181c3a" stroke="#a78bfa" stroke-width="2.2"/>
+  <text x="1166" y="180" text-anchor="middle" fill="#c4b5fd" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="700">【终幕】大脑镜像区（1–2 房）</text>
+  <text x="1024" y="210" fill="#ede9fe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 核心规则：现实空处可借「镜像支点」施力</text>
+  <text x="1024" y="234" fill="#ddd6fe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 零新代码复用三能力：空处浮水/爬隐墙/隔空碎岩</text>
+  <text x="1024" y="258" fill="#ddd6fe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 叙事爆点：察觉非自然祭坛残影与真相端倪</text>
+  <text x="1024" y="286" fill="#f5d0fe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="600">→ 触发单向捷径，直接折返起点胃囊！</text>
+
+  <!-- ARROWS INSIDE WHALE -->
+  <!-- Stomach UP to White Cloth -->
+  <line x1="700" y1="302" x2="700" y2="222" stroke="#6ee7b7" stroke-width="3.2" marker-end="url(#arrowCyan)"/>
+  <text x="714" y="262" fill="#6ee7b7" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="600">向上逃生（深潜跃出 / 全能力回程）</text>
+
+  <!-- Stomach <-> Heart -->
+  <line x1="470" y1="364" x2="404" y2="364" stroke="#5ce1e6" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+  <line x1="404" y1="404" x2="470" y2="404" stroke="#f6b95c" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrowGold)"/>
+  <text x="434" y="352" text-anchor="middle" fill="#93c5fd" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5">侧路探索</text>
+  <text x="434" y="424" text-anchor="middle" fill="#fcd34d" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5">碎岩回访</text>
+
+  <!-- Stomach <-> Lungs -->
+  <line x1="930" y1="436" x2="996" y2="436" stroke="#5ce1e6" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+  <line x1="996" y1="468" x2="930" y2="468" stroke="#f6b95c" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrowGold)"/>
+  <text x="964" y="424" text-anchor="middle" fill="#93c5fd" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5">气道入口</text>
+  <text x="964" y="486" text-anchor="middle" fill="#fcd34d" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5">捷径折返</text>
+
+  <!-- Lungs / Heart -> Brain -->
+  <line x1="1166" y1="366" x2="1166" y2="316" stroke="#5ce1e6" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+  <text x="1220" y="346" fill="#93c5fd" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12">乘气流/攀爬进入大脑</text>
+
+  <!-- Brain shortcut back to Stomach Hub -->
+  <path d="M 1004 228 Q 950 228 950 280 Q 950 326 936 336" fill="none" stroke="#f6b95c" stroke-width="3" stroke-dasharray="7 4" marker-end="url(#arrowGold)"/>
+  <text x="955" y="256" fill="#fcd34d" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="600">大脑捷径</text>
+  <text x="955" y="274" fill="#fcd34d" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="600">回到起点</text>
+
+  <!-- BOUNDARY: Breaking through the whale belly -->
+  <line x1="40" y1="646" x2="1360" y2="646" stroke="#c084fc" stroke-width="2" stroke-dasharray="10 8" opacity="0.8"/>
+  <rect x="442" y="630" width="516" height="32" rx="16" fill="#1e1035" stroke="#c084fc" stroke-width="1.5"/>
+  <text x="700" y="651" text-anchor="middle" fill="#e9d5ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="700">▼ 穿出鲸鱼腹壁：脱离血肉器官，进入巨鲸正下方的海底世界 ▼</text>
+
+  <!-- DOWNWARD SECRET ARROW from Stomach bottom -->
+  <line x1="700" y1="464" x2="700" y2="692" stroke="#c084fc" stroke-width="3.6" stroke-dasharray="8 5" marker-end="url(#arrowPurple)" filter="url(#glowPurple)"/>
+  <rect x="720" y="502" width="256" height="96" rx="10" fill="#1c1130" stroke="#a855f7" stroke-width="1.3"/>
+  <text x="734" y="526" fill="#e9d5ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="700">【里线触发条件 · 掉 SAN 显影】</text>
+  <text x="734" y="548" fill="#d8b4fe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12">• 发掘全图知识锁 → 理智分阶段下降</text>
+  <text x="734" y="568" fill="#d8b4fe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12">• 诡异细节浮现 → 阴影阶梯实体化</text>
+  <text x="734" y="588" fill="#f0abfc" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12">• 起点深水池底裂开，可一路向下潜入</text>
+
+  <!-- BOTTOM HIDDEN TRUE ENDING: Sunken Seabed Altar -->
+  <rect x="240" y="700" width="920" height="122" rx="18" fill="#170b2b" stroke="#c084fc" stroke-width="2.8" filter="url(#glowPurple)"/>
+  <text x="700" y="734" text-anchor="middle" fill="#e9d5ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="20" font-weight="700">【里线 · 隐藏真结局】鲸鱼正下方的巨大海底远古遗迹 &amp; 古神阴影祭坛</text>
+  <text x="700" y="764" text-anchor="middle" fill="#d8b4fe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="14">空间大反转：巨鲸根本不是在海里自由游动，而是死寂地栖息/镇压在远古海底祭坛之上</text>
+  <text x="700" y="792" text-anchor="middle" fill="#f0abfc" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5">踩着实体化的阴影祭坛直面「沉睡做梦的古神核心」——揭开整场生命假象与深海梦境的真正真相</text>
+
+  <!-- Footer Legend -->
+  <line x1="60" y1="862" x2="108" y2="862" stroke="#5ce1e6" stroke-width="3" marker-end="url(#arrowCyan)"/>
+  <text x="118" y="867" fill="#cbd5e1" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">常规主线 / 技能锁推进</text>
+
+  <line x1="296" y1="862" x2="344" y2="862" stroke="#f6b95c" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arrowGold)"/>
+  <text x="354" y="867" fill="#cbd5e1" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">能力回访 / 捷径折返</text>
+
+  <line x1="528" y1="862" x2="576" y2="862" stroke="#c084fc" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arrowPurple)"/>
+  <text x="586" y="867" fill="#cbd5e1" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">全知识锁掉 SAN 开启隐藏里线</text>
+
+  <text x="1340" y="867" text-anchor="end" fill="#7dd3fc" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">2026-11-30 19:00 会议可视化包</text>
+</svg>

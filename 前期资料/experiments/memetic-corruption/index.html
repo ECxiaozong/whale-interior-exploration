@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101b20"><title>不可见的真相 · 认知污染</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><a href="../index.html">← 返回实验室</a><button id="sound" aria-pressed="true">声音 开</button></header>
+<section class="title"><div><p class="eyebrow">PELAGIC OBSERVATORY</p><h1>不可见的真相</h1></div><div class="place"><span id="station">海床观测站</span><b id="room">值班室</b></div></section>
+<div class="stage" id="stage">
+<canvas width="960" height="520" id="scene" aria-label="深海观测室。点击物件可走近调查，也可使用方向键移动和 E 调查。"></canvas>
+<div class="pane" id="pane" role="dialog" aria-modal="true" aria-labelledby="pane-title"><article><p class="eyebrow" id="pane-tag"></p><h2 id="pane-title"></h2><p id="pane-text"></p><div id="content"></div><div id="actions"></div></article></div>
+</div>
+<section class="bar"><div class="status"><span class="led"></span><span id="status" aria-live="polite">等待入舱</span></div><div class="tools"><button id="compare" hidden>对照底片</button><button id="use" disabled>调查 E</button><button id="pause" disabled aria-label="暂停">Ⅱ</button></div></section>
+<footer>方向键 / WASD 移动　·　E 调查　·　也可点击物件前往调查</footer>
+</main><script src="art.js"></script><script src="game.js"></script></body></html>

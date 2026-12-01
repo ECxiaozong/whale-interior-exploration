@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071a20"><title>另一种现实 · 认知切换</title><link rel="stylesheet" href="style.css"><script defer src="game.js"></script></head>
+<body>
+<header><a href="../index.html" class="back">← 实验大厅</a><div class="brand"><i></i>另一种现实</div><button id="pause" class="small" disabled>暂停 <kbd>Esc</kbd></button></header>
+<main>
+<section class="instrument" aria-label="认知切换游戏">
+<div class="telemetry"><span><b class="beacon"></b> <strong id="zone">裂隙入口</strong></span><span id="phase">◇　正常认知</span></div>
+<div class="viewport"><canvas width="960" height="480" aria-label="水下遗迹横版平台解谜场景"></canvas>
+<div id="panel"><div class="panel-copy"><div class="tag" id="tag">深海遗迹　/　裂隙测绘</div><h1 id="heading">另一种现实</h1><p id="intro">前方的路在海图上断了。<br>试着用另一种方式看它。</p><button id="action">进入遗迹　→</button></div></div>
+<div id="notice" role="status"></div></div>
+<div class="track"><span>入潜点</span><div class="rail"><i id="distance"></i><b style="left:23%"></b><b style="left:46%"></b><b style="left:70%"></b></div><span>返航舱</span></div>
+</section>
+<div class="controls"><span><kbd>A</kbd><kbd>D</kbd> 移动</span><span><kbd>Space</kbd> 跳跃</span><span><kbd>Q</kbd> 切换认知</span><span><kbd>R</kbd> 从头开始</span></div>
+<div class="touch"><button data-key="KeyA" aria-label="向左移动">◀</button><button data-key="KeyD" aria-label="向右移动">▶</button><button data-key="KeyQ">切换</button><button data-key="Space">跳跃</button></div>
+</main></body></html>

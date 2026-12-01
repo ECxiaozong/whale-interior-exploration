@@ -1,0 +1,118 @@
+#!/bin/zsh
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
+
+# Resolve symlinked .app path back to the real workshop directory
+SCRIPT_PATH="$0"
+while [ -L "$SCRIPT_PATH" ]; do
+  LINK_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+  SCRIPT_PATH="$(readlink "$SCRIPT_PATH")"
+  [[ "$SCRIPT_PATH" != /* ]] && SCRIPT_PATH="$LINK_DIR/$SCRIPT_PATH"
+done
+APP_CONTENTS_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
+APP_BUNDLE_DIR="$(cd "$APP_CONTENTS_DIR/.." && pwd)"
+WORKSHOP_DIR="$(cd "$APP_BUNDLE_DIR/.." && pwd)"
+if [ ! -f "$WORKSHOP_DIR/index.html" ]; then
+  osascript -e 'display dialog "未找到鲸体关卡工坊核心文件（index.html），请将 鲸体关卡工坊.app 保留在 鲸体关卡工坊 文件夹内运行。" buttons {"好"} default button 1 with icon stop'
+  exit 1
+fi
+REAL_ROOT="$(cd "$WORKSHOP_DIR" && pwd -P)"
+
+# Pick a real python3 binary (avoid triggering Xcode CLT stub on fresh Macs)
+find_python() {
+  for cand in /opt/homebrew/bin/python3 /usr/local/bin/python3 "$HOME/.pyenv/shims/python3"; do
+    if [ -x "$cand" ]; then
+      echo "$cand"
+      return 0
+    fi
+  done
+  if [ -x /usr/bin/python3 ] && xcode-select -p >/dev/null 2>&1; then
+    echo "/usr/bin/python3"
+    return 0
+  fi
+  return 1
+}
+
+check_server() {
+  local port="$1"
+  local body
+  body="$(curl -sf --max-time 0.4 "http://127.0.0.1:${port}/__whaleforge_health" 2>/dev/null || true)"
+  if [ -n "$body" ]; then
+    if printf '%s' "$body" | grep -Fq "\"root\": \"${REAL_ROOT}\""; then
+      echo "same"
+    else
+      echo "other"
+    fi
+    return 0
+  fi
+  if lsof -iTCP:"$port" -sTCP:LISTEN -n -P >/dev/null 2>&1; then
+    echo "other"
+  else
+    echo "free"
+  fi
+}
+
+open_app_window() {
+  local url="$1"
+  local chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  local edge="/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"
+  local brave="/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
+  if [ -x "$chrome" ]; then
+    nohup "$chrome" --app="$url" --window-size=1360,860 >/dev/null 2>&1 &
+    return 0
+  elif [ -x "$edge" ]; then
+    nohup "$edge" --app="$url" --window-size=1360,860 >/dev/null 2>&1 &
+    return 0
+  elif [ -x "$brave" ]; then
+    nohup "$brave" --app="$url" --window-size=1360,860 >/dev/null 2>&1 &
+    return 0
+  else
+    open "$url"
+  fi
+}
+
+CHOSEN_PORT=""
+for p in {4173..4199}; do
+  state="$(check_server "$p")"
+  if [ "$state" = "same" ]; then
+    open_app_window "http://127.0.0.1:${p}/"
+    exit 0
+  fi
+  if [ "$state" = "free" ] && [ -z "$CHOSEN_PORT" ]; then
+    CHOSEN_PORT="$p"
+  fi
+done
+[ -z "$CHOSEN_PORT" ] && CHOSEN_PORT="4173"
+
+PY_BIN="$(find_python || true)"
+if [ -n "$PY_BIN" ]; then
+  nohup "$PY_BIN" "$REAL_ROOT/tools/local_server.py" "$REAL_ROOT" "$CHOSEN_PORT" >/tmp/whaleforge_server.log 2>&1 &
+elif command -v node >/dev/null 2>&1; then
+  nohup node -e '
+    const http = require("http"), fs = require("fs"), path = require("path");
+    const root = process.argv[1], port = Number(process.argv[2]);
+    const mime = {".html":"text/html; charset=utf-8",".js":"application/javascript; charset=utf-8",".mjs":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json; charset=utf-8",".png":"image/png",".svg":"image/svg+xml"};
+    http.createServer((req, res) => {
+      res.setHeader("Cache-Control", "no-store");
+      const p = decodeURIComponent((req.url || "/").split("?")[0]);
+      if (p === "/__whaleforge_health") { res.setHeader("Content-Type","application/json; charset=utf-8"); res.end(JSON.stringify({ok:true, root})); return; }
+      const full = path.resolve(root, (p === "/" ? "index.html" : p.replace(/^\/+/, "")));
+      if (!full.startsWith(root) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, {"Content-Type": mime[path.extname(full)] || "application/octet-stream"});
+      fs.createReadStream(full).pipe(res);
+    }).listen(port, "127.0.0.1");
+  ' "$REAL_ROOT" "$CHOSEN_PORT" >/tmp/whaleforge_server.log 2>&1 &
+else
+  osascript -e 'display dialog "启动工坊需要本机有 Python 3 或 Node.js（或直接通过 Living Atlas 插件打开）。请先在终端运行 xcode-select --install 或安装 Python 3。" buttons {"好"} default button 1 with icon caution'
+  exit 1
+fi
+
+for _ in {1..30}; do
+  if [ "$(check_server "$CHOSEN_PORT")" = "same" ]; then
+    break
+  fi
+  sleep 0.1
+done
+
+open_app_window "http://127.0.0.1:${CHOSEN_PORT}/"

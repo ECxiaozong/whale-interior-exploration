@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 780" width="1400" height="780">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#09101d"/>
+      <stop offset="100%" stop-color="#110b20"/>
+    </linearGradient>
+    <linearGradient id="mirrorWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e3a5f" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#0a1628" stop-opacity="0.9"/>
+    </linearGradient>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5ce1e6"/>
+    </marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c"/>
+    </marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/>
+    </marker>
+  </defs>
+
+  <rect width="1400" height="780" fill="url(#bg2)"/>
+
+  <!-- Header -->
+  <text x="700" y="44" text-anchor="middle" fill="#eaf6ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="26" font-weight="700">核心高光机制图解：大脑「镜像借力」× 知识锁「掉 SAN 显影」</text>
+
+  <!-- UPPER HALF: BRAIN MIRROR MECHANIC -->
+  <rect x="44" y="68" width="1312" height="330" rx="18" fill="#0e192c" stroke="#334d73" stroke-width="1.6"/>
+  <text x="70" y="100" fill="#7dd3fc" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="700">一、大脑区「现实与镜像借力」——零新代码复用前三种能力</text>
+
+  <!-- Panel A: Mirror Water + Pufferfish -->
+  <rect x="70" y="118" width="396" height="260" rx="12" fill="#091222" stroke="#29486b" stroke-width="1.2"/>
+  <text x="268" y="144" text-anchor="middle" fill="#67e8f9" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="15" font-weight="700">① 镜像有水 → 现实空气中切河豚上浮</text>
+  <!-- Reality top -->
+  <rect x="86" y="158" width="364" height="96" fill="#0c1a2e"/>
+  <text x="98" y="176" fill="#64748b" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11">现实空间（空气）</text>
+  <rect x="358" y="182" width="92" height="16" fill="#2a4766"/>
+  <!-- Mirror line -->
+  <line x1="86" y1="254" x2="450" y2="254" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+  <!-- Mirror bottom -->
+  <rect x="86" y="254" width="364" height="106" fill="url(#mirrorWater)"/>
+  <text x="98" y="274" fill="#38bdf8" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11">镜像空间（倒影含深水池）</text>
+  <rect x="176" y="254" width="160" height="90" fill="#0ea5e9" fill-opacity="0.32" stroke="#38bdf8" stroke-width="1.2"/>
+  <!-- Pufferfish floating UP in air -->
+  <circle cx="256" cy="222" r="18" fill="#67e8f9" fill-opacity="0.85" stroke="#cffafe" stroke-width="2"/>
+  <path d="M 256 200 Q 275 162 348 176" fill="none" stroke="#5ce1e6" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#arrC)"/>
+  <circle cx="256" cy="292" r="18" fill="#67e8f9" fill-opacity="0.25" stroke="#67e8f9" stroke-dasharray="3 3"/>
+
+  <!-- Panel B: Mirror Wall + Octopus -->
+  <rect x="498" y="118" width="396" height="260" rx="12" fill="#091222" stroke="#29486b" stroke-width="1.2"/>
+  <text x="696" y="144" text-anchor="middle" fill="#c4b5fd" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="15" font-weight="700">② 镜像有墙 → 现实空处切章鱼爬隐形墙</text>
+  <rect x="514" y="158" width="364" height="96" fill="#0c1a2e"/>
+  <text x="526" y="176" fill="#64748b" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11">现实空间（无墙悬空）</text>
+  <rect x="774" y="174" width="104" height="16" fill="#2a4766"/>
+  <line x1="514" y1="254" x2="878" y2="254" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="514" y="254" width="364" height="106" fill="#131630"/>
+  <text x="526" y="274" fill="#a78bfa" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11">镜像空间（对应位置有垂直实墙）</text>
+  <!-- Mirror wall -->
+  <rect x="742" y="254" width="24" height="96" fill="#7c3aed" fill-opacity="0.55" stroke="#c4b5fd" stroke-width="1.4"/>
+  <!-- Ghost wall in reality -->
+  <rect x="742" y="166" width="24" height="88" fill="#7c3aed" fill-opacity="0.14" stroke="#c4b5fd" stroke-dasharray="4 4"/>
+  <!-- Octopus hippo climbing ghost wall -->
+  <circle cx="722" cy="214" r="15" fill="#e9d5ff" stroke="#a855f7" stroke-width="2"/>
+  <line x1="722" y1="234" x2="722" y2="178" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="4 3" marker-end="url(#arrP)"/>
+
+  <!-- Panel C: Mirror Pivot + Pistol Shrimp -->
+  <rect x="926" y="118" width="404" height="260" rx="12" fill="#091222" stroke="#29486b" stroke-width="1.2"/>
+  <text x="1128" y="144" text-anchor="middle" fill="#fdba74" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="15" font-weight="700">③ 镜像有支点/岩 → 隔空手枪虾反冲借力</text>
+  <rect x="942" y="158" width="372" height="96" fill="#0c1a2e"/>
+  <text x="954" y="176" fill="#64748b" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11">现实空间（脚下无落点）</text>
+  <rect x="1220" y="178" width="94" height="16" fill="#2a4766"/>
+  <line x1="942" y1="254" x2="1314" y2="254" stroke="#fb923c" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="942" y="254" width="372" height="106" fill="#1d1322"/>
+  <text x="954" y="274" fill="#fb923c" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11">镜像空间（存在岩石支点）</text>
+  <rect x="1080" y="278" width="66" height="26" rx="4" fill="#ea580c" fill-opacity="0.6" stroke="#fdba74" stroke-width="1.5"/>
+  <!-- Shrimp hippo bouncing off empty air -->
+  <circle cx="1113" cy="224" r="15" fill="#ffedd5" stroke="#fb923c" stroke-width="2"/>
+  <circle cx="1113" cy="244" r="9" fill="#38bdf8" fill-opacity="0.7"/>
+  <path d="M 1113 206 Q 1152 158 1214 176" fill="none" stroke="#fb923c" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#arrO)"/>
+
+  <!-- LOWER HALF: SAN / INSIGHT PROGRESSION -->
+  <rect x="44" y="420" width="1312" height="328" rx="18" fill="#130d24" stroke="#5b3486" stroke-width="1.6"/>
+  <text x="70" y="454" fill="#e9d5ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="700">二、隐藏里线机制：知识锁驱动「分阶段掉 SAN / 灵视升格」（《饥荒》×《血源》思路，零烦人数值条）</text>
+
+  <!-- Stage 0 -->
+  <rect x="70" y="476" width="286" height="246" rx="14" fill="#102133" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="213" y="506" text-anchor="middle" fill="#7dd3fc" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">阶段 0｜凡物视野</text>
+  <text x="213" y="530" text-anchor="middle" fill="#94a3b8" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5">触发：游戏开局（SAN 满）</text>
+  <text x="90" y="566" fill="#e2e8f0" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 视觉：柔和深海蓝，温和器官</text>
+  <text x="90" y="592" fill="#e2e8f0" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 遗物：只见普通救生圈与白布</text>
+  <text x="90" y="618" fill="#e2e8f0" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 起点池底看起来是普通实心地面</text>
+  <rect x="90" y="652" width="246" height="48" rx="8" fill="#0b1826" stroke="#38bdf8" stroke-width="1"/>
+  <text x="213" y="681" text-anchor="middle" fill="#bae6fd" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5">可正常按技能锁通表线结局</text>
+
+  <line x1="362" y1="598" x2="390" y2="598" stroke="#c084fc" stroke-width="2.5" marker-end="url(#arrP)"/>
+
+  <!-- Stage 1 -->
+  <rect x="396" y="476" width="286" height="246" rx="14" fill="#171b33" stroke="#818cf8" stroke-width="1.8"/>
+  <text x="539" y="506" text-anchor="middle" fill="#a5b4fc" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">阶段 1｜初染低语</text>
+  <text x="539" y="530" text-anchor="middle" fill="#94a3b8" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5">触发：悟出第 1 条隐藏知识锁</text>
+  <text x="416" y="566" fill="#e2e8f0" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 远景深水偶现巨大眼瞳剪影</text>
+  <text x="416" y="592" fill="#e2e8f0" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 救生圈旁浮现半透明幽灵手影</text>
+  <text x="416" y="618" fill="#e2e8f0" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 隐约出现极轻的深海低语音效</text>
+  <rect x="416" y="652" width="246" height="48" rx="8" fill="#101326" stroke="#818cf8" stroke-width="1"/>
+  <text x="539" y="681" text-anchor="middle" fill="#c7d2fe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5">心理惊悚：“刚才这里有这东西吗？”</text>
+
+  <line x1="688" y1="598" x2="716" y2="598" stroke="#c084fc" stroke-width="2.5" marker-end="url(#arrP)"/>
+
+  <!-- Stage 2 -->
+  <rect x="722" y="476" width="286" height="246" rx="14" fill="#201536" stroke="#a855f7" stroke-width="1.8"/>
+  <text x="865" y="506" text-anchor="middle" fill="#d8b4fe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">阶段 2｜虚实松动</text>
+  <text x="865" y="530" text-anchor="middle" fill="#a78bfa" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5">触发：悟出第 2 条隐藏知识锁</text>
+  <text x="742" y="566" fill="#f3e8ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 深井刻度线显出古老诡异符文</text>
+  <text x="742" y="592" fill="#f3e8ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 背景残骸隐约注视主角移动</text>
+  <text x="742" y="618" fill="#f3e8ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 起点池底浮现微弱紫光裂痕</text>
+  <rect x="742" y="652" width="246" height="48" rx="8" fill="#150d26" stroke="#a855f7" stroke-width="1"/>
+  <text x="865" y="681" text-anchor="middle" fill="#e9d5ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5">程序实现：叠加一层隐藏 Overlay 图层</text>
+
+  <line x1="1014" y1="598" x2="1042" y2="598" stroke="#c084fc" stroke-width="2.5" marker-end="url(#arrP)"/>
+
+  <!-- Stage 3 -->
+  <rect x="1048" y="476" width="284" height="246" rx="14" fill="#2c0f38" stroke="#e879f9" stroke-width="2.4"/>
+  <text x="1190" y="506" text-anchor="middle" fill="#f5d0fe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">阶段 3｜深渊灵视（满级）</text>
+  <text x="1190" y="530" text-anchor="middle" fill="#f0abfc" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5">触发：全部知识锁悟透</text>
+  <text x="1068" y="566" fill="#fae8ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 像《饥荒》发疯后影怪实体化！</text>
+  <text x="1068" y="592" fill="#fae8ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 幽影阶梯与暗道获得真实碰撞</text>
+  <text x="1068" y="618" fill="#fae8ff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">• 起点池底开启向下通道穿出鲸腹</text>
+  <rect x="1068" y="652" width="244" height="48" rx="8" fill="#1d0928" stroke="#e879f9" stroke-width="1.3"/>
+  <text x="1190" y="681" text-anchor="middle" fill="#f5d0fe" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="700">解锁鲸下海底古神祭坛真结局！</text>
+</svg>

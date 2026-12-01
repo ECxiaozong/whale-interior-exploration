@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ec">
+  <title>深海玩法实验室 · 最后一次回声</title>
+  <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>最后一次回声</div>
+    <button class="review-link" id="review-button">评审提纲 <span aria-hidden="true">↗</span></button>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-text">
+        <p class="eyebrow"><span class="rule"></span> THE LAST ECHO <span class="slash">/</span> GAMEPLAY STUDIES</p>
+        <h1 id="page-title">深海玩法实验室<span class="title-dot">.</span></h1>
+        <p class="intro">三份可独立游玩的游戏原型。选一个方向，潜入遗迹。</p>
+      </div>
+      <canvas id="survey" width="680" height="340" aria-hidden="true"></canvas>
+    </section>
+
+    <section class="studies" aria-labelledby="shelf-title">
+      <div class="section-line"><h2 id="shelf-title">选择实验</h2><span lang="en">PLAYABLE PROTOTYPES</span></div>
+      <div class="cards">
+        <a class="card" href="cognitive-shift/index.html">
+          <div class="thumbnail"><img src="media/cognitive-shift.webp" alt="另一种现实的横版遗迹实机画面"><span class="plate">EXP. 01</span></div>
+          <div class="details"><div class="genre"><b></b>认知切换 <i>/</i> 横版平台</div><h3>另一种现实</h3>
+          <p>在两种视野之间切换，为脚下的深渊拼出一条路。</p>
+          <span class="play">开始试玩 <span class="arrow" aria-hidden="true">→</span></span></div>
+        </a>
+        <a class="card" href="knowledge-gate/index.html">
+          <div class="thumbnail"><img src="media/knowledge-gate.webp" alt="知识的回声的遗迹房间实机画面"><span class="plate">EXP. 02</span></div>
+          <div class="details"><div class="genre"><b></b>知识锁 <i>/</i> 环境解谜</div><h3>知识的回声</h3>
+          <p>看懂一间石室留下的线索，再去叩响另一间的门。</p>
+          <span class="play">开始试玩 <span class="arrow" aria-hidden="true">→</span></span></div>
+        </a>
+        <a class="card" href="memetic-corruption/index.html">
+          <div class="thumbnail"><img src="media/memetic-corruption.webp" alt="不可见的真相的深海设施实机画面"><span class="plate">EXP. 03</span></div>
+          <div class="details"><div class="genre"><b></b>认知污染 <i>/</i> 心理探索</div><h3>不可见的真相</h3>
+          <p>记住值班室的样子。下一次推门，你还认得它吗？</p>
+          <span class="play">开始试玩 <span class="arrow" aria-hidden="true">→</span></span></div>
+        </a>
+      </div>
+    </section>
+  </main>
+  <footer><span>最后一次回声 <i>/</i> 玩法原型集</span><span>建议使用桌面浏览器与键盘</span></footer>
+
+  <dialog id="review" aria-labelledby="review-title">
+    <div class="dialog-top"><span class="eyebrow">PLAYTEST NOTES</span><form method="dialog"><button aria-label="关闭评审提纲">×</button></form></div>
+    <h2 id="review-title">试玩后的三个问题</h2>
+    <p>每人先独立试玩并记下答案，再一起讨论。</p>
+    <ol><li>哪个具体瞬间让你想继续玩？当时你做了什么？</li><li>哪一次停下来，是因为有了猜想？哪一次是因为看不懂提示或操作？</li><li>如果只能再做一个房间，你最想让哪个方向继续？你期待下一关怎样变化？</li></ol>
+  </dialog>
+  <script src="gallery.js"></script>
+</body>
+</html>

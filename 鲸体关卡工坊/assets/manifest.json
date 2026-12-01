@@ -1,0 +1,150 @@
+{
+  "tileSize": 16,
+  "atlas": "tileset.png",
+  "slots": {
+    "hippo_idle": {
+      "path": "sprites/hippo_idle.png",
+      "label": "主角",
+      "category": "角色",
+      "source": "ai"
+    },
+    "puffer": {
+      "path": "sprites/puffer.png",
+      "label": "河豚",
+      "category": "角色",
+      "source": "ai"
+    },
+    "exit": {
+      "path": "sprites/exit.png",
+      "label": "出口",
+      "category": "实体",
+      "source": "ooo"
+    },
+    "checkpoint": {
+      "path": "sprites/checkpoint.png",
+      "label": "存档点",
+      "category": "实体",
+      "source": "ai"
+    },
+    "checkpoint_corrupt": {
+      "path": "sprites/checkpoint_corrupt.png",
+      "label": "腐化存档点",
+      "category": "实体",
+      "source": "ai"
+    },
+    "spike": {
+      "path": "sprites/spike.png",
+      "label": "尖刺",
+      "category": "实体",
+      "source": "ooo"
+    },
+    "breakable": {
+      "path": "sprites/breakable.png",
+      "label": "脆岩",
+      "category": "地形",
+      "source": "ooo"
+    },
+    "pressure_plate": {
+      "path": "sprites/pressure_plate.png",
+      "label": "压板",
+      "category": "实体",
+      "source": "ooo"
+    },
+    "pressure_plate_on": {
+      "path": "sprites/pressure_plate_on.png",
+      "label": "压板亮起",
+      "category": "实体",
+      "source": "ooo"
+    },
+    "gate": {
+      "path": "sprites/gate.png",
+      "label": "机关门",
+      "category": "实体",
+      "source": "ooo"
+    },
+    "candle": {
+      "path": "sprites/candle.png",
+      "label": "蜡烛",
+      "category": "装饰",
+      "source": "ooo",
+      "studyCrop": [
+        11,
+        5,
+        10,
+        22
+      ]
+    },
+    "teeth_up": {
+      "path": "sprites/teeth_up.png",
+      "label": "下颚牙齿",
+      "category": "实体",
+      "source": "ai"
+    },
+    "teeth_down": {
+      "path": "sprites/teeth_down.png",
+      "label": "上颚牙齿",
+      "category": "实体",
+      "source": "ai"
+    },
+    "bg_eye": {
+      "path": "sprites/bg_eye.png",
+      "label": "背景巨眼",
+      "category": "装饰",
+      "source": "ai"
+    },
+    "deco_torch": {
+      "path": "sprites/deco_torch.png",
+      "label": "火把",
+      "category": "装饰",
+      "source": "ooo"
+    },
+    "deco_mushroom": {
+      "path": "sprites/deco_mushroom.png",
+      "label": "蘑菇",
+      "category": "装饰",
+      "source": "ooo"
+    },
+    "deco_vine": {
+      "path": "sprites/deco_vine.png",
+      "label": "藤蔓",
+      "category": "装饰",
+      "source": "ooo"
+    },
+    "deco_lamp": {
+      "path": "sprites/deco_lamp.png",
+      "label": "吊灯",
+      "category": "装饰",
+      "source": "ooo"
+    },
+    "bone_box": {
+      "path": "sprites/bone_box.png",
+      "label": "硬骨箱",
+      "category": "实体",
+      "source": "ai"
+    },
+    "salt_block": {
+      "path": "sprites/salt_block.png",
+      "label": "可溶盐块",
+      "category": "实体",
+      "source": "ai"
+    },
+    "bone_plug": {
+      "path": "sprites/bone_plug.png",
+      "label": "骨刺栓",
+      "category": "实体",
+      "source": "ai"
+    },
+    "float_platform": {
+      "path": "sprites/float_platform.png",
+      "label": "漂浮板",
+      "category": "实体",
+      "source": "ai"
+    },
+    "acid_bubble": {
+      "path": "sprites/acid_bubble.png",
+      "label": "消化液气泡",
+      "category": "特效",
+      "source": "ooo"
+    }
+  }
+}

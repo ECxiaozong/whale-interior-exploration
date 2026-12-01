@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""WhaleForge command-line editor. Use --help after any command."""
+import argparse
+import hashlib
+import json
+import os
+import sys
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+
+from wf_decorate import decorate
+from wf_godot import export_godot
+from wf_project import (
+    TILES, TYPES, add_room, bounds, disconnect, entity_size, get_entity, get_room,
+    inspect_project, layout_rooms, new_entity, props, read_json, resize_room, rooms_overlap, structure, validate,
+    within, write_json,
+)
+from wf_render import render
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        if JSON_OUTPUT:
+            print(json.dumps({"ok": False, "errors": [message]}, ensure_ascii=False))
+            raise SystemExit(2)
+        super().error(message)
+
+
+def integer_tuple(text, count):
+    try:
+        parts = tuple(map(int, text.split(",")))
+    except ValueError:
+        parts = ()
+    if len(parts) != count:
+        raise argparse.ArgumentTypeError(f"需要以逗号分隔的 {count} 个整数")
+    return parts
+
+
+def positive_int(text):
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("须为正整数")
+    return value
+
+
+def linked_id(text):
+    room, sep, entity = text.partition(":")
+    if not sep or not room or not entity or ":" in entity:
+        raise argparse.ArgumentTypeError("使用 <room>:<entityId> 格式")
+    return room, entity
+
+
+def make_parser():
+    parser = Parser(prog="whaleforge", description=__doc__)
+    parser.add_argument("--json", action="store_true", help="输出 JSON（也可写在子命令参数后）")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    def project_command(parent, name, help_text, *, room=False):
+        command = parent.add_parser(name, help=help_text, description=help_text)
+        command.add_argument("project", type=Path, metavar="PROJECT")
+        if room:
+            command.add_argument("--room", required=True)
+        return command
+
+    def size(args):
+        args.add_argument("--cols", required=True, type=positive_int)
+        args.add_argument("--rows", required=True, type=positive_int)
+
+    def coordinates(command, required=False):
+        command.add_argument("--world-x", type=int, required=required, help="世界横坐标（格）")
+        command.add_argument("--world-y", type=int, required=required, help="世界纵坐标（格）")
+
+    inspect = project_command(commands, "inspect", "查看工程、几何、实体和出口图")
+    inspect.add_argument("--room")
+    project_command(commands, "validate", "校验工程，退出码 0 表示通过，1 表示错误")
+
+    rooms = commands.add_parser("room", help="管理房间").add_subparsers(dest="action", required=True)
+    add = project_command(rooms, "add", "新建带边框和出生点的房间")
+    add.add_argument("--id", required=True)
+    add.add_argument("--name", required=True)
+    add.add_argument("--border", default="S", choices=sorted(TILES), help="默认 S，. 表示无边框")
+    size(add)
+    coordinates(add)
+    coordinates(project_command(rooms, "move", "移动房间", room=True), required=True)
+    size(project_command(rooms, "resize", "从左上角保留内容并裁剪或补齐", room=True))
+    project_command(rooms, "delete", "删除房间并断开指向该房间的出口", room=True)
+    project_command(rooms, "list", "列出房间")
+    room_export = project_command(rooms, "export", "导出单房 JSON", room=True)
+    room_export.add_argument("--out", type=Path, help="默认输出到当前目录的 <room.id>.room.json")
+    room_merge = project_command(rooms, "merge", "按 ID 批量替换或追加房间")
+    room_merge.add_argument("files", type=Path, nargs="+", metavar="ROOM_FILE")
+
+    paint = project_command(commands, "paint", "涂矩形或导入 ASCII 格图", room=True)
+    paint.add_argument("--rect", action="append", type=lambda v: integer_tuple(v, 4), metavar="X,Y,W,H")
+    paint.add_argument("--tile", action="append", choices=sorted(TILES))
+    paint.add_argument("--ascii", metavar="FILE_OR_-")
+    paint.add_argument("--at", type=lambda v: integer_tuple(v, 2), metavar="X,Y")
+
+    entities = commands.add_parser("entity", help="管理实体").add_subparsers(dest="action", required=True)
+    add = project_command(entities, "add", "添加实体并生成 ID", room=True)
+    add.add_argument("--type", choices=TYPES, required=True)
+    update = project_command(entities, "update", "合并指定字段与 props", room=True)
+    update.add_argument("--id", required=True)
+    for command in (add, update):
+        for flag in ("x", "y", "w", "h"):
+            command.add_argument("--" + flag, type=float, required=command is add and flag in ("x", "y"))
+        command.add_argument("--props", metavar="JSON")
+    remove = project_command(entities, "remove", "按 ID 删除实体", room=True)
+    remove.add_argument("--id", required=True)
+    connect = project_command(entities, "connect", "将出口连接到目标出生点")
+    connect.add_argument("--from", dest="origin", required=True, type=linked_id)
+    connect.add_argument("--to", dest="target", required=True, type=linked_id)
+
+    theme = project_command(commands, "decorate", "按空间和风格布置装饰", room=True)
+    theme.add_argument("--style", choices=("mouth", "stomach", "lungs", "brain"), required=True)
+    theme.add_argument("--seed", type=int, default=42)
+    theme.add_argument("--clear", action="store_true", help="仅清除自动装饰")
+
+    preview = project_command(commands, "render", "输出离屏 PNG")
+    scope = preview.add_mutually_exclusive_group(required=True)
+    scope.add_argument("--room")
+    scope.add_argument("--world", action="store_true")
+    preview.add_argument("--out", type=Path, required=True)
+    preview.add_argument("--scale", type=positive_int, default=3)
+    preview.add_argument("--whitebox", action="store_true")
+    preview.add_argument("--grid", action="store_true")
+    preview.add_argument("--rulers", action="store_true")
+    export = project_command(commands, "export-godot", "导出 Godot 4.3+ 资源目录")
+    export.add_argument("--out", type=Path, required=True)
+    for command in (preview, export):
+        command.add_argument("--overrides", type=Path, metavar="FILE", help="可选的浏览器素材覆盖包")
+    return parser
+
+
+@contextmanager
+def mutation_lock(path):
+    digest = hashlib.sha256(str(path).encode("utf-8")).hexdigest()
+    with (Path(tempfile.gettempdir()) / f"whaleforge-{digest}.lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def require_clear_position(project, room):
+    if any(other is not room and rooms_overlap(room, other) for other in project["rooms"]):
+        raise ValueError("指定位置会与其他房间重叠")
+
+
+def room_action(args, project, room):
+    if args.action == "export":
+        name = f'{room["id"]}.room.json'
+        if args.out is None and ("/" in name or "\\" in name):
+            raise ValueError("房间 ID 不能用作文件名，请指定 --out")
+        out = args.out or Path(name)
+        if out.resolve() == args.project.resolve():
+            raise ValueError("单房导出不能覆盖输入工程")
+        write_json(out, {"format": "whaleforge-room", "version": 1, "room": room})
+        return {"room": room["id"], "out": str(out)}
+    if args.action == "merge":
+        rooms = {room["id"]: room for room in project["rooms"]}
+        merged = []
+        for path in args.files:
+            data = read_json(path)
+            if (
+                not isinstance(data, dict) or data.get("format") != "whaleforge-room"
+                or type(data.get("version")) is not int or data["version"] != 1
+            ):
+                raise ValueError(f"{path} 不是 WhaleForge 单房文件")
+            room = data.get("room")
+            errors = structure({**project, "rooms": [room]})
+            if errors:
+                raise ValueError(f"{path}：{'；'.join(errors)}")
+            rid = room["id"]
+            if rid in merged:
+                raise ValueError(f"选中的文件有重复房间 ID：{rid}")
+            rooms[rid] = room
+            merged.append(rid)
+        project["rooms"] = layout_rooms(list(rooms.values()))
+        return {"rooms": merged}
+    if args.action == "list":
+        return {"rooms": [{key: room[key] for key in ("id", "name", "cols", "rows", "worldX", "worldY")}
+                          for room in project["rooms"]]}
+    if args.action == "add":
+        room = add_room(project, args.id, args.name, args.cols, args.rows, args.border)
+        if args.world_x is not None:
+            room["worldX"] = args.world_x
+        if args.world_y is not None:
+            room["worldY"] = args.world_y
+        project["rooms"] = layout_rooms(project["rooms"])
+        room = get_room(project, args.id)
+        require_clear_position(project, room)
+        return {"room": room["id"], "cols": room["cols"], "rows": room["rows"],
+                "worldX": room["worldX"], "worldY": room["worldY"], "spawnId": room["entities"][0]["id"]}
+    if args.action == "move":
+        room.update(worldX=args.world_x, worldY=args.world_y)
+        require_clear_position(project, room)
+        return {"room": room["id"], "worldX": room["worldX"], "worldY": room["worldY"]}
+    if args.action == "resize":
+        changed = resize_room(room, args.cols, args.rows)
+        require_clear_position(project, room)
+        return {"room": room["id"], "cols": room["cols"], "rows": room["rows"], **changed}
+    if len(project["rooms"]) == 1:
+        raise ValueError("至少保留一个房间")
+    project["rooms"].remove(room)
+    return {"room": room["id"], "disconnected": disconnect(project, room["id"])}
+
+
+def paint(args, room):
+    if not (args.rect or args.ascii) or (args.at is not None and args.ascii is None):
+        raise ValueError("使用 --rect 和 --tile，或使用 --ascii [--at X,Y]")
+    if args.rect and (not args.tile or len(args.tile) not in {1, len(args.rect)}):
+        raise ValueError("每个矩形需要一个 --tile，也可用一个 --tile 涂所有矩形")
+    if args.tile and not args.rect:
+        raise ValueError("--tile 需要 --rect")
+    before_patch = room["terrain"]
+    terrain = before_patch[:]
+
+    def patch(x, y, lines):
+        width = len(lines[0])
+        if not within(room, (x, y, x + width, y + len(lines))):
+            raise ValueError("涂刷范围超出房间")
+        for row, line in enumerate(lines, y):
+            terrain[row] = terrain[row][:x] + line + terrain[row][x + width:]
+
+    for i, (x, y, w, h) in enumerate(args.rect or []):
+        if min(w, h) < 1 or not within(room, (x, y, x + w, y + h)):
+            raise ValueError("矩形须为正尺寸，且位于房间内")
+        tile = args.tile[0] if len(args.tile) == 1 else args.tile[i]
+        patch(x, y, [tile * w] * h)
+    if args.ascii:
+        if args.ascii == "-":
+            raw = sys.stdin.read()
+        else:
+            raw = Path(args.ascii).read_text(encoding="utf-8-sig")
+        lines = raw.removeprefix("\ufeff").splitlines()
+        if not lines or not lines[0] or any(len(line) != len(lines[0]) or not set(line) <= TILES for line in lines):
+            raise ValueError("ASCII 须为矩形，字符只可使用 . S H - B")
+        if args.at is None and (len(lines) != room["rows"] or len(lines[0]) != room["cols"]):
+            raise ValueError("整房覆盖须与房间同尺寸；局部贴入请带 --at X,Y")
+        patch(*(args.at or (0, 0)), lines)
+    room["terrain"] = terrain
+    return {"room": room["id"], "changedCells": sum(
+        before != after for old, new in zip(before_patch, terrain) for before, after in zip(old, new)
+    )}
+
+
+def entity_action(args, project, room):
+    action = args.action
+    if action == "connect":
+        source = get_room(project, args.origin[0])
+        origin = get_entity(source, args.origin[1], "exit")
+        target = get_room(project, args.target[0])
+        get_entity(target, args.target[1], "spawn")
+        origin["props"] = {**props(origin), "toRoom": target["id"], "toSpawnId": args.target[1]}
+        return {"from": ":".join(args.origin), "to": ":".join(args.target)}
+    if action == "remove":
+        entity = get_entity(room, args.id)
+        room["entities"].remove(entity)
+        disconnected = disconnect(project, room["id"], args.id) if entity["type"] == "spawn" else []
+        return {"room": room["id"], "id": args.id, "disconnected": disconnected}
+
+    extra = {} if args.props is None else json.loads(args.props)
+    if not isinstance(extra, dict):
+        raise ValueError("--props 须为 JSON 对象")
+    if action == "add":
+        entity = new_entity(room, args.type, args.x, args.y, args.w, args.h, extra)
+    else:
+        original = get_entity(room, args.id)
+        geometry = {key: getattr(args, key) for key in ("x", "y", "w", "h") if getattr(args, key) is not None}
+        entity = {**original, **geometry, "props": {**props(original), **extra}}
+    if min(entity_size(entity)) <= 0 or not within(room, bounds(entity, entity_size(entity))):
+        raise ValueError("实体须有正尺寸并位于房间内")
+    if action == "add":
+        room["entities"].append(entity)
+    else:
+        room["entities"][room["entities"].index(original)] = entity
+    return {"room": room["id"], "id": entity["id"], "entity": entity}
+
+
+def run(args, project):
+    command = args.command
+    if command == "validate":
+        errors = validate(project)
+        return {"valid": not errors, "errors": errors}
+    if command == "inspect":
+        return inspect_project(project, args.room)
+    errors = structure(project)
+    if errors:
+        raise ValueError("\n".join(errors))
+    project["rooms"] = layout_rooms(project["rooms"])
+    rid = getattr(args, "room", None)
+    room = get_room(project, rid) if rid is not None else None
+    if command == "room":
+        return room_action(args, project, room)
+    if command == "paint":
+        return paint(args, room)
+    if command == "entity":
+        return entity_action(args, project, room)
+    if command == "decorate":
+        return {"room": rid, "style": args.style, "seed": args.seed,
+                **decorate(room, args.style, args.seed, args.clear)}
+    if command == "render":
+        if args.out.resolve() == args.project.resolve():
+            raise ValueError("预览输出不能覆盖输入工程")
+        return render(room, args.out, args.scale, args.whitebox, args.grid, args.rulers, args.overrides,
+                      rooms=project["rooms"] if args.world else None)
+    if (args.out / "whale_world.godot.json").resolve() == args.project.resolve():
+        raise ValueError("导出不能覆盖输入工程")
+    return export_godot(project, args.out, args.overrides)
+
+
+def output(data):
+    if JSON_OUTPUT:
+        print(json.dumps(data, ensure_ascii=False, allow_nan=False))
+    elif data.get("ok") is False and "rooms" not in data:
+        for error in data["errors"]:
+            print(error, file=sys.stderr)
+    else:
+        print(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False))
+
+
+def main():
+    args = make_parser().parse_args([arg for arg in sys.argv[1:] if arg != "--json"])
+    mutates = args.command in {"room", "paint", "entity", "decorate"} and getattr(
+        args, "action", None
+    ) not in {"list", "export"}
+    try:
+        path = args.project.resolve()
+        if mutates:
+            with mutation_lock(path):
+                project = read_json(path)
+                result = run(args, project)
+                errors = structure(project)
+                if errors:
+                    raise ValueError("\n".join(errors))
+                write_json(path, project)
+        else:
+            result = run(args, read_json(path))
+        ok = result.get("valid", True)
+        output({"ok": ok, **result})
+        return 1 if args.command == "validate" and not ok else 0
+    except (OSError, ValueError, ImportError) as error:
+        output({"ok": False, "errors": [str(error)]})
+        return 1
+
+
+if __name__ == "__main__":
+    JSON_OUTPUT = "--json" in sys.argv[1:]
+    sys.exit(main())
