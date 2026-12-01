@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+[ext_resource type="Script" path="abyss_eye.gd" id="1"]
+[ext_resource type="Texture2D" path="abyss_eye_socket.png" id="2"]
+[ext_resource type="Texture2D" path="abyss_eye_pupil.png" id="3"]
+[node name="AbyssEye" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1")
+[node name="Socket" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+[node name="Pupil" type="Sprite2D" parent="."]
+texture = ExtResource("3")

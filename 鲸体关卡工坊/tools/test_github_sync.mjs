@@ -510,7 +510,7 @@ test('工坊抽屉互斥和 Esc 关闭，拉取与合并可撤销，发布需确
   for (const [key, value] of Object.entries({
     document,
     window,
-    location: { search: '' },
+    location: { search: '?open=samples/whale-starter.whaleforge.json' },
     localStorage: {
       getItem: (key) => store.get(key) ?? null,
       setItem: (key, value) => store.set(key, value),

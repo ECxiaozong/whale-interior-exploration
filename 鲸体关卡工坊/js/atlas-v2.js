@@ -54,6 +54,10 @@ export class AtlasV2Bridge {
     return this.presentation === 'inline';
   }
 
+  get isWorkspace() {
+    return this.presentation === 'workspace';
+  }
+
   send(msg) {
     const bridge = window.LivingAtlasWidget;
     if (typeof bridge?.send === 'function') {
@@ -90,8 +94,14 @@ export class AtlasV2Bridge {
   }
 
   applyPresentation(presentation) {
-    this.presentation = presentation === 'inline' ? 'inline' : String(presentation || 'modal');
+    this.presentation =
+      presentation === 'inline'
+        ? 'inline'
+        : presentation === 'workspace'
+          ? 'workspace'
+          : String(presentation || 'modal');
     document.body.classList?.toggle?.('atlas-inline', this.isInline);
+    document.body.classList?.toggle?.('atlas-workspace', this.isWorkspace);
     if (this.isInline) this.toggleMarksPopover(false);
   }
 

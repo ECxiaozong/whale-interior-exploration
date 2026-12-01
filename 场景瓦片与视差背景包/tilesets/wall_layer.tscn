@@ -1,0 +1,5 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="TileSet" path="wall_2x2_tileset.tres" id="tiles"]
+[node name="WallLayer" type="TileMapLayer"]
+texture_filter = 1
+tile_set = ExtResource("tiles")

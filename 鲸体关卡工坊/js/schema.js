@@ -1,5 +1,7 @@
+import { CAMPAIGN_TYPES } from './campaign-schema.js';
 export const TERRAIN = { '.': '空地', S: '软肉壁', H: '硬骨壁', '-': '单向台', B: '脆岩' };
 export const TYPES = {
+  ...CAMPAIGN_TYPES,
   spawn: ['出生点', 1, 1, {}],
   exit: ['出口', 1, 2, { toRoom: '', toSpawnId: '', label: '' }],
   checkpoint: ['存档点', 1, 2, { state: 'benign' }],
@@ -257,7 +259,8 @@ export function validateRoom(r, rooms) {
     if (!peer) continue;
     const channelOf = (entity) => entity.props?.channel ?? TYPES[entity.type][3].channel ?? '';
     let channel = channelOf(e);
-    const peers = r.entities.filter((entity) => entity.type === peer);
+    const actuators = ['pressure_plate', 'acid', 'vent', 'lever', 'valve', 'trapdoor', 'heavy_anchor', 'candle'];
+    const peers = r.entities.filter((entity) => e.type === 'gate' && r.act ? actuators.includes(entity.type) : entity.type === peer);
     const channels = new Set(peers.map(channelOf));
     if (!channel && e.type === 'salt_block' && channels.size === 1) [channel] = channels;
     const count = e.props?.requireCount ?? TYPES[e.type][3].requireCount ?? 1;

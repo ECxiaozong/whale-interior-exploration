@@ -1,3 +1,4 @@
+import { isCampaign } from './campaign-schema.js';
 import { History, roomBottom, roomRight, validateStructure, withWorldLayout } from './schema.js';
 import { AssetLibrary } from './packs.js';
 import { Renderer } from './renderer.js';
@@ -28,12 +29,18 @@ class App {
     return this.project?.rooms.find((r) => r.id === this.roomId);
   }
   async init() {
-    let source = this.params.get('open') || 'samples/whale-starter.whaleforge.json';
+    const embedded = this.atlasActive || this.params.get('embed') === '1';
+    const legacyRoom = /^room_0[1-5]_/.test(this.params.get('room') || '');
+    const full = this.params.get('adventure') === '1' || !legacyRoom;
+    const adventure = full && !embedded && !this.params.has('open');
+    const source = this.params.get('open') || (full
+      ? 'samples/whale-requiem-full.whaleforge.json'
+      : 'samples/whale-starter.whaleforge.json');
     let p;
     if (!this.atlasActive && !this.params.has('open')) {
       try {
-        p = JSON.parse(localStorage.getItem('whaleforge-project'));
-        if (validateStructure(p).length) p = null;
+        p = JSON.parse(localStorage.getItem(full ? 'whaleforge-campaign-editor' : 'whaleforge-project'));
+        if (validateStructure(p).length || (full && !isCampaign(p))) p = null;
       } catch {
         p = null;
       }
@@ -66,9 +73,25 @@ class App {
       if (e.source === window.parent || e.source === null) handler(e.data);
     });
     bridge?.onMessage?.(handler);
+    if (adventure && this.params.get('mode') !== 'edit' && isCampaign(this.project)) await this.openCampaign();
     document.documentElement.dataset.ready = 'true';
     this.notify('ready', { room: this.roomId, project: this.project.name });
     bridge?.send?.({ protocol: ATLAS_PROTOCOL, type: 'ready' });
+  }
+  async openCampaign(preview = false) {
+    if (this.openingAdventure || this.adventure?.open) return;
+    this.openingAdventure = true;
+    try {
+      const { Adventure } = await import('./campaign-ui.js');
+      this.adventure ??= new Adventure(this.sfx, this.packs.images);
+      this.adventure.onLeave = (roomId) => { this.setRoom(roomId); this.canvas.focus(); };
+      await this.adventure.start(this.project, preview ? this.roomId : null);
+    } catch (error) {
+      this.toast('无法开始冒险 · ' + error.message);
+      console.error(error);
+    } finally {
+      this.openingAdventure = false;
+    }
   }
   fit({ animate = false } = {}) {
     if (!this.room) return;
@@ -144,7 +167,7 @@ class App {
     this.timer = setTimeout(() => {
       try {
         if (!this.atlasActive)
-          localStorage.setItem('whaleforge-project', JSON.stringify(this.project));
+          localStorage.setItem(isCampaign(this.project) ? 'whaleforge-campaign-editor' : 'whaleforge-project', JSON.stringify(this.project));
       } catch (e) {
         document.querySelector('#status').textContent = '自动保存失败，请手动保存工程';
       }

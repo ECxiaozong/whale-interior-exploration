@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the starter project, the room loop, and the single asset library."""
+"""Validate the default adventure or an explicitly supplied workshop project."""
 import json
 import sys
 from pathlib import Path
@@ -21,7 +21,7 @@ assert json.loads(physics_module.removeprefix("export default ").removesuffix(";
 ), "physics.js 与 physics.json 的配置不同"
 
 sample = ROOT / "samples" / "whale-starter.whaleforge.json"
-path = Path(sys.argv[1]) if len(sys.argv) > 1 else sample
+path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'samples' / 'whale-requiem-full.whaleforge.json'
 project = read_json(path)
 report = inspect_project(project)
 assert report["valid"], report["errors"]
@@ -59,4 +59,11 @@ for key, item in manifest["slots"].items():
             x, y, w, h = item["studyCrop"]
             assert x >= 0 and y >= 0 and x + w <= sprite.width and y + h <= sprite.height, key
         sprite.verify()
+if project.get('campaign', {}).get('id') == 'whale-requiem-full':
+    assert {r.get('act') for r in project['rooms']} == set(range(1,7))
+    for image_path in (ASSETS / 'requiem').iterdir():
+        if image_path.suffix.lower() in {'.png','.webp'}:
+            with Image.open(image_path) as art:
+                assert art.width > 0 and art.height > 0, image_path.name
+                art.verify()
 print(f'OK: {len(report["rooms"])} rooms, connected edge links and exits, valid terrain, synced physics, atlas and {len(SLOTS)} PNG slots')

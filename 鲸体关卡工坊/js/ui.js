@@ -1,3 +1,4 @@
+import { CAMPAIGN_TYPES, isCampaign } from './campaign-schema.js';
 import {
   DECOS,
   roomsOverlap,
@@ -96,6 +97,10 @@ export class UI {
       if (!tab) return;
       a.setRoom(tab.dataset.room);
       a.canvas.focus({ preventScroll: true });
+    };
+    $('#campaignGo').onclick = () => {
+      if (isCampaign(a.project)) a.openCampaign();
+      else window.open('?adventure=1', '_blank', 'noopener');
     };
     $('#overview').onclick = () => a.setOverview(!a.overview);
     $('#sound').onclick = () => {
@@ -218,7 +223,7 @@ export class UI {
     $('#undo').onclick = () => a.restore(a.history.undo(a.project));
     $('#redo').onclick = () => a.restore(a.history.redo(a.project));
     $('#save').onclick = () => {
-      if (!a.atlasActive) download('whale-starter.whaleforge.json', a.project);
+      if (!a.atlasActive) download(isCampaign(a.project) ? 'whale-requiem-full.whaleforge.json' : 'whale-starter.whaleforge.json', a.project);
       else a.saveToAtlas().catch(() => a.toast('保存失败，请重试'));
     };
     $('#open').onclick = () => $('#fileOpen').click();
@@ -362,6 +367,9 @@ export class UI {
     const ai = slotNames.filter((key) => a.packs.source(key) === 'ai').length;
     $('#assetsBtn').innerHTML = `🎨 素材 <small>${ai} AI / ${art} 美术</small>`;
     this.updateSound();
+    $('#campaignGo').textContent = isCampaign(a.project) ? '继续冒险' : '▶ 鲸魂曲完整版';
+    $('#starterGo').hidden = !isCampaign(a.project);
+    $('#playMode').title = isCampaign(a.project) ? '从本房试玩，三能力开放，使用独立临时进度' : '试玩示范';
     $('#addRoom').disabled = a.play.active;
     $('#resizeRoom').disabled = a.play.active;
     $('#deleteRoom').disabled = a.play.active || a.project.rooms.length <= 1;
@@ -424,7 +432,7 @@ export class UI {
       ],
       [
         '机关与实体',
-        Object.entries(TYPES).map(([k, v]) => [k, v[0], k === 'spawn' ? 'hippo_idle' : k]),
+        Object.entries(TYPES).filter(([key]) => isCampaign(a.project) || !Object.hasOwn(CAMPAIGN_TYPES, key)).map(([k, v]) => [k, v[0], k === 'spawn' ? 'hippo_idle' : k]),
       ],
       [
         '氛围装饰',
@@ -636,6 +644,8 @@ export class UI {
           if (['w', 'h', 'scale'].includes(input.dataset.key)) val = Math.max(1, val);
           o[input.dataset.key] = val;
         } else {
+          if (Array.isArray(o.props?.[input.dataset.prop]))
+            val = String(val).split(/[,，]/).map((part) => part.trim()).filter(Boolean);
           (o.props ??= {})[input.dataset.prop] = val;
           if (input.dataset.prop === 'toRoom') {
             const target = a.project.rooms.find((r) => r.id === val);

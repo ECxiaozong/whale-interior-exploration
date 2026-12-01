@@ -50,6 +50,10 @@ export class Renderer {
 
   frame(time) {
     const { app, canvas, ctx: c } = this;
+    if (app.adventure?.open) {
+      requestAnimationFrame((next) => this.frame(next));
+      return;
+    }
     const room = app.room;
     const world = app.play.active ? app.play.world : null;
     app.updateCamera(time);

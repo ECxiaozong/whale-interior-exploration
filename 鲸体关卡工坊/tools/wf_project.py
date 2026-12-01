@@ -29,6 +29,30 @@ TYPES = {
     "teeth": (2, 2, {"period": 2.4, "phase": 0}),
     "mirror_line": (1, 1, {}),
 }
+TYPES.update({
+    "mural": (3, 4, {'pattern': 'orange', 'flag': ''}),
+    "water": (5, 3, {}),
+    "spirit": (2, 3, {'ability': 'shrimp'}),
+    "orange": (1, 1, {}),
+    "heavy_anchor": (2, 3, {'channel': '', 'flag': ''}),
+    "trapdoor": (3, 1, {'channel': '', 'flag': ''}),
+    "valve": (1, 3, {'channel': '', 'flag': ''}),
+    "vent": (2, 2, {'channel': '', 'flag': ''}),
+    "lever": (1, 2, {'channel': '', 'flag': ''}),
+    "moving_platform": (3, 1, {'axis': 'x', 'distance': 3, 'period': 3}),
+    "crumble_platform": (3, 1, {}),
+    "acid_rain": (2, 5, {'period': 3}),
+    "slick": (1, 3, {'hard': False}),
+    "fake_wall": (2, 3, {}),
+    "mirror_platform": (4, 1, {}),
+    "mirror_wall": (1, 3, {}),
+    "brain": (3, 3, {}),
+    "final_tooth": (2, 4, {}),
+    "spirit_echo": (2, 2, {'ability': 'octopus'}),
+    "lore": (2, 2, {'text': ''}),
+    "whale_head": (3, 2, {}),
+})
+TYPES["tongue"] = (5, 2, {})
 DECOS = frozenset("bg_eye deco_torch deco_candle deco_mushroom deco_vine deco_lamp deco_bone".split())
 HANGING = frozenset({"deco_lamp", "deco_vine"})
 
@@ -293,6 +317,8 @@ def validate(project):
                 channel = data.get("channel", "")
                 peer = {"gate": "pressure_plate", "bone_plug": "wind", "salt_block": "acid"}[kind]
                 counts = channels.get(peer, {})
+                if kind == "gate" and room.get("act"):
+                    counts = sum((channels.get(t, Counter()) for t in ("pressure_plate", "acid", "vent", "lever", "valve", "trapdoor", "heavy_anchor", "candle")), Counter())
                 # 在早期工程中，未填频道的盐块可落入任一池；单频道房间可直接推断。
                 if kind == "salt_block" and not channel and len(counts) == 1:
                     channel = next(iter(counts))

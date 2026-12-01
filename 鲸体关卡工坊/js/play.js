@@ -1036,6 +1036,10 @@ export class Play {
   }
 
   toggle({ airDrop = false } = {}) {
+    if (!this.active && this.app.project?.campaign?.id === 'whale-requiem-full') {
+      this.app.openCampaign(true);
+      return;
+    }
     this.active = !this.active;
     this.clearKeys();
     this.app.editor?.cancelDrag();

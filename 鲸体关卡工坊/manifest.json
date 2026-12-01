@@ -13,13 +13,20 @@
     "defaultHeight": 720,
     "defaultParams": {
       "mode": "play",
-      "room": "room_01_mouth"
+      "room": "daybreak"
     },
     "inline": {
       "supported": true,
       "actionLabel": "直接试玩",
       "minWidth": 360,
       "minHeight": 220
+    },
+    "sidebar": {
+      "supported": true,
+      "label": "工坊",
+      "icon": "gamecontroller.fill",
+      "defaultMode": "edit",
+      "keepAlive": true
     }
   }
 }

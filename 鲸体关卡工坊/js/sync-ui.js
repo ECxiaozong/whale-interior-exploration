@@ -1,5 +1,5 @@
 import { mergeRoomBundles } from './rooms.js';
-import { GitHubSyncClient, loadSyncConfig, saveSyncConfig } from './sync.js';
+import { GitHubSyncClient, mainProjectPath, loadSyncConfig, saveSyncConfig } from './sync.js';
 import {
   checkRemoteAppUpdate,
   downloadAndApplyAppUpdate,
@@ -54,21 +54,25 @@ export class SyncPanel {
     return targetKey(this.config);
   }
 
+  get mainScope() {
+    return this.app.project?.campaign ? this.scope + ':' + mainProjectPath(this.app.project) : this.scope;
+  }
+
   loadMainSha() {
-    if (this.lastMainSha.has(this.scope)) return;
+    if (this.lastMainSha.has(this.mainScope)) return;
     let sha;
     try {
-      sha = localStorage.getItem('whaleforge-main-sha:' + this.scope) ?? undefined;
+      sha = localStorage.getItem('whaleforge-main-sha:' + this.mainScope) ?? undefined;
     } catch {
       // Continue with a session-only publication baseline.
     }
-    this.lastMainSha.set(this.scope, sha);
+    this.lastMainSha.set(this.mainScope, sha);
   }
 
   rememberMainSha(sha) {
-    this.lastMainSha.set(this.scope, sha);
+    this.lastMainSha.set(this.mainScope, sha);
     try {
-      localStorage.setItem('whaleforge-main-sha:' + this.scope, sha);
+      localStorage.setItem('whaleforge-main-sha:' + this.mainScope, sha);
     } catch {
       // The in-memory version still protects publications during this session.
     }
@@ -94,7 +98,7 @@ export class SyncPanel {
     $('syncToggleToken').onclick = () => this.maskToken($('syncToken').type === 'text');
     $('syncPull').onclick = () =>
       this.run('正在拉取团队进度…', async (client) => {
-        const { project, sha } = await client.pullMainProject();
+        const { project, sha } = await client.pullMainProject(this.app.project);
         if (!this.app.applySyncedProject(project)) return '';
         this.rememberMainSha(sha);
         this.status('主工程已拉取，正在同步队友房间和美术素材…', 'busy');
@@ -152,7 +156,7 @@ export class SyncPanel {
       const project = structuredClone(this.app.project);
       return this.run('正在发布主工程…', async (client) => {
         const { sha } = await client.publishMainProject(project, {
-          expectedSha: this.lastMainSha.get(this.scope),
+          expectedSha: this.lastMainSha.get(this.mainScope),
         });
         this.rememberMainSha(sha);
         return '主工程已发布';

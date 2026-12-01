@@ -12,7 +12,8 @@ export const DEFAULT_SYNC_CONFIG = Object.freeze({
 
 const CONFIG_KEY = 'whaleforge-sync-config';
 const PNG_PREFIX = 'data:image/png;base64,';
-const MAIN_PATH = 'samples/whale-starter.whaleforge.json';
+export const mainProjectPath = project => project?.campaign?.id === 'whale-requiem-full'
+  ? 'samples/whale-requiem-full.whaleforge.json' : 'samples/whale-starter.whaleforge.json';
 const MANIFEST_PATH = 'assets/manifest.json';
 const apiErrors = {
   401: '同步密钥无效或已过期，请重新填写团队密钥',
@@ -215,8 +216,8 @@ export class GitHubSyncClient {
     return this.putFile(relPath, encodeBase64Utf8(JSON.stringify(obj, null, 2)), message, sha);
   }
 
-  async pullMainProject() {
-    const remote = await this.getJson(this.path(MAIN_PATH));
+  async pullMainProject(currentProject) {
+    const remote = await this.getJson(this.path(mainProjectPath(currentProject)));
     if (!remote) throw Error(apiErrors[404]);
     const errors = validateStructure(remote.data);
     if (errors.length) throw Error(`云端主工程：${errors.join('；')}`);
@@ -259,7 +260,7 @@ export class GitHubSyncClient {
   async publishMainProject(project, { expectedSha, note = '', force = false } = {}) {
     const errors = validateStructure(project);
     if (errors.length) throw Error(errors.join('；'));
-    const path = this.path(MAIN_PATH);
+    const path = this.path(mainProjectPath(project));
     const current = await this.getFile(path);
     const sha = current?.sha ?? null;
     const conflict = '云端主工程已有队友新发布，请先点「拉取最新」合并后再发布';
