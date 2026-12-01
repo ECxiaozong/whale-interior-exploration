@@ -1,0 +1,518 @@
+{
+  "album": "Whale Requiem (Original Game Soundtrack)",
+  "artist": "Whale Requiem",
+  "year": "2026",
+  "genre": "Video Game Soundtrack",
+  "sample_rate_hz": 44100,
+  "channels": 2,
+  "master_bits": 16,
+  "artwork_source": "06_WhaleRequiem_鲸魂曲_像素主视觉封面海报.png",
+  "cover_sha256": "51fd48e4afbaeb933bb294cf73ba4847ba5ea5f9f46a932835de3b75a63c4a94",
+  "embedded_cover_sha256": "a5f0f267ead7b4798d266e1369579befb97ec0b3fa553e7f28fe6d3a9eff28cc",
+  "tracks": [
+    {
+      "number": 1,
+      "title": "Daylight Through the Teeth",
+      "title_zh": "齿隙天光",
+      "bpm": 72,
+      "meter": "3/4",
+      "mode": "F major",
+      "frames": 4189500,
+      "duration_s": 95.0,
+      "pcm_s16le_sha256": "09fcf7b0cfe440457cdc20e446c3b624d719e2539f6a0887eceb65d55ca4797a",
+      "sections": [
+        {
+          "name": "Intro",
+          "bar": 1,
+          "start_s": 0.0
+        },
+        {
+          "name": "A",
+          "bar": 5,
+          "start_s": 10.0
+        },
+        {
+          "name": "B",
+          "bar": 17,
+          "start_s": 40.0
+        },
+        {
+          "name": "Climax",
+          "bar": 25,
+          "start_s": 60.0
+        },
+        {
+          "name": "Coda",
+          "bar": 33,
+          "start_s": 80.0
+        }
+      ],
+      "files": {
+        "flac": {
+          "path": "flac_lossless/01_Daylight_Through_the_Teeth.flac",
+          "sha256": "e326f207066c9716b2b45d6a26572de31382ed46295286159cd2d0c994fd202a",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -2.5,
+            "lra_lu": 6.0,
+            "sample_peak_dbfs": -2.529,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              2.3e-05,
+              0.0
+            ],
+            "edge_max_step_10ms": 0.0
+          }
+        },
+        "mp3": {
+          "path": "mp3_320/01_Daylight_Through_the_Teeth.mp3",
+          "sha256": "b4137835983d5562047a431027535e233f5d94211aeebdafd4934369bda0ff44",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -2.5,
+            "lra_lu": 6.0,
+            "sample_peak_dbfs": -2.529,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              2.3e-05,
+              0.0
+            ],
+            "edge_max_step_10ms": 0.0
+          }
+        }
+      }
+    },
+    {
+      "number": 2,
+      "title": "Acid Drip in the Belly",
+      "title_zh": "酸池滴漏",
+      "bpm": 64,
+      "meter": "4/4",
+      "mode": "D Phrygian",
+      "frames": 4465125,
+      "duration_s": 101.25,
+      "pcm_s16le_sha256": "36a945ed3372fd1eb2d29d275f1f4d4e23d0562b27faa4b6d79bc95f717b250f",
+      "sections": [
+        {
+          "name": "Intro",
+          "bar": 1,
+          "start_s": 0.0
+        },
+        {
+          "name": "A",
+          "bar": 4,
+          "start_s": 11.25
+        },
+        {
+          "name": "B",
+          "bar": 12,
+          "start_s": 41.25
+        },
+        {
+          "name": "Climax",
+          "bar": 18,
+          "start_s": 63.75
+        },
+        {
+          "name": "Coda",
+          "bar": 24,
+          "start_s": 86.25
+        }
+      ],
+      "files": {
+        "flac": {
+          "path": "flac_lossless/02_Acid_Drip_in_the_Belly.flac",
+          "sha256": "bae854acad2aa31ede693c290e06cbe06249f1deafc6f87369d0b32fa7561d59",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -2.2,
+            "lra_lu": 6.3,
+            "sample_peak_dbfs": -2.215,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              2.12e-05,
+              0.0
+            ],
+            "edge_max_step_10ms": 0.0
+          }
+        },
+        "mp3": {
+          "path": "mp3_320/02_Acid_Drip_in_the_Belly.mp3",
+          "sha256": "ac596022abeb2b670df03ae313d043a2eccd60987bc82618304100a5592e05c2",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -2.2,
+            "lra_lu": 6.3,
+            "sample_peak_dbfs": -2.215,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              2.12e-05,
+              0.0
+            ],
+            "edge_max_step_10ms": 0.0
+          }
+        }
+      }
+    },
+    {
+      "number": 3,
+      "title": "Wind Between the Ribs",
+      "title_zh": "肋间的风",
+      "bpm": 50,
+      "meter": "3/4",
+      "mode": "G Lydian",
+      "frames": 4445280,
+      "duration_s": 100.8,
+      "pcm_s16le_sha256": "9dff37d2f4f8fc669ea3c92aebcca6ad25df1d546d041ccc20b70d1f6811c550",
+      "sections": [
+        {
+          "name": "Intro",
+          "bar": 1,
+          "start_s": 0.0
+        },
+        {
+          "name": "A",
+          "bar": 4,
+          "start_s": 10.8
+        },
+        {
+          "name": "B",
+          "bar": 12,
+          "start_s": 39.6
+        },
+        {
+          "name": "Climax",
+          "bar": 18,
+          "start_s": 61.2
+        },
+        {
+          "name": "Coda",
+          "bar": 24,
+          "start_s": 82.8
+        }
+      ],
+      "files": {
+        "flac": {
+          "path": "flac_lossless/03_Wind_Between_the_Ribs.flac",
+          "sha256": "68bf1182e4c817c3aba172082e39695d6ae06b0f840760c1a487261936e9f51b",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -3.3,
+            "lra_lu": 4.1,
+            "sample_peak_dbfs": -3.337,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              4.3e-05,
+              4.9e-06
+            ],
+            "edge_max_step_10ms": 0.0
+          }
+        },
+        "mp3": {
+          "path": "mp3_320/03_Wind_Between_the_Ribs.mp3",
+          "sha256": "2d5551f7fe0a4e324caa10750fdc347129f46f074c0acd7b2010f516138e53f6",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -3.3,
+            "lra_lu": 4.1,
+            "sample_peak_dbfs": -3.336,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              4.3e-05,
+              4.9e-06
+            ],
+            "edge_max_step_10ms": 1e-07
+          }
+        }
+      }
+    },
+    {
+      "number": 4,
+      "title": "The Second Heartbeat",
+      "title_zh": "第二声心跳",
+      "bpm": 96,
+      "meter": "4/4",
+      "mode": "C minor",
+      "frames": 4630500,
+      "duration_s": 105.0,
+      "pcm_s16le_sha256": "3c915b2858806b183522c6fd5448c80f67e525cbb41614e7c59d2d1d5c587b0e",
+      "sections": [
+        {
+          "name": "Intro",
+          "bar": 1,
+          "start_s": 0.0
+        },
+        {
+          "name": "A",
+          "bar": 5,
+          "start_s": 10.0
+        },
+        {
+          "name": "B",
+          "bar": 17,
+          "start_s": 40.0
+        },
+        {
+          "name": "Climax",
+          "bar": 26,
+          "start_s": 62.5
+        },
+        {
+          "name": "Coda",
+          "bar": 36,
+          "start_s": 87.5
+        }
+      ],
+      "files": {
+        "flac": {
+          "path": "flac_lossless/04_The_Second_Heartbeat.flac",
+          "sha256": "ab635e8f342760acdee9bc94f1322d13f8704da933f11fcb7217ec98153b54c4",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -2.1,
+            "lra_lu": 3.1,
+            "sample_peak_dbfs": -2.119,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              0.000771,
+              0.0
+            ],
+            "edge_max_step_10ms": 3.05e-05
+          }
+        },
+        "mp3": {
+          "path": "mp3_320/04_The_Second_Heartbeat.mp3",
+          "sha256": "cdbc6d089473d5abdb847606a50019da14f60ba94284f1eef84092735bb20c95",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -2.1,
+            "lra_lu": 3.1,
+            "sample_peak_dbfs": -2.122,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              0.0007709,
+              0.0
+            ],
+            "edge_max_step_10ms": 2.86e-05
+          }
+        }
+      }
+    },
+    {
+      "number": 5,
+      "title": "Dream Beneath the Mirror",
+      "title_zh": "镜下有梦",
+      "bpm": 75,
+      "meter": "4/4",
+      "mode": "D Dorian / chromatic reflection",
+      "frames": 4798080,
+      "duration_s": 108.8,
+      "pcm_s16le_sha256": "fcc00133d7e416364988b6a33e13cfe466c5e6f050fe42b41626ffccbe51e3a6",
+      "sections": [
+        {
+          "name": "Intro",
+          "bar": 1,
+          "start_s": 0.0
+        },
+        {
+          "name": "A",
+          "bar": 5,
+          "start_s": 12.8
+        },
+        {
+          "name": "B",
+          "bar": 15,
+          "start_s": 44.8
+        },
+        {
+          "name": "Climax",
+          "bar": 23,
+          "start_s": 70.4
+        },
+        {
+          "name": "Coda",
+          "bar": 30,
+          "start_s": 92.8
+        }
+      ],
+      "files": {
+        "flac": {
+          "path": "flac_lossless/05_Dream_Beneath_the_Mirror.flac",
+          "sha256": "85c987a1a2c013dd5d0ee3d991304c00a5e9107ae7882f818e98a0f01cfb95f4",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -2.2,
+            "lra_lu": 6.4,
+            "sample_peak_dbfs": -2.18,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              1.85e-05,
+              0.0
+            ],
+            "edge_max_step_10ms": 0.0
+          }
+        },
+        "mp3": {
+          "path": "mp3_320/05_Dream_Beneath_the_Mirror.mp3",
+          "sha256": "740fa5e96692c058a8445945b054c0529b9649a8671aaa2687b8a3405d654b09",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -2.2,
+            "lra_lu": 6.4,
+            "sample_peak_dbfs": -2.176,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              1.85e-05,
+              0.0
+            ],
+            "edge_max_step_10ms": 0.0
+          }
+        }
+      }
+    },
+    {
+      "number": 6,
+      "title": "Requiem Against the Tide",
+      "title_zh": "逆潮安魂曲",
+      "bpm": 145,
+      "meter": "3/4",
+      "mode": "D harmonic minor",
+      "frames": 5310248,
+      "duration_s": 120.41378684807256,
+      "pcm_s16le_sha256": "1594ee498606f9ba1ffff338e7e7d063b22af558953acfc3384d90c11c9bca8f",
+      "sections": [
+        {
+          "name": "Intro",
+          "bar": 1,
+          "start_s": 0.0
+        },
+        {
+          "name": "A",
+          "bar": 9,
+          "start_s": 9.931
+        },
+        {
+          "name": "B",
+          "bar": 33,
+          "start_s": 39.7241
+        },
+        {
+          "name": "Climax",
+          "bar": 57,
+          "start_s": 69.5172
+        },
+        {
+          "name": "Coda",
+          "bar": 85,
+          "start_s": 104.2759
+        }
+      ],
+      "files": {
+        "flac": {
+          "path": "flac_lossless/06_Requiem_Against_the_Tide.flac",
+          "sha256": "ebb4ab4c344de492e062b285160ff9ec0df8af13cbf9808b48dd720535b8752e",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -2.4,
+            "lra_lu": 5.5,
+            "sample_peak_dbfs": -2.37,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              0.0003816,
+              0.0
+            ],
+            "edge_max_step_10ms": 3.05e-05
+          }
+        },
+        "mp3": {
+          "path": "mp3_320/06_Requiem_Against_the_Tide.mp3",
+          "sha256": "00150420d672acc85266b35666d7c0573f8ff655dc41421bab682a111e95129e",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -2.4,
+            "lra_lu": 5.5,
+            "sample_peak_dbfs": -2.368,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              0.0003815,
+              0.0
+            ],
+            "edge_max_step_10ms": 2.8e-05
+          }
+        }
+      }
+    },
+    {
+      "number": 7,
+      "title": "Morning Shore Epilogue",
+      "title_zh": "海岸破晓尾声",
+      "bpm": 76,
+      "meter": "3/4",
+      "mode": "F major",
+      "frames": 4177895,
+      "duration_s": 94.73684807256235,
+      "pcm_s16le_sha256": "1405575c22b7c2e3ead20263a66beb5651aaa33ed7f5ca53e37e36ef36910e1e",
+      "sections": [
+        {
+          "name": "Intro",
+          "bar": 1,
+          "start_s": 0.0
+        },
+        {
+          "name": "A",
+          "bar": 5,
+          "start_s": 9.4737
+        },
+        {
+          "name": "B",
+          "bar": 17,
+          "start_s": 37.8947
+        },
+        {
+          "name": "Climax",
+          "bar": 26,
+          "start_s": 59.2105
+        },
+        {
+          "name": "Coda",
+          "bar": 34,
+          "start_s": 78.1579
+        }
+      ],
+      "files": {
+        "flac": {
+          "path": "flac_lossless/07_Morning_Shore_Epilogue.flac",
+          "sha256": "799d0ac727eae92c5bc98634b2aaca8cb17c643c5c7a5e4e883b817300627634",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -2.5,
+            "lra_lu": 5.0,
+            "sample_peak_dbfs": -2.485,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              0.0001199,
+              0.0
+            ],
+            "edge_max_step_10ms": 0.0
+          }
+        },
+        "mp3": {
+          "path": "mp3_320/07_Morning_Shore_Epilogue.mp3",
+          "sha256": "088121ca50fdc380948b3076c797df3ad1490c8c16b5470936aeed97607e69c4",
+          "qc": {
+            "lufs_i": -14.0,
+            "dbtp": -2.5,
+            "lra_lu": 5.0,
+            "sample_peak_dbfs": -2.485,
+            "clipped_samples": 0,
+            "edge_rms_50ms": [
+              0.0001198,
+              0.0
+            ],
+            "edge_max_step_10ms": 1.1e-06
+          }
+        }
+      }
+    }
+  ]
+}
