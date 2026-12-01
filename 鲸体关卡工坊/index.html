@@ -246,8 +246,18 @@
       >
         <div class="atlas-marks-header">
           <strong>📌 画布批注</strong>
+          <span id="atlasMarkAnchor" class="atlas-mark-anchor"></span>
           <button id="closeAtlasMarks" type="button" aria-label="关闭批注">✕</button>
         </div>
+        <form id="atlasMarkForm" class="atlas-mark-form">
+          <select id="atlasMarkKind" aria-label="批注类型">
+            <option value="question">疑问</option>
+            <option value="risk">风险</option>
+            <option value="todo">待办</option>
+          </select>
+          <input id="atlasMarkInput" type="text" placeholder="在此坐标留画布批注…" maxlength="200" />
+          <button type="submit">打标</button>
+        </form>
         <ul id="atlasMarksList" class="atlas-marks-list"></ul>
       </aside>
     </main>

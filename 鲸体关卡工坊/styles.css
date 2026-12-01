@@ -925,8 +925,37 @@ canvas {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
+}
+.atlas-mark-anchor {
+  font-size: 11px;
+  opacity: 0.72;
+  margin-right: auto;
+}
+.atlas-mark-form {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.atlas-mark-form select,
+.atlas-mark-form input {
+  font-size: 12px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+}
+.atlas-mark-form input {
+  flex: 1;
+  min-width: 0;
+}
+.atlas-mark-kind.kind-risk {
+  background: #ef4444;
+  color: #ffffff;
 }
 .atlas-marks-list {
   list-style: none;

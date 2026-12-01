@@ -215,14 +215,36 @@ test('Atlas 握手、两种消息入口、保存按钮和快捷键回写画板',
     protocol,
     type: 'resolveMark',
     markId: 'm1',
-    id: 'm1',
     resolution: '已放慢牙齿节拍',
   });
   fromBridge({ protocol, type: 'markResolved', markId: 'm1', ok: true });
   assert.equal($('#atlasMarksCount').textContent, '0');
   assert.equal($('#atlasMarksCount').hidden, true);
 
-  // Layer 2: 工坊切房主动上报 roomChanged；宿主 focusTarget 静默定位且选中实体
+  // Layer 3 (v0.26.3): createMark 带坐标锚点 + markCreated 回执 + focusTarget.match 字符串坐标定位
+  await app.atlasV2.createMark('这里断崖略宽', 'risk', { room: 'room_02_cliff', x: 14, y: 9 });
+  assert.deepEqual(sent.at(-1), {
+    protocol,
+    type: 'createMark',
+    kind: 'risk',
+    text: '这里断崖略宽',
+    anchor: { room: 'room_02_cliff', x: 14, y: 9 },
+  });
+  fromBridge({
+    protocol,
+    type: 'markCreated',
+    ok: true,
+    mark: {
+      id: 'm3',
+      kind: 'risk',
+      text: '这里断崖略宽',
+      resolved: false,
+      anchor: { room: 'room_02_cliff', x: '14', y: '9' },
+    },
+  });
+  assert.equal($('#atlasMarksCount').textContent, '1');
+
+  // Layer 2: 工坊切房主动上报 roomChanged；宿主 focusTarget.match 静默定位且选中实体/坐标
   const sentBeforeRoom = sent.length;
   app.setRoom('room_02_cliff');
   assert.equal(sent.length, sentBeforeRoom + 1);
@@ -234,7 +256,7 @@ test('Atlas 握手、两种消息入口、保存按钮和快捷键回写画板',
   fromBridge({
     protocol,
     type: 'focusTarget',
-    target: { room: 'room_05_brain', entityId: targetEntity.id, label: '大脑出生点' },
+    match: { room: 'room_05_brain', x: '12', y: '6', entityId: targetEntity.id },
   });
   assert.equal(app.roomId, 'room_05_brain');
   assert.equal(app.selected.id, targetEntity.id);

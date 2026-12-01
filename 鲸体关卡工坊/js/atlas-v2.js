@@ -4,16 +4,24 @@ export const ATLAS_PROTOCOL = 'atlas-widget-v1';
 
 const KIND_LABELS = {
   question: '疑问',
+  risk: '风险',
   approved: '已确认',
   todo: '待处理',
   issue: '问题',
   note: '批注',
 };
 
+function toNum(v) {
+  if (v === null || v === undefined || v === '') return NaN;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : NaN;
+}
+
 function normalizeMark(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const id = raw.id ?? raw.markId;
   if (!id) return null;
+  const anchor = raw.anchor && typeof raw.anchor === 'object' ? { ...raw.anchor } : null;
   return {
     id: String(id),
     kind: String(raw.kind ?? 'note'),
@@ -22,8 +30,9 @@ function normalizeMark(raw) {
     regionTitle: String(raw.regionTitle ?? raw.region_title ?? ''),
     resolved: Boolean(raw.resolved ?? raw.status === 'resolved'),
     resolution: raw.resolution ?? null,
-    room: raw.room ?? raw.roomId ?? raw.params?.room ?? null,
-    entityId: raw.entityId ?? raw.entity_id ?? null,
+    anchor,
+    room: anchor?.room ?? raw.room ?? raw.roomId ?? raw.params?.room ?? null,
+    entityId: anchor?.entityId ?? raw.entityId ?? raw.entity_id ?? null,
   };
 }
 
@@ -64,11 +73,19 @@ export class AtlasV2Bridge {
   bindUI() {
     const btn = document.querySelector('#atlasMarksBtn');
     const closeBtn = document.querySelector('#closeAtlasMarks');
-    if (btn) {
-      btn.onclick = () => this.toggleMarksPopover(!this.marksOpen);
-    }
-    if (closeBtn) {
-      closeBtn.onclick = () => this.toggleMarksPopover(false);
+    const form = document.querySelector('#atlasMarkForm');
+    if (btn) btn.onclick = () => this.toggleMarksPopover(!this.marksOpen);
+    if (closeBtn) closeBtn.onclick = () => this.toggleMarksPopover(false);
+    if (form) {
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const input = document.querySelector('#atlasMarkInput');
+        const kindSel = document.querySelector('#atlasMarkKind');
+        const text = input?.value?.trim();
+        if (!text) return;
+        await this.createMark(text, kindSel?.value || 'question');
+        if (input) input.value = '';
+      };
     }
   }
 
@@ -88,12 +105,16 @@ export class AtlasV2Bridge {
     document.body.dataset.hostTheme = isLight ? 'light' : 'dark';
     document.body.classList?.toggle?.('atlas-theme-light', Boolean(isLight));
     if (theme && typeof theme === 'object' && document.documentElement?.style?.setProperty) {
+      const surface = theme.surfaceBg ?? theme.surface;
+      const border = theme.brass ?? theme.border;
       if (typeof theme.accent === 'string' && theme.accent)
         document.documentElement.style.setProperty('--atlas-accent', theme.accent);
-      if (typeof theme.surface === 'string' && theme.surface)
-        document.documentElement.style.setProperty('--atlas-surface', theme.surface);
-      if (typeof theme.border === 'string' && theme.border)
-        document.documentElement.style.setProperty('--atlas-border', theme.border);
+      if (typeof surface === 'string' && surface)
+        document.documentElement.style.setProperty('--atlas-surface', surface);
+      if (typeof theme.ink === 'string' && theme.ink)
+        document.documentElement.style.setProperty('--atlas-ink', theme.ink);
+      if (typeof border === 'string' && border)
+        document.documentElement.style.setProperty('--atlas-border', border);
     }
   }
 
@@ -109,7 +130,7 @@ export class AtlasV2Bridge {
   handleMessage(msg) {
     if (msg?.protocol !== ATLAS_PROTOCOL) return false;
     if (msg.type === 'focusTarget') {
-      this.focusTarget(msg.target ?? msg);
+      this.focusTarget(msg.match ?? msg.target ?? msg);
       return true;
     }
     if (msg.type === 'roomChanged') {
@@ -121,6 +142,10 @@ export class AtlasV2Bridge {
     }
     if (msg.type === 'marks' || msg.type === 'marksUpdated') {
       if (Array.isArray(msg.marks)) this.setMarks(msg.marks);
+      return true;
+    }
+    if (msg.type === 'markCreated') {
+      this.onMarkCreated(msg);
       return true;
     }
     if (msg.type === 'markResolved') {
@@ -220,8 +245,8 @@ export class AtlasV2Bridge {
       }
     });
     const entityId = t.entityId ?? t.entity;
-    let focusX = t.x ?? t.col;
-    let focusY = t.y ?? t.row;
+    let focusX = toNum(t.x ?? t.col);
+    let focusY = toNum(t.y ?? t.row);
     if (entityId && app.room?.entities) {
       const entity = app.room.entities.find((e) => e.id === entityId);
       if (entity) {
@@ -244,6 +269,55 @@ export class AtlasV2Bridge {
       };
     }
     if (t.label || t.note) app.toast(`已定位：${String(t.label ?? t.note).slice(0, 28)}`);
+    else if (Number.isFinite(focusX) && Number.isFinite(focusY))
+      app.toast(`已定位至 ${app.room?.name ?? app.roomId} (${focusX}, ${focusY})`);
+  }
+
+  currentAnchor() {
+    const app = this.app;
+    const room = app.room;
+    let x = room ? Math.round(room.cols / 2) : 0;
+    let y = room ? Math.round(room.rows / 2) : 0;
+    if (app.play?.active && app.play?.player && room) {
+      x = Math.round(app.play.player.x - room.worldX);
+      y = Math.round(app.play.player.y - room.worldY);
+    } else if (app.selected && Number.isFinite(app.selected.x) && Number.isFinite(app.selected.y)) {
+      x = Math.round(app.selected.x);
+      y = Math.round(app.selected.y);
+    }
+    return { room: app.roomId, x, y };
+  }
+
+  async createMark(text, kind = 'question', anchor = this.currentAnchor()) {
+    const clean = String(text ?? '').trim();
+    if (!clean) return;
+    const allowedKind = ['question', 'risk', 'todo', 'approved'].includes(kind) ? kind : 'question';
+    await this.send({
+      protocol: ATLAS_PROTOCOL,
+      type: 'createMark',
+      kind: allowedKind,
+      text: clean,
+      anchor,
+    });
+    if (!this.hasNativeReplyChannel()) {
+      this.onMarkCreated({
+        ok: true,
+        mark: { id: `local-${Date.now()}`, kind: allowedKind, text: clean, resolved: false, anchor },
+      });
+    }
+  }
+
+  onMarkCreated(msg) {
+    if (msg.ok === false) {
+      this.app.toast(msg.message || '创建画布批注失败');
+      return;
+    }
+    const created = normalizeMark(msg.mark);
+    if (created && !this.marks.some((m) => m.id === created.id)) {
+      this.marks.unshift(created);
+    }
+    this.renderMarksUI();
+    this.app.toast('已在画布创建坐标批注');
   }
 
   setMarks(rawMarks) {
@@ -258,7 +332,6 @@ export class AtlasV2Bridge {
       protocol: ATLAS_PROTOCOL,
       type: 'resolveMark',
       markId,
-      id: markId,
       resolution,
     });
     if (!this.hasNativeReplyChannel()) {
@@ -285,8 +358,13 @@ export class AtlasV2Bridge {
     this.marksOpen = Boolean(open);
     const panel = document.querySelector('#atlasMarksPopover');
     const btn = document.querySelector('#atlasMarksBtn');
+    const coord = document.querySelector('#atlasMarkAnchor');
     if (panel) panel.hidden = !this.marksOpen;
     btn?.setAttribute?.('aria-expanded', String(this.marksOpen));
+    if (coord && this.marksOpen) {
+      const a = this.currentAnchor();
+      coord.textContent = `${a.room} @ (${a.x}, ${a.y})`;
+    }
     if (this.marksOpen) this.renderMarksList();
   }
 
@@ -295,7 +373,7 @@ export class AtlasV2Bridge {
     const badge = document.querySelector('#atlasMarksCount');
     if (!btn) return;
     const unresolved = this.marks.filter((m) => !m.resolved).length;
-    const show = this.app.atlasActive && !this.isInline && this.marks.length > 0;
+    const show = this.app.atlasActive && !this.isInline;
     btn.hidden = !show;
     if (badge) {
       badge.textContent = String(unresolved);
@@ -325,12 +403,17 @@ export class AtlasV2Bridge {
       const actions = document.createElement('div');
       actions.className = 'atlas-mark-actions';
       const inferredRoom = this.inferRoomForMark(mark);
-      if (inferredRoom || mark.entityId) {
+      if (inferredRoom || mark.entityId || mark.anchor) {
         const locate = document.createElement('button');
         locate.type = 'button';
-        locate.textContent = '定位房间';
+        locate.textContent = mark.anchor?.x !== undefined ? `定位 (${mark.anchor.x},${mark.anchor.y})` : '定位房间';
         locate.onclick = () => {
-          this.focusTarget({ room: inferredRoom, entityId: mark.entityId, label: mark.targetTitle || mark.note });
+          this.focusTarget({
+            ...(mark.anchor ?? {}),
+            room: inferredRoom ?? mark.anchor?.room,
+            entityId: mark.entityId,
+            label: mark.targetTitle || mark.note,
+          });
           this.toggleMarksPopover(false);
         };
         actions.append?.(locate);
