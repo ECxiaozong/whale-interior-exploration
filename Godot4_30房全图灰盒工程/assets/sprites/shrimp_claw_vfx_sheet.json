@@ -1,0 +1,152 @@
+{
+  "image": "shrimp_claw_vfx_sheet.png",
+  "size": [
+    192,
+    96
+  ],
+  "cell_size": [
+    48,
+    48
+  ],
+  "columns": 4,
+  "rows": 2,
+  "origin": "top_left",
+  "units": "pixels",
+  "anchor_px": [
+    24,
+    24
+  ],
+  "animations": {
+    "claw_flash": {
+      "label": "能量巨钳",
+      "row": 0,
+      "fps": 16,
+      "loop": false,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        },
+        {
+          "rect": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        },
+        {
+          "rect": [
+            96,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        },
+        {
+          "rect": [
+            144,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    "muzzle_ring": {
+      "label": "命中波环",
+      "row": 1,
+      "fps": 16,
+      "loop": false,
+      "frames": [
+        {
+          "rect": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        },
+        {
+          "rect": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        },
+        {
+          "rect": [
+            96,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        },
+        {
+          "rect": [
+            144,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        }
+      ]
+    }
+  },
+  "subclips": {
+    "ring_air": {
+      "source": "muzzle_ring",
+      "indices": [
+        0,
+        1
+      ]
+    },
+    "ring_solid": {
+      "source": "muzzle_ring",
+      "indices": [
+        2,
+        3
+      ]
+    }
+  },
+  "facing": "+X",
+  "aim_steps": 8,
+  "recoil_degrees": 180
+}

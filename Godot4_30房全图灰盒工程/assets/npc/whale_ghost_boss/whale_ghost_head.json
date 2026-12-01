@@ -1,0 +1,386 @@
+{
+  "image": "whale_ghost_head_sheet.png",
+  "size": [
+    576,
+    256
+  ],
+  "cell_size": [
+    96,
+    64
+  ],
+  "columns": 6,
+  "rows": 4,
+  "origin": "top_left",
+  "units": "pixels",
+  "anchor_px": [
+    96,
+    32
+  ],
+  "animations": {
+    "chase_glide": {
+      "row": 0,
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            15,
+            23,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            96,
+            0,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            15,
+            22,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            192,
+            0,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            16,
+            22,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            288,
+            0,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            16,
+            23,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            384,
+            0,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            15,
+            24,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            480,
+            0,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            14,
+            24,
+            59,
+            12
+          ]
+        }
+      ]
+    },
+    "roar_telegraph": {
+      "row": 1,
+      "fps": 5,
+      "loop": false,
+      "frames": [
+        {
+          "rect": [
+            0,
+            64,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            15,
+            23,
+            59,
+            12
+          ],
+          "events": [
+            {
+              "type": "audio",
+              "file": "res://assets/audio/sfx/whale_ghost_roar.wav"
+            }
+          ]
+        },
+        {
+          "rect": [
+            96,
+            64,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            16,
+            22,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            192,
+            64,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            17,
+            21,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            288,
+            64,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            17,
+            21,
+            59,
+            12
+          ]
+        }
+      ]
+    },
+    "chomp_lunge": {
+      "row": 2,
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "rect": [
+            0,
+            128,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            17,
+            21,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            96,
+            128,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            12,
+            22,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            192,
+            128,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            9,
+            24,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            288,
+            128,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            13,
+            23,
+            59,
+            12
+          ]
+        }
+      ]
+    },
+    "stunned_held": {
+      "row": 3,
+      "fps": 9,
+      "loop": true,
+      "frames": [
+        {
+          "rect": [
+            0,
+            192,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            16,
+            23,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            96,
+            192,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            18,
+            21,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            192,
+            192,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            15,
+            24,
+            59,
+            12
+          ]
+        },
+        {
+          "rect": [
+            288,
+            192,
+            96,
+            64
+          ],
+          "anchor_px": [
+            96,
+            32
+          ],
+          "hurtbox_rect": [
+            17,
+            23,
+            59,
+            12
+          ]
+        }
+      ]
+    }
+  },
+  "facing": "left",
+  "contact_damage_hearts": 1,
+  "body_socket_px": [
+    96,
+    32
+  ],
+  "hurtbox_space": "frame_local_top_left"
+}

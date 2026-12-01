@@ -1,0 +1,37 @@
+; Whale Requiem • Godot 4.4.1
+config_version=5
+
+[application]
+config/name="鲸魂曲 · 全图走房"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+
+[autoload]
+AudioManager="*res://scripts/audio_manager.gd"
+
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/stretch/scale_mode="fractional"
+
+[gui]
+theme/custom_font="res://assets/fonts/LXGWWenKaiLite-Medium.ttf"
+
+[physics]
+common/physics_ticks_per_second=60
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+environment/defaults/default_clear_color=Color(0.035, 0.047, 0.09, 1)
+
+
+[debug]
+file_logging/enable_file_logging=false

@@ -1,0 +1,381 @@
+{
+  "image": "props_sheet.png",
+  "size": [
+    256,
+    64
+  ],
+  "grid": 16,
+  "coordinate_system": "top_left_px",
+  "rect_format": "x,y,width,height",
+  "sprites": {
+    "fishbone": {
+      "label": "鱼骨尖刺",
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": [
+        {
+          "state": "up",
+          "rect": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "down",
+          "rect": [
+            16,
+            0,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "left",
+          "rect": [
+            32,
+            0,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "right",
+          "rect": [
+            48,
+            0,
+            16,
+            16
+          ]
+        }
+      ]
+    },
+    "bone_crate": {
+      "label": "硬骨箱",
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": [
+        {
+          "state": "idle",
+          "rect": [
+            64,
+            0,
+            16,
+            16
+          ]
+        }
+      ]
+    },
+    "salt": {
+      "label": "溶盐块",
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": [
+        {
+          "state": "intact",
+          "rect": [
+            80,
+            0,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "dissolving",
+          "rect": [
+            96,
+            0,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "shards",
+          "rect": [
+            112,
+            0,
+            16,
+            16
+          ]
+        }
+      ]
+    },
+    "spring_plug": {
+      "label": "弹性堵口塞",
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": [
+        {
+          "state": "seated",
+          "rect": [
+            128,
+            0,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "pulled",
+          "rect": [
+            144,
+            0,
+            16,
+            16
+          ]
+        }
+      ]
+    },
+    "bone_platform": {
+      "label": "脆裂骨平台",
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": [
+        {
+          "state": "intact",
+          "rect": [
+            160,
+            0,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "cracked",
+          "rect": [
+            176,
+            0,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "collapse",
+          "rect": [
+            192,
+            0,
+            16,
+            16
+          ]
+        }
+      ]
+    },
+    "orange": {
+      "label": "小橘子",
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": [
+        {
+          "state": "idle",
+          "rect": [
+            208,
+            0,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "glint",
+          "rect": [
+            224,
+            0,
+            16,
+            16
+          ]
+        }
+      ]
+    },
+    "candle": {
+      "label": "烛台",
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": [
+        {
+          "state": "unlit",
+          "rect": [
+            0,
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "flame_1",
+          "rect": [
+            16,
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "flame_2",
+          "rect": [
+            32,
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "flame_3",
+          "rect": [
+            48,
+            16,
+            16,
+            16
+          ]
+        }
+      ]
+    },
+    "teeth_gate": {
+      "label": "鲸齿闸门",
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": [
+        {
+          "state": "upper",
+          "rect": [
+            64,
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "state": "lower",
+          "rect": [
+            80,
+            16,
+            16,
+            16
+          ]
+        }
+      ]
+    },
+    "heavy_hatch": {
+      "label": "重型活板门",
+      "pivot": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "state": "locked",
+          "rect": [
+            0,
+            32,
+            32,
+            32
+          ]
+        },
+        {
+          "state": "loose",
+          "rect": [
+            32,
+            32,
+            32,
+            32
+          ]
+        }
+      ]
+    },
+    "rust_anchor": {
+      "label": "生锈船锚",
+      "pivot": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "state": "locked",
+          "rect": [
+            64,
+            32,
+            32,
+            32
+          ]
+        },
+        {
+          "state": "loose",
+          "rect": [
+            96,
+            32,
+            32,
+            32
+          ]
+        }
+      ]
+    },
+    "altar_white": {
+      "label": "白光祭坛",
+      "pivot": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "state": "rest",
+          "rect": [
+            128,
+            32,
+            32,
+            32
+          ]
+        },
+        {
+          "state": "pulse",
+          "rect": [
+            160,
+            32,
+            32,
+            32
+          ]
+        }
+      ]
+    },
+    "altar_blood": {
+      "label": "血蚀祭坛",
+      "pivot": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "state": "rest",
+          "rect": [
+            192,
+            32,
+            32,
+            32
+          ]
+        },
+        {
+          "state": "pulse",
+          "rect": [
+            224,
+            32,
+            32,
+            32
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "01_mouth_daylight": {
+    "file": "bgm/01_mouth_daylight.mp3",
+    "gain_db": -6
+  },
+  "02_stomach_acid_drip": {
+    "file": "bgm/02_stomach_acid_drip.mp3",
+    "gain_db": -6
+  },
+  "03_lung_wind_chime": {
+    "file": "bgm/03_lung_wind_chime.mp3",
+    "gain_db": -6
+  },
+  "04_heart_pulse_chamber": {
+    "file": "bgm/04_heart_pulse_chamber.mp3",
+    "gain_db": -6
+  },
+  "05_brain_mirror_dream": {
+    "file": "bgm/05_brain_mirror_dream.mp3",
+    "gain_db": -6
+  },
+  "06_requiem_whale_chase": {
+    "file": "bgm/06_requiem_whale_chase.mp3",
+    "gain_db": -6
+  },
+  "hippo_step_bone": {
+    "file": "sfx/hippo_step_bone.wav",
+    "gain_db": -14
+  },
+  "hippo_step_flesh": {
+    "file": "sfx/hippo_step_flesh.wav",
+    "gain_db": -13
+  },
+  "hippo_jump": {
+    "file": "sfx/hippo_jump.wav",
+    "gain_db": -9
+  },
+  "hippo_land": {
+    "file": "sfx/hippo_land.wav",
+    "gain_db": -10
+  },
+  "hippo_push_box": {
+    "file": "sfx/hippo_push_box.wav",
+    "gain_db": -12
+  },
+  "hippo_hurt": {
+    "file": "sfx/hippo_hurt.wav",
+    "gain_db": -7
+  },
+  "hippo_death": {
+    "file": "sfx/hippo_death.wav",
+    "gain_db": -6
+  },
+  "hippo_eat_orange": {
+    "file": "sfx/hippo_eat_orange.wav",
+    "gain_db": -8
+  },
+  "shrimp_shoot_air": {
+    "file": "sfx/shrimp_shoot_air.wav",
+    "gain_db": -10
+  },
+  "shrimp_shoot_hard": {
+    "file": "sfx/shrimp_shoot_hard.wav",
+    "gain_db": -6
+  },
+  "shrimp_shoot_soft_muffled": {
+    "file": "sfx/shrimp_shoot_soft_muffled.wav",
+    "gain_db": -9
+  },
+  "shrimp_shoot_water": {
+    "file": "sfx/shrimp_shoot_water.wav",
+    "gain_db": -9
+  },
+  "shrimp_break_rock": {
+    "file": "sfx/shrimp_break_rock.wav",
+    "gain_db": -8
+  },
+  "shrimp_ignite_candle": {
+    "file": "sfx/shrimp_ignite_candle.wav",
+    "gain_db": -10
+  },
+  "puffer_inflate": {
+    "file": "sfx/puffer_inflate.wav",
+    "gain_db": -9
+  },
+  "puffer_deflate": {
+    "file": "sfx/puffer_deflate.wav",
+    "gain_db": -10
+  },
+  "puffer_wind_float": {
+    "file": "sfx/puffer_wind_float.wav",
+    "gain_db": -13
+  },
+  "puffer_spike_poke": {
+    "file": "sfx/puffer_spike_poke.wav",
+    "gain_db": -8
+  },
+  "puffer_water_breach": {
+    "file": "sfx/puffer_water_breach.wav",
+    "gain_db": -7
+  },
+  "octo_hat_pop": {
+    "file": "sfx/octo_hat_pop.wav",
+    "gain_db": -10
+  },
+  "octo_suction_attach": {
+    "file": "sfx/octo_suction_attach.wav",
+    "gain_db": -9
+  },
+  "octo_suction_climb": {
+    "file": "sfx/octo_suction_climb.wav",
+    "gain_db": -13
+  },
+  "octo_slip_mucus": {
+    "file": "sfx/octo_slip_mucus.wav",
+    "gain_db": -9
+  },
+  "octo_pull_plug": {
+    "file": "sfx/octo_pull_plug.wav",
+    "gain_db": -8
+  },
+  "octo_k17_heavy_yank": {
+    "file": "sfx/octo_k17_heavy_yank.wav",
+    "gain_db": -5
+  },
+  "teeth_snap": {
+    "file": "sfx/teeth_snap.wav",
+    "gain_db": -8
+  },
+  "plate_press": {
+    "file": "sfx/plate_press.wav",
+    "gain_db": -10
+  },
+  "plate_timer_tick": {
+    "file": "sfx/plate_timer_tick.wav",
+    "gain_db": -12
+  },
+  "gate_open": {
+    "file": "sfx/gate_open.wav",
+    "gain_db": -9
+  },
+  "salt_dissolve": {
+    "file": "sfx/salt_dissolve.wav",
+    "gain_db": -11
+  },
+  "altar_save_chime": {
+    "file": "sfx/altar_save_chime.wav",
+    "gain_db": -8
+  },
+  "whale_ghost_roar": {
+    "file": "sfx/whale_ghost_roar.wav",
+    "gain_db": -6
+  }
+}

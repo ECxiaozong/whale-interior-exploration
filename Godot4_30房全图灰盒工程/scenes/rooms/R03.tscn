@@ -1,0 +1,156 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/room.gd" id="r0"]
+[ext_resource type="Script" path="res://scripts/prop.gd" id="r1"]
+[ext_resource type="TileSet" path="res://assets/environment/tilesets/wall_2x2_tileset.tres" id="r2"]
+[ext_resource type="Script" path="res://scripts/ruler.gd" id="r3"]
+[ext_resource type="Script" path="res://scripts/door.gd" id="r4"]
+[ext_resource type="Script" path="res://scripts/station.gd" id="r5"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="r6"]
+
+[sub_resource type="RectangleShape2D" id="box0"]
+size = Vector2(15, 18)
+
+[sub_resource type="RectangleShape2D" id="box1"]
+size = Vector2(14, 18)
+
+[node name="R03" type="Node2D"]
+script = ExtResource("r0")
+room_id = "R03"
+room_size = Vector2i(30, 16)
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -10
+polygon = PackedVector2Array(0, 0, 480, 0, 480, 256, 0, 256)
+color = Color(0.12, 0.17, 0.19, 1)
+
+[node name="Bays" type="Node2D" parent="."]
+
+[node name="Volumes" type="Node2D" parent="."]
+
+[node name="Mechanisms" type="Node2D" parent="."]
+
+[node name="Stations" type="Node2D" parent="."]
+
+[node name="Doors" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="Sketch" type="Node2D" parent="."]
+
+[node name="Glyph4_0" type="Node2D" parent="Sketch"]
+position = Vector2(264, 40)
+
+[node name="Art" type="Sprite2D" parent="Sketch/Glyph4_0"]
+script = ExtResource("r1")
+kind = "bone_platform"
+
+[node name="Glyph4_1" type="Node2D" parent="Sketch"]
+position = Vector2(264, 88)
+
+[node name="Art" type="Sprite2D" parent="Sketch/Glyph4_1"]
+script = ExtResource("r1")
+kind = "bone_platform"
+
+[node name="SideSection" type="TileMapLayer" parent="."]
+tile_set = ExtResource("r2")
+tile_map_data = PackedByteArray("AAALAAEAAAAAAAAAAAAMAAEAAAABAAAAAAANAAEAAAABAAAAAAAOAAEAAAACAAAAAAAWAAEAAAAAAAAAAAAXAAEAAAABAAAAAAAYAAEAAAABAAAAAAAZAAEAAAABAAAAAAAaAAEAAAABAAAAAAAbAAEAAAABAAAAAAAcAAEAAAACAAAAAAALAAIAAAAAAAEAAAAMAAIAAAABAAEAAAANAAIAAAABAAEAAAAOAAIAAAACAAEAAAAWAAIAAAAAAAEAAAAXAAIAAAABAAEAAAAYAAIAAAABAAEAAAAZAAIAAAABAAEAAAAaAAIAAAABAAEAAAAbAAIAAAABAAEAAAAcAAIAAAACAAEAAAALAAMAAAAAAAEAAAAMAAMAAAABAAEAAAANAAMAAAABAAEAAAAOAAMAAAACAAEAAAAWAAMAAAAAAAIAAAAXAAMAAAABAAIAAAAYAAMAAAABAAIAAAAZAAMAAAABAAEAAAAaAAMAAAABAAEAAAAbAAMAAAABAAEAAAAcAAMAAAACAAEAAAAIAAQAAAAAAAAAAAAJAAQAAAABAAAAAAAKAAQAAAABAAAAAAALAAQAAAABAAEAAAAMAAQAAAABAAEAAAANAAQAAAABAAEAAAAOAAQAAAACAAEAAAAZAAQAAAAAAAEAAAAaAAQAAAABAAEAAAAbAAQAAAABAAEAAAAcAAQAAAACAAEAAAAIAAUAAAAAAAEAAAAJAAUAAAABAAEAAAAKAAUAAAABAAEAAAALAAUAAAABAAEAAAAMAAUAAAABAAEAAAANAAUAAAABAAEAAAAOAAUAAAACAAEAAAAZAAUAAAAAAAEAAAAaAAUAAAABAAEAAAAbAAUAAAABAAEAAAAcAAUAAAACAAEAAAAIAAYAAAAAAAEAAAAJAAYAAAABAAEAAAAKAAYAAAABAAEAAAALAAYAAAABAAIAAAAMAAYAAAABAAIAAAANAAYAAAABAAIAAAAOAAYAAAACAAIAAAAZAAYAAAAAAAIAAAAaAAYAAAABAAIAAAAbAAYAAAABAAIAAAAcAAYAAAACAAIAAAABAAcAAAAAAAAAAAACAAcAAAABAAAAAAADAAcAAAABAAAAAAAEAAcAAAABAAAAAAAFAAcAAAABAAAAAAAGAAcAAAABAAAAAAAHAAcAAAABAAAAAAAIAAcAAAABAAEAAAAJAAcAAAABAAEAAAAKAAcAAAACAAEAAAASAAcAAAAAAAAAAAATAAcAAAABAAAAAAAUAAcAAAABAAAAAAAVAAcAAAABAAAAAAAWAAcAAAABAAAAAAAXAAcAAAABAAAAAAAYAAcAAAACAAAAAAABAAgAAAAAAAEAAAACAAgAAAABAAEAAAADAAgAAAABAAEAAAAEAAgAAAABAAEAAAAFAAgAAAABAAEAAAAGAAgAAAABAAEAAAAHAAgAAAABAAEAAAAIAAgAAAABAAEAAAAJAAgAAAABAAEAAAAKAAgAAAACAAEAAAASAAgAAAAAAAEAAAATAAgAAAABAAEAAAAUAAgAAAABAAEAAAAVAAgAAAABAAEAAAAWAAgAAAABAAEAAAAXAAgAAAABAAEAAAAYAAgAAAACAAEAAAABAAkAAAAAAAEAAAACAAkAAAABAAEAAAADAAkAAAABAAEAAAAEAAkAAAABAAEAAAAFAAkAAAABAAEAAAAGAAkAAAABAAEAAAAHAAkAAAABAAEAAAAIAAkAAAABAAEAAAAJAAkAAAABAAEAAAAKAAkAAAACAAEAAAASAAkAAAAAAAEAAAATAAkAAAABAAEAAAAUAAkAAAABAAEAAAAVAAkAAAABAAEAAAAWAAkAAAABAAEAAAAXAAkAAAABAAEAAAAYAAkAAAACAAEAAAABAAoAAAAAAAIAAAACAAoAAAABAAIAAAADAAoAAAABAAIAAAAEAAoAAAABAAIAAAAFAAoAAAABAAIAAAAGAAoAAAABAAIAAAAHAAoAAAABAAIAAAAIAAoAAAABAAIAAAAJAAoAAAABAAIAAAAKAAoAAAACAAIAAAASAAoAAAAAAAIAAAATAAoAAAABAAIAAAAUAAoAAAABAAIAAAAVAAoAAAABAAIAAAAWAAoAAAABAAIAAAAXAAoAAAABAAIAAAAYAAoAAAACAAIAAAA=")
+collision_enabled = false
+z_index = -4
+modulate = Color(0.38, 0.4, 0.48, 0.55)
+
+[node name="Bay01" type="Marker2D" parent="Bays"]
+position = Vector2(56, 160)
+metadata/label = "干道与闩座"
+metadata/index = 0
+
+[node name="Bay02" type="Marker2D" parent="Bays"]
+position = Vector2(248, 160)
+metadata/label = "低阶"
+metadata/index = 1
+
+[node name="Terrain" type="TileMapLayer" parent="." groups=["safe_floor"]]
+tile_set = ExtResource("r2")
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAAAAEAAAAAAAEAAAAdAAEAAAAAAAEAAAAAAAIAAAAAAAEAAAAdAAIAAAAAAAEAAAAAAAMAAAAAAAEAAAAdAAMAAAAAAAEAAAAAAAQAAAAAAAEAAAAdAAQAAAAAAAEAAAAAAAUAAAAAAAEAAAAdAAUAAAAAAAEAAAAAAAYAAAAAAAEAAAAdAAYAAAAAAAEAAAAAAAcAAAAAAAEAAAAdAAcAAAAAAAEAAAAAAAgAAAAAAAEAAAAdAAgAAAAAAAEAAAAAAAkAAAAAAAEAAAAVAAkAAAAAAAAAAAAWAAkAAAABAAAAAAAXAAkAAAABAAAAAAAYAAkAAAABAAAAAAAZAAkAAAABAAAAAAAaAAkAAAACAAAAAAAdAAkAAAAAAAEAAAAAAAoAAAAAAAEAAAADAAoAAAAAAAAAAAAEAAoAAAABAAAAAAAFAAoAAAABAAAAAAAGAAoAAAABAAAAAAAHAAoAAAABAAAAAAAIAAoAAAABAAAAAAAJAAoAAAABAAAAAAAKAAoAAAABAAAAAAALAAoAAAABAAAAAAAMAAoAAAABAAAAAAANAAoAAAABAAAAAAAOAAoAAAABAAAAAAAPAAoAAAABAAAAAAAQAAoAAAABAAAAAAARAAoAAAABAAAAAAASAAoAAAABAAAAAAATAAoAAAACAAAAAAAdAAoAAAAAAAEAAAAAAAsAAAAAAAEAAAAdAAsAAAAAAAEAAAAAAAwAAAAAAAEAAAAdAAwAAAAAAAEAAAAAAA0AAAAAAAEAAAAdAA0AAAAAAAEAAAAAAA4AAAAAAAEAAAAdAA4AAAAAAAEAAAAAAA8AAAAAAAIAAAABAA8AAAABAAAAAAACAA8AAAABAAAAAAADAA8AAAABAAAAAAAEAA8AAAABAAAAAAAFAA8AAAABAAAAAAAGAA8AAAABAAAAAAAHAA8AAAABAAAAAAAIAA8AAAABAAAAAAAJAA8AAAABAAAAAAAKAA8AAAABAAAAAAALAA8AAAABAAAAAAAMAA8AAAABAAAAAAANAA8AAAABAAAAAAAOAA8AAAABAAAAAAAPAA8AAAABAAAAAAAQAA8AAAABAAAAAAARAA8AAAABAAAAAAASAA8AAAABAAAAAAATAA8AAAABAAAAAAAUAA8AAAABAAAAAAAVAA8AAAABAAAAAAAWAA8AAAABAAAAAAAXAA8AAAABAAAAAAAYAA8AAAABAAAAAAAZAA8AAAABAAAAAAAaAA8AAAABAAAAAAAbAA8AAAABAAAAAAAcAA8AAAABAAAAAAAdAA8AAAACAAIAAAA=")
+collision_enabled = true
+
+[node name="Grid" type="Node2D" parent="."]
+script = ExtResource("r3")
+z_index = 12
+visible = false
+
+[node name="Door_R04" type="Area2D" parent="Doors"]
+position = Vector2(454.4, 230)
+collision_layer = 0
+collision_mask = 16
+script = ExtResource("r4")
+edge = {"to": "R04", "phase": "去程", "route": "主门", "stage": 0, "requires": ["解房"], "leg": null, "lane": null}
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/Door_R04"]
+shape = SubResource("box0")
+
+[node name="Door_R02" type="Area2D" parent="Doors"]
+position = Vector2(25.6, 230)
+collision_layer = 0
+collision_mask = 16
+script = ExtResource("r4")
+edge = {"to": "R02", "phase": "去程", "route": "回访", "stage": 0, "requires": [], "leg": null, "lane": null}
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/Door_R02"]
+shape = SubResource("box0")
+
+[node name="From_R02" type="Marker2D" parent="Entries"]
+position = Vector2(72.0, 238)
+metadata/phase = "去程"
+metadata/route = "主门"
+
+[node name="From_R04" type="Marker2D" parent="Entries"]
+position = Vector2(408.0, 238)
+metadata/phase = "去程"
+metadata/route = "回访"
+
+[node name="Start" type="Marker2D" parent="Entries"]
+position = Vector2(72.0, 238)
+
+[node name="Orange" type="Area2D" parent="Stations" groups=["orange"]]
+position = Vector2(330, 232)
+collision_layer = 32
+collision_mask = 16
+script = ExtResource("r5")
+role = "orange"
+caption = "橘子"
+
+[node name="Shape" type="CollisionShape2D" parent="Stations/Orange"]
+shape = SubResource("box1")
+
+[node name="Art" type="Sprite2D" parent="Stations/Orange"]
+script = ExtResource("r1")
+kind = "orange"
+
+[node name="Switch0" type="Area2D" parent="Stations"]
+position = Vector2(408, 136)
+collision_layer = 32
+collision_mask = 16
+script = ExtResource("r5")
+role = "event"
+caption = "解房"
+metadata/flag = "解房"
+
+[node name="Shape" type="CollisionShape2D" parent="Stations/Switch0"]
+shape = SubResource("box1")
+
+[node name="Art" type="Sprite2D" parent="Stations/Switch0"]
+script = ExtResource("r1")
+kind = "spring_plug"
+
+[node name="Player" parent="." instance=ExtResource("r6")]
+position = Vector2(72.0, 238)
+shrimp_unlocked = false
+
+[node name="Camera" type="Camera2D" parent="Player"]
+zoom = Vector2(2.25, 2.25)
+limit_left = 0
+limit_top = 0
+limit_right = 480
+limit_bottom = 256
+position = Vector2(0, -34)

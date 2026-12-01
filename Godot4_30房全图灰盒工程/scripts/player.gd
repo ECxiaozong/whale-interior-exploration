@@ -1,0 +1,723 @@
+extends CharacterBody2D
+## Feet are the simulation origin. Velocities in the calibration file are in tiles/second.
+signal orange_taken(area: Area2D)
+signal altar_touched(area: Area2D)
+signal shot_impact(target: Object, contact: Vector2)
+signal slipped
+signal respawned_at_altar
+const FX := preload("res://scripts/pixel_fx.gd")
+const BASE := preload("res://assets/sprites/hippo_base_sheet.tres")
+const PUFFER := preload("res://assets/sprites/hippo_puffer_sheet.tres")
+const OCTO := preload("res://assets/sprites/octopus_hat_cling_sheet.tres")
+const CLAW := preload("res://assets/sprites/shrimp_claw_vfx_sheet.tres")
+const CALIBRATION := "res://assets/data/physics_calibrated.json"
+@onready var body_sprite: AnimatedSprite2D = $Visual/Body
+var coyote := 0.0
+var buffer := 0.0
+var stable_frames := 0
+var slip_contact := false
+var moving_crate := false
+var in_wind := false
+var foot_clock := 0.0
+var pose_time := 0.0
+var pose: StringName
+var facing := 1
+
+signal health_changed(half_hearts: int)
+signal room_reset_requested
+signal heavy_released(target: PhysicsBody2D, recoil_direction: Vector2)
+signal tugged(target: PhysicsBody2D)
+signal shot_fired(direction: Vector2, hit: Object, granted_recoil: bool)
+
+const SURFACES := {
+	"hard_rough": [true, true],   # 硬骨壁：虾借力、章鱼可吸
+	"soft_rough": [false, true],  # 软肉壁：吸收射击、章鱼可吸
+	"hard_smooth": [true, false], # 光滑硬壁：虾借力、章鱼滑脱
+	"soft_smooth": [false, false] # 粘液软肉：双禁
+}
+const GRIP_DIRECTIONS: Array[Vector2] = [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]
+const FULL_HEALTH := 6
+const EPS := 0.001
+
+@export var room_root: Node2D
+@export var shrimp_unlocked := true
+@export var puffer_unlocked := false
+@export var octopus_unlocked := false
+
+var cfg: Dictionary
+var tile: float
+var half_hearts := FULL_HEALTH
+var inflated := false
+var air_shot_ready := true
+var last_safe: Vector2
+var altar_spawn: Vector2
+var room_spawn: Vector2
+
+var _shape: RectangleShape2D
+var _shape_node: CollisionShape2D
+var _visual: Node2D
+var _surface_dir := Vector2.ZERO
+var _grip: PhysicsBody2D
+var _boxes: Dictionary = {} # CharacterBody2D -> 起始 Transform2D
+var _box_slides: Dictionary = {} # CharacterBody2D -> 剩余位移（像素）
+var _box_fall: Dictionary = {} # CharacterBody2D -> 下落速度（像素/秒）
+var _carry_box: CharacterBody2D
+var _pulse_vx := 0.0
+var _pulse_left := 0
+var _cooldown := 0
+var _hitstop := 0
+var _release_left := 0.0
+var _invulnerable := 0.0
+var _float_depth := 0.0
+var _float_volume: Area2D
+var _inside_acid := false
+var _inside_altar: Area2D
+var _jump_requested := false
+var _toggle_requested := false
+var _reset_requested := false
+var _shot_aim := Vector2.ZERO
+var _hat := false
+var _ready_ok := false
+
+func _ready() -> void:
+	var path := CALIBRATION
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		push_error("缺少或无法解析标定参数：" + path)
+		set_physics_process(false)
+		return
+	cfg = parsed
+	tile = float(cfg.tile_px)
+	if Engine.physics_ticks_per_second != int(cfg.simulation_hz):
+		push_warning("请将项目 Physics Ticks per Second 设为 %d" % int(cfg.simulation_hz))
+	if room_root == null:
+		room_root = get_parent() as Node2D
+	for child in get_children():
+		if child is CollisionShape2D:
+			_shape_node = child as CollisionShape2D
+			break
+	if _shape_node == null:
+		_shape_node = CollisionShape2D.new()
+		add_child(_shape_node)
+	_shape = RectangleShape2D.new()
+	_shape_node.shape = _shape
+	_visual = get_node_or_null("Visual") as Node2D
+	_set_size(false)
+	# 矩形保留微小求解间隙，使本体可通过整 1 格白盒通道。
+	safe_margin = tile * 0.001
+	floor_snap_length = 0.0
+	room_spawn = global_position
+	last_safe = room_spawn
+	altar_spawn = room_spawn
+	if room_root != null:
+		for candidate in get_tree().get_nodes_in_group("bone_box"):
+			if candidate is CharacterBody2D and room_root.is_ancestor_of(candidate):
+				_boxes[candidate] = candidate.global_transform
+				_box_fall[candidate] = 0.0
+	_ready_ok = true
+	health_changed.emit(half_hearts)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _ready_ok:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var delta_mouse := get_global_mouse_position() - _center()
+		if not delta_mouse.is_zero_approx():
+			_shot_aim = Vector2.RIGHT.rotated(roundf(delta_mouse.angle() / (PI / 4.0)) * PI / 4.0).snapped(Vector2.ONE * 0.000001).normalized()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_SPACE: _jump_requested = true
+			KEY_E: _toggle_requested = true
+			KEY_R: _reset_requested = true
+
+func _physics_process(dt: float) -> void:
+	if _reset_requested:
+		reset_room()
+		return
+	if _hitstop > 0:
+		_hitstop -= 1
+		return
+	_cooldown = maxi(0, _cooldown - 1)
+	_release_left = maxf(0.0, _release_left - dt)
+	_invulnerable = maxf(0.0, _invulnerable - dt)
+	if _toggle_requested and puffer_unlocked:
+		_try_toggle()
+	var x := int(Input.is_physical_key_pressed(KEY_D) or Input.is_action_pressed("ui_right")) - int(Input.is_physical_key_pressed(KEY_A) or Input.is_action_pressed("ui_left"))
+	var y := int(Input.is_physical_key_pressed(KEY_S) or Input.is_action_pressed("ui_down")) - int(Input.is_physical_key_pressed(KEY_W) or Input.is_action_pressed("ui_up"))
+	var wearing := octopus_unlocked and not inflated and Input.is_key_pressed(KEY_SHIFT)
+	if wearing and not _hat:
+		sound("octo_hat_pop")
+		_pose(&"hat_pop", 0.36)
+	_hat = wearing
+	if x != 0:
+		facing = x
+	pose_time = maxf(0.0, pose_time - dt)
+	foot_clock = maxf(0.0, foot_clock - dt)
+	moving_crate = false
+	var water := _water_at_feet()
+	_track_float(water)
+	_update_grip()
+	var fired := false
+	if _shot_aim != Vector2.ZERO and shrimp_unlocked and _cooldown == 0:
+		fired = _fire(_shot_aim, water != null, dt)
+	coyote = 0.09 if is_on_floor() and velocity.y >= 0.0 else maxf(0.0, coyote - dt)
+	buffer = 0.12 if _jump_requested else maxf(0.0, buffer - dt)
+	var jump := buffer > 0.0 and not fired
+	_clear_input()
+	_update_visual()
+	if _hitstop > 0:
+		_hitstop -= 1 # 开火这帧算第一帧顿帧。
+		return
+	var grounded := is_on_floor()
+	_move_player(x, y, jump, water, dt)
+	if not grounded and is_on_floor():
+		sound("hippo_land")
+		_pose(&"landing", 0.08)
+	if is_on_floor() and x != 0 and foot_clock <= 0.0:
+		var floor_hit := _ray(Vector2.DOWN, 0.15)
+		var steps := "hippo_step_bone" if _material(floor_hit)[0] else "hippo_step_flesh"
+		sound("hippo_push_box" if moving_crate else steps)
+		foot_clock = 0.30
+	_move_boxes(dt)
+	if _process_areas():
+		stable_frames = 0
+	else:
+		_record_safe_floor()
+	_update_visual()
+
+func _clear_input() -> void:
+	_reset_requested = false
+	_jump_requested = false
+	_toggle_requested = false
+	_shot_aim = Vector2.ZERO
+
+func _center() -> Vector2:
+	return _shape_node.global_position
+
+func _size_tiles() -> float:
+	return float(cfg.puffer.size_tiles if inflated else cfg.movement.size_tiles)
+
+func _set_size(puff: bool) -> void:
+	inflated = puff
+	var side := _size_tiles() * tile
+	_shape.size = Vector2.ONE * (side - 0.004 * tile)
+	_shape_node.position = Vector2.UP * (side * 0.5)
+	_update_visual()
+
+func _try_toggle() -> void:
+	if not puffer_unlocked:
+		return
+	if inflated:
+		sound("puffer_deflate")
+		_set_size(false)
+		_float_volume = null
+		return
+	var side := float(cfg.puffer.size_tiles) * tile
+	var test := RectangleShape2D.new()
+	test.size = Vector2.ONE * (side - 0.004 * tile)
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = test
+	query.transform = Transform2D(0, global_position + Vector2.UP * side * 0.5)
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	if get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty():
+		sound("puffer_inflate")
+		_pose(&"inflate", 0.32)
+		_set_size(true)
+		_hat = false
+		_grip = null
+		_surface_dir = Vector2.ZERO
+		_carry_box = null
+
+func _ray(direction: Vector2, extra_tiles: float) -> Dictionary:
+	# 射程从矩形侧边/角的交点起算；射线从中心出发，避免贴面时穿透墙体。
+	var radius := _size_tiles() * tile * 0.5 / maxf(absf(direction.x), absf(direction.y))
+	var end := _center() + direction * (radius + extra_tiles * tile)
+	var query := PhysicsRayQueryParameters2D.create(_center(), end, collision_mask, [get_rid()])
+	return get_world_2d().direct_space_state.intersect_ray(query)
+
+func _material(hit: Dictionary) -> Array:
+	var body: Object = hit.get("collider")
+	if body is TileMapLayer:
+		var cell: Vector2i = body.get_coords_for_body_rid(hit.rid)
+		var data: TileData = body.get_cell_tile_data(cell)
+		if data:
+			return [data.get_custom_data("can_shrimp_recoil"), data.get_custom_data("can_octo_cling")]
+	if body == null:
+		return [false, false]
+	var default_id := "soft_smooth"
+	if body is PhysicsBody2D and (body.is_in_group("bone_box") or _is_heavy(body)):
+		default_id = "hard_rough"
+	return SURFACES.get(str(body.get_meta("surface", default_id)), SURFACES["soft_smooth"])
+
+func _is_heavy(body: PhysicsBody2D) -> bool:
+	return body.is_in_group("heavy_hatch") or body.is_in_group("heavy_plug")
+
+func _update_grip() -> void:
+	var previous := _grip
+	_grip = null
+	_surface_dir = Vector2.ZERO
+	var old_dir := last_cling
+	last_cling = Vector2.ZERO
+	var slick := false
+	if not _hat:
+		_carry_box = null
+		slip_contact = false
+		return
+	if _release_left > 0.0:
+		return
+	for direction in GRIP_DIRECTIONS:
+		var hit := _ray(direction, float(cfg.octopus.contact_reach_tiles))
+		var body: Object = hit.get("collider")
+		if body == null or body.get_meta("seated", false):
+			continue
+		if not _material(hit)[1]:
+			slick = slick or direction != Vector2.DOWN
+			continue
+		if body is PhysicsBody2D and (_is_heavy(body) or _boxes.has(body) or body.is_in_group("loose_plug")):
+			_grip = body
+			_surface_dir = Vector2.ZERO
+			if previous != body:
+				sound("octo_suction_attach")
+				tugged.emit(body)
+			break
+		if direction != Vector2.DOWN and _surface_dir == Vector2.ZERO:
+			_surface_dir = direction
+	last_cling = _surface_dir
+	if _surface_dir != Vector2.ZERO and old_dir != _surface_dir:
+		sound("octo_suction_attach")
+	if slick and not slip_contact and _surface_dir == Vector2.ZERO and _grip == null:
+		sound("octo_slip_mucus")
+		slipped.emit()
+	slip_contact = slick
+
+var last_cling := Vector2.ZERO
+
+func _launch_speed(height: float, dt: float) -> float:
+	var g := float(cfg.movement.gravity)
+	var correction := g * dt * 0.5
+	return correction + sqrt(2.0 * g * height + correction * correction)
+
+func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
+	var hit := _ray(aim, float(cfg.shrimp.reach_tiles))
+	var target: Object = hit.get("collider")
+	var hard := target != null and bool(_material(hit)[0])
+	var impact: Vector2 = hit.get("position", _center() + aim * tile * 2.5)
+	var cue := "shrimp_shoot_water" if wet else "shrimp_shoot_air"
+	if target != null:
+		cue = "shrimp_shoot_hard" if hard else "shrimp_shoot_soft_muffled"
+	sound(cue)
+	_flash(&"claw_flash", _center() + aim * tile * 0.5, aim)
+	_flash(&"ring_solid" if hard else &"ring_air", impact, aim)
+	if target != null:
+		FX.play(room_root, &"shrimp_hard_hitstop" if hard else &"shrimp_soft_muffle", impact)
+	shot_impact.emit(target, impact)
+	_cooldown = int(cfg.shrimp.cooldown_frames)
+	if (target != null and not hard) or (target == null and not air_shot_ready):
+		shot_fired.emit(aim, target, false)
+		return false
+	if not hard:
+		air_shot_ready = false
+	var distance := float(cfg.shrimp.hard_tiles if hard else cfg.shrimp.air_tiles)
+	if inflated:
+		distance *= float(cfg.puffer.recoil_scale)
+	if wet:
+		distance *= float(cfg.water.recoil_scale)
+	var recoil := -aim
+	if not is_zero_approx(recoil.y):
+		velocity.y = recoil.y * _launch_speed(distance, dt) * tile
+	_pulse_left = int(cfg.shrimp.pulse_frames)
+	_pulse_vx = recoil.x * distance * tile / (_pulse_left * dt)
+	_hitstop = int(cfg.shrimp.hitstop_frames) if hard else 0
+	if _grip != null and _hat:
+		if _is_heavy(_grip):
+			# K17：只接受已获反冲的八向射击。单独长按仍保持重门/栓的碰撞。
+			_grip.collision_layer = 0
+			_grip.collision_mask = 0
+			_grip.hide()
+			heavy_released.emit(_grip, recoil)
+		elif _boxes.has(_grip):
+			_carry_box = _grip as CharacterBody2D
+			_box_slides.erase(_carry_box)
+	if target != null and _boxes.has(target) and target != _carry_box and not target.get_meta("seated", false):
+		_box_slides[target] = aim * float(cfg.shrimp.box_slide_tiles) * tile
+	_grip = null
+	_surface_dir = Vector2.ZERO
+	_release_left = float(cfg.octopus.release_seconds)
+	shot_fired.emit(aim, target, true)
+	return true
+
+func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
+	var wet := water != null
+	var before := global_position
+	if _surface_dir != Vector2.ZERO:
+		var tangent := Vector2(x, 0) if _surface_dir == Vector2.UP else Vector2(0, y)
+		if tangent != Vector2.ZERO and foot_clock <= 0.0:
+			sound("octo_suction_climb")
+			foot_clock = 0.35
+		velocity = tangent * float(cfg.octopus.cling_speed) * tile
+		# 沿法线吸紧，避免从可吸墙的探测边缘悬空爬行。
+		move_and_collide(_surface_dir * float(cfg.octopus.contact_reach_tiles) * tile)
+	else:
+		var speed := float(cfg.movement.walk_speed)
+		if wet:
+			speed = 0.0 if inflated else float(cfg.water.walk_speed)
+		elif inflated:
+			speed = float(cfg.puffer.walk_speed)
+		velocity.x = x * speed * tile
+		if _pulse_left > 0:
+			velocity.x += _pulse_vx
+			_pulse_left -= 1
+		if jump and coyote > 0.0 and not (wet and inflated):
+			coyote = 0.0
+			buffer = 0.0
+			sound("hippo_jump")
+			velocity.y = -float(cfg.water.jump_speed if wet else cfg.movement.jump_speed) * tile
+		var gravity := float(cfg.movement.gravity)
+		var limit := float(cfg.movement.fall_speed)
+		var damping := 1.0
+		if wet:
+			gravity = -float(cfg.water.buoyancy) if inflated else float(cfg.water.gravity)
+			limit = float(cfg.water.fall_speed)
+			damping = exp(-float(cfg.water.vertical_drag_per_s) * dt)
+		elif inflated and velocity.y >= 0.0:
+			gravity = float(cfg.puffer.fall_gravity)
+			limit = float(cfg.puffer.fall_speed)
+		velocity.y = minf(limit * tile, (velocity.y + gravity * tile * dt) * damping)
+		if x != 0 and not inflated and _pulse_left == 0 and is_on_floor() and _carry_box == null:
+			_push_box(signf(velocity.x), absf(velocity.x) * dt)
+	if not inflated or wet:
+		in_wind = false
+	if inflated and not wet:
+		# 风道可独立调档；恒定竖风时给定终端输送速度，不把风每帧累加到动量。
+		var wind := _wind_at_body()
+		if wind != Vector2.ZERO and not in_wind:
+			sound("puffer_wind_float")
+		in_wind = wind != Vector2.ZERO
+		velocity.x += wind.x * tile
+		if not is_zero_approx(wind.y):
+			velocity.y = wind.y * tile
+	var carried := _carry_box
+	if carried != null:
+		add_collision_exception_with(carried)
+		carried.add_collision_exception_with(self)
+		# 并行身体共享同一段可走距离，先用箱形扫过前方，防止箱被带穿墙。
+		var box_hit := KinematicCollision2D.new()
+		if carried.test_move(carried.global_transform, velocity * dt, box_hit):
+			var normal := box_hit.get_normal()
+			if velocity.dot(normal) < 0.0:
+				var planned := velocity * dt
+				var allowed := box_hit.get_travel() + (planned - box_hit.get_travel()).slide(normal)
+				velocity = allowed / dt
+	move_and_slide()
+	if carried != null:
+		var blocked := carried.move_and_collide(global_position - before)
+		carried.remove_collision_exception_with(self)
+		remove_collision_exception_with(carried)
+		if blocked != null or (_pulse_left == 0 and (is_on_floor() or velocity.y >= 0.0)):
+			_carry_box = null
+	elif _grip != null and _grip.is_in_group("loose_plug"):
+		if (global_position.x - before.x) * (before.x - _grip.position.x) > 0:
+			_grip.collision_layer = 0
+			_grip.get_node("Art").set_frame_index(1)
+			_grip.position.y += 6
+			sound("octo_pull_plug")
+			_grip = null
+	elif _grip != null and _boxes.has(_grip) and is_on_floor():
+		var box := _grip as CharacterBody2D
+		var dx := global_position.x - before.x
+		if dx * (before.x - box.global_position.x) > 0.0 and not box.get_meta("seated", false):
+			box.move_and_collide(Vector2(dx, 0))
+	if wet and inflated and _float_volume == water:
+		var top := _waterline(water)
+		if before.y >= top - EPS and global_position.y <= top and velocity.y < 0.0:
+			var height := minf(float(cfg.water.surface_height_cap_tiles), _float_depth * float(cfg.water.exit_height_per_depth))
+			sound("puffer_water_breach")
+			FX.play(room_root, &"water_breach_spray", Vector2(position.x, top))
+			global_position.y = top
+			velocity.y = -_launch_speed(height, dt) * tile if height > 0.0 else 0.0
+			_float_volume = null
+	if is_on_floor():
+		air_shot_ready = true
+
+func _push_box(direction: float, distance: float) -> void:
+	if is_zero_approx(direction) or distance <= 0.0:
+		return
+	var hit := _ray(Vector2(direction, 0), distance / tile)
+	var box := hit.get("collider") as CharacterBody2D
+	if box == null or not _boxes.has(box) or _box_slides.has(box):
+		return
+	var gap := maxf(0.0, absf(Vector2(hit.position).x - _center().x) - _shape.size.x * 0.5)
+	if distance > gap:
+		moving_crate = true
+		if box.get_meta("seated", false):
+			return
+		box.move_and_collide(Vector2(direction * (distance - gap), 0))
+
+func _move_boxes(dt: float) -> void:
+	for key in _boxes:
+		var box := key as CharacterBody2D
+		if not is_instance_valid(box) or box == _carry_box or not box.visible or box.get_meta("seated", false):
+			continue
+		var remaining: Vector2 = _box_slides.get(box, Vector2.ZERO)
+		if remaining != Vector2.ZERO:
+			var step := remaining.limit_length(float(cfg.shrimp.box_slide_speed) * tile * dt)
+			var collision := box.move_and_collide(step)
+			if collision != null or remaining.length() <= step.length() + EPS:
+				_box_slides.erase(box)
+			else:
+				_box_slides[box] = remaining - step
+			if not is_zero_approx(remaining.y):
+				_box_fall[box] = 0.0
+				continue
+		var vy := minf(float(cfg.movement.fall_speed) * tile, float(_box_fall[box]) + float(cfg.movement.gravity) * tile * dt)
+		var floor_hit := box.move_and_collide(Vector2.DOWN * vy * dt)
+		_box_fall[box] = 0.0 if floor_hit != null else vy
+
+func _wind_at_body() -> Vector2:
+	var wind := Vector2.ZERO
+	for hit in _areas():
+		var area := hit.collider as Area2D
+		if area != null and area.is_in_group("wind"):
+			var flow: Variant = area.get_meta("wind_velocity", Vector2.ZERO)
+			if flow is Vector2:
+				wind += flow
+	return wind
+
+func _waterline(area: Area2D) -> float:
+	return area.global_position.y + float(area.get_meta("surface_y", 0.0))
+
+func _water_at_feet() -> Area2D:
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = global_position + Vector2.UP * EPS
+	query.collision_mask = collision_mask
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	for hit in get_world_2d().direct_space_state.intersect_point(query):
+		var area := hit.collider as Area2D
+		if area != null and area.is_in_group("water") and global_position.y > _waterline(area) + EPS:
+			return area
+	return null
+
+func _track_float(water: Area2D) -> void:
+	if not inflated or water == null:
+		_float_volume = null
+	elif _float_volume != water:
+		_float_volume = water
+		_float_depth = maxf(0.0, (global_position.y - _waterline(water)) / tile)
+
+func _areas() -> Array[Dictionary]:
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = _shape
+	query.transform = _shape_node.global_transform
+	query.collision_mask = collision_mask
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	return get_world_2d().direct_space_state.intersect_shape(query)
+
+func _process_areas() -> bool:
+	var contacts := _areas()
+	var touching_acid := false
+	# 先结算危险，再记录落脚与补给，避免把刺坑的位置写成安全点。
+	for hit in contacts:
+		var area := hit.collider as Area2D
+		if area.is_in_group("fatal_crush"):
+			_die()
+			return true
+		if area.is_in_group("fall_return"):
+			_respawn_at(last_safe)
+			return true
+		if area.is_in_group("acid"):
+			touching_acid = true
+			if not _inside_acid:
+				FX.play(room_root, &"acid_splash_bubble", _center())
+			_inside_acid = true
+			if not inflated:
+				_hurt(2)
+				return true
+		if area.is_in_group("spike_pit"):
+			_spike_hit()
+			return true
+		if area.is_in_group("spike_side"):
+			_spike_hit()
+			return true
+	var altar: Area2D
+	for hit in contacts:
+		var area := hit.collider as Area2D
+		if area.is_in_group("orange") and area.visible:
+			area.hide()
+			area.collision_layer = 0
+			_set_health(half_hearts + 2)
+			sound("hippo_eat_orange")
+			_pose(&"eat_orange", 0.55)
+			orange_taken.emit(area)
+		if area.is_in_group("altar"):
+			altar = area
+			if altar != _inside_altar:
+				var marker := altar.get_node_or_null("Spawn") as Marker2D
+				altar_spawn = marker.global_position if marker != null else last_safe
+				_set_health(FULL_HEALTH)
+				altar_touched.emit(altar)
+	_inside_altar = altar
+	# 复位后是本体。免酸河豚站过的酸池底也不能作为本体的安全点。
+	_inside_acid = touching_acid
+	return touching_acid
+
+func _record_safe_floor() -> void:
+	if not is_on_floor() or _surface_dir != Vector2.ZERO:
+		stable_frames = 0
+		return
+	# Require support at both outer feet plus the center. Movable and brittle
+	# geometry never belongs to safe_floor. Hazard overlap is checked first.
+	for offset in [-1.0, 0.0, 1.0]:
+		var foot := global_position + Vector2.RIGHT * float(offset) * (_shape.size.x * 0.5 - 0.15)
+		var query := PhysicsRayQueryParameters2D.create(foot + Vector2.UP * 2, foot + Vector2.DOWN, collision_mask, [get_rid()])
+		var hit := get_world_2d().direct_space_state.intersect_ray(query)
+		var floor_body := hit.get("collider") as Node
+		if floor_body == null or not floor_body.is_in_group("safe_floor"):
+			stable_frames = 0
+			return
+	stable_frames += 1
+	if stable_frames >= 4:
+		last_safe = global_position
+
+func _spike_hit() -> void:
+	var puff := inflated
+	if puff and _invulnerable <= 0.0:
+		sound("puffer_spike_poke")
+	_hurt(1 if puff else 2)
+	if puff:
+		_pose(&"spike_poke", 0.16)
+
+func body_rect() -> Rect2:
+	return Rect2(_center() - _shape.size * 0.5, _shape.size)
+
+func take_whale_hit() -> void:
+	_hurt(2, false)
+
+func _hurt(amount: int, return_to_ground: bool = true) -> void:
+	if _invulnerable <= 0.0:
+		FX.play(room_root, &"hippo_hurt_flash", _center())
+		_set_health(half_hearts - amount)
+		_invulnerable = float(cfg.health.invulnerability_seconds)
+		sound("hippo_hurt")
+		_pose(&"hurt", 0.18)
+		if half_hearts == 0:
+			_die()
+			return
+	if return_to_ground:
+		_respawn_at(last_safe)
+
+func _set_health(value: int) -> void:
+	half_hearts = clampi(value, 0, FULL_HEALTH)
+	health_changed.emit(half_hearts)
+
+func _die() -> void:
+	sound("hippo_death")
+	_reset_objects()
+	_set_health(FULL_HEALTH)
+	last_safe = altar_spawn
+	_respawn_at(altar_spawn)
+	respawned_at_altar.emit()
+
+func reset_room() -> void:
+	_reset_objects()
+	last_safe = room_spawn
+	_respawn_at(room_spawn)
+
+func _reset_objects() -> void:
+	_box_slides.clear()
+	for key in _boxes:
+		var box := key as CharacterBody2D
+		if is_instance_valid(box):
+			box.global_transform = _boxes[box]
+			_box_fall[box] = 0.0
+	room_reset_requested.emit()
+
+func _respawn_at(feet: Vector2) -> void:
+	_clear_input()
+	coyote = 0.0
+	buffer = 0.0
+	stable_frames = 0
+	slip_contact = false
+	last_cling = Vector2.ZERO
+	_grip = null
+	_carry_box = null
+	_surface_dir = Vector2.ZERO
+	_float_volume = null
+	_inside_altar = null
+	_inside_acid = false
+	_pulse_left = 0
+	_hitstop = 0
+	_cooldown = 0
+	_release_left = 0.0
+	_hat = false
+	velocity = Vector2.ZERO
+	air_shot_ready = true
+	_set_size(false)
+	global_position = feet
+	if has_method("reset_physics_interpolation"):
+		call("reset_physics_interpolation")
+
+func sound(id: String) -> void:
+	get_node("/root/AudioManager").effect(id)
+
+func _flash(anim: StringName, where: Vector2, aim: Vector2) -> void:
+	var flash := AnimatedSprite2D.new()
+	flash.sprite_frames = CLAW
+	flash.scale = Vector2.ONE * 0.5
+	flash.z_index = 8
+	room_root.add_child(flash)
+	flash.global_position = where
+	flash.rotation = aim.angle()
+	flash.animation_finished.connect(flash.queue_free)
+	flash.play(anim)
+
+func _pose(anim: StringName, duration: float) -> void:
+	pose = anim
+	pose_time = duration
+
+func _update_visual() -> void:
+	if _visual == null:
+		return
+	var ceiling := _surface_dir == Vector2.UP
+	_visual.position = Vector2.UP * _shape.size.y if ceiling else Vector2.ZERO
+	_visual.scale.y = -1.0 if ceiling else 1.0
+	var sheet := BASE
+	var anim: StringName = &"idle"
+	var still_frame := -1
+	if pose_time > 0 and pose in [&"spike_poke", &"hurt", &"eat_orange"]:
+		sheet = PUFFER if pose == &"spike_poke" else BASE
+		anim = pose
+	elif inflated:
+		sheet = PUFFER
+		anim = &"inflate" if pose_time > 0 and pose == &"inflate" else &"float_glide"
+	elif _hat and not ceiling:
+		sheet = OCTO
+		if _grip != null or _carry_box != null:
+			var held_body: PhysicsBody2D = _grip if _grip != null else _carry_box
+			if absf(held_body.global_position.x - global_position.x) > 1.0:
+				facing = int(signf(held_body.global_position.x - global_position.x))
+			anim = &"pull_box"
+		elif _surface_dir != Vector2.ZERO:
+			anim = &"wall_cling_climb"
+			facing = int(signf(_surface_dir.x))
+		else:
+			anim = &"hat_pop" if pose_time > 0 and pose == &"hat_pop" else &"hat_idle"
+	elif moving_crate:
+		anim = &"push"
+	elif not ceiling and (not is_on_floor() or (pose_time > 0 and pose == &"landing")):
+		anim = &"jump_fall_land"
+		still_frame = 3 if is_on_floor() else (0 if velocity.y < -30 else (2 if velocity.y > 30 else 1))
+	elif absf(velocity.x) > 1:
+		anim = &"walk"
+	$Visual/Hat.visible = ceiling
+	if ceiling:
+		$Visual/Hat.play(&"hat_overlay")
+	body_sprite.sprite_frames = sheet
+	body_sprite.offset = Vector2(-24, -47) if sheet == PUFFER else Vector2(-16, -31)
+	body_sprite.flip_h = facing < 0
+	body_sprite.play(anim)
+	if still_frame >= 0:
+		body_sprite.pause()
+		body_sprite.frame = still_frame
