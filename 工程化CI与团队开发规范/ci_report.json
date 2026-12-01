@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T23:40:33.847035+00:00",
-  "mode": "fast",
-  "godot": null,
+  "generated_at": "2026-12-01T23:55:58.098885+00:00",
+  "mode": "full",
+  "godot": "/Users/zongyi/Applications/Godot-4.4.1.app/Contents/MacOS/Godot",
   "python": "/opt/homebrew/opt/python@3.14/bin/python3.14",
-  "elapsed_ms": 57019,
+  "elapsed_ms": 205122,
   "module_counts": {
     "PASS": 22,
     "FAIL": 0,
@@ -19,112 +19,112 @@
     {
       "name": "Godot4_30房全图灰盒工程",
       "status": "PASS",
-      "elapsed_ms": 259
+      "elapsed_ms": 36554
     },
     {
       "name": "Godot4_像素着色器与氛围特效库",
       "status": "PASS",
-      "elapsed_ms": 577
+      "elapsed_ms": 9396
     },
     {
       "name": "Godot4_手感调参实验室",
       "status": "PASS",
-      "elapsed_ms": 78
+      "elapsed_ms": 15305
     },
     {
       "name": "Godot4_鲸魂曲原型工程",
       "status": "PASS",
-      "elapsed_ms": 131
+      "elapsed_ms": 28388
     },
     {
       "name": "NPC与Boss精灵动画帧包",
       "status": "PASS",
-      "elapsed_ms": 142
+      "elapsed_ms": 3325
     },
     {
       "name": "Steam商店实机截图包",
       "status": "PASS",
-      "elapsed_ms": 216
+      "elapsed_ms": 192
     },
     {
       "name": "出海宣发与Playtest套件",
       "status": "PASS",
-      "elapsed_ms": 2968
+      "elapsed_ms": 2219
     },
     {
       "name": "原声带数字专辑包",
       "status": "PASS",
-      "elapsed_ms": 21618
+      "elapsed_ms": 15242
     },
     {
       "name": "叙事壁画与宣发资产包",
       "status": "PASS",
-      "elapsed_ms": 345
+      "elapsed_ms": 210
     },
     {
       "name": "场景瓦片与视差背景包",
       "status": "PASS",
-      "elapsed_ms": 145
+      "elapsed_ms": 6034
     },
     {
       "name": "多语种出海本地化包",
       "status": "PASS",
-      "elapsed_ms": 92
+      "elapsed_ms": 68
     },
     {
       "name": "完整关卡策划蓝图",
       "status": "PASS",
-      "elapsed_ms": 73
+      "elapsed_ms": 52
     },
     {
       "name": "官网与宣发展示页",
       "status": "PASS",
-      "elapsed_ms": 194
+      "elapsed_ms": 30808
     },
     {
       "name": "宣传片与实机GIF素材包",
       "status": "PASS",
-      "elapsed_ms": 76
+      "elapsed_ms": 7466
     },
     {
       "name": "工程化CI与团队开发规范",
       "status": "PASS",
-      "elapsed_ms": 109
+      "elapsed_ms": 95
     },
     {
       "name": "手柄无障碍与成就套件",
       "status": "PASS",
-      "elapsed_ms": 550
+      "elapsed_ms": 5465
     },
     {
       "name": "技术验证_Godot与数值标定",
       "status": "PASS",
-      "elapsed_ms": 1061
+      "elapsed_ms": 1615
     },
     {
       "name": "特效粒子与UI像素资产包",
       "status": "PASS",
-      "elapsed_ms": 366
+      "elapsed_ms": 7136
     },
     {
       "name": "立项宣讲与世界观设定集",
       "status": "PASS",
-      "elapsed_ms": 12744
+      "elapsed_ms": 12130
     },
     {
       "name": "美术精灵动画帧包",
       "status": "PASS",
-      "elapsed_ms": 183
+      "elapsed_ms": 5707
     },
     {
       "name": "音频与原声带包",
       "status": "PASS",
-      "elapsed_ms": 5152
+      "elapsed_ms": 4351
     },
     {
       "name": "鲸体关卡工坊",
       "status": "PASS",
-      "elapsed_ms": 5279
+      "elapsed_ms": 8827
     }
   ],
   "checks": [
@@ -134,7 +134,7 @@
       "scope": "上游与下游副本 SHA-256",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 109,
+      "elapsed_ms": 95,
       "summary": "133 个源文件 · 312 条映射 · 0 处差异",
       "output": "133 个源文件 · 312 条映射 · 0 处差异\nSSOT_SYNC_PASS",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
@@ -142,56 +142,56 @@
     {
       "module": "Godot4_30房全图灰盒工程",
       "validator": "Godot4_30房全图灰盒工程/validate_30_world.py",
-      "scope": "原生验证器",
+      "scope": "原生验证器 + Godot",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 259,
-      "summary": "STATIC_30_WORLD_PASS | 30 rooms + SEA | 57 directed exits | 13520 native cells | 445 resource references | 38 audio clips | 9 oranges / 3 paired altars · STATIC_30_RICH_PASS | 90 parallax layers / 5 tracking eyes / R26 mirror / 3 holdouts | 2 clean rebuilds match shipped bytes | SHA-256 825aca29b4bed401edd83ab4ab0e65c3db89cf2032ed99864117abbacbf79c18",
-      "output": "STATIC_30_WORLD_PASS | 30 rooms + SEA | 57 directed exits | 13520 native cells | 445 resource references | 38 audio clips | 9 oranges / 3 paired altars\nSTATIC_30_RICH_PASS | 90 parallax layers / 5 tracking eyes / R26 mirror / 3 holdouts | 2 clean rebuilds match shipped bytes | SHA-256 825aca29b4bed401edd83ab4ab0e65c3db89cf2032ed99864117abbacbf79c18",
+      "elapsed_ms": 36554,
+      "summary": "STATIC_30_WORLD_PASS | 30 rooms + SEA | 57 directed exits | 13520 native cells | 445 resource references | 38 audio clips | 9 oranges / 3 paired altars · STATIC_30_RICH_PASS | 90 parallax layers / 5 tracking eyes / R26 mirror / 3 holdouts | 2 clean rebuilds match shipped bytes | SHA-256 825aca29b4bed401edd83ab4ab0e65c3db89cf2032ed99864117abbacbf79c18 · GODOT_30_RICH_PASS",
+      "output": "STATIC_30_WORLD_PASS | 30 rooms + SEA | 57 directed exits | 13520 native cells | 445 resource references | 38 audio clips | 9 oranges / 3 paired altars\nSTATIC_30_RICH_PASS | 90 parallax layers / 5 tracking eyes / R26 mirror / 3 holdouts | 2 clean rebuilds match shipped bytes | SHA-256 825aca29b4bed401edd83ab4ab0e65c3db89cf2032ed99864117abbacbf79c18\nGodot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org\n\nfirst_scan_filesystem: begin: 项目初始化 steps: 5\n\tfirst_scan_filesystem: step 0: 正在扫描文件结构……\n\tfirst_scan_filesystem: step 1: 正在加载全局类名……\n\tfirst_scan_filesystem: step 2: 正在校验 GDExtension……\n\tfirst_scan_filesystem: step 3: 正在创建自动加载脚本……\n\tfirst_scan_filesystem: step 4: 正在初始化插件……\n\tfirst_scan_filesystem: step 5: 正在启动文件扫描……\nfirst_scan_filesystem: end\nloading_editor_layout: begin: 正在加载编辑器 steps: 5\n\tloading_editor_layout: step 0: 正在加载编辑器布局……\nloading_editor_layout: end\nGodot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org\n\nGODOT_30_ROOMS_PASS\nGODOT_30_RICH_PASS",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
     },
     {
       "module": "Godot4_像素着色器与氛围特效库",
       "validator": "Godot4_像素着色器与氛围特效库/validate_shaders.py",
-      "scope": "原生验证器",
+      "scope": "原生验证器 + Godot",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 577,
-      "summary": "STATIC_SHADERS_PASS   8 shaders   |   40 resource paths   |   28 PNG assets",
-      "output": "  01  2 uniforms   |   47.1% of sampled texels changed\n  02  3 uniforms   |   59.4% of sampled texels changed\n  03  3 uniforms   |   27.7% of sampled texels changed\n  04  2 uniforms   |   95.4% of sampled texels changed\n  05  4 uniforms   |   43.1% of sampled texels changed\n  06  3 uniforms   |   27.9% of sampled texels changed\n  07  3 uniforms   |   6.8% of sampled texels changed\n  08  2 uniforms   |   100.0% of sampled texels changed\nSTATIC_SHADERS_PASS   8 shaders   |   40 resource paths   |   28 PNG assets",
+      "elapsed_ms": 9396,
+      "summary": "STATIC_SHADERS_PASS   8 shaders   |   40 resource paths   |   28 PNG assets · GODOT_SHADERS_PASS   4.4.1.stable.official.49a5bc7b6",
+      "output": "  01  2 uniforms   |   47.1% of sampled texels changed\n  02  3 uniforms   |   59.4% of sampled texels changed\n  03  3 uniforms   |   27.7% of sampled texels changed\n  04  2 uniforms   |   95.4% of sampled texels changed\n  05  4 uniforms   |   43.1% of sampled texels changed\n  06  3 uniforms   |   27.9% of sampled texels changed\n  07  3 uniforms   |   6.8% of sampled texels changed\n  08  2 uniforms   |   100.0% of sampled texels changed\nSTATIC_SHADERS_PASS   8 shaders   |   40 resource paths   |   28 PNG assets\nGODOT_SHADERS_PASS   4.4.1.stable.official.49a5bc7b6",
       "runtime": "/usr/bin/python3"
     },
     {
       "module": "Godot4_手感调参实验室",
       "validator": "Godot4_手感调参实验室/validate_tuning_lab.py",
-      "scope": "原生验证器",
+      "scope": "原生验证器 + Godot",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 78,
+      "elapsed_ms": 15305,
       "summary": "STATIC_TUNING_LAB_PASS  refs=40  PNG=10  WAV=38  JSON=5  controls=16  presets=3",
-      "output": "STATIC_TUNING_LAB_PASS  refs=40  PNG=10  WAV=38  JSON=5  controls=16  presets=3",
+      "output": "STATIC_TUNING_LAB_PASS  refs=40  PNG=10  WAV=38  JSON=5  controls=16  presets=3\nGodot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org\n\nfirst_scan_filesystem: begin: 项目初始化 steps: 5\n\tfirst_scan_filesystem: step 0: 正在扫描文件结构……\n\tfirst_scan_filesystem: step 1: 正在加载全局类名……\n\tfirst_scan_filesystem: step 2: 正在校验 GDExtension……\n\tfirst_scan_filesystem: step 3: 正在创建自动加载脚本……\n\tfirst_scan_filesystem: step 4: 正在初始化插件……\n\tfirst_scan_filesystem: step 5: 正在启动文件扫描……\nfirst_scan_filesystem: end\nupdate_scripts_classes: begin: 正在注册全局类…… steps: 9\n\tupdate_scripts_classes: step 0: \n\tupdate_scripts_classes: step 1: \n\tupdate_scripts_classes: step 2: \n\tupdate_scripts_classes: step 3: \n\tupdate_scripts_classes: step 4: \n\tupdate_scripts_classes: step 5: \n\tupdate_scripts_classes: step 6: \n\tupdate_scripts_classes: step 7: \n\tupdate_scripts_classes: step 8: \nupdate_scripts_classes: end\n_update_scan_actions: begin: 正在扫描动作…… steps: 48\n\t_update_scan_actions: step 0: 01_mouth_daylight.wav\n\t_update_scan_actions: step 1: 02_stomach_acid_drip.wav\n\t_update_scan_actions: step 2: 03_lung_wind_chime.wav\n\t_update_scan_actions: step 3: 04_heart_pulse_chamber.wav\n\t_update_scan_actions: step 4: 05_brain_mirror_dream.wav\n\t_update_scan_actions: step 5: 06_requiem_whale_chase.wav\n\t_update_scan_actions: step 6: altar_save_chime.wav\n\t_update_scan_actions: step 7: gate_open.wav\n\t_update_scan_actions: step 8: hippo_death.wav\n\t_update_scan_actions: step 9: hippo_eat_orange.wav\n\t_update_scan_actions: step 10: hippo_hurt.wav\n\t_update_scan_actions: step 11: hippo_jump.wav\n\t_update_scan_actions: step 12: hippo_land.wav\n\t_update_scan_actions: step 13: hippo_push_box.wav\n\t_update_scan_actions: step 14: hippo_step_bone.wav\n\t_update_scan_actions: step 15: hippo_step_flesh.wav\n\t_update_scan_actions: step 16: octo_hat_pop.wav\n\t_update_scan_actions: step 17: octo_k17_heavy_yank.wav\n\t_update_scan_actions: step 18: octo_pull_plug.wav\n\t_update_scan_actions: step 19: octo_slip_mucus.wav\n\t_update_scan_actions: step 20: octo_suction_attach.wav\n\t_update_scan_actions: step 21: octo_suction_climb.wav\n\t_update_scan_actions: step 22: plate_press.wav\n\t_update_scan_actions: step 23: plate_timer_tick.wav\n\t_update_scan_actions: step 24: puffer_deflate.wav\n\t_update_scan_actions: step 25: puffer_inflate.wav\n\t_update_scan_actions: step 26: puffer_spike_poke.wav\n\t_update_scan_actions: step 27: puffer_water_breach.wav\n\t_update_scan_actions: step 28: puffer_wind_float.wav\n\t_update_scan_actions: step 29: salt_dissolve.wav\n\t_update_scan_actions: step 30: shrimp_break_rock.wav\n\t_update_scan_actions: step 31: shrimp_ignite_candle.wav\n\t_update_scan_actions: step 32: shrimp_shoot_air.wav\n\t_update_scan_actions: step 33: shrimp_shoot_hard.wav\n\t_update_scan_actions: step 34: shrimp_shoot_soft_muffled.wav\n\t_update_scan_actions: step 35: shrimp_shoot_water.wav\n\t_update_scan_actions: step 36: teeth_snap.wav\n\t_update_scan_actions: step 37: whale_ghost_roar.wav\n\t_update_scan_actions: step 38: fluid_water_acid_sheet.png\n\t_update_scan_actions: step 39: wall_2x2_autotile_sheet.png\n\t_update_scan_actions: step 40: whale_ghost_body_segments.png\n\t_update_scan_actions: step 41: whale_ghost_head_sheet.png\n\t_update_scan_actions: step 42: hippo_base_sheet.png\n\t_update_scan_actions: step 43: hippo_puffer_sheet.png\n\t_update_scan_actions: step 44: octopus_hat_cling_sheet.png\n\t_update_scan_actions: step 45: shrimp_claw_vfx_sheet.png\n\t_update_scan_actions: step 46: vfx_combat_impact_sheet.png\n\t_update_scan_actions: step 47: vfx_world_magic_sheet.png\n_update_scan_actions: end\nreimport: begin: 正在导入或重新导入资产 steps: 48\n\treimport: step 0: 正在准备重新加载文件……\n\treimport: step 1: 正在准备重新加载文件……\n\treimport: step 2: 正在准备重新加载文件……\n\treimport: step 3: 正在准备重新加载文件……\n\treimport: step 4: 正在准备重新加载文件……\n\treimport: step 5: 正在准备重新加载文件……\n\treimport: step 6: 正在准备重新加载文件……\n\treimport: step 7: 正在准备重新加载文件……\n\treimport: step 8: 正在准备重新加载文件……\n\treimport: step 9: 正在准备重新加载文件……\n\treimport: step 10: 正在准备重新加载文件……\n\treimport: step 11: 正在准备重新加载文件……\n\treimport: step 12: 正在准备重新加载文件……\n\treimport: step 13: 正在准备重新加载文件……\n\treimport: step 14: 正在准备重新加载文件……\n\treimport: step 15: 正在准备重新加载文件……\n\treimport: step 16: 正在准备重新加载文件……\n\treimport: step 17: 正在准备重新加载文件……\n\treimport: step 18: 正在准备重新加载文件……\n\treimport: step 19: 正在准备重新加载文件……\n\treimport: step 20: 正在准备重新加载文件……\n\treimport: step 21: 正在准备重新加载文件……\n\treimport: step 22: 正在准备重新加载文件……\n\treimport: step 23: 正在准备重新加载文件……\n\treimport: step 24: 正在准备重新加载文件……\n\treimport: step 25: 正在准备重新加载文件……\n\treimport: step 26: 正在准备重新加载文件……\n\treimport: step 27: 正在准备重新加载文件……\n\treimport: step 28: 正在准备重新加载文件……\n\treimport: step 29: 正在准备重新加载文件……\n\treimport: step 30: 正在准备重新加载文件……\n\treimport: step 31: 正在准备重新加载文件……\n\treimport: step 32: 正在准备重新加载文件……\n\treimport: step 33: 正在准备重新加载文件……\n\treimport: step 34: 正在准备重新加载文件……\n\treimport: step 35: 正在准备重新加载文件……\n\treimport: step 36: 正在准备重新加载文件……\n\treimport: step 37: 正在准备重新加载文件……\n\treimport: step 38: 正在准备重新加载文件……\n\treimport: step 39: 正在准备重新加载文件……\n\treimport: step 40: 正在准备重新加载文件……\n\treimport: step 41: 正在准备重新加载文件……\n\treimport: step 42: 正在准备重新加载文件……\n\treimport: step 43: 正在准备重新加载文件……\n\treimport: step 44: 正在准备重新加载文件……\n\treimport: step 45: 正在准备重新加载文件……\n\treimport: step 46: 正在准备重新加载文件……\n\treimport: step 47: 正在准备重新加载文件……\n\treimport: step 0: 正在执行重新加载前的操作……\n\treimport: step 0: fluid_water_acid_sheet.png\n\treimport: step 1: wall_2x2_autotile_sheet.png\n\treimport: step 2: whale_ghost_body_segments.png\n\treimport: step 3: whale_ghost_head_sheet.png\n\treimport: step 4: hippo_base_sheet.png\n\treimport: step 5: hippo_puffer_sheet.png\n\treimport: step 6: octopus_hat_cling_sheet.png\n\treimport: step 7: shrimp_claw_vfx_sheet.png\n\treimport: step 8: vfx_combat_impact_sheet.png\n\treimport: step 9: vfx_world_magic_sheet.png\n\treimport: step 10: fluid_water_acid_sheet.png\n\treimport: step 11: wall_2x2_autotile_sheet.png\n\treimport: step 12: whale_ghost_body_segments.png\n\treimport: step 13: whale_ghost_head_sheet.png\n\treimport: step 14: hippo_base_sheet.png\n\treimport: step 15: hippo_puffer_sheet.png\n\treimport: step 16: octopus_hat_cling_sheet.png\n\treimport: step 17: shrimp_claw_vfx_sheet.png\n\treimport: step 18: vfx_combat_impact_sheet.png\n\treimport: step 19: vfx_world_magic_sheet.png\n\treimport: step 20: puffer_deflate.wav\n\treimport: step 21: puffer_inflate.wav\n\treimport: step 22: puffer_spike_poke.wav\n\treimport: step 23: puffer_water_breach.wav\n\treimport: step 24: puffer_wind_float.wav\n\treimport: step 25: salt_dissolve.wav\n\treimport: step 26: shrimp_break_rock.wav\n\treimport: step 27: shrimp_ignite_candle.wav\n\treimport: step 28: shrimp_shoot_air.wav\n\treimport: step 29: shrimp_shoot_hard.wav\n\treimport: step 30: shrimp_shoot_soft_muffled.wav\n\treimport: step 31: shrimp_shoot_water.wav\n\treimport: step 32: teeth_snap.wav\n\treimport: step 33: whale_ghost_roar.wav\n\treimport: step 34: 01_mouth_daylight.wav\n\treimport: step 35: 02_stomach_acid_drip.wav\n\treimport: step 36: 03_lung_wind_chime.wav\n\treimport: step 37: 04_heart_pulse_chamber.wav\n\treimport: step 38: 05_brain_mirror_dream.wav\n\treimport: step 39: 06_requiem_whale_chase.wav\n\treimport: step 40: altar_save_chime.wav\n\treimport: step 41: gate_open.wav\n\treimport: step 42: hippo_death.wav\n\treimport: step 43: hippo_eat_orange.wav\n\treimport: step 44: hippo_hurt.wav\n\treimport: step 45: hippo_jump.wav\n\treimport: step 46: hippo_land.wav\n\treimport: step 47: hippo_push_box.wav\n\treimport: step 48: 正在结束资产导入……\nreimport: end\nupdate_script_paths_documentation: begin: 正在更新脚本文档 steps: 9\n\tupdate_script_paths_documentation: step 0: arena.gd\n\tupdate_script_paths_documentation: step 1: audio_manager.gd\n\tupdate_script_paths_documentation: step 2: lab.gd\n\tupdate_script_paths_documentation: step 3: pixel_fx.gd\n\tupdate_script_paths_documentation: step 4: player.gd\n\tupdate_script_paths_documentation: step 5: trace.gd\n\tupdate_script_paths_documentation: step 6: tuning.gd\n\tupdate_script_paths_documentation: step 7: whale_ghost.gd\n\tupdate_script_paths_documentation: step 8: verify_tuning_lab.gd\nupdate_script_paths_documentation: end\nreimport: begin: 正在导入或重新导入资产 steps: 48\n\treimport: step 0: 正在执行重新加载后的操作……\nreimport: end\nloading_editor_layout: begin: 正在加载编辑器 steps: 5\n\tloading_editor_layout: step 0: 正在加载编辑器布局……\nloading_editor_layout: end\nGodot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org\n\nJump peaks (tiles)  1.72983694076538 -> 5.5592827796936\nHard recoil spans (tiles)  3.00000143051147 -> 8.00000190734863\nGODOT_TUNING_LAB_PASS",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
     },
     {
       "module": "Godot4_鲸魂曲原型工程",
       "validator": "Godot4_鲸魂曲原型工程/validate_project.py",
-      "scope": "原生验证器",
+      "scope": "原生验证器 + Godot",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 131,
-      "summary": "STATIC_SIX_ACT_PASS | 43 PNG | 52 player + 104 NPC/Boss + 68 VFX frames | 38 verified WAV | 204 atlas cells | 6 rooms + 6 BGM | EN + zh_CN · STATIC_GOLD_EDITION_PASS | 141 keys × 8 locales | 16 achievements | 8 bilingual sound cues",
-      "output": "STATIC_SIX_ACT_PASS | 43 PNG | 52 player + 104 NPC/Boss + 68 VFX frames | 38 verified WAV | 204 atlas cells | 6 rooms + 6 BGM | EN + zh_CN\nSTATIC_SLICE_PASS\nSTATIC_GOLD_EDITION_PASS | 141 keys × 8 locales | 16 achievements | 8 bilingual sound cues\nEngine check optional: python3 validate_project.py --godot /path/to/Godot",
+      "elapsed_ms": 28388,
+      "summary": "STATIC_PLATINUM_PASS | 8 byte-identical shaders | six room bindings | local telemetry · STATIC_SIX_ACT_PASS | 43 PNG | 52 player + 104 NPC/Boss + 68 VFX frames | 38 verified WAV | 204 atlas cells | 6 rooms + 6 BGM | EN + zh_CN · STATIC_GOLD_EDITION_PASS | 141 keys × 8 locales | 16 achievements | 8 bilingual sound cues",
+      "output": "STATIC_PLATINUM_PASS | 8 byte-identical shaders | six room bindings | local telemetry\nSTATIC_SIX_ACT_PASS | 43 PNG | 52 player + 104 NPC/Boss + 68 VFX frames | 38 verified WAV | 204 atlas cells | 6 rooms + 6 BGM | EN + zh_CN\nSTATIC_SLICE_PASS\nSTATIC_GOLD_EDITION_PASS | 141 keys × 8 locales | 16 achievements | 8 bilingual sound cues\nValidation output: /Users/zongyi/Workspace/鲸鱼体内探索/工程化CI与团队开发规范/.ci-uwhv7s7b/repo/Godot4_鲸魂曲原型工程/.godot/platinum/run-bp_56jym\nGodot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org\n\n\u001b[1;31mERROR:\u001b[0;91m Cannot open file 'res://.godot/imported/LXGWWenKaiLite-Medium.ttf-ed6462866f1cf56c6484ae26b03f1587.fontdata'.\n\u001b[0;90m   at: load (core/io/resource_format_binary.cpp:1225)\u001b[0m\n\u001b[1;31mERROR:\u001b[0;91m Failed loading resource: res://.godot/imported/LXGWWenKaiLite-Medium.ttf-ed6462866f1cf56c6484ae26b03f1587.fontdata. Make sure resources have been imported by opening the project in the editor at least once.\n\u001b[0;90m   at: _load (core/io/resource_loader.cpp:344)\u001b[0m\n\u001b[1;31mERROR:\u001b[0;91m Failed loading resource: res://assets/fonts/LXGWWenKaiLite-Medium.ttf. Make sure resources have been imported by opening the project in the editor at least once.\n\u001b[0;90m   at: _load (core/io/resource_loader.cpp:344)\u001b[0m\n\u001b[1;31mERROR:\u001b[0;91m Cannot open file 'res://.godot/imported/RequiemFallback.ttf-9bce64c6ff79338a13c9889b42fdbca0.fontdata'.\n\u001b[0;90m   at: load (core/io/resource_format_binary.cpp:1225)\u001b[0m\n\u001b[1;31mERROR:\u001b[0;91m Failed loading resource: res://.godot/imported/RequiemFallback.ttf-9bce64c6ff79338a13c9889b42fdbca0.fontdata. Make sure resources have been imported by opening the project in the editor at least once.\n\u001b[0;90m   at: _load (core/io/resource_loader.cpp:344)\u001b[0m\n\u001b[1;31mERROR:\u001b[0;91m Failed loading resource: res://assets/fonts/RequiemFallback.ttf. Make sure resources have been imported by opening the project in the editor at least once.\n\u001b[0;90m   at: _load (core/io/resource_loader.cpp:344)\u001b[0m\n\u001b[1;31mERROR:\u001b[0;91m res://assets/fonts/whale_ui_font.tres:7 - Parse Error: [ext_resource] referenced non-existent resource at: res://assets/fonts/LXGWWenKaiLite-Medium.ttf.\n\u001b[0;90m   at: _printerr (scene/resources/resource_format_text.cpp:39)\u001b[0m\n\u001b[1;31mERROR:\u001b[0;91m res://assets/fonts/whale_ui_font.tres:7 - Parse Error: [ext_resource] referenced non-existent resource at: res://assets/fonts/LXGWWenKaiLite-Medium.ttf.\n\u001b[0;90m   at: _printerr (scene/resources/resource_format_text.cpp:39)\u001b[0m\n\u001b[1;31mERROR:\u001b[0;91m Failed loading resource: res://assets/fonts/whale_ui_font.tres. Make sure resources have been imported by opening the project in the editor at least once.\n\u001b[0;90m   at: _load (core/io/resource_loader.cpp:344)\u001b[0m\n\u001b[1;31mERROR:\u001b[0;91m Error loading custom project font 'res://assets/fonts/whale_ui_font.tres'\n\u001b[0;90m   at: initialize_theme (scene/theme/theme_db.cpp:82)\u001b[0m\nfirst_scan_filesystem: begin: 项目初始化 steps: 5\n\tfirst_scan_filesystem: step 0: 正在扫描文件结构……\n\tfirst_scan_filesystem: step 1: 正在加载全局类名……\n\tfirst_scan_filesystem: step 2: 正在校验 GDExtension……\n\tfirst_scan_filesystem: step 3: 正在创建自动加载脚本……\n\tfirst_scan_filesystem: step 4: 正在初始化插件……\n\tfirst_scan_filesystem: step 5: 正在启动文件扫描……\nfirst_scan_filesystem: end\nupdate_scripts_classes: begin: 正在注册全局类…… steps: 25\n\tupdate_scripts_classes: step 0: \n\tupdate_scripts_classes: step 1: \n\tupdate_scripts_classes: step 2: \n\tupdate_scripts_classes: step 3: \n\tupdate_scripts_classes: step 4: \n\tupdate_scripts_classes: step 5: \n\tupdate_scripts_classes: step 6: \n\tupdate_scripts_classes: step 7: \n\tupdate_scripts_classes: step 8: \n\tupdate_scripts_classes: step 9: \n\tupdate_scripts_classes: step 10: \n\tupdate_scripts_classes: step 11: \n\tupdate_scripts_classes: step 12: \n\tupdate_scripts_classes: step 13: \n\tupdate_scripts_classes: step 14: \n\tupdate_scripts_classes: step 15: \n\tupdate_scripts_classes: step 16: \n\tupdate_scripts_classes: step 17: \n\tupdate_scripts_classes: step 18: \n\tupdate_scripts_classes: step 19: \n\tupdate_scripts_classes: step 20: \n\tupdate_scripts_classes: step 21: \n\tupdate_scripts_classes: step 22: \n\tupdate_scripts_classes: step 23: \n\tupdate_scripts_classes: step 24: \nupdate_scripts_classes: end\n_update_scan_actions: begin: 正在扫描动作…… steps: 85\n\t_update_scan_actions: step 0: 01_mouth_daylight.wav\n\t_update_scan_actions: step 1: 02_stomach_acid_drip.wav\n\t_update_scan_actions: step 2: 03_lung_wind_chime.wav\n\t_update_scan_actions: step 3: 04_heart_pulse_chamber.wav\n\t_update_scan_actions: step 4: 05_brain_mirror_dream.wav\n\t_update_scan_actions: step 5: 06_requiem_whale_chase.wav\n\t_update_scan_actions: step 6: altar_save_chime.wav\n\t_update_scan_actions: step 7: gate_open.wav\n\t_update_scan_actions: step 8: hippo_death.wav\n\t_update_scan_actions: step 9: hippo_eat_orange.wav\n\t_update_scan_actions: step 10: hippo_hurt.wav\n\t_update_scan_actions: step 11: hippo_jump.wav\n\t_update_scan_actions: step 12: hippo_land.wav\n\t_update_scan_actions: step 13: hippo_push_box.wav\n\t_update_scan_actions: step 14: hippo_step_bone.wav\n\t_update_scan_actions: step 15: hippo_step_flesh.wav\n\t_update_scan_actions: step 16: octo_hat_pop.wav\n\t_update_scan_actions: step 17: octo_k17_heavy_yank.wav\n\t_update_scan_actions: step 18: octo_pull_plug.wav\n\t_update_scan_actions: step 19: octo_slip_mucus.wav\n\t_update_scan_actions: step 20: octo_suction_attach.wav\n\t_update_scan_actions: step 21: octo_suction_climb.wav\n\t_update_scan_actions: step 22: plate_press.wav\n\t_update_scan_actions: step 23: plate_timer_tick.wav\n\t_update_scan_actions: step 24: puffer_deflate.wav\n\t_update_scan_actions: step 25: puffer_inflate.wav\n\t_update_scan_actions: step 26: puffer_spike_poke.wav\n\t_update_scan_actions: step 27: puffer_water_breach.wav\n\t_update_scan_actions: step 28: puffer_wind_float.wav\n\t_update_scan_actions: step 29: salt_dissolve.wav\n\t_update_scan_actions: step 30: shrimp_break_rock.wav\n\t_update_scan_actions: step 31: shrimp_ignite_candle.wav\n\t_update_scan_actions: step 32: shrimp_shoot_air.wav\n\t_update_scan_actions: step 33: shrimp_shoot_hard.wav\n\t_update_scan_actions: step 34: shrimp_shoot_soft_muffled.wav\n\t_update_scan_actions: step 35: shrimp_shoot_water.wav\n\t_update_scan_actions: step 36: teeth_snap.wav\n\t_update_scan_actions: step 37: whale_ghost_roar.wav\n\t_update_scan_actions: step 38: achievement_icons.png\n\t_update_scan_actions: step 39: gold_ui.csv\n\t_update_scan_actions: step 40: whale_requiem_translations.csv\n\t_update_scan_actions: step 41: bg_far.png\n\t_update_scan_actions: step 42: bg_mid.png\n\t_update_scan_actions: step 43: bg_near.png\n\t_update_scan_actions: step 44: bg_far.png\n\t_update_scan_actions: step 45: bg_mid.png\n\t_update_scan_actions: step 46: bg_near.png\n\t_update_scan_actions: step 47: bg_far.png\n\t_update_scan_actions: step 48: bg_mid.png\n\t_update_scan_actions: step 49: bg_near.png\n\t_update_scan_actions: step 50: bg_far.png\n\t_update_scan_actions: step 51: bg_mid.png\n\t_update_scan_actions: step 52: bg_near.png\n\t_update_scan_actions: step 53: abyss_eye_pupil.png\n\t_update_scan_actions: step 54: abyss_eye_socket.png\n\t_update_scan_actions: step 55: bg_far.png\n\t_update_scan_actions: step 56: bg_mid.png\n\t_update_scan_actions: step 57: bg_near.png\n\t_update_scan_actions: step 58: bg_far.png\n\t_update_scan_actions: step 59: bg_mid.png\n\t_update_scan_actions: step 60: bg_near.png\n\t_update_scan_actions: step 61: props_sheet.png\n\t_update_scan_actions: step 62: fluid_water_acid_sheet.png\n\t_update_scan_actions: step 63: wall_2x2_autotile_sheet.png\n\t_update_scan_actions: step 64: LXGWWenKaiLite-Medium.ttf\n\t_update_scan_actions: step 65: RequiemFallback.ttf\n\t_update_scan_actions: step 66: ambient_creatures_sheet.png\n\t_update_scan_actions: step 67: octopus_spirit_sheet.png\n\t_update_scan_actions: step 68: puffer_spirit_sheet.png\n\t_update_scan_actions: step 69: shrimp_spirit_sheet.png\n\t_update_scan_actions: step 70: whale_ghost_body_segments.png\n\t_update_scan_actions: step 71: whale_ghost_head_sheet.png\n\t_update_scan_actions: step 72: 00_NPC与Boss动画总览检视图.png\n\t_update_scan_actions: step 73: 00_VFX与UI资产总览检视图.png\n\t_update_scan_actions: step 74: mouth_stage.png\n\t_update_scan_actions: step 75: hippo_base_sheet.png\n\t_update_scan_actions: step 76: hippo_puffer_sheet.png\n\t_update_scan_actions: step 77: octopus_hat_cling_sheet.png\n\t_update_scan_actions: step 78: shrimp_claw_vfx_sheet.png\n\t_update_scan_actions: step 79: hud_icons_sheet.png\n\t_update_scan_actions: step 80: keycaps_sheet.png\n\t_update_scan_actions: step 81: ui_panels_ninepatch.png\n\t_update_scan_actions: step 82: whale_requiem_title_logo.png\n\t_update_scan_actions: step 83: vfx_combat_impact_sheet.png\n\t_update_scan_actions: step 84: vfx_world_magic_sheet.png\n_update_scan_actions: end\nreimport: begin: 正在导入或重新导入资产 steps: 85\n\treimport: step 0: 正在准备重新加载文件……\n\treimport: step 1: 正在准备重新加载文件……\n\treimport: step 2: 正在准备重新加载文件……\n\treimport: step 3: 正在准备重新加载文件……\n\treimport: step 4: 正在准备重新加载文件……\n\treimport: step 5: 正在准备重新加载文件……\n\treimport: step 6: 正在准备重新加载文件……\n\treimport: step 7: 正在准备重新加载文件……\n\treimport: step 8: 正在准备重新加载文件……\n\treimport: step 9: 正在准备重新加载文件……\n\treimport: step 10: 正在准备重新加载文件……\n\treimport: step 11: 正在准备重新加载文件……\n\treimport: step 12: 正在准备重新加载文件……\n\treimport: step 13: 正在准备重新加载文件……\n\treimport: step 14: 正在准备重新加载文件……\n\treimport: step 15: 正在准备重新加载文件……\n\treimport: step 16: 正在准备重新加载文件……\n\treimport: step 17: 正在准备重新加载文件……\n\treimport: step 18: 正在准备重新加载文件……\n\treimport: step 19: 正在准备重新加载文件……\n\treimport: step 20: 正在准备重新加载文件……\n\treimport: step 21: 正在准备重新加载文件……\n\treimport: step 22: 正在准备重新加载文件……\n\treimport: step 23: 正在准备重新加载文件……\n\treimport: step 24: 正在准备重新加载文件……\n\treimport: step 25: 正在准备重新加载文件……\n\treimport: step 26: 正在准备重新加载文件……\n\treimport: step 27: 正在准备重新加载文件……\n\treimport: step 28: 正在准备重新加载文件……\n\treimport: step 29: 正在准备重新加载文件……\n\treimport: step 30: 正在准备重新加载文件……\n\treimport: step 31: 正在准备重新加载文件……\n\treimport: step 32: 正在准备重新加载文件……\n\treimport: step 33: 正在准备重新加载文件……\n\treimport: step 34: 正在准备重新加载文件……\n\treimport: step 35: 正在准备重新加载文件……\n\treimport: step 36: 正在准备重新加载文件……\n\treimport: step 37: 正在准备重新加载文件……\n\treimport: step 38: 正在准备重新加载文件……\n\treimport: step 39: 正在准备重新加载文件……\n\treimport: step 40: 正在准备重新加载文件……\n\treimport: step 41: 正在准备重新加载文件……\n\treimport: step 42: 正在准备重新加载文件……\n\treimport: step 43: 正在准备重新加载文件……\n\treimport: step 44: 正在准备重新加载文件……\n\treimport: step 45: 正在准备重新加载文件……\n\treimport: step 46: 正在准备重新加载文件……\n\treimport: step 47: 正在准备重新加载文件……\n\treimport: step 48: 正在准备重新加载文件……\n\treimport: step 49: 正在准备重新加载文件……\n\treimport: step 50: 正在准备重新加载文件……\n\treimport: step 51: 正在准备重新加载文件……\n\treimport: step 52: 正在准备重新加载文件……\n\treimport: step 53: 正在准备重新加载文件……\n\treimport: step 54: 正在准备重新加载文件……\n\treimport: step 55: 正在准备重新加载文件……\n\treimport: step 56: 正在准备重新加载文件……\n\treimport: step 57: 正在准备重新加载文件……\n\treimport: step 58: 正在准备重新加载文件……\n\treimport: step 59: 正在准备重新加载文件……\n\treimport: step 60: 正在准备重新加载文件……\n\treimport: step 61: 正在准备重新加载文件……\n\treimport: step 62: 正在准备重新加载文件……\n\treimport: step 63: 正在准备重新加载文件……\n\treimport: step 64: 正在准备重新加载文件……\n\treimport: step 65: 正在准备重新加载文件……\n\treimport: step 66: 正在准备重新加载文件……\n\treimport: step 67: 正在准备重新加载文件……\n\treimport: step 68: 正在准备重新加载文件……\n\treimport: step 69: 正在准备重新加载文件……\n\treimport: step 70: 正在准备重新加载文件……\n\treimport: step 71: 正在准备重新加载文件……\n\treimport: step 72: 正在准备重新加载文件……\n\treimport: step 73: 正在准备重新加载文件……\n\treimport: step 74: 正在准备重新加载文件……\n\treimport: step 75: 正在准备重新加载文件……\n\treimport: step 76: 正在准备重新加载文件……\n\treimport: step 77: 正在准备重新加载文件……\n\treimport: step 78: 正在准备重新加载文件……\n\treimport: step 79: 正在准备重新加载文件……\n\treimport: step 80: 正在准备重新加载文件……\n\treimport: step 81: 正在准备重新加载文件……\n\treimport: step 82: 正在准备重新加载文件……\n\treimport: step 83: 正在准备重新加载文件……\n\treimport: step 84: 正在准备重新加载文件……\n\treimport: step 0: 正在执行重新加载前的操作……\n\treimport: step 0: whale_requiem_translations.csv\n\treimport: step 1: gold_ui.csv\n\treimport: step 2: whale_requiem_translations.csv\n\treimport: step 3: gold_ui.csv\n\treimport: step 4: whale_requiem_translations.csv\n\treimport: step 5: gold_ui.csv\n\treimport: step 6: LXGWWenKaiLite-Medium.ttf\n\treimport: step 7: RequiemFallback.ttf\n\treimport: step 8: props_sheet.png\n\treimport: step 9: bg_near.png\n\treimport: step 10: bg_mid.png\n\treimport: step 11: bg_far.png\n\treimport: step 12: bg_near.png\n\treimport: step 13: bg_mid.png\n\treimport: step 14: bg_far.png\n\treimport: step 15: abyss_eye_socket.png\n\treimport: step 16: abyss_eye_pupil.png\n\treimport: step 17: bg_near.png\n\treimport: step 18: bg_mid.png\n\treimport: step 19: bg_far.png\n\treimport: step 20: bg_near.png\n\treimport: step 21: bg_mid.png\n\treimport: step 22: bg_far.png\n\treimport: step 23: bg_near.png\n\treimport: step 24: bg_mid.png\n\treimport: step 25: bg_far.png\n\treimport: step 26: vfx_world_magic_sheet.png\n\treimport: step 27: vfx_combat_impact_sheet.png\n\treimport: step 28: whale_requiem_title_logo.png\n\treimport: step 29: ui_panels_ninepatch.png\n\treimport: step 30: keycaps_sheet.png\n\treimport: step 31: hud_icons_sheet.png\n\treimport: step 32: shrimp_claw_vfx_sheet.png\n\treimport: step 33: octopus_hat_cling_sheet.png\n\treimport: step 34: hippo_puffer_sheet.png\n\treimport: step 35: hippo_base_sheet.png\n\treimport: step 36: mouth_stage.png\n\treimport: step 37: 00_VFX与UI资产总览检视图.png\n\treimport: step 38: 00_NPC与Boss动画总览检视图.png\n\treimport: step 39: whale_ghost_head_sheet.png\n\treimport: step 40: whale_ghost_body_segments.png\n\treimport: step 41: shrimp_spirit_sheet.png\n\treimport: step 42: puffer_spirit_sheet.png\n\treimport: step 43: octopus_spirit_sheet.png\n\treimport: step 44: ambient_creatures_sheet.png\n\treimport: step 45: wall_2x2_autotile_sheet.png\n\treimport: step 46: fluid_water_acid_sheet.png\n\treimport: step 47: whale_requiem_translations.csv\n\treimport: step 48: gold_ui.csv\n\treimport: step 49: LXGWWenKaiLite-Medium.ttf\n\treimport: step 50: RequiemFallback.ttf\n\treimport: step 51: props_sheet.png\n\treimport: step 52: bg_near.png\n\treimport: step 53: bg_mid.png\n\treimport: step 54: bg_far.png\n\treimport: step 55: bg_near.png\n\treimport: step 56: bg_mid.png\n\treimport: step 57: bg_far.png\n\treimport: step 58: abyss_eye_socket.png\n\treimport: step 59: abyss_eye_pupil.png\n\treimport: step 60: bg_near.png\n\treimport: step 61: bg_mid.png\n\treimport: step 62: bg_far.png\n\treimport: step 63: bg_near.png\n\treimport: step 64: bg_mid.png\n\treimport: step 65: bg_far.png\n\treimport: step 66: bg_near.png\n\treimport: step 67: bg_mid.png\n\treimport: step 68: bg_far.png\n\treimport: step 69: vfx_world_magic_sheet.png\n\treimport: step 70: vfx_combat_impact_sheet.png\n\treimport: step 71: whale_requiem_title_logo.png\n\treimport: step 72: ui_panels_ninepatch.png\n\treimport: step 73: keycaps_sheet.png\n\treimport: step 74: hud_icons_sheet.png\n\treimport: step 75: shrimp_claw_vfx_sheet.png\n\treimport: step 76: octopus_hat_cling_sheet.png\n\treimport: step 77: hippo_puffer_sheet.png\n\treimport: step 78: hippo_base_sheet.png\n\treimport: step 79: mouth_stage.png\n\treimport: step 80: 00_VFX与UI资产总览检视图.png\n\treimport: step 81: 00_NPC与Boss动画总览检视图.png\n\treimport: step 82: whale_ghost_head_sheet.png\n\treimport: step 83: whale_ghost_body_segments.png\n\treimport: step 84: shrimp_spirit_sheet.png\n\treimport: step 85: 正在结束资产导入……\nreimport: end\nupdate_script_paths_documentation: begin: 正在更新脚本文档 steps: 25\n\tupdate_script_paths_documentation: step 0: 02_Godot4_玩家控制器与2x2材质原型.gd\n\tupdate_script_paths_documentation: step 1: abyss_eye.gd\n\tupdate_script_paths_documentation: step 2: accessibility_manager.gd\n\tupdate_script_paths_documentation: step 3: achievement_and_speedrun.gd\n\tupdate_script_paths_documentation: step 4: assist_options.gd\n\tupdate_script_paths_documentation: step 5: caption_capsule.gd\n\tupdate_script_paths_documentation: step 6: input_profile_manager.gd\n\tupdate_script_paths_documentation: step 7: pause_menu.gd\n\tupdate_script_paths_documentation: step 8: audio_manager.gd\n\tupdate_script_paths_documentation: step 9: brain_room.gd\n\tupdate_script_paths_documentation: step 10: chase_room.gd\n\tupdate_script_paths_documentation: step 11: coast.gd\n\tupdate_script_paths_documentation: step 12: interface.gd\n\tupdate_script_paths_documentation: step 13: key_sign.gd\n\tupdate_script_paths_documentation: step 14: main.gd\n\tupdate_script_paths_documentation: step 15: markers.gd\n\tupdate_script_paths_documentation: step 16: pixel_fx.gd\n\tupdate_script_paths_documentation: step 17: pixel_region.gd\n\tupdate_script_paths_documentation: step 18: player.gd\n\tupdate_script_paths_documentation: step 19: prop.gd\n\tupdate_script_paths_documentation: step 20: pulse_veins.gd\n\tupdate_script_paths_documentation: step 21: room.gd\n\tupdate_script_paths_documentation: step 22: telemetry_logger.gd\n\tupdate_script_paths_documentation: step 23: whale_ghost.gd\n\tupdate_script_paths_documentation: step 24: verify_vertical_slice.gd\nupdate_script_paths_documentation: end\nreimport: begin: 正在导入或重新导入资产 steps: 85\n\treimport: step 0: 正在执行重新加载后的操作……\nreimport: end\nloading_editor_layout: begin: 正在加载编辑器 steps: 5\n\tloading_editor_layout: step 0: 正在加载编辑器布局……\nloading_editor_layout: end\nGodot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org\n\nfirst_scan_filesystem: begin: 项目初始化 steps: 5\n\tfirst_scan_filesystem: step 0: 正在扫描文件结构……\n\tfirst_scan_filesystem: step 1: 正在加载全局类名……\n\tfirst_scan_filesystem: step 2: 正在校验 GDExtension……\n\tfirst_scan_filesystem: step 3: 正在创建自动加载脚本……\n\tfirst_scan_filesystem: step 4: 正在初始化插件……\n\tfirst_scan_filesystem: step 5: 正在启动文件扫描……\nfirst_scan_filesystem: end\n_update_scan_actions: begin: 正在扫描动作…… steps: 2\n\t_update_scan_actions: step 0: gold_ui.csv\n\t_update_scan_actions: step 1: whale_requiem_translations.csv\n_update_scan_actions: end\nloading_editor_layout: begin: 正在加载编辑器 steps: 5\n\tloading_editor_layout: step 0: 正在加载编辑器布局……\nloading_editor_layout: end\nGodot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org\n\nGODOT_SIX_ACT_PASS\nGODOT_SLICE_PASS\nGODOT_GOLD_EDITION_PASS\n[engine assertions passed]\nValidated 29 engine records: /Users/zongyi/Workspace/鲸鱼体内探索/工程化CI与团队开发规范/.ci-uwhv7s7b/repo/Godot4_鲸魂曲原型工程/.godot/platinum/run-bp_56jym/six-act.jsonl\nAnalyzer report: /Users/zongyi/Workspace/鲸鱼体内探索/工程化CI与团队开发规范/.ci-uwhv7s7b/repo/Godot4_鲸魂曲原型工程/.godot/platinum/run-bp_56jym/diagnosis.md\nGODOT_PLATINUM_PASS",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
     },
     {
       "module": "NPC与Boss精灵动画帧包",
       "validator": "NPC与Boss精灵动画帧包/validate_npc_boss_pack.py",
-      "scope": "原生验证器",
+      "scope": "原生验证器 + Godot",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 142,
-      "summary": "PASS  7 PNG signatures / CRC / decoding, integer grids, transparent gutters and alpha palettes · PASS  6 atlases, 27 tracks, 104 frame slices, all poses distinct within each track · PASS  original PCM roar + single cue, reveal endpoints, native scene and 3x nearest copy",
-      "output": "PASS  7 PNG signatures / CRC / decoding, integer grids, transparent gutters and alpha palettes\nPASS  6 atlases, 27 tracks, 104 frame slices, all poses distinct within each track\nPASS  5 Godot 4 SpriteFrames, 88 AtlasTextures, all references / timing / playback order\nPASS  18 head hurtboxes, 16 pass-through body frames, all joint phase combinations\nPASS  original PCM roar + single cue, reveal endpoints, native scene and 3x nearest copy",
+      "elapsed_ms": 3325,
+      "summary": "PASS  7 PNG signatures / CRC / decoding, integer grids, transparent gutters and alpha palettes · PASS  6 atlases, 27 tracks, 104 frame slices, all poses distinct within each track · PASS  Godot runtime loaded five SpriteFrames, 88 regions, body atlas and WAV",
+      "output": "PASS  7 PNG signatures / CRC / decoding, integer grids, transparent gutters and alpha palettes\nPASS  6 atlases, 27 tracks, 104 frame slices, all poses distinct within each track\nPASS  5 Godot 4 SpriteFrames, 88 AtlasTextures, all references / timing / playback order\nPASS  18 head hurtboxes, 16 pass-through body frames, all joint phase combinations\nPASS  original PCM roar + single cue, reveal endpoints, native scene and 3x nearest copy\nBuilt 6 atlases, 104 frames, 5 SpriteFrames, roar cue and overview.\nPASS  isolated rebuild, 19/19 SHA-256 byte-identical\nPASS  Godot runtime loaded five SpriteFrames, 88 regions, body atlas and WAV",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
     },
     {
@@ -200,7 +200,7 @@
       "scope": "PNG 哈希、6 倍像素、HUD 与接触表",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 216,
+      "elapsed_ms": 192,
       "summary": "21/21 decoded RGB8 PNGs with verified SHA-256; 20/20 exact 6 x 6 grids. · 10/10 pixel-identical playfields outside HUD; 70/70 atlas icons; 10/10 contact thumbnails. · Public 01-08; spoiler metadata confirmed on both 09-10 pairs and the review contact sheet.",
       "output": "21/21 decoded RGB8 PNGs with verified SHA-256; 20/20 exact 6 x 6 grids.\n10/10 pixel-identical playfields outside HUD; 70/70 atlas icons; 10/10 contact thumbnails.\nLuma entropy 5.0835..6.4294 bits (minimum 4.75).\n45/45 distinct pairs; closest 01/08 = 18.854 (minimum 12.0).\nPublic 01-08; spoiler metadata confirmed on both 09-10 pairs and the review contact sheet.",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
@@ -211,7 +211,7 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 2968,
+      "elapsed_ms": 2219,
       "summary": "PASS local links 124/124 · 91 unique files · 38 WAV hashes · 6 murals · 5 capsules · press ZIP · PASS copy lengths 30/100/300 · contiguous 60 s / 3 hooks · questionnaire and atlas · 25 checks · three presets · PASS official Draft 7 + session semantics · 707 events / 5 end-to-end sessions · two reports reproduced · negative fixtures · observer round trip",
       "output": "PASS local links 124/124 · 91 unique files · 38 WAV hashes · 6 murals · 5 capsules · press ZIP\nINFO 10 external documentation URLs excluded from offline link count\nPASS copy lengths 30/100/300 · contiguous 60 s / 3 hooks · questionnaire and atlas · 25 checks · three presets\nPASS official Draft 7 + session semantics · 707 events / 5 end-to-end sessions · two reports reproduced · negative fixtures · observer round trip\nPASS executable modes · dry runs · offline fixture export / rollback / integrity · no live upload\nPASS upstream static six-act project verifier\nLAUNCH_KIT_PASS",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
@@ -222,7 +222,7 @@
       "scope": "双格式解码、母带哈希与响度",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 21618,
+      "elapsed_ms": 15242,
       "summary": "PASS  14 files  726.001s  56,726,887 bytes",
       "output": "01 flac  95.000s  -14.0 LUFS-I   -2.5 dBTP  clips=0\n01 mp3   95.000s  -14.0 LUFS-I   -2.5 dBTP  clips=0\n02 flac 101.250s  -14.0 LUFS-I   -2.2 dBTP  clips=0\n02 mp3  101.250s  -14.0 LUFS-I   -2.2 dBTP  clips=0\n03 flac 100.800s  -14.0 LUFS-I   -3.3 dBTP  clips=0\n03 mp3  100.800s  -14.0 LUFS-I   -3.3 dBTP  clips=0\n04 flac 105.000s  -14.0 LUFS-I   -2.1 dBTP  clips=0\n04 mp3  105.000s  -14.0 LUFS-I   -2.1 dBTP  clips=0\n05 flac 108.800s  -14.0 LUFS-I   -2.2 dBTP  clips=0\n05 mp3  108.800s  -14.0 LUFS-I   -2.2 dBTP  clips=0\n06 flac 120.414s  -14.0 LUFS-I   -2.4 dBTP  clips=0\n06 mp3  120.414s  -14.0 LUFS-I   -2.4 dBTP  clips=0\n07 flac  94.737s  -14.0 LUFS-I   -2.5 dBTP  clips=0\n07 mp3   94.737s  -14.0 LUFS-I   -2.5 dBTP  clips=0\nPASS  14 files  726.001s  56,726,887 bytes",
       "runtime": "/usr/bin/python3"
@@ -233,7 +233,7 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 345,
+      "elapsed_ms": 210,
       "summary": "PASS  1280×720  8-bit RGB    747,913 B  σ=41.3  murals/mural_01_swallowed_harmony.png · PASS  1280×720  8-bit RGB    740,206 B  σ=40.7  murals/mural_02_shrimp_sacrifice.png · 12/12 expected PNGs passed; 12 PNGs found; 0 error(s).",
       "output": "PASS  1280×720  8-bit RGB    747,913 B  σ=41.3  murals/mural_01_swallowed_harmony.png\nPASS  1280×720  8-bit RGB    740,206 B  σ=40.7  murals/mural_02_shrimp_sacrifice.png\nPASS  1280×720  8-bit RGB    749,537 B  σ=41.9  murals/mural_03_puffer_ascent.png\nPASS  1280×720  8-bit RGB    757,189 B  σ=40.4  murals/mural_04_octopus_anchor.png\nPASS  1280×720  8-bit RGB    712,844 B  σ=35.4  murals/mural_05_mirror_truth.png\nPASS  1280×720  8-bit RGB    739,227 B  σ=44.4  murals/mural_06_requiem_liberation.png\nPASS  3840×1240  8-bit RGB    607,882 B  σ=44.4  store_capsules/steam_library_hero_3840x1240.png\nPASS  920×430  8-bit RGB    212,927 B  σ=55.7  store_capsules/steam_header_capsule_920x430.png\nPASS  1232×706  8-bit RGB    442,962 B  σ=54.6  store_capsules/steam_main_capsule_1232x706.png\nPASS  630×500  8-bit RGB    201,896 B  σ=57.0  store_capsules/itch_cover_630x500.png\nPASS  1200×630  8-bit RGB    375,814 B  σ=55.2  store_capsules/social_og_card_1200x630.png\nPASS  1920×1080  8-bit RGB  2,755,384 B  σ=36.8  00_壁画与宣发总览画册.png\n12/12 expected PNGs passed; 12 PNGs found; 0 error(s).",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
@@ -241,12 +241,12 @@
     {
       "module": "场景瓦片与视差背景包",
       "validator": "场景瓦片与视差背景包/validate_tiles_pack.py",
-      "scope": "原生 static_checks",
+      "scope": "原生验证器 + Godot",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 145,
-      "summary": "25 张 PNG 全部通过签名、完整解码、RGBA、尺寸和透明底检查。 · 六幕共 18 层的 x=0 与 x=319 各 180 个 RGBA 像素完全相等。远层全不透明，中、近层保留硬边透明窗口。 · 场景外部依赖均存在，六幕最近邻和重复间距正确。抽查 69 个瞳孔偏移位置，均未越出眼窝。",
-      "output": "25 张 PNG 全部通过签名、完整解码、RGBA、尺寸和透明底检查。\n六幕共 18 层的 x=0 与 x=319 各 180 个 RGBA 像素完全相等。远层全不透明，中、近层保留硬边透明窗口。\n12 组道具、29 个状态切片均在格内、互不重叠，各组状态像素可区分。\n四种墙面共 200 格。每材质覆盖全部 47 种有效邻接形态，另有 3 个中心纹理。逐格核对了碰撞、属性、图像差异及连接边。\n清水与胃酸各有 4 个不同的表面帧和 1 个主体格。表面上方透明，主体格可铺满。\n场景外部依赖均存在，六幕最近邻和重复间距正确。抽查 69 个瞳孔偏移位置，均未越出眼窝。",
+      "elapsed_ms": 6034,
+      "summary": "Godot 4.4.1 headless 实机验收通过。WHALE_QA_PASS 4.4.1-stable (official) | 200 wall cells, 4 terrain-connect maps, 2 animations, all runtime textures/scenes",
+      "output": "25 张 PNG 全部通过签名、完整解码、RGBA、尺寸和透明底检查。\n六幕共 18 层的 x=0 与 x=319 各 180 个 RGBA 像素完全相等。远层全不透明，中、近层保留硬边透明窗口。\n12 组道具、29 个状态切片均在格内、互不重叠，各组状态像素可区分。\n四种墙面共 200 格。每材质覆盖全部 47 种有效邻接形态，另有 3 个中心纹理。逐格核对了碰撞、属性、图像差异及连接边。\n清水与胃酸各有 4 个不同的表面帧和 1 个主体格。表面上方透明，主体格可铺满。\n场景外部依赖均存在，六幕最近邻和重复间距正确。抽查 69 个瞳孔偏移位置，均未越出眼窝。\nGodot 4.4.1 headless 实机验收通过。WHALE_QA_PASS 4.4.1-stable (official) | 200 wall cells, 4 terrain-connect maps, 2 animations, all runtime textures/scenes",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
     },
     {
@@ -255,7 +255,7 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 92,
+      "elapsed_ms": 68,
       "summary": "Godot 141 keys (134 source, 31 slice); Web 416 keys (253 source phrases, 22 additional keys); 51 room titles. All 8 locales agree with source coverage.",
       "output": "Godot 141 keys (134 source, 31 slice); Web 416 keys (253 source phrases, 22 additional keys); 51 room titles. All 8 locales agree with source coverage.\nen    Steam 236/300   itch  76/120\nzh_CN Steam  79/300   itch  37/120\nja    Steam  92/300   itch  35/120\nko    Steam 128/300   itch  47/120\nes    Steam 272/300   itch 103/120\nfr    Steam 289/300   itch 100/120\nde    Steam 285/300   itch 102/120\npt_BR Steam 280/300   itch  95/120\nen    smallest margin   9px   slice.hints 25/34px\nzh_CN smallest margin   8px   slice.act1 30/38px\nja    smallest margin   4px   slice.hints 30/34px\nko    smallest margin   4px   slice.hints 30/34px\nes    smallest margin   4px   slice.hints 30/34px\nfr    smallest margin   8px   slice.act1 30/38px\nde    smallest margin   9px   slice.hints 25/34px\npt_BR smallest margin   9px   slice.hints 25/34px\n320×180: 84 labels × 8 locales; 0 estimated overflows.\nPASS",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
@@ -266,7 +266,7 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 73,
+      "elapsed_ms": 52,
       "summary": "PASS 七问 30/30（210/210），00、01 与 JSON 逐字一致 · PASS BFS 30/30 + SEA，84 个可达状态；四级能力与破脑/断后/终锚/破齿阻断测试通过 · PASS 38/38 个不同音频 ID 实际绑定，类型、路径与触发点齐全",
       "output": "PASS 七问 30/30（210/210），00、01 与 JSON 逐字一致\nPASS BFS 30/30 + SEA，84 个可达状态；四级能力与破脑/断后/终锚/破齿阻断测试通过\nPASS 归途 27/27 种分流配置与复活路径，所有可达状态均有通往结局的路径\nPASS K1–K17 首教、进阶、高潮各 17/17\nPASS 60Hz 82 段逐项几何/动作检查，含风区独立验算\nPASS 38/38 个不同音频 ID 实际绑定，类型、路径与触发点齐全",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
@@ -274,34 +274,34 @@
     {
       "module": "官网与宣发展示页",
       "validator": "官网与宣发展示页/test_showcase.mjs",
-      "scope": "资源、脚本与引用静态校验",
+      "scope": "Chromium 交互",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 194,
-      "summary": "PASS static · 133 images, 39 Opus originals and byte-identical file adapters, 51 rooms, references and scripts",
-      "output": "PASS static · 133 images, 39 Opus originals and byte-identical file adapters, 51 rooms, references and scripts",
+      "elapsed_ms": 30808,
+      "summary": "PASS static · 133 images, 39 Opus originals and byte-identical file adapters, 51 rooms, references and scripts · PASS file · 1440×900 and 390×844, 8 locales + copied store text, 60s trailer playback, 6 GIFs, 20 HD screenshots, 7 tracks, 6 scenes, sprites/materials, drag + keyboard curtain, gallery, jukebox, 133/39 media decoded, 51-room demo launched · PASS no page or console errors, failed requests, 404s or horizontal overflow",
+      "output": "PASS static · 133 images, 39 Opus originals and byte-identical file adapters, 51 rooms, references and scripts\nPASS file · 1440×900 and 390×844, 8 locales + copied store text, 60s trailer playback, 6 GIFs, 20 HD screenshots, 7 tracks, 6 scenes, sprites/materials, drag + keyboard curtain, gallery, jukebox, 133/39 media decoded, 51-room demo launched\nPASS subpath · 1440×900 and 390×844, 8 locales + copied store text, 60s trailer playback, 6 GIFs, 20 HD screenshots, 7 tracks, 6 scenes, sprites/materials, drag + keyboard curtain, gallery, jukebox, 133/39 media decoded, 51-room demo launched\nPASS no page or console errors, failed requests, 404s or horizontal overflow",
       "runtime": "node"
     },
     {
       "module": "宣传片与实机GIF素材包",
       "validator": "宣传片与实机GIF素材包/validate_media_pack.py",
-      "scope": "MP4/GIF/接触表静态结构",
+      "scope": "完整解码、音频响度与逐帧核对",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 76,
-      "summary": "MP4 faststart 14917976 B · 6 GIF / 330 frames · 1920×1080 PNG",
-      "output": "MP4 faststart 14917976 B · 6 GIF / 330 frames · 1920×1080 PNG",
+      "elapsed_ms": 7466,
+      "summary": "H.264 High | 1920×1080 progressive | yuv420p BT.709 | 1800 frames / 30 fps | 60.000 s | faststart | 14,917,976 B · AAC 44100 Hz stereo | -19.45 LUFS-I | -2.73 dBTP | sample peak -2.81 dBFS | 38–40s: 88,200 zero sample pairs · Contact sheet | 1920×1080 | 12 distinct picture areas verified against MP4 | 824,985 B",
+      "output": "H.264 High | 1920×1080 progressive | yuv420p BT.709 | 1800 frames / 30 fps | 60.000 s | faststart | 14,917,976 B\nHard recoil | 00:07.500 | frames 225 + 226 hold; movement resumes at 227\nAAC 44100 Hz stereo | -19.45 LUFS-I | -2.73 dBTP | sample peak -2.81 dBFS | 38–40s: 88,200 zero sample pairs\n01_mouth_contrast_and_shrimp_recoil.gif | 640×360 | 60 frames / 4.00 s | 15 fps | ∞ | 433,303 B\n02_wall_2x2_material_matrix_demo.gif | 640×360 | 48 frames / 3.20 s | 15 fps | ∞ | 263,846 B\n03_puffer_acid_immunity_and_breach.gif | 640×360 | 54 frames / 3.60 s | 15 fps | ∞ | 706,115 B\n04_octopus_ceiling_and_k17_anchor.gif | 640×360 | 54 frames / 3.60 s | 15 fps | ∞ | 375,464 B\n05_brain_mirror_spirits_to_skeletons.gif | 640×360 | 60 frames / 4.00 s | 15 fps | ∞ | 880,401 B\n06_whale_ghost_boss_chase_escape.gif | 640×360 | 54 frames / 3.60 s | 15 fps | ∞ | 1,198,007 B\nContact sheet | 1920×1080 | 12 distinct picture areas verified against MP4 | 824,985 B\nPASS",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
     },
     {
       "module": "手柄无障碍与成就套件",
       "validator": "手柄无障碍与成就套件/validate_a11y_kit.py",
-      "scope": "原生验证器",
+      "scope": "原生验证器 + Godot",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 550,
-      "summary": "PASS 16 bilingual achievements, 16 distinct icon crops, LiveSplit 1.7 XML with 6 + 30 ordered segments · PASS 3 source sheets, 30 image patches, 75 pair/mode comparisons, 1920×1080 PNG",
-      "output": "PASS 16 bilingual achievements, 16 distinct icon crops, LiveSplit 1.7 XML with 6 + 30 ordered segments\nPASS 3 source sheets, 30 image patches, 75 pair/mode comparisons, 1920×1080 PNG\nPASS GDScript lexical structure and preloads, canvas shader structure/interface\nPASS glslc compiled both unchanged shader function bodies to SPIR-V\nEngine parse/runtime checks skipped. Use --godot [EXECUTABLE] to run them.",
+      "elapsed_ms": 5465,
+      "summary": "PASS 16 bilingual achievements, 16 distinct icon crops, LiveSplit 1.7 XML with 6 + 30 ordered segments · PASS 3 source sheets, 30 image patches, 75 pair/mode comparisons, 1920×1080 PNG · PASS Godot 4.4.1.stable.official.49a5bc7b6 WR_A11Y_PASS checks=199 achievements=16 splits=37",
+      "output": "PASS 16 bilingual achievements, 16 distinct icon crops, LiveSplit 1.7 XML with 6 + 30 ordered segments\nPASS 3 source sheets, 30 image patches, 75 pair/mode comparisons, 1920×1080 PNG\nPASS GDScript lexical structure and preloads, canvas shader structure/interface\nPASS glslc compiled both unchanged shader function bodies to SPIR-V\nPASS Godot 4.4.1.stable.official.49a5bc7b6 WR_A11Y_PASS checks=199 achievements=16 splits=37",
       "runtime": "/usr/bin/python3"
     },
     {
@@ -310,7 +310,7 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 1061,
+      "elapsed_ms": 1615,
       "summary": "PASS  60 Hz 弹道、8 向、硬面射线、虾脉冲、沉底跳、慢落与水面深度标尺。",
       "output": "单位：格。鼠标箭头为开枪方向。各轨迹起落测脚底中心。\nX 对应两端各半脚支撑的净空；脚尖极限 < X+(起步宽+落地宽)/2。\n安全净宽=floor(X-两端各0.5格内缩-0.5格操作余量)，最低为0。\n同高的高度与横距分别读取，同一次轨迹不能同时兑现最高点与落点。\n\n普通跳：下降时脚底穿过升高台面；仅量轨迹交点，侧壁与头顶须另核净空。\n| 对岸高出 | 交点X | 几何安全净宽 |\n|---|---|---|\n| 0 | 4.912 | 3 |\n| 1 | 4.461 | 2 |\n| 2 | 3.874 | 2 |\n| 2.5 | 3.459 | 1 |\n| 3 | 2.499 | 0 |\n\n鼠标向下，补枪在顶点前后各五个有效帧，总计11个输入时刻。\n| 起手 | 顶点帧 | 测试帧 | 窗口最低峰高 |\n|---|---|---|---|\n| 跳+空枪 | 22 | 17–27 | 5.821 |\n| 硬地+空枪 | 28 | 23–33 | 7.841 |\n\n空气中，同高双岸，最高点向下补枪\n| 动作 | 峰高 | 中心横距 X | 安全净宽 | 总秒数 | 补枪有效帧（从0） |\n|---|---|---|---|---|---|\n| 普通跳 | 3.001 | 4.912 | 3 | 0.722 | — |\n| 跳+空枪 | 6.001 | 8.431 | 6 | 1.240 | 22 |\n| 硬地起手 | 5.002 | 6.342 | 4 | 0.966 | — |\n| 硬地+空枪 | 8.003 | 9.729 | 8 | 1.464 | 28 |\n\n全程在清水中，水面须高于轨迹\n| 动作 | 峰高 | 中心横距 X | 安全净宽 | 总秒数 | 补枪有效帧（从0） |\n|---|---|---|---|---|---|\n| 普通跳 | 2.001 | 2.582 | 1 | 0.759 | — |\n| 跳+空枪 | 3.673 | 4.387 | 2 | 1.290 | 19 |\n| 硬地起手 | 2.501 | 2.936 | 1 | 0.897 | — |\n| 硬地+空枪 | 4.172 | 4.743 | 3 | 1.428 | 21 |\n\n全程按右，同高落台。顶点补枪与逐帧择时上限分列。\n| 瞄准 | 跳峰高 | 跳顶点X | 跳择时X | 安全 | 开枪帧 | 硬地峰高 | 硬地顶点X | 硬地择时X | 安全 | 开枪帧 |\n|---|---|---|---|---|---|---|---|---|---|---|\n| ↑ | 3.00 | 3.49 | 4.91 | 3 | 43 | 5.00 | 4.79 | 6.37 | 4 | 53 |\n| ↗ | 3.00 | 1.60 | 4.83 | 3 | 43 | 5.00 | 2.91 | 6.08 | 4 | 55 |\n| → | 3.00 | 1.91 | 4.81 | 3 | 43 | 5.00 | 3.34 | 6.05 | 4 | 55 |\n| ↘ | 4.47 | 5.09 | 6.16 | 4 | 35 | 6.47 | 6.40 | 7.87 | 6 | 50 |\n| ↓ | 6.00 | 8.43 | 9.82 | 8 | 43 | 8.00 | 9.73 | 11.30 | 9 | 53 |\n| ↙ | 4.47 | 9.33 | 10.54 | 9 | 40 | 6.47 | 10.64 | 12.11 | 10 | 50 |\n| ← | 3.00 | 7.91 | 7.91 | 6 | 1 | 5.00 | 9.34 | 9.34 | 7 | 8 |\n| ↖ | 3.00 | 5.85 | 6.51 | 5 | 31 | 5.00 | 7.15 | 8.57 | 7 | 47 |\n\n单枪，横射不按方向键且完整走完脉冲；竖射峰相对开枪脚底。\n| 介质命中 | 水上横移 | 水上上冲 | 水下横移 | 水下上冲 |\n|---|---|---|---|---|\n| 本体空气 | 3.00 | 3.00 | 1.80 | 1.67 |\n| 本体硬面 | 5.00 | 5.00 | 3.00 | 2.50 |\n| 河豚空气 | 2.25 | 2.25 | 1.35 | 持续起浮 |\n| 河豚硬面 | 3.75 | 3.75 | 2.25 | 持续起浮 |\n\nK6 无风向右，横射在顶点开枪。硬档单独在后方加硬壁，仅许打一发。\n硬壁 x=[-1.47,-0.47]、y=[-5,-3.1]（起跳脚底为原点），射程/身体净空逐帧检查。\n空枪与打中后壁两档各自遍历八向和有效帧；顶点E方案只搜索膨胀后的一枪。\n| 落差 | 形态 | 无枪X | 空气横射X | 安全 | 滞空秒数 | 硬壁横射X | 安全 | 空枪择时X | 瞄准 | 帧 | 命中后壁择时X | 瞄准 | 帧 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| 0 | 普通跳全程本体 | 4.91 | 7.91 | 6 | 0.72 | 9.91 | 8 | 10.54 | ↙ | 40 | 9.91 | ← | 14 |\n| 0 | 持续河豚地面跳 | 8.03 | 10.28 | 8 | 1.67 | 11.78 | 10 | 14.42 | ↓ | 38 | 11.78 | ← | 12 |\n| 0 | 普通跳→顶点E | 8.76 | 11.01 | 9 | 1.67 | 12.51 | 11 | 15.15 | ↓ | 38 | 12.51 | ← | 22 |\n| 2 | 普通跳全程本体 | 5.63 | 8.63 | 7 | 0.83 | 10.63 | 9 | 11.40 | ↙ | 44 | 10.63 | ← | 14 |\n| 2 | 持续河豚地面跳 | 11.87 | 14.12 | 12 | 2.47 | 15.62 | 14 | 18.26 | ↓ | 38 | 15.62 | ← | 12 |\n| 2 | 普通跳→顶点E | 12.60 | 14.85 | 13 | 2.47 | 16.35 | 14 | 18.99 | ↓ | 38 | 16.35 | ← | 22 |\n| 4 | 普通跳全程本体 | 6.25 | 9.25 | 7 | 0.92 | 11.25 | 9 | 12.13 | ↙ | 47 | 11.25 | ← | 14 |\n| 4 | 持续河豚地面跳 | 15.71 | 17.96 | 16 | 3.27 | 19.46 | 17 | 22.10 | ↓ | 38 | 19.46 | ← | 12 |\n| 4 | 普通跳→顶点E | 16.44 | 18.69 | 17 | 3.27 | 20.19 | 18 | 22.83 | ↓ | 38 | 20.19 | ← | 22 |\n\n低4格对岸，本体先打硬底，全八向单发空气补枪最大 X=13.501，瞄准↙，第56有效帧。\n\n清水静止起浮，d 为开启河豚处脚底至水面的深度。H=min(10,1.0×d)。\n| 深度 d | 到水面秒数 | 脚底跃出峰高 |\n|---|---|---|\n| 0 | 0.000 | 0.000 |\n| 2 | 0.417 | 2.001 |\n| 4 | 0.633 | 4.002 |\n| 6 | 0.817 | 6.001 |\n| 9 | 1.067 | 9.000 |\n| 12 | 1.317 | 10.000 |\n\nPASS  60 Hz 弹道、8 向、硬面射线、虾脉冲、沉底跳、慢落与水面深度标尺。",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
@@ -318,12 +318,12 @@
     {
       "module": "特效粒子与UI像素资产包",
       "validator": "特效粒子与UI像素资产包/validate_vfx_ui_pack.py",
-      "scope": "原生验证器",
+      "scope": "原生验证器 + Godot",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 366,
-      "summary": "PASS  8 RGBA PNGs, alpha, native palettes, geometry and 3x preview · PASS  12 animations / 68 distinct drawings within their strips, 68 atlas references, timing and loops · PASS  15 generated files match manifest and in-memory rebuild byte for byte",
-      "output": "PASS  8 RGBA PNGs, alpha, native palettes, geometry and 3x preview\nPASS  12 animations / 68 distinct drawings within their strips, 68 atlas references, timing and loops\nPASS  24 HUD tiles, 20 keycaps, 6 nine-slices and Godot Theme bindings\nPASS  15 generated files match manifest and in-memory rebuild byte for byte\nSKIP  optional Godot runtime probe (--godot)",
+      "elapsed_ms": 7136,
+      "summary": "PASS  8 RGBA PNGs, alpha, native palettes, geometry and 3x preview · PASS  12 animations / 68 distinct drawings within their strips, 68 atlas references, timing and loops · PASS  Godot 4.4.x import and runtime resource probe",
+      "output": "PASS  8 RGBA PNGs, alpha, native palettes, geometry and 3x preview\nPASS  12 animations / 68 distinct drawings within their strips, 68 atlas references, timing and loops\nPASS  24 HUD tiles, 20 keycaps, 6 nine-slices and Godot Theme bindings\nPASS  15 generated files match manifest and in-memory rebuild byte for byte\nPASS  Godot 4.4.x import and runtime resource probe",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
     },
     {
@@ -332,7 +332,7 @@
       "scope": "双语 PDF 内容、嵌入 ZIP 与 24 页渲染",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 12744,
+      "elapsed_ms": 12130,
       "summary": "PASS EN | 12 pages | 960 × 540 pt | 6,135,899 bytes | 3 embedded Unicode subsets | keywords, bounds, bookmarks, 51-room ZIP (3,881,257 bytes), 12 renders · PASS ZH | 12 pages | 960 × 540 pt | 8,597,165 bytes | 5 embedded Unicode subsets | keywords, bounds, bookmarks, 51-room ZIP (3,881,257 bytes), 12 renders · PASS matching demo SHA-256 443e9da310c3a7f411fa491dff1c52d5528ca1251773cd5c9cdc1b8c39c6f54f",
       "output": "PASS EN | 12 pages | 960 × 540 pt | 6,135,899 bytes | 3 embedded Unicode subsets | keywords, bounds, bookmarks, 51-room ZIP (3,881,257 bytes), 12 renders\nPASS ZH | 12 pages | 960 × 540 pt | 8,597,165 bytes | 5 embedded Unicode subsets | keywords, bounds, bookmarks, 51-room ZIP (3,881,257 bytes), 12 renders\nPASS matching demo SHA-256 443e9da310c3a7f411fa491dff1c52d5528ca1251773cd5c9cdc1b8c39c6f54f",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
@@ -340,12 +340,12 @@
     {
       "module": "美术精灵动画帧包",
       "validator": "美术精灵动画帧包/validate_sheets.py",
-      "scope": "原生验证器",
+      "scope": "原生验证器 + Godot",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 183,
+      "elapsed_ms": 5707,
       "summary": "PASS  hippo_base_sheet          192×192  6 actions  24 frames · PASS  hippo_puffer_sheet        192×144  3 actions  9 frames · PASS  5 PNGs, 4 JSONs, 14 actions, 52 unique action frames checked against overview",
-      "output": "PASS  hippo_base_sheet          192×192  6 actions  24 frames\nPASS  hippo_puffer_sheet        192×144  3 actions  9 frames\nPASS  shrimp_claw_vfx_sheet     192×96  2 actions  8 frames\nPASS  octopus_hat_cling_sheet   128×96  3 actions  11 frames\nPASS  5 PNGs, 4 JSONs, 14 actions, 52 unique action frames checked against overview",
+      "output": "PASS  hippo_base_sheet          192×192  6 actions  24 frames\nPASS  hippo_puffer_sheet        192×144  3 actions  9 frames\nPASS  shrimp_claw_vfx_sheet     192×96  2 actions  8 frames\nPASS  octopus_hat_cling_sheet   128×96  3 actions  11 frames\nPASS  5 PNGs, 4 JSONs, 14 actions, 52 unique action frames checked against overview\n\nGodot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org\n\nfirst_scan_filesystem: begin: 项目初始化 steps: 5\n\tfirst_scan_filesystem: step 0: 正在扫描文件结构……\n\tfirst_scan_filesystem: step 1: 正在加载全局类名……\n\tfirst_scan_filesystem: step 2: 正在校验 GDExtension……\n\tfirst_scan_filesystem: step 3: 正在创建自动加载脚本……\n\tfirst_scan_filesystem: step 4: 正在初始化插件……\n\tfirst_scan_filesystem: step 5: 正在启动文件扫描……\nfirst_scan_filesystem: end\n_update_scan_actions: begin: 正在扫描动作…… steps: 5\n\t_update_scan_actions: step 0: 00_全套动画帧总览检视图.png\n\t_update_scan_actions: step 1: hippo_base_sheet.png\n\t_update_scan_actions: step 2: hippo_puffer_sheet.png\n\t_update_scan_actions: step 3: octopus_hat_cling_sheet.png\n\t_update_scan_actions: step 4: shrimp_claw_vfx_sheet.png\n_update_scan_actions: end\nreimport: begin: 正在导入或重新导入资产 steps: 5\n\treimport: step 0: 正在准备重新加载文件……\n\treimport: step 1: 正在准备重新加载文件……\n\treimport: step 2: 正在准备重新加载文件……\n\treimport: step 3: 正在准备重新加载文件……\n\treimport: step 4: 正在准备重新加载文件……\n\treimport: step 0: 正在执行重新加载前的操作……\n\treimport: step 0: 00_全套动画帧总览检视图.png\n\treimport: step 1: hippo_base_sheet.png\n\treimport: step 2: hippo_puffer_sheet.png\n\treimport: step 3: octopus_hat_cling_sheet.png\n\treimport: step 4: shrimp_claw_vfx_sheet.png\n\treimport: step 5: 正在结束资产导入……\nreimport: end\nreimport: begin: 正在导入或重新导入资产 steps: 5\n\treimport: step 0: 正在执行重新加载后的操作……\nreimport: end\nloading_editor_layout: begin: 正在加载编辑器 steps: 5\n\tloading_editor_layout: step 0: 正在加载编辑器布局……\nloading_editor_layout: end\n\nGodot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org\n\nGODOT_SHEETS_PASS",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
     },
     {
@@ -354,7 +354,7 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 5152,
+      "elapsed_ms": 4351,
       "summary": "PASS  6 music loops + 32 one-shots = 38 WAV",
       "output": "OK  bgm/01_mouth_daylight.wav                 30.000 s   -6.878 dBFS\nOK  bgm/02_stomach_acid_drip.wav              30.000 s   -6.344 dBFS\nOK  bgm/03_lung_wind_chime.wav                28.800 s   -7.833 dBFS\nOK  bgm/04_heart_pulse_chamber.wav            30.000 s   -6.399 dBFS\nOK  bgm/05_brain_mirror_dream.wav             32.000 s   -7.730 dBFS\nOK  bgm/06_requiem_whale_chase.wav            36.000 s   -8.377 dBFS\nOK  sfx/hippo_step_bone.wav                    0.104 s   -3.000 dBFS\nOK  sfx/hippo_step_flesh.wav                   0.130 s   -3.000 dBFS\nOK  sfx/hippo_jump.wav                         0.195 s   -3.000 dBFS\nOK  sfx/hippo_land.wav                         0.230 s   -3.000 dBFS\nOK  sfx/hippo_push_box.wav                     0.430 s   -3.000 dBFS\nOK  sfx/hippo_hurt.wav                         0.328 s   -3.000 dBFS\nOK  sfx/hippo_death.wav                        1.420 s   -3.000 dBFS\nOK  sfx/hippo_eat_orange.wav                   0.967 s   -3.000 dBFS\nOK  sfx/shrimp_shoot_air.wav                   0.218 s   -3.000 dBFS\nOK  sfx/shrimp_shoot_hard.wav                  0.252 s   -3.000 dBFS\nOK  sfx/shrimp_shoot_soft_muffled.wav          0.140 s   -3.000 dBFS\nOK  sfx/shrimp_shoot_water.wav                 0.330 s   -3.000 dBFS\nOK  sfx/shrimp_break_rock.wav                  0.485 s   -3.000 dBFS\nOK  sfx/shrimp_ignite_candle.wav               0.355 s   -3.000 dBFS\nOK  sfx/puffer_inflate.wav                     0.490 s   -3.000 dBFS\nOK  sfx/puffer_deflate.wav                     0.520 s   -3.000 dBFS\nOK  sfx/puffer_wind_float.wav                  1.120 s   -3.000 dBFS\nOK  sfx/puffer_spike_poke.wav                  0.512 s   -3.000 dBFS\nOK  sfx/puffer_water_breach.wav                0.712 s   -3.000 dBFS\nOK  sfx/octo_hat_pop.wav                       0.212 s   -3.000 dBFS\nOK  sfx/octo_suction_attach.wav                0.169 s   -3.000 dBFS\nOK  sfx/octo_suction_climb.wav                 0.185 s   -3.000 dBFS\nOK  sfx/octo_slip_mucus.wav                    0.575 s   -3.000 dBFS\nOK  sfx/octo_pull_plug.wav                     0.540 s   -3.000 dBFS\nOK  sfx/octo_k17_heavy_yank.wav                0.950 s   -3.000 dBFS\nOK  sfx/teeth_snap.wav                         0.182 s   -3.000 dBFS\nOK  sfx/plate_press.wav                        0.159 s   -3.000 dBFS\nOK  sfx/plate_timer_tick.wav                   0.102 s   -3.000 dBFS\nOK  sfx/gate_open.wav                          1.270 s   -3.000 dBFS\nOK  sfx/salt_dissolve.wav                      0.923 s   -3.000 dBFS\nOK  sfx/altar_save_chime.wav                   1.820 s   -3.000 dBFS\nOK  sfx/whale_ghost_roar.wav                   3.010 s   -3.000 dBFS\nPASS  6 music loops + 32 one-shots = 38 WAV",
       "runtime": "/usr/bin/python3"
@@ -365,7 +365,7 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 158,
+      "elapsed_ms": 165,
       "summary": "OK: 51 rooms, connected edge links and exits, valid terrain, synced physics, atlas and 23 PNG slots",
       "output": "OK: 51 rooms, connected edge links and exits, valid terrain, synced physics, atlas and 23 PNG slots",
       "runtime": "/opt/homebrew/opt/python@3.14/bin/python3.14"
@@ -376,9 +376,9 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 975,
-      "summary": "Ending reached with input only: 20063 physics frames, 1032 instrument inputs, 45 rooms. { falls: 0, hits: 0, resets: 0, deaths: 0, shots: 37 }",
-      "output": "daybreak 302 frames lore,room\nivory 434 frames room\nskylight 300 frames room\ntongue 323 frames room\nvotive 301 frames lore,mural,room\nballast 530 frames lore,room\ncarapace 352 frames checkpoint,ability,knowledge,room\nwicks 427 frames mural,room\ngunwale 297 frames knowledge,room\nbrine 387 frames knowledge,mural,room\nduet 382 frames knowledge,room\numbra 343 frames knowledge,lore,room\nsluice 520 frames mural,room\nossuary 770 frames knowledge,lore,room\nbellows 302 frames checkpoint,ability,room\ninbreath 312 frames mural,room\nisthmus 310 frames knowledge,room\nstillair 376 frames knowledge,room\ncistern 564 frames knowledge,mural,room\ntrachea 393 frames knowledge,room\nreed 666 frames room,mural\nairlocks 794 frames room\ndiastole 489 frames checkpoint,ability,room\nhistology 1461 frames room,knowledge,mural\nsystole 588 frames mural,room\nhatch 403 frames knowledge,room\nforeign 371 frames room\nsocket 432 frames knowledge,mural,room\nrafters 647 frames mural,room\ncounterweight 820 frames knowledge,room\nlookingglass 302 frames knowledge,room\nafterimage 776 frames room,mural\ncountercurrent 423 frames mural,room\npalimpsest 840 frames room\nnegative 946 frames room\nsomnus 379 frames lore,awakened,room\nunwrite 293 frames room\nlastbeat 316 frames echo,room\nbrokenreed 222 frames echo,room\ndrydock 320 frames room\nlastshot 292 frames echo,room\noutlight 358 frames daylight,ending\nEnding reached with input only: 20063 physics frames, 1032 instrument inputs, 45 rooms. { falls: 0, hits: 0, resets: 0, deaths: 0, shots: 37 }",
+      "elapsed_ms": 1992,
+      "summary": "Ending reached with input only: 22629 physics frames, 1408 instrument inputs, 51 rooms. { falls: 0, hits: 0, resets: 0, deaths: 0, shots: 42 }",
+      "output": "daybreak 302 frames lore,room\nivory 434 frames room\nskylight 743 frames room,mural\ntongue 323 frames room\nvotive 301 frames lore,mural,room\nballast 530 frames lore,room\ncarapace 352 frames checkpoint,ability,knowledge,room\nwicks 427 frames mural,room\ngunwale 297 frames knowledge,room\nbrine 952 frames room,mural,knowledge\nduet 382 frames knowledge,room\numbra 776 frames knowledge,room,mural,lore\nsluice 297 frames mural,room\nossuary 752 frames knowledge,lore,room\nbellows 302 frames checkpoint,ability,room\ninbreath 312 frames mural,room\nisthmus 310 frames knowledge,room\nstillair 376 frames knowledge,room\ncistern 1208 frames room,knowledge,mural\ntrachea 393 frames knowledge,room\nreed 666 frames room,mural\nairlocks 794 frames room\ndiastole 489 frames checkpoint,ability,room\nhistology 1461 frames room,knowledge,mural\nsystole 424 frames mural,room\nhatch 403 frames knowledge,room\nforeign 758 frames room,knowledge,mural\nsocket 432 frames mural,room\nrafters 647 frames mural,room\ncounterweight 820 frames room\nlookingglass 302 frames knowledge,room\nafterimage 776 frames room,mural\ncountercurrent 423 frames mural,room\npalimpsest 1334 frames room,mural\nnegative 946 frames room\nsomnus 379 frames lore,awakened,room\nunwrite 293 frames room\nlastbeat 321 frames echo,room\nbrokenreed 222 frames echo,room\ndrydock 320 frames room\nlastshot 292 frames echo,room\noutlight 358 frames daylight,ending\nEnding reached with input only: 22629 physics frames, 1408 instrument inputs, 51 rooms. { falls: 0, hits: 0, resets: 0, deaths: 0, shots: 42 }",
       "runtime": "node"
     },
     {
@@ -387,9 +387,9 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 335,
+      "elapsed_ms": 181,
       "summary": "tests 2, pass 2, fail 0, skipped 0",
-      "output": "TAP version 13\n# Subtest: Atlas 握手、两种消息入口、保存按钮和快捷键回写画板\nok 1 - Atlas 握手、两种消息入口、保存按钮和快捷键回写画板\n  ---\n  duration_ms: 36.359375\n  type: 'test'\n  ...\n# Subtest: 牙齿绘制只使用上下透明精灵\nok 2 - 牙齿绘制只使用上下透明精灵\n  ---\n  duration_ms: 0.39675\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 201.825583",
+      "output": "TAP version 13\n# Subtest: Atlas 握手、两种消息入口、保存按钮和快捷键回写画板\nok 1 - Atlas 握手、两种消息入口、保存按钮和快捷键回写画板\n  ---\n  duration_ms: 36.365709\n  type: 'test'\n  ...\n# Subtest: 牙齿绘制只使用上下透明精灵\nok 2 - 牙齿绘制只使用上下透明精灵\n  ---\n  duration_ms: 0.368875\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 121.416708",
       "runtime": "node"
     },
     {
@@ -398,9 +398,9 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 590,
+      "elapsed_ms": 502,
       "summary": "tests 13, pass 13, fail 0, skipped 0",
-      "output": "TAP version 13\n# Subtest: 逐段编码中文路径，完整双向编码中文、emoji 和跨块边界的 UTF-8\nok 1 - 逐段编码中文路径，完整双向编码中文、emoji 和跨块边界的 UTF-8\n  ---\n  duration_ms: 16.310417\n  type: 'test'\n  ...\n# Subtest: 同步设置合并默认值、使用专用存储键并在存储受限时保留会话\nok 2 - 同步设置合并默认值、使用专用存储键并在存储受限时保留会话\n  ---\n  duration_ms: 1.931833\n  type: 'test'\n  ...\n# Subtest: 测试连接和友好错误映射\nok 3 - 测试连接和友好错误映射\n  ---\n  duration_ms: 49.878167\n  type: 'test'\n  ...\n# Subtest: 拉取主工程、校验房间并补齐旧工程的世界坐标\nok 4 - 拉取主工程、校验房间并补齐旧工程的世界坐标\n  ---\n  duration_ms: 3.214625\n  type: 'test'\n  ...\n# Subtest: 超过 1 MB 的 Contents 空内容使用 Blob，兼容 GitHub 要求对象媒体类型\nok 5 - 超过 1 MB 的 Contents 空内容使用 Blob，兼容 GitHub 要求对象媒体类型\n  ---\n  duration_ms: 213.8045\n  type: 'test'\n  ...\n# Subtest: 提交本房时创建文件省略 SHA，更新同一文件带 SHA 和中文提交说明\nok 6 - 提交本房时创建文件省略 SHA，更新同一文件带 SHA 和中文提交说明\n  ---\n  duration_ms: 1.911\n  type: 'test'\n  ...\n# Subtest: 列出并校验单房文件，与合并逻辑联动替换和新增房间\nok 7 - 列出并校验单房文件，与合并逻辑联动替换和新增房间\n  ---\n  duration_ms: 1.775958\n  type: 'test'\n  ...\n# Subtest: 发布主工程在基线匹配时成功，拦截远端已变更和写入时的竞争\nok 8 - 发布主工程在基线匹配时成功，拦截远端已变更和写入时的竞争\n  ---\n  duration_ms: 3.785833\n  type: 'test'\n  ...\n# Subtest: 上传 PNG 内容与 SHA，更新清单并保留队友同时写入的其他槽位\nok 9 - 上传 PNG 内容与 SHA，更新清单并保留队友同时写入的其他槽位\n  ---\n  duration_ms: 1.123\n  type: 'test'\n  ...\n# Subtest: 部分素材上传失败时，成功槽位仍标为 art，重试跳过已上传的 PNG\nok 10 - 部分素材上传失败时，成功槽位仍标为 art，重试跳过已上传的 PNG\n  ---\n  duration_ms: 1.19825\n  type: 'test'\n  ...\n# Subtest: 同步素材默认只下载 art，也可下载全部槽位，将干净的 data URL 注入素材库\nok 11 - 同步素材默认只下载 art，也可下载全部槽位，将干净的 data URL 注入素材库\n  ---\n  duration_ms: 0.63775\n  type: 'test'\n  ...\n# Subtest: 素材库合并远端素材，持久化同步标记并为本地未上传版本保留同槽编辑\nok 12 - 素材库合并远端素材，持久化同步标记并为本地未上传版本保留同槽编辑\n  ---\n  duration_ms: 2.067166\n  type: 'test'\n  ...\n# Subtest: 工坊抽屉互斥和 Esc 关闭，拉取与合并可撤销，发布需确认且检查 SHA\nok 13 - 工坊抽屉互斥和 Esc 关闭，拉取与合并可撤销，发布需确认且检查 SHA\n  ---\n  duration_ms: 27.496375\n  type: 'test'\n  ...\n1..13\n# tests 13\n# suites 0\n# pass 13\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 474.429917",
+      "output": "TAP version 13\n# Subtest: 逐段编码中文路径，完整双向编码中文、emoji 和跨块边界的 UTF-8\nok 1 - 逐段编码中文路径，完整双向编码中文、emoji 和跨块边界的 UTF-8\n  ---\n  duration_ms: 18.33075\n  type: 'test'\n  ...\n# Subtest: 同步设置合并默认值、使用专用存储键并在存储受限时保留会话\nok 2 - 同步设置合并默认值、使用专用存储键并在存储受限时保留会话\n  ---\n  duration_ms: 1.221125\n  type: 'test'\n  ...\n# Subtest: 测试连接和友好错误映射\nok 3 - 测试连接和友好错误映射\n  ---\n  duration_ms: 28.951459\n  type: 'test'\n  ...\n# Subtest: 拉取主工程、校验房间并补齐旧工程的世界坐标\nok 4 - 拉取主工程、校验房间并补齐旧工程的世界坐标\n  ---\n  duration_ms: 2.92125\n  type: 'test'\n  ...\n# Subtest: 超过 1 MB 的 Contents 空内容使用 Blob，兼容 GitHub 要求对象媒体类型\nok 5 - 超过 1 MB 的 Contents 空内容使用 Blob，兼容 GitHub 要求对象媒体类型\n  ---\n  duration_ms: 270.819292\n  type: 'test'\n  ...\n# Subtest: 提交本房时创建文件省略 SHA，更新同一文件带 SHA 和中文提交说明\nok 6 - 提交本房时创建文件省略 SHA，更新同一文件带 SHA 和中文提交说明\n  ---\n  duration_ms: 1.958083\n  type: 'test'\n  ...\n# Subtest: 列出并校验单房文件，与合并逻辑联动替换和新增房间\nok 7 - 列出并校验单房文件，与合并逻辑联动替换和新增房间\n  ---\n  duration_ms: 1.650208\n  type: 'test'\n  ...\n# Subtest: 发布主工程在基线匹配时成功，拦截远端已变更和写入时的竞争\nok 8 - 发布主工程在基线匹配时成功，拦截远端已变更和写入时的竞争\n  ---\n  duration_ms: 3.981042\n  type: 'test'\n  ...\n# Subtest: 上传 PNG 内容与 SHA，更新清单并保留队友同时写入的其他槽位\nok 9 - 上传 PNG 内容与 SHA，更新清单并保留队友同时写入的其他槽位\n  ---\n  duration_ms: 1.16525\n  type: 'test'\n  ...\n# Subtest: 部分素材上传失败时，成功槽位仍标为 art，重试跳过已上传的 PNG\nok 10 - 部分素材上传失败时，成功槽位仍标为 art，重试跳过已上传的 PNG\n  ---\n  duration_ms: 1.172208\n  type: 'test'\n  ...\n# Subtest: 同步素材默认只下载 art，也可下载全部槽位，将干净的 data URL 注入素材库\nok 11 - 同步素材默认只下载 art，也可下载全部槽位，将干净的 data URL 注入素材库\n  ---\n  duration_ms: 0.6535\n  type: 'test'\n  ...\n# Subtest: 素材库合并远端素材，持久化同步标记并为本地未上传版本保留同槽编辑\nok 12 - 素材库合并远端素材，持久化同步标记并为本地未上传版本保留同槽编辑\n  ---\n  duration_ms: 1.6245\n  type: 'test'\n  ...\n# Subtest: 工坊抽屉互斥和 Esc 关闭，拉取与合并可撤销，发布需确认且检查 SHA\nok 13 - 工坊抽屉互斥和 Esc 关闭，拉取与合并可撤销，发布需确认且检查 SHA\n  ---\n  duration_ms: 30.984875\n  type: 'test'\n  ...\n1..13\n# tests 13\n# suites 0\n# pass 13\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 449.780959",
       "runtime": "node"
     },
     {
@@ -409,20 +409,20 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 1589,
+      "elapsed_ms": 1559,
       "summary": "tests 26, pass 26, fail 0, skipped 0",
-      "output": "TAP version 13\n# Subtest: 旧工程按房间尺寸或总览位置补齐世界坐标，混合工程保留已摆好的房间\nok 1 - 旧工程按房间尺寸或总览位置补齐世界坐标，混合工程保留已摆好的房间\n  ---\n  duration_ms: 3.6655\n  type: 'test'\n  ...\n# Subtest: 水平过缝并原路返回，位置和速度与无接缝地形一致\nok 2 - 水平过缝并原路返回，位置和速度与无接缝地形一致\n  ---\n  duration_ms: 6.151375\n  type: 'test'\n  ...\n# Subtest: 空中膨胀反冲穿过缺口，保留虾光、速度和尾迹的世界位置\nok 3 - 空中膨胀反冲穿过缺口，保留虾光、速度和尾迹的世界位置\n  ---\n  duration_ms: 3.18875\n  type: 'test'\n  ...\n# Subtest: 相邻房间封墙会挡住角色，地图外侧和顶部挡住角色，底部深渊重生\nok 4 - 相邻房间封墙会挡住角色，地图外侧和顶部挡住角色，底部深渊重生\n  ---\n  duration_ms: 4.81175\n  type: 'test'\n  ...\n# Subtest: 普通跳约三格、松键截短、空中无二段跳\nok 5 - 普通跳约三格、松键截短、空中无二段跳\n  ---\n  duration_ms: 3.668834\n  type: 'test'\n  ...\n# Subtest: 键鼠八向量化，相反方向反冲，硬击冻结两个物理帧\nok 6 - 键鼠八向量化，相反方向反冲，硬击冻结两个物理帧\n  ---\n  duration_ms: 3.646208\n  type: 'test'\n  ...\n# Subtest: 软肉吸能，打空只有一次，命中范围受2.5格射线约束\nok 7 - 软肉吸能，打空只有一次，命中范围受2.5格射线约束\n  ---\n  duration_ms: 0.409208\n  type: 'test'\n  ...\n# Subtest: E 切换持续、窄口拒绝膨胀、河豚与虾叠加 75%，章鱼互斥\nok 8 - E 切换持续、窄口拒绝膨胀、河豚与虾叠加 75%，章鱼互斥\n  ---\n  duration_ms: 0.899375\n  type: 'test'\n  ...\n# Subtest: 河豚在无风区慢落，顺风加速、逆风可收身，三通的箱子实受改道风力\nok 9 - 河豚在无风区慢落，顺风加速、逆风可收身，三通的箱子实受改道风力\n  ---\n  duration_ms: 13.732542\n  type: 'test'\n  ...\n# Subtest: 清水无伤，深槽起浮的出水高度大于浅槽\nok 10 - 清水无伤，深槽起浮的出水高度大于浅槽\n  ---\n  duration_ms: 4.206042\n  type: 'test'\n  ...\n# Subtest: 四种表面独立处理虾反冲与章鱼吸附，顶面可倒吊并横行\nok 11 - 四种表面独立处理虾反冲与章鱼吸附，顶面可倒吊并横行\n  ---\n  duration_ms: 0.729375\n  type: 'test'\n  ...\n# Subtest: 贴身吸住重门或巨锚才可借后坐力掀拔，拔锚恢复对应气道\nok 12 - 贴身吸住重门或巨锚才可借后坐力掀拔，拔锚恢复对应气道\n  ---\n  duration_ms: 1.698416\n  type: 'test'\n  ...\n# Subtest: 骨箱被射击滑三格，双板同时点亮，R 复位门、箱与压板\nok 13 - 骨箱被射击滑三格，双板同时点亮，R 复位门、箱与压板\n  ---\n  duration_ms: 7.914959\n  type: 'test'\n  ...\n# Subtest: 盐块只抬升同频道的酸液与浮板，酸雨有间歇\nok 14 - 盐块只抬升同频道的酸液与浮板，酸雨有间歇\n  ---\n  duration_ms: 9.821083\n  type: 'test'\n  ...\n# Subtest: 半心伤害、免酸、空坑无伤；受伤和无敌帧都不能换岸\nok 15 - 半心伤害、免酸、空坑无伤；受伤和无敌帧都不能换岸\n  ---\n  duration_ms: 5.901333\n  type: 'test'\n  ...\n# Subtest: 橘子回一心、祭坛回满、死亡回祭坛，R 不刷回复和能力\nok 16 - 橘子回一心、祭坛回满、死亡回祭坛，R 不刷回复和能力\n  ---\n  duration_ms: 2.291625\n  type: 'test'\n  ...\n# Subtest: 动台载人、踩碎踏板、拉杆与轻骨栓\nok 17 - 动台载人、踩碎踏板、拉杆与轻骨栓\n  ---\n  duration_ms: 2.916959\n  type: 'test'\n  ...\n# Subtest: 镜中实桥和硬壁可落脚、借力，紫烛可从投影位置点亮\nok 18 - 镜中实桥和硬壁可落脚、借力，紫烛可从投影位置点亮\n  ---\n  duration_ms: 10.104958\n  type: 'test'\n  ...\n# Subtest: 鲸魂只判头伤，分身不收走能力，击碎脑核当帧出现追兵\nok 19 - 鲸魂只判头伤，分身不收走能力，击碎脑核当帧出现追兵\n  ---\n  duration_ms: 4.849875\n  type: 'test'\n  ...\n# Subtest: 完整存档恢复房间机关、形态、体力和壁画笔迹；本房试玩不改源工程\nok 20 - 完整存档恢复房间机关、形态、体力和壁画笔迹；本房试玩不改源工程\n  ---\n  duration_ms: 6.717666\n  type: 'test'\n  ...\n# Subtest: 全工程实体、房间边界、有效出口以及21张遗迹均可由可见线索求解\nok 21 - 全工程实体、房间边界、有效出口以及21张遗迹均可由可见线索求解\n  ---\n  duration_ms: 1143.563333\n  type: 'test'\n  ...\n# Subtest: 祭坛前的按键不会提前赋予任何灵体能力\nok 22 - 祭坛前的按键不会提前赋予任何灵体能力\n  ---\n  duration_ms: 0.404959\n  type: 'test'\n  ...\n# Subtest: K16 横向带箱飞过浅沟；松开吸盘的普通推箱会沉底\nok 23 - K16 横向带箱飞过浅沟；松开吸盘的普通推箱会沉底\n  ---\n  duration_ms: 15.267334\n  type: 'test'\n  ...\n# Subtest: 双响门需要同一发冲击分别把箱和角色送上两板\nok 24 - 双响门需要同一发冲击分别把箱和角色送上两板\n  ---\n  duration_ms: 10.141292\n  type: 'test'\n  ...\n# Subtest: 硬击顿帧和半空反冲存读后逐帧一致\nok 25 - 硬击顿帧和半空反冲存读后逐帧一致\n  ---\n  duration_ms: 2.360959\n  type: 'test'\n  ...\n# Subtest: 击碎出口门牙后要实际越过鲸口，才触发结局\nok 26 - 击碎出口门牙后要实际越过鲸口，才触发结局\n  ---\n  duration_ms: 5.154916\n  type: 'test'\n  ...\n1..26\n# tests 26\n# suites 0\n# pass 26\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1468.141875",
+      "output": "TAP version 13\n# Subtest: 旧工程按房间尺寸或总览位置补齐世界坐标，混合工程保留已摆好的房间\nok 1 - 旧工程按房间尺寸或总览位置补齐世界坐标，混合工程保留已摆好的房间\n  ---\n  duration_ms: 1.932584\n  type: 'test'\n  ...\n# Subtest: 水平过缝并原路返回，位置和速度与无接缝地形一致\nok 2 - 水平过缝并原路返回，位置和速度与无接缝地形一致\n  ---\n  duration_ms: 4.289708\n  type: 'test'\n  ...\n# Subtest: 空中膨胀反冲穿过缺口，保留虾光、速度和尾迹的世界位置\nok 3 - 空中膨胀反冲穿过缺口，保留虾光、速度和尾迹的世界位置\n  ---\n  duration_ms: 4.082583\n  type: 'test'\n  ...\n# Subtest: 相邻房间封墙会挡住角色，地图外侧和顶部挡住角色，底部深渊重生\nok 4 - 相邻房间封墙会挡住角色，地图外侧和顶部挡住角色，底部深渊重生\n  ---\n  duration_ms: 4.665959\n  type: 'test'\n  ...\n# Subtest: 普通跳约三格、松键截短、空中无二段跳\nok 5 - 普通跳约三格、松键截短、空中无二段跳\n  ---\n  duration_ms: 3.294458\n  type: 'test'\n  ...\n# Subtest: 键鼠八向量化，相反方向反冲，硬击冻结两个物理帧\nok 6 - 键鼠八向量化，相反方向反冲，硬击冻结两个物理帧\n  ---\n  duration_ms: 3.609834\n  type: 'test'\n  ...\n# Subtest: 软肉吸能，打空只有一次，命中范围受2.5格射线约束\nok 7 - 软肉吸能，打空只有一次，命中范围受2.5格射线约束\n  ---\n  duration_ms: 0.698917\n  type: 'test'\n  ...\n# Subtest: E 切换持续、窄口拒绝膨胀、河豚与虾叠加 75%，章鱼互斥\nok 8 - E 切换持续、窄口拒绝膨胀、河豚与虾叠加 75%，章鱼互斥\n  ---\n  duration_ms: 1.161584\n  type: 'test'\n  ...\n# Subtest: 河豚在无风区慢落，顺风加速、逆风可收身，三通的箱子实受改道风力\nok 9 - 河豚在无风区慢落，顺风加速、逆风可收身，三通的箱子实受改道风力\n  ---\n  duration_ms: 13.610792\n  type: 'test'\n  ...\n# Subtest: 清水无伤，深槽起浮的出水高度大于浅槽\nok 10 - 清水无伤，深槽起浮的出水高度大于浅槽\n  ---\n  duration_ms: 4.09425\n  type: 'test'\n  ...\n# Subtest: 四种表面独立处理虾反冲与章鱼吸附，顶面可倒吊并横行\nok 11 - 四种表面独立处理虾反冲与章鱼吸附，顶面可倒吊并横行\n  ---\n  duration_ms: 1.158292\n  type: 'test'\n  ...\n# Subtest: 贴身吸住重门或巨锚才可借后坐力掀拔，拔锚恢复对应气道\nok 12 - 贴身吸住重门或巨锚才可借后坐力掀拔，拔锚恢复对应气道\n  ---\n  duration_ms: 2.132209\n  type: 'test'\n  ...\n# Subtest: 骨箱被射击滑三格，双板同时点亮，R 复位门、箱与压板\nok 13 - 骨箱被射击滑三格，双板同时点亮，R 复位门、箱与压板\n  ---\n  duration_ms: 9.316542\n  type: 'test'\n  ...\n# Subtest: 盐块只抬升同频道的酸液与浮板，酸雨有间歇\nok 14 - 盐块只抬升同频道的酸液与浮板，酸雨有间歇\n  ---\n  duration_ms: 11.275375\n  type: 'test'\n  ...\n# Subtest: 半心伤害、免酸、空坑无伤；受伤和无敌帧都不能换岸\nok 15 - 半心伤害、免酸、空坑无伤；受伤和无敌帧都不能换岸\n  ---\n  duration_ms: 5.96775\n  type: 'test'\n  ...\n# Subtest: 橘子回一心、祭坛回满、死亡回祭坛，R 不刷回复和能力\nok 16 - 橘子回一心、祭坛回满、死亡回祭坛，R 不刷回复和能力\n  ---\n  duration_ms: 2.970375\n  type: 'test'\n  ...\n# Subtest: 动台载人、踩碎踏板、拉杆与轻骨栓\nok 17 - 动台载人、踩碎踏板、拉杆与轻骨栓\n  ---\n  duration_ms: 4.489917\n  type: 'test'\n  ...\n# Subtest: 镜中实桥和硬壁可落脚、借力，紫烛可从投影位置点亮\nok 18 - 镜中实桥和硬壁可落脚、借力，紫烛可从投影位置点亮\n  ---\n  duration_ms: 15.454125\n  type: 'test'\n  ...\n# Subtest: 鲸魂只判头伤，分身不收走能力，击碎脑核当帧出现追兵\nok 19 - 鲸魂只判头伤，分身不收走能力，击碎脑核当帧出现追兵\n  ---\n  duration_ms: 7.003167\n  type: 'test'\n  ...\n# Subtest: 完整存档恢复房间机关、形态、体力和壁画笔迹；本房试玩不改源工程\nok 20 - 完整存档恢复房间机关、形态、体力和壁画笔迹；本房试玩不改源工程\n  ---\n  duration_ms: 9.43325\n  type: 'test'\n  ...\n# Subtest: 全工程实体、房间边界、有效出口以及21张遗迹均可由可见线索求解\nok 21 - 全工程实体、房间边界、有效出口以及21张遗迹均可由可见线索求解\n  ---\n  duration_ms: 1255.265667\n  type: 'test'\n  ...\n# Subtest: 祭坛前的按键不会提前赋予任何灵体能力\nok 22 - 祭坛前的按键不会提前赋予任何灵体能力\n  ---\n  duration_ms: 0.492167\n  type: 'test'\n  ...\n# Subtest: K16 横向带箱飞过浅沟；松开吸盘的普通推箱会沉底\nok 23 - K16 横向带箱飞过浅沟；松开吸盘的普通推箱会沉底\n  ---\n  duration_ms: 21.852667\n  type: 'test'\n  ...\n# Subtest: 双响门需要同一发冲击分别把箱和角色送上两板\nok 24 - 双响门需要同一发冲击分别把箱和角色送上两板\n  ---\n  duration_ms: 12.986125\n  type: 'test'\n  ...\n# Subtest: 硬击顿帧和半空反冲存读后逐帧一致\nok 25 - 硬击顿帧和半空反冲存读后逐帧一致\n  ---\n  duration_ms: 2.678958\n  type: 'test'\n  ...\n# Subtest: 击碎出口门牙后要实际越过鲸口，才触发结局\nok 26 - 击碎出口门牙后要实际越过鲸口，才触发结局\n  ---\n  duration_ms: 5.924791\n  type: 'test'\n  ...\n1..26\n# tests 26\n# suites 0\n# pass 26\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1503.05125",
       "runtime": "node"
     },
     {
       "module": "鲸体关卡工坊",
       "validator": "鲸体关卡工坊/tools/test_requiem_browser.mjs",
-      "scope": "仅浏览器用例语法（交互见 full）",
+      "scope": "Chromium 交互",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 82,
-      "summary": "退出码 0",
-      "output": "",
+      "elapsed_ms": 3902,
+      "summary": "tests 1, pass 1, fail 0, skipped 0",
+      "output": "TAP version 13\n# Subtest: Chromium · 启动、切换、八语、51 房绘制、39 音频解码、四墙纹样与双主题侧栏\nok 1 - Chromium · 启动、切换、八语、51 房绘制、39 音频解码、四墙纹样与双主题侧栏\n  ---\n  duration_ms: 3488.760292\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3844.868625",
       "runtime": "node"
     },
     {
@@ -431,9 +431,9 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 250,
+      "elapsed_ms": 196,
       "summary": "tests 8, pass 8, fail 0, skipped 0",
-      "output": "TAP version 13\n# Subtest: 无 DOM、Image、用户手势或音频设备时可安全调用入口\nok 1 - 无 DOM、Image、用户手势或音频设备时可安全调用入口\n  ---\n  duration_ms: 7.22025\n  type: 'test'\n  ...\n# Subtest: 18 张 PNG、切片与 47 种八邻域掩码均有效\nok 2 - 18 张 PNG、切片与 47 种八邻域掩码均有效\n  ---\n  duration_ms: 3.461083\n  type: 'test'\n  ...\n# Subtest: 渲染使用正确材质面板、动作行、护盾半心以及末端无出接点的尾鳍\nok 3 - 渲染使用正确材质面板、动作行、护盾半心以及末端无出接点的尾鳍\n  ---\n  duration_ms: 1.5085\n  type: 'test'\n  ...\n# Subtest: 六幕、海岸尾声与 32 个独立 SFX 对应 39 个 Opus 文件，总量不超过 8 MB\nok 4 - 六幕、海岸尾声与 32 个独立 SFX 对应 39 个 Opus 文件，总量不超过 8 MB\n  ---\n  duration_ms: 7.251666\n  type: 'test'\n  ...\n# Subtest: 异步换幕保留旧曲到新曲就绪，延迟返回的旧请求无法抢播\nok 5 - 异步换幕保留旧曲到新曲就绪，延迟返回的旧请求无法抢播\n  ---\n  duration_ms: 0.29675\n  type: 'test'\n  ...\n# Subtest: 橘子只计一次，旧存档由已领取标记还原数量；存档与半心受伤使用各自音效\nok 6 - 橘子只计一次，旧存档由已领取标记还原数量；存档与半心受伤使用各自音效\n  ---\n  duration_ms: 2.801583\n  type: 'test'\n  ...\n# Subtest: 51 房的原作房名、提示、遗迹与叙事可切换语言，兼容自定义名称\nok 7 - 51 房的原作房名、提示、遗迹与叙事可切换语言，兼容自定义名称\n  ---\n  duration_ms: 5.933542\n  type: 'test'\n  ...\n# Subtest: 手柄死区、双摇杆和单摇杆八向瞄准、按键边沿、断开与无权限降级\nok 8 - 手柄死区、双摇杆和单摇杆八向瞄准、按键边沿、断开与无权限降级\n  ---\n  duration_ms: 0.766542\n  type: 'test'\n  ...\n1..8\n# tests 8\n# suites 0\n# pass 8\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 155.959084",
+      "output": "TAP version 13\n# Subtest: 无 DOM、Image、用户手势或音频设备时可安全调用入口\nok 1 - 无 DOM、Image、用户手势或音频设备时可安全调用入口\n  ---\n  duration_ms: 11.891833\n  type: 'test'\n  ...\n# Subtest: 18 张 PNG、切片与 47 种八邻域掩码均有效\nok 2 - 18 张 PNG、切片与 47 种八邻域掩码均有效\n  ---\n  duration_ms: 2.001292\n  type: 'test'\n  ...\n# Subtest: 渲染使用正确材质面板、动作行、护盾半心以及末端无出接点的尾鳍\nok 3 - 渲染使用正确材质面板、动作行、护盾半心以及末端无出接点的尾鳍\n  ---\n  duration_ms: 2.291167\n  type: 'test'\n  ...\n# Subtest: 六幕、海岸尾声与 32 个独立 SFX 对应 39 个 Opus 文件，总量不超过 8 MB\nok 4 - 六幕、海岸尾声与 32 个独立 SFX 对应 39 个 Opus 文件，总量不超过 8 MB\n  ---\n  duration_ms: 3.732166\n  type: 'test'\n  ...\n# Subtest: 异步换幕保留旧曲到新曲就绪，延迟返回的旧请求无法抢播\nok 5 - 异步换幕保留旧曲到新曲就绪，延迟返回的旧请求无法抢播\n  ---\n  duration_ms: 0.293708\n  type: 'test'\n  ...\n# Subtest: 橘子只计一次，旧存档由已领取标记还原数量；存档与半心受伤使用各自音效\nok 6 - 橘子只计一次，旧存档由已领取标记还原数量；存档与半心受伤使用各自音效\n  ---\n  duration_ms: 3.297042\n  type: 'test'\n  ...\n# Subtest: 51 房的原作房名、提示、遗迹与叙事可切换语言，兼容自定义名称\nok 7 - 51 房的原作房名、提示、遗迹与叙事可切换语言，兼容自定义名称\n  ---\n  duration_ms: 5.944083\n  type: 'test'\n  ...\n# Subtest: 手柄死区、双摇杆和单摇杆八向瞄准、按键边沿、断开与无权限降级\nok 8 - 手柄死区、双摇杆和单摇杆八向瞄准、按键边沿、断开与无权限降级\n  ---\n  duration_ms: 0.810458\n  type: 'test'\n  ...\n1..8\n# tests 8\n# suites 0\n# pass 8\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 128.07375",
       "runtime": "node"
     },
     {
@@ -442,9 +442,9 @@
       "scope": "原生验证器",
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 1300,
+      "elapsed_ms": 330,
       "summary": "tests 2, pass 2, fail 0, skipped 0",
-      "output": "TAP version 13\n# Subtest: 前端热更新路径白名单精确拦截非程序文件与路径穿越\nok 1 - 前端热更新路径白名单精确拦截非程序文件与路径穿越\n  ---\n  duration_ms: 1.555959\n  type: 'test'\n  ...\n# Subtest: local_server.py 绿色版热更新端到端：白名单校验 + 原子写入 + Git开发库防误覆盖\nok 2 - local_server.py 绿色版热更新端到端：白名单校验 + 原子写入 + Git开发库防误覆盖\n  ---\n  duration_ms: 1082.302042\n  type: 'test'\n  ...\n# TCP listen denied; checking real HTTP handler over stdio\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1205.176209",
+      "output": "TAP version 13\n# Subtest: 前端热更新路径白名单精确拦截非程序文件与路径穿越\nok 1 - 前端热更新路径白名单精确拦截非程序文件与路径穿越\n  ---\n  duration_ms: 2.099541\n  type: 'test'\n  ...\n# Subtest: local_server.py 绿色版热更新端到端：白名单校验 + 原子写入 + Git开发库防误覆盖\nok 2 - local_server.py 绿色版热更新端到端：白名单校验 + 原子写入 + Git开发库防误覆盖\n  ---\n  duration_ms: 197.040667\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 275.464333",
       "runtime": "node"
     }
   ]

@@ -217,14 +217,14 @@ flowchart TD
 | 12/2 16:00 | 全员 + 像素美术 | 拿 `15 / 21 / 17` 对齐角色比例、动画帧分工与 AI 使用边界 |
 | 样房实测期 | 程序 + 策划 | 实测高/宽跨度、虾射程、水上/水下阻力与 `R` 复位细则 |
 
-# 12/2 夜间金版量产成果总览 <!-- atlas:overnight-gold-1202 -->
-## 四套可玩实机工程与全库 20 模块 CI 总览 <!-- atlas:overnight-builds -->
-- [核心][已验通] 六幕金版 Godot Demo：完整六幕连通 + 鲸魂 Boss 头部判伤/躯干可穿追逐 + 三灵变三骸镜像反转，已集成 8 语种、Steam Deck 手柄 8 向瞄准、Celeste 级无障碍辅助、色盲 2×2 纹样 Shader、双语听障字幕与 16 项成就/速通计时，主机真机通过 `GODOT_SIX_ACT_PASS` 与 `GODOT_GOLD_EDITION_PASS`（`Godot4_鲸魂曲原型工程/project.godot`）。 <!-- atlas:ov-godot-gold -->
-- [核心][已验通] 30 房全图灰盒与手感实验室：蓝图一键编译 `R01`–`R30` + `SEA`（57 门 / 13,518 瓦片格，支持 `M` 小地图瞬移、`Tab` 七问、`P` 相位、`G` 标尺，通过 `GODOT_30_ROOMS_PASS`）；另有 F1–F4 四靶场 16 滑块实时调参沙盒与轨迹残影，一键导出 `physics_tuned.json`（通过 `GODOT_TUNING_LAB_PASS`）。 <!-- atlas:ov-godot-30-lab -->
+# 12/2 夜间白金版量产与联动闭环成果总览 <!-- atlas:overnight-gold-1202 -->
+## 四套实机工程、8 大像素着色器与全库 22 模块 CI 总览 <!-- atlas:overnight-builds -->
+- [核心][已验通] 六幕白金版 Godot Demo：完整六幕连通 + 鲸魂 Boss 头部判伤/躯干可穿追逐 + 三灵变三骸镜像反转，现已逐字挂载 8 大原生像素氛围着色器、接入盲测 JSONL/CSV 真实遥测记录仪（直连官方 Playtest 诊断分析器），并完整集成 8 语种、Steam Deck 手柄、无障碍辅助、色盲纹样与 16 项成就，宿主机真机通过 `GODOT_PLATINUM_PASS`（`Godot4_鲸魂曲原型工程/project.godot`）。 <!-- atlas:ov-godot-gold -->
+- [核心][已验通] 30 房实景连通工程与手感实验室：`R01`–`R30` + `SEA` 现已升级为完整实景探索工程（90 层六幕视差、90 只氛围生物、5 只追踪深渊巨眼、`R26` 三灵变三骸镜像反转、全套真实机关与第六幕鲸魂追逐 + 3 次断后阻挡，通过 `GODOT_30_ROOMS_PASS` 与 `GODOT_30_RICH_PASS`）；配套 F1–F4 手感调参沙盒一键导出 `physics_tuned.json`（`GODOT_TUNING_LAB_PASS`）。 <!-- atlas:ov-godot-30-lab -->
 - [核心][已验通] 51 房网页金版与互动官网：浏览器工坊接入 18 张真像素 PNG、39 条 Ogg Opus 音轨（含海岸结局第 7 曲）、8 语种、HTML5 手柄与色盲纹样，51/51 房回放 0 死亡通关；同步交付 24.87 MB 可直传 Itch.io 的互动官网包与最新队友绿色版 ZIP。 <!-- atlas:ov-web-gold -->
-- [已验通] 全库 20 模块 CI 质量门禁：实跑 20/20 模块、27/27 项（含全部 8 个 Godot 真机探针）0 失败全绿；附 30 房飞书策划蓝图（210/210 七问 + 82 段 60Hz 标尺）、8 语本地化（672 项 0 超宽）、Press Kit / 盲测遥测分析器与四角色实操手册（`工程化CI与团队开发规范/00_鲸魂曲_全库资产总目录与晨起收菜总报告.md`）。 <!-- atlas:ov-ci-all -->
+- [已验通] 全库 22 模块 CI 与单一真源联动引擎：宿主机全量实跑 **22/22 模块、29/29 项（含全部 9 个 Godot 4.4.1 真机探针）0 失败全绿**；新增 `sync_assets_to_builds.py`（133 源文件 → 312 条下游映射 0 漂移 `SSOT_SYNC_PASS`，支持 `--from-tuned` 一键下发调参手感）与独立 8 大像素着色器展厅（`GODOT_SHADERS_PASS`）。 <!-- atlas:ov-ci-all -->
 
-## 生产级像素精灵、瓦片、Boss、VFX 与色盲实测检视图 <!-- atlas:overnight-visuals -->
+## 生产级像素精灵、瓦片、Boss、VFX、色盲与 8 大着色器检视图 <!-- atlas:overnight-visuals -->
 ![主角四形态像素精灵帧总览（4表 / 14动作 / 52帧 / Godot .tres 验通）](/Users/zongyi/Workspace/鲸鱼体内探索/美术精灵动画帧包/00_全套动画帧总览检视图.png)
 
 ![2×2 墙面 AutoTile（200格）+ 流体 + 机关道具 + 六幕 18 层无缝视差总览](/Users/zongyi/Workspace/鲸鱼体内探索/场景瓦片与视差背景包/00_瓦片与视差总览检视图.png)
@@ -234,6 +234,8 @@ flowchart TD
 ![全套 12 段 68 帧像素 VFX + 3 血半心/护盾心 HUD + 320×96 标题像素 Logo 总览](/Users/zongyi/Workspace/鲸鱼体内探索/特效粒子与UI像素资产包/00_VFX与UI资产总览检视图.png)
 
 ![2×2 材质三大色盲（红/绿/蓝盲）与灰度可读性科学实测检视图（配高对比纹样 Shader）](/Users/zongyi/Workspace/鲸鱼体内探索/手柄无障碍与成就套件/colorblind_audit/00_2x2材质三大色盲与灰度可读性检视图.png)
+
+![8 大原生像素氛围着色器 4×2 关/开效果对比总览图（海面光斑/胃酸荧光/气流/心跳/大脑倒影/鲸魂/顿帧/海岸破晓）](/Users/zongyi/Workspace/鲸鱼体内探索/Godot4_像素着色器与氛围特效库/00_八大像素着色器效果对比总览图.png)
 
 ## 出海宣发、60s 预告片、7 曲原声专辑与双版 16:9 路演画册 <!-- atlas:overnight-launch -->
 - [已验通] 视听与宣发全套成品：38 条游戏内音频（-18 LUFS-I）+ 7 曲完整编曲数字原声带专辑（FLAC+320kbps MP3，-14.0 LUFS-I，含全新第 7 曲《海岸破晓尾声》）+ 60 秒 1080p MP4 首曝预告片（00:38–00:40 精确 2 秒死寂反转接鲸吼）+ 6 张 Steam 循环 GIF + 中英双版 12 页 16:9 路演 Pitch Deck & 美术设定画册 PDF（末页内嵌 51 房离线试玩包）。 <!-- atlas:ov-media-summary -->
