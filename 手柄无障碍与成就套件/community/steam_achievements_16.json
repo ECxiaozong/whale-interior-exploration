@@ -1,0 +1,310 @@
+{
+  "icon_atlas": "achievement_icons.png",
+  "rect_format": "x,y,width,height (pixels, top-left)",
+  "achievements": [
+    {
+      "api_name": "WR_ACT_01",
+      "name": {
+        "en": "Between the Teeth",
+        "zh_CN": "齿间行"
+      },
+      "description": {
+        "en": "Complete Act 1 (Mouth).",
+        "zh_CN": "完成第1幕「口腔」。"
+      },
+      "hidden": false,
+      "condition": "act_end:R04",
+      "icon_rect": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ACT_02",
+      "name": {
+        "en": "The Lock Opens",
+        "zh_CN": "胃闸开"
+      },
+      "description": {
+        "en": "Complete Act 2 (Stomach).",
+        "zh_CN": "完成第2幕「胃囊」。"
+      },
+      "hidden": false,
+      "condition": "act_end:R10",
+      "icon_rect": [
+        64,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ACT_03",
+      "name": {
+        "en": "Breath Held",
+        "zh_CN": "留一口气"
+      },
+      "description": {
+        "en": "Complete Act 3 (Lung).",
+        "zh_CN": "完成第3幕「肺气道」。"
+      },
+      "hidden": false,
+      "condition": "act_end:R16",
+      "icon_rect": [
+        128,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ACT_04",
+      "name": {
+        "en": "Between Beats",
+        "zh_CN": "心跳之间"
+      },
+      "description": {
+        "en": "Complete Act 4 (Heart).",
+        "zh_CN": "完成第4幕「心室」。"
+      },
+      "hidden": false,
+      "condition": "act_end:R21",
+      "icon_rect": [
+        192,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ACT_05",
+      "name": {
+        "en": "Dream Severed",
+        "zh_CN": "梦断"
+      },
+      "description": {
+        "en": "Complete Act 5 (Brain).",
+        "zh_CN": "完成第5幕「大脑」。"
+      },
+      "hidden": true,
+      "condition": "act_end:R26",
+      "icon_rect": [
+        0,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ACT_06",
+      "name": {
+        "en": "Back to Sea",
+        "zh_CN": "重返海面"
+      },
+      "description": {
+        "en": "Complete Act 6 (Requiem).",
+        "zh_CN": "完成第6幕「归途」。"
+      },
+      "hidden": true,
+      "condition": "act_end:R30",
+      "icon_rect": [
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_RECOIL",
+      "name": {
+        "en": "Kickback",
+        "zh_CN": "后坐力"
+      },
+      "description": {
+        "en": "Recoil off a hard wall.",
+        "zh_CN": "用虾枪在硬壁上反冲。"
+      },
+      "hidden": false,
+      "condition": "shrimp_shoot_hard",
+      "icon_rect": [
+        128,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_MUFFLED",
+      "name": {
+        "en": "Swallowed Sound",
+        "zh_CN": "闷响"
+      },
+      "description": {
+        "en": "Fire into an absorbing wall.",
+        "zh_CN": "命中吸能软壁。"
+      },
+      "hidden": false,
+      "condition": "shrimp_shoot_soft_muffled",
+      "icon_rect": [
+        192,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_CLING",
+      "name": {
+        "en": "Suction Cup",
+        "zh_CN": "吸盘"
+      },
+      "description": {
+        "en": "Attach to a wall with the octopus crown.",
+        "zh_CN": "用章鱼头冠吸住墙面。"
+      },
+      "hidden": false,
+      "condition": "octo_cling",
+      "icon_rect": [
+        0,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_SLIP",
+      "name": {
+        "en": "Lost Grip",
+        "zh_CN": "滑手"
+      },
+      "description": {
+        "en": "Slip on a mucus wall.",
+        "zh_CN": "在黏液墙上打滑。"
+      },
+      "hidden": false,
+      "condition": "octo_slip_mucus",
+      "icon_rect": [
+        64,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_INFLATE",
+      "name": {
+        "en": "A Little Rounder",
+        "zh_CN": "鼓成一团"
+      },
+      "description": {
+        "en": "Inflate the pufferfish.",
+        "zh_CN": "成功鼓起河豚。"
+      },
+      "hidden": false,
+      "condition": "puffer_inflate",
+      "icon_rect": [
+        128,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ORANGE",
+      "name": {
+        "en": "Citrus Peel",
+        "zh_CN": "一瓣橘子"
+      },
+      "description": {
+        "en": "Eat an orange.",
+        "zh_CN": "吃下一颗橘子。"
+      },
+      "hidden": false,
+      "condition": "orange_eaten",
+      "icon_rect": [
+        192,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ANCHOR",
+      "name": {
+        "en": "Weigh Anchor",
+        "zh_CN": "起锚"
+      },
+      "description": {
+        "en": "Pull the final rusted anchor free.",
+        "zh_CN": "拔出终门的锈锚。"
+      },
+      "hidden": true,
+      "condition": "anchor_pulled",
+      "icon_rect": [
+        0,
+        192,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_COMPASS",
+      "name": {
+        "en": "Eight Bearings",
+        "zh_CN": "八面回声"
+      },
+      "description": {
+        "en": "Fire in all eight directions in one play session.",
+        "zh_CN": "在一次游戏会话内朝八个方向各开一枪。"
+      },
+      "hidden": false,
+      "condition": "unique_shot_sectors=8",
+      "icon_rect": [
+        64,
+        192,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_UNBROKEN",
+      "name": {
+        "en": "An Unbroken Thread",
+        "zh_CN": "命线未断"
+      },
+      "description": {
+        "en": "Reach the sea without dying in this run.",
+        "zh_CN": "本轮零死亡完成全程。"
+      },
+      "hidden": true,
+      "condition": "finish:deaths=0",
+      "icon_rect": [
+        128,
+        192,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_UNDERTOW",
+      "name": {
+        "en": "Beat the Undertow",
+        "zh_CN": "抢在退潮前"
+      },
+      "description": {
+        "en": "Finish all thirty rooms in under 30 minutes of IGT.",
+        "zh_CN": "以低于30分钟的游戏内计时走完30房。"
+      },
+      "hidden": false,
+      "condition": "finish:igt_ms<1800000",
+      "icon_rect": [
+        192,
+        192,
+        64,
+        64
+      ]
+    }
+  ]
+}
