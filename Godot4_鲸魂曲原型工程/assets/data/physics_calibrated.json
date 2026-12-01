@@ -1,0 +1,55 @@
+{
+  "revision": "2026-12-02-candidate-1",
+  "units": "tiles-seconds",
+  "simulation_hz": 60,
+  "tile_px": 16,
+  "movement": {
+    "size_tiles": 1.0,
+    "gravity": 46.0,
+    "walk_speed": 6.8,
+    "fall_speed": 22.0,
+    "jump_speed": 17.0
+  },
+  "shrimp": {
+    "air_tiles": 3.0,
+    "hard_tiles": 5.0,
+    "reach_tiles": 2.5,
+    "hitstop_frames": 2,
+    "pulse_frames": 10,
+    "cooldown_frames": 8,
+    "box_slide_tiles": 3.0,
+    "box_slide_speed": 14.0
+  },
+  "puffer": {
+    "size_tiles": 1.5,
+    "walk_speed": 4.8,
+    "fall_gravity": 7.0,
+    "fall_speed": 2.5,
+    "recoil_scale": 0.75
+  },
+  "water": {
+    "gravity": 30.0,
+    "fall_speed": 7.0,
+    "walk_speed": 3.4,
+    "jump_speed": 14.8,
+    "vertical_drag_per_s": 2.4,
+    "recoil_scale": 0.6,
+    "buoyancy": 32.0,
+    "surface_height_cap_tiles": 10.0,
+    "exit_height_per_depth": 1.0
+  },
+  "octopus": {
+    "contact_reach_tiles": 0.18,
+    "cling_speed": 2.6,
+    "release_seconds": 0.22
+  },
+  "health": {
+    "invulnerability_seconds": 0.8
+  },
+  "calibration": {
+    "ledge_inset_tiles": 0.5,
+    "timing_margin_tiles": 0.5,
+    "abyss_drop_tiles": [0, 2, 4],
+    "float_depth_tiles": [0, 2, 4, 6, 9, 12]
+  }
+}

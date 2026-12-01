@@ -1,0 +1,241 @@
+{
+  "image": "ambient_creatures_sheet.png",
+  "size": [
+    64,
+    64
+  ],
+  "cell_size": [
+    16,
+    16
+  ],
+  "columns": 4,
+  "rows": 4,
+  "origin": "top_left",
+  "units": "pixels",
+  "anchor_px": [
+    8,
+    8
+  ],
+  "animations": {
+    "jellyfish": {
+      "row": 0,
+      "fps": 5,
+      "loop": true,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        },
+        {
+          "rect": [
+            16,
+            0,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        },
+        {
+          "rect": [
+            32,
+            0,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        },
+        {
+          "rect": [
+            48,
+            0,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        }
+      ]
+    },
+    "bone_crab": {
+      "row": 1,
+      "fps": 7,
+      "loop": true,
+      "frames": [
+        {
+          "rect": [
+            0,
+            16,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        },
+        {
+          "rect": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        },
+        {
+          "rect": [
+            32,
+            16,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        },
+        {
+          "rect": [
+            48,
+            16,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        }
+      ]
+    },
+    "phosphor": {
+      "row": 2,
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        {
+          "rect": [
+            0,
+            32,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        },
+        {
+          "rect": [
+            16,
+            32,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        },
+        {
+          "rect": [
+            32,
+            32,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        },
+        {
+          "rect": [
+            48,
+            32,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        }
+      ]
+    },
+    "bubble_column": {
+      "row": 3,
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        {
+          "rect": [
+            0,
+            48,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        },
+        {
+          "rect": [
+            16,
+            48,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        },
+        {
+          "rect": [
+            32,
+            48,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        },
+        {
+          "rect": [
+            48,
+            48,
+            16,
+            16
+          ],
+          "anchor_px": [
+            8,
+            8
+          ]
+        }
+      ]
+    }
+  }
+}

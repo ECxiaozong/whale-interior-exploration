@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Validate the portable source tree. Optionally import and run physics in Godot 4.4.1."""
+import argparse
+import base64
+import hashlib
+import json
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import wave
+import zlib
+from pathlib import Path
+from functools import lru_cache
+
+ROOT = Path(__file__).resolve().parent
+ACTS = ("act1_mouth", "act2_stomach", "act3_lung", "act4_heart", "act5_brain", "act6_requiem")
+ROOMS = ("room_01_mouth_teeth", "room_02_stomach_acid_cliff", "room_03_brain_mirror")
+SHEETS = {"hippo_base_sheet": 32, "hippo_puffer_sheet": 48,
+          "shrimp_claw_vfx_sheet": 48, "octopus_hat_cling_sheet": 32}
+COPY = "assets/data/03_海外提交英文与中英双语UI文案包.json"
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(str(reason))
+
+
+@lru_cache(maxsize=None)
+def entries(folder):
+    return {entry.name for entry in folder.iterdir()}
+
+
+def resource(name):
+    path = ROOT / name
+    require(path.resolve().is_relative_to(ROOT), f"External resource: {name}")
+    require(path.is_file(), f"Missing resource: {name}")
+    folder = ROOT
+    for part in path.relative_to(ROOT).parts:
+        require(part in entries(folder), f"Resource path case mismatch: {name}")
+        folder = folder / part
+    return path
+
+
+def document(name):
+    return json.loads(resource(name).read_text(encoding="utf-8"))
+
+
+def read_png(path):
+    data = path.read_bytes()
+    require(data[:8] == b"\x89PNG\r\n\x1a\n", path)
+    at, compressed = 8, bytearray()
+    width = height = 0
+    while at < len(data):
+        length, tag = struct.unpack_from(">I4s", data, at)
+        block = data[at + 8:at + 8 + length]
+        crc, = struct.unpack_from(">I", data, at + 8 + length)
+        require(zlib.crc32(tag + block) == crc, f"Bad PNG CRC: {path}")
+        at += length + 12
+        if tag == b"IHDR":
+            width, height, bits, mode, comp, filt, interlace = struct.unpack(">IIBBBBB", block)
+            require((bits, mode, comp, filt, interlace) == (8, 6, 0, 0, 0), path)
+        elif tag == b"IDAT":
+            compressed.extend(block)
+        elif tag == b"IEND":
+            require(at == len(data), path)
+            break
+    require(tag == b"IEND" and width > 0 and height > 0, path)
+    raw = zlib.decompress(compressed)
+    stride = width * 4 + 1
+    require(len(raw) == stride * height and max(raw[::stride]) <= 4, path)
+    return width, height
+
+
+def inspect_resource_file(path):
+    content = path.read_text(encoding="utf-8")
+    for name in re.findall(r'res://([^"\s]+)', content):
+        resource(name)
+    if path.suffix not in {".tscn", ".tres"}:
+        return
+    for name in re.findall(r'\[ext_resource [^\]]*?path="([^"]+)"', content):
+        require(name.startswith("res://"), f"Unresolved path in {path}: {name}")
+    for kind, decl in [("Ext", "ext"), ("Sub", "sub")]:
+        defs = re.findall(r'\[' + decl + r'_resource [^\]]+ id="([^"]+)"\]', content)
+        uses = re.findall(kind + r'Resource\("([^"]+)"\)', content)
+        require(len(set(defs)) == len(defs) and set(uses) <= set(defs), f"Resource IDs: {path}")
+    nodes = set()
+    for line in re.findall(r'^\[node [^\n]+', content, re.M):
+        name = re.search(r'name="([^"]+)"', line)[1]
+        parent = re.search(r'parent="([^"]+)"', line)
+        if parent:
+            require(parent[1] in nodes, f"Missing parent: {path}/{parent[1]}")
+        node = "." if not parent else (name if parent[1] == "." else parent[1] + "/" + name)
+        require(node not in nodes, f"Duplicate scene node {path}/{node}")
+        nodes.add(node)
+
+
+def verify_audio():
+    catalog = document("assets/audio/audio_manifest.json")
+    base = Path("assets/audio")
+    resource(base / catalog["integration_guide"])
+    indexed = set()
+    for clip in catalog["assets"]:
+        path = resource(base / clip["path"])
+        require(path not in indexed, path)
+        indexed.add(path)
+        require(hashlib.sha256(path.read_bytes()).hexdigest() == clip["sha256"], f"WAV hash: {path}")
+        with wave.open(str(path), "rb") as stream:
+            require((stream.getnchannels(), stream.getsampwidth(), stream.getframerate(), stream.getnframes())
+                    == (clip["channels"], 2, 44100, clip["frames"]), f"WAV format: {path}")
+        expected = {"start_frame": 0, "end_frame_exclusive": clip["frames"]}
+        require(clip["loop"] == (expected if path.parent.name == "bgm" else None), f"Loop: {path}")
+    require(indexed == set((ROOT / base).rglob("*.wav")), "Manifest/file mismatch")
+    require(sum(path.parent.name == "bgm" for path in indexed) == 6 and len(indexed) == 38, "Audio count")
+    scripts = "\n".join(p.read_text() for p in (ROOT / "scripts").glob("*.gd"))
+    for path in indexed:
+        if path.parent.name == "sfx":
+            require(f'"{path.stem}"' in scripts, f"Unbound SFX: {path.stem}")
+
+
+def verify_art(dimensions):
+    frame_count = 0
+    for sheet, cell in SHEETS.items():
+        base = Path("assets/sprites")
+        data = document(base / (sheet + ".json"))
+        size = dimensions[resource(base / data["image"])]
+        require(list(size) == data["size"] and data["cell_size"] == [cell, cell], sheet)
+        tres = resource(base / (sheet + ".tres")).read_text()
+        for anim, info in data["animations"].items():
+            require(f'&"{anim}"' in tres, f"Missing animation: {anim}")
+            for frame in info["frames"]:
+                x, y, w, h = frame["rect"]
+                require(0 <= x <= size[0]-w and 0 <= y <= size[1]-h, sheet)
+                require(f"Rect2i({x}, {y}, {w}, {h})" in tres, f"{sheet}/{anim} {frame}")
+                frame_count += 1
+    require(frame_count == 52, f"Core animation frames: {frame_count}")
+    for act in ACTS:
+        folder = Path("assets/environment/parallax") / act
+        scene = resource(folder / "parallax.tscn").read_text()
+        for layer in ("far", "mid", "near"):
+            require(dimensions[resource(folder / f"bg_{layer}.png")] == (320, 180), act)
+        require(scene.count('type="Parallax2D"') >= 3 and scene.count("repeat_size = Vector2(320, 0)") >= 3, act)
+    props = document("assets/environment/props/props_sheet.json")
+    atlas = resource(Path("assets/environment/props") / props["image"])
+    require(tuple(props["size"]) == dimensions[atlas], "Prop atlas dimensions")
+    for item in props["sprites"].values():
+        for frame in item["frames"]:
+            x, y, w, h = frame["rect"]
+            require(0 <= x <= props["size"][0]-w and 0 <= y <= props["size"][1]-h, frame)
+
+
+def verify_tiles():
+    data = resource("assets/environment/tilesets/wall_2x2_tileset.tres").read_text()
+    wall, fluid = data.split('[sub_resource type="TileSetAtlasSource" id="Fluid"]')
+    names = ["Hard Bone", "Soft Flesh", "Slick Hard", "Mucus Soft"]
+    atlas = {}
+    for source, section in enumerate((wall, fluid)):
+        for x, y, name in re.findall(r'(?m)^(\d+):(\d+)/0/custom_data_2 = "([^"]+)"', section):
+            x, y = int(x), int(y)
+            atlas[source, x, y] = name
+            if source == 0:
+                m = int(x >= 10) + 2 * int(y >= 5)
+                require(name == names[m], name)
+                prefix = f"{x}:{y}/0/"
+                for idx, expected in enumerate((m in (0, 2), m in (0, 1))):
+                    active = f"{prefix}custom_data_{idx} = true" in section.splitlines()
+                    require(active == expected, f"Tile material flags: {name} {x}:{y}")
+                require(prefix + f"physics_layer_{m}/polygon_0/points" in section, name)
+    require(len(atlas) == 204, "Wall and fluid atlas cell count")
+    for n, room in enumerate(ROOMS, 1):
+        scene = resource(f"scenes/rooms/{room}.tscn").read_text()
+        layers = {}
+        for block in re.split(r"(?m)(?=^\[node )", scene):
+            header = re.match(r'^\[node name="([^"]+)" type="TileMapLayer"', block)
+            if not header:
+                continue
+            name = header[1]
+            packed = re.search(r'tile_map_data = PackedByteArray\("([^"]+)"\)', block)
+            require(packed, name)
+            raw = base64.b64decode(packed[1], validate=True)
+            require(raw[:2] == b"\0\0" and len(raw) % 12 == 2, name)
+            cells = {}
+            for x, y, src, ax, ay, alt in struct.iter_unpack("<hhHHHH", raw[2:]):
+                require((x, y) not in cells and alt == 0, name)
+                cells[x, y] = atlas[src, ax, ay]
+            layers[name] = cells
+        require(bool(layers["Terrain"]), room)
+        if n == 2:
+            require(set(names) <= set(layers["Terrain"].values()), "Missing playable material")
+        if n == 3:
+            require(layers["HiddenBone"] == layers["ReflectedBone"] and
+                    set(layers["HiddenBone"].values()) == {"Hard Bone"}, "Mirror geometry mismatch")
+
+
+def verify():
+    project = resource("project.godot").read_text()
+    for setting in ('run/main_scene="res://scenes/main.tscn"', 'viewport_width=320', 'viewport_height=180',
+                    'window_width_override=1280', 'window_height_override=720', 'scale_mode="integer"',
+                    'default_texture_filter=0', 'physics_ticks_per_second=60'):
+        require(setting in project, setting)
+    files = [p for p in ROOT.rglob("*") if p.is_file() and
+             not any(part.startswith(".") for part in p.relative_to(ROOT).parts)]
+    for path in files:
+        require(not path.is_symlink(), f"External link: {path}")
+        if path.suffix in {".gd", ".tscn", ".tres", ".gdshader", ".godot", ".json"}:
+            inspect_resource_file(path)
+        if path.suffix == ".json":
+            json.loads(path.read_text(encoding="utf-8"))
+    dimensions = {path: read_png(path) for path in files if path.suffix == ".png"}
+    verify_art(dimensions)
+    verify_audio()
+    verify_tiles()
+    copy = document(COPY)
+    require(copy["default_locale"] == "en", "Default language")
+    for entry in copy["strings"].values():
+        require(all(entry.get(lang) for lang in ("en", "zh_CN")), entry)
+    for file in (ROOT / "scripts").glob("*.gd"):
+        for key in re.findall(r'"((?:slice|ui|act|mouth|stomach|heart|lung|altar|brain)\.[\w.]+)"', file.read_text()):
+            require(key in copy["strings"], f"Missing UI key: {key}")
+    cfg = document("assets/data/physics_calibrated.json")
+    require(cfg["tile_px"] == 16 and cfg["simulation_hz"] == 60 and cfg["shrimp"]["hitstop_frames"] == 2, cfg)
+    resource("assets/data/02_Godot4_玩家控制器与2x2材质原型.gd")
+    resource("tests/verify_vertical_slice.gd")
+    print(f"STATIC_SLICE_PASS | {len(dimensions)} PNG | 52 animation frames | 38 verified WAV | "
+          "204 atlas cells | 3 rooms | EN + zh_CN", flush=True)
+
+
+def run_engine(binary):
+    binary = shutil.which(binary) or str(Path(binary).expanduser().resolve())
+    for args in (["--import"], ["--script", "res://tests/verify_vertical_slice.gd"]):
+        command = [binary, "--headless", "--path", str(ROOT), *args]
+        proc = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, errors="replace", timeout=180)
+        print(proc.stdout, end="")
+        if proc.returncode in (-6, 134):
+            raise RuntimeError("Godot stopped with SIGABRT. On sandboxed macOS, check the crash report "
+                               "for _RegisterApplication; run --godot on the host to verify physics.")
+        require(proc.returncode == 0 and not re.search(r"(?:SCRIPT ERROR|ERROR):", proc.stdout), command)
+        if "--script" in args:
+            require("GODOT_SLICE_PASS" in proc.stdout.splitlines(), "Missing engine pass marker")
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--godot", nargs="?", const="godot", metavar="EXECUTABLE")
+    options = cli.parse_args()
+    try:
+        verify()
+        if options.godot:
+            run_engine(options.godot)
+        else:
+            print("Engine check optional: python3 validate_project.py --godot /path/to/Godot")
+    except (OSError, ValueError, KeyError, struct.error, zlib.error, wave.Error,
+            RuntimeError, subprocess.TimeoutExpired) as exc:
+        sys.exit(f"Validation failed: {exc}")
+

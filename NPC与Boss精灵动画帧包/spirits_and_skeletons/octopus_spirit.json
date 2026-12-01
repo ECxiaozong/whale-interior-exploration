@@ -1,0 +1,272 @@
+{
+  "image": "octopus_spirit_sheet.png",
+  "size": [
+    128,
+    160
+  ],
+  "cell_size": [
+    32,
+    32
+  ],
+  "columns": 4,
+  "rows": 5,
+  "origin": "top_left",
+  "units": "pixels",
+  "anchor_px": [
+    16,
+    31
+  ],
+  "animations": {
+    "idle": {
+      "row": 0,
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            32,
+            0,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            64,
+            0,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            96,
+            0,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        }
+      ]
+    },
+    "cheer": {
+      "row": 1,
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "rect": [
+            0,
+            32,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            32,
+            32,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            64,
+            32,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            96,
+            32,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        }
+      ]
+    },
+    "hold_boss": {
+      "row": 2,
+      "fps": 9,
+      "loop": true,
+      "frames": [
+        {
+          "rect": [
+            0,
+            64,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            32,
+            64,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            64,
+            64,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            96,
+            64,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        }
+      ]
+    },
+    "skeleton_reveal": {
+      "row": 3,
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "rect": [
+            0,
+            96,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            32,
+            96,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            64,
+            96,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            96,
+            96,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        }
+      ]
+    },
+    "skeleton_idle": {
+      "row": 4,
+      "fps": 3,
+      "loop": true,
+      "frames": [
+        {
+          "rect": [
+            0,
+            128,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            32,
+            128,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        }
+      ]
+    }
+  }
+}

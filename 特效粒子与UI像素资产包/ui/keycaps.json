@@ -1,0 +1,275 @@
+{
+  "image": "keycaps_sheet.png",
+  "size": [
+    184,
+    32
+  ],
+  "origin": "top_left",
+  "units": "pixels",
+  "filter": "nearest",
+  "cell_sizes": [
+    [
+      16,
+      16
+    ],
+    [
+      24,
+      16
+    ]
+  ],
+  "grid_unit": [
+    8,
+    16
+  ],
+  "keys": {
+    "W": {
+      "size": [
+        16,
+        16
+      ],
+      "frames": {
+        "normal": {
+          "rect": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "pressed": {
+          "rect": [
+            0,
+            16,
+            16,
+            16
+          ]
+        }
+      },
+      "copy_key": "controls.climb"
+    },
+    "A": {
+      "size": [
+        16,
+        16
+      ],
+      "frames": {
+        "normal": {
+          "rect": [
+            16,
+            0,
+            16,
+            16
+          ]
+        },
+        "pressed": {
+          "rect": [
+            16,
+            16,
+            16,
+            16
+          ]
+        }
+      },
+      "copy_key": "controls.move"
+    },
+    "S": {
+      "size": [
+        16,
+        16
+      ],
+      "frames": {
+        "normal": {
+          "rect": [
+            32,
+            0,
+            16,
+            16
+          ]
+        },
+        "pressed": {
+          "rect": [
+            32,
+            16,
+            16,
+            16
+          ]
+        }
+      },
+      "copy_key": "controls.climb"
+    },
+    "D": {
+      "size": [
+        16,
+        16
+      ],
+      "frames": {
+        "normal": {
+          "rect": [
+            48,
+            0,
+            16,
+            16
+          ]
+        },
+        "pressed": {
+          "rect": [
+            48,
+            16,
+            16,
+            16
+          ]
+        }
+      },
+      "copy_key": "controls.move"
+    },
+    "SPACE": {
+      "size": [
+        24,
+        16
+      ],
+      "frames": {
+        "normal": {
+          "rect": [
+            64,
+            0,
+            24,
+            16
+          ]
+        },
+        "pressed": {
+          "rect": [
+            64,
+            16,
+            24,
+            16
+          ]
+        }
+      },
+      "copy_key": "controls.jump"
+    },
+    "LMB": {
+      "size": [
+        16,
+        16
+      ],
+      "frames": {
+        "normal": {
+          "rect": [
+            88,
+            0,
+            16,
+            16
+          ]
+        },
+        "pressed": {
+          "rect": [
+            88,
+            16,
+            16,
+            16
+          ]
+        }
+      },
+      "copy_key": "controls.fire"
+    },
+    "E": {
+      "size": [
+        16,
+        16
+      ],
+      "frames": {
+        "normal": {
+          "rect": [
+            104,
+            0,
+            16,
+            16
+          ]
+        },
+        "pressed": {
+          "rect": [
+            104,
+            16,
+            16,
+            16
+          ]
+        }
+      },
+      "copy_key": "controls.inflate"
+    },
+    "SHIFT": {
+      "size": [
+        24,
+        16
+      ],
+      "frames": {
+        "normal": {
+          "rect": [
+            120,
+            0,
+            24,
+            16
+          ]
+        },
+        "pressed": {
+          "rect": [
+            120,
+            16,
+            24,
+            16
+          ]
+        }
+      },
+      "copy_key": "controls.cling"
+    },
+    "R": {
+      "size": [
+        16,
+        16
+      ],
+      "frames": {
+        "normal": {
+          "rect": [
+            144,
+            0,
+            16,
+            16
+          ]
+        },
+        "pressed": {
+          "rect": [
+            144,
+            16,
+            16,
+            16
+          ]
+        }
+      },
+      "copy_key": "controls.reset"
+    },
+    "ESC": {
+      "size": [
+        24,
+        16
+      ],
+      "frames": {
+        "normal": {
+          "rect": [
+            160,
+            0,
+            24,
+            16
+          ]
+        },
+        "pressed": {
+          "rect": [
+            160,
+            16,
+            24,
+            16
+          ]
+        }
+      }
+    }
+  }
+}

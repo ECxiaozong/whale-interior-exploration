@@ -1,0 +1,86 @@
+[gd_resource type="Theme" load_steps=8 format=3]
+
+[ext_resource type="Texture2D" path="ui_panels_ninepatch.png" id="sheet"]
+
+[sub_resource type="StyleBoxTexture" id="bone_panel"]
+texture = ExtResource("sheet")
+region_rect = Rect2(0, 0, 24, 24)
+texture_margin_left = 8.0
+content_margin_left = 8.0
+texture_margin_top = 8.0
+content_margin_top = 8.0
+texture_margin_right = 8.0
+content_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="altar_panel"]
+texture = ExtResource("sheet")
+region_rect = Rect2(24, 0, 24, 24)
+texture_margin_left = 8.0
+content_margin_left = 8.0
+texture_margin_top = 8.0
+content_margin_top = 8.0
+texture_margin_right = 8.0
+content_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="mirror_panel"]
+texture = ExtResource("sheet")
+region_rect = Rect2(48, 0, 24, 24)
+texture_margin_left = 8.0
+content_margin_left = 8.0
+texture_margin_top = 8.0
+content_margin_top = 8.0
+texture_margin_right = 8.0
+content_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="normal"]
+texture = ExtResource("sheet")
+region_rect = Rect2(0, 24, 24, 24)
+texture_margin_left = 8.0
+content_margin_left = 8.0
+texture_margin_top = 8.0
+content_margin_top = 8.0
+texture_margin_right = 8.0
+content_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="hover"]
+texture = ExtResource("sheet")
+region_rect = Rect2(24, 24, 24, 24)
+texture_margin_left = 8.0
+content_margin_left = 8.0
+texture_margin_top = 8.0
+content_margin_top = 8.0
+texture_margin_right = 8.0
+content_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="pressed"]
+texture = ExtResource("sheet")
+region_rect = Rect2(48, 24, 24, 24)
+texture_margin_left = 8.0
+content_margin_left = 8.0
+texture_margin_top = 8.0
+content_margin_top = 8.0
+texture_margin_right = 8.0
+content_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 8.0
+
+[resource]
+AltarPanel/base_type = &"PanelContainer"
+MirrorPanel/base_type = &"PanelContainer"
+Panel/styles/panel = SubResource("bone_panel")
+PanelContainer/styles/panel = SubResource("bone_panel")
+AltarPanel/styles/panel = SubResource("altar_panel")
+MirrorPanel/styles/panel = SubResource("mirror_panel")
+Button/styles/normal = SubResource("normal")
+Button/styles/hover = SubResource("hover")
+Button/styles/pressed = SubResource("pressed")

@@ -1,0 +1,578 @@
+{
+  "game": {
+    "en": "Whale Requiem",
+    "zh_CN": "鲸魂曲"
+  },
+  "default_locale": "en",
+  "fallback_locale": "en",
+  "locales": [
+    "en",
+    "zh_CN"
+  ],
+  "integration": {
+    "target": "Release-design copy for the keyboard-and-mouse game. Bind only to scenes, actions and save states present in the build.",
+    "lookup": "strings[id][selected_locale], then strings[id][fallback_locale]. Keep the selected locale when changing scenes. Refresh visible labels and hints when it changes.",
+    "language_menu": [
+      "ui.english",
+      "ui.chinese"
+    ],
+    "bindings": {
+      "move": "A/D",
+      "vertical": "W/S",
+      "jump": "Space",
+      "fire": {
+        "en": "Left Mouse Button",
+        "zh_CN": "鼠标左键"
+      },
+      "inflate": "E",
+      "cling": "Shift",
+      "reset": "R"
+    },
+    "interpolation": "Replace named braces with localized key labels at display time. For hud.health_value pass numeric current and max (0.5 increments, max 3). Show only the selected language.",
+    "visibility": {
+      "menus": "Only show Continue with a readable save, the exit warning when progress will be lost, and Quit where supported.",
+      "tutorials": "Show one hint at a time. Introduce each input at its first safe use. Show the reset hint at the first box puzzle. Reveal puzzle solutions only on a requested hint or after repeated attempts.",
+      "water": "Enable water, float and deep hints only in a clear-water room with the matching movement implemented.",
+      "altar": "Bind saved, full and respawn independently to successful events. White and red are optional descriptive captions. Show rest or spirit only when the build offers the corresponding interaction. Let the input system supply any interaction key.",
+      "brain": "Let the player see the reflected bridge and take the first step in silence. Offer the bridge and rule hints only after that encounter, on request.",
+      "ending": "Show return hints only in a build containing the chase. Delay the last caption until after escape. Use ui.end after the final shot if the edit needs an end card."
+    }
+  },
+  "cinematics": {
+    "default_mode": "wordless",
+    "optional_mode": "minimal",
+    "playback": "In wordless mode show no caption or text panel. In minimal mode show the caption_key once at the indicated shot. Shot notes are for production only.",
+    "acts": [
+      {
+        "act": 1,
+        "stage": "Mouth",
+        "shot": "Hold on daylight between the teeth. Their slow bite blocks the way back.",
+        "caption_key": "act.01"
+      },
+      {
+        "act": 2,
+        "stage": "Stomach",
+        "shot": "Kneeling figures on the wall. At the white altar, the shrimp spirit joins the hippo. Hold on its dry skeleton.",
+        "caption_key": "act.02"
+      },
+      {
+        "act": 3,
+        "stage": "Lungs",
+        "shot": "Follow the pufferfish spirit through a ring of ribs. Its round skeleton remains where it joined you. A distant eye tracks the hippo.",
+        "caption_key": "act.03"
+      },
+      {
+        "act": 4,
+        "stage": "Heart",
+        "shot": "The corridor contracts in time with the heart. The octopus spirit joins the hippo at the third altar, leaving an eight-armed skeleton.",
+        "caption_key": "act.04"
+      },
+      {
+        "act": 5,
+        "stage": "Brain",
+        "shot": "Keep the first bridge silent. Later the horizontal mirror splits the pink and blue dream above from bones and a blood-red altar below.",
+        "caption_key": "act.05"
+      },
+      {
+        "act": 6,
+        "stage": "Return",
+        "shot": "Breaking through the brain wakes the whale’s ghost. The octopus, pufferfish and shrimp spirits peel off in that order to hold it back. Keep every ability usable. The hippo breaks through the teeth into daylight. Cut back to the three skeletons.",
+        "caption_key": "act.06"
+      }
+    ]
+  },
+  "strings": {
+    "ui.title": {
+      "en": "Whale Requiem",
+      "zh_CN": "鲸魂曲"
+    },
+    "ui.start": {
+      "en": "Start",
+      "zh_CN": "开始"
+    },
+    "ui.continue": {
+      "en": "Continue",
+      "zh_CN": "继续游戏"
+    },
+    "ui.pause": {
+      "en": "Paused",
+      "zh_CN": "已暂停"
+    },
+    "ui.resume": {
+      "en": "Resume",
+      "zh_CN": "继续"
+    },
+    "ui.controls": {
+      "en": "Controls",
+      "zh_CN": "操作"
+    },
+    "ui.settings": {
+      "en": "Settings",
+      "zh_CN": "设置"
+    },
+    "ui.language": {
+      "en": "Language",
+      "zh_CN": "语言"
+    },
+    "ui.english": {
+      "en": "English",
+      "zh_CN": "English"
+    },
+    "ui.chinese": {
+      "en": "简体中文",
+      "zh_CN": "简体中文"
+    },
+    "ui.back": {
+      "en": "Back",
+      "zh_CN": "返回"
+    },
+    "ui.reset_room": {
+      "en": "Reset room",
+      "zh_CN": "重置本房"
+    },
+    "ui.title_screen": {
+      "en": "Title screen",
+      "zh_CN": "标题画面"
+    },
+    "ui.return_title": {
+      "en": "Return to title?",
+      "zh_CN": "返回标题画面？"
+    },
+    "ui.since_altar": {
+      "en": "Progress since your last save will be lost.",
+      "zh_CN": "上次存档后的进度将丢失。"
+    },
+    "ui.stay": {
+      "en": "Keep playing",
+      "zh_CN": "继续游戏"
+    },
+    "ui.credits": {
+      "en": "Credits",
+      "zh_CN": "制作人员"
+    },
+    "ui.quit": {
+      "en": "Quit",
+      "zh_CN": "退出游戏"
+    },
+    "ui.retry": {
+      "en": "Try again",
+      "zh_CN": "重试"
+    },
+    "ui.save_failed": {
+      "en": "Couldn't save your progress.",
+      "zh_CN": "进度保存失败。"
+    },
+    "ui.load_failed": {
+      "en": "Couldn't load your save.",
+      "zh_CN": "存档读取失败。"
+    },
+    "ui.end": {
+      "en": "The End",
+      "zh_CN": "终"
+    },
+    "controls.move": {
+      "en": "Move",
+      "zh_CN": "移动"
+    },
+    "controls.jump": {
+      "en": "Jump",
+      "zh_CN": "跳跃"
+    },
+    "controls.aim": {
+      "en": "Aim the claw",
+      "zh_CN": "瞄准虾钳"
+    },
+    "controls.fire": {
+      "en": "Fire the claw",
+      "zh_CN": "虾钳轰击"
+    },
+    "controls.inflate": {
+      "en": "Inflate / deflate",
+      "zh_CN": "鼓起／收身"
+    },
+    "controls.cling": {
+      "en": "Grip (hold)",
+      "zh_CN": "吸附（按住）"
+    },
+    "controls.climb": {
+      "en": "Climb",
+      "zh_CN": "沿墙爬行"
+    },
+    "controls.interact": {
+      "en": "Interact",
+      "zh_CN": "互动"
+    },
+    "controls.reset": {
+      "en": "Reset room",
+      "zh_CN": "重置本房"
+    },
+    "ability.shrimp": {
+      "en": "Pistol shrimp",
+      "zh_CN": "手枪虾"
+    },
+    "ability.puffer": {
+      "en": "Pufferfish",
+      "zh_CN": "河豚"
+    },
+    "ability.octopus": {
+      "en": "Octopus",
+      "zh_CN": "章鱼"
+    },
+    "hud.health": {
+      "en": "Hearts",
+      "zh_CN": "生命"
+    },
+    "hud.health_value": {
+      "en": "Hearts: {current} / {max}",
+      "zh_CN": "生命：{current}／{max}"
+    },
+    "mouth.move": {
+      "en": "{move} to walk.",
+      "zh_CN": "{move} 行走。"
+    },
+    "mouth.jump": {
+      "en": "{jump} to jump.",
+      "zh_CN": "{jump} 跳跃。"
+    },
+    "mouth.box": {
+      "en": "Walk into the box to push it.",
+      "zh_CN": "抵住箱子，往前走就能推动它。"
+    },
+    "mouth.teeth": {
+      "en": "Watch for the gap between bites.",
+      "zh_CN": "等鲸齿张开再走。"
+    },
+    "mouth.fall": {
+      "en": "A missed jump costs no hearts.",
+      "zh_CN": "跳空不会扣心。"
+    },
+    "mouth.bone": {
+      "en": "Fish bones cost one heart.",
+      "zh_CN": "碰到鱼骨刺会掉一颗心。"
+    },
+    "mouth.safe": {
+      "en": "You'll return to the last safe spot you stood on.",
+      "zh_CN": "你会回到上一个踩过的安全落脚点。"
+    },
+    "stomach.aim": {
+      "en": "Aim with the mouse. Press {fire} to fire.",
+      "zh_CN": "移动鼠标瞄准，按{fire}轰击。"
+    },
+    "stomach.recoil": {
+      "en": "Aim down and fire to launch upward.",
+      "zh_CN": "瞄准下方轰击，就能向上弹起。"
+    },
+    "stomach.brittle": {
+      "en": "Get close. Fire at the crack.",
+      "zh_CN": "靠近裂纹，朝它轰击。"
+    },
+    "stomach.bone": {
+      "en": "Bone kicks you back harder than air.",
+      "zh_CN": "打在硬骨上，比打空气弹得更远。"
+    },
+    "stomach.soft": {
+      "en": "Soft flesh absorbs the blast.",
+      "zh_CN": "软肉会吸收冲击。"
+    },
+    "stomach.air": {
+      "en": "You get one blast against air before you land.",
+      "zh_CN": "落地前只能朝空气借力一次。"
+    },
+    "stomach.cliff": {
+      "en": "Step off first. Save the blast for the gap.",
+      "zh_CN": "先走下断崖，留一发反冲过沟。"
+    },
+    "stomach.brush": {
+      "en": "Brushing a wall won't restore your air blast.",
+      "zh_CN": "擦墙不会恢复空中反冲。"
+    },
+    "stomach.plates": {
+      "en": "Both plates need weight at the same time.",
+      "zh_CN": "两块压板要同时压住。"
+    },
+    "stomach.box_shot": {
+      "en": "A blast sends you and the box in opposite directions.",
+      "zh_CN": "一发轰击能让你和箱子朝相反方向移动。"
+    },
+    "stomach.reset": {
+      "en": "Box stuck? {reset} resets this room.",
+      "zh_CN": "箱子推死了？按 {reset} 重置本房。"
+    },
+    "stomach.salt": {
+      "en": "Push the salt block into the acid to raise the raft.",
+      "zh_CN": "把盐块推入胃酸，液面会托起浮板。"
+    },
+    "stomach.orange": {
+      "en": "An orange restores one heart.",
+      "zh_CN": "一颗橘子回一颗心。"
+    },
+    "stomach.candle": {
+      "en": "The shrimp's flash can light a wick.",
+      "zh_CN": "虾钳的闪光可以点燃烛芯。"
+    },
+    "stomach.candle_door": {
+      "en": "Light every candle in this room.",
+      "zh_CN": "点亮房间里的所有蜡烛。"
+    },
+    "lung.toggle": {
+      "en": "Press {inflate} to puff up. Press it again to deflate.",
+      "zh_CN": "按 {inflate} 鼓起，再按一次收身。"
+    },
+    "lung.lift": {
+      "en": "Puff up in the rising air.",
+      "zh_CN": "在上升气流里鼓起来。"
+    },
+    "lung.land": {
+      "en": "Deflate to drop out of the current.",
+      "zh_CN": "收身就能落出气流。"
+    },
+    "lung.drift": {
+      "en": "Puff up in midair to slow your fall.",
+      "zh_CN": "在空中鼓起，能让自己慢慢落下。"
+    },
+    "lung.glide": {
+      "en": "Fire sideways while inflated to drift farther.",
+      "zh_CN": "鼓起后向侧面轰击，能在空中漂得更远。"
+    },
+    "lung.vent": {
+      "en": "Block one vent and watch the other.",
+      "zh_CN": "堵住一个风口，看看另一个。"
+    },
+    "lung.narrow": {
+      "en": "Deflate to fit through the gap.",
+      "zh_CN": "收身才能穿过窄缝。"
+    },
+    "lung.acid": {
+      "en": "While inflated, stomach acid can't hurt you.",
+      "zh_CN": "鼓起时，胃酸伤不到你。"
+    },
+    "lung.spines": {
+      "en": "While inflated, fish bones cost half a heart.",
+      "zh_CN": "鼓起时，碰到鱼骨刺只掉半颗心。"
+    },
+    "lung.water": {
+      "en": "You can walk along the bottom in clear water.",
+      "zh_CN": "在清水里可以沿着水底走。"
+    },
+    "lung.float": {
+      "en": "Puff up underwater and you'll float straight up.",
+      "zh_CN": "在水下鼓起，就会径直上浮。"
+    },
+    "lung.deep": {
+      "en": "Start deeper to rise higher above the water.",
+      "zh_CN": "鼓起的位置越深，跃出水面就越高。"
+    },
+    "heart.grip": {
+      "en": "Hold {cling} against a rough wall to grip it.",
+      "zh_CN": "贴近粗糙墙面，按住 {cling} 吸附。"
+    },
+    "heart.climb": {
+      "en": "Hold {cling} and use {vertical} to climb.",
+      "zh_CN": "按住 {cling}，用 {vertical} 爬上爬下。"
+    },
+    "heart.ceiling": {
+      "en": "Hold {cling} under the ceiling and move across.",
+      "zh_CN": "在粗糙的天花板下按住 {cling}，可以倒吊着横移。"
+    },
+    "heart.release": {
+      "en": "Release {cling} to let go.",
+      "zh_CN": "松开 {cling} 就会脱离。"
+    },
+    "heart.slick": {
+      "en": "The suckers slip on slime.",
+      "zh_CN": "吸盘碰到黏液会打滑。"
+    },
+    "heart.deflate": {
+      "en": "Deflate before using the octopus.",
+      "zh_CN": "先收身，再用章鱼吸附。"
+    },
+    "heart.drag": {
+      "en": "Hold {cling} beside the box and walk backward.",
+      "zh_CN": "贴着箱子按住 {cling}，往后走就能拉箱。"
+    },
+    "heart.plug": {
+      "en": "Grip the loose bone and pull it free.",
+      "zh_CN": "吸住松动的骨栓，把它拔出来。"
+    },
+    "heart.lever": {
+      "en": "Grip the lever and pull.",
+      "zh_CN": "吸住拉杆，向后拉。"
+    },
+    "heart.pulse": {
+      "en": "Watch the wall move with each heartbeat.",
+      "zh_CN": "留意墙壁随心跳收缩的节奏。"
+    },
+    "heart.load": {
+      "en": "Keep your grip on the weight. Use recoil for a stronger pull.",
+      "zh_CN": "吸牢重物，借虾钳反冲用力拉。"
+    },
+    "brain.bridge": {
+      "en": "The bridge in the reflection can hold you.",
+      "zh_CN": "倒影里的桥能托住你。"
+    },
+    "brain.rule": {
+      "en": "What you can see is real. The reflection reveals what you can't see.",
+      "zh_CN": "眼前看得见的都是真的，倒影还能照出隐藏的东西。"
+    },
+    "brain.wall": {
+      "en": "Fire where the bone wall appears in the reflection.",
+      "zh_CN": "对准倒影里骨壁对应的位置轰击。"
+    },
+    "brain.wind": {
+      "en": "Puff up where the reflection shows rising air.",
+      "zh_CN": "在倒影里上升气流对应的位置鼓起。"
+    },
+    "brain.candle": {
+      "en": "Aim for the wick you can see in the reflection.",
+      "zh_CN": "瞄准倒影里烛芯对应的位置。"
+    },
+    "return.head": {
+      "en": "Dodge the head. The body passes through you.",
+      "zh_CN": "躲开鲸魂的头，身体可以穿过。"
+    },
+    "return.powers": {
+      "en": "Your spirits' gifts still work.",
+      "zh_CN": "三位灵体给你的力量都还在。"
+    },
+    "return.exit": {
+      "en": "Daylight between the teeth. Break through.",
+      "zh_CN": "牙缝里有天光。破开鲸齿。"
+    },
+    "altar.name": {
+      "en": "Altar",
+      "zh_CN": "祭坛"
+    },
+    "altar.rest": {
+      "en": "Rest",
+      "zh_CN": "休息"
+    },
+    "altar.spirit": {
+      "en": "Reach out",
+      "zh_CN": "伸手"
+    },
+    "altar.saved": {
+      "en": "Progress saved",
+      "zh_CN": "进度已保存"
+    },
+    "altar.full": {
+      "en": "Hearts restored",
+      "zh_CN": "生命已回满"
+    },
+    "altar.respawn": {
+      "en": "Back at the altar",
+      "zh_CN": "已回到祭坛"
+    },
+    "altar.white": {
+      "en": "A statue lit by white light.",
+      "zh_CN": "白光笼罩着神像。"
+    },
+    "altar.red": {
+      "en": "The same statue stands in red light.",
+      "zh_CN": "同一尊神像笼罩在红光里。"
+    },
+    "act.01": {
+      "en": "Daylight slips between the teeth.",
+      "zh_CN": "牙缝里透进一线天光。"
+    },
+    "act.02": {
+      "en": "A shrimp skeleton lies in the white light.",
+      "zh_CN": "虾的骨骸留在白光里。"
+    },
+    "act.03": {
+      "en": "The great eye follows you.",
+      "zh_CN": "那只巨眼一直看着你。"
+    },
+    "act.04": {
+      "en": "The walls draw in with each beat.",
+      "zh_CN": "每一声心跳，墙壁都跟着收紧。"
+    },
+    "act.05": {
+      "en": "Below the dream, the altar glows red.",
+      "zh_CN": "梦境下方，祭坛泛着红光。"
+    },
+    "act.06": {
+      "en": "Three skeletons stay behind.",
+      "zh_CN": "三具骨骸留在了鲸腹。"
+    },
+    "slice.rooms": {
+      "en": "Select a room",
+      "zh_CN": "选择房间"
+    },
+    "slice.room1": {
+      "en": "Mouth of Teeth",
+      "zh_CN": "齿隙口腔"
+    },
+    "slice.room2": {
+      "en": "The Acid Cliff",
+      "zh_CN": "胃囊酸崖"
+    },
+    "slice.room3": {
+      "en": "Brain Mirror",
+      "zh_CN": "脑海之镜"
+    },
+    "slice.lang": {
+      "en": "EN / 中文",
+      "zh_CN": "EN / 中文"
+    },
+    "slice.complete": {
+      "en": "Requiem complete",
+      "zh_CN": "鲸魂曲 · 终章"
+    },
+    "slice.summary": {
+      "en": "You reached the far side of the mirror.",
+      "zh_CN": "你穿过了巨眼凝视的镜面。"
+    },
+    "slice.count": {
+      "en": "Oranges found · {count}",
+      "zh_CN": "拾取的小橘子 · {count}"
+    },
+    "slice.replay": {
+      "en": "Play again",
+      "zh_CN": "重新开始"
+    },
+    "slice.controls": {
+      "en": "A/D Move   Space Jump   LMB Claw   E Puff   Shift Grip",
+      "zh_CN": "A/D 移动  空格 跳  左键 虾钳  E 鼓起  Shift 吸附"
+    },
+    "slice.shrine": {
+      "en": "Touch the shrimp stone to wake the claw.",
+      "zh_CN": "触碰虾灵碑，唤醒能量螯。"
+    },
+    "slice.plate": {
+      "en": "Push the bone crate onto the plate.",
+      "zh_CN": "把骨箱推上压板。"
+    },
+    "slice.anchor": {
+      "en": "Touch the anchor. Hold Shift and fire into it.",
+      "zh_CN": "贴近船锚，按住 Shift 朝锚射击。"
+    },
+    "slice.door": {
+      "en": "The anchor and plate hold the gate shut.",
+      "zh_CN": "压板与船锚共同锁住机关门。"
+    },
+    "slice.hints": {
+      "en": "Hints",
+      "zh_CN": "提示"
+    },
+    "slice.title_back": {
+      "en": "Title",
+      "zh_CN": "标题"
+    },
+    "slice.language_hud": {
+      "en": "EN/ZH",
+      "zh_CN": "EN/ZH"
+    },
+    "slice.unlock": {
+      "en": "Shrimp claw awakened",
+      "zh_CN": "手枪虾已苏醒"
+    },
+    "slice.clear": {
+      "en": "Passage open",
+      "zh_CN": "机关门已开启"
+    },
+    "slice.crack": {
+      "en": "The bone is cracking!",
+      "zh_CN": "骨板正在开裂！"
+    }
+  }
+}

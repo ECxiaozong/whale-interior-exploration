@@ -1,0 +1,554 @@
+{
+  "image": "vfx_world_magic_sheet.png",
+  "size": [
+    192,
+    256
+  ],
+  "origin": "top_left",
+  "units": "pixels",
+  "filter": "nearest",
+  "cell_size": [
+    32,
+    32
+  ],
+  "columns": 6,
+  "rows": 8,
+  "animations": {
+    "acid_splash_bubble": {
+      "label": {
+        "en": "Acid blisters",
+        "zh_CN": "胃酸毒泡"
+      },
+      "row": 0,
+      "fps": 12,
+      "loop": false,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            32,
+            0,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            64,
+            0,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            96,
+            0,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            128,
+            0,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            160,
+            0,
+            32,
+            32
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "water_breach_spray": {
+      "label": {
+        "en": "Surface breach",
+        "zh_CN": "破水飞溅"
+      },
+      "row": 1,
+      "fps": 18,
+      "loop": false,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "rect": [
+            0,
+            32,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            32,
+            32,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            64,
+            32,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            96,
+            32,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            128,
+            32,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            160,
+            32,
+            32,
+            32
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "orange_heal_sparkle": {
+      "label": {
+        "en": "Citrus restore",
+        "zh_CN": "橘子回血"
+      },
+      "row": 2,
+      "fps": 12,
+      "loop": false,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "rect": [
+            0,
+            64,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            32,
+            64,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            64,
+            64,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            96,
+            64,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            128,
+            64,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            160,
+            64,
+            32,
+            32
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "altar_white_cleanse": {
+      "label": {
+        "en": "Altar light",
+        "zh_CN": "白光祭坛"
+      },
+      "row": 3,
+      "fps": 10,
+      "loop": false,
+      "anchor_px": [
+        16,
+        26
+      ],
+      "frames": [
+        {
+          "rect": [
+            0,
+            96,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            32,
+            96,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            64,
+            96,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            96,
+            96,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            128,
+            96,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            160,
+            96,
+            32,
+            32
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "altar_purple_corrupt": {
+      "label": {
+        "en": "Altar corruption",
+        "zh_CN": "腐化祭坛"
+      },
+      "row": 4,
+      "fps": 10,
+      "loop": false,
+      "anchor_px": [
+        16,
+        26
+      ],
+      "frames": [
+        {
+          "rect": [
+            0,
+            128,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            32,
+            128,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            64,
+            128,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            96,
+            128,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            128,
+            128,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            160,
+            128,
+            32,
+            32
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "mirror_ripple": {
+      "label": {
+        "en": "Mirror bridge",
+        "zh_CN": "镜桥涟漪"
+      },
+      "row": 5,
+      "fps": 12,
+      "loop": false,
+      "anchor_px": [
+        16,
+        22
+      ],
+      "frames": [
+        {
+          "rect": [
+            0,
+            160,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            32,
+            160,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            64,
+            160,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            96,
+            160,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            128,
+            160,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            160,
+            160,
+            32,
+            32
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "wind_streak": {
+      "label": {
+        "en": "Air current",
+        "zh_CN": "风道气流"
+      },
+      "row": 6,
+      "fps": 16,
+      "loop": true,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "rect": [
+            0,
+            192,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            32,
+            192,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            64,
+            192,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            96,
+            192,
+            32,
+            32
+          ],
+          "duration": 1
+        }
+      ],
+      "direction": "up",
+      "right_rotation_degrees": 90
+    },
+    "k17_anchor_spark": {
+      "label": {
+        "en": "Anchor release",
+        "zh_CN": "巨锚掀拔"
+      },
+      "row": 7,
+      "fps": 18,
+      "loop": false,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "rect": [
+            0,
+            224,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            32,
+            224,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            64,
+            224,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            96,
+            224,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            128,
+            224,
+            32,
+            32
+          ],
+          "duration": 1
+        },
+        {
+          "rect": [
+            160,
+            224,
+            32,
+            32
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

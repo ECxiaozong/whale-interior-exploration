@@ -1,0 +1,210 @@
+{
+  "image": "octopus_hat_cling_sheet.png",
+  "size": [
+    128,
+    96
+  ],
+  "cell_size": [
+    32,
+    32
+  ],
+  "columns": 4,
+  "rows": 3,
+  "origin": "top_left",
+  "units": "pixels",
+  "anchor_px": [
+    16,
+    31
+  ],
+  "animations": {
+    "hat_pop": {
+      "label": "章鱼帽冒出",
+      "row": 0,
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            32,
+            0,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            64,
+            0,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        }
+      ]
+    },
+    "wall_cling_climb": {
+      "label": "吸盘扒墙",
+      "row": 1,
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "rect": [
+            0,
+            32,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            32,
+            32,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            64,
+            32,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            96,
+            32,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        }
+      ]
+    },
+    "pull_box": {
+      "label": "贴身拉箱",
+      "row": 2,
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "rect": [
+            0,
+            64,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            32,
+            64,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            64,
+            64,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        },
+        {
+          "rect": [
+            96,
+            64,
+            32,
+            32
+          ],
+          "anchor_px": [
+            16,
+            31
+          ]
+        }
+      ]
+    }
+  },
+  "subclips": {
+    "hat_idle": {
+      "source": "hat_pop",
+      "indices": [
+        1,
+        2,
+        1
+      ],
+      "fps": 4,
+      "loop": true
+    }
+  },
+  "hat_overlay": {
+    "rect": [
+      43,
+      0,
+      8,
+      6
+    ],
+    "position_from_foot_px": [
+      -5,
+      -31
+    ]
+  },
+  "ceiling_walk": {
+    "sheet": "hippo_base_sheet.json",
+    "animation": "walk",
+    "scale": [
+      1,
+      -1
+    ],
+    "overlay": "hat_overlay"
+  }
+}

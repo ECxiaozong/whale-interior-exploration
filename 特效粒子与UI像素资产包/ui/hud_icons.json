@@ -1,0 +1,293 @@
+{
+  "image": "hud_icons_sheet.png",
+  "size": [
+    96,
+    64
+  ],
+  "origin": "top_left",
+  "units": "pixels",
+  "filter": "nearest",
+  "cell_size": [
+    16,
+    16
+  ],
+  "columns": 6,
+  "rows": 4,
+  "default_locale": "en",
+  "locales": [
+    "en",
+    "zh_CN"
+  ],
+  "health_slots": 3,
+  "health_step": 0.5,
+  "groups": {
+    "health": {
+      "frames": {
+        "full": {
+          "rect": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "half": {
+          "rect": [
+            16,
+            0,
+            16,
+            16
+          ]
+        },
+        "empty": {
+          "rect": [
+            32,
+            0,
+            16,
+            16
+          ]
+        },
+        "shield_full": {
+          "rect": [
+            48,
+            0,
+            16,
+            16
+          ]
+        },
+        "shield_half": {
+          "rect": [
+            64,
+            0,
+            16,
+            16
+          ]
+        },
+        "flash": {
+          "rect": [
+            80,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "copy_key": "hud.health",
+      "label": {
+        "en": "Hearts",
+        "zh_CN": "生命"
+      }
+    },
+    "shrimp": {
+      "frames": {
+        "locked": {
+          "rect": [
+            0,
+            16,
+            16,
+            16
+          ]
+        },
+        "ready": {
+          "rect": [
+            16,
+            16,
+            16,
+            16
+          ]
+        },
+        "active": {
+          "rect": [
+            32,
+            16,
+            16,
+            16
+          ]
+        }
+      },
+      "copy_key": "ability.shrimp",
+      "label": {
+        "en": "Pistol shrimp",
+        "zh_CN": "手枪虾"
+      }
+    },
+    "puffer": {
+      "frames": {
+        "locked": {
+          "rect": [
+            48,
+            16,
+            16,
+            16
+          ]
+        },
+        "ready": {
+          "rect": [
+            64,
+            16,
+            16,
+            16
+          ]
+        },
+        "active": {
+          "rect": [
+            80,
+            16,
+            16,
+            16
+          ]
+        }
+      },
+      "copy_key": "ability.puffer",
+      "label": {
+        "en": "Pufferfish",
+        "zh_CN": "河豚"
+      }
+    },
+    "octopus": {
+      "frames": {
+        "locked": {
+          "rect": [
+            0,
+            32,
+            16,
+            16
+          ]
+        },
+        "ready": {
+          "rect": [
+            16,
+            32,
+            16,
+            16
+          ]
+        },
+        "active": {
+          "rect": [
+            32,
+            32,
+            16,
+            16
+          ]
+        }
+      },
+      "copy_key": "ability.octopus",
+      "label": {
+        "en": "Octopus",
+        "zh_CN": "章鱼"
+      }
+    },
+    "orange": {
+      "frames": {
+        "idle": {
+          "rect": [
+            48,
+            32,
+            16,
+            16
+          ]
+        },
+        "glint": {
+          "rect": [
+            64,
+            32,
+            16,
+            16
+          ]
+        }
+      },
+      "label": {
+        "en": "Orange",
+        "zh_CN": "橘子"
+      }
+    },
+    "memory": {
+      "frames": {
+        "idle": {
+          "rect": [
+            80,
+            32,
+            16,
+            16
+          ]
+        },
+        "glint": {
+          "rect": [
+            0,
+            48,
+            16,
+            16
+          ]
+        }
+      },
+      "label": {
+        "en": "Memory fragment",
+        "zh_CN": "记忆碎片"
+      }
+    },
+    "system": {
+      "frames": {
+        "en": {
+          "rect": [
+            16,
+            48,
+            16,
+            16
+          ],
+          "label": {
+            "en": "English",
+            "zh_CN": "English"
+          }
+        },
+        "zh": {
+          "rect": [
+            32,
+            48,
+            16,
+            16
+          ],
+          "label": {
+            "en": "简体中文",
+            "zh_CN": "简体中文"
+          }
+        },
+        "volume_on": {
+          "rect": [
+            48,
+            48,
+            16,
+            16
+          ],
+          "label": {
+            "en": "Sound on",
+            "zh_CN": "声音开"
+          }
+        },
+        "volume_off": {
+          "rect": [
+            64,
+            48,
+            16,
+            16
+          ],
+          "label": {
+            "en": "Sound off",
+            "zh_CN": "声音关"
+          }
+        },
+        "reset_r": {
+          "rect": [
+            80,
+            48,
+            16,
+            16
+          ],
+          "label": {
+            "en": "Reset room",
+            "zh_CN": "重置本房"
+          }
+        }
+      }
+    }
+  }
+}
