@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build two review copies from the project's original artwork and offline showcase."""
+"""Build two review copies from the project's original artwork and offline campaign."""
 import argparse
 import io
 import re
@@ -18,11 +18,14 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 import reportlab
 
+import offline_demo
+
 OUT = Path(__file__).resolve().parent
 ROOT = OUT.parent
 EN = "01_WhaleRequiem_PitchDeck_EN_16x9.pdf"
 ZH = "02_鲸魂曲_立项路演与美术设定画册_ZH_16x9.pdf"
-SHOWCASE = ROOT / "官网与宣发展示页/whale-requiem-showcase.zip"
+SITE = ROOT / "官网与宣发展示页"
+SHOTS = "Steam商店实机截图包"
 W, H = 960, 540
 NAVY, BONE, MINT, GOLD = "#070b1e", "#f3eddf", "#84ded7", "#e9c488"
 DIM, RULE, PANEL = "#c1cbd9", "#34435a", "#111b31"
@@ -336,31 +339,34 @@ def craftsmanship(p):
     p.art(overview(VFX),35,381,462,107,(557,66,771,116))
     p.label(35,496,"HARD IMPACT AND SOFT ABSORPTION   /   EFFECT FRAMES")
     p.note(525,120,"320 × 180 pixels","At integer scale, a thin rim of light keeps a bone ledge legible. Foreground tiles carry collision. The ribs and watching eye sit farther back.",395,241)
-    p.note(525,258,"Six seamless regional scores","The mouth opens at 72 BPM. The heart pulses at 96. The chase reaches 145. All six loops share a level of -18 LUFS-I.",395,371)
-    p.note(525,395,"32 effects, six wordless murals","Bone cracks where flesh gives a muffled thud. Stone carvings show other creatures making the same journey long before the hippo.",395,523)
+    p.note(525,250,"Six loops inside the whale","The game loops run at -18 LUFS-I. Bone cracks on impact, while flesh absorbs the shot with a thud. The sound bank holds 32 effects.",395,375)
+    p.note(525,391,"Seven tracks on the record","The digital album runs 12:06, mastered to -14.0 LUFS-I. Track 7, Morning Shore Epilogue, brings the opening melody back to the coast.",395,530)
     p.end()
 
 
 def production(p):
-    p.start("Three builds, three kinds of evidence", "PRODUCTION   /   PLAYABLE VERTICAL SLICE")
-    datasets=[
-        ("06","Godot 4.4.1 demo","One room per act. Act Select equips the gifts needed for each encounter.","GODOT_SIX_ACT_PASS"),
-        ("30","Godot graybox","The full room graph has 57 directed exits. Two clean static rebuilds match the shipped room data.","GODOT_30_ROOMS_PASS"),
-        ("51","WhaleForge web campaign","One recorded input route reached every room and restored 21 relics in 22,629 physics frames with zero deaths.","INPUT REPLAY   /   ALL ROOMS")]
-    for i,(num,title,copy,mark) in enumerate(datasets):
-        x=35+i*301
-        p.text(x,115,num,56,"Display",[MINT,GOLD,BONE][i])
-        p.text(x,187,title,21,"Display")
-        p.para(x,227,270,copy,15,21,DIM,333)
-        if i < 2:
-            p.label(x,317,"RUNTIME CHECK PENDING",GOLD)
-        p.label(x,340,mark)
-        p.line(x,365,x+272,365)
-    p.para(35,380,888,"Both Godot projects passed static checks. The macOS runner stopped at engine startup, before either runtime marker above could be recorded.",14,20,DIM,430)
-    for i,(a,b) in enumerate([(7,193),(207,393),(407,593),(607,793)]):
-        p.art(overview(TRAILER),35+i*105,437,101,57,(a,34,b,139))
-    p.label(475,441,"60-SECOND TEASER   /   1080p")
-    p.para(475,466,438,"Staged with game assets. An eight-language localization pack accompanies the builds.",13.5,18,DIM,519)
+    p.start("Six acts, thirty rooms and a tuning lab", "PRODUCTION   /   HOST GODOT 4.4.1 HEADLESS ACCEPTANCE")
+    datasets = [
+        ("06", "Gold Edition demo", "One room per act. Act Select equips the gifts for each encounter.",
+         ["GODOT_SIX_ACT_PASS", "GODOT_GOLD_EDITION_PASS"]),
+        ("30", "Connected graybox", "The full map links six acts through 57 directed exits, from the mouth to the return route.",
+         ["GODOT_30_ROOMS_PASS"]),
+        ("04", "Tuning ranges", "Live sliders let the team measure recoil, test surface grip, tune buoyancy and rehearse the chase.",
+         ["GODOT_TUNING_LAB_PASS"]),
+    ]
+    for i, (num, title, copy, marks) in enumerate(datasets):
+        x = 35 + i*301
+        p.text(x,115,num,53,"Display",[MINT,GOLD,BONE][i])
+        p.text(x,184,title,21,"Display")
+        p.para(x,224,270,copy,15,21,DIM,320)
+        for j, mark in enumerate(marks):
+            p.label(x,328+j*17,mark)
+        p.line(x,372,x+272,372)
+    p.para(35,386,890,"In the separate 51-room web campaign, a recorded replay restored all 21 relics in 22,629 physics frames with zero deaths.",14,20,DIM,436)
+    for i, variant in enumerate(("with_hud", "clean_no_hud")):
+        p.art(source(f"{SHOTS}/{variant}/05_*.png"),35+148*i,443,142,80)
+    p.label(347,448,"STEAM STORE   /   10 SCENES IN TWO EDITIONS")
+    p.para(347,474,564,"Each 1080p scene pairs an English HUD with a clean frame. Both are rendered offline from Godot room data and original sprite sheets.",14,20,DIM,530)
     p.end()
 
 
@@ -408,21 +414,21 @@ def readiness(p):
     p.art(overview(AUDIT),35,126,476,268)
     p.label(35,411,"MATERIAL AUDIT   /   ORIGINAL ART, BEFORE PATTERN OVERLAY")
     p.para(35,442,470,"In the green-blind simulation, rough flesh and mucus measure just 1.104:1 in mean luminance. Dots and zigzags give them distinct shapes.",14,20,DIM,527)
-    p.note(540,119,"Eight language packs","EN, ZH-CN, JA, KO, ES, FR, DE and PT-BR. All 672 estimated text widths fit the 320 × 180 UI budgets. The six-room demo currently offers English and Chinese.",379,258,14)
-    p.note(540,278,"Steam Deck input profile","Left stick moves, right stick aims. R2 fires and L2 grips. The integration kit also supports single-stick play. Device verification is pending.",379,397,14)
-    p.note(540,410,"Optional assists","Four speeds from 70% to 100%, five-heart mode, sound captions and adjustable flash and hitstop reduction.",379,526,14)
+    p.note(540,119,"Eight language packs","EN, ZH-CN, JA, KO, ES, FR, DE and PT-BR. All eight are selectable in the Gold Edition demo. All 672 estimated text widths fit the UI budgets.",379,258,14)
+    p.note(540,256,"Steam Deck input profile","The demo accepts gamepad input. Left stick moves, right stick aims. The kit also supports single-stick play. Its headless suite passed 199/199 checks (WR_A11Y_PASS).",379,397,14)
+    p.note(540,405,"Assists and timed runs","Colorblind shader patterns, speed assists and sound captions work in the demo alongside 16 achievements and a six-act speedrun timer.",379,532,14)
     p.end()
 
 
 def close_en(p):
-    p.start("Play the first room", "TEAM   /   REVIEW ACCESS & PRESS")
+    p.start("Play the 51-room campaign", "TEAM   /   REVIEW ACCESS")
     p.art(source(CAP+"steam_header*.png"),35,119,396,185)
     p.label(35,315,"STEAM HEADER CAPSULE   /   STORE ART")
     p.text(35,350,"Four people behind the whale",21,"Display")
     p.para(35,388,397,"Design & levels     /     Godot programming\nPixel art                /     Audio & effects",14,24,DIM,457)
     p.para(35,458,396,"We seek a publishing partner to recruit playtesters and bring the English-first demo to international festivals.",14,20,BONE,531)
     p.note(461,121,"Play offline","Save the paperclip attachment or use the PDF’s Attachments panel. Extract the ZIP. Open play.html to start the 51-room browser campaign.",452,243)
-    p.note(461,254,"Press kit & Godot preview","Open index.html in the same folder for English copy and store art. For a guided 15-minute Godot session, ask for the six-act build with Act Select.",452,379)
+    p.note(461,254,"Review the Gold Edition","For a guided Godot session, reply with your platform and time zone. Act Select lets you go straight to any of the six encounters.",452,379)
     p.line(461,395,924,395)
     p.label(461,414,"CONTACT   /   REPLY TO THE SENDER",GOLD)
     p.para(461,447,445,"“We’d like to review Whale Requiem. Could you send the six-act build for [OS] and arrange a call in [time zone]?”",15,23,BONE,530)
@@ -474,13 +480,18 @@ def gallery(p, i):
 
 
 def production_zh(p):
-    p.start("制作进度与交付规格","PRODUCTION   /   AUDIO, PIXELS & ACCESS")
-    p.art(overview(TRAILER),35,117,435,245)
-    p.label(35,375,"TEASER   /   12 FRAMES, 60 SECONDS")
-    p.para(35,404,433,"60 秒预告以游戏资产排演合成。320×180 原生画面按整数倍放大；音频交付含六首无缝区域配乐（−18 LUFS-I）与 32 条交互音效。",15,22,DIM,515)
-    p.note(495,117,"六房演示与 30 房全图灰盒","Godot 4.4.1 六房各演一幕；灰盒另有 30 个房间节点、57 条有向出口。两项静态检查通过，本机引擎在启动时中止，运行时验收待补。",425,245)
-    p.note(495,257,"51 房网页工坊","已记录的输入回放遍历 51 房、复原 21 处遗迹，22,629 个物理帧内零死亡。试玩版已随本册附上。",425,364)
-    p.note(495,376,"八语文本与手柄辅助","八语资源共 672 条估宽均在预算内；六房演示现可选中英。Steam Deck 双摇杆映射、70% 慢速、声音字幕和四色墙纹已备作接入，真机认证待验。",425,529)
+    p.start("从齿隙到海岸：金版制作进度","PRODUCTION   /   GOLD EDITION")
+    for i, variant in enumerate(("with_hud", "clean_no_hud")):
+        p.art(source(f"{SHOTS}/{variant}/05_*.png"),35+220*i,119,214,120)
+    p.text(35,251,"英文 HUD",12,p.body,MINT)
+    p.text(255,251,"洁净版",12,p.body,MINT)
+    p.note(35,288,"Steam 商店十景","10 景各交付两张 1080p 图。画面按 Godot 房间数据与原始图集离线渲染，河豚跃出水面的同一瞬间可对照查看。",430,396,14)
+    p.note(35,410,"七曲数字原声带","专辑全长 12 分 06 秒，母带 −14.0 LUFS-I。第七曲《海岸破晓尾声》在岸边重奏开场旋律。",430,527,14)
+    p.line(480,119,480,519)
+    p.label(503,119,"GODOT 4.4.1   /   HEADLESS")
+    p.note(503,145,"六幕金版演示","主机无头验收通过六幕通关与金版功能：八语、手柄、色盲着色器、辅助模式、16 项成就与分幕速通计时。",415,256,14)
+    p.note(503,265,"30 房灰盒与手感调参","30 房、57 条有向出口的全图灰盒和四靶场实时调参实验室均通过主机无头验收。手柄无障碍套件通过 199/199 项检查。",415,388,14)
+    p.note(503,410,"随册试玩 · 51 房网页战役","全探索输入回放用 22,629 个物理帧走遍 51 房、复原 21 处遗迹，全程零死亡。",415,527,14)
     p.end()
 
 
@@ -501,12 +512,12 @@ def close_zh(p):
     p.art(source(CAP+"steam_header*.png"),548,117,377,135)
     p.text(548,274,"四人独立团队",19)
     p.para(548,306,375,"策划与关卡 / Godot 程序 / 像素美术 / 音频与动效",14,20,DIM,359)
-    p.text(548,368,"试玩、媒体素材与联系",19)
-    p.para(548,404,371,"点击回形针或打开 PDF 附件栏，保存并解压 ZIP。打开 play.html 试玩 51 房；index.html 收录英文介绍与商店素材。回复投递邮件，注明平台与时区，即可约看六幕 Godot 演示。",14.5,21,DIM,530)
+    p.text(548,368,"离线试玩与联系",19)
+    p.para(548,404,371,"点击回形针或打开 PDF 附件栏，保存并解压 ZIP。在解压后的文件夹里打开 play.html，即可离线试玩 51 房网页战役。回复投递邮件并注明平台与时区，可约看六幕 Godot 金版演示。",14.5,21,DIM,530)
     p.end()
 
 
-def build(zh, temp):
+def build(zh, temp, demo):
     name = ZH if zh else EN
     raw = temp / ("zh.pdf" if zh else "en.pdf")
     c = Canvas(str(raw), pagesize=(W,H), initialFontName="Wen" if zh else "Text",
@@ -526,8 +537,8 @@ def build(zh, temp):
             page(p)
     c.save()
     writer = PdfWriter(clone_from=PdfReader(raw))
-    attachment = writer.add_attachment(SHOWCASE.name, SHOWCASE.read_bytes())
-    attachment.description = TextStringObject("Offline 51-room browser campaign and press artwork. Extract, then open play.html or index.html.")
+    attachment = writer.add_attachment(offline_demo.NAME, demo)
+    attachment.description = TextStringObject("Offline 51-room browser campaign. Extract the ZIP, then open play.html.")
     # A page annotation and the Attachments panel point to the same FileSpec.
     x, y = (902,366) if zh else (898,119)
     clip = DictionaryObject({
@@ -535,7 +546,7 @@ def build(zh, temp):
         NameObject("/FS"): attachment.pdf_object.indirect_reference, NameObject("/Name"): NameObject("/Paperclip"),
         NameObject("/Rect"): ArrayObject([FloatObject(v) for v in (x,H-y-18,x+19,H-y)]),
         NameObject("/C"): ArrayObject([FloatObject(v) for v in (.52,.87,.84)]),
-        NameObject("/Contents"): TextStringObject("Save offline browser demo and press kit (ZIP)"),
+        NameObject("/Contents"): TextStringObject("Save offline 51-room browser demo (ZIP)"),
     })
     writer.add_annotation(11, clip)
     writer.add_metadata({"/Creator": "Whale Requiem", "/Subject": "世界观与核心美术" if zh else "Independent game pitch and review access",
@@ -555,7 +566,8 @@ def main():
     if len(MURALS)!=6:
         raise ValueError("The gallery requires exactly six original murals")
     with tempfile.TemporaryDirectory(prefix=".build-",dir=OUT) as folder:
-        results=[build(zh,Path(folder)) for zh in (False,True)]
+        demo = offline_demo.build_demo(SITE)
+        results=[build(zh,Path(folder),demo) for zh in (False,True)]
         for path in results:
             path.replace(OUT/path.name)
             print(path.name)

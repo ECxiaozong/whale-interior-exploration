@@ -234,8 +234,9 @@ export class Renderer {
       for (let x = 0; x < cols; x++) {
         const tile = terrain[y][x];
         const slot = tile === 'H' ? 'hard_wall' : 'soft_wall';
-        if (!whitebox && !packs.overrides?.[slot] && pixel.wall(c, x, y, at)) continue;
-        drawTile(c, packs, { terrain }, x, y, tile, whitebox, tileAt);
+        if (whitebox || packs.overrides?.[slot] || !pixel.wall(c, x, y, at))
+          drawTile(c, packs, { terrain }, x, y, tile, whitebox, tileAt);
+        if (this.app.patterns) pixel.wallPattern(c, x, y, at(x, y));
       }
     }
     for (const entity of entities) {
@@ -293,12 +294,12 @@ export class Renderer {
       for (let row = y; row < y + h; row++)
         for (let col = x; col < x + w; col++) {
           if (
-            !this.app.whitebox &&
-            !this.app.packs.overrides?.[tile === 'H' ? 'hard_wall' : 'soft_wall'] &&
-            pixel.wall(c, col, row, at)
+            this.app.whitebox ||
+            this.app.packs.overrides?.[tile === 'H' ? 'hard_wall' : 'soft_wall'] ||
+            !pixel.wall(c, col, row, at)
           )
-            continue;
-          drawTile(c, this.app.packs, { terrain }, col, row, tile, this.app.whitebox, neighbors);
+            drawTile(c, this.app.packs, { terrain }, col, row, tile, this.app.whitebox, neighbors);
+          if (this.app.patterns) pixel.wallPattern(c, col, row, at(col, row));
         }
     } else if (item.type === 'acid') this.acid(c, item, seconds);
     else if (item.type === 'wind') this.wind(c, item, seconds);
@@ -527,6 +528,7 @@ export class Renderer {
   entity(c, entity, seconds, world) {
     const [x, y, w, h] = pixels(entity);
     const props = entity.props || {};
+    if (this.app.patterns && entity.type === 'slick') return;
     if (!this.app.whitebox && !this.app.packs.overrides?.[entity.type]) {
       if (entity.type === 'slick' && pixel.pixelsReady()) return;
       if (pixel.drawProp(c, entity, seconds, x, y, w, h)) return;

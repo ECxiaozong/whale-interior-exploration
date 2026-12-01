@@ -186,18 +186,22 @@ export class Scene {
       (x, y) => game.terrain[y]?.[x],
       game.entities.filter((e) => e.type === 'slick'),
     );
-    const tile = (brush, x, y) =>
-      pixel.wall(brush, x, y, at) ||
-      organTile(brush, game.terrain, x, y, r.act, this.images);
+    const tile = (brush, x, y) => {
+      if (!pixel.wall(brush, x, y, at))
+        organTile(brush, game.terrain, x, y, r.act, this.images);
+      if (this.patterns) pixel.wallPattern(brush, x, y, at(x, y));
+    };
     const Layer = r.cols * r.rows <= 16000 && globalThis.OffscreenCanvas;
     if (
       Layer &&
       (!this.layer ||
         this.layerRoom !== r ||
+        this.layerPatterns !== this.patterns ||
         game.terrain.some((row, i) => row !== this.layerRows[i]))
     ) {
       this.layer = new Layer(r.cols * 16, r.rows * 16);
       this.layerRoom = r;
+      this.layerPatterns = this.patterns;
       this.layerRows = [...game.terrain];
       const brush = this.layer.getContext('2d');
       brush.imageSmoothingEnabled = false;
@@ -378,10 +382,14 @@ export class Scene {
     c.save();
     c.translate(-cam.x, -cam.y);
     const tiles = { H: '#83dfea', S: '#a664ad', B: '#f68b75', '-': '#ffd57b' };
+    const at = pixel.materialAt((x, y) => game.terrain[y]?.[x],
+      game.entities.filter((e) => e.type === 'slick'));
     game.terrain.forEach((row, y) => {
       for (let x = 0; x < row.length; x++)
-        if (tiles[row[x]])
+        if (tiles[row[x]]) {
           rect(c, tiles[row[x]], x * 16, y * 16, 16, row[x] === '-' ? 4 : 16);
+          if (this.patterns) pixel.wallPattern(c, x, y, at(x, y));
+        }
     });
     const colors = {
       acid: '#489978',
@@ -398,6 +406,7 @@ export class Scene {
     for (const e of game.entities) {
       if (e.removed || e.taken || ['spawn', 'whale_head'].includes(e.type))
         continue;
+      if (this.patterns && e.type === 'slick') continue;
       if (e.type === 'teeth')
         teethGeometry(e, game.time).forEach((j) => box(j, '#ddd6cf'));
       else if (e.type === 'gate')

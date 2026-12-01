@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { AudioPack, acts, cues } from '../js/audio-pack.js';
+import { GamepadInput } from '../js/gamepad.js';
 import { Adventure } from '../js/campaign-ui.js';
 import { CampaignEngine } from '../js/campaign-engine.js';
 import { loadArt, Scene } from '../js/campaign-scene.js';
@@ -14,7 +15,7 @@ import {
   materialAt,
   icon,
 } from '../js/pixel-art.js';
-import { loadCopy, t, tr, toggleLocale } from '../js/requiem-i18n.js';
+import { loadCopy, t, tr, toggleLocale, setLocale } from '../js/requiem-i18n.js';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url));
 const json = (path) => JSON.parse(read(path));
@@ -131,9 +132,10 @@ test('渲染使用正确材质面板、动作行、护盾半心以及末端无�
   assert.equal(calls.at(-1)[0], 'whale_ghost_head_sheet.png');
 });
 
-test('六幕与 32 个独立 SFX 对应 38 个 Opus 文件，总量不超过 8 MB', () => {
+test('六幕、海岸尾声与 32 个独立 SFX 对应 39 个 Opus 文件，总量不超过 8 MB', () => {
   const names = [...acts, ...Object.values(cues)];
-  assert.equal(new Set(names).size, 38);
+  assert.equal(new Set(names).size, 39);
+  assert.equal(acts[6], '07_morning_shore_epilogue');
   const files = readdirSync(
     new URL('../' + media + 'audio/', import.meta.url),
   ).sort();
@@ -208,10 +210,10 @@ test('橘子只计一次，旧存档由已领取标记还原数量；存档与�
 });
 
 test('51 房的原作房名、提示、遗迹与叙事可切换语言，兼容自定义名称', async (tcase) => {
-  const copy = json('js/requiem-copy.json');
-  tcase.mock.method(globalThis, 'fetch', async () => ({
+  const pack = json('assets/requiem/i18n_8lang.json');
+  tcase.mock.method(globalThis, 'fetch', async (path) => ({
     ok: true,
-    json: async () => copy,
+    json: async () => json(path),
   }));
   Object.defineProperty(globalThis, 'document', {
     value: {},
@@ -234,8 +236,65 @@ test('51 房的原作房名、提示、遗迹与叙事可切换语言，兼容�
     t('hud.health_value', { current: 2.5, max: 3 }),
     'Hearts: 2.5 / 3',
   );
-  assert.equal(tr('toString'), 'toString');
+  assert.equal(Object.keys(pack.strings).length, 416);
+  const hints = project.rooms.filter((r) => r.hint);
+  assert.equal(hints.length, 50);
+  for (const language of pack.locales) {
+    setLocale(language);
+    for (const room of project.rooms) {
+      assert.equal(tr(room.name), pack.strings['web.room.' + room.id + '.name'][language]);
+      if (room.hint) assert.equal(tr(room.hint), pack.strings['web.room.' + room.id + '.hint'][language]);
+      if (room.instrument)
+        assert.equal(tr(room.instrument.title), pack.strings['web.relic.' + room.id + '.title'][language]);
+    }
+    for (const [phrase, key] of Object.entries(pack.phrase_keys))
+      assert.equal(tr(phrase), pack.strings[key][language], phrase);
+    assert.equal(tr('自定义房间'), '自定义房间');
+    assert.equal(tr('toString'), 'toString');
+  }
+  setLocale('en');
   toggleLocale();
   assert.equal(tr('一线天光'), '一线天光');
-  assert.equal(t('ui.start'), '开始');
+  assert.equal(t('web.ui.start'), '开始');
+});
+
+
+test('手柄死区、双摇杆和单摇杆八向瞄准、按键边沿、断开与无权限降级', (tc) => {
+  const input = new GamepadInput();
+  const pad = { index: 0, axes: [0.24, -0.23, 0, 0], buttons: [] };
+  let pads = [];
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const navigator = {};
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: navigator });
+  tc.after(() => original ? Object.defineProperty(globalThis, 'navigator', original) : delete globalThis.navigator);
+  assert.deepEqual(input.read(), {});
+  navigator.getGamepads = () => pads;
+  assert.deepEqual(input.read(), {});
+  pads = [null, pad];
+  assert.equal(input.read().aim, undefined);
+  for (const axes of [[2, 3], [0, 1]]) {
+    for (const [i, direction] of ['right', 'downRight', 'down', 'downLeft', 'left', 'upLeft', 'up', 'upRight'].entries()) {
+      pad.axes[axes[0]] = Math.cos(i * Math.PI / 4);
+      pad.axes[axes[1]] = Math.sin(i * Math.PI / 4);
+      assert.equal(input.read().aim, direction);
+    }
+    pad.axes.fill(0);
+  }
+  const press = (...ids) => { pad.buttons = []; for (const i of ids) pad.buttons[i] = { pressed: true }; };
+  for (const [fire, puff, grip] of [[5, 1, 4], [7, 3, 6]]) {
+    press(0, fire, puff, grip, 8, 12, 14);
+    const first = input.read();
+    assert.deepEqual([first.x, first.y, first.aim], [-1, -1, 'upLeft']);
+    for (const field of ['jump', 'jumpPressed', 'firePressed', 'puffPressed', 'tentacle', 'resetPressed'])
+      assert.equal(first[field], true, field);
+    const held = input.read();
+    for (const field of ['jumpPressed', 'firePressed', 'puffPressed', 'resetPressed'])
+      assert.equal(held[field], false, field);
+    assert.ok(held.jump && held.tentacle);
+    pads = [];
+    assert.deepEqual(input.read(), {});
+    pads = [pad];
+  }
+  navigator.getGamepads = () => { throw Error('denied'); };
+  assert.deepEqual(input.read(), {});
 });

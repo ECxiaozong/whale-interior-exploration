@@ -1,4 +1,4 @@
-import { tr } from './requiem-i18n.js';
+import { tr, t } from './requiem-i18n.js';
 import { dimensions, flow } from './instruments.js';
 const names = { organ: '经络风琴', hold: '压舱沙盘', carving: '航海拓片' };
 const help = {
@@ -65,7 +65,7 @@ export function mountInstrument(host, game, act, close) {
       el.dataset.cell = i;
       el.setAttribute(
         'aria-label',
-        tr(`第 ${y + 1} 行第 ${x + 1} 列`, `Row ${y + 1}, column ${x + 1}`),
+        t('web.relic.cell', { row: y + 1, col: x + 1 }),
       );
       cells.push(el);
     }

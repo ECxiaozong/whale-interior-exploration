@@ -7,7 +7,7 @@ export function isUpdatableAppPath(relPath) {
     return false;
   }
   if (relPath.split('/').some((seg) => seg === '' || seg === '.' || seg === '..')) return false;
-  if (UPDATABLE_ROOT_FILES.has(relPath)) return true;
+  if (relPath === 'assets/requiem/i18n_8lang.json' || UPDATABLE_ROOT_FILES.has(relPath)) return true;
   if (
     /^assets\/requiem\/pixel\/(?:[a-z0-9_]+\.png|pixel_manifest\.json)$/.test(relPath) ||
     /^assets\/requiem\/audio\/[a-z0-9_]+\.ogg$/.test(relPath)

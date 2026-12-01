@@ -1,5 +1,5 @@
 import * as pixel from './pixel-art.js';
-import { tr, locale, toggleLocale } from './requiem-i18n.js';
+import { tr, t, locale, toggleLocale, setLocale, languageControls } from './requiem-i18n.js';
 import { CAMPAIGN_TYPES, isCampaign } from './campaign-schema.js';
 import {
   DECOS,
@@ -120,6 +120,17 @@ export class UI {
     $('#editorLanguage').onclick = $('#playLanguage').onclick = () => {
       toggleLocale();
       this.update();
+      a.canvas.focus({ preventScroll: true });
+    };
+    document.querySelectorAll?.('[data-locale]').forEach((select) => {
+      select.onchange = () => {
+        setLocale(select.value);
+        this.update();
+        a.canvas.focus({ preventScroll: true });
+      };
+    });
+    $('#patterns').onclick = () => {
+      a.setPatterns(!a.patterns);
       a.canvas.focus({ preventScroll: true });
     };
     $('#campaignGo').onclick = () => {
@@ -306,6 +317,11 @@ export class UI {
       }
       if (e.target.closest?.('input,select,textarea,[contenteditable]') || $('#roomDialog').open)
         return;
+      if (e.code === 'KeyC' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey &&
+          !e.target.closest?.('dialog, #syncDrawer')) {
+        e.preventDefault();
+        $('#patterns').click();
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         a.restore(e.shiftKey ? a.history.redo(a.project) : a.history.undo(a.project));
@@ -383,9 +399,16 @@ export class UI {
       r = a.room;
     if (!r) return;
     document.querySelectorAll?.('[data-zh][data-en]').forEach((el) => {
-      el.textContent = locale === 'en' ? el.dataset.en : el.dataset.zh;
+      el.textContent = tr(el.dataset.zh, el.dataset.en);
     });
-    document.documentElement.lang = locale === 'en' ? 'en' : 'zh-CN';
+    document.documentElement.lang = locale.replace('_', '-');
+    languageControls(document);
+    this.patternLabels();
+    for (const id of ['editorLanguage', 'playLanguage']) {
+      const button = $('#' + id);
+      button.textContent = locale === 'en' ? '中' : 'EN';
+      button.setAttribute('aria-label', t('ui.language'));
+    }
     const roomButtons = a.project.rooms
       .map(
         (q) =>
@@ -518,6 +541,12 @@ export class UI {
       : tr('工程校验通过', 'Project valid');
     if (!$('#assetDrawer').hidden) this.slots();
     this.syncPanel?.update();
+  }
+  patternLabels() {
+    const button = $('#patterns');
+    button.title = tr('高对比纹样') + ' (C)';
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-pressed', String(this.a.patterns));
   }
   updateSound() {
     const enabled = this.a.sfx.enabled;

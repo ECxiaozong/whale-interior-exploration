@@ -15,6 +15,8 @@ class App {
   constructor() {
     this.canvas = document.querySelector('#canvas');
     this.view = { x: 0, y: 0, zoom: 2 };
+    this.patterns = false;
+    try { this.patterns = localStorage.getItem('whaleforge-patterns') === 'on'; } catch {}
     this.grid = true;
     this.rulers = false;
     this.history = new History();
@@ -26,6 +28,11 @@ class App {
     this.atlasActive = typeof window.LivingAtlasWidget?.send === 'function';
     this.whitebox = this.params.get('whitebox') === '1' || this.params.get('pack') === 'whitebox';
     if (this.params.get('embed') === '1') document.body.classList.add('embed');
+  }
+  setPatterns(enabled) {
+    this.patterns = enabled;
+    try { localStorage.setItem('whaleforge-patterns', enabled ? 'on' : 'off'); } catch {}
+    this.ui?.patternLabels();
   }
   get room() {
     return this.project?.rooms.find((r) => r.id === this.roomId);
@@ -87,6 +94,8 @@ class App {
       const { Adventure } = await import('./campaign-ui.js');
       this.adventure ??= new Adventure(this.sfx, this.packs.images);
       this.adventure.whitebox = this.whitebox;
+      this.adventure.patterns = this.patterns;
+      this.adventure.onPatterns = (enabled) => this.setPatterns(enabled);
       this.adventure.onView = (value) => {
         this.whitebox = value;
         document.querySelector('#whitebox').checked = value;

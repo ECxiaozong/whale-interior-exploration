@@ -76,6 +76,49 @@ export function materialAt(tileAt, slicks) {
     return slick ? 'mucus_soft' : 'soft_flesh';
   };
 }
+// A two-tone stamp keeps the same silhouette against both dark and light wall art.
+const stamps = new Map();
+export function wallPattern(c, x, y, material) {
+  if (!material) return;
+  if (!stamps.has(material)) {
+    const stamp = document.createElement('canvas');
+    stamp.width = stamp.height = 16;
+    const brush = stamp.getContext('2d');
+    brush.beginPath();
+    if (material === 'soft_flesh') {
+      for (const [cx, cy] of [[4, 4], [12, 12]]) {
+        brush.moveTo(cx + 2, cy);
+        brush.arc(cx, cy, 2, 0, 2 * Math.PI);
+      }
+    } else if (material === 'hard_bone') {
+      brush.moveTo(8, 2);
+      brush.lineTo(14, 8);
+      brush.lineTo(8, 14);
+      brush.lineTo(2, 8);
+      brush.closePath();
+    } else if (material === 'slick_hard') {
+      for (const offset of [-8, 0, 8]) {
+        brush.moveTo(offset, 16);
+        brush.lineTo(offset + 16, 0);
+      }
+    } else {
+      brush.moveTo(0, 8);
+      brush.lineTo(4, 4);
+      brush.lineTo(8, 12);
+      brush.lineTo(12, 4);
+      brush.lineTo(16, 8);
+    }
+    brush.strokeStyle = '#111';
+    brush.lineWidth = 4;
+    brush.stroke();
+    brush.strokeStyle = brush.fillStyle = '#fff';
+    brush.lineWidth = 1.5;
+    if (material === 'soft_flesh') brush.fill();
+    else brush.stroke();
+    stamps.set(material, stamp);
+  }
+  c.drawImage(stamps.get(material), x * 16, y * 16);
+}
 export function wall(c, x, y, at) {
   const key = 'wall_2x2_autotile_sheet',
     sheet = sheets[key];

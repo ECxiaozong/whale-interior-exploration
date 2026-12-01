@@ -36,6 +36,7 @@
           <input type="checkbox" id="whitebox" />
           <span data-zh="白盒" data-en="Whitebox">白盒</span>
         </label>
+        <button id="patterns" aria-keyshortcuts="C" aria-pressed="false">◈</button>
         <button id="assetsBtn" aria-controls="assetDrawer" aria-expanded="false">🎨 素材</button>
         <button
           id="appUpdateBadge"
@@ -93,7 +94,7 @@
           <div>
             <strong id="roomTitle"></strong>
             <span id="dimensions" class="muted"></span>
-            <button id="editorLanguage" type="button" aria-label="Language / 语言">EN / 中</button>
+            <button id="editorLanguage" type="button" aria-label="Language / 语言">EN / 中</button><label class="locale-picker"><select data-locale></select></label>
             <button data-zh="改尺寸" data-en="Resize" id="resizeRoom">改尺寸</button>
             <button data-zh="删除" data-en="Delete" id="deleteRoom">删除</button>
             <button data-zh="导出本房" data-en="Export room" id="exportRoom">导出本房</button>
@@ -125,7 +126,7 @@
                 <input type="checkbox" data-ability="octopus" checked />
                 <span data-zh="章鱼" data-en="Octopus">章鱼</span>
               </label>
-              <button id="playLanguage" type="button" aria-label="Language / 语言">EN / 中</button>
+              <button id="playLanguage" type="button" aria-label="Language / 语言">EN / 中</button><label class="locale-picker"><select data-locale></select></label>
               <span id="airShot" class="air-shot" aria-label="空中虾可用" role="img">●</span>
             </div>
             <span class="play-keys" data-zh="A/D 移 · Space 跳 · J 虾 · K 河豚 · L 章鱼 · R 重置 · Tab 返回编辑" data-en="A/D Move · Space Jump · J Claw · K Puff · L Grip · R Reset · Tab Edit">

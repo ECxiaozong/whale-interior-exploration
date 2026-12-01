@@ -1,4 +1,4 @@
-// The six tracks loop over their complete decoded PCM buffers. Opus preskip and
+// The campaign tracks loop over their complete decoded PCM buffers. Opus preskip and
 // end trimming are handled by the decoder, without restarting a media element.
 export const acts = [
   '01_mouth_daylight',
@@ -7,6 +7,7 @@ export const acts = [
   '04_heart_pulse_chamber',
   '05_brain_mirror_dream',
   '06_requiem_whale_chase',
+  '07_morning_shore_epilogue',
 ];
 export const cues = {
   stepBone: 'hippo_step_bone',

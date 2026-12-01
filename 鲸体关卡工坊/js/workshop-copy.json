@@ -1,0 +1,403 @@
+{
+  "phrases": {
+    "高对比纹样": {
+      "en": "Colorblind patterns",
+      "ja": "高コントラスト模様",
+      "ko": "고대비 무늬",
+      "es": "Tramas de alto contraste",
+      "fr": "Motifs contrastés",
+      "de": "Kontrastmuster",
+      "pt_BR": "Padrões de alto contraste"
+    },
+    "鲸体关卡工坊": {
+      "en": "WhaleForge",
+      "ja": "WhaleForge",
+      "ko": "WhaleForge",
+      "es": "WhaleForge",
+      "fr": "WhaleForge",
+      "de": "WhaleForge",
+      "pt_BR": "WhaleForge"
+    },
+    "5 房示范": {
+      "en": "5-room demo",
+      "ja": "5部屋の体験版",
+      "ko": "방 5개 데모",
+      "es": "Demo de 5 salas",
+      "fr": "Démo de 5 salles",
+      "de": "Demo mit 5 Räumen",
+      "pt_BR": "Demo de 5 salas"
+    },
+    "🗺 总览": {
+      "en": "🗺 Map",
+      "ja": "🗺 全体図",
+      "ko": "🗺 지도",
+      "es": "🗺 Mapa",
+      "fr": "🗺 Carte",
+      "de": "🗺 Karte",
+      "pt_BR": "🗺 Mapa"
+    },
+    "✎ 编辑": {
+      "en": "✎ Edit",
+      "ja": "✎ 編集",
+      "ko": "✎ 편집",
+      "es": "✎ Editar",
+      "fr": "✎ Éditer",
+      "de": "✎ Bauen",
+      "pt_BR": "✎ Editar"
+    },
+    "▶ 试玩": {
+      "en": "▶ Play",
+      "ja": "▶ プレイ",
+      "ko": "▶ 플레이",
+      "es": "▶ Jugar",
+      "fr": "▶ Jouer",
+      "de": "▶ Spielen",
+      "pt_BR": "▶ Jogar"
+    },
+    "✨ 有新版本": {
+      "en": "✨ Update",
+      "ja": "✨ 更新",
+      "ko": "✨ 업데이트",
+      "es": "✨ Actualizar",
+      "fr": "✨ Mise à jour",
+      "de": "✨ Update",
+      "pt_BR": "✨ Atualizar"
+    },
+    "☁️ 团队同步": {
+      "en": "☁ Team sync",
+      "ja": "☁ チーム同期",
+      "ko": "☁ 팀 동기화",
+      "es": "☁ Sincronizar",
+      "fr": "☁ Synchroniser",
+      "de": "☁ Team-Sync",
+      "pt_BR": "☁ Sincronizar"
+    },
+    "导出 Godot": {
+      "en": "Export Godot",
+      "ja": "Godot に書き出す",
+      "ko": "Godot 내보내기",
+      "es": "Exportar a Godot",
+      "fr": "Exporter vers Godot",
+      "de": "Godot-Export",
+      "pt_BR": "Exportar para Godot"
+    },
+    "📌 批注": {
+      "en": "📌 Notes",
+      "ja": "📌 注釈",
+      "ko": "📌 메모",
+      "es": "📌 Notas",
+      "fr": "📌 Notes",
+      "de": "📌 Notizen",
+      "pt_BR": "📌 Notas"
+    },
+    "打开": {
+      "en": "Open",
+      "ja": "開く",
+      "ko": "열기",
+      "es": "Abrir",
+      "fr": "Ouvrir",
+      "de": "Öffnen",
+      "pt_BR": "Abrir"
+    },
+    "保存": {
+      "en": "Save",
+      "ja": "保存",
+      "ko": "저장",
+      "es": "Guardar",
+      "fr": "Enregistrer",
+      "de": "Speichern",
+      "pt_BR": "Salvar"
+    },
+    "工具": {
+      "en": "Tools",
+      "ja": "ツール",
+      "ko": "도구",
+      "es": "Herramientas",
+      "fr": "Outils",
+      "de": "Werkzeuge",
+      "pt_BR": "Ferramentas"
+    },
+    "改尺寸": {
+      "en": "Resize",
+      "ja": "サイズ変更",
+      "ko": "크기 변경",
+      "es": "Cambiar tamaño",
+      "fr": "Redimensionner",
+      "de": "Größe ändern",
+      "pt_BR": "Redimensionar"
+    },
+    "删除": {
+      "en": "Delete",
+      "ja": "削除",
+      "ko": "삭제",
+      "es": "Eliminar",
+      "fr": "Supprimer",
+      "de": "Löschen",
+      "pt_BR": "Excluir"
+    },
+    "导出本房": {
+      "en": "Export room",
+      "ja": "部屋を書き出す",
+      "ko": "방 내보내기",
+      "es": "Exportar sala",
+      "fr": "Exporter la salle",
+      "de": "Raum exportieren",
+      "pt_BR": "Exportar sala"
+    },
+    "合并房间": {
+      "en": "Merge rooms",
+      "ja": "部屋を統合",
+      "ko": "방 병합",
+      "es": "Combinar salas",
+      "fr": "Fusionner les salles",
+      "de": "Räume verbinden",
+      "pt_BR": "Mesclar salas"
+    },
+    "适应": {
+      "en": "Fit",
+      "ja": "全体表示",
+      "ko": "맞춤",
+      "es": "Ajustar",
+      "fr": "Ajuster",
+      "de": "Einpassen",
+      "pt_BR": "Ajustar"
+    },
+    "网格": {
+      "en": "Grid",
+      "ja": "グリッド",
+      "ko": "격자",
+      "es": "Cuadrícula",
+      "fr": "Grille",
+      "de": "Raster",
+      "pt_BR": "Grade"
+    },
+    "高度标尺": {
+      "en": "Rulers",
+      "ja": "高さの目盛り",
+      "ko": "높이 눈금",
+      "es": "Reglas",
+      "fr": "Règles",
+      "de": "Höhenskala",
+      "pt_BR": "Réguas"
+    },
+    "虾": {
+      "en": "Shrimp",
+      "ja": "エビ",
+      "ko": "새우",
+      "es": "Camarón",
+      "fr": "Crevette",
+      "de": "Garnele",
+      "pt_BR": "Camarão"
+    },
+    "属性": {
+      "en": "Properties",
+      "ja": "プロパティ",
+      "ko": "속성",
+      "es": "Propiedades",
+      "fr": "Propriétés",
+      "de": "Eigenschaften",
+      "pt_BR": "Propriedades"
+    },
+    "工程校验": {
+      "en": "Validation",
+      "ja": "検証",
+      "ko": "검증",
+      "es": "Validación",
+      "fr": "Validation",
+      "de": "Prüfung",
+      "pt_BR": "Validação"
+    },
+    "素材": {
+      "en": "Assets",
+      "ja": "素材",
+      "ko": "에셋",
+      "es": "Recursos",
+      "fr": "Ressources",
+      "de": "Ressourcen",
+      "pt_BR": "Recursos"
+    },
+    "继续冒险": {
+      "en": "Adventure",
+      "ja": "冒険に戻る",
+      "ko": "모험 계속",
+      "es": "Aventura",
+      "fr": "Aventure",
+      "de": "Abenteuer",
+      "pt_BR": "Aventura"
+    },
+    "▶ 鲸魂曲完整版": {
+      "en": "▶ Requiem",
+      "ja": "▶ 本編",
+      "ko": "▶ 본편",
+      "es": "▶ Réquiem",
+      "fr": "▶ Requiem",
+      "de": "▶ Requiem",
+      "pt_BR": "▶ Réquiem"
+    },
+    "从本房试玩，三能力开放，使用独立临时进度": {
+      "en": "Preview this room with all abilities and a separate save",
+      "ja": "この部屋を全能力で試遊（別の進行データ）",
+      "ko": "모든 능력으로 이 방을 별도 진행 상태에서 플레이",
+      "es": "Prueba esta sala con todas las habilidades y progreso independiente",
+      "fr": "Tester cette salle avec tous les pouvoirs et une progression distincte",
+      "de": "Diesen Raum mit allen Fähigkeiten und eigenem Spielstand testen",
+      "pt_BR": "Teste esta sala com todas as habilidades e progresso separado"
+    },
+    "试玩示范": {
+      "en": "Play demo",
+      "ja": "体験版をプレイ",
+      "ko": "데모 플레이",
+      "es": "Jugar demo",
+      "fr": "Jouer à la démo",
+      "de": "Demo spielen",
+      "pt_BR": "Jogar demo"
+    },
+    "大地图总览": {
+      "en": "World map",
+      "ja": "全体図",
+      "ko": "전체 지도",
+      "es": "Mapamundi",
+      "fr": "Carte du monde",
+      "de": "Weltkarte",
+      "pt_BR": "Mapa do mundo"
+    },
+    "手枪虾已停用": {
+      "en": "Claw disabled",
+      "ja": "ハサミ無効",
+      "ko": "집게 비활성",
+      "es": "Pinza desactivada",
+      "fr": "Pince désactivée",
+      "de": "Schere deaktiviert",
+      "pt_BR": "Pinça desativada"
+    },
+    "空中虾可用": {
+      "en": "Air blast ready",
+      "ja": "空中射撃可能",
+      "ko": "공중 사격 가능",
+      "es": "Disparo aéreo listo",
+      "fr": "Tir aérien prêt",
+      "de": "Luftschuss bereit",
+      "pt_BR": "Disparo aéreo pronto"
+    },
+    "空中虾已用": {
+      "en": "Air blast spent",
+      "ja": "空中射撃使用済み",
+      "ko": "공중 사격 소진",
+      "es": "Disparo aéreo agotado",
+      "fr": "Tir aérien utilisé",
+      "de": "Luftschuss verbraucht",
+      "pt_BR": "Disparo aéreo usado"
+    },
+    "工程校验通过": {
+      "en": "Project valid",
+      "ja": "検証完了",
+      "ko": "프로젝트 검증 완료",
+      "es": "Proyecto válido",
+      "fr": "Projet valide",
+      "de": "Projekt gültig",
+      "pt_BR": "Projeto válido"
+    },
+    "选择实体或装饰以编辑属性": {
+      "en": "Select an object to edit its properties.",
+      "ja": "オブジェクトを選んで設定を編集。",
+      "ko": "객체를 선택해 속성을 편집하세요.",
+      "es": "Selecciona un objeto para editar sus propiedades.",
+      "fr": "Sélectionnez un objet pour modifier ses propriétés.",
+      "de": "Objekt auswählen, um seine Eigenschaften zu bearbeiten.",
+      "pt_BR": "Selecione um objeto para editar suas propriedades."
+    },
+    "拖动房名或 Alt 拖动房间 · Shift+Tab 从鼠标格试玩": {
+      "en": "Drag the room label or Alt-drag the room · Shift+Tab to play from the pointer",
+      "ja": "部屋名をドラッグ、または Alt＋ドラッグで移動 · Shift+Tab でカーソル位置から試遊",
+      "ko": "방 이름 또는 Alt+드래그로 이동 · Shift+Tab으로 커서에서 시작",
+      "es": "Arrastra el nombre o usa Alt al arrastrar · Mayús+Tab para jugar desde el cursor",
+      "fr": "Déplacez la salle par son nom ou avec Alt · Maj+Tab pour jouer depuis le pointeur",
+      "de": "Raumnamen ziehen oder Alt+Ziehen · Umschalt+Tab zum Testen ab Mauszeiger",
+      "pt_BR": "Arraste o nome ou use Alt ao arrastar · Shift+Tab para jogar a partir do cursor"
+    },
+    "A/D 移 · Space 跳 · J 虾 · K 河豚 · L 章鱼 · R 重置 · Tab 返回编辑": {
+      "en": "A/D Move · Space Jump · J Claw · K Puff · L Grip · R Reset · Tab Edit",
+      "ja": "A/D 移動 · Space ジャンプ · J 射撃 · K 膨張 · L 吸着 · R リセット · Tab 編集",
+      "ko": "A/D 이동 · Space 점프 · J 사격 · K 팽창 · L 흡착 · R 초기화 · Tab 편집",
+      "es": "A/D mover · Espacio saltar · J disparar · K inflar · L agarrar · R reiniciar · Tab editar",
+      "fr": "A/D déplacer · Espace sauter · J tirer · K gonfler · L agripper · R réinitialiser · Tab éditer",
+      "de": "A/D bewegen · Leertaste springen · J schießen · K aufblasen · L haften · R zurücksetzen · Tab bearbeiten",
+      "pt_BR": "A/D mover · Espaço pular · J atirar · K inflar · L agarrar · R reiniciar · Tab editar"
+    },
+    "手柄": {
+      "en": "Controller",
+      "ja": "コントローラー",
+      "ko": "컨트롤러",
+      "es": "Mando",
+      "fr": "Manette",
+      "de": "Controller",
+      "pt_BR": "Controle"
+    }
+  },
+  "legacy_strings": {
+    "slice.act1": {
+      "en": "Act 1",
+      "zh_CN": "第一幕"
+    },
+    "slice.act2": {
+      "en": "Act 2",
+      "zh_CN": "第二幕"
+    },
+    "slice.act3": {
+      "en": "Act 3",
+      "zh_CN": "第三幕"
+    },
+    "slice.act4": {
+      "en": "Act 4",
+      "zh_CN": "第四幕"
+    },
+    "slice.act5": {
+      "en": "Act 5",
+      "zh_CN": "第五幕"
+    },
+    "slice.act6": {
+      "en": "Act 6",
+      "zh_CN": "第六幕"
+    },
+    "web.ui.start": {
+      "en": "Start",
+      "zh_CN": "开始"
+    },
+    "web.room.preview": {
+      "en": "Room preview",
+      "zh_CN": "独立试玩"
+    },
+    "web.atlas.paths": {
+      "en": "Paths to {rooms}",
+      "zh_CN": "相通的房间：{rooms}"
+    },
+    "web.atlas.traits": {
+      "en": "Traits discovered: {count} / {max}",
+      "zh_CN": "已发现 {count} / {max} 条生物习性"
+    },
+    "web.atlas.restored": {
+      "en": "Restored",
+      "zh_CN": "遗迹已复原"
+    },
+    "web.atlas.unrestored": {
+      "en": "Unrestored",
+      "zh_CN": "遗迹待复原"
+    },
+    "web.relic.open": {
+      "en": "{relic} restored. The exit is open.",
+      "zh_CN": "{relic}已复原，出口亮起。"
+    },
+    "web.relic.cell": {
+      "en": "Row {row}, column {col}",
+      "zh_CN": "第 {row} 行第 {col} 列"
+    },
+    "web.controls.notes": {
+      "en": "Field notes",
+      "zh_CN": "探索笔记"
+    },
+    "web.hud.orange_count": {
+      "en": "Oranges: {count}",
+      "zh_CN": "橘子：{count}"
+    }
+  }
+}

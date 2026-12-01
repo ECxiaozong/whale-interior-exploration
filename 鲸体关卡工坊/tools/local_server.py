@@ -28,7 +28,7 @@ def is_allowed_update_path(rel_path: str) -> bool:
         return bool(re.fullmatch(r"assets/requiem/audio/[a-z0-9_]+\.ogg", norm))
     if norm.startswith("assets/requiem/pixel/"):
         return bool(re.fullmatch(r"assets/requiem/pixel/(?:[a-z0-9_]+\.png|pixel_manifest\.json)", norm))
-    if norm in ALLOWED_ROOT_FILES:
+    if norm == "assets/requiem/i18n_8lang.json" or norm in ALLOWED_ROOT_FILES:
         return True
     if any(norm.startswith(prefix) for prefix in ALLOWED_PREFIXES):
         _, ext = os.path.splitext(norm)

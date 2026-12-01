@@ -73,7 +73,9 @@ test('前端热更新路径白名单精确拦截非程序文件与路径穿越',
   assert.equal(isUpdatableAppPath('manifest.json'), true);
   assert.equal(isUpdatableAppPath('js/play.js'), true);
   assert.equal(isUpdatableAppPath('js/physics.json'), true);
-  assert.equal(isUpdatableAppPath('js/audio-pack.js'), true);
+  for (const path of ['js/audio-pack.js', 'js/gamepad.js', 'js/workshop-copy.json',
+    'assets/requiem/i18n_8lang.json', 'assets/requiem/audio/07_morning_shore_epilogue.ogg'])
+    assert.ok(isUpdatableAppPath(path), path);
   for (const folder of ['pixel', 'audio']) {
     const prefix = 'assets/requiem/' + folder + '/';
     for (const name of readdirSync(new URL('../' + prefix, import.meta.url)))
@@ -138,7 +140,7 @@ test('local_server.py 绿色版热更新端到端：白名单校验 + 原子写�
     token: 'ghp_test_token',
   };
   const newHtml = '<h1>v2-hot-updated</h1>';
-  const newJs = 'export const HOT = 42;\n';
+  const newJs = readFileSync(new URL('../js/gamepad.js', import.meta.url), 'utf8');
   const mockFetch = async (url, opts) => {
     const s = String(url);
     if (s.startsWith('/__whaleforge_')) return local(s, opts);
@@ -156,10 +158,10 @@ test('local_server.py 绿色版热更新端到端：白名单校验 + 原子写�
         json: async () => ({
           tree: [
             { type: 'blob', path: '鲸体关卡工坊/index.html', sha: 'blob_html' },
-            { type: 'blob', path: '鲸体关卡工坊/js/hot.js', sha: 'blob_js' },
+            { type: 'blob', path: '鲸体关卡工坊/js/gamepad.js', sha: 'blob_js' },
             {
               type: 'blob',
-              path: '鲸体关卡工坊/assets/requiem/audio/hippo_jump.ogg',
+              path: '鲸体关卡工坊/assets/requiem/audio/07_morning_shore_epilogue.ogg',
               sha: 'blob_ogg',
             },
             {
@@ -172,6 +174,7 @@ test('local_server.py 绿色版热更新端到端：白名单校验 + 原子写�
               path: '鲸体关卡工坊/assets/requiem/pixel/hippo_base_sheet.png',
               sha: 'blob_png',
             },
+            { type: 'blob', path: '鲸体关卡工坊/assets/requiem/i18n_8lang.json', sha: 'blob_i18n' },
             { type: 'blob', path: '鲸体关卡工坊/tools/local_server.py', sha: 'blob_ignored' },
             { type: 'blob', path: '鲸体关卡工坊/samples/whale.json', sha: 'blob_ignored2' },
           ],
@@ -185,7 +188,8 @@ test('local_server.py 绿色版热更新端到端：白名单校验 + 原子写�
       return { ok: true, json: async () => ({ content: Buffer.from(newJs).toString('base64') }) };
     }
     const fixture = {
-      blob_ogg: 'audio/hippo_jump.ogg',
+      blob_i18n: 'i18n_8lang.json',
+      blob_ogg: 'audio/07_morning_shore_epilogue.ogg',
       blob_png: 'pixel/hippo_base_sheet.png',
       blob_manifest: 'pixel/pixel_manifest.json',
     }[s.split('/').pop()];
@@ -207,13 +211,14 @@ test('local_server.py 绿色版热更新端到端：白名单校验 + 原子写�
 
   const applied = await downloadAndApplyAppUpdate(config, check.latestSha, { fetchImpl: mockFetch });
   assert.equal(applied.ok, true);
-  assert.equal(applied.updatedCount, 5);
+  assert.equal(applied.updatedCount, 6);
   assert.equal(await (await local('/index.html')).text(), newHtml);
-  assert.equal(await (await local('/js/hot.js')).text(), newJs);
+  assert.equal(await (await local('/js/gamepad.js')).text(), newJs);
   assert.equal(JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).commitSha, 'bbbb222333444');
 
   for (const file of [
-    'audio/hippo_jump.ogg',
+    'audio/07_morning_shore_epilogue.ogg',
+    'i18n_8lang.json',
     'pixel/hippo_base_sheet.png',
     'pixel/pixel_manifest.json',
   ]) {

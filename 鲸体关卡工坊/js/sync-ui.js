@@ -1,3 +1,4 @@
+import { missingLanguagePack } from './requiem-i18n.js';
 import { mergeRoomBundles } from './rooms.js';
 import { GitHubSyncClient, mainProjectPath, loadSyncConfig, saveSyncConfig } from './sync.js';
 import {
@@ -226,16 +227,16 @@ export class SyncPanel {
       if (badge) badge.hidden = true;
       return;
     }
-    if (this.availableUpdate?.hasUpdate) {
+    if (this.availableUpdate?.hasUpdate || this.availableUpdate?.repair) {
       const u = this.availableUpdate;
-      if (note) note.textContent = `✨ 发现新版 ${u.shortSha}：${u.message || '工坊程序更新'}`;
+      if (note) note.textContent = u.repair ? '本机缺少八语词库，应用更新即可补齐。' : `✨ 发现新版 ${u.shortSha}：${u.message || '工坊程序更新'}`;
       if (applyBtn) {
         applyBtn.hidden = false;
         applyBtn.disabled = this.busy;
       }
       if (badge) {
         badge.hidden = false;
-        badge.textContent = `✨ 有新版本 (${u.shortSha})`;
+        badge.textContent = u.repair ? '补齐语言包' : `✨ 有新版本 (${u.shortSha})`;
       }
     } else {
       if (note) note.textContent = this.availableUpdate ? '✅ 当前已是最新工坊版本。' : '填写团队同步密钥后可一键检查并热更新工坊。';
@@ -249,11 +250,12 @@ export class SyncPanel {
     if (!silent) this.status('正在检查工坊程序更新…', 'busy');
     try {
       const result = await checkRemoteAppUpdate(this.config, this.localUpdater.versionInfo);
+      result.repair = Boolean(missingLanguagePack && result.latestSha && !result.hasUpdate);
       this.availableUpdate = result;
       this.renderUpdateUI();
       if (!silent) {
         this.status(
-          result.hasUpdate ? `发现工坊新版本（${result.shortSha}），点击「3 秒一键热更新」升级` : '当前工坊已是最新版本',
+          result.repair ? '可补齐本机缺少的八语词库。' : result.hasUpdate ? `发现工坊新版本（${result.shortSha}），点击「3 秒一键热更新」升级` : '当前工坊已是最新版本',
           'ok',
         );
       }

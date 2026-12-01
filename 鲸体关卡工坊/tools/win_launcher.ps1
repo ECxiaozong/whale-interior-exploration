@@ -118,7 +118,7 @@ if ($ServerOnly) {
             if ([string]::IsNullOrEmpty($rel) -or $rel.Contains("\") -or $rel.StartsWith("/") -or $rel.Contains("..")) {
               throw "路径不在热更新白名单内：$rel"
             }
-            $isOk = ($allowedRoot -contains $rel)
+            $isOk = ($allowedRoot -contains $rel -or $rel -ceq "assets/requiem/i18n_8lang.json")
             if ($rel.StartsWith("assets/requiem/audio/")) {
               $isOk = $rel -cmatch '^assets/requiem/audio/[a-z0-9_]+\.ogg$'
             } elseif ($rel.StartsWith("assets/requiem/pixel/")) {

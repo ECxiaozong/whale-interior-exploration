@@ -1,36 +1,14 @@
 // Tile units, room-local coordinates, fixed 60 Hz. Uses the same swept collision,
 // box, liquid, wind and character solver as the live workshop preview.
-import { PlayWorld, STEP, teethGeometry } from './play.js';
+import { PlayWorld, STEP, teethGeometry, rayDistance } from './play.js';
 import { initialBoard, operate, solved } from './instruments.js';
+import { aim8, aimVector } from './gamepad.js';
+export { aim8 };
 import physics from './physics.js';
 export { STEP, teethGeometry };
 
 const { movement, shrimp, octopus } = physics;
 const skills = ['shrimp', 'puffer', 'octopus'];
-const directions = [
-  'right',
-  'downRight',
-  'down',
-  'downLeft',
-  'left',
-  'upLeft',
-  'up',
-  'upRight',
-];
-const normals = [
-  [1, 0],
-  [1, 1],
-  [0, 1],
-  [-1, 1],
-  [-1, 0],
-  [-1, -1],
-  [0, -1],
-  [1, -1],
-];
-const unit = normals.map(([x, y]) => [
-  x / Math.hypot(x, y),
-  y / Math.hypot(x, y),
-]);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const cx = (b) => b.x + b.w / 2;
 const cy = (b) => b.y + b.h / 2;
@@ -100,35 +78,10 @@ const activePhase = (e, t) =>
   (t / Math.max(0.2, e.props.period) + (e.props.phase || 0)) % 1 <
     (e.props.duty ?? 0.42);
 
-export function aim8(dx, dy) {
-  return directions[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
-}
-
 function vector(aim, facing) {
   if (Array.isArray(aim)) aim = aim8(...aim);
   if (typeof aim === 'object' && aim) aim = aim8(aim.x, aim.y);
-  return unit[directions.indexOf(aim)] ?? [Math.sign(facing) || 1, 0];
-}
-
-// Intersect an aimed capsule's centerline with a padded box, in tile units.
-function rayDistance(origin, dx, dy, b, pad, reach) {
-  let near = 0,
-    far = reach;
-  for (const [key, size, d] of [
-    ['x', 'w', dx],
-    ['y', 'h', dy],
-  ]) {
-    const a = b[key] - pad - origin[key],
-      z = b[key] + b[size] + pad - origin[key];
-    if (!d) {
-      if (a > 0 || z < 0) return Infinity;
-      continue;
-    }
-    near = Math.max(near, Math.min(a / d, z / d));
-    far = Math.min(far, Math.max(a / d, z / d));
-    if (near > far) return Infinity;
-  }
-  return near;
+  return aimVector(aim, facing);
 }
 
 export class CampaignEngine extends PlayWorld {

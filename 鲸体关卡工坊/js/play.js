@@ -9,6 +9,7 @@ import {
   TYPES,
 } from './schema.js';
 
+import { GamepadInput, aimVector } from './gamepad.js';
 import physics from './physics.js';
 
 const { movement, shrimp, puffer, octopus } = physics;
@@ -25,6 +26,27 @@ const centerY = (box) => box.y + box.h / 2;
 const bottom = (box) => box.y + box.h;
 const recoilProgress = (t) => 0.3 * t + 0.7 * (1 - (1 - t) ** 3);
 const recoilSpeed = (t) => 0.3 + 2.1 * (1 - t) ** 2;
+
+// Intersect an aimed capsule's centerline with a padded box, in tile units.
+export function rayDistance(origin, dx, dy, b, pad, reach) {
+  let near = 0,
+    far = reach;
+  for (const [key, size, d] of [
+    ['x', 'w', dx],
+    ['y', 'h', dy],
+  ]) {
+    const a = b[key] - pad - origin[key],
+      z = b[key] + b[size] + pad - origin[key];
+    if (!d) {
+      if (a > 0 || z < 0) return Infinity;
+      continue;
+    }
+    near = Math.max(near, Math.min(a / d, z / d));
+    far = Math.min(far, Math.max(a / d, z / d));
+    if (near > far) return Infinity;
+  }
+  return near;
+}
 
 function spans(a, aSize, b, bSize) {
   return a + aSize > b + EPSILON && b + bSize > a + EPSILON;
@@ -553,10 +575,10 @@ export class PlayWorld {
     };
     const half = shrimp.sweepWidth / 2;
     const bounds = {
-      x: origin.x + Math.min(0, dx * reach) - (dx ? 0 : half),
-      y: origin.y + Math.min(0, dy * reach) - (dy ? 0 : half),
-      w: dx ? reach : shrimp.sweepWidth,
-      h: dy ? reach : shrimp.sweepWidth,
+      x: origin.x + Math.min(0, dx * reach) - (dy ? half : 0),
+      y: origin.y + Math.min(0, dy * reach) - (dx ? half : 0),
+      w: Math.abs(dx) * reach + (dy ? shrimp.sweepWidth : 0),
+      h: Math.abs(dy) * reach + (dx ? shrimp.sweepWidth : 0),
     };
     const intersections = [];
     const targets = [
@@ -564,6 +586,11 @@ export class PlayWorld {
       ...this.entities.filter((entity) => entity.type === 'candle'),
     ];
     for (const target of targets) {
+      if (dx && dy) {
+        const distance = rayDistance(origin, dx, dy, target, half, reach);
+        if (Number.isFinite(distance)) intersections.push({ target, distance });
+        continue;
+      }
       const across = dx ? 'y' : 'x';
       const size = dx ? 'h' : 'w';
       const axis = dx ? 'x' : 'y';
@@ -605,12 +632,12 @@ export class PlayWorld {
 
   fire(aim) {
     const p = this.player;
-    const [dx, dy] = DIRECTIONS[aim] ?? [p.facing, 0];
+    const [dx, dy] = aimVector(aim, p.facing);
     const { hit, x, y, origin } = this.ray([dx, dy]);
     const hard = hit?.tile === 'H' || hit?.type === 'bone_box' || hit?.type === 'gate';
     const soft = hit?.tile === 'S';
     p.shotCooldown = shrimp.cooldownSeconds;
-    if (dx) p.facing = dx;
+    if (dx) p.facing = Math.sign(dx);
     const color = soft ? '#d49ae8' : hard ? '#e4ffff' : '#7cf7ef';
     this.effect('trace', x, y, color, 0.13, { origin });
     this.effect('ring', x, y, color, soft ? 0.28 : 0.36, { soft, hard: Boolean(hard), shot: true });
@@ -662,7 +689,7 @@ export class PlayWorld {
     p.downRecoil = dy === -1 ? distance : 0;
     p.vy = dy ? -dy * Math.sqrt(2 * GRAVITY * distance) : 0;
     // The upward component of a hard side kick makes successive wall kicks climb.
-    if (dx && hard)
+    if (dx && !dy && hard)
       p.vy = -Math.sqrt(
         2 * GRAVITY * shrimp.hardSideLiftTiles * (p.inflated ? shrimp.inflatedMultiplier : 1),
       );
@@ -1020,6 +1047,7 @@ const playKeys = new Set([...Object.keys(aimByKey), 'Space', 'KeyJ', 'KeyK', 'Ke
 export class Play {
   constructor(app) {
     this.app = app;
+    this.gamepad = new GamepadInput();
     this.active = false;
     this.abilities = Object.fromEntries(ABILITIES.map((key) => [key, true]));
     this.keys = new Set();
@@ -1036,6 +1064,7 @@ export class Play {
     this.keys.clear();
     this.pressed.clear();
     this.shotAim = null;
+    this.padInflated = false;
   }
 
   currentAim() {
@@ -1094,6 +1123,7 @@ export class Play {
   }
 
   reset(spawnId, drop) {
+    this.padInflated = false;
     this.world = new PlayWorld(this.app.room, {
       abilities: this.abilities,
       project: this.app.project,
@@ -1115,15 +1145,18 @@ export class Play {
         this.accumulator -= STEP;
         const held = (...codes) => codes.some((code) => this.keys.has(code));
         const axis = (positive, negative) => Number(positive) - Number(negative);
+        const pad = this.gamepad.read();
+        if (pad.resetPressed) this.reset();
+        if (pad.puffPressed) this.padInflated = !this.padInflated;
         this.world.step({
-          x: axis(held('KeyD', 'ArrowRight'), held('KeyA', 'ArrowLeft')),
-          y: axis(held('KeyS', 'ArrowDown'), held('KeyW', 'ArrowUp')),
-          aim: this.shotAim,
-          jump: held('Space'),
-          jumpPressed: this.pressed.has('Space'),
-          firePressed: this.pressed.has('KeyJ'),
-          inflate: held('KeyK'),
-          tentacle: held('KeyL'),
+          x: axis(held('KeyD', 'ArrowRight'), held('KeyA', 'ArrowLeft')) || pad.x,
+          y: axis(held('KeyS', 'ArrowDown'), held('KeyW', 'ArrowUp')) || pad.y,
+          aim: pad.firePressed ? pad.aim : this.shotAim,
+          jump: held('Space') || pad.jump,
+          jumpPressed: this.pressed.has('Space') || pad.jumpPressed,
+          firePressed: this.pressed.has('KeyJ') || pad.firePressed,
+          inflate: held('KeyK') || this.padInflated,
+          tentacle: held('KeyL') || pad.tentacle,
         });
         this.pressed.clear();
         const transition = this.world.transition;
