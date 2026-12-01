@@ -142,16 +142,103 @@ test('Atlas 握手、两种消息入口、保存按钮和快捷键回写画板',
   };
   app.selected = { id: 'selection' };
   await $('#save').click();
+  const expectedThumbsByRoom = Object.fromEntries(app.project.rooms.map((r) => [r.id, png]));
   assert.deepEqual(sent.at(-1), {
     protocol,
     type: 'save',
     content: JSON.stringify(app.project, null, 2),
     thumbnailDataUrl: png,
+    thumbnailsByRoom: expectedThumbsByRoom,
     params: { room: 'room_01_mouth', mode: 'edit' },
   });
-  assert.deepEqual(art, [[app.room, 0.8]]);
+  assert.equal(art.length, app.project.rooms.length);
+  assert.deepEqual(art[0], [app.room, 0.8]);
   fromBridge({ protocol, type: 'saved', ok: true });
   assert.equal($('#toast').textContent, '已保存回画板');
+
+  // --- Living Atlas v2 Layer 1 + Layer 2 + Layer 3 验证 ---
+  const manifest = read('manifest.json');
+  assert.deepEqual(manifest.widget.inline, {
+    supported: true,
+    actionLabel: '直接试玩',
+    minWidth: 360,
+    minHeight: 220,
+  });
+
+  // Layer 1: presentation='inline' + hostTheme + 默认进入 play
+  fromBridge({
+    protocol,
+    type: 'init',
+    presentation: 'inline',
+    hostTheme: { mode: 'light', accent: '#2563eb' },
+    cardKey: 'card_mouth',
+    cardKeysByRoom: { room_01_mouth: 'card_mouth', room_05_brain: 'card_brain' },
+    content: JSON.stringify(project),
+    params: { room: 'room_01_mouth' },
+    marks: [
+      { id: 'm1', kind: 'question', note: '口腔牙齿节拍再慢一点', target_title: '01 口腔', resolved: false },
+      { id: 'm2', kind: 'approved', note: '风道通过', target_title: '04 风道', resolved: true },
+    ],
+  });
+  assert.ok(document.body.classes.has('atlas-inline'));
+  assert.ok(document.body.classes.has('atlas-theme-light'));
+  assert.equal(document.body.dataset.hostTheme, 'light');
+  assert.equal(app.play.active, true);
+  assert.equal($('#atlasMarksBtn').hidden, true);
+
+  // Layer 2: save 同时携带 thumbnailsByRoom 与 thumbnailsByKey
+  await $('#save').click();
+  assert.deepEqual(sent.at(-1).thumbnailsByKey, {
+    card_mouth: png,
+    card_brain: png,
+  });
+  assert.equal(Object.keys(sent.at(-1).thumbnailsByRoom).length, project.rooms.length);
+
+  // 切回 expanded / modal 后显示批注按钮，测试 Layer 3 resolveMark + markResolved
+  fromBridge({
+    protocol,
+    type: 'init',
+    presentation: 'modal',
+    hostTheme: 'dark',
+    content: JSON.stringify(project),
+    params: { room: 'room_01_mouth', mode: 'edit' },
+    marks: [
+      { id: 'm1', kind: 'question', note: '口腔牙齿节拍再慢一点', target_title: '01 口腔', resolved: false },
+    ],
+  });
+  assert.ok(!document.body.classes.has('atlas-inline'));
+  assert.ok(!document.body.classes.has('atlas-theme-light'));
+  assert.equal($('#atlasMarksBtn').hidden, false);
+  assert.equal($('#atlasMarksCount').textContent, '1');
+  await app.atlasV2.resolveMark('m1', '已放慢牙齿节拍');
+  assert.deepEqual(sent.at(-1), {
+    protocol,
+    type: 'resolveMark',
+    markId: 'm1',
+    id: 'm1',
+    resolution: '已放慢牙齿节拍',
+  });
+  fromBridge({ protocol, type: 'markResolved', markId: 'm1', ok: true });
+  assert.equal($('#atlasMarksCount').textContent, '0');
+  assert.equal($('#atlasMarksCount').hidden, true);
+
+  // Layer 2: 工坊切房主动上报 roomChanged；宿主 focusTarget 静默定位且选中实体
+  const sentBeforeRoom = sent.length;
+  app.setRoom('room_02_cliff');
+  assert.equal(sent.length, sentBeforeRoom + 1);
+  assert.equal(sent.at(-1).type, 'roomChanged');
+  assert.equal(sent.at(-1).room, 'room_02_cliff');
+
+  const sentBeforeFocus = sent.length;
+  const targetEntity = project.rooms[4].entities[0];
+  fromBridge({
+    protocol,
+    type: 'focusTarget',
+    target: { room: 'room_05_brain', entityId: targetEntity.id, label: '大脑出生点' },
+  });
+  assert.equal(app.roomId, 'room_05_brain');
+  assert.equal(app.selected.id, targetEntity.id);
+  assert.equal(sent.length, sentBeforeFocus);
 
   fromBridge({
     ...init,

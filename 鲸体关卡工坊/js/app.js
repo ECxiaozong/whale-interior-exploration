@@ -6,8 +6,8 @@ import { Play } from './play.js';
 import { UI } from './ui.js';
 import { Sfx } from './sfx.js';
 import { SIZE } from './autotile.js';
+import { ATLAS_PROTOCOL, AtlasV2Bridge } from './atlas-v2.js';
 
-const ATLAS_PROTOCOL = 'atlas-widget-v1';
 class App {
   constructor() {
     this.canvas = document.querySelector('#canvas');
@@ -53,6 +53,7 @@ class App {
     this.renderer = new Renderer(this.canvas, this);
     this.editor = new Editor(this);
     this.ui = new UI(this);
+    this.atlasV2 = new AtlasV2Bridge(this);
     this.ui.update();
     this.fit();
     window.addEventListener('resize', () => this.fit());
@@ -77,10 +78,12 @@ class App {
     const width = Math.max(...rooms.map(roomRight)) * SIZE - x;
     const height = Math.max(...rooms.map(roomBottom)) * SIZE - y;
     const { clientWidth: w, clientHeight: h } = this.canvas;
+    const padX = this.atlasV2?.isInline ? 12 : 64;
+    const padY = this.atlasV2?.isInline ? 12 : 70;
     const maximum = this.overview ? 1.5 : 4;
     const zoom = Math.max(
       this.overview ? 0.01 : 0.25,
-      Math.min(maximum, (w - 64) / width, (h - 70) / height),
+      Math.min(maximum, (w - padX) / width, (h - padY) / height),
     );
     const target = {
       x: (w - width * zoom) / 2 - x * zoom,
@@ -131,6 +134,7 @@ class App {
     if (!keepView) this.fit({ animate: true });
     this.updateUI();
     this.notify('room', { room: id });
+    this.atlasV2?.emitRoomChanged(id);
   }
   updateUI() {
     this.ui?.update();
@@ -175,6 +179,7 @@ class App {
       if (this.atlasActive) this.toast(msg.ok ? '已保存回画板' : '保存失败，请重试');
       return;
     }
+    if (this.atlasV2?.handleMessage(msg)) return;
     if (msg.type !== 'init') return;
     this.atlasActive = true;
     clearTimeout(this.timer);
@@ -198,15 +203,20 @@ class App {
       this.history = new History();
       this.project = withWorldLayout(project);
     }
+    this.atlasV2?.handleInitMeta(msg);
     const { room, mode } = msg.params ?? {};
+    const targetMode = mode ?? (this.atlasV2?.isInline ? 'play' : undefined);
     const current = this.room ? this.roomId : project.rooms[0].id;
-    if (this.overview) this.setOverview(false);
-    this.setRoom(project.rooms.some(({ id }) => id === room) ? room : current);
-    if (['play', 'edit'].includes(mode) && (mode === 'play') !== this.play.active)
-      this.play.toggle();
+    this.atlasV2.runSilently(() => {
+      if (this.overview) this.setOverview(false);
+      this.setRoom(project.rooms.some(({ id }) => id === room) ? room : current);
+      if (['play', 'edit'].includes(targetMode) && (targetMode === 'play') !== this.play.active)
+        this.play.toggle();
+    });
+    if (msg.focusTarget) this.atlasV2.focusTarget(msg.focusTarget);
+    this.fit();
   }
-  exportRoomThumbnail(scale = 3) {
-    const room = this.room;
+  exportRoomThumbnail(scale = 3, room = this.room) {
     const width = room.cols * SIZE;
     const height = room.rows * SIZE;
     const renderScale = Math.min(scale, 4096 / Math.max(width, height));
@@ -220,13 +230,7 @@ class App {
     return canvas.toDataURL('image/png');
   }
   async saveToAtlas() {
-    const msg = {
-      protocol: ATLAS_PROTOCOL,
-      type: 'save',
-      content: JSON.stringify(this.project, null, 2),
-      thumbnailDataUrl: this.exportRoomThumbnail(),
-      params: { room: this.roomId, mode: this.play.active ? 'play' : 'edit' },
-    };
+    const msg = this.atlasV2.buildSavePayload();
     const bridge = window.LivingAtlasWidget;
     if (typeof bridge?.send === 'function') {
       await bridge.send(msg);

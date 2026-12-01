@@ -54,6 +54,17 @@
         <button id="exportGodot">导出 Godot</button>
         <button id="undo" title="撤销">↶</button>
         <button id="redo" title="重做">↷</button>
+        <button
+          id="atlasMarksBtn"
+          type="button"
+          class="atlas-marks-btn"
+          title="查看并处理画布批注"
+          aria-controls="atlasMarksPopover"
+          aria-expanded="false"
+          hidden
+        >
+          📌 批注<span id="atlasMarksCount" class="atlas-marks-count" hidden>0</span>
+        </button>
         <button id="open">打开</button>
         <button id="save">保存</button>
       </div>
@@ -226,6 +237,18 @@
             <button id="syncSaveProject" type="button">保存工程</button>
           </div>
         </footer>
+      </aside>
+      <aside
+        id="atlasMarksPopover"
+        class="atlas-marks-popover"
+        aria-label="画布批注"
+        hidden
+      >
+        <div class="atlas-marks-header">
+          <strong>📌 画布批注</strong>
+          <button id="closeAtlasMarks" type="button" aria-label="关闭批注">✕</button>
+        </div>
+        <ul id="atlasMarksList" class="atlas-marks-list"></ul>
       </aside>
     </main>
     <dialog id="syncPublishDialog" aria-labelledby="syncPublishTitle">

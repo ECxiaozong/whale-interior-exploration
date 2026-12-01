@@ -846,8 +846,151 @@ canvas {
   display: flex;
   grid-column: auto;
 }
-.embed.atlas-widget .top-actions > :not(#save, #undo, #redo) {
+.embed.atlas-widget .top-actions > :not(#save, #undo, #redo, #atlasMarksBtn) {
   display: none;
+}
+.embed.atlas-widget .top-actions > #atlasMarksBtn[hidden] {
+  display: none;
+}
+.embed.atlas-widget.atlas-inline .topbar,
+.embed.atlas-widget.atlas-inline .sidebar,
+.embed.atlas-widget.atlas-inline .inspector,
+.embed.atlas-widget.atlas-inline .canvas-toolbar,
+.embed.atlas-widget.atlas-inline .status,
+.embed.atlas-widget.atlas-inline .canvas-controls,
+.embed.atlas-widget.atlas-inline #atlasMarksPopover {
+  display: none !important;
+}
+.embed.atlas-widget.atlas-inline main {
+  height: 100vh;
+}
+.embed.atlas-widget.atlas-inline .play-hud {
+  bottom: 6px;
+  padding: 4px 8px;
+  gap: 8px;
+  font-size: 11px;
+  background: rgba(11, 15, 24, 0.78);
+}
+.embed.atlas-widget.atlas-inline .play-keys {
+  display: none;
+}
+.atlas-theme-light .topbar,
+.atlas-theme-light .atlas-marks-popover {
+  background: var(--atlas-surface, #f5f7fb);
+  color: #16202a;
+  border-color: var(--atlas-border, #d4dce8);
+}
+.atlas-theme-light .topbar button,
+.atlas-theme-light .atlas-marks-popover button {
+  background: #ffffff;
+  color: #16202a;
+  border-color: #cbd5e1;
+}
+.atlas-marks-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.atlas-marks-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #0b0f18;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.atlas-marks-popover {
+  position: fixed;
+  top: 54px;
+  right: 12px;
+  z-index: 24;
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(420px, calc(100vh - 76px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.atlas-marks-popover[hidden] {
+  display: none;
+}
+.atlas-marks-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.atlas-marks-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.atlas-mark-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+}
+.atlas-mark-item.resolved {
+  opacity: 0.62;
+}
+.atlas-mark-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.atlas-mark-kind {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #334155;
+  color: #e2e8f0;
+}
+.atlas-mark-kind.kind-question {
+  background: #f59e0b;
+  color: #0b0f18;
+}
+.atlas-mark-kind.kind-approved {
+  background: #22c55e;
+  color: #0b0f18;
+}
+.atlas-mark-note {
+  margin: 6px 0;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.atlas-mark-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.atlas-mark-actions button {
+  font-size: 11px;
+  padding: 3px 8px;
+}
+.atlas-mark-resolve {
+  background: var(--green) !important;
+  color: #0b0f18 !important;
+  font-weight: 600;
+}
+.atlas-mark-done {
+  font-size: 11px;
+  color: var(--green);
 }
 .embed.atlas-widget #syncDrawer {
   display: none;
