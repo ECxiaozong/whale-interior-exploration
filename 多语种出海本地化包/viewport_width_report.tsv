@@ -1,0 +1,673 @@
+locale	key	width_px	budget_px	font_px	longest_run_px	result	text
+en	ui.title	65	306	10	35	OK	Whale Requiem
+en	ui.start	40	88	10	20	OK	New Game
+en	ui.continue	40	88	10	40	OK	Continue
+en	ui.pause	30	112	10	30	OK	Paused
+en	ui.resume	30	112	10	30	OK	Resume
+en	ui.controls	40	112	10	40	OK	Controls
+en	ui.settings	40	112	10	40	OK	Settings
+en	ui.language	40	112	10	40	OK	Language
+en	ui.english	35	112	10	35	OK	English
+en	ui.chinese	40	112	10	40	OK	简体中文
+en	ui.back	20	112	10	20	OK	Back
+en	ui.reset_room	50	112	10	25	OK	Reset room
+en	ui.title_screen	60	112	10	30	OK	Title screen
+en	ui.return_title	80	220	10	30	OK	Return to title?
+en	ui.stay	60	112	10	35	OK	Keep playing
+en	ui.credits	35	112	10	35	OK	Credits
+en	ui.quit	20	112	10	20	OK	Quit
+en	ui.retry	45	112	10	25	OK	Try again
+en	ui.end	35	112	10	15	OK	The End
+en	controls.move	20	125	10	20	OK	Move
+en	controls.jump	20	125	10	20	OK	Jump
+en	controls.aim	60	125	10	20	OK	Aim the claw
+en	controls.fire	65	125	10	20	OK	Fire the claw
+en	controls.inflate	85	125	10	35	OK	Inflate / deflate
+en	controls.cling	55	125	10	30	OK	Grip (hold)
+en	controls.climb	25	125	10	25	OK	Climb
+en	controls.interact	40	125	10	40	OK	Interact
+en	controls.reset	50	125	10	25	OK	Reset room
+en	ability.shrimp	65	110	10	30	OK	Pistol shrimp
+en	ability.puffer	50	110	10	50	OK	Pufferfish
+en	ability.octopus	35	110	10	35	OK	Octopus
+en	hud.health	30	110	10	30	OK	Hearts
+en	hud.health_value	75	110	10	35	OK	Hearts: 2.5 / 3
+en	slice.room1	70	133	10	25	OK	Mouth of Teeth
+en	slice.room2	70	133	10	25	OK	The Acid Cliff
+en	slice.room3	60	133	10	35	OK	Lung Airways
+en	slice.act1	25	38	10	15	OK	Act 1
+en	slice.act2	25	38	10	15	OK	Act 2
+en	slice.act3	25	38	10	15	OK	Act 3
+en	slice.room4	55	133	10	25	OK	Heart Vault
+en	slice.act4	25	38	10	15	OK	Act 4
+en	slice.room5	60	133	10	30	OK	Brain Mirror
+en	slice.act5	25	38	10	15	OK	Act 5
+en	slice.room6	65	133	10	35	OK	Requiem Chase
+en	slice.act6	25	38	10	15	OK	Act 6
+en	ui.japanese	30	112	10	30	OK	日本語
+en	ui.korean	30	112	10	30	OK	한국어
+en	ui.spanish	35	112	10	35	OK	Español
+en	ui.french	40	112	10	40	OK	Français
+en	ui.german	35	112	10	35	OK	Deutsch
+en	ui.portuguese_brazil	90	112	10	45	OK	Português (Brasil)
+en	slice.lang	45	74	10	20	OK	EN / 中文
+en	slice.language_hud	25	40	10	25	OK	EN/ZH
+en	slice.hints	25	34	10	25	OK	Hints
+en	slice.title_back	25	62	10	25	OK	Title
+en	slice.replay	50	92	10	25	OK	Play again
+en	slice.rooms	65	276	10	30	OK	Select an act
+en	slice.complete	137	178	13	52	OK	Daybreak on the shore
+en	slice.stats	225	278	10	35	OK	999:59 · Acts 6/6 · Oranges 999 · Spirits 3/3
+en	slice.count	95	170	10	35	OK	Oranges found · 999
+en	altar.rest	20	112	10	20	OK	Rest
+en	altar.spirit	45	112	10	25	OK	Reach out
+en	slice.shrine	140	271	7	21	OK	Touch the shrimp stone to wake the claw.
+en	stomach.aim	182	271	7	21	OK	Aim with the mouse. Press Left Mouse Button to fire.
+en	mouth.bone	91	271	7	21	OK	Fish bones cost one heart.
+en	stomach.candle	126	271	7	28	OK	The shrimp's flash can light a wick.
+en	lung.water	158	271	7	21	OK	You can walk along the bottom in clear water.
+en	stomach.brittle	102	271	7	21	OK	Get close. Fire at the crack.
+en	stomach.soft	102	271	7	25	OK	Soft flesh absorbs the blast.
+en	slice.stones	154	271	7	25	OK	Jump across the acid using the exposed bone.
+en	slice.plate	123	271	7	21	OK	Push the bone crate onto the plate.
+en	lung.deep	154	271	7	21	OK	Start deeper to rise higher above the water.
+en	slice.vane	161	271	7	28	OK	Shoot the bone vane to turn the lower current.
+en	lung.land	123	271	7	28	OK	Deflate to drop out of the current.
+en	heart.ceiling	158	271	7	25	OK	Hold Shift under the ceiling and move across.
+en	slice.anchor	161	271	7	25	OK	Touch the anchor. Hold Shift and fire into it.
+en	brain.bridge	147	271	7	35	OK	The bridge in the reflection can hold you.
+en	return.head	154	271	7	25	OK	Dodge the head. The body passes through you.
+en	return.exit	147	271	7	28	OK	Daylight between the teeth. Break through.
+en	slice.controls	189	271	7	18	OK	A/D Move   Space Jump   LMB Claw   E Puff   Shift Grip
+en	slice.spirit	165	271	7	25	OK	Return to the spirit stone to receive its gift.
+en	slice.clear	42	271	7	25	OK	Passage open
+en	slice.crack	74	271	7	32	OK	The bone is cracking!
+en	slice.unlock	70	271	7	28	OK	Shrimp claw awakened
+zh_CN	ui.title	30	306	10	30	OK	鲸魂曲
+zh_CN	ui.start	30	88	10	30	OK	新游戏
+zh_CN	ui.continue	40	88	10	40	OK	继续游戏
+zh_CN	ui.pause	30	112	10	30	OK	已暂停
+zh_CN	ui.resume	20	112	10	20	OK	继续
+zh_CN	ui.controls	20	112	10	20	OK	操作
+zh_CN	ui.settings	20	112	10	20	OK	设置
+zh_CN	ui.language	20	112	10	20	OK	语言
+zh_CN	ui.english	35	112	10	35	OK	English
+zh_CN	ui.chinese	40	112	10	40	OK	简体中文
+zh_CN	ui.back	20	112	10	20	OK	返回
+zh_CN	ui.reset_room	40	112	10	40	OK	重置本房
+zh_CN	ui.title_screen	40	112	10	40	OK	标题画面
+zh_CN	ui.return_title	70	220	10	70	OK	返回标题画面？
+zh_CN	ui.stay	40	112	10	40	OK	继续游戏
+zh_CN	ui.credits	40	112	10	40	OK	制作人员
+zh_CN	ui.quit	40	112	10	40	OK	退出游戏
+zh_CN	ui.retry	20	112	10	20	OK	重试
+zh_CN	ui.end	10	112	10	10	OK	终
+zh_CN	controls.move	20	125	10	20	OK	移动
+zh_CN	controls.jump	20	125	10	20	OK	跳跃
+zh_CN	controls.aim	40	125	10	40	OK	瞄准虾钳
+zh_CN	controls.fire	40	125	10	40	OK	虾钳轰击
+zh_CN	controls.inflate	50	125	10	50	OK	鼓起／收身
+zh_CN	controls.cling	60	125	10	60	OK	吸附（按住）
+zh_CN	controls.climb	40	125	10	40	OK	沿墙爬行
+zh_CN	controls.interact	20	125	10	20	OK	互动
+zh_CN	controls.reset	40	125	10	40	OK	重置本房
+zh_CN	ability.shrimp	30	110	10	30	OK	手枪虾
+zh_CN	ability.puffer	20	110	10	20	OK	河豚
+zh_CN	ability.octopus	20	110	10	20	OK	章鱼
+zh_CN	hud.health	20	110	10	20	OK	生命
+zh_CN	hud.health_value	60	110	10	60	OK	生命：2.5／3
+zh_CN	slice.room1	40	133	10	40	OK	齿隙口腔
+zh_CN	slice.room2	40	133	10	40	OK	胃囊酸崖
+zh_CN	slice.room3	40	133	10	40	OK	肺气风管
+zh_CN	slice.act1	30	38	10	30	OK	第一幕
+zh_CN	slice.act2	30	38	10	30	OK	第二幕
+zh_CN	slice.act3	30	38	10	30	OK	第三幕
+zh_CN	slice.room4	40	133	10	40	OK	心脏锚廊
+zh_CN	slice.act4	30	38	10	30	OK	第四幕
+zh_CN	slice.room5	40	133	10	40	OK	脑海之镜
+zh_CN	slice.act5	30	38	10	30	OK	第五幕
+zh_CN	slice.room6	40	133	10	40	OK	鲸魂归途
+zh_CN	slice.act6	30	38	10	30	OK	第六幕
+zh_CN	ui.japanese	30	112	10	30	OK	日本語
+zh_CN	ui.korean	30	112	10	30	OK	한국어
+zh_CN	ui.spanish	35	112	10	35	OK	Español
+zh_CN	ui.french	40	112	10	40	OK	Français
+zh_CN	ui.german	35	112	10	35	OK	Deutsch
+zh_CN	ui.portuguese_brazil	90	112	10	45	OK	Português (Brasil)
+zh_CN	slice.lang	45	74	10	20	OK	EN / 中文
+zh_CN	slice.language_hud	25	40	10	25	OK	EN/ZH
+zh_CN	slice.hints	20	34	10	20	OK	提示
+zh_CN	slice.title_back	20	62	10	20	OK	标题
+zh_CN	slice.replay	40	92	10	40	OK	重新开始
+zh_CN	slice.rooms	40	276	10	40	OK	六幕直选
+zh_CN	slice.complete	52	178	13	52	OK	海岸破晓
+zh_CN	slice.stats	195	278	10	30	OK	999:59 · 幕数 6/6 · 橘子 999 · 三灵 3/3
+zh_CN	slice.count	90	170	10	60	OK	拾取的小橘子 · 999
+zh_CN	altar.rest	20	112	10	20	OK	休息
+zh_CN	altar.spirit	20	112	10	20	OK	伸手
+zh_CN	slice.shrine	84	271	7	84	OK	触碰虾灵碑，唤醒能量螯。
+zh_CN	stomach.aim	105	271	7	105	OK	移动鼠标瞄准，按鼠标左键轰击。
+zh_CN	mouth.bone	77	271	7	77	OK	碰到鱼骨刺会掉一颗心。
+zh_CN	stomach.candle	84	271	7	84	OK	虾钳的闪光可以点燃烛芯。
+zh_CN	lung.water	84	271	7	84	OK	在清水里可以沿着水底走。
+zh_CN	stomach.brittle	70	271	7	70	OK	靠近裂纹，朝它轰击。
+zh_CN	stomach.soft	56	271	7	56	OK	软肉会吸收冲击。
+zh_CN	slice.stones	84	271	7	84	OK	踩露出的骨石，跳过酸池。
+zh_CN	slice.plate	56	271	7	56	OK	把骨箱推上压板。
+zh_CN	lung.deep	112	271	7	112	OK	鼓起的位置越深，跃出水面就越高。
+zh_CN	slice.vane	112	271	7	112	OK	射击骨质风阀，切换下风道的方向。
+zh_CN	lung.land	63	271	7	63	OK	收身就能落出气流。
+zh_CN	heart.ceiling	154	271	7	81	OK	在粗糙的天花板下按住 Shift，可以倒吊着横移。
+zh_CN	slice.anchor	109	271	7	49	OK	贴近船锚，按住 Shift 朝锚射击。
+zh_CN	brain.bridge	70	271	7	70	OK	倒影里的桥能托住你。
+zh_CN	return.head	98	271	7	98	OK	躲开鲸魂的头，身体可以穿过。
+zh_CN	return.exit	84	271	7	84	OK	牙缝里有天光。破开鲸齿。
+zh_CN	slice.controls	168	271	7	18	OK	A/D 移动  空格 跳  左键 虾钳  E 鼓起  Shift 吸附
+zh_CN	slice.spirit	105	271	7	105	OK	回到入口灵碑，接受灵体的赠礼。
+zh_CN	slice.clear	42	271	7	42	OK	机关门已开启
+zh_CN	slice.crack	49	271	7	49	OK	骨板正在开裂！
+zh_CN	slice.unlock	42	271	7	42	OK	手枪虾已苏醒
+ja	ui.title	50	306	10	50	OK	鯨の鎮魂歌
+ja	ui.start	50	88	10	50	OK	はじめから
+ja	ui.continue	50	88	10	50	OK	つづきから
+ja	ui.pause	40	112	10	40	OK	ポーズ中
+ja	ui.resume	20	112	10	20	OK	再開
+ja	ui.controls	40	112	10	40	OK	操作方法
+ja	ui.settings	20	112	10	20	OK	設定
+ja	ui.language	20	112	10	20	OK	言語
+ja	ui.english	35	112	10	35	OK	English
+ja	ui.chinese	40	112	10	40	OK	简体中文
+ja	ui.back	20	112	10	20	OK	戻る
+ja	ui.reset_room	70	112	10	70	OK	部屋をリセット
+ja	ui.title_screen	60	112	10	60	OK	タイトル画面
+ja	ui.return_title	80	220	10	80	OK	タイトルに戻る？
+ja	ui.stay	60	112	10	60	OK	冒険を続ける
+ja	ui.credits	40	112	10	40	OK	スタッフ
+ja	ui.quit	20	112	10	20	OK	終了
+ja	ui.retry	40	112	10	40	OK	やり直す
+ja	ui.end	40	112	10	40	OK	おしまい
+ja	controls.move	20	125	10	20	OK	移動
+ja	controls.jump	40	125	10	40	OK	ジャンプ
+ja	controls.aim	60	125	10	60	OK	ハサミで狙う
+ja	controls.fire	60	125	10	60	OK	ハサミを撃つ
+ja	controls.inflate	70	125	10	70	OK	膨らむ／しぼむ
+ja	controls.cling	70	125	10	70	OK	吸着（長押し）
+ja	controls.climb	40	125	10	40	OK	よじ登る
+ja	controls.interact	30	125	10	30	OK	調べる
+ja	controls.reset	70	125	10	70	OK	部屋をリセット
+ja	ability.shrimp	60	110	10	60	OK	テッポウエビ
+ja	ability.puffer	20	110	10	20	OK	フグ
+ja	ability.octopus	20	110	10	20	OK	タコ
+ja	hud.health	30	110	10	30	OK	ハート
+ja	hud.health_value	70	110	10	30	OK	ハート 2.5 / 3
+ja	slice.room1	60	133	10	60	OK	歯列のすき間
+ja	slice.room2	40	133	10	40	OK	胃酸の崖
+ja	slice.room3	40	133	10	40	OK	肺の風道
+ja	slice.act1	30	38	10	30	OK	第一幕
+ja	slice.act2	30	38	10	30	OK	第二幕
+ja	slice.act3	30	38	10	30	OK	第三幕
+ja	slice.room4	50	133	10	50	OK	心臓の錨廊
+ja	slice.act4	30	38	10	30	OK	第四幕
+ja	slice.room5	40	133	10	40	OK	脳裏の鏡
+ja	slice.act5	30	38	10	30	OK	第五幕
+ja	slice.room6	50	133	10	50	OK	鎮魂の帰路
+ja	slice.act6	30	38	10	30	OK	第六幕
+ja	ui.japanese	30	112	10	30	OK	日本語
+ja	ui.korean	30	112	10	30	OK	한국어
+ja	ui.spanish	35	112	10	35	OK	Español
+ja	ui.french	40	112	10	40	OK	Français
+ja	ui.german	35	112	10	35	OK	Deutsch
+ja	ui.portuguese_brazil	90	112	10	45	OK	Português (Brasil)
+ja	slice.lang	20	74	10	20	OK	言語
+ja	slice.language_hud	30	40	10	30	OK	日本語
+ja	slice.hints	30	34	10	30	OK	ヒント
+ja	slice.title_back	40	62	10	40	OK	タイトル
+ja	slice.replay	60	92	10	60	OK	もう一度遊ぶ
+ja	slice.rooms	40	276	10	40	OK	幕を選ぶ
+ja	slice.complete	78	178	13	78	OK	浜辺の夜明け
+ja	slice.stats	205	278	10	40	OK	999:59 · 幕 6/6 · オレンジ 999 · 精霊 3/3
+ja	slice.count	100	170	10	70	OK	拾ったオレンジ · 999
+ja	altar.rest	20	112	10	20	OK	休む
+ja	altar.spirit	50	112	10	50	OK	手を伸ばす
+ja	slice.shrine	147	271	7	147	OK	エビの霊石に触れ、ハサミを目覚めさせよう。
+ja	stomach.aim	130	271	7	98	OK	マウスで狙い、マウス左ボタン で撃つ。
+ja	mouth.bone	126	271	7	126	OK	魚の骨に触れるとハートがひとつ減る。
+ja	stomach.candle	119	271	7	119	OK	テッポウエビの閃光で芯に火がつく。
+ja	lung.water	84	271	7	84	OK	澄んだ水なら底を歩ける。
+ja	stomach.brittle	77	271	7	77	OK	ひびに近づいて撃とう。
+ja	stomach.soft	98	271	7	98	OK	柔らかな肉が衝撃を吸い込む。
+ja	slice.stones	147	271	7	147	OK	のぞいた骨を足場に、酸の池を跳び越えよう。
+ja	slice.plate	91	271	7	91	OK	骨の箱を踏み板まで押そう。
+ja	lung.deep	175	271	7	175	OK	深く潜ってから膨らむほど、水面から高く飛び出せる。
+ja	slice.vane	133	271	7	133	OK	骨の羽根を撃つと、下の風向きが変わる。
+ja	lung.land	105	271	7	105	OK	しぼむと気流から抜けて落ちる。
+ja	heart.ceiling	144	271	7	84	OK	天井の下で Shift を押したまま横へ進もう。
+ja	slice.anchor	140	271	7	84	OK	錨に触れ、Shift を押したまま錨を撃とう。
+ja	brain.bridge	126	271	7	126	OK	水鏡に映る橋は、足を乗せても大丈夫。
+ja	return.head	126	271	7	126	OK	頭をよけよう。胴体はすり抜けられる。
+ja	return.exit	98	271	7	98	OK	歯の間に日の光。突き破ろう。
+ja	slice.controls	207	271	7	35	OK	A/D 移動　Space 跳ぶ　左クリック 撃つ　E 膨らむ　Shift 吸着
+ja	slice.spirit	154	271	7	154	OK	入口の霊石に戻り、精霊の贈り物を受け取ろう。
+ja	slice.clear	35	271	7	35	OK	道が開いた
+ja	slice.crack	63	271	7	63	OK	骨にひびが入った！
+ja	slice.unlock	77	271	7	77	OK	エビのハサミが目覚めた
+ko	ui.title	65	306	10	30	OK	고래의 진혼곡
+ko	ui.start	35	88	10	20	OK	새 게임
+ko	ui.continue	40	88	10	40	OK	이어하기
+ko	ui.pause	45	112	10	20	OK	일시 정지
+ko	ui.resume	20	112	10	20	OK	재개
+ko	ui.controls	30	112	10	30	OK	조작법
+ko	ui.settings	20	112	10	20	OK	설정
+ko	ui.language	20	112	10	20	OK	언어
+ko	ui.english	35	112	10	35	OK	English
+ko	ui.chinese	40	112	10	40	OK	简体中文
+ko	ui.back	20	112	10	20	OK	뒤로
+ko	ui.reset_room	45	112	10	30	OK	방 초기화
+ko	ui.title_screen	55	112	10	30	OK	타이틀 화면
+ko	ui.return_title	100	220	10	55	OK	타이틀로 돌아갈까요?
+ko	ui.stay	55	112	10	30	OK	계속 플레이
+ko	ui.credits	30	112	10	30	OK	제작진
+ko	ui.quit	20	112	10	20	OK	종료
+ko	ui.retry	45	112	10	20	OK	다시 시도
+ko	ui.end	10	112	10	10	OK	끝
+ko	controls.move	20	125	10	20	OK	이동
+ko	controls.jump	20	125	10	20	OK	점프
+ko	controls.aim	45	125	10	20	OK	집게 조준
+ko	controls.fire	45	125	10	20	OK	집게 발사
+ko	controls.inflate	75	125	10	30	OK	부풀기 / 줄이기
+ko	controls.cling	75	125	10	40	OK	달라붙기 (길게)
+ko	controls.climb	50	125	10	50	OK	기어오르기
+ko	controls.interact	40	125	10	40	OK	상호작용
+ko	controls.reset	45	125	10	30	OK	방 초기화
+ko	ability.shrimp	40	110	10	40	OK	딱총새우
+ko	ability.puffer	20	110	10	20	OK	복어
+ko	ability.octopus	20	110	10	20	OK	문어
+ko	hud.health	20	110	10	20	OK	하트
+ko	hud.health_value	60	110	10	20	OK	하트 2.5 / 3
+ko	slice.room1	45	133	10	20	OK	이빨 사이
+ko	slice.room2	45	133	10	20	OK	위산 절벽
+ko	slice.room3	55	133	10	30	OK	폐의 바람길
+ko	slice.act1	15	38	10	15	OK	1막
+ko	slice.act2	15	38	10	15	OK	2막
+ko	slice.act3	15	38	10	15	OK	3막
+ko	slice.room4	70	133	10	30	OK	심장의 닻 회랑
+ko	slice.act4	15	38	10	15	OK	4막
+ko	slice.room5	60	133	10	20	OK	뇌 속의 거울
+ko	slice.act5	15	38	10	15	OK	5막
+ko	slice.room6	55	133	10	30	OK	진혼의 귀로
+ko	slice.act6	15	38	10	15	OK	6막
+ko	ui.japanese	30	112	10	30	OK	日本語
+ko	ui.korean	30	112	10	30	OK	한국어
+ko	ui.spanish	35	112	10	35	OK	Español
+ko	ui.french	40	112	10	40	OK	Français
+ko	ui.german	35	112	10	35	OK	Deutsch
+ko	ui.portuguese_brazil	90	112	10	45	OK	Português (Brasil)
+ko	slice.lang	20	74	10	20	OK	언어
+ko	slice.language_hud	30	40	10	30	OK	한국어
+ko	slice.hints	30	34	10	30	OK	도움말
+ko	slice.title_back	30	62	10	30	OK	타이틀
+ko	slice.replay	45	92	10	20	OK	다시 하기
+ko	slice.rooms	35	276	10	20	OK	막 선택
+ko	slice.complete	85	178	13	52	OK	바닷가의 새벽
+ko	slice.stats	195	278	10	30	OK	999:59 · 막 6/6 · 오렌지 999 · 정령 3/3
+ko	slice.count	85	170	10	30	OK	모은 오렌지 · 999
+ko	altar.rest	20	112	10	20	OK	쉬기
+ko	altar.spirit	45	112	10	30	OK	손 내밀기
+ko	slice.shrine	130	271	7	32	OK	새우의 영석에 닿으면 집게가 깨어나요.
+ko	stomach.aim	186	271	7	32	OK	마우스로 조준하고 마우스 왼쪽 버튼을 누르면 발사돼요.
+ko	mouth.bone	133	271	7	25	OK	생선 가시에 닿으면 하트 하나를 잃어요.
+ko	stomach.candle	165	271	7	35	OK	딱총새우의 섬광으로 심지에 불을 붙일 수 있어요.
+ko	lung.water	126	271	7	28	OK	맑은 물에서는 바닥을 걸을 수 있어요.
+ko	stomach.brittle	109	271	7	28	OK	균열 가까이서 틈을 향해 쏘세요.
+ko	stomach.soft	91	271	7	32	OK	연한 살은 충격을 흡수해요.
+ko	slice.stones	140	271	7	32	OK	드러난 뼈를 딛고 위산 웅덩이를 건너세요.
+ko	slice.plate	95	271	7	25	OK	뼈 상자를 발판 위로 미세요.
+ko	lung.deep	154	271	7	28	OK	더 깊이서 부풀수록 물 밖으로 더 높이 솟아요.
+ko	slice.vane	151	271	7	32	OK	뼈 날개를 쏴서 아래 기류의 방향을 바꾸세요.
+ko	lung.land	137	271	7	32	OK	몸을 줄이면 기류에서 빠져나와 떨어져요.
+ko	heart.ceiling	179	271	7	39	OK	천장 아래에서 Shift 키를 누른 채 옆으로 이동하세요.
+ko	slice.anchor	133	271	7	25	OK	닻에 붙어 Shift를 누른 채 닻을 쏘세요.
+ko	brain.bridge	130	271	7	25	OK	물에 비친 다리 위에 올라설 수 있어요.
+ko	return.head	144	271	7	32	OK	머리는 피하세요. 몸통은 통과할 수 있어요.
+ko	return.exit	137	271	7	32	OK	이 사이로 햇살이 보여요. 뚫고 나가세요.
+ko	slice.controls	193	271	7	21	OK	A/D 이동  Space 점프  좌클릭 발사  E 부풀기  Shift 흡착
+ko	slice.spirit	161	271	7	32	OK	입구의 영석으로 돌아가 정령의 선물을 받으세요.
+ko	slice.clear	46	271	7	28	OK	길이 열렸어요
+ko	slice.crack	53	271	7	18	OK	뼈에 금이 가요!
+ko	slice.unlock	77	271	7	35	OK	새우 집게가 깨어났어요
+es	ui.title	115	306	10	35	OK	Réquiem por una ballena
+es	ui.start	65	88	10	35	OK	Nueva partida
+es	ui.continue	45	88	10	45	OK	Continuar
+es	ui.pause	40	112	10	25	OK	En pausa
+es	ui.resume	40	112	10	40	OK	Reanudar
+es	ui.controls	45	112	10	45	OK	Controles
+es	ui.settings	35	112	10	35	OK	Ajustes
+es	ui.language	30	112	10	30	OK	Idioma
+es	ui.english	35	112	10	35	OK	English
+es	ui.chinese	40	112	10	40	OK	简体中文
+es	ui.back	30	112	10	30	OK	Volver
+es	ui.reset_room	70	112	10	45	OK	Reiniciar sala
+es	ui.title_screen	90	112	10	40	OK	Pantalla de inicio
+es	ui.return_title	90	220	10	35	OK	¿Volver al inicio?
+es	ui.stay	70	112	10	35	OK	Seguir jugando
+es	ui.credits	40	112	10	40	OK	Créditos
+es	ui.quit	25	112	10	25	OK	Salir
+es	ui.retry	50	112	10	50	OK	Reintentar
+es	ui.end	15	112	10	15	OK	Fin
+es	controls.move	35	125	10	35	OK	Moverse
+es	controls.jump	30	125	10	30	OK	Saltar
+es	controls.aim	80	125	10	35	OK	Apuntar la pinza
+es	controls.fire	85	125	10	40	OK	Disparar la pinza
+es	controls.inflate	110	125	10	55	OK	Inflarse / desinflarse
+es	controls.cling	100	125	10	50	OK	Agarrarse (mantener)
+es	controls.climb	30	125	10	30	OK	Trepar
+es	controls.interact	55	125	10	55	OK	Interactuar
+es	controls.reset	70	125	10	45	OK	Reiniciar sala
+es	ability.shrimp	75	110	10	35	OK	Camarón pistola
+es	ability.puffer	45	110	10	25	OK	Pez globo
+es	ability.octopus	25	110	10	25	OK	Pulpo
+es	hud.health	45	110	10	45	OK	Corazones
+es	hud.health_value	90	110	10	50	OK	Corazones: 2.5 / 3
+es	slice.room1	85	133	10	35	OK	Entre los dientes
+es	slice.room2	80	133	10	50	OK	Acantilado ácido
+es	slice.room3	100	133	10	50	OK	Conductos pulmonares
+es	slice.act1	30	38	10	20	OK	Acto 1
+es	slice.act2	30	38	10	20	OK	Acto 2
+es	slice.act3	30	38	10	20	OK	Acto 3
+es	slice.room4	90	133	10	35	OK	Cámara del corazón
+es	slice.act4	30	38	10	20	OK	Acto 4
+es	slice.room5	90	133	10	30	OK	Espejo de la mente
+es	slice.act5	30	38	10	20	OK	Acto 5
+es	slice.room6	80	133	10	25	OK	Huida entre ecos
+es	slice.act6	30	38	10	20	OK	Acto 6
+es	ui.japanese	30	112	10	30	OK	日本語
+es	ui.korean	30	112	10	30	OK	한국어
+es	ui.spanish	35	112	10	35	OK	Español
+es	ui.french	40	112	10	40	OK	Français
+es	ui.german	35	112	10	35	OK	Deutsch
+es	ui.portuguese_brazil	90	112	10	45	OK	Português (Brasil)
+es	slice.lang	30	74	10	30	OK	Idioma
+es	slice.language_hud	10	40	10	10	OK	ES
+es	slice.hints	30	34	10	30	OK	Pistas
+es	slice.title_back	30	62	10	30	OK	Inicio
+es	slice.replay	70	92	10	30	OK	Volver a jugar
+es	slice.rooms	55	276	10	30	OK	Elegir acto
+es	slice.complete	130	178	13	46	OK	Amanece en la orilla
+es	slice.stats	245	278	10	45	OK	999:59 · Actos 6/6 · Naranjas 999 · Espíritus 3/3
+es	slice.count	120	170	10	45	OK	Naranjas recogidas · 999
+es	altar.rest	45	112	10	45	OK	Descansar
+es	altar.spirit	70	112	10	30	OK	Tender la mano
+es	slice.shrine	179	271	7	32	OK	Toca la piedra del camarón para despertar la pinza.
+es	stomach.aim	207	271	7	32	OK	Apunta con el ratón. Dispara con Botón izquierdo del ratón.
+es	mouth.bone	154	271	7	28	OK	Las espinas de pescado te quitan un corazón.
+es	stomach.candle	172	271	7	28	OK	El destello de la pinza puede encender una mecha.
+es	lung.water	147	271	7	25	OK	En agua clara puedes caminar por el fondo.
+es	stomach.brittle	109	271	7	28	OK	Acércate y dispara a la grieta.
+es	stomach.soft	123	271	7	28	OK	La carne blanda absorbe el disparo.
+es	slice.stones	158	271	7	21	OK	Salta de hueso en hueso para cruzar el ácido.
+es	slice.plate	137	271	7	21	OK	Empuja la caja de hueso hasta la placa.
+es	lung.deep	189	271	7	25	OK	Cuanto más abajo te infles, más alto saldrás del agua.
+es	slice.vane	224	271	7	32	OK	Dispara a la veleta de hueso para desviar la corriente inferior.
+es	lung.land	151	271	7	35	OK	Desínflate para caer fuera de la corriente.
+es	heart.ceiling	154	271	7	21	OK	Mantén Shift bajo el techo y avanza de lado.
+es	slice.anchor	140	271	7	35	OK	Toca el ancla. Mantén Shift y dispárale.
+es	brain.bridge	137	271	7	39	OK	El puente del reflejo puede sostenerte.
+es	return.head	147	271	7	35	OK	Esquiva la cabeza. El cuerpo te atraviesa.
+es	return.exit	137	271	7	28	OK	Hay luz entre los dientes. Ábrete paso.
+es	slice.controls	249	271	7	25	OK	A/D mover · Espacio saltar · Clic izq. tirar · E inflar · Shift agarrar
+es	slice.spirit	182	271	7	28	OK	Vuelve a la piedra del espíritu para recibir su don.
+es	slice.clear	42	271	7	25	OK	Paso abierto
+es	slice.crack	74	271	7	28	OK	¡El hueso se agrieta!
+es	slice.unlock	77	271	7	35	OK	La pinza ha despertado
+fr	ui.title	120	306	10	35	OK	Requiem pour une baleine
+fr	ui.start	75	88	10	40	OK	Nouvelle partie
+fr	ui.continue	45	88	10	45	OK	Continuer
+fr	ui.pause	40	112	10	25	OK	En pause
+fr	ui.resume	45	112	10	45	OK	Reprendre
+fr	ui.controls	45	112	10	45	OK	Commandes
+fr	ui.settings	35	112	10	35	OK	Options
+fr	ui.language	30	112	10	30	OK	Langue
+fr	ui.english	35	112	10	35	OK	English
+fr	ui.chinese	40	112	10	40	OK	简体中文
+fr	ui.back	30	112	10	30	OK	Retour
+fr	ui.reset_room	65	112	10	65	OK	Réinitialiser
+fr	ui.title_screen	55	112	10	25	OK	Écran titre
+fr	ui.return_title	90	220	10	35	OK	Revenir au titre ?
+fr	ui.stay	85	112	10	45	OK	Continuer à jouer
+fr	ui.credits	45	112	10	45	OK	Générique
+fr	ui.quit	35	112	10	35	OK	Quitter
+fr	ui.retry	45	112	10	45	OK	Réessayer
+fr	ui.end	15	112	10	15	OK	Fin
+fr	controls.move	55	125	10	40	OK	Se déplacer
+fr	controls.jump	30	125	10	30	OK	Sauter
+fr	controls.aim	95	125	10	25	OK	Viser avec la pince
+fr	controls.fire	95	125	10	25	OK	Tirer avec la pince
+fr	controls.inflate	95	125	10	45	OK	Gonfler / dégonfler
+fr	controls.cling	110	125	10	55	OK	S’agripper (maintenir)
+fr	controls.climb	35	125	10	35	OK	Grimper
+fr	controls.interact	45	125	10	45	OK	Interagir
+fr	controls.reset	110	125	10	65	OK	Réinitialiser la salle
+fr	ability.shrimp	85	110	10	85	OK	Crevette-pistolet
+fr	ability.puffer	65	110	10	65	OK	Poisson-globe
+fr	ability.octopus	30	110	10	30	OK	Poulpe
+fr	hud.health	25	110	10	25	OK	Cœurs
+fr	hud.health_value	75	110	10	25	OK	Cœurs : 2.5 / 3
+fr	slice.room1	75	133	10	25	OK	Entre les dents
+fr	slice.room2	65	133	10	35	OK	Falaise acide
+fr	slice.room3	100	133	10	35	OK	Les voies du souffle
+fr	slice.act1	30	38	10	20	OK	Acte 1
+fr	slice.act2	30	38	10	20	OK	Acte 2
+fr	slice.act3	30	38	10	20	OK	Acte 3
+fr	slice.room4	65	133	10	25	OK	Voûte du cœur
+fr	slice.act4	30	38	10	20	OK	Acte 4
+fr	slice.room5	90	133	10	40	OK	Miroir de l’esprit
+fr	slice.act5	30	38	10	20	OK	Acte 5
+fr	slice.room6	95	133	10	35	OK	La fuite du requiem
+fr	slice.act6	30	38	10	20	OK	Acte 6
+fr	ui.japanese	30	112	10	30	OK	日本語
+fr	ui.korean	30	112	10	30	OK	한국어
+fr	ui.spanish	35	112	10	35	OK	Español
+fr	ui.french	40	112	10	40	OK	Français
+fr	ui.german	35	112	10	35	OK	Deutsch
+fr	ui.portuguese_brazil	90	112	10	45	OK	Português (Brasil)
+fr	slice.lang	30	74	10	30	OK	Langue
+fr	slice.language_hud	10	40	10	10	OK	FR
+fr	slice.hints	20	34	10	20	OK	Aide
+fr	slice.title_back	25	62	10	25	OK	Titre
+fr	slice.replay	35	92	10	35	OK	Rejouer
+fr	slice.rooms	75	276	10	35	OK	Choisir un acte
+fr	slice.complete	130	178	13	39	OK	L’aube sur le rivage
+fr	slice.stats	230	278	10	35	OK	999:59 · Actes 6/6 · Oranges 999 · Esprits 3/3
+fr	slice.count	110	170	10	40	OK	Oranges trouvées · 999
+fr	altar.rest	50	112	10	35	OK	Se reposer
+fr	altar.spirit	70	112	10	30	OK	Tendre la main
+fr	slice.shrine	193	271	7	28	OK	Touche la pierre de la crevette pour éveiller la pince.
+fr	stomach.aim	193	271	7	25	OK	Vise à la souris. Tire avec Bouton gauche de la souris.
+fr	mouth.bone	144	271	7	25	OK	Les arêtes de poisson te coûtent un cœur.
+fr	stomach.candle	154	271	7	28	OK	L’éclair de la pince peut allumer une mèche.
+fr	lung.water	151	271	7	25	OK	En eau claire, tu peux marcher sur le fond.
+fr	stomach.brittle	126	271	7	42	OK	Approche-toi et tire sur la fissure.
+fr	stomach.soft	112	271	7	25	OK	La chair tendre absorbe le choc.
+fr	slice.stones	161	271	7	28	OK	Franchis l’acide en sautant d’un os à l’autre.
+fr	slice.plate	123	271	7	21	OK	Pousse la caisse d’os sur la dalle.
+fr	lung.deep	242	271	7	39	OK	Plus tu te gonfles en profondeur, plus tu jaillis haut hors de l’eau.
+fr	slice.vane	189	271	7	32	OK	Tire sur l’ailette d’os pour dévier le courant du bas.
+fr	lung.land	151	271	7	42	OK	Dégonfle-toi pour retomber hors du courant.
+fr	heart.ceiling	151	271	7	32	OK	Sous le plafond, maintiens Shift et avance.
+fr	slice.anchor	158	271	7	32	OK	Touche l’ancre. Maintiens Maj et tire dessus.
+fr	brain.bridge	140	271	7	21	OK	Le pont du reflet peut porter ton poids.
+fr	return.head	126	271	7	32	OK	Évite la tête. Le corps te traverse.
+fr	return.exit	182	271	7	32	OK	Le jour perce entre les dents. Fraie-toi un passage.
+fr	slice.controls	242	271	7	28	OK	A/D marcher · Espace sauter · Clic G tirer · E gonfler · Maj agripper
+fr	slice.spirit	193	271	7	28	OK	Retourne à la pierre de l’esprit pour recevoir son don.
+fr	slice.clear	49	271	7	25	OK	Passage ouvert
+fr	slice.crack	60	271	7	25	OK	L’os se fissure !
+fr	slice.unlock	63	271	7	32	OK	La pince s’éveille
+de	ui.title	105	306	10	35	OK	Requiem für einen Wal
+de	ui.start	55	88	10	25	OK	Neues Spiel
+de	ui.continue	50	88	10	50	OK	Fortsetzen
+de	ui.pause	40	112	10	40	OK	Pausiert
+de	ui.resume	65	112	10	65	OK	Weiterspielen
+de	ui.controls	45	112	10	45	OK	Steuerung
+de	ui.settings	65	112	10	65	OK	Einstellungen
+de	ui.language	35	112	10	35	OK	Sprache
+de	ui.english	35	112	10	35	OK	English
+de	ui.chinese	40	112	10	40	OK	简体中文
+de	ui.back	30	112	10	30	OK	Zurück
+de	ui.reset_room	80	112	10	35	OK	Raum neu starten
+de	ui.title_screen	75	112	10	75	OK	Titelbildschirm
+de	ui.return_title	85	220	10	30	OK	Zurück zum Titel?
+de	ui.stay	65	112	10	65	OK	Weiterspielen
+de	ui.credits	55	112	10	55	OK	Mitwirkende
+de	ui.quit	35	112	10	35	OK	Beenden
+de	ui.retry	65	112	10	35	OK	Neuer Versuch
+de	ui.end	20	112	10	20	OK	Ende
+de	controls.move	35	125	10	35	OK	Bewegen
+de	controls.jump	40	125	10	40	OK	Springen
+de	controls.aim	85	125	10	50	OK	Schere ausrichten
+de	controls.fire	75	125	10	40	OK	Schere abfeuern
+de	controls.inflate	100	125	10	45	OK	Aufblasen / Ablassen
+de	controls.cling	75	125	10	40	OK	Haften (halten)
+de	controls.climb	40	125	10	40	OK	Klettern
+de	controls.interact	60	125	10	60	OK	Interagieren
+de	controls.reset	80	125	10	35	OK	Raum neu starten
+de	ability.shrimp	50	110	10	50	OK	Knallkrebs
+de	ability.puffer	50	110	10	50	OK	Kugelfisch
+de	ability.octopus	35	110	10	35	OK	Oktopus
+de	hud.health	30	110	10	30	OK	Herzen
+de	hud.health_value	75	110	10	35	OK	Herzen: 2.5 / 3
+de	slice.room1	95	133	10	40	OK	Zwischen den Zähnen
+de	slice.room2	55	133	10	55	OK	Säureklippe
+de	slice.room3	40	133	10	40	OK	Atemwege
+de	slice.act1	25	38	10	15	OK	Akt 1
+de	slice.act2	25	38	10	15	OK	Akt 2
+de	slice.act3	25	38	10	15	OK	Akt 3
+de	slice.room4	55	133	10	55	OK	Herzgewölbe
+de	slice.act4	25	38	10	15	OK	Akt 4
+de	slice.room5	55	133	10	55	OK	Hirnspiegel
+de	slice.act5	25	38	10	15	OK	Akt 5
+de	slice.room6	85	133	10	35	OK	Flucht im Requiem
+de	slice.act6	25	38	10	15	OK	Akt 6
+de	ui.japanese	30	112	10	30	OK	日本語
+de	ui.korean	30	112	10	30	OK	한국어
+de	ui.spanish	35	112	10	35	OK	Español
+de	ui.french	40	112	10	40	OK	Français
+de	ui.german	35	112	10	35	OK	Deutsch
+de	ui.portuguese_brazil	90	112	10	45	OK	Português (Brasil)
+de	slice.lang	35	74	10	35	OK	Sprache
+de	slice.language_hud	10	40	10	10	OK	DE
+de	slice.hints	25	34	10	25	OK	Tipps
+de	slice.title_back	25	62	10	25	OK	Titel
+de	slice.replay	70	92	10	35	OK	Erneut spielen
+de	slice.rooms	65	276	10	45	OK	Akt auswählen
+de	slice.complete	111	178	13	59	OK	Morgenrot am Ufer
+de	slice.stats	225	278	10	35	OK	999:59 · Akte 6/6 · Orangen 999 · Geister 3/3
+de	slice.count	115	170	10	45	OK	Orangen gesammelt · 999
+de	altar.rest	30	112	10	30	OK	Rasten
+de	altar.spirit	80	112	10	55	OK	Hand ausstrecken
+de	slice.shrine	207	271	7	46	OK	Berühr den Stein des Knallkrebses, um die Schere zu wecken.
+de	stomach.aim	179	271	7	35	OK	Ziele mit der Maus und schieße mit Linke Maustaste.
+de	mouth.bone	116	271	7	39	OK	Fischgräten kosten dich ein Herz.
+de	stomach.candle	168	271	7	35	OK	Der Blitz der Schere kann einen Docht entzünden.
+de	lung.water	175	271	7	49	OK	In klarem Wasser kannst du am Grund entlanglaufen.
+de	stomach.brittle	133	271	7	21	OK	Geh dicht ran und schieß auf den Riss.
+de	stomach.soft	119	271	7	28	OK	Weiches Fleisch schluckt den Stoß.
+de	slice.stones	210	271	7	46	OK	Spring über die freiliegenden Knochen durch das Säurebecken.
+de	slice.plate	154	271	7	42	OK	Schieb die Knochenkiste auf die Druckplatte.
+de	lung.deep	231	271	7	32	OK	Je tiefer du dich aufbläst, desto höher schießt du aus dem Wasser.
+de	slice.vane	231	271	7	49	OK	Schieß auf die Knochenklappe, um den unteren Luftstrom umzulenken.
+de	lung.land	151	271	7	25	OK	Lass Luft ab, um aus dem Aufwind zu sinken.
+de	heart.ceiling	214	271	7	28	OK	Halte unter der Decke Shift gedrückt und hangle dich entlang.
+de	slice.anchor	172	271	7	21	OK	Berühr den Anker. Halte Shift und schieß auf ihn.
+de	brain.bridge	130	271	7	39	OK	Die Brücke im Spiegelbild trägt dich.
+de	return.head	207	271	7	32	OK	Weich dem Kopf aus. Der Körper gleitet durch dich hindurch.
+de	return.exit	165	271	7	35	OK	Tageslicht zwischen den Zähnen. Brich hindurch.
+de	slice.controls	224	271	7	32	OK	A/D Gehen · Space Sprung · LMT Schuss · E Aufblasen · Shift Halt
+de	slice.spirit	182	271	7	42	OK	Kehre zum Geisterstein zurück und empfange die Gabe.
+de	slice.clear	28	271	7	14	OK	Weg frei
+de	slice.crack	63	271	7	25	OK	Der Knochen reißt!
+de	slice.unlock	63	271	7	25	OK	Die Schere erwacht
+pt_BR	ui.title	115	306	10	35	OK	Réquiem para uma baleia
+pt_BR	ui.start	45	88	10	20	OK	Novo jogo
+pt_BR	ui.continue	45	88	10	45	OK	Continuar
+pt_BR	ui.pause	40	112	10	25	OK	Em pausa
+pt_BR	ui.resume	35	112	10	35	OK	Retomar
+pt_BR	ui.controls	45	112	10	45	OK	Controles
+pt_BR	ui.settings	30	112	10	30	OK	Opções
+pt_BR	ui.language	30	112	10	30	OK	Idioma
+pt_BR	ui.english	35	112	10	35	OK	English
+pt_BR	ui.chinese	40	112	10	40	OK	简体中文
+pt_BR	ui.back	30	112	10	30	OK	Voltar
+pt_BR	ui.reset_room	70	112	10	45	OK	Reiniciar sala
+pt_BR	ui.title_screen	60	112	10	35	OK	Tela inicial
+pt_BR	ui.return_title	85	220	10	35	OK	Voltar ao início?
+pt_BR	ui.stay	70	112	10	35	OK	Seguir jogando
+pt_BR	ui.credits	40	112	10	40	OK	Créditos
+pt_BR	ui.quit	20	112	10	20	OK	Sair
+pt_BR	ui.retry	70	112	10	30	OK	Tentar de novo
+pt_BR	ui.end	15	112	10	15	OK	Fim
+pt_BR	controls.move	25	125	10	25	OK	Mover
+pt_BR	controls.jump	25	125	10	25	OK	Pular
+pt_BR	controls.aim	85	125	10	25	OK	Mirar com a pinça
+pt_BR	controls.fire	80	125	10	40	OK	Disparar a pinça
+pt_BR	controls.inflate	85	125	10	40	OK	Inflar / esvaziar
+pt_BR	controls.cling	80	125	10	40	OK	Agarrar (segure)
+pt_BR	controls.climb	35	125	10	35	OK	Escalar
+pt_BR	controls.interact	45	125	10	45	OK	Interagir
+pt_BR	controls.reset	70	125	10	45	OK	Reiniciar sala
+pt_BR	ability.shrimp	75	110	10	75	OK	Camarão-pistola
+pt_BR	ability.puffer	30	110	10	30	OK	Baiacu
+pt_BR	ability.octopus	25	110	10	25	OK	Polvo
+pt_BR	hud.health	40	110	10	40	OK	Corações
+pt_BR	hud.health_value	85	110	10	45	OK	Corações: 2.5 / 3
+pt_BR	slice.room1	75	133	10	30	OK	Entre os dentes
+pt_BR	slice.room2	70	133	10	40	OK	Penhasco ácido
+pt_BR	slice.room3	90	133	10	40	OK	Caminhos do pulmão
+pt_BR	slice.act1	25	38	10	15	OK	Ato 1
+pt_BR	slice.act2	25	38	10	15	OK	Ato 2
+pt_BR	slice.act3	25	38	10	15	OK	Ato 3
+pt_BR	slice.room4	85	133	10	35	OK	Câmara do coração
+pt_BR	slice.act4	25	38	10	15	OK	Ato 4
+pt_BR	slice.room5	80	133	10	35	OK	Espelho da mente
+pt_BR	slice.act5	25	38	10	15	OK	Ato 5
+pt_BR	slice.room6	110	133	10	35	OK	Fuga ao som do réquiem
+pt_BR	slice.act6	25	38	10	15	OK	Ato 6
+pt_BR	ui.japanese	30	112	10	30	OK	日本語
+pt_BR	ui.korean	30	112	10	30	OK	한국어
+pt_BR	ui.spanish	35	112	10	35	OK	Español
+pt_BR	ui.french	40	112	10	40	OK	Français
+pt_BR	ui.german	35	112	10	35	OK	Deutsch
+pt_BR	ui.portuguese_brazil	90	112	10	45	OK	Português (Brasil)
+pt_BR	slice.lang	30	74	10	30	OK	Idioma
+pt_BR	slice.language_hud	25	40	10	25	OK	PT-BR
+pt_BR	slice.hints	25	34	10	25	OK	Dicas
+pt_BR	slice.title_back	30	62	10	30	OK	Início
+pt_BR	slice.replay	65	92	10	25	OK	Jogar de novo
+pt_BR	slice.rooms	60	276	10	40	OK	Escolher ato
+pt_BR	slice.complete	117	178	13	59	OK	Amanhecer na praia
+pt_BR	slice.stats	240	278	10	45	OK	999:59 · Atos 6/6 · Laranjas 999 · Espíritos 3/3
+pt_BR	slice.count	115	170	10	40	OK	Laranjas colhidas · 999
+pt_BR	altar.rest	45	112	10	45	OK	Descansar
+pt_BR	altar.spirit	70	112	10	40	OK	Estender a mão
+pt_BR	slice.shrine	172	271	7	32	OK	Toque na pedra do camarão para despertar a pinça.
+pt_BR	stomach.aim	193	271	7	28	OK	Mire com o mouse e dispare com Botão esquerdo do mouse.
+pt_BR	mouth.bone	123	271	7	28	OK	Espinhas de peixe tiram um coração.
+pt_BR	stomach.candle	140	271	7	25	OK	O clarão da pinça pode acender um pavio.
+pt_BR	lung.water	140	271	7	21	OK	Na água limpa, dá para andar pelo fundo.
+pt_BR	stomach.brittle	119	271	7	35	OK	Chegue perto e atire na rachadura.
+pt_BR	stomach.soft	112	271	7	28	OK	A carne macia absorve o impacto.
+pt_BR	slice.stones	175	271	7	35	OK	Pule pelos ossos expostos para atravessar o ácido.
+pt_BR	slice.plate	151	271	7	25	OK	Empurre a caixa de osso para cima da placa.
+pt_BR	lung.deep	210	271	7	25	OK	Quanto mais fundo você inflar, mais alto vai saltar da água.
+pt_BR	slice.vane	196	271	7	28	OK	Atire na aleta de osso para desviar a corrente de baixo.
+pt_BR	lung.land	130	271	7	32	OK	Esvazie para cair e sair da corrente.
+pt_BR	heart.ceiling	144	271	7	21	OK	Segure Shift sob o teto e avance por ele.
+pt_BR	slice.anchor	158	271	7	25	OK	Encoste na âncora. Segure Shift e atire nela.
+pt_BR	brain.bridge	126	271	7	25	OK	A ponte no reflexo aguenta seu peso.
+pt_BR	return.head	168	271	7	25	OK	Desvie da cabeça. O corpo passa através de você.
+pt_BR	return.exit	137	271	7	32	OK	Tem luz entre os dentes. Abra passagem.
+pt_BR	slice.controls	252	271	7	25	OK	A/D andar · Espaço pular · Clique esq. atirar · E inflar · Shift agarrar
+pt_BR	slice.spirit	165	271	7	28	OK	Volte à pedra do espírito para receber seu dom.
+pt_BR	slice.clear	49	271	7	25	OK	Caminho aberto
+pt_BR	slice.crack	74	271	7	32	OK	O osso está rachando!
+pt_BR	slice.unlock	60	271	7	32	OK	A pinça despertou

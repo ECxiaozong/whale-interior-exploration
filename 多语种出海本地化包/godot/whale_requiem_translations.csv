@@ -1,0 +1,142 @@
+keys,en,zh_CN,ja,ko,es,fr,de,pt_BR
+ui.title,Whale Requiem,鲸魂曲,鯨の鎮魂歌,고래의 진혼곡,Réquiem por una ballena,Requiem pour une baleine,Requiem für einen Wal,Réquiem para uma baleia
+ui.start,New Game,新游戏,はじめから,새 게임,Nueva partida,Nouvelle partie,Neues Spiel,Novo jogo
+ui.continue,Continue,继续游戏,つづきから,이어하기,Continuar,Continuer,Fortsetzen,Continuar
+ui.pause,Paused,已暂停,ポーズ中,일시 정지,En pausa,En pause,Pausiert,Em pausa
+ui.resume,Resume,继续,再開,재개,Reanudar,Reprendre,Weiterspielen,Retomar
+ui.controls,Controls,操作,操作方法,조작법,Controles,Commandes,Steuerung,Controles
+ui.settings,Settings,设置,設定,설정,Ajustes,Options,Einstellungen,Opções
+ui.language,Language,语言,言語,언어,Idioma,Langue,Sprache,Idioma
+ui.english,English,English,English,English,English,English,English,English
+ui.chinese,简体中文,简体中文,简体中文,简体中文,简体中文,简体中文,简体中文,简体中文
+ui.back,Back,返回,戻る,뒤로,Volver,Retour,Zurück,Voltar
+ui.reset_room,Reset room,重置本房,部屋をリセット,방 초기화,Reiniciar sala,Réinitialiser,Raum neu starten,Reiniciar sala
+ui.title_screen,Title screen,标题画面,タイトル画面,타이틀 화면,Pantalla de inicio,Écran titre,Titelbildschirm,Tela inicial
+ui.return_title,Return to title?,返回标题画面？,タイトルに戻る？,타이틀로 돌아갈까요?,¿Volver al inicio?,Revenir au titre ?,Zurück zum Titel?,Voltar ao início?
+ui.since_altar,Progress since your last save will be lost.,上次存档后的进度将丢失。,前回のセーブ以降の進行状況が失われます。,마지막 저장 이후의 진행 상황이 사라집니다.,Se perderá el progreso desde el último guardado.,Toute progression depuis la dernière sauvegarde sera perdue.,Der Fortschritt seit dem letzten Speichern geht verloren.,O progresso desde o último salvamento será perdido.
+ui.stay,Keep playing,继续游戏,冒険を続ける,계속 플레이,Seguir jugando,Continuer à jouer,Weiterspielen,Seguir jogando
+ui.credits,Credits,制作人员,スタッフ,제작진,Créditos,Générique,Mitwirkende,Créditos
+ui.quit,Quit,退出游戏,終了,종료,Salir,Quitter,Beenden,Sair
+ui.retry,Try again,重试,やり直す,다시 시도,Reintentar,Réessayer,Neuer Versuch,Tentar de novo
+ui.save_failed,Couldn't save your progress.,进度保存失败。,進行状況を保存できませんでした。,진행 상황을 저장할 수 없습니다.,No se ha podido guardar la partida.,Impossible de sauvegarder la partie.,Speichern fehlgeschlagen.,Não foi possível salvar o jogo.
+ui.load_failed,Couldn't load your save.,存档读取失败。,セーブデータを読み込めませんでした。,저장한 게임을 불러올 수 없습니다.,No se ha podido cargar la partida.,Impossible de charger la sauvegarde.,Spielstand konnte nicht geladen werden.,Não foi possível carregar o jogo salvo.
+ui.end,The End,终,おしまい,끝,Fin,Fin,Ende,Fim
+controls.move,Move,移动,移動,이동,Moverse,Se déplacer,Bewegen,Mover
+controls.jump,Jump,跳跃,ジャンプ,점프,Saltar,Sauter,Springen,Pular
+controls.aim,Aim the claw,瞄准虾钳,ハサミで狙う,집게 조준,Apuntar la pinza,Viser avec la pince,Schere ausrichten,Mirar com a pinça
+controls.fire,Fire the claw,虾钳轰击,ハサミを撃つ,집게 발사,Disparar la pinza,Tirer avec la pince,Schere abfeuern,Disparar a pinça
+controls.inflate,Inflate / deflate,鼓起／收身,膨らむ／しぼむ,부풀기 / 줄이기,Inflarse / desinflarse,Gonfler / dégonfler,Aufblasen / Ablassen,Inflar / esvaziar
+controls.cling,Grip (hold),吸附（按住）,吸着（長押し）,달라붙기 (길게),Agarrarse (mantener),S’agripper (maintenir),Haften (halten),Agarrar (segure)
+controls.climb,Climb,沿墙爬行,よじ登る,기어오르기,Trepar,Grimper,Klettern,Escalar
+controls.interact,Interact,互动,調べる,상호작용,Interactuar,Interagir,Interagieren,Interagir
+controls.reset,Reset room,重置本房,部屋をリセット,방 초기화,Reiniciar sala,Réinitialiser la salle,Raum neu starten,Reiniciar sala
+ability.shrimp,Pistol shrimp,手枪虾,テッポウエビ,딱총새우,Camarón pistola,Crevette-pistolet,Knallkrebs,Camarão-pistola
+ability.puffer,Pufferfish,河豚,フグ,복어,Pez globo,Poisson-globe,Kugelfisch,Baiacu
+ability.octopus,Octopus,章鱼,タコ,문어,Pulpo,Poulpe,Oktopus,Polvo
+hud.health,Hearts,生命,ハート,하트,Corazones,Cœurs,Herzen,Corações
+hud.health_value,Hearts: {current} / {max},生命：{current}／{max},ハート {current} / {max},하트 {current} / {max},Corazones: {current} / {max},Cœurs : {current} / {max},Herzen: {current} / {max},Corações: {current} / {max}
+mouth.move,{move} to walk.,{move} 行走。,{move} で歩く。,{move} 키로 걸어요.,Usa {move} para caminar.,{move} pour marcher.,Mit {move} gehst du.,Use {move} para andar.
+mouth.jump,{jump} to jump.,{jump} 跳跃。,{jump} でジャンプ。,{jump} 키로 뛰어요.,Pulsa {jump} para saltar.,{jump} pour sauter.,Mit {jump} springst du.,Use {jump} para pular.
+mouth.box,Walk into the box to push it.,抵住箱子，往前走就能推动它。,箱に向かって歩くと、そのまま押せる。,상자에 몸을 대고 걸으면 밀 수 있어요.,Camina contra la caja para empujarla.,Avance contre la caisse pour la pousser.,"Lauf gegen die Kiste, um sie zu schieben.",Ande contra a caixa para empurrá-la.
+mouth.teeth,Watch for the gap between bites.,等鲸齿张开再走。,歯が開く瞬間を待とう。,이빨이 벌어지는 틈을 노리세요.,Espera a que se separen los dientes.,Attends que les dents s’écartent.,"Warte, bis sich die Zähne öffnen.",Espere os dentes se abrirem.
+mouth.fall,A missed jump costs no hearts.,跳空不会扣心。,飛び損ねてもハートは減らない。,발을 헛디뎌도 하트는 줄지 않아요.,Fallar un salto no cuesta corazones.,Un saut manqué ne coûte aucun cœur.,Ein verfehlter Sprung kostet kein Herz.,Errar um salto não custa corações.
+mouth.bone,Fish bones cost one heart.,碰到鱼骨刺会掉一颗心。,魚の骨に触れるとハートがひとつ減る。,생선 가시에 닿으면 하트 하나를 잃어요.,Las espinas de pescado te quitan un corazón.,Les arêtes de poisson te coûtent un cœur.,Fischgräten kosten dich ein Herz.,Espinhas de peixe tiram um coração.
+mouth.safe,You'll return to the last safe spot you stood on.,你会回到上一个踩过的安全落脚点。,最後に立った安全な足場に戻る。,마지막으로 밟은 안전한 곳으로 돌아가요.,Volverás al último lugar seguro que pisaste.,Tu reviendras au dernier endroit sûr où tu as posé le pied.,"Du kehrst zur letzten sicheren Stelle zurück, an der du standest.",Você volta ao último lugar seguro onde pisou.
+stomach.aim,Aim with the mouse. Press {fire} to fire.,移动鼠标瞄准，按{fire}轰击。,マウスで狙い、{fire} で撃つ。,마우스로 조준하고 {fire}을 누르면 발사돼요.,Apunta con el ratón. Dispara con {fire}.,Vise à la souris. Tire avec {fire}.,Ziele mit der Maus und schieße mit {fire}.,Mire com o mouse e dispare com {fire}.
+stomach.recoil,Aim down and fire to launch upward.,瞄准下方轰击，就能向上弹起。,真下を撃つと、反動で飛び上がれる。,아래로 쏘면 반동으로 솟구쳐요.,Dispara hacia abajo para salir por los aires.,Tire vers le bas pour te propulser en l’air.,"Schieß nach unten, dann schleudert dich der Rückstoß hoch.",Atire para baixo para se lançar no ar.
+stomach.brittle,Get close. Fire at the crack.,靠近裂纹，朝它轰击。,ひびに近づいて撃とう。,균열 가까이서 틈을 향해 쏘세요.,Acércate y dispara a la grieta.,Approche-toi et tire sur la fissure.,Geh dicht ran und schieß auf den Riss.,Chegue perto e atire na rachadura.
+stomach.bone,Bone kicks you back harder than air.,打在硬骨上，比打空气弹得更远。,空中よりも、骨を撃つほうが遠くへ飛べる。,허공보다 뼈에 쏠 때 반동이 더 커요.,El retroceso es mayor al disparar contra hueso que al aire.,Le recul est plus fort contre l’os que dans le vide.,Ein Schuss gegen Knochen gibt mehr Rückstoß als einer ins Leere.,Atirar no osso dá mais impulso que atirar no ar.
+stomach.soft,Soft flesh absorbs the blast.,软肉会吸收冲击。,柔らかな肉が衝撃を吸い込む。,연한 살은 충격을 흡수해요.,La carne blanda absorbe el disparo.,La chair tendre absorbe le choc.,Weiches Fleisch schluckt den Stoß.,A carne macia absorve o impacto.
+stomach.air,You get one blast against air before you land.,落地前只能朝空气借力一次。,着地するまで、空中で反動を使えるのは一度だけ。,착지하기 전까지 허공 반동은 한 번만 쓸 수 있어요.,Solo puedes impulsarte una vez en el aire antes de aterrizar.,Tu n’as qu’un tir dans le vide avant de toucher terre.,Bis zur Landung kannst du dich nur einmal an der Luft abstoßen.,Você só pode usar o recuo no ar uma vez antes de pousar.
+stomach.cliff,Step off first. Save the blast for the gap.,先走下断崖，留一发反冲过沟。,まず崖から踏み出そう。反動は溝を越えるときに。,절벽에서 먼저 내려선 뒤 반동으로 틈을 건너세요.,Déjate caer primero. Reserva el disparo para cruzar el hueco.,Fais un pas dans le vide. Garde ton tir pour franchir le fossé.,Lass dich erst fallen. Heb dir den Schuss für die Lücke auf.,Dê um passo no vazio. Guarde o disparo para atravessar o vão.
+stomach.brush,Brushing a wall won't restore your air blast.,擦墙不会恢复空中反冲。,壁をかすめても、空中の一発は戻らない。,벽을 스쳐도 공중 반동은 돌아오지 않아요.,Rozar la pared no recupera tu disparo aéreo.,Effleurer un mur ne rend pas ton tir aérien.,An der Wand entlangzustreifen lädt den Luftstoß nicht auf.,Raspar na parede não recupera seu disparo aéreo.
+stomach.plates,Both plates need weight at the same time.,两块压板要同时压住。,ふたつの踏み板に同時に重さをかけよう。,두 발판을 동시에 눌러야 해요.,Las dos placas deben quedar presionadas a la vez.,Il faut appuyer sur les deux dalles en même temps.,Beide Platten müssen gleichzeitig belastet sein.,As duas placas precisam de peso ao mesmo tempo.
+stomach.box_shot,A blast sends you and the box in opposite directions.,一发轰击能让你和箱子朝相反方向移动。,箱を撃つと、箱と自分が逆向きに飛ぶ。,상자를 쏘면 상자와 몸이 반대 방향으로 밀려나요.,"Si disparas a la caja, saldréis en direcciones opuestas.",Tire sur la caisse : vous partirez en sens inverse.,"Schieß auf die Kiste, dann fliegt ihr in entgegengesetzte Richtungen.",Atire na caixa e vocês irão em sentidos opostos.
+stomach.reset,Box stuck? {reset} resets this room.,箱子推死了？按 {reset} 重置本房。,箱が詰まったら {reset} で部屋をリセット。,상자가 끼었나요? {reset} 키로 방을 초기화하세요.,¿Caja atascada? Reinicia la sala con {reset}.,Caisse coincée ? {reset} réinitialise la salle.,Kiste verkeilt? Mit {reset} setzt du den Raum zurück.,A caixa travou? Use {reset} para reiniciar a sala.
+stomach.salt,Push the salt block into the acid to raise the raft.,把盐块推入胃酸，液面会托起浮板。,塩の塊を胃酸に落とすと、いかだが浮き上がる。,소금 덩이를 위산에 밀어 넣으면 뗏목이 떠올라요.,Empuja el bloque de sal al ácido para que suba la balsa.,Pousse le bloc de sel dans l’acide pour faire monter le radeau.,"Schieb den Salzblock in die Säure, dann steigt das Floß.",Empurre o bloco de sal para o ácido e a jangada vai subir.
+stomach.orange,An orange restores one heart.,一颗橘子回一颗心。,オレンジひとつでハートがひとつ戻る。,오렌지 하나에 하트 하나가 차요.,Una naranja recupera un corazón.,Une orange rend un cœur.,Eine Orange füllt ein Herz auf.,Uma laranja recupera um coração.
+stomach.candle,The shrimp's flash can light a wick.,虾钳的闪光可以点燃烛芯。,テッポウエビの閃光で芯に火がつく。,딱총새우의 섬광으로 심지에 불을 붙일 수 있어요.,El destello de la pinza puede encender una mecha.,L’éclair de la pince peut allumer une mèche.,Der Blitz der Schere kann einen Docht entzünden.,O clarão da pinça pode acender um pavio.
+stomach.candle_door,Light every candle in this room.,点亮房间里的所有蜡烛。,部屋のろうそくをすべて灯そう。,방 안의 초를 모두 밝히세요.,Enciende todas las velas de la sala.,Allume toutes les bougies de la salle.,Zünde alle Kerzen im Raum an.,Acenda todas as velas da sala.
+lung.toggle,Press {inflate} to puff up. Press it again to deflate.,按 {inflate} 鼓起，再按一次收身。,{inflate} で膨らむ。もう一度押すとしぼむ。,{inflate} 키로 부풀고 한 번 더 누르면 작아져요.,Pulsa {inflate} para inflarte. Vuelve a pulsar para desinflarte.,"Appuie sur {inflate} pour te gonfler, puis une autre fois pour te dégonfler.",Drück {inflate} zum Aufblasen und noch einmal zum Luftablassen.,Use {inflate} para inflar. Aperte de novo para esvaziar.
+lung.lift,Puff up in the rising air.,在上升气流里鼓起来。,吹き上げる風の中で膨らもう。,상승 기류 안에서 부풀어 보세요.,Ínflate en la corriente ascendente.,Gonfle-toi dans le courant ascendant.,Blas dich im Aufwind auf.,Infle na corrente de ar que sobe.
+lung.land,Deflate to drop out of the current.,收身就能落出气流。,しぼむと気流から抜けて落ちる。,몸을 줄이면 기류에서 빠져나와 떨어져요.,Desínflate para caer fuera de la corriente.,Dégonfle-toi pour retomber hors du courant.,"Lass Luft ab, um aus dem Aufwind zu sinken.",Esvazie para cair e sair da corrente.
+lung.drift,Puff up in midair to slow your fall.,在空中鼓起，能让自己慢慢落下。,空中で膨らむと、ゆっくり降りられる。,공중에서 부풀면 천천히 내려와요.,Ínflate en el aire para caer más despacio.,Gonfle-toi en l’air pour ralentir ta chute.,"Blas dich in der Luft auf, um langsamer zu fallen.",Infle no ar para cair devagar.
+lung.glide,Fire sideways while inflated to drift farther.,鼓起后向侧面轰击，能在空中漂得更远。,膨らんだまま横に撃つと、遠くまで漂える。,부푼 채로 옆으로 쏘면 더 멀리 떠가요.,Dispara de lado mientras estás inflado para planear más lejos.,"Une fois gonflé, tire sur le côté pour planer plus loin.","Schieß aufgeblasen zur Seite, um weiter zu gleiten.","Com o corpo inflado, atire de lado para planar mais longe."
+lung.vent,Block one vent and watch the other.,堵住一个风口，看看另一个。,片方の風口をふさいで、もう片方を見よう。,한쪽 바람구멍을 막고 다른 쪽을 보세요.,Tapa un respiradero y observa el otro.,Bouche un conduit et observe l’autre.,Verschließe eine Öffnung und beobachte die andere.,Tampe uma saída de ar e observe a outra.
+lung.narrow,Deflate to fit through the gap.,收身才能穿过窄缝。,すき間はしぼんで通り抜けよう。,몸을 줄여야 틈을 지날 수 있어요.,Desínflate para pasar por la rendija.,Dégonfle-toi pour passer entre les parois.,"Lass Luft ab, um durch den Spalt zu passen.",Esvazie para passar pela fresta.
+lung.acid,"While inflated, stomach acid can't hurt you.",鼓起时，胃酸伤不到你。,膨らんでいる間は胃酸も平気。,부푼 동안은 위산에도 다치지 않아요.,"Mientras estés inflado, el ácido no te hará daño.","Une fois gonflé, tu ne crains plus l’acide.",Aufgeblasen bist du vor Magensäure geschützt.,"Com o corpo inflado, o ácido não machuca."
+lung.spines,"While inflated, fish bones cost half a heart.",鼓起时，碰到鱼骨刺只掉半颗心。,膨らんでいれば、魚の骨に触れてもハート半分。,부푼 채로 생선 가시에 닿으면 하트 반 개만 잃어요.,"Si estás inflado, las espinas solo te quitan medio corazón.","Quand tu es gonflé, les arêtes ne te coûtent qu’un demi-cœur.",Aufgeblasen verlierst du an Fischgräten nur ein halbes Herz.,"Com o corpo inflado, as espinhas só tiram meio coração."
+lung.water,You can walk along the bottom in clear water.,在清水里可以沿着水底走。,澄んだ水なら底を歩ける。,맑은 물에서는 바닥을 걸을 수 있어요.,En agua clara puedes caminar por el fondo.,"En eau claire, tu peux marcher sur le fond.",In klarem Wasser kannst du am Grund entlanglaufen.,"Na água limpa, dá para andar pelo fundo."
+lung.float,Puff up underwater and you'll float straight up.,在水下鼓起，就会径直上浮。,水中で膨らむと、まっすぐ浮き上がる。,물속에서 부풀면 곧장 위로 떠올라요.,Ínflate bajo el agua para subir en vertical.,Gonfle-toi sous l’eau pour remonter tout droit.,"Blas dich unter Wasser auf, um senkrecht aufzusteigen.",Infle debaixo d’água para subir em linha reta.
+lung.deep,Start deeper to rise higher above the water.,鼓起的位置越深，跃出水面就越高。,深く潜ってから膨らむほど、水面から高く飛び出せる。,더 깊이서 부풀수록 물 밖으로 더 높이 솟아요.,"Cuanto más abajo te infles, más alto saldrás del agua.","Plus tu te gonfles en profondeur, plus tu jaillis haut hors de l’eau.","Je tiefer du dich aufbläst, desto höher schießt du aus dem Wasser.","Quanto mais fundo você inflar, mais alto vai saltar da água."
+heart.grip,Hold {cling} against a rough wall to grip it.,贴近粗糙墙面，按住 {cling} 吸附。,ざらついた壁に寄り、{cling} を押し続けて吸いつく。,거친 벽에 붙어 {cling} 키를 길게 누르세요.,Mantén {cling} junto a una pared rugosa para agarrarte.,Maintiens {cling} contre une paroi rugueuse pour t’y agripper.,"Halte an einer rauen Wand {cling} gedrückt, um zu haften.",Segure {cling} junto a uma parede áspera para se agarrar.
+heart.climb,Hold {cling} and use {vertical} to climb.,按住 {cling}，用 {vertical} 爬上爬下。,{cling} を押したまま {vertical} で上り下り。,{cling} 키를 누른 채 {vertical} 키로 오르내리세요.,Mantén {cling} y usa {vertical} para trepar.,Maintiens {cling} et grimpe avec {vertical}.,Halte {cling} gedrückt und klettere mit {vertical}.,Segure {cling} e use {vertical} para escalar.
+heart.ceiling,Hold {cling} under the ceiling and move across.,在粗糙的天花板下按住 {cling}，可以倒吊着横移。,天井の下で {cling} を押したまま横へ進もう。,천장 아래에서 {cling} 키를 누른 채 옆으로 이동하세요.,Mantén {cling} bajo el techo y avanza de lado.,"Sous le plafond, maintiens {cling} et avance.",Halte unter der Decke {cling} gedrückt und hangle dich entlang.,Segure {cling} sob o teto e avance por ele.
+heart.release,Release {cling} to let go.,松开 {cling} 就会脱离。,{cling} を離すと吸着が解ける。,{cling} 키를 놓으면 떨어져요.,Suelta {cling} para despegarte.,Relâche {cling} pour lâcher prise.,"Lass {cling} los, um dich zu lösen.",Solte {cling} para se desprender.
+heart.slick,The suckers slip on slime.,吸盘碰到黏液会打滑。,ぬめりの上では吸盤が滑る。,점액 위에서는 빨판이 미끄러져요.,Las ventosas resbalan sobre la mucosa.,Les ventouses glissent sur le mucus.,Auf Schleim rutschen die Saugnäpfe ab.,As ventosas escorregam no muco.
+heart.deflate,Deflate before using the octopus.,先收身，再用章鱼吸附。,タコを使う前にしぼもう。,문어의 힘을 쓰기 전에 몸을 줄이세요.,Desínflate antes de usar al pulpo.,Dégonfle-toi avant de faire appel au poulpe.,"Lass Luft ab, bevor du den Oktopus einsetzt.",Esvazie antes de usar o polvo.
+heart.drag,Hold {cling} beside the box and walk backward.,贴着箱子按住 {cling}，往后走就能拉箱。,箱の横で {cling} を押し続け、そのまま後ずさり。,상자 옆에서 {cling} 키를 누른 채 뒷걸음치세요.,Mantén {cling} junto a la caja y camina hacia atrás.,"Près de la caisse, maintiens {cling} et recule.",Halte neben der Kiste {cling} gedrückt und geh rückwärts.,Segure {cling} ao lado da caixa e ande para trás.
+heart.plug,Grip the loose bone and pull it free.,吸住松动的骨栓，把它拔出来。,ぐらつく骨栓に吸いついて引き抜こう。,헐거운 뼈마개에 붙어 뽑아내세요.,Agárrate al tapón de hueso y sácalo.,Agrippe le bouchon d’os descellé et retire-le.,Pack den lockeren Knochenpfropfen und zieh ihn heraus.,Agarre o tampão de osso solto e puxe até sair.
+heart.lever,Grip the lever and pull.,吸住拉杆，向后拉。,レバーに吸いついて引こう。,레버에 붙어서 당기세요.,Sujeta la palanca y tira de ella.,Agrippe le levier et tire.,Pack den Hebel und zieh.,Agarre a alavanca e puxe.
+heart.pulse,Watch the wall move with each heartbeat.,留意墙壁随心跳收缩的节奏。,鼓動のたびに壁が動く。よく見てみよう。,심장이 뛸 때마다 벽이 어떻게 움직이는지 보세요.,Observa cómo se mueve la pared con cada latido.,Regarde la paroi bouger à chaque battement.,"Beobachte, wie sich die Wand mit jedem Herzschlag bewegt.",Observe a parede se mover a cada batida.
+heart.load,Keep your grip on the weight. Use recoil for a stronger pull.,吸牢重物，借虾钳反冲用力拉。,重りに吸いついたまま、反動を借りて強く引こう。,추에 붙은 채 반동으로 더 세게 당기세요.,Sujeta el peso y aprovecha el retroceso para tirar con más fuerza.,Tiens bien le poids. Le recul donnera de la force à ta traction.,Halte das Gewicht fest und zieh mit dem Rückstoß kräftiger daran.,Segure firme o peso. Use o recuo para dar um puxão mais forte.
+brain.bridge,The bridge in the reflection can hold you.,倒影里的桥能托住你。,水鏡に映る橋は、足を乗せても大丈夫。,물에 비친 다리 위에 올라설 수 있어요.,El puente del reflejo puede sostenerte.,Le pont du reflet peut porter ton poids.,Die Brücke im Spiegelbild trägt dich.,A ponte no reflexo aguenta seu peso.
+brain.rule,What you can see is real. The reflection reveals what you can't see.,眼前看得见的都是真的，倒影还能照出隐藏的东西。,見えるものはすべて本物。見えないものまで、水鏡は映す。,눈에 보이는 건 모두 진짜예요. 보이지 않던 것도 물에 비쳐요.,Lo que ves es real. El reflejo revela lo que se te escapa.,Tout ce que tu vois est réel. Le reflet dévoile ce qui t’échappe.,"Was du siehst, ist echt. Das Spiegelbild zeigt dir auch das Verborgene.",O que você vê é real. O reflexo revela o que os olhos não alcançam.
+brain.wall,Fire where the bone wall appears in the reflection.,对准倒影里骨壁对应的位置轰击。,水鏡の骨壁と同じ位置を狙って撃とう。,물에 비친 뼈벽과 같은 위치를 쏘세요.,Dispara donde el reflejo sitúa la pared de hueso.,Tire là où le reflet indique une paroi d’os.,"Schieß dorthin, wo das Spiegelbild die Knochenwand zeigt.",Atire onde o reflexo indica a parede de osso.
+brain.wind,Puff up where the reflection shows rising air.,在倒影里上升气流对应的位置鼓起。,水鏡に上昇気流が映る場所で膨らもう。,물에 상승 기류가 비치는 자리에서 부푸세요.,Ínflate donde el reflejo muestre la corriente ascendente.,Gonfle-toi là où le reflet indique un courant ascendant.,"Blas dich dort auf, wo das Spiegelbild einen Aufwind zeigt.",Infle onde o reflexo mostra o ar subindo.
+brain.candle,Aim for the wick you can see in the reflection.,瞄准倒影里烛芯对应的位置。,水鏡の芯を目印に狙いを定めよう。,물에 비친 심지를 보고 조준하세요.,Apunta guiándote por la mecha del reflejo.,Aide-toi du reflet de la mèche pour viser.,Ziele mithilfe des gespiegelten Dochts.,Mire usando o reflexo do pavio como guia.
+return.head,Dodge the head. The body passes through you.,躲开鲸魂的头，身体可以穿过。,頭をよけよう。胴体はすり抜けられる。,머리는 피하세요. 몸통은 통과할 수 있어요.,Esquiva la cabeza. El cuerpo te atraviesa.,Évite la tête. Le corps te traverse.,Weich dem Kopf aus. Der Körper gleitet durch dich hindurch.,Desvie da cabeça. O corpo passa através de você.
+return.powers,Your spirits' gifts still work.,三位灵体给你的力量都还在。,精霊たちの贈り物は、今も使える。,정령들이 준 힘은 아직 쓸 수 있어요.,Los dones de los espíritus aún te acompañan.,Les dons des esprits t’accompagnent encore.,Die Gaben der Geister wirken noch.,Os dons dos espíritos continuam com você.
+return.exit,Daylight between the teeth. Break through.,牙缝里有天光。破开鲸齿。,歯の間に日の光。突き破ろう。,이 사이로 햇살이 보여요. 뚫고 나가세요.,Hay luz entre los dientes. Ábrete paso.,Le jour perce entre les dents. Fraie-toi un passage.,Tageslicht zwischen den Zähnen. Brich hindurch.,Tem luz entre os dentes. Abra passagem.
+altar.name,Altar,祭坛,祭壇,제단,Altar,Autel,Altar,Altar
+altar.rest,Rest,休息,休む,쉬기,Descansar,Se reposer,Rasten,Descansar
+altar.spirit,Reach out,伸手,手を伸ばす,손 내밀기,Tender la mano,Tendre la main,Hand ausstrecken,Estender a mão
+altar.saved,Progress saved,进度已保存,セーブしました,저장 완료,Partida guardada,Partie sauvegardée,Gespeichert,Jogo salvo
+altar.full,Hearts restored,生命已回满,ハートが満タンに,하트 모두 회복,Corazones al máximo,Cœurs remplis,Herzen aufgefüllt,Corações cheios
+altar.respawn,Back at the altar,已回到祭坛,祭壇に戻った,제단으로 돌아왔어요,De vuelta en el altar,De retour à l’autel,Zurück am Altar,De volta ao altar
+altar.white,A statue lit by white light.,白光笼罩着神像。,白い光が像を包んでいる。,흰빛이 석상을 감싼다.,Una luz blanca envuelve la estatua.,Une lumière blanche baigne la statue.,Weißes Licht umgibt die Statue.,Uma luz branca envolve a estátua.
+altar.red,The same statue stands in red light.,同一尊神像笼罩在红光里。,同じ像が、赤い光の中に立っている。,같은 석상이 붉은빛 속에 서 있다.,La misma estatua se alza bajo una luz roja.,La même statue se dresse dans une lumière rouge.,Dieselbe Statue steht in rotem Licht.,A mesma estátua se ergue sob uma luz vermelha.
+act.01,Daylight slips between the teeth.,牙缝里透进一线天光。,歯のすき間に、ひとすじの日の光。,이 사이로 한 줄기 햇살이 스민다.,Un hilo de luz se cuela entre los dientes.,Un filet de jour se glisse entre les dents.,Ein Streifen Tageslicht fällt zwischen die Zähne.,Um fio de luz se esgueira entre os dentes.
+act.02,A shrimp skeleton lies in the white light.,虾的骨骸留在白光里。,白い光の中に、エビの殻だけが残る。,흰빛 속에 새우의 작은 껍데기가 남았다.,El esqueleto del camarón yace en la luz blanca.,La carapace de la crevette repose dans la lumière blanche.,Der Panzer des Knallkrebses liegt im weißen Licht.,A carapaça do camarão repousa na luz branca.
+act.03,The great eye follows you.,那只巨眼一直看着你。,大きな目が、ずっとこちらを追っている。,거대한 눈이 가는 곳마다 따라온다.,El gran ojo te sigue.,Le grand œil te suit.,Das große Auge folgt dir.,O grande olho segue você.
+act.04,The walls draw in with each beat.,每一声心跳，墙壁都跟着收紧。,ひとつ脈打つたび、壁が迫る。,심장이 한 번 뛸 때마다 벽이 조여 온다.,Las paredes se cierran con cada latido.,"À chaque battement, les parois se resserrent.",Mit jedem Schlag rücken die Wände näher.,"A cada batida, as paredes se fecham."
+act.05,"Below the dream, the altar glows red.",梦境下方，祭坛泛着红光。,夢の下で、祭壇が赤く光る。,꿈 아래에서 제단이 붉게 빛난다.,"Bajo el sueño, el altar brilla en rojo.","Sous le rêve, l’autel luit d’un éclat rouge.",Unter dem Traum glüht der Altar rot.,"Debaixo do sonho, o altar brilha em vermelho."
+act.06,Three skeletons stay behind.,三具骨骸留在了鲸腹。,三つの小さな骸が、鯨の中に残った。,작은 유골 셋이 고래 배 속에 남았다.,Tres esqueletos se quedan atrás.,Trois squelettes restent en arrière.,Drei Skelette bleiben zurück.,Três esqueletos ficam para trás.
+slice.rooms,Select an act,六幕直选,幕を選ぶ,막 선택,Elegir acto,Choisir un acte,Akt auswählen,Escolher ato
+slice.room1,Mouth of Teeth,齿隙口腔,歯列のすき間,이빨 사이,Entre los dientes,Entre les dents,Zwischen den Zähnen,Entre os dentes
+slice.room2,The Acid Cliff,胃囊酸崖,胃酸の崖,위산 절벽,Acantilado ácido,Falaise acide,Säureklippe,Penhasco ácido
+slice.room3,Lung Airways,肺气风管,肺の風道,폐의 바람길,Conductos pulmonares,Les voies du souffle,Atemwege,Caminhos do pulmão
+slice.lang,EN / 中文,EN / 中文,言語,언어,Idioma,Langue,Sprache,Idioma
+slice.complete,Daybreak on the shore,海岸破晓,浜辺の夜明け,바닷가의 새벽,Amanece en la orilla,L’aube sur le rivage,Morgenrot am Ufer,Amanhecer na praia
+slice.count,Oranges found · {count},拾取的小橘子 · {count},拾ったオレンジ · {count},모은 오렌지 · {count},Naranjas recogidas · {count},Oranges trouvées · {count},Orangen gesammelt · {count},Laranjas colhidas · {count}
+slice.replay,Play again,重新开始,もう一度遊ぶ,다시 하기,Volver a jugar,Rejouer,Erneut spielen,Jogar de novo
+slice.controls,A/D Move   Space Jump   LMB Claw   E Puff   Shift Grip,A/D 移动  空格 跳  左键 虾钳  E 鼓起  Shift 吸附,A/D 移動　Space 跳ぶ　左クリック 撃つ　E 膨らむ　Shift 吸着,A/D 이동  Space 점프  좌클릭 발사  E 부풀기  Shift 흡착,A/D mover · Espacio saltar · Clic izq. tirar · E inflar · Shift agarrar,A/D marcher · Espace sauter · Clic G tirer · E gonfler · Maj agripper,A/D Gehen · Space Sprung · LMT Schuss · E Aufblasen · Shift Halt,A/D andar · Espaço pular · Clique esq. atirar · E inflar · Shift agarrar
+slice.shrine,Touch the shrimp stone to wake the claw.,触碰虾灵碑，唤醒能量螯。,エビの霊石に触れ、ハサミを目覚めさせよう。,새우의 영석에 닿으면 집게가 깨어나요.,Toca la piedra del camarón para despertar la pinza.,Touche la pierre de la crevette pour éveiller la pince.,"Berühr den Stein des Knallkrebses, um die Schere zu wecken.",Toque na pedra do camarão para despertar a pinça.
+slice.plate,Push the bone crate onto the plate.,把骨箱推上压板。,骨の箱を踏み板まで押そう。,뼈 상자를 발판 위로 미세요.,Empuja la caja de hueso hasta la placa.,Pousse la caisse d’os sur la dalle.,Schieb die Knochenkiste auf die Druckplatte.,Empurre a caixa de osso para cima da placa.
+slice.anchor,Touch the anchor. Hold Shift and fire into it.,贴近船锚，按住 Shift 朝锚射击。,錨に触れ、Shift を押したまま錨を撃とう。,닻에 붙어 Shift를 누른 채 닻을 쏘세요.,Toca el ancla. Mantén Shift y dispárale.,Touche l’ancre. Maintiens Maj et tire dessus.,Berühr den Anker. Halte Shift und schieß auf ihn.,Encoste na âncora. Segure Shift e atire nela.
+slice.hints,Hints,提示,ヒント,도움말,Pistas,Aide,Tipps,Dicas
+slice.title_back,Title,标题,タイトル,타이틀,Inicio,Titre,Titel,Início
+slice.language_hud,EN/ZH,EN/ZH,日本語,한국어,ES,FR,DE,PT-BR
+slice.unlock,Shrimp claw awakened,手枪虾已苏醒,エビのハサミが目覚めた,새우 집게가 깨어났어요,La pinza ha despertado,La pince s’éveille,Die Schere erwacht,A pinça despertou
+slice.clear,Passage open,机关门已开启,道が開いた,길이 열렸어요,Paso abierto,Passage ouvert,Weg frei,Caminho aberto
+slice.crack,The bone is cracking!,骨板正在开裂！,骨にひびが入った！,뼈에 금이 가요!,¡El hueso se agrieta!,L’os se fissure !,Der Knochen reißt!,O osso está rachando!
+slice.act1,Act 1,第一幕,第一幕,1막,Acto 1,Acte 1,Akt 1,Ato 1
+slice.act2,Act 2,第二幕,第二幕,2막,Acto 2,Acte 2,Akt 2,Ato 2
+slice.act3,Act 3,第三幕,第三幕,3막,Acto 3,Acte 3,Akt 3,Ato 3
+slice.room4,Heart Vault,心脏锚廊,心臓の錨廊,심장의 닻 회랑,Cámara del corazón,Voûte du cœur,Herzgewölbe,Câmara do coração
+slice.act4,Act 4,第四幕,第四幕,4막,Acto 4,Acte 4,Akt 4,Ato 4
+slice.room5,Brain Mirror,脑海之镜,脳裏の鏡,뇌 속의 거울,Espejo de la mente,Miroir de l’esprit,Hirnspiegel,Espelho da mente
+slice.act5,Act 5,第五幕,第五幕,5막,Acto 5,Acte 5,Akt 5,Ato 5
+slice.room6,Requiem Chase,鲸魂归途,鎮魂の帰路,진혼의 귀로,Huida entre ecos,La fuite du requiem,Flucht im Requiem,Fuga ao som do réquiem
+slice.act6,Act 6,第六幕,第六幕,6막,Acto 6,Acte 6,Akt 6,Ato 6
+slice.stats,{time} · Acts {acts}/6 · Oranges {count} · Spirits {holds}/3,{time} · 幕数 {acts}/6 · 橘子 {count} · 三灵 {holds}/3,{time} · 幕 {acts}/6 · オレンジ {count} · 精霊 {holds}/3,{time} · 막 {acts}/6 · 오렌지 {count} · 정령 {holds}/3,{time} · Actos {acts}/6 · Naranjas {count} · Espíritus {holds}/3,{time} · Actes {acts}/6 · Oranges {count} · Esprits {holds}/3,{time} · Akte {acts}/6 · Orangen {count} · Geister {holds}/3,{time} · Atos {acts}/6 · Laranjas {count} · Espíritos {holds}/3
+slice.spirit,Return to the spirit stone to receive its gift.,回到入口灵碑，接受灵体的赠礼。,入口の霊石に戻り、精霊の贈り物を受け取ろう。,입구의 영석으로 돌아가 정령의 선물을 받으세요.,Vuelve a la piedra del espíritu para recibir su don.,Retourne à la pierre de l’esprit pour recevoir son don.,Kehre zum Geisterstein zurück und empfange die Gabe.,Volte à pedra do espírito para receber seu dom.
+slice.vane,Shoot the bone vane to turn the lower current.,射击骨质风阀，切换下风道的方向。,骨の羽根を撃つと、下の風向きが変わる。,뼈 날개를 쏴서 아래 기류의 방향을 바꾸세요.,Dispara a la veleta de hueso para desviar la corriente inferior.,Tire sur l’ailette d’os pour dévier le courant du bas.,"Schieß auf die Knochenklappe, um den unteren Luftstrom umzulenken.",Atire na aleta de osso para desviar a corrente de baixo.
+slice.stones,Jump across the acid using the exposed bone.,踩露出的骨石，跳过酸池。,のぞいた骨を足場に、酸の池を跳び越えよう。,드러난 뼈를 딛고 위산 웅덩이를 건너세요.,Salta de hueso en hueso para cruzar el ácido.,Franchis l’acide en sautant d’un os à l’autre.,Spring über die freiliegenden Knochen durch das Säurebecken.,Pule pelos ossos expostos para atravessar o ácido.
+input.fire,Left Mouse Button,鼠标左键,マウス左ボタン,마우스 왼쪽 버튼,Botón izquierdo del ratón,Bouton gauche de la souris,Linke Maustaste,Botão esquerdo do mouse
+ui.japanese,日本語,日本語,日本語,日本語,日本語,日本語,日本語,日本語
+ui.korean,한국어,한국어,한국어,한국어,한국어,한국어,한국어,한국어
+ui.spanish,Español,Español,Español,Español,Español,Español,Español,Español
+ui.french,Français,Français,Français,Français,Français,Français,Français,Français
+ui.german,Deutsch,Deutsch,Deutsch,Deutsch,Deutsch,Deutsch,Deutsch,Deutsch
+ui.portuguese_brazil,Português (Brasil),Português (Brasil),Português (Brasil),Português (Brasil),Português (Brasil),Português (Brasil),Português (Brasil),Português (Brasil)
