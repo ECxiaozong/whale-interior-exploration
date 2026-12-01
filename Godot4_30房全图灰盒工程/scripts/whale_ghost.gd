@@ -8,6 +8,7 @@ const CHAIN := ["shoulder","ribcage","ribcage","peduncle","flukes"]
 var body_tracks: Dictionary
 var frames: Dictionary
 var head := AnimatedSprite2D.new()
+var halo := Sprite2D.new()
 var segments: Array[Sprite2D] = []
 var held_left := 0.0
 var beat := 0.0
@@ -29,14 +30,20 @@ func _ready() -> void:
 		segment.modulate.a = 0.62
 		add_child(segment)
 		segments.append(segment)
+	var light := CanvasItemMaterial.new()
+	light.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	halo.material = light
+	halo.modulate = Color(0.56, 0.83, 1, 0.44)
+	halo.scale = Vector2(1.08, 1.10)
+	halo.flip_h = true
+	add_child(halo)
 	head.sprite_frames = HEAD
 	head.flip_h = true
 	add_child(head)
 	reset_chase(player.position)
 
 func reset_chase(feet: Vector2) -> void:
-	scale.x = chase_sign
-	position = feet - Vector2(116 * chase_sign, 8)
+	transform = Transform2D(Vector2(chase_sign,0), Vector2.DOWN, feet - Vector2(116 * chase_sign,8))
 	held_left = 0.0
 	beat = 0.0
 	drifting_y = position.y
@@ -81,12 +88,13 @@ func _physics_process(dt: float) -> void:
 		position.y = drifting_y + 2.0 * sin(age * 3.0)
 	_pose_body()
 	var hull: Rect2 = player.body_rect()
-	if head_rect().intersects(hull) and player._invulnerable <= 0.0:
+	if held_left <= 0 and head_rect().intersects(hull) and player._invulnerable <= 0.0:
 		player.sound("whale_ghost_roar")
 		player.take_whale_hit()
 		position.x = player.position.x - 104.0 * chase_sign
 
 func _pose_body() -> void:
+	halo.texture = HEAD.get_frame_texture(head.animation, head.frame)
 	var socket := Vector2(-48, 0)
 	for i in segments.size():
 		var sprite := segments[i]

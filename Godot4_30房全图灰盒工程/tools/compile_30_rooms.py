@@ -9,7 +9,8 @@ import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = Path("data/rooms_blueprint.json")
-AUTHORING = ROOT.parent / "完整关卡策划蓝图/rooms_blueprint.json"
+ACTS = ("act1_mouth", "act2_stomach", "act3_lung", "act4_heart", "act5_brain", "act6_requiem")
+SPIRITS = ("octopus", "puffer", "shrimp")
 TILE = 16
 MAT = {"#": (0, 0), ":": (10, 0), "=": (0, 5), "%": (10, 5)}
 TILES = "assets/environment/tilesets/wall_2x2_tileset.tres"
@@ -83,6 +84,7 @@ def terrain_layer(scene, name, cells, solid=True):
         packed.extend(struct.pack("<hhHHHH", x, y, *tile))
     data = base64.b64encode(packed).decode()
     scene.node(name, "TileMapLayer", groups=["safe_floor"] if solid else [],
+               material=scene.resource("ShaderMaterial", "assets/accessibility/terrain_pattern.tres"),
                tile_set=scene.resource("TileSet", TILES),
                tile_map_data=f'PackedByteArray("{data}")',
                collision_enabled=literal(solid))
@@ -99,6 +101,54 @@ def marker(scene, name, x, feet, role, label, art=None, group=None, **meta):
     if art:
         scene.art(path, art)
     return path
+
+
+def environment(scene, room):
+    w, h = (n*TILE for n in room["size"])
+    act = room["act"]
+    folder = "assets/environment/parallax/" + ACTS[act-1]
+    scene.node("Interior", "Node2D", texture_filter=1)
+    # With unit vertical scroll the artwork spans the complete playable height,
+    # even at the top of a shaft. Horizontal repeats match the scaled plate.
+    scale = h/180
+    for i, (layer, speed) in enumerate(zip(("Far", "Mid", "Near"), (0.14, 0.36, 0.7))):
+        scene.node(layer, "Parallax2D", "Interior", z_index=-30+i,
+                   scroll_scale=vec(speed, 1), repeat_size=vec(320*scale, 0), repeat_times=3)
+        scene.node("Plate", "Sprite2D", "Interior/"+layer, centered="false", scale=vec(scale, scale),
+                   texture=scene.resource("Texture2D", f"{folder}/bg_{layer.lower()}.png"))
+    if act == 5:
+        scene.node("Gaze", "Parallax2D", "Interior", z_index=-26, scroll_scale=vec(0.16, 1))
+        scene.node("AbyssEye", "Node2D", "Interior/Gaze", position=vec(208,h-164),
+                   script=scene.script("abyss_eye"))
+        for part in ("Socket", "Pupil"):
+            scene.node(part, "Sprite2D", "Interior/Gaze/AbyssEye",
+                       texture=scene.resource("Texture2D", f"{folder}/abyss_eye_{part.lower()}.png"))
+    scene.node("Ecology", "Node2D", z_index=-5, modulate="Color(0.78, 0.88, 0.91, 0.85)")
+    species = ("jellyfish", "bone_crab", "phosphor", "bubble_column")
+    for i in range(3):
+        index = (int(room["id"][1:])+i) % len(species)
+        anim = species[index]
+        y = h-24 if anim == "bone_crab" else h-80-16*i
+        scene.node("Creature"+str(i), "AnimatedSprite2D", "Ecology",
+                   position=vec(w*(2+3*i)//10, y),
+                   sprite_frames=scene.resource("SpriteFrames","assets/npc/ambient_creatures/ambient_creatures.tres"),
+                   animation=literal(anim), autoplay=literal(anim))
+    if room["id"] == "R26":
+        scene.node("Mirror", "Node2D", position=vec(int(w*.58), h-96), z_index=-2,
+                   script=scene.script("mirror_tableau"))
+        for i, animal in enumerate(SPIRITS):
+            for label, anim, y in (("Spirit", "idle", -22), ("Remains", "skeleton_idle", 22)):
+                scene.node(label+animal.title(), "AnimatedSprite2D", "Mirror", position=vec((i-1)*48,y),
+                           flip_v=literal(y>0), sprite_frames=spirit_frames(scene, animal),
+                           animation=literal(anim), autoplay=literal(anim))
+    if room["id"] in ("R27", "R28", "R29"):
+        animal = SPIRITS[int(room["id"][1:])-27]
+        scene.node("Holdout", "AnimatedSprite2D", visible="false", z_index=7,
+                   sprite_frames=spirit_frames(scene, animal), animation=literal("hold_boss"))
+
+
+def spirit_frames(scene, animal):
+    return scene.resource("SpriteFrames", f"assets/npc/spirits_and_skeletons/{animal}_spirit.tres")
 
 
 def measured_course(scene, room, cells, fluid):
@@ -154,6 +204,14 @@ def measured_course(scene, room, cells, fluid):
                 finish = pool_end
                 one_way(scene, f"Breach{i}", column(finish), source_y-rise)
             elif kind == "acid":
+                if room["id"] == "R09":
+                    dock = -1
+                    ledge(-2, 2, source_y, mat)
+                    scene.node("Salt", "CharacterBody2D", "Mechanisms", groups=["bone_box"],
+                               position=vec(column(0)*TILE+8, source_y*TILE-8),
+                               collision_layer=1, collision_mask=31)
+                    scene.shape("Mechanisms/Salt", 15.9, 15.9)
+                    scene.art("Mechanisms/Salt", "salt")
                 for j in range(3, pool_end+1, 3):
                     one_way(scene, f"Raft{i}_{j}", column(j), source_y)
 
@@ -185,8 +243,10 @@ def measured_course(scene, room, cells, fluid):
                 wall = s.get("surface", "#" if kind == "ray" else mat)
                 for row in range(base-s["wall"], base):
                     ledge(width-1, 1, row, wall)
+            if kind == "carry" and room["id"] == "R21":
+                one_way(scene, "BrittleBone", column(start+1), source_y, brittle=True)
             if kind in ("plates", "carry"):
-                box_offset = 1+s["near"] if kind == "plates" else max(0, start-1)
+                box_offset = 2+s["near"] if kind == "plates" else max(0, start-1)
                 box_name = f"Box{i}"
                 scene.node(box_name, "CharacterBody2D", "Mechanisms", groups=["bone_box"],
                            position=vec(column(box_offset)*TILE+8, source_y*TILE-8),
@@ -194,12 +254,12 @@ def measured_course(scene, room, cells, fluid):
                 scene.shape("Mechanisms/"+box_name, 15.9, 15.9)
                 scene.art("Mechanisms/"+box_name, "bone_crate")
                 if kind == "plates":
-                    for label, offset in (("A", 1), ("B", box_offset+s["slide"])):
+                    for label, offset in (("A", 1.5), ("B", box_offset+s["slide"])):
                         name = f"Plate{i}{label}"
                         scene.node(name, "Area2D", "Mechanisms", position=vec(column(offset)*TILE+8,
                                    source_y*TILE-1), collision_layer=0, collision_mask=17,
                                    script=scene.script("plate"), caption=literal(label))
-                        scene.shape("Mechanisms/"+name, 14, 4)
+                        scene.shape("Mechanisms/"+name, 46 if label == "A" else 14, 4)
             if kind == "crosswind":
                 left = min(column(0), column(s["length"]-1))*TILE
                 volume(scene, i, "wind", left, (base-2)*TILE, s["length"]*TILE,
@@ -212,10 +272,11 @@ def measured_course(scene, room, cells, fluid):
     return finishes
 
 
-def one_way(scene, name, col, row):
+def one_way(scene, name, col, row, brittle=False):
     path = "Mechanisms/"+name
-    scene.node(name, "StaticBody2D", "Mechanisms", groups=["safe_floor"],
-               position=vec(col*TILE+8, row*TILE+2), collision_layer=1,
+    props = {"script": scene.script("brittle_bone")} if brittle else {}
+    scene.node(name, "StaticBody2D", "Mechanisms", groups=["brittle"] if brittle else ["safe_floor"],
+               position=vec(col*TILE+8, row*TILE+2), collision_layer=1, **props,
                **{"metadata/surface": literal("hard_rough")})
     scene.shape(path, 16, 4, one_way_collision="true")
     scene.art(path, "bone_platform", scale=vec(1, 0.35))
@@ -225,6 +286,7 @@ def volume(scene, index, group, x, y, w, h, flow=(0, 0)):
     name = f"Volume{index:02}"
     scene.node(name, "Area2D", "Volumes", groups=[group], position=vec(x+w/2, y+h/2),
                collision_layer=32, collision_mask=0, monitoring="false",
+               **({"script": scene.script("acid_pool")} if group == "acid" else {}),
                **{"metadata/surface_y": -h/2, "metadata/wind_velocity": vec(*flow)})
     scene.shape("Volumes/"+name, w, h)
 
@@ -237,7 +299,8 @@ def make_room(r):
     material = r["material"]
     sc.node(r["id"], "Node2D", None, script=sc.script("room"), room_id=literal(r["id"]),
             room_size=f"Vector2i({w}, {h})")
-    sc.node("Backdrop", "Polygon2D", z_index=-10,
+    environment(sc, r)
+    sc.node("Backdrop", "Polygon2D", z_index=-40,
             polygon=f"PackedVector2Array(0, 0, {w*TILE}, 0, {w*TILE}, {h*TILE}, 0, {h*TILE})",
             color="Color(0.12, 0.17, 0.19, 1)")
     for name in ("Bays", "Volumes", "Mechanisms", "Stations", "Doors", "Entries", "Sketch"):
@@ -375,6 +438,6 @@ def compile_world(source, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=AUTHORING if AUTHORING.is_file() else ROOT/SNAPSHOT)
+    parser.add_argument("--source", type=Path, default=ROOT/SNAPSHOT)
     args = parser.parse_args()
     print(f"Compiled {compile_world(args.source, ROOT)} rooms from {args.source}")

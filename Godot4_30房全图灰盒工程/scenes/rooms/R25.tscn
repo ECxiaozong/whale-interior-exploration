@@ -1,12 +1,20 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/room.gd" id="r0"]
-[ext_resource type="Script" path="res://scripts/prop.gd" id="r1"]
-[ext_resource type="TileSet" path="res://assets/environment/tilesets/wall_2x2_tileset.tres" id="r2"]
-[ext_resource type="Script" path="res://scripts/ruler.gd" id="r3"]
-[ext_resource type="Script" path="res://scripts/door.gd" id="r4"]
-[ext_resource type="Script" path="res://scripts/station.gd" id="r5"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="r6"]
+[ext_resource type="Texture2D" path="res://assets/environment/parallax/act5_brain/bg_far.png" id="r1"]
+[ext_resource type="Texture2D" path="res://assets/environment/parallax/act5_brain/bg_mid.png" id="r2"]
+[ext_resource type="Texture2D" path="res://assets/environment/parallax/act5_brain/bg_near.png" id="r3"]
+[ext_resource type="Script" path="res://scripts/abyss_eye.gd" id="r4"]
+[ext_resource type="Texture2D" path="res://assets/environment/parallax/act5_brain/abyss_eye_socket.png" id="r5"]
+[ext_resource type="Texture2D" path="res://assets/environment/parallax/act5_brain/abyss_eye_pupil.png" id="r6"]
+[ext_resource type="SpriteFrames" path="res://assets/npc/ambient_creatures/ambient_creatures.tres" id="r7"]
+[ext_resource type="Script" path="res://scripts/prop.gd" id="r8"]
+[ext_resource type="ShaderMaterial" path="res://assets/accessibility/terrain_pattern.tres" id="r9"]
+[ext_resource type="TileSet" path="res://assets/environment/tilesets/wall_2x2_tileset.tres" id="r10"]
+[ext_resource type="Script" path="res://scripts/ruler.gd" id="r11"]
+[ext_resource type="Script" path="res://scripts/door.gd" id="r12"]
+[ext_resource type="Script" path="res://scripts/station.gd" id="r13"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="r14"]
 
 [sub_resource type="RectangleShape2D" id="box0"]
 size = Vector2(15, 18)
@@ -19,8 +27,80 @@ script = ExtResource("r0")
 room_id = "R25"
 room_size = Vector2i(42, 22)
 
+[node name="Interior" type="Node2D" parent="."]
+texture_filter = 1
+
+[node name="Far" type="Parallax2D" parent="Interior"]
+z_index = -30
+scroll_scale = Vector2(0.14, 1)
+repeat_size = Vector2(625.7777777777777, 0)
+repeat_times = 3
+
+[node name="Plate" type="Sprite2D" parent="Interior/Far"]
+centered = false
+scale = Vector2(1.9555555555555555, 1.9555555555555555)
+texture = ExtResource("r1")
+
+[node name="Mid" type="Parallax2D" parent="Interior"]
+z_index = -29
+scroll_scale = Vector2(0.36, 1)
+repeat_size = Vector2(625.7777777777777, 0)
+repeat_times = 3
+
+[node name="Plate" type="Sprite2D" parent="Interior/Mid"]
+centered = false
+scale = Vector2(1.9555555555555555, 1.9555555555555555)
+texture = ExtResource("r2")
+
+[node name="Near" type="Parallax2D" parent="Interior"]
+z_index = -28
+scroll_scale = Vector2(0.7, 1)
+repeat_size = Vector2(625.7777777777777, 0)
+repeat_times = 3
+
+[node name="Plate" type="Sprite2D" parent="Interior/Near"]
+centered = false
+scale = Vector2(1.9555555555555555, 1.9555555555555555)
+texture = ExtResource("r3")
+
+[node name="Gaze" type="Parallax2D" parent="Interior"]
+z_index = -26
+scroll_scale = Vector2(0.16, 1)
+
+[node name="AbyssEye" type="Node2D" parent="Interior/Gaze"]
+position = Vector2(208, 188)
+script = ExtResource("r4")
+
+[node name="Socket" type="Sprite2D" parent="Interior/Gaze/AbyssEye"]
+texture = ExtResource("r5")
+
+[node name="Pupil" type="Sprite2D" parent="Interior/Gaze/AbyssEye"]
+texture = ExtResource("r6")
+
+[node name="Ecology" type="Node2D" parent="."]
+z_index = -5
+modulate = Color(0.78, 0.88, 0.91, 0.85)
+
+[node name="Creature0" type="AnimatedSprite2D" parent="Ecology"]
+position = Vector2(134, 328)
+sprite_frames = ExtResource("r7")
+animation = "bone_crab"
+autoplay = "bone_crab"
+
+[node name="Creature1" type="AnimatedSprite2D" parent="Ecology"]
+position = Vector2(336, 256)
+sprite_frames = ExtResource("r7")
+animation = "phosphor"
+autoplay = "phosphor"
+
+[node name="Creature2" type="AnimatedSprite2D" parent="Ecology"]
+position = Vector2(537, 240)
+sprite_frames = ExtResource("r7")
+animation = "bubble_column"
+autoplay = "bubble_column"
+
 [node name="Backdrop" type="Polygon2D" parent="."]
-z_index = -10
+z_index = -40
 polygon = PackedVector2Array(0, 0, 672, 0, 672, 352, 0, 352)
 color = Color(0.12, 0.17, 0.19, 1)
 
@@ -42,46 +122,47 @@ color = Color(0.12, 0.17, 0.19, 1)
 position = Vector2(304, 48)
 
 [node name="Art" type="Sprite2D" parent="Sketch/Glyph4_0"]
-script = ExtResource("r1")
+script = ExtResource("r8")
 kind = "candle"
 
 [node name="Glyph7_0" type="Node2D" parent="Sketch"]
 position = Vector2(496, 48)
 
 [node name="Art" type="Sprite2D" parent="Sketch/Glyph7_0"]
-script = ExtResource("r1")
+script = ExtResource("r8")
 kind = "spring_plug"
 
 [node name="Glyph3_3" type="Node2D" parent="Sketch"]
 position = Vector2(240, 240)
 
 [node name="Art" type="Sprite2D" parent="Sketch/Glyph3_3"]
-script = ExtResource("r1")
+script = ExtResource("r8")
 kind = "candle"
 
 [node name="Glyph5_3" type="Node2D" parent="Sketch"]
 position = Vector2(368, 240)
 
 [node name="Art" type="Sprite2D" parent="Sketch/Glyph5_3"]
-script = ExtResource("r1")
+script = ExtResource("r8")
 kind = "candle"
 
 [node name="Glyph6_3" type="Node2D" parent="Sketch"]
 position = Vector2(432, 240)
 
 [node name="Art" type="Sprite2D" parent="Sketch/Glyph6_3"]
-script = ExtResource("r1")
+script = ExtResource("r8")
 kind = "spring_plug"
 
 [node name="Glyph8_3" type="Node2D" parent="Sketch"]
 position = Vector2(560, 240)
 
 [node name="Art" type="Sprite2D" parent="Sketch/Glyph8_3"]
-script = ExtResource("r1")
+script = ExtResource("r8")
 kind = "candle"
 
 [node name="SideSection" type="TileMapLayer" parent="."]
-tile_set = ExtResource("r2")
+material = ExtResource("r9")
+tile_set = ExtResource("r10")
 tile_map_data = PackedByteArray("AAAJAAUAAAAAAAAAAAAKAAUAAAABAAAAAAALAAUAAAABAAAAAAAMAAUAAAABAAAAAAANAAUAAAABAAAAAAAOAAUAAAABAAAAAAAPAAUAAAABAAAAAAAQAAUAAAABAAAAAAARAAUAAAABAAAAAAASAAUAAAABAAAAAAATAAUAAAABAAAAAAAUAAUAAAABAAAAAAAVAAUAAAABAAAAAAAWAAUAAAABAAAAAAAXAAUAAAABAAAAAAAYAAUAAAABAAAAAAAZAAUAAAABAAAAAAAaAAUAAAABAAAAAAAbAAUAAAABAAAAAAAcAAUAAAABAAAAAAAdAAUAAAABAAAAAAAeAAUAAAABAAAAAAAfAAUAAAABAAAAAAAgAAUAAAABAAAAAAAhAAUAAAABAAAAAAAiAAUAAAABAAAAAAAjAAUAAAABAAAAAAAkAAUAAAABAAAAAAAlAAUAAAABAAAAAAAmAAUAAAABAAAAAAAnAAUAAAABAAAAAAAoAAUAAAACAAAAAAAJAAYAAAAAAAEAAAAKAAYAAAABAAEAAAALAAYAAAABAAEAAAAMAAYAAAABAAEAAAANAAYAAAABAAEAAAAOAAYAAAABAAEAAAAPAAYAAAABAAEAAAAQAAYAAAABAAEAAAARAAYAAAABAAEAAAASAAYAAAABAAEAAAATAAYAAAABAAEAAAAUAAYAAAABAAEAAAAVAAYAAAABAAEAAAAWAAYAAAABAAEAAAAXAAYAAAABAAEAAAAYAAYAAAABAAEAAAAZAAYAAAABAAEAAAAaAAYAAAABAAEAAAAbAAYAAAABAAEAAAAcAAYAAAABAAEAAAAdAAYAAAABAAEAAAAeAAYAAAABAAEAAAAfAAYAAAABAAEAAAAgAAYAAAABAAEAAAAhAAYAAAABAAEAAAAiAAYAAAABAAEAAAAjAAYAAAABAAEAAAAkAAYAAAABAAEAAAAlAAYAAAABAAEAAAAmAAYAAAABAAEAAAAnAAYAAAABAAEAAAAoAAYAAAACAAEAAAAJAAcAAAAAAAEAAAAKAAcAAAABAAEAAAALAAcAAAABAAEAAAAMAAcAAAABAAEAAAANAAcAAAABAAEAAAAOAAcAAAABAAEAAAAPAAcAAAABAAEAAAAQAAcAAAABAAEAAAARAAcAAAABAAEAAAASAAcAAAABAAEAAAATAAcAAAABAAEAAAAUAAcAAAABAAEAAAAVAAcAAAABAAEAAAAWAAcAAAABAAEAAAAXAAcAAAABAAEAAAAYAAcAAAABAAEAAAAZAAcAAAABAAEAAAAaAAcAAAABAAEAAAAbAAcAAAABAAEAAAAcAAcAAAABAAEAAAAdAAcAAAABAAEAAAAeAAcAAAABAAEAAAAfAAcAAAABAAEAAAAgAAcAAAABAAEAAAAhAAcAAAABAAEAAAAiAAcAAAABAAEAAAAjAAcAAAABAAEAAAAkAAcAAAABAAEAAAAlAAcAAAABAAEAAAAmAAcAAAABAAEAAAAnAAcAAAABAAEAAAAoAAcAAAACAAEAAAAJAAgAAAAAAAIAAAAKAAgAAAABAAIAAAALAAgAAAABAAIAAAAMAAgAAAABAAIAAAANAAgAAAABAAIAAAAOAAgAAAABAAIAAAAPAAgAAAABAAIAAAAQAAgAAAABAAIAAAARAAgAAAABAAIAAAASAAgAAAABAAIAAAATAAgAAAABAAIAAAAUAAgAAAABAAIAAAAVAAgAAAABAAIAAAAWAAgAAAABAAIAAAAXAAgAAAABAAIAAAAYAAgAAAABAAIAAAAZAAgAAAABAAIAAAAaAAgAAAABAAIAAAAbAAgAAAABAAIAAAAcAAgAAAABAAIAAAAdAAgAAAABAAIAAAAeAAgAAAABAAIAAAAfAAgAAAABAAIAAAAgAAgAAAABAAIAAAAhAAgAAAABAAIAAAAiAAgAAAABAAIAAAAjAAgAAAABAAIAAAAkAAgAAAABAAIAAAAlAAgAAAABAAIAAAAmAAgAAAABAAIAAAAnAAgAAAABAAIAAAAoAAgAAAACAAIAAAAJAA0AAAAAAAAAAAAKAA0AAAABAAAAAAALAA0AAAABAAAAAAAMAA0AAAACAAAAAAARAA0AAAAAAAAAAAASAA0AAAABAAAAAAATAA0AAAABAAAAAAAUAA0AAAACAAAAAAAdAA0AAAAAAAAAAAAeAA0AAAABAAAAAAAfAA0AAAABAAAAAAAgAA0AAAACAAAAAAAlAA0AAAAAAAAAAAAmAA0AAAABAAAAAAAnAA0AAAABAAAAAAAoAA0AAAACAAAAAAAJAA4AAAAAAAEAAAAKAA4AAAABAAEAAAALAA4AAAABAAEAAAAMAA4AAAACAAEAAAARAA4AAAAAAAEAAAASAA4AAAABAAEAAAATAA4AAAABAAEAAAAUAA4AAAACAAEAAAAdAA4AAAAAAAEAAAAeAA4AAAABAAEAAAAfAA4AAAABAAEAAAAgAA4AAAACAAEAAAAlAA4AAAAAAAEAAAAmAA4AAAABAAEAAAAnAA4AAAABAAEAAAAoAA4AAAACAAEAAAAJAA8AAAAAAAEAAAAKAA8AAAABAAEAAAALAA8AAAABAAEAAAAMAA8AAAACAAEAAAARAA8AAAAAAAEAAAASAA8AAAABAAEAAAATAA8AAAABAAEAAAAUAA8AAAACAAEAAAAdAA8AAAAAAAEAAAAeAA8AAAABAAEAAAAfAA8AAAABAAEAAAAgAA8AAAACAAEAAAAlAA8AAAAAAAEAAAAmAA8AAAABAAEAAAAnAA8AAAABAAEAAAAoAA8AAAACAAEAAAAJABAAAAAAAAIAAAAKABAAAAABAAIAAAALABAAAAABAAIAAAAMABAAAAACAAIAAAARABAAAAAAAAIAAAASABAAAAABAAIAAAATABAAAAABAAIAAAAUABAAAAACAAIAAAAdABAAAAAAAAIAAAAeABAAAAABAAIAAAAfABAAAAABAAIAAAAgABAAAAACAAIAAAAlABAAAAAAAAIAAAAmABAAAAABAAIAAAAnABAAAAABAAIAAAAoABAAAAACAAIAAAA=")
 collision_enabled = false
 z_index = -4
@@ -98,12 +179,13 @@ metadata/label = "干道与闩座"
 metadata/index = 1
 
 [node name="Terrain" type="TileMapLayer" parent="." groups=["safe_floor"]]
-tile_set = ExtResource("r2")
+material = ExtResource("r9")
+tile_set = ExtResource("r10")
 tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAApAAAAAAAAAAAAAAAAAAEAAAAAAAEAAAApAAEAAAAAAAEAAAAAAAIAAAAAAAEAAAApAAIAAAAAAAEAAAAAAAMAAAAAAAEAAAApAAMAAAAAAAEAAAAAAAQAAAAAAAEAAAApAAQAAAAAAAEAAAAAAAUAAAAAAAEAAAApAAUAAAAAAAEAAAAAAAYAAAAAAAEAAAApAAYAAAAAAAEAAAAAAAcAAAAAAAEAAAApAAcAAAAAAAEAAAAAAAgAAAAAAAEAAAApAAgAAAAAAAEAAAAAAAkAAAAAAAEAAAApAAkAAAAAAAEAAAAAAAoAAAAAAAEAAAApAAoAAAAAAAEAAAAAAAsAAAAAAAEAAAApAAsAAAAAAAEAAAAAAAwAAAAAAAEAAAApAAwAAAAAAAEAAAAAAA0AAAAAAAEAAAApAA0AAAAAAAEAAAAAAA4AAAAAAAEAAAAUAA4AAAAAAAAAAAApAA4AAAAAAAEAAAAAAA8AAAAAAAEAAAAUAA8AAAAAAAEAAAApAA8AAAAAAAEAAAAAABAAAAAAAAEAAAADABAAAAAAAAAAAAAEABAAAAABAAAAAAAFABAAAAABAAAAAAAGABAAAAABAAAAAAAHABAAAAABAAAAAAAIABAAAAABAAAAAAAJABAAAAABAAAAAAAKABAAAAABAAAAAAALABAAAAABAAAAAAAMABAAAAABAAAAAAANABAAAAABAAAAAAAOABAAAAABAAAAAAAPABAAAAABAAAAAAAQABAAAAABAAAAAAARABAAAAABAAAAAAASABAAAAABAAAAAAATABAAAAABAAAAAAAUABAAAAABAAIAAAAVABAAAAABAAAAAAAWABAAAAABAAAAAAAXABAAAAABAAAAAAAYABAAAAABAAAAAAAZABAAAAABAAAAAAAaABAAAAABAAAAAAAbABAAAAABAAAAAAAcABAAAAABAAAAAAAdABAAAAABAAAAAAAeABAAAAABAAAAAAAfABAAAAABAAAAAAAgABAAAAABAAAAAAAhABAAAAABAAAAAAAiABAAAAABAAAAAAAjABAAAAABAAAAAAAkABAAAAABAAAAAAAlABAAAAABAAAAAAAmABAAAAACAAAAAAApABAAAAAAAAEAAAAAABEAAAAAAAEAAAApABEAAAAAAAEAAAAAABIAAAAAAAEAAAApABIAAAAAAAEAAAAAABMAAAAAAAEAAAApABMAAAAAAAEAAAAAABQAAAAAAAEAAAApABQAAAAAAAEAAAAAABUAAAAAAAIAAAABABUAAAABAAAAAAACABUAAAABAAAAAAADABUAAAABAAAAAAAEABUAAAABAAAAAAAFABUAAAABAAAAAAAGABUAAAABAAAAAAAHABUAAAABAAAAAAAIABUAAAABAAAAAAAJABUAAAABAAAAAAAKABUAAAABAAAAAAALABUAAAABAAAAAAAMABUAAAABAAAAAAANABUAAAABAAAAAAAOABUAAAABAAAAAAAPABUAAAABAAAAAAAQABUAAAABAAAAAAARABUAAAABAAAAAAASABUAAAABAAAAAAATABUAAAABAAAAAAAUABUAAAABAAAAAAAVABUAAAABAAAAAAAWABUAAAABAAAAAAAXABUAAAABAAAAAAAYABUAAAABAAAAAAAZABUAAAABAAAAAAAaABUAAAABAAAAAAAbABUAAAABAAAAAAAcABUAAAABAAAAAAAdABUAAAABAAAAAAAeABUAAAABAAAAAAAfABUAAAABAAAAAAAgABUAAAABAAAAAAAhABUAAAABAAAAAAAiABUAAAABAAAAAAAjABUAAAABAAAAAAAkABUAAAABAAAAAAAlABUAAAABAAAAAAAmABUAAAABAAAAAAAnABUAAAABAAAAAAAoABUAAAABAAAAAAApABUAAAACAAIAAAA=")
 collision_enabled = true
 
 [node name="Grid" type="Node2D" parent="."]
-script = ExtResource("r3")
+script = ExtResource("r11")
 z_index = 12
 visible = false
 
@@ -111,7 +193,7 @@ visible = false
 position = Vector2(646.4, 326)
 collision_layer = 0
 collision_mask = 16
-script = ExtResource("r4")
+script = ExtResource("r12")
 edge = {"to": "R26", "phase": "去程", "route": "主门", "stage": 4, "requires": ["解房"], "leg": null, "lane": null}
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/Door_R26"]
@@ -121,7 +203,7 @@ shape = SubResource("box0")
 position = Vector2(25.6, 326)
 collision_layer = 0
 collision_mask = 16
-script = ExtResource("r4")
+script = ExtResource("r12")
 edge = {"to": "R24", "phase": "去程", "route": "回访", "stage": 0, "requires": [], "leg": null, "lane": null}
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/Door_R24"]
@@ -144,7 +226,7 @@ position = Vector2(72.0, 334)
 position = Vector2(312, 248)
 collision_layer = 32
 collision_mask = 16
-script = ExtResource("r5")
+script = ExtResource("r13")
 role = "event"
 caption = "解房"
 metadata/flag = "解房"
@@ -153,10 +235,10 @@ metadata/flag = "解房"
 shape = SubResource("box1")
 
 [node name="Art" type="Sprite2D" parent="Stations/Switch0"]
-script = ExtResource("r1")
+script = ExtResource("r8")
 kind = "spring_plug"
 
-[node name="Player" parent="." instance=ExtResource("r6")]
+[node name="Player" parent="." instance=ExtResource("r14")]
 position = Vector2(72.0, 334)
 shrimp_unlocked = false
 

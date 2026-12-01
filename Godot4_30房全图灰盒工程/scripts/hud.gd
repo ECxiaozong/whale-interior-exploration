@@ -47,7 +47,7 @@ func _process(_dt: float) -> void:
 		player_at_top = move_bar
 		queue_redraw()
 	var bay = world.bay_near_player()
-	var new_hint := "" if bay == null else ("W  上测量台 · " + str(bay.get_meta("label")))
+	var new_hint := "" if bay == null else ("W / X  上测量台 · " + str(bay.get_meta("label")))
 	if bottom_hint != new_hint:
 		bottom_hint = new_hint
 		queue_redraw()
@@ -89,7 +89,7 @@ func _box(color: Color, border: Color) -> StyleBoxFlat:
 func _make_button(label: String, center: Vector2, bounds: Vector2, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = label
-	button.focus_mode = Control.FOCUS_NONE
+	button.focus_mode = Control.FOCUS_ALL
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.position = center-bounds/2
 	button.size = bounds
@@ -114,6 +114,7 @@ func _build_map() -> void:
 			centers[id] = point
 			buttons[id] = _make_button(id,point,Vector2(57,31),world.teleport.bind(id))
 			buttons[id].tooltip_text = world.rooms[id].name
+	buttons[world.room_id].grab_focus()
 	_style_buttons()
 
 func _style_buttons() -> void:
@@ -167,7 +168,7 @@ func _arc(a: Vector2,b: Vector2,color: Color,two := false) -> void:
 
 func _draw_map() -> void:
 	text_at(Vector2(34,50),"全图走房",27)
-	text_at(Vector2(172,48),"点击房号瞬移",16,MUTED)
+	text_at(Vector2(172,48),"选房后按 A 或点击瞬移",16,MUTED)
 	var outbound := Color("#aac8bf")
 	var inbound := Color("#eeb2a0")
 	for i in 6:
@@ -236,7 +237,7 @@ func _draw() -> void:
 	text_at(Vector2(18,30),("SEA  海岸" if world.ending else world.room_id+"  "+str(data.name)),22)
 	text_at(Vector2(245,29),ACTS[int(data.act)-1]+"  /  "+("倒放追逐" if world.reverse else "正向探索"),16,tint)
 	var hp: int = world.room.get_node("Player").half_hearts
-	text_at(Vector2(905,29),"%d/6" % hp,15,Color("#f3a39c"))
+	text_at(Vector2(884,29),str(hp/2.0).trim_suffix(".0") + "/3 心",15,Color("#f3a39c"))
 	var abilities: Array[String] = []
 	for i in range(1,world.stage+1):
 		abilities.append(world.GIFTS[i])
@@ -247,4 +248,4 @@ func _draw() -> void:
 	text_at(Vector2(17,65),tip,16,Color("#e5cc9c"),920)
 	draw_set_transform(Vector2.ZERO)
 	draw_rect(Rect2(0,size.y-23,size.x,23),Color("#10212bed"))
-	text_at(Vector2(17,size.y-5),"M  全图     Tab  七问     P  相位     F2 / F3  能力     G  标尺     R  重置",15,MUTED)
+	text_at(Vector2(17,size.y-5),"M / Start  全图    Tab  七问    P  相位    C  纹样    J / Back  摇杆模式    G  标尺    R  重置",15,MUTED)

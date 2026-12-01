@@ -5,11 +5,29 @@ extends Node2D
 var data: Dictionary
 var reversed := false
 var sky := Color("#182833")
+signal plates_pressed
+var plates_latched := false
+const Plate := preload("res://scripts/plate.gd")
+const Acid := preload("res://scripts/acid_pool.gd")
+var plate_a: Plate
+var plate_b: Plate
+var acid: Acid
 var ghost: GHOST
 const GHOST := preload("res://scripts/whale_ghost.gd")
 const COLORS := ["#36424e", "#473449", "#284751", "#523244", "#393453", "#382c42"]
 
 func _ready() -> void:
+	for prop in $Mechanisms.get_children():
+		if prop is Plate:
+			if prop.caption == "A":
+				plate_a = prop
+			else:
+				plate_b = prop
+	for area in $Volumes.get_children():
+		if area.is_in_group("acid"):
+			acid = area
+	if has_node("Interior/Gaze/AbyssEye"):
+		$Interior/Gaze/AbyssEye.target = $Player
 	$Sketch.modulate = Color(0.6, 0.55, 0.58, 0.6)
 	$Sketch.z_index = -3
 	if get_parent() == get_tree().root:
@@ -36,15 +54,64 @@ func phase(value: bool) -> void:
 		$Sketch.scale.y = $SideSection.scale.y
 		$Sketch.position.y = $SideSection.position.y
 	$SideSection.modulate = Color("#cc809599") if value else Color("#78809e99")
-	if value and room_id != "R30" and not is_instance_valid(ghost):
+	if has_node("Mirror"):
+		$Mirror.reveal(value)
+	if value and not is_instance_valid(ghost):
 		ghost = GHOST.new()
 		ghost.chase_sign = 1 if room_id == "R26" else -1
+		ghost.name = "WhaleGhost"
 		ghost.z_index = 4
 		add_child(ghost)
+		$Player.sound("whale_ghost_roar")
 	elif not value and is_instance_valid(ghost):
 		ghost.free()
 		ghost = null
+		if has_node("Holdout"):
+			$Holdout.hide()
 	queue_redraw()
+
+func set_patterns(enabled: bool) -> void:
+	for node in get_children():
+		if node is TileMapLayer:
+			node.material.set_shader_parameter("strength", 1.0 if enabled else 0.0)
+
+func hold_pursuit() -> void:
+	if not is_instance_valid(ghost) or not has_node("Holdout"):
+		return
+	ghost.hold_boss()
+	$Holdout.show()
+	$Holdout.play(&"hold_boss")
+	_position_holdout()
+
+func _position_holdout() -> void:
+	$Holdout.global_position = ghost.head_rect().get_center() + Vector2(ghost.chase_sign*14,-4)
+	$Holdout.flip_h = ghost.chase_sign < 0
+
+func reset_mechanisms() -> void:
+	plates_latched = false
+	if plate_a:
+		plate_a.contacts.clear()
+		plate_b.contacts.clear()
+		plate_a.queue_redraw()
+		plate_b.queue_redraw()
+	if acid:
+		acid.restore()
+	if has_node("Mechanisms/BrittleBone"):
+		$Mechanisms/BrittleBone.restore()
+
+func _physics_process(_dt: float) -> void:
+	if plate_a and not plates_latched:
+		if &"player" in plate_a.contacts.values() and &"bone_box" in plate_b.contacts.values():
+			if absi(plate_a.pressed_frame - plate_b.pressed_frame) <= 90:
+				plates_latched = true
+				if acid:
+					acid.released = true
+				plates_pressed.emit()
+	if has_node("Holdout") and $Holdout.visible:
+		if is_instance_valid(ghost) and ghost.held_left > 0:
+			_position_holdout()
+		else:
+			$Holdout.hide()
 
 func _draw() -> void:
 	if data.is_empty():

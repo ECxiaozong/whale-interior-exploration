@@ -76,6 +76,8 @@ var _jump_requested := false
 var _toggle_requested := false
 var _reset_requested := false
 var _shot_aim := Vector2.ZERO
+var pad_trigger_down := false
+@onready var controls = get_node("/root/WRInput")
 var _hat := false
 var _ready_ok := false
 
@@ -124,6 +126,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		var delta_mouse := get_global_mouse_position() - _center()
 		if not delta_mouse.is_zero_approx():
 			_shot_aim = Vector2.RIGHT.rotated(roundf(delta_mouse.angle() / (PI / 4.0)) * PI / 4.0).snapped(Vector2.ONE * 0.000001).normalized()
+	elif event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		if event.is_action("wr_shoot"):
+			if event.is_action_pressed("wr_shoot") and not pad_trigger_down:
+				_shot_aim = controls.aim(Vector2.ZERO)
+			pad_trigger_down = event.is_action_pressed("wr_shoot")
+		elif event.is_action_pressed("wr_jump"):
+			_jump_requested = true
+		elif event.is_action_pressed("wr_inflate"):
+			_toggle_requested = true
+		elif event.is_action_pressed("wr_reset"):
+			_reset_requested = true
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_SPACE: _jump_requested = true
@@ -142,9 +155,9 @@ func _physics_process(dt: float) -> void:
 	_invulnerable = maxf(0.0, _invulnerable - dt)
 	if _toggle_requested and puffer_unlocked:
 		_try_toggle()
-	var x := int(Input.is_physical_key_pressed(KEY_D) or Input.is_action_pressed("ui_right")) - int(Input.is_physical_key_pressed(KEY_A) or Input.is_action_pressed("ui_left"))
-	var y := int(Input.is_physical_key_pressed(KEY_S) or Input.is_action_pressed("ui_down")) - int(Input.is_physical_key_pressed(KEY_W) or Input.is_action_pressed("ui_up"))
-	var wearing := octopus_unlocked and not inflated and Input.is_key_pressed(KEY_SHIFT)
+	var x := int(Input.is_action_pressed("wr_right") or Input.is_action_pressed("ui_right")) - int(Input.is_action_pressed("wr_left") or Input.is_action_pressed("ui_left"))
+	var y := int(Input.is_action_pressed("wr_down") or Input.is_action_pressed("ui_down")) - int(Input.is_action_pressed("wr_up") or Input.is_action_pressed("ui_up"))
+	var wearing := octopus_unlocked and not inflated and Input.is_action_pressed("wr_cling")
 	if wearing and not _hat:
 		sound("octo_hat_pop")
 		_pose(&"hat_pop", 0.36)
@@ -170,6 +183,10 @@ func _physics_process(dt: float) -> void:
 		return
 	var grounded := is_on_floor()
 	_move_player(x, y, jump, water, dt)
+	for index in get_slide_collision_count():
+		var collision := get_slide_collision(index)
+		if collision.get_normal().y < -0.7 and collision.get_collider().is_in_group("brittle"):
+			collision.get_collider().step_on()
 	if not grounded and is_on_floor():
 		sound("hippo_land")
 		_pose(&"landing", 0.08)
@@ -635,6 +652,7 @@ func _reset_objects() -> void:
 	room_reset_requested.emit()
 
 func _respawn_at(feet: Vector2) -> void:
+	pad_trigger_down = false
 	_clear_input()
 	coyote = 0.0
 	buffer = 0.0

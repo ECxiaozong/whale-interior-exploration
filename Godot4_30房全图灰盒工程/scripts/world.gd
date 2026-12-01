@@ -20,6 +20,8 @@ var room_id := ""
 var stage := 0
 var reverse := false
 var grid := false
+var colorblind := false
+@onready var controls = get_node("/root/WRInput")
 var ending := false
 var passage_pending := false
 var coast: Node2D
@@ -64,6 +66,8 @@ func enter(id: String, origin := "", entry := "") -> void:
 		var altar = room.get_node("Stations/Altar")
 		player.position = altar.position + altar.get_node("Spawn").position
 	add_child(room)
+	room.set_patterns(colorblind)
+	room.plates_pressed.connect(_on_plates)
 	player._set_health(hearts)
 	player.health_changed.connect(func(_hp: int): hud.refresh())
 	player.get_node("Camera").make_current()
@@ -80,6 +84,10 @@ func enter(id: String, origin := "", entry := "") -> void:
 	for door in room.get_node("Doors").get_children():
 		door.crossed.connect(_on_door)
 	notice = "在竖虚线处按 W 上台，踩亮「解房」后穿门。 " + str(room.data.lesson)
+	if id in ["R08", "R10"]:
+		notice = "虾枪推箱上 B 板，借反冲退到 A 板，同时压亮双板。"
+	elif id == "R09":
+		notice = "从酸岸把白色盐块推入酸池，随升起的骨筏横渡。"
 	if int(room.data.act) == 6:
 		notice = "向左归途 · 触碰断后机关，左门下层直达，上层可绕高路。"
 	if id in ["R20", "R30"]:
@@ -193,6 +201,13 @@ func _on_altar(area: Area2D) -> void:
 	altars[last_altar] = state
 	refresh()
 
+func _on_plates() -> void:
+	if room_id == "R08":
+		mark("解房")
+	else:
+		notice = "双板锁定，骨筏随酸面上浮。"
+		hud.refresh()
+
 func _on_station(body: Node2D, station: Station) -> void:
 	if body != room.get_node("Player"):
 		return
@@ -205,12 +220,35 @@ func _on_station(body: Node2D, station: Station) -> void:
 			refresh()
 	elif station.role == "event":
 		var flag: String = station.get_meta("flag")
+		if flag == "断后" and not reverse:
+			return
+		if flag == "解房" and room_id == "R08" and not room.plates_latched:
+			return
+		if flag == "解房" and room_id in ["R09","R10"] and not room.acid.released:
+			return
+		if flag == "高路机关" and room_id == "R29" and not room.plates_latched:
+			return
 		if mark(flag):
 			audio.effect("plate_press")
 			if flag == "断后" and is_instance_valid(room.ghost):
-				room.ghost.hold_boss()
+				room.hold_pursuit()
 
-func _on_heavy(_body: PhysicsBody2D, _recoil: Vector2) -> void:
+func _on_heavy(body: PhysicsBody2D, recoil: Vector2) -> void:
+	var loose := Sprite2D.new()
+	var art = body.get_node("Art")
+	art.set_frame_index(1)
+	loose.texture = art.texture
+	loose.region_enabled = true
+	loose.region_rect = art.region_rect
+	art.set_frame_index(0)
+	loose.position = body.position
+	loose.z_index = 6
+	room.add_child(loose)
+	var lift := loose.create_tween().set_parallel(true)
+	lift.tween_property(loose, "position", loose.position + recoil*28, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	lift.tween_property(loose, "rotation", 0.28 if recoil.x >= 0 else -0.28, 0.32)
+	lift.tween_property(loose, "modulate:a", 0.0, 0.22).set_delay(0.12)
+	lift.chain().tween_callback(loose.queue_free)
 	if room_id == "R20":
 		stage = 4
 		mark("解房")
@@ -281,6 +319,7 @@ func _clear_room_switches() -> void:
 	flags.erase(room_id+"/高路机关")
 
 func _reset_chase() -> void:
+	room.reset_mechanisms()
 	_clear_room_switches()
 	refresh()
 	if is_instance_valid(room.ghost):
@@ -296,7 +335,17 @@ func bay_near_player():
 	return null
 
 func _input(event: InputEvent) -> void:
-	if room == null or not event is InputEventKey or not event.pressed or event.echo:
+	if room == null:
+		return
+	if event is InputEventJoypadButton and event.pressed:
+		match event.button_index:
+			JOY_BUTTON_START: hud.toggle("map")
+			JOY_BUTTON_BACK: toggle_aim_mode()
+			JOY_BUTTON_X: board_bay()
+			_: return
+		get_viewport().set_input_as_handled()
+		return
+	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	match event.physical_keycode:
 		KEY_M: hud.toggle("map")
@@ -305,16 +354,26 @@ func _input(event: InputEvent) -> void:
 		KEY_P: toggle_phase()
 		KEY_F2: grant_all(true)
 		KEY_F3: grant_all(false)
+		KEY_C:
+			colorblind = not colorblind
+			room.set_patterns(colorblind)
+		KEY_J: toggle_aim_mode()
 		KEY_G:
 			grid = not grid
 			refresh()
-		KEY_W:
-			if hud.panel.is_empty():
-				var bay = bay_near_player()
-				if bay == null:
-					return
-				room.get_node("Player")._respawn_at(bay.position-Vector2(0,1))
-				notice = bay.get_meta("label")
-				hud.refresh()
+		KEY_W: board_bay()
 		_: return
 	get_viewport().set_input_as_handled()
+
+func toggle_aim_mode() -> void:
+	controls.single_stick = not controls.single_stick
+	notice = "左摇杆移动兼瞄准" if controls.single_stick else "左摇杆移动 · 右摇杆瞄准"
+	hud.refresh()
+
+func board_bay() -> void:
+	if hud.panel.is_empty():
+		var bay = bay_near_player()
+		if bay:
+			room.get_node("Player")._respawn_at(bay.position-Vector2(0,1))
+			notice = bay.get_meta("label")
+			hud.refresh()

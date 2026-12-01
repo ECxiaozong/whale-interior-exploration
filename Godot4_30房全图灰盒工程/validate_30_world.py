@@ -5,6 +5,7 @@ import base64
 from collections import Counter, deque
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -14,7 +15,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.dont_write_bytecode = True
-from tools.compile_30_rooms import AUTHORING, ROOT, SNAPSHOT, TILES, compile_world
+from tools.compile_30_rooms import ROOT, SNAPSHOT, TILES
 
 IDS = [f"R{i:02}" for i in range(1, 31)]
 MATERIALS = {"#": "Hard Bone", ":": "Soft Flesh", "=": "Slick Hard", "%": "Mucus Soft"}
@@ -36,6 +37,8 @@ def scene_nodes(path):
     for block in declarations[1:]:
         header, body = block.split("]\n", 1)
         attrs = dict(re.findall(r'(\w+)="([^"]*)"', header))
+        groups = re.search(r'groups=(\[[^\]]*\])', header)
+        attrs["groups"] = json.loads(groups[1]) if groups else []
         props = dict(re.findall(r'^([^\n=]+?) = (.+)$', body, re.M))
         node_path = (attrs.get("parent", "")+"/"+attrs["name"]).lstrip("./")
         require(node_path not in nodes, f"{path.name}: duplicate {node_path}")
@@ -186,6 +189,107 @@ def verify_scene(r, nodes, atlas, incoming):
     return sum(len(v) for v in layers.values()), doors
 
 
+def png_size(path):
+    header = path.read_bytes()[:24]
+    require(header[:8] == b"\x89PNG\r\n\x1a\n" and header[12:16] == b"IHDR", path)
+    return struct.unpack(">II", header[16:24])
+
+
+def check_rich_resources():
+    folder = ROOT/"assets/environment/parallax"
+    require(len(list(folder.glob("act*/bg_*.png"))) == 18, "18 parallax plates")
+    shader = "assets/accessibility/colorblind_pattern_overlay.gdshader"
+    material = (ROOT/"assets/accessibility/terrain_pattern.tres").read_text()
+    require('path="res://'+shader+'"' in material and 'shader_parameter/strength = 0.0' in material,
+            "default material and pattern shader")
+    boss = Path("assets/npc/whale_ghost_boss")
+    head = read_json(boss/"whale_ghost_head.json")
+    art = (ROOT/boss/"whale_ghost_head.tres").read_text()
+    for state in ("chase_glide","roar_telegraph","chomp_lunge","stunned_held"):
+        track = head["animations"][state]
+        require('"name": &"'+state+'"' in art and track["frames"], state)
+        for frame in track["frames"]:
+            x,y,w,h = frame["hurtbox_rect"]
+            require(0 <= x < x+w <= frame["rect"][2] and 0 <= y < y+h <= frame["rect"][3], (state,frame))
+    roar = read_json("assets/audio/clips.json")["whale_ghost_roar"]["file"]
+    require(Path(roar).name == "whale_ghost_roar.wav" and (ROOT/"assets/audio"/roar).is_file(), "roar clip")
+    for kind, track in read_json(boss/"whale_ghost_body.json")["animations"].items():
+        require(len(track["frames"]) == 4 and all(len(f["socket_in_px"]) == 2 for f in track["frames"]),
+                (kind,"body sockets"))
+
+
+def verify_rich(room, nodes):
+    rid = room["id"]
+    number = int(rid[1:])
+    act = next(i for i, end in enumerate([4, 10, 16, 21, 26, 30], 1) if number <= end)
+    require(act == room["act"], (rid, "act"))
+    scene = (ROOT/"scenes/rooms"/(rid+".tscn")).read_text()
+    refs = {f'ExtResource("{key}")': path for path, key in
+            re.findall(r'^\[ext_resource type="\w+" path="res://([^"]+)" id="([^"]+)"', scene, re.M)}
+    def resource(node, prop):
+        return refs[nodes[node][1][prop]]
+    region = ["mouth", "stomach", "lung", "heart", "brain", "requiem"][act-1]
+    folder = f"assets/environment/parallax/act{act}_{region}/"
+    for layer, speed in (("Far", 0.14), ("Mid", 0.36), ("Near", 0.7)):
+        parent = "Interior/"+layer
+        attrs, props = nodes[parent]
+        require(attrs["type"] == "Parallax2D" and xy(props["scroll_scale"]) == (speed, 1), (rid, layer))
+        art = parent+"/Plate"
+        tex = resource(art, "texture")
+        require(tex == folder+"bg_"+layer.lower()+".png" and png_size(ROOT/tex) == (320,180), (rid,tex))
+        sx, sy = xy(nodes[art][1]["scale"])
+        require(abs(xy(props["repeat_size"])[0]-320*sx) < 0.001 and
+                abs(180*sy-room["size"][1]*16) < 0.001, (rid,"parallax extent"))
+        require(int(nodes["Backdrop"][1]["z_index"]) < int(props["z_index"]) < -5, (rid,"occluded backdrop"))
+    eye = "Interior/Gaze/AbyssEye"
+    require((eye in nodes) == (act == 5), (rid,"eye"))
+    if act == 5:
+        require(resource(eye,"script") == "scripts/abyss_eye.gd", (rid,"tracking script"))
+        for part in ("Socket","Pupil"):
+            require(resource(eye+"/"+part,"texture") == folder+"abyss_eye_"+part.lower()+".png", (rid,part))
+    for node, (attrs, props) in nodes.items():
+        if attrs.get("type") == "TileMapLayer":
+            require(resource(node,"material") == "assets/accessibility/terrain_pattern.tres", (rid,node))
+    critters = [n for n in nodes if n.startswith("Ecology/")]
+    require(1 <= len(critters) <= 4, (rid,"ambient count"))
+    for node in critters:
+        frames = resource(node,"sprite_frames")
+        require(frames.endswith("/ambient_creatures.tres") and
+                '"name": &'+nodes[node][1]["autoplay"] in (ROOT/frames).read_text(), (rid,node))
+    animals = ("octopus","puffer","shrimp")
+    require(("Mirror" in nodes) == (number == 26), (rid,"mirror"))
+    if number == 26:
+        for animal in animals:
+            a, b = ("Mirror/"+prefix+animal.title() for prefix in ("Spirit","Remains"))
+            x, y = xy(nodes[a][1]["position"])
+            require(y < 0 and xy(nodes[b][1]["position"]) == (x,-y) and
+                    resource(a,"sprite_frames") == resource(b,"sprite_frames") ==
+                    f"assets/npc/spirits_and_skeletons/{animal}_spirit.tres" and
+                    nodes[b][1]["flip_v"] == "true" and nodes[b][1]["autoplay"] == '"skeleton_idle"', (rid,animal))
+    require(("Holdout" in nodes) == (27 <= number <= 29), (rid,"holdout"))
+    if 27 <= number <= 29:
+        require(resource("Holdout","sprite_frames").endswith("/"+animals[number-27]+"_spirit.tres"), rid)
+    for i, seg in enumerate(room["segments"]):
+        kind = seg["kind"]
+        if seg["depth"] or seg["column"] or kind == "crosswind":
+            area = f"Volumes/Volume{i:02}"
+            attrs, props = nodes[area]
+            group = "acid" if kind == "acid" else ("water" if seg["depth"] else "wind")
+            require(group in attrs["groups"] and props["collision_layer"] == "32" and area+"/Shape" in nodes, (rid,area))
+            if group == "wind":
+                expected = (seg["side_speed"],0) if kind == "crosswind" else (0,-seg["speed"])
+                require(xy(props["metadata/wind_velocity"]) == expected, (rid,"airflow"))
+            if group == "acid":
+                require(resource(area,"script") == "scripts/acid_pool.gd" and "Liquid" in nodes, rid)
+        if kind in ("plates","carry"):
+            box = f"Mechanisms/Box{i}"
+            require(nodes[box][0]["type"] == "CharacterBody2D" and "bone_box" in nodes[box][0]["groups"], rid)
+    if number == 21:
+        require(resource("Mechanisms/BrittleBone","script") == "scripts/brittle_bone.gd", rid)
+    if number in (20,30):
+        require("heavy_hatch" in nodes["Stations/Anchor"][0]["groups"] and "Stations/Anchor/Shape" in nodes, rid)
+
+
 def reachable(rooms, edges):
     # Independently traverse authored stage and event dependencies from the compiled door records.
     queue = deque([("R01",0,"去程")])
@@ -216,19 +320,19 @@ def reachable(rooms, edges):
 def verify():
     project = (ROOT/"project.godot").read_text()
     for token in ('run/main_scene="res://scenes/main.tscn"', 'physics_ticks_per_second=60',
-                  'AudioManager="*res://scripts/audio_manager.gd"'):
+                  'WRInput="*res://scripts/input_profile_manager.gd"', 'AudioManager="*res://scripts/audio_manager.gd"'):
         require(token in project, token)
     bp = read_json(SNAPSHOT)
     rooms = {r["id"]:r for r in bp["rooms"]}
     require(list(rooms) == IDS and len(bp["rooms"])==30, "R01–R30")
     require({p.name for p in (ROOT/"scenes/rooms").glob("*.tscn")} == {i+".tscn" for i in IDS}, "room files")
     local = ROOT/SNAPSHOT
-    source = AUTHORING if AUTHORING.is_file() else local
-    require(source.read_bytes() == local.read_bytes(), "Blueprint snapshot is stale; run the compiler.")
+
     cfg = read_json("assets/data/physics_calibrated.json")
     require((cfg["tile_px"],cfg["simulation_hz"]) == (16,60) == (bp["tile_px"],bp["simulation_hz"]), "calibration")
     refs = check_links()
     audio = check_audio(bp)
+    check_rich_resources()
     atlas = atlas_catalog()
     incoming = {i:set() for i in IDS+["SEA"]}
     for r in rooms.values():
@@ -237,6 +341,7 @@ def verify():
     counts, edges = 0, {}
     for rid, r in rooms.items():
         nodes = scene_nodes(ROOT/"scenes/rooms"/(rid+".tscn"))
+        verify_rich(r, nodes)
         cells, edges[rid] = verify_scene(r, nodes, atlas, incoming)
         counts += cells
     reachable(rooms,edges)
@@ -247,10 +352,19 @@ def verify():
     with TemporaryDirectory(dir=ROOT,prefix=".rebuild-") as tmp:
         rebuild = Path(tmp)
         (rebuild/".gdignore").touch()
-        for pass_number, input_file in enumerate([source,local]):
+        for pass_number in range(2):
             out = rebuild/str(pass_number)
-            compile_world(input_file, out)
-            generated = sorted(p.relative_to(out) for p in out.rglob("*") if p.is_file())
+            # Exercise the public entry point as a standalone project, with fresh interpreter state.
+            compiler = Path("tools/compile_30_rooms.py")
+            (out/compiler.parent).mkdir(parents=True)
+            (out/SNAPSHOT.parent).mkdir()
+            shutil.copyfile(ROOT/compiler, out/compiler)
+            shutil.copyfile(local, out/SNAPSHOT)
+            result = subprocess.run([sys.executable, "-B", str(out/compiler)], cwd=out,
+                                    env={**os.environ, "PYTHONHASHSEED":str(101+pass_number)},
+                                    capture_output=True, text=True, timeout=30)
+            require(result.returncode == 0, ("standalone compile", result.stderr))
+            generated = sorted(p.relative_to(out) for p in out.rglob("*") if p.is_file() and p != out/compiler)
             require(len(generated)==31,"compiler output set")
             for path in generated:
                 contents = (out/path).read_bytes()
@@ -258,8 +372,10 @@ def verify():
                 if not pass_number:
                     digest.update(contents)
     total = sum(map(len,edges.values()))
+    require(total == 57 and len(incoming["SEA"]) == 1, "57 directed doors including SEA")
     print(f"STATIC_30_WORLD_PASS | 30 rooms + SEA | {total} directed exits | {counts} native cells | "
           f"{refs} resource references | {audio} audio clips | 9 oranges / 3 paired altars\n"
+          f"STATIC_30_RICH_PASS | 90 parallax layers / 5 tracking eyes / R26 mirror / 3 holdouts | "
           f"2 clean rebuilds match shipped bytes | SHA-256 {digest.hexdigest()}", flush=True)
 
 
@@ -291,7 +407,8 @@ def run_engine(executable):
         require(not re.search(r"(?:SCRIPT ERROR|ERROR):|leaked|resources still in use|orphan.*RID",
                               reports,re.I),f"Godot reported an error or leak: {log}")
         if args[0]=="--script":
-            require("GODOT_30_ROOMS_PASS" in result.stdout.splitlines(),"Missing engine completion marker")
+            for marker in ("GODOT_30_ROOMS_PASS","GODOT_30_RICH_PASS"):
+                require(marker in result.stdout.splitlines(), f"Missing engine completion marker: {marker}")
 
 
 if __name__ == "__main__":
