@@ -1,0 +1,406 @@
+{
+  "icon_atlas": "achievement_icons.png",
+  "rect_format": "x,y,width,height (pixels, top-left)",
+  "achievements": [
+    {
+      "api_name": "WR_ACT_01",
+      "name": {
+        "en": "Between the Teeth",
+        "zh_CN": "齿间行",
+        "ja": "歯の間で",
+        "ko": "이빨 사이",
+        "es": "Entre los dientes",
+        "fr": "Entre les dents",
+        "de": "Zwischen den Zähnen",
+        "pt_BR": "Entre os dentes"
+      },
+      "description": {
+        "en": "Complete Act 1 (Mouth).",
+        "zh_CN": "完成第1幕「口腔」。"
+      },
+      "hidden": false,
+      "condition": "act_end:A01",
+      "icon_rect": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ACT_02",
+      "name": {
+        "en": "The Lock Opens",
+        "zh_CN": "胃闸开",
+        "ja": "開いた水門",
+        "ko": "열린 수문",
+        "es": "La compuerta se abre",
+        "fr": "L’écluse s’ouvre",
+        "de": "Die Schleuse öffnet sich",
+        "pt_BR": "A comporta se abre"
+      },
+      "description": {
+        "en": "Complete Act 2 (Stomach).",
+        "zh_CN": "完成第2幕「胃囊」。"
+      },
+      "hidden": false,
+      "condition": "act_end:A02",
+      "icon_rect": [
+        64,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ACT_03",
+      "name": {
+        "en": "Breath Held",
+        "zh_CN": "留一口气",
+        "ja": "息を止めて",
+        "ko": "숨을 참고",
+        "es": "Sin aliento",
+        "fr": "Souffle retenu",
+        "de": "Atem anhalten",
+        "pt_BR": "Sem respirar"
+      },
+      "description": {
+        "en": "Complete Act 3 (Lung).",
+        "zh_CN": "完成第3幕「肺气道」。"
+      },
+      "hidden": false,
+      "condition": "act_end:A03",
+      "icon_rect": [
+        128,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ACT_04",
+      "name": {
+        "en": "Between Beats",
+        "zh_CN": "心跳之间",
+        "ja": "鼓動の合間",
+        "ko": "박동 사이",
+        "es": "Entre latidos",
+        "fr": "Entre les battements",
+        "de": "Zwischen Herzschlägen",
+        "pt_BR": "Entre batidas"
+      },
+      "description": {
+        "en": "Complete Act 4 (Heart).",
+        "zh_CN": "完成第4幕「心室」。"
+      },
+      "hidden": false,
+      "condition": "act_end:A04",
+      "icon_rect": [
+        192,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ACT_05",
+      "name": {
+        "en": "Dream Severed",
+        "zh_CN": "梦断",
+        "ja": "途切れた夢",
+        "ko": "끊어진 꿈",
+        "es": "Sueño roto",
+        "fr": "Rêve brisé",
+        "de": "Zerrissener Traum",
+        "pt_BR": "Sonho rompido"
+      },
+      "description": {
+        "en": "Complete Act 5 (Brain).",
+        "zh_CN": "完成第5幕「大脑」。"
+      },
+      "hidden": true,
+      "condition": "act_end:A05",
+      "icon_rect": [
+        0,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ACT_06",
+      "name": {
+        "en": "Back to Sea",
+        "zh_CN": "重返海面",
+        "ja": "海へ帰る",
+        "ko": "바다로",
+        "es": "De vuelta al mar",
+        "fr": "Retour en mer",
+        "de": "Zurück ins Meer",
+        "pt_BR": "De volta ao mar"
+      },
+      "description": {
+        "en": "Complete Act 6 (Requiem).",
+        "zh_CN": "完成第6幕「归途」。"
+      },
+      "hidden": true,
+      "condition": "act_end:A06",
+      "icon_rect": [
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_RECOIL",
+      "name": {
+        "en": "Kickback",
+        "zh_CN": "后坐力",
+        "ja": "反動",
+        "ko": "반동",
+        "es": "Retroceso",
+        "fr": "Recul",
+        "de": "Rückstoß",
+        "pt_BR": "Recuo"
+      },
+      "description": {
+        "en": "Recoil off a hard wall.",
+        "zh_CN": "用虾枪在硬壁上反冲。"
+      },
+      "hidden": false,
+      "condition": "shrimp_shoot_hard",
+      "icon_rect": [
+        128,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_MUFFLED",
+      "name": {
+        "en": "Swallowed Sound",
+        "zh_CN": "闷响",
+        "ja": "消えた音",
+        "ko": "삼켜진 소리",
+        "es": "Sonido ahogado",
+        "fr": "Son étouffé",
+        "de": "Verschluckter Klang",
+        "pt_BR": "Som abafado"
+      },
+      "description": {
+        "en": "Fire into an absorbing wall.",
+        "zh_CN": "命中吸能软壁。"
+      },
+      "hidden": false,
+      "condition": "shrimp_shoot_soft_muffled",
+      "icon_rect": [
+        192,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_CLING",
+      "name": {
+        "en": "Suction Cup",
+        "zh_CN": "吸盘",
+        "ja": "吸盤",
+        "ko": "흡반",
+        "es": "Ventosa",
+        "fr": "Ventouse",
+        "de": "Saugnapf",
+        "pt_BR": "Ventosa"
+      },
+      "description": {
+        "en": "Attach to a wall with the octopus crown.",
+        "zh_CN": "用章鱼头冠吸住墙面。"
+      },
+      "hidden": false,
+      "condition": "octo_cling",
+      "icon_rect": [
+        0,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_SLIP",
+      "name": {
+        "en": "Lost Grip",
+        "zh_CN": "滑手",
+        "ja": "滑る吸盤",
+        "ko": "미끄러운 손",
+        "es": "Sin agarre",
+        "fr": "Prise perdue",
+        "de": "Abgerutscht",
+        "pt_BR": "Escorregão"
+      },
+      "description": {
+        "en": "Slip on a mucus wall.",
+        "zh_CN": "在黏液墙上打滑。"
+      },
+      "hidden": false,
+      "condition": "octo_slip_mucus",
+      "icon_rect": [
+        64,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_INFLATE",
+      "name": {
+        "en": "A Little Rounder",
+        "zh_CN": "鼓成一团",
+        "ja": "まんまる",
+        "ko": "동글동글",
+        "es": "Un poco más redondo",
+        "fr": "Un peu plus rond",
+        "de": "Kugelrund",
+        "pt_BR": "Um pouco mais redondo"
+      },
+      "description": {
+        "en": "Inflate the pufferfish.",
+        "zh_CN": "成功鼓起河豚。"
+      },
+      "hidden": false,
+      "condition": "puffer_inflate",
+      "icon_rect": [
+        128,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ORANGE",
+      "name": {
+        "en": "Citrus Peel",
+        "zh_CN": "一瓣橘子",
+        "ja": "オレンジの皮",
+        "ko": "오렌지 껍질",
+        "es": "Piel de naranja",
+        "fr": "Écorce d’orange",
+        "de": "Orangenschale",
+        "pt_BR": "Casca de laranja"
+      },
+      "description": {
+        "en": "Eat an orange.",
+        "zh_CN": "吃下一颗橘子。"
+      },
+      "hidden": false,
+      "condition": "orange_eaten",
+      "icon_rect": [
+        192,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_ANCHOR",
+      "name": {
+        "en": "Weigh Anchor",
+        "zh_CN": "起锚",
+        "ja": "抜錨",
+        "ko": "닻을 올려라",
+        "es": "Levar anclas",
+        "fr": "Lever l’ancre",
+        "de": "Anker lichten",
+        "pt_BR": "Levantar âncora"
+      },
+      "description": {
+        "en": "Pull a rusted K17 anchor free.",
+        "zh_CN": "用吸附和反冲拔出 K17 锈锚。"
+      },
+      "hidden": true,
+      "condition": "anchor_pulled",
+      "icon_rect": [
+        0,
+        192,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_COMPASS",
+      "name": {
+        "en": "Eight Bearings",
+        "zh_CN": "八面回声",
+        "ja": "八方のこだま",
+        "ko": "여덟 방향",
+        "es": "Ocho rumbos",
+        "fr": "Huit directions",
+        "de": "Acht Richtungen",
+        "pt_BR": "Oito rumos"
+      },
+      "description": {
+        "en": "Fire in all eight directions in one play session.",
+        "zh_CN": "在一次游戏会话内朝八个方向各开一枪。"
+      },
+      "hidden": false,
+      "condition": "unique_shot_sectors=8",
+      "icon_rect": [
+        64,
+        192,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_UNBROKEN",
+      "name": {
+        "en": "An Unbroken Thread",
+        "zh_CN": "命线未断",
+        "ja": "途切れぬ糸",
+        "ko": "끊기지 않은 실",
+        "es": "Un hilo intacto",
+        "fr": "Un fil intact",
+        "de": "Unversehrter Faden",
+        "pt_BR": "Um fio intacto"
+      },
+      "description": {
+        "en": "Reach the sea without dying in this run.",
+        "zh_CN": "本轮零死亡完成全程。"
+      },
+      "hidden": true,
+      "condition": "finish:deaths=0",
+      "icon_rect": [
+        128,
+        192,
+        64,
+        64
+      ]
+    },
+    {
+      "api_name": "WR_UNDERTOW",
+      "name": {
+        "en": "Beat the Undertow",
+        "zh_CN": "抢在退潮前",
+        "ja": "引き潮より速く",
+        "ko": "썰물보다 빠르게",
+        "es": "Antes de la resaca",
+        "fr": "Devancer le reflux",
+        "de": "Schneller als die Flut",
+        "pt_BR": "Antes da ressaca"
+      },
+      "description": {
+        "en": "Complete all six acts in under 30 minutes of active play.",
+        "zh_CN": "在有效游玩时间 30 分钟内完成六幕。"
+      },
+      "hidden": false,
+      "condition": "finish:igt_ms<1800000",
+      "icon_rect": [
+        192,
+        192,
+        64,
+        64
+      ]
+    }
+  ]
+}

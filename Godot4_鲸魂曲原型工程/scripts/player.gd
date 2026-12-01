@@ -11,6 +11,10 @@ const PUFFER := preload("res://assets/sprites/hippo_puffer_sheet.tres")
 const OCTO := preload("res://assets/sprites/octopus_hat_cling_sheet.tres")
 const CLAW := preload("res://assets/sprites/shrimp_claw_vfx_sheet.tres")
 const CALIBRATION := "res://assets/data/physics_calibrated.json"
+@onready var assist = get_node("/root/AccessibilityManager")
+@onready var inputs = get_node("/root/WRInput")
+@onready var records = get_node("/root/WRRun")
+var pad_trigger_down := false
 @onready var body_sprite: AnimatedSprite2D = $Visual/Body
 var coyote := 0.0
 var buffer := 0.0
@@ -46,6 +50,7 @@ const EPS := 0.001
 
 var cfg: Dictionary
 var tile: float
+var health_limit := FULL_HEALTH
 var half_hearts := FULL_HEALTH
 var inflated := false
 var air_shot_ready := true
@@ -114,21 +119,46 @@ func _ready() -> void:
 			if candidate is CharacterBody2D and room_root.is_ancestor_of(candidate):
 				_boxes[candidate] = candidate.global_transform
 				_box_fall[candidate] = 0.0
+	inputs.profile_changed.connect(_profile_changed)
+	assist.settings_changed.connect(_apply_health_limit)
+	_apply_health_limit()
 	_ready_ok = true
 	health_changed.emit(half_hearts)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _ready_ok:
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		var delta_mouse := get_global_mouse_position() - _center()
-		if not delta_mouse.is_zero_approx():
-			_shot_aim = Vector2.RIGHT.rotated(roundf(delta_mouse.angle() / (PI / 4.0)) * PI / 4.0).snapped(Vector2.ONE * 0.000001).normalized()
-	elif event is InputEventKey and event.pressed and not event.echo:
-		match event.physical_keycode:
-			KEY_SPACE: _jump_requested = true
-			KEY_E: _toggle_requested = true
-			KEY_R: _reset_requested = true
+	if event.is_action_pressed("wr_jump"):
+		_jump_requested = true
+	elif event.is_action_pressed("wr_inflate"):
+		_toggle_requested = true
+	elif event.is_action_pressed("wr_reset"):
+		_reset_requested = true
+	elif event is InputEventMouseButton and event.is_action_pressed("wr_shoot"):
+		var offset := get_global_mouse_position() - _center()
+		if not offset.is_zero_approx():
+			_shot_aim = inputs.aim(offset)
+	elif event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		if event.is_action("wr_shoot"):
+			var pressed := event.is_action_pressed("wr_shoot")
+			if pressed and not pad_trigger_down:
+				_shot_aim = inputs.aim(Vector2.ZERO)
+			pad_trigger_down = pressed
+
+func _profile_changed(_family: String, _id: int) -> void:
+	pad_trigger_down = false
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_clear_input()
+		pad_trigger_down = false
+
+func _apply_health_limit() -> void:
+	var limit: int = 2 * assist.max_hearts()
+	if limit != health_limit:
+		var full := half_hearts == health_limit
+		health_limit = limit
+		_set_health(limit if full else half_hearts)
 
 func _physics_process(dt: float) -> void:
 	if _reset_requested:
@@ -142,9 +172,9 @@ func _physics_process(dt: float) -> void:
 	_invulnerable = maxf(0.0, _invulnerable - dt)
 	if _toggle_requested and puffer_unlocked:
 		_try_toggle()
-	var x := int(Input.is_physical_key_pressed(KEY_D) or Input.is_action_pressed("ui_right")) - int(Input.is_physical_key_pressed(KEY_A) or Input.is_action_pressed("ui_left"))
-	var y := int(Input.is_physical_key_pressed(KEY_S) or Input.is_action_pressed("ui_down")) - int(Input.is_physical_key_pressed(KEY_W) or Input.is_action_pressed("ui_up"))
-	var wearing := octopus_unlocked and not inflated and Input.is_key_pressed(KEY_SHIFT)
+	var x := int(Input.is_action_pressed("wr_right") or Input.is_action_pressed("ui_right")) - int(Input.is_action_pressed("wr_left") or Input.is_action_pressed("ui_left"))
+	var y := int(Input.is_action_pressed("wr_down") or Input.is_action_pressed("ui_down")) - int(Input.is_action_pressed("wr_up") or Input.is_action_pressed("ui_up"))
+	var wearing := octopus_unlocked and not inflated and Input.is_action_pressed("wr_cling")
 	if wearing and not _hat:
 		sound("octo_hat_pop")
 		_pose(&"hat_pop", 0.36)
@@ -221,6 +251,7 @@ func _try_toggle() -> void:
 	query.collision_mask = collision_mask
 	query.exclude = [get_rid()]
 	if get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty():
+		records.record_event("puffer_inflate")
 		sound("puffer_inflate")
 		_pose(&"inflate", 0.32)
 		_set_size(true)
@@ -285,9 +316,11 @@ func _update_grip() -> void:
 			_surface_dir = direction
 	last_cling = _surface_dir
 	if _surface_dir != Vector2.ZERO and old_dir != _surface_dir:
+		records.record_event("octo_cling")
 		sound("octo_suction_attach")
 	if slick and not slip_contact and _surface_dir == Vector2.ZERO and _grip == null:
 		sound("octo_slip_mucus")
+		records.record_event("octo_slip_mucus")
 		slipped.emit()
 	slip_contact = slick
 
@@ -306,11 +339,13 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	var cue := "shrimp_shoot_water" if wet else "shrimp_shoot_air"
 	if target != null:
 		cue = "shrimp_shoot_hard" if hard else "shrimp_shoot_soft_muffled"
+	records.shot_fired(aim)
+	records.record_event(cue)
 	sound(cue)
 	_flash(&"claw_flash", _center() + aim * tile * 0.5, aim)
 	_flash(&"ring_solid" if hard else &"ring_air", impact, aim)
 	if target != null:
-		FX.play(room_root, &"shrimp_hard_hitstop" if hard else &"shrimp_soft_muffle", impact)
+		FX.play(room_root, &"shrimp_hard_hitstop" if hard else &"shrimp_soft_muffle", impact).modulate.a = assist.flash_alpha(1.0)
 	shot_impact.emit(target, impact)
 	_cooldown = int(cfg.shrimp.cooldown_frames)
 	if (target != null and not hard) or (target == null and not air_shot_ready):
@@ -328,7 +363,7 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 		velocity.y = recoil.y * _launch_speed(distance, dt) * tile
 	_pulse_left = int(cfg.shrimp.pulse_frames)
 	_pulse_vx = recoil.x * distance * tile / (_pulse_left * dt)
-	_hitstop = int(cfg.shrimp.hitstop_frames) if hard else 0
+	_hitstop = assist.hitstop_frames(int(cfg.shrimp.hitstop_frames)) if hard else 0
 	if _grip != null and _hat:
 		if _is_heavy(_grip):
 			# K17：只接受已获反冲的八向射击。单独长按仍保持重门/栓的碰撞。
@@ -532,7 +567,7 @@ func _process_areas() -> bool:
 			if not _inside_acid:
 				FX.play(room_root, &"acid_splash_bubble", _center())
 			_inside_acid = true
-			if not inflated:
+			if not inflated and assist.damage("acid", 2) > 0:
 				_hurt(2)
 				return true
 		if area.is_in_group("spike_pit"):
@@ -556,7 +591,7 @@ func _process_areas() -> bool:
 			if altar != _inside_altar:
 				var marker := altar.get_node_or_null("Spawn") as Marker2D
 				altar_spawn = marker.global_position if marker != null else last_safe
-				_set_health(FULL_HEALTH)
+				_set_health(health_limit)
 				altar_touched.emit(altar)
 	_inside_altar = altar
 	# 复位后是本体。免酸河豚站过的酸池底也不能作为本体的安全点。
@@ -597,7 +632,8 @@ func take_whale_hit() -> void:
 
 func _hurt(amount: int, return_to_ground: bool = true) -> void:
 	if _invulnerable <= 0.0:
-		FX.play(room_root, &"hippo_hurt_flash", _center())
+		records.record_event("hurt")
+		FX.play(room_root, &"hippo_hurt_flash", _center()).modulate.a = assist.flash_alpha(1.0)
 		_set_health(half_hearts - amount)
 		_invulnerable = float(cfg.health.invulnerability_seconds)
 		sound("hippo_hurt")
@@ -609,13 +645,14 @@ func _hurt(amount: int, return_to_ground: bool = true) -> void:
 		_respawn_at(last_safe)
 
 func _set_health(value: int) -> void:
-	half_hearts = clampi(value, 0, FULL_HEALTH)
+	half_hearts = clampi(value, 0, health_limit)
 	health_changed.emit(half_hearts)
 
 func _die() -> void:
+	records.record_event("death")
 	sound("hippo_death")
 	_reset_objects()
-	_set_health(FULL_HEALTH)
+	_set_health(health_limit)
 	last_safe = altar_spawn
 	_respawn_at(altar_spawn)
 	respawned_at_altar.emit()
@@ -664,6 +701,7 @@ func sound(id: String) -> void:
 
 func _flash(anim: StringName, where: Vector2, aim: Vector2) -> void:
 	var flash := AnimatedSprite2D.new()
+	flash.modulate.a = assist.flash_alpha(1.0)
 	flash.sprite_frames = CLAW
 	flash.scale = Vector2.ONE * 0.5
 	flash.z_index = 8

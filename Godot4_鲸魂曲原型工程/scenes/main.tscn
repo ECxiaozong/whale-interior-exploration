@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 [ext_resource type="Script" path="res://scripts/main.gd" id="main"]
 [ext_resource type="PackedScene" path="res://scenes/ui/interface.tscn" id="ui"]
 [ext_resource type="PackedScene" path="res://assets/environment/parallax/act1_mouth/parallax.tscn" id="mouth"]
+[ext_resource type="Script" path="res://scripts/addon/pause_menu.gd" id="pause"]
 [node name="WhaleRequiem" type="Node2D"]
 script = ExtResource("main")
 [node name="TitleInterior" parent="." instance=ExtResource("mouth")]
@@ -9,3 +10,9 @@ script = ExtResource("main")
 [node name="Canvas" type="CanvasLayer" parent="."]
 [node name="Interface" parent="Canvas" instance=ExtResource("ui")]
 
+[node name="Overlay" type="Control" parent="Canvas"]
+offset_right = 320.0
+offset_bottom = 180.0
+mouse_filter = 2
+[node name="Pause" type="ColorRect" parent="Canvas/Overlay"]
+script = ExtResource("pause")

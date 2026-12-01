@@ -2,6 +2,7 @@
 """Validate the portable source tree. Optionally import and run physics in Godot 4.4.1."""
 import argparse
 import base64
+import csv
 import hashlib
 import json
 import re
@@ -20,6 +21,7 @@ ROOMS = ("room_01_mouth_teeth", "room_02_stomach_acid_cliff", "room_03_lung_wind
          "room_04_heart_anchor_vault", "room_05_brain_mirror", "room_06_requiem_chase")
 SHEETS = {"hippo_base_sheet": 32, "hippo_puffer_sheet": 48,
           "shrimp_claw_vfx_sheet": 48, "octopus_hat_cling_sheet": 32}
+LOCALES = ["en", "zh_CN", "ja", "ko", "es", "fr", "de", "pt_BR"]
 COPY = "assets/data/03_海外提交英文与中英双语UI文案包.json"
 
 
@@ -62,7 +64,8 @@ def read_png(path):
         if tag == b"IHDR":
             width, height, bits, mode, comp, filt, interlace = struct.unpack(">IIBBBBB", block)
             require((bits, comp, filt, interlace) == (8, 0, 0, 0), path)
-            require(mode == 6 or (mode == 2 and path.parent.name == "reference"), path)
+            require(mode == 6 or (mode == 2 and (path.parent.name == "reference" or
+                                          path == ROOT / "assets/data/achievement_icons.png")), path)
         elif tag == b"IDAT":
             compressed.extend(block)
         elif tag == b"IEND":
@@ -79,6 +82,10 @@ def inspect_resource_file(path):
     content = path.read_text(encoding="utf-8")
     for name in re.findall(r'res://([^"\s]+)', content):
         resource(name)
+    if path.suffix == ".gd":
+        for name in re.findall(r'preload\("([^"]+)"\)', content):
+            if not name.startswith("res://"):
+                resource(path.parent.relative_to(ROOT) / name)
     if path.suffix not in {".tscn", ".tres"}:
         return
     for name in re.findall(r'\[ext_resource [^\]]*?path="([^"]+)"', content):
@@ -268,6 +275,70 @@ def verify_tiles():
                     set(layers["HiddenBone"].values()) == {"Hard Bone"}, "Mirror geometry mismatch")
 
 
+def translation_table(filename):
+    path = resource("assets/data/" + filename)
+    require('importer="keep"' in resource(str(path.relative_to(ROOT)) + ".import").read_text(),
+            f"Raw CSV required at runtime: {filename}")
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = csv.reader(handle, strict=True)
+        require(next(rows) == ["keys", *LOCALES], f"Locale order: {filename}")
+        table = {}
+        for row in rows:
+            require(len(row) == 9 and all(value.strip() for value in row), (filename, row))
+            key, *values = row
+            require(key not in table, f"Duplicate translation: {key}")
+            tokens = [sorted(re.findall(r"{(\w+)}", value)) for value in values]
+            require(all(t == tokens[0] for t in tokens), f"Placeholder drift: {key}")
+            table[key] = dict(zip(LOCALES, values))
+    return table
+
+
+def verify_gold(project, dimensions, legacy):
+    translations = translation_table("whale_requiem_translations.csv")
+    require(len(translations) == 141 and legacy.keys() <= translations.keys(), "141-key localization coverage")
+    require(translations["ui.start"]["en"] == "New Game" and translations["ui.start"]["zh_CN"] == "新游戏",
+            "First language toggle")
+    extra = translation_table("gold_ui.csv")
+    require(not extra.keys() & translations.keys(), "Overlapping catalogs")
+    table = {**translations, **extra}
+    ui = resource("scripts/interface.gd").read_text()
+    require(json.loads(re.search(r"const LOCALES := (\[.*?\])", ui)[1]) == LOCALES, "Runtime locale order")
+    for script in (ROOT / "scripts").rglob("*.gd"):
+        for key in re.findall(r'"((?:slice|ui|act|mouth|stomach|heart|lung|altar|brain|return|ability|input|assist|run|pad)\.[\w.]+)"', script.read_text()):
+            require(key in table, f"Missing UI key in {script.name}: {key}")
+    switches = json.loads(re.search(r"const SWITCHES := (\[.*?\])", resource("scripts/addon/assist_options.gd").read_text())[1])
+    for key in switches + ["flash_reduction", "hitstop_reduction", "speed"]:
+        require("assist." + key in extra, key)
+    for name, file in [("WRInput", "input_profile_manager"), ("AccessibilityManager", "accessibility_manager"),
+                       ("WRRun", "achievement_and_speedrun")]:
+        require(f'{name}="*res://scripts/addon/{file}.gd"' in project, f"Autoload {name}")
+    catalog = document("assets/data/steam_achievements_16.json")
+    atlas = dimensions[resource(Path("assets/data") / catalog["icon_atlas"])]
+    items = catalog["achievements"]
+    ids = {item["api_name"] for item in items}
+    ledger = resource("scripts/addon/achievement_and_speedrun.gd").read_text()
+    expected = {f"WR_ACT_{i:02d}" for i in range(1, 7)} | set(re.findall(r'"(WR_[A-Z]+)"', ledger))
+    require(len(items) == 16 and ids == expected, "Achievement catalog and runtime IDs")
+    require(len({tuple(item["icon_rect"]) for item in items}) == 16, "Unique icons")
+    for item in items:
+        require(all(item["name"].get(code) for code in LOCALES) and valid_rect(item["icon_rect"], atlas), item)
+        if item["api_name"].startswith("WR_ACT_"):
+            require(item["condition"] == "act_end:A" + item["api_name"][-2:], item)
+    assist = resource("scripts/addon/accessibility_manager.gd").read_text()
+    for cue in ["shrimp_shoot_hard", "shrimp_shoot_soft_muffled", "shrimp_break_rock", "octo_slip_mucus",
+                "octo_k17_heavy_yank", "whale_ghost_roar", "hippo_eat_orange", "altar_save_chime"]:
+        resource(f"assets/audio/sfx/{cue}.wav")
+        require(re.search(rf'"{cue}": \["[^"]+", "[^"]+"\]', assist), f"Missing bilingual sound cue: {cue}")
+    export = resource("export_presets.cfg").read_text()
+    for setting in ('platform="Linux"', 'architecture="x86_64"', '*.csv', '*.json'):
+        require(setting in export, f"Deck export: {setting}")
+    require('theme/custom_font="res://assets/fonts/whale_ui_font.tres"' in project, "Bundled UI font")
+    font = resource("assets/fonts/whale_ui_font.tres").read_text()
+    require("RequiemFallback.ttf" in font and "fallbacks = Array[Font]" in font, "CJK font fallback")
+    shader = resource("scripts/addon/colorblind_pattern_overlay.gdshader").read_text()
+    require("uniform int material_kind" in shader and "uniform float strength" in shader, "Pattern uniforms")
+
+
 def verify():
     project = resource("project.godot").read_text()
     for setting in ('run/main_scene="res://scenes/main.tscn"', 'viewport_width=320', 'viewport_height=180',
@@ -301,9 +372,7 @@ def verify():
         require(set(re.findall(r"{(\w+)}", entry["en"])) ==
                 set(re.findall(r"{(\w+)}", entry["zh_CN"])), entry)
         require(all(entry.get(lang) for lang in ("en", "zh_CN")), entry)
-    for file in (ROOT / "scripts").glob("*.gd"):
-        for key in re.findall(r'"((?:slice|ui|act|mouth|stomach|heart|lung|altar|brain|return)\.[\w.]+)"', file.read_text()):
-            require(key in copy["strings"], f"Missing UI key: {key}")
+    verify_gold(project, dimensions, copy["strings"])
     cfg = document("assets/data/physics_calibrated.json")
     require(cfg["tile_px"] == 16 and cfg["simulation_hz"] == 60 and cfg["shrimp"]["hitstop_frames"] == 2, cfg)
     resource("assets/data/02_Godot4_玩家控制器与2x2材质原型.gd")
@@ -311,6 +380,7 @@ def verify():
     print(f"STATIC_SIX_ACT_PASS | {len(dimensions)} PNG | 52 player + 104 NPC/Boss + 68 VFX frames | 38 verified WAV | "
           "204 atlas cells | 6 rooms + 6 BGM | EN + zh_CN", flush=True)
     print("STATIC_SLICE_PASS", flush=True)
+    print("STATIC_GOLD_EDITION_PASS | 141 keys × 8 locales | 16 achievements | 8 bilingual sound cues", flush=True)
 
 
 def run_engine(binary):
@@ -325,7 +395,7 @@ def run_engine(binary):
                                "for _RegisterApplication; run --godot on the host to verify physics.")
         require(proc.returncode == 0 and not re.search(r"(?:SCRIPT ERROR|ERROR):", proc.stdout), command)
         if "--script" in args:
-            require({"GODOT_SIX_ACT_PASS", "GODOT_SLICE_PASS"} <= set(proc.stdout.splitlines()),
+            require({"GODOT_SIX_ACT_PASS", "GODOT_SLICE_PASS", "GODOT_GOLD_EDITION_PASS"} <= set(proc.stdout.splitlines()),
                     "Missing engine pass markers")
         require(not re.search(r"leaked|resources still in use|orphan.*RID", proc.stdout, re.I),
                 "Godot reported a resource leak")
@@ -341,7 +411,7 @@ if __name__ == "__main__":
             run_engine(options.godot)
         else:
             print("Engine check optional: python3 validate_project.py --godot /path/to/Godot")
-    except (OSError, ValueError, KeyError, struct.error, zlib.error, wave.Error,
+    except (OSError, csv.Error, ValueError, KeyError, struct.error, zlib.error, wave.Error,
             RuntimeError, subprocess.TimeoutExpired) as exc:
         sys.exit(f"Validation failed: {exc}")
 

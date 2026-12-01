@@ -11,19 +11,33 @@ const MUSIC := ["01_mouth_daylight", "02_stomach_acid_drip", "03_lung_wind_chime
 	"04_heart_pulse_chamber", "05_brain_mirror_dream", "06_requiem_whale_chase"]
 const COPY := "res://assets/data/03_海外提交英文与中英双语UI文案包.json"
 const SAVE := "user://whale_slice_v1.json"
+const TRANSLATIONS := "res://assets/data/whale_requiem_translations.csv"
+const SETTINGS_COPY := "res://assets/data/gold_ui.csv"
+@onready var records = get_node("/root/WRRun")
+@onready var assist = get_node("/root/AccessibilityManager")
+@onready var overlay := $Canvas/Overlay
 @onready var ui := $Canvas/Interface
 var room
 var gathered: Array = []
 var checkpoint := {}
 var save_path := SAVE
-var run_seconds := 0.0
+# Older checkpoints contain only a total. Keep it alongside the newly timed splits.
+var previous_seconds := 0.0
+var run_seconds: float:
+	get:
+		return previous_seconds + records.elapsed_ms() / 1000.0
 var first_act := 1
 
 func _ready() -> void:
 	var copy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(COPY))
-	ui.strings = copy.strings
+	ui.load_csv(TRANSLATIONS)
+	ui.load_csv(SETTINGS_COPY)
 	ui.controls = copy.integration.bindings
 	ui.locale = copy.default_locale
+	TranslationServer.set_locale(ui.locale)
+	assist.add_caption_capsule(overlay).name = "Captions"
+	$Canvas/Overlay/Pause.setup(ui, set_language, title)
+	overlay.move_child($Canvas/Overlay/Pause, -1)
 	ui.start_chosen.connect(start)
 	ui.continue_chosen.connect(resume_save)
 	ui.title_chosen.connect(title)
@@ -45,7 +59,7 @@ func _read_save() -> Dictionary:
 	if typeof(state.get("room")) not in [TYPE_INT, TYPE_FLOAT] or not data.get("oranges") is Array:
 		return {}
 	var last_room := 3 if version == 1 else ROOMS.size()
-	if not _whole_in_range(state.room, 1, last_room) or not _whole_in_range(state.get("hearts",6),1,6):
+	if not _whole_in_range(state.room, 1, last_room) or not _whole_in_range(state.get("hearts",6),1,6 if version == 1 else 10):
 		return {}
 	for key in ["altar","shrimp","plate","anchor"]:
 		if not state.get(key) is bool:
@@ -75,6 +89,7 @@ func _discard_room() -> void:
 	room = null
 
 func title() -> void:
+	records.running = false
 	_discard_room()
 	$TitleInterior.show()
 	get_node("/root/AudioManager").change_music(MUSIC[0])
@@ -83,22 +98,35 @@ func title() -> void:
 	ui.rebuild()
 
 func change_language() -> void:
-	ui.locale = "zh_CN" if ui.locale == "en" else "en"
+	set_language(ui.LOCALES[(ui.LOCALES.find(ui.locale) + 1) % ui.LOCALES.size()])
+
+func set_language(code: String) -> void:
+	if code not in ui.LOCALES:
+		return
+	var focus := get_viewport().gui_get_focus_owner()
+	var focus_name := String(focus.name) if focus != null and focus.get_parent() == ui else ""
+	ui.locale = code
+	TranslationServer.set_locale(code)
 	ui.rebuild()
+	if not focus_name.is_empty() and ui.has_node(focus_name):
+		ui.get_node(focus_name).grab_focus()
 
 func start(number: int) -> void:
 	gathered = []
-	run_seconds = 0.0
+	previous_seconds = 0.0
 	first_act = number
-	enter_room(number, {}, 6)
+	records.start_run(number)
+	enter_room(number, {}, 2 * assist.max_hearts())
 
 func resume_save() -> void:
 	if checkpoint.is_empty():
 		return
 	gathered = checkpoint.oranges.duplicate()
-	run_seconds = float(checkpoint.get("seconds", 0.0))
 	first_act = int(checkpoint.get("first_act", 1))
-	enter_room(int(checkpoint.state.room), checkpoint.state, clampi(int(checkpoint.state.get("hearts", 6)), 1, 6))
+	var history = checkpoint.get("run", {})
+	records.resume_run(int(checkpoint.state.room), history if history is Dictionary else {})
+	previous_seconds = maxf(0, float(checkpoint.get("seconds", 0.0)) - records.elapsed_ms() / 1000.0)
+	enter_room(int(checkpoint.state.room), checkpoint.state, int(checkpoint.state.get("hearts", 6)))
 
 func enter_room(number: int, state: Dictionary, health: int) -> void:
 	_discard_room()
@@ -125,7 +153,7 @@ func _on_orange(id: String) -> void:
 	ui.oranges = gathered.size()
 
 func _save(at_altar: bool) -> void:
-	var data := {"version":2, "seconds": run_seconds, "first_act": first_act, "state":room.snapshot(at_altar), "oranges":gathered.duplicate()}
+	var data := {"version":2, "seconds": run_seconds, "run": records.snapshot(), "first_act": first_act, "state":room.snapshot(at_altar), "oranges":gathered.duplicate()}
 	var tmp := save_path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:
@@ -147,6 +175,9 @@ func _save(at_altar: bool) -> void:
 func _advance(source: Node2D) -> void:
 	if source != room or not is_instance_valid(room):
 		return
+	if ui.mode != "game":
+		return
+	records.finish_act(room.number)
 	if room.number == 6:
 		room.process_mode = Node.PROCESS_MODE_DISABLED
 		get_node("/root/AudioManager").change_music(MUSIC[0])
@@ -166,10 +197,3 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_H and ui.mode == "game":
 			ui.toggle_hint()
-		elif event.keycode == KEY_ESCAPE and ui.mode != "title":
-			title()
-
-
-func _physics_process(dt: float) -> void:
-	if ui.mode == "game":
-		run_seconds += dt

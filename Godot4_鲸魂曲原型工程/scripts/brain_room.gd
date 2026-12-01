@@ -14,6 +14,7 @@ func _physics_process(dt: float) -> void:
 	super(dt)
 	if not revealed and player.position.x >= 94:
 		revealed = true
+		get_node("/root/WRRun").record_event("mirror_remains")
 		for remains in [$Remains0, $Remains1, $Remains2]:
 			remains.play(&"skeleton_reveal")
 	ripple_left -= dt

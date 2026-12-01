@@ -6,6 +6,12 @@ var game
 var failures: Array[String] = []
 var cues: Array[String] = []
 var save_file := ""
+var assist
+var inputs
+var run
+var clock_now := 1000
+const LANGS := ["en", "zh_CN", "ja", "ko", "es", "fr", "de", "pt_BR"]
+const START_TEXT := ["New Game", "新游戏", "はじめから", "새 게임", "Nueva partida", "Nouvelle partie", "Neues Spiel", "Novo jogo"]
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -33,17 +39,34 @@ func enter_trigger(feet: Vector2) -> void:
 	await ticks(5)
 	await process_frame
 
+func _manager(id: String, script: Script) -> Node:
+	if not root.has_node(id):
+		var manager: Node = script.new()
+		manager.name = id
+		root.add_child(manager)
+	return root.get_node(id)
+
 func _run() -> void:
 	create_timer(45.0).timeout.connect(_timeout)
 	var v := Engine.get_version_info()
 	check([v.major,v.minor,v.patch] == [4,4,1], "Use Godot 4.4.1")
-	if not root.has_node("AudioManager"):
-		var manager := preload("res://scripts/audio_manager.gd").new()
-		manager.name = "AudioManager"
-		root.add_child(manager)
-	root.get_node("AudioManager").effect_played.connect(func(id: String): cues.append(id))
-	game = MAIN.instantiate()
 	save_file = "user://slice_test_%s_%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	# --script can start a bare SceneTree. Use the same singleton order as F5.
+	inputs = _manager("WRInput", preload("res://scripts/addon/input_profile_manager.gd"))
+	assist = _manager("AccessibilityManager", preload("res://scripts/addon/accessibility_manager.gd"))
+	run = _manager("WRRun", preload("res://scripts/addon/achievement_and_speedrun.gd"))
+	run.bind_steam(null)
+	run.save_path = save_file + ".records"
+	run.pb.clear()
+	run.best_segments.clear()
+	run.unlocked.clear()
+	run.clock_ms = func(): return clock_now
+	assist.config_path = save_file + ".assist"
+	assist.configure({"speed_percent":100, "high_contrast":false, "captions":false, "acid_safe":false,
+		"single_stick":false, "extra_hearts":false, "flash_reduction":0, "hitstop_reduction":0, "timer_hud":false}, false)
+	var audio := _manager("AudioManager", preload("res://scripts/audio_manager.gd"))
+	audio.effect_played.connect(func(id: String): cues.append(id))
+	game = MAIN.instantiate()
 	game.save_path = save_file
 	root.add_child(game)
 	current_scene = game
@@ -57,6 +80,7 @@ func _run() -> void:
 	check(game.ui.get_node("TitleLogo").texture.get_size() == Vector2(320,96) and game.ui.get_node("ui_start").text == "New Game", "Default English title")
 	game.ui.get_node("slice_lang").pressed.emit()
 	check(game.ui.get_node("ui_start").text == "新游戏", "Chinese title from the dictionary")
+	_gold_languages_and_input()
 	for number in range(1,7):
 		game.ui.get_node("slice_act%d" % number).pressed.emit()
 		check(game.room.number == number and game.room.player.puffer_unlocked == (number > 3)
@@ -71,25 +95,132 @@ func _run() -> void:
 	await _heart()
 	await _brain()
 	await _chase()
+	for id in ["WR_ORANGE", "WR_RECOIL", "WR_MUFFLED", "WR_ANCHOR", "WR_INFLATE"]:
+		check(run.unlocked.has(id), "Earned through gameplay " + id)
+	for event in ["gift_shrimp", "gift_puffer", "gift_octopus", "mirror_remains"]:
+		check(run.milestones.has(event), "Observed world milestone " + event)
+	check(not run.milestones.has("clean_chase"), "Taking chase damage disqualifies the clean chase")
+	for act in range(1, 7):
+		var key := "A%02d" % act
+		check(run.splits.get(key, -1) == act * 1000 and run.best_segments.get(key, -1) == 1000,
+			"One timed segment per real exit " + key)
+		check(run.unlocked.has("WR_ACT_%02d" % act), "Act completion %d" % act)
+	check(not run.running and run.pb.get("total_ms") == 6000, "Full-route finish after checkpoint resume")
+	check(run.pb.get("splits_ms") == run.splits, "PB retains the same run's splits")
 	game.ui.get_node("slice_replay").pressed.emit()
 	check(game.room.number == 1 and game.gathered.is_empty(), "Replay starts a fresh run")
 	current_scene = null
 	game.free()
+	run.clock_ms = Time.get_ticks_msec
 	if root.has_node("AudioManager"):
 		var am := root.get_node("AudioManager")
 		am.stop_all()
 		am.free()
 	await create_timer(0.15).timeout
 	await process_frame
-	if FileAccess.file_exists(save_file):
-		DirAccess.remove_absolute(save_file)
+	for path in [save_file, save_file + ".records", save_file + ".assist"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 	if failures.is_empty():
 		print("GODOT_SIX_ACT_PASS")
 		print("GODOT_SLICE_PASS")
+		print("GODOT_GOLD_EDITION_PASS")
 		quit(0)
 	else:
 		print("GODOT_SLICE_FAIL ", failures)
 		quit(1)
+
+func _gold_languages_and_input() -> void:
+	for step in range(2, 9):
+		game.ui.get_node("slice_lang").pressed.emit()
+		var i := step % 8
+		check(game.ui.locale == LANGS[i] and game.ui.get_node("ui_start").text == START_TEXT[i],
+			"Title cycle " + LANGS[i])
+	var menu = game.get_node("Canvas/Overlay/Pause")
+	var start_button := InputEventJoypadButton.new()
+	start_button.device = 3
+	start_button.button_index = JOY_BUTTON_START
+	start_button.pressed = true
+	inputs.override_device(3, inputs.DECK)
+	menu._input(start_button)
+	check(paused and menu.visible and menu.language.item_count == 8, "Start opens the eight-language menu")
+	for i in LANGS.size():
+		menu.language.item_selected.emit(i)
+		check(game.ui.locale == LANGS[i] and game.ui.get_node("ui_start").text == START_TEXT[i], "Direct language selection")
+	menu.language.item_selected.emit(1)
+	menu._input(start_button)
+	check(not paused and not menu.visible, "Start resumes")
+	for i in 8:
+		var direction := Vector2.RIGHT.rotated(i * PI / 4)
+		check(inputs.aim_from_sticks(Vector2.ZERO, direction).is_equal_approx(direction), "Right stick sector %d" % i)
+	inputs.quantize(Vector2.ZERO)
+	check(inputs.quantize(Vector2.LEFT * 0.23).is_equal_approx(Vector2.RIGHT.rotated(-PI/4)), "Deadzone keeps last aim")
+	assist.configure({"single_stick":true}, false)
+	check(inputs.aim_from_sticks(Vector2.UP, Vector2.DOWN).is_equal_approx(Vector2.UP), "Single stick selects movement axis")
+	assist.configure({"single_stick":false}, false)
+	inputs._on_connection(3, false)
+	inputs.observe_event(InputEventMouseMotion.new())
+
+func _gold_controller(p) -> void:
+	inputs.override_device(3, inputs.DECK)
+	var jump := InputEventJoypadButton.new()
+	jump.device = 3
+	jump.button_index = JOY_BUTTON_A
+	jump.pressed = true
+	inputs.observe_event(jump)
+	p._unhandled_input(jump)
+	check(p._jump_requested and game.ui.localize("slice.controls").contains("R2"), "Deck jump and live prompts")
+	var fire := InputEventJoypadMotion.new()
+	fire.device = 3
+	fire.axis = JOY_AXIS_TRIGGER_RIGHT
+	fire.axis_value = 1.0
+	place(p, Vector2(55,88))
+	inputs.aim_from_sticks(Vector2.ZERO, Vector2.RIGHT)
+	p._unhandled_input(fire)
+	check(p._shot_aim.is_equal_approx(Vector2.RIGHT), "Deck trigger queues an eight-way shot")
+	p._physics_process(DT)
+	check(p._cooldown > 0 and p._hitstop > 0, "Deck trigger fires the claw into a real bone tile")
+	fire.axis_value = 0.0
+	p._unhandled_input(fire)
+	inputs._on_connection(3, false)
+	inputs.observe_event(InputEventMouseMotion.new())
+
+func _gold_assists(r, p, cells: Array) -> void:
+	var menu = game.get_node("Canvas/Overlay/Pause")
+	var escape := InputEventKey.new()
+	escape.physical_keycode = KEY_ESCAPE
+	escape.pressed = true
+	menu._input(escape)
+	check(paused and menu.visible, "Esc keeps current room and pauses")
+	var frozen: int = run.elapsed_ms()
+	clock_now += 500
+	check(run.elapsed_ms() == frozen, "Paused wall time excluded")
+	var patterns: CheckButton = menu.details.get_child(0).get_node("high_contrast")
+	patterns.button_pressed = true
+	var terrain: TileMapLayer = r.get_node("Terrain")
+	for i in cells.size():
+		var mat := terrain.get_cell_tile_data(cells[i]).material as ShaderMaterial
+		check(mat != null and mat.shader == assist.PATTERN and mat.get_shader_parameter("material_kind") == i
+			and mat.get_shader_parameter("strength") == 1.0, "Playable tile shader kind %d" % i)
+	patterns.button_pressed = false
+	check(terrain.get_cell_tile_data(cells[0]).material == null, "Disable tile patterns")
+	assist.configure({"speed_percent":70, "extra_hearts":true, "acid_safe":true, "captions":true,
+		"hitstop_reduction":100, "timer_hud":true}, false)
+	check(p.health_limit == 10 and p.half_hearts == 10 and is_equal_approx(Engine.time_scale, 0.7), "Live hearts and game speed")
+	menu._input(escape)
+	check(run.elapsed_ms() == frozen, "Resume excludes paused interval")
+	game.ui._process(0.0)
+	check(game.ui.lines.timer.visible and game.ui.lines.timer.text == run.display_time(frozen), "Live timer HUD")
+	place(p, Vector2(237,149))
+	p._process_areas()
+	check(p.position == Vector2(237,149) and p.half_hearts == 10, "Base body can stand in acid")
+	place(p, Vector2(55,88))
+	p._fire(Vector2.RIGHT, false, DT)
+	var capsule = game.get_node("Canvas/Overlay/Captions")
+	check(p._hitstop == 0 and capsule.visible and capsule.label.text.contains("hard recoil"), "Hard impact triggers captions without hitstop")
+	assist.configure({"speed_percent":100, "extra_hearts":false, "acid_safe":false, "captions":false,
+		"hitstop_reduction":0, "timer_hud":false}, false)
+	check(p.half_hearts == 6 and not capsule.visible, "Restore base assists")
 
 func _mouth() -> void:
 	var r = game.room
@@ -138,6 +269,7 @@ func _mouth() -> void:
 	game.title()
 	game.ui.get_node("ui_continue").pressed.emit()
 	check(game.room.player.position.distance_to(Vector2(396,128)) < 1 and game.gathered.size() == 1, "Resume at altar with oranges")
+	clock_now += 1000
 	await enter_trigger(Vector2(459,128))
 	check(game.room.number == 2 and game._read_save().state.room == 2, "Mouth exit and transition save")
 
@@ -146,6 +278,8 @@ func _stomach() -> void:
 	var p = r.player
 	var terrain: TileMapLayer = r.get_node("Terrain")
 	var cells := [Vector2i(4,4),Vector2i(7,4),Vector2i(9,4),Vector2i(12,4)]
+	_gold_controller(p)
+	_gold_assists(r, p, cells)
 	var names := ["Hard Bone","Soft Flesh","Slick Hard","Mucus Soft"]
 	var feet := [Vector2(55,88),Vector2(103,88),Vector2(169,88),Vector2(217,88)]
 	for i in 4:
@@ -185,6 +319,7 @@ func _stomach() -> void:
 	await ticks(82)
 	Input.action_release("ui_right")
 	check(r.plate_down and r.gate_open and r.get_node("Gate").collision_layer == 0, "Physical plate opens the gastric gate")
+	clock_now += 1000
 	await enter_trigger(Vector2(562,128))
 	check(game.room.number == 3, "Stomach exit reaches lung")
 
@@ -224,6 +359,7 @@ func _lung() -> void:
 	place(p,Vector2(244,94))
 	p._fire(Vector2.RIGHT,false,DT)
 	check(not r.get_node("Brittle").visible and has_fx(r,&"rock_shatter"), "Lung fracture")
+	clock_now += 1000
 	await enter_trigger(Vector2(494,64))
 	check(game.room.number == 4, "Lung exit reaches heart")
 
@@ -258,6 +394,7 @@ func _heart() -> void:
 	p._move_player(1,0,false,null,DT)
 	check(p.position.x > 130, "Crawl horizontally while attached")
 	yank(r,Vector2(365,112))
+	clock_now += 1000
 	await enter_trigger(Vector2(494,112))
 	check(game.room.number == 5, "Heart exit reaches brain")
 
@@ -295,8 +432,12 @@ func _brain() -> void:
 	place(p,Vector2(249,80))
 	p._process_areas()
 	check(has_fx(r,&"altar_purple_corrupt") and game._read_save().state.room == 5, "Blood altar column and checkpoint")
-	game.ui.get_node("slice_language_hud").pressed.emit()
+	for step in range(2, 9):
+		game.ui.get_node("slice_language_hud").pressed.emit()
+		check(game.ui.locale == LANGS[step % 8] and game.ui.lines.room.text == game.ui.strings["slice.room5"][game.ui.locale],
+			"HUD cycles through room names")
 	check(game.ui.lines.room.text == "Brain Mirror", "Live HUD language swap")
+	clock_now += 1000
 	await enter_trigger(Vector2(296,80))
 	check(r.leaving and has_fx(r,&"rock_shatter"), "Touching the brain core fractures it")
 	await ticks(34)
@@ -347,6 +488,7 @@ func _chase() -> void:
 	place(p,Vector2(956,128))
 	p._fire(Vector2.RIGHT,false,DT)
 	check(r.broken_teeth and r.get_node("Teeth").collision_layer == 0, "Final tooth barrier shattered")
+	clock_now += 1000
 	await enter_trigger(Vector2(1038,128))
 	check(game.ui.mode == "complete" and game.ui.lines.end.text == "Daybreak on the shore"
 		and game.ui.lines.gathered.text.contains("Spirits 3/3"), "Coast and English stats")

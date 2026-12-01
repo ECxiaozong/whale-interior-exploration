@@ -35,6 +35,7 @@ func _audio(id: String) -> void:
 
 func _on_orange(area: Area2D) -> void:
 	FX.play(self, &"orange_heal_sparkle", area.position)
+	get_node("/root/WRRun").record_event("orange_eaten")
 	orange_found.emit("%d/%s" % [number, area.name])
 
 func _on_altar(_area: Area2D) -> void:
@@ -76,6 +77,7 @@ func _restore_altar_gate() -> void:
 
 func _on_heavy(target: PhysicsBody2D, _direction: Vector2) -> void:
 	anchor_free = true
+	get_node("/root/WRRun").record_event("anchor_pulled")
 	FX.play(self, &"k17_anchor_spark", target.position)
 	_audio("octo_k17_heavy_yank")
 	_update_gate()
@@ -169,6 +171,7 @@ func _shrine_step(dt: float) -> void:
 		1: player.shrimp_unlocked = true
 		3: player.puffer_unlocked = true
 		4: player.octopus_unlocked = true
+	get_node("/root/WRRun").record_event({1:"gift_shrimp", 3:"gift_puffer", 4:"gift_octopus"}[number])
 	$Shrine/Mark.active = true
 	$Companion.play(&"cheer")
 	FX.play(self, &"altar_white_cleanse", $Shrine.position)

@@ -1,0 +1,8 @@
+[gd_resource type="FontVariation" load_steps=3 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/LXGWWenKaiLite-Medium.ttf" id="base"]
+[ext_resource type="FontFile" path="res://assets/fonts/RequiemFallback.ttf" id="fallback"]
+
+[resource]
+base_font = ExtResource("base")
+fallbacks = Array[Font]([ExtResource("fallback")])

@@ -1,0 +1,17 @@
+keys,en,zh_CN,ja,ko,es,fr,de,pt_BR
+assist.speed,Game speed,游戏速度,ゲーム速度,게임 속도,Velocidad de juego,Vitesse du jeu,Spieltempo,Velocidade do jogo
+assist.single_stick,Single-stick aim,单摇杆瞄准,片スティック照準,싱글 스틱 조준,Apuntar con un stick,Viser avec un stick,Mit einem Stick zielen,Mira com um analógico
+assist.extra_hearts,Five hearts,五颗心,ハート5個,하트 5개,Cinco corazones,Cinq cœurs,Fünf Herzen,Cinco corações
+assist.acid_safe,Acid immunity,胃酸免疫,胃酸無効,위산 면역,Inmunidad al ácido,Immunité à l’acide,Säureimmunität,Imunidade ao ácido
+assist.high_contrast,High-contrast wall patterns,高对比墙面纹样,壁の高コントラスト模様,고대비 벽 무늬,Patrones de alto contraste,Motifs à contraste élevé,Kontrastreiche Wandmuster,Padrões de alto contraste
+assist.captions,Sound captions (中文 / EN),声音字幕（中英双语）,効果音字幕（中・英）,효과음 자막 (중국어/영어),Subtítulos de sonido (ZH / EN),Sons sous-titrés (ZH / EN),Geräuschuntertitel (ZH / EN),Legendas de sons (ZH / EN)
+assist.timer_hud,Show run timer,显示速通计时,タイマー表示,타이머 표시,Mostrar cronómetro,Afficher le chrono,Laufzeit anzeigen,Exibir cronômetro
+assist.flash_reduction,Flash reduction,减弱闪光,閃光の軽減,섬광 감소,Reducir destellos,Atténuer les flashs,Blitze reduzieren,Reduzir clarões
+assist.hitstop_reduction,Hitstop reduction,减弱顿帧,ヒットストップ軽減,타격 정지 감소,Reducir pausa de impacto,Réduire l’arrêt sur impact,Trefferstopp reduzieren,Reduzir pausa de impacto
+run.achievements,Achievements,成就,実績,도전 과제,Logros,Succès,Erfolge,Conquistas
+run.splits,Act splits,分幕累计用时,各幕の通過タイム,막별 누적 시간,Parciales por acto,Temps par acte,Akt-Zwischenzeiten,Parciais por ato
+run.mirror,Three skeletons revealed,目击镜中三骸,鏡の中の三体の骸,거울 속 세 유해,Tres esqueletos en el espejo,Trois squelettes dans le miroir,Drei Skelette im Spiegel,Três esqueletos no espelho
+run.clean,Chase without damage,无伤逃出鲸魂追逐,無傷で追跡を突破,추격 무피해 탈출,Persecución sin daño,Poursuite sans dégâts,Verfolgung ohne Schaden,Fuga sem dano
+pad.controls,{jump} Jump  {fire} Claw  {inflate} Puff  {cling} Grip,{jump} 跳  {fire} 虾钳  {inflate} 鼓起  {cling} 吸附,{jump} 跳ぶ  {fire} 撃つ  {inflate} 膨らむ  {cling} 吸着,{jump} 점프  {fire} 발사  {inflate} 팽창  {cling} 흡착,{jump} Saltar  {fire} Tiro  {inflate} Inflar  {cling} Agarre,{jump} Saut  {fire} Tir  {inflate} Gonfler  {cling} Prise,{jump} Sprung  {fire} Schuss  {inflate} Blähen  {cling} Griff,{jump} Pulo  {fire} Tiro  {inflate} Inflar  {cling} Aderir
+pad.aim,Aim with the stick and press {fire}.,摇杆瞄准，按 {fire} 击发。,スティックで狙い、{fire}で撃つ。,스틱으로 조준하고 {fire}로 발사.,Apunta con el stick y pulsa {fire}.,Visez au stick et appuyez sur {fire}.,Mit Stick zielen und {fire} drücken.,Mire com o analógico e aperte {fire}.
+pad.anchor,Hold {cling} against the anchor and fire.,贴紧锚，按住 {cling} 朝锚开火。,錨に触れ、{cling}で吸着して撃つ。,닻에 붙어 {cling}를 누른 채 발사.,Sujeta el ancla con {cling} y dispara.,Agrippez l’ancre avec {cling} et tirez.,Am Anker {cling} halten und feuern.,Segure {cling} junto à âncora e atire.

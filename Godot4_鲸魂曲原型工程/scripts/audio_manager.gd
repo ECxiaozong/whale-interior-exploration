@@ -7,6 +7,7 @@ var current_track := ""
 signal effect_played(id: String)
 
 func _ready() -> void:
+	effect_played.connect(Callable(get_node("/root/AccessibilityManager"), "sound_cue"))
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 	for clip in catalog.assets:
 		clips[String(clip.path).get_file().get_basename()] = clip
