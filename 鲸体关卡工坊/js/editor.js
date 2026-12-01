@@ -467,7 +467,10 @@ export class Editor {
       { passive: false },
     );
     window.addEventListener('keydown', (e) => {
-      if (a.play.active || e.target.closest?.('dialog,input,select,textarea,[contenteditable]'))
+      if (
+        a.play.active ||
+        e.target.closest?.('dialog,#syncDrawer,input,select,textarea,[contenteditable]')
+      )
         return;
       const key = e.key.toLowerCase();
       if (e.metaKey || e.ctrlKey) {

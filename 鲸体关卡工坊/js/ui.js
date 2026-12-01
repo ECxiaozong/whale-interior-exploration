@@ -16,6 +16,7 @@ import {
 } from './rooms.js';
 import { drawTile, slots } from './autotile.js';
 import { exportGodot } from './godot.js';
+import { SyncPanel } from './sync-ui.js';
 const $ = (s) => document.querySelector(s);
 const escape = (s) =>
   String(s ?? '').replace(
@@ -43,6 +44,7 @@ export class UI {
     this.playTip = $('#playTip');
     this.zoomLevel = $('#zoomLevel');
     this.pointerPosition = $('#pointerPosition');
+    if (!a.atlasActive) this.syncPanel = new SyncPanel(a);
     this.bind();
     this.thumbs = new Map();
     a.packs.addEventListener('change', () => {
@@ -189,16 +191,29 @@ export class UI {
       a.play.active ? a.fit({ animate: true }) : a.setOverview(!a.overview);
     $('#zoomOut').onclick = () => a.zoomCanvas(1 / 1.25);
     $('#zoomIn').onclick = () => a.zoomCanvas(1.25);
-    $('#assets').onclick = () => {
-      const drawer = $('#drawer');
-      drawer.hidden = !drawer.hidden;
-      $('#assets').setAttribute('aria-expanded', String(!drawer.hidden));
-      if (!drawer.hidden) this.slots();
+    $('#assetsBtn').onclick = () => {
+      const opening = $('#assetDrawer').hidden;
+      if (opening) this.setDrawer('syncDrawer', 'syncBtn', false);
+      this.setDrawer('assetDrawer', 'assetsBtn', opening);
+      if (opening) this.slots();
     };
     $('#closeDrawer').onclick = () => {
-      $('#drawer').hidden = true;
-      $('#assets').setAttribute('aria-expanded', 'false');
-      $('#assets').focus();
+      this.setDrawer('assetDrawer', 'assetsBtn', false);
+      $('#assetsBtn').focus();
+    };
+    $('#syncBtn').onclick = () => {
+      if (!this.syncPanel || a.atlasActive) return;
+      const opening = $('#syncDrawer').hidden;
+      if (opening) this.setDrawer('assetDrawer', 'assetsBtn', false);
+      this.setDrawer('syncDrawer', 'syncBtn', opening);
+      if (opening) {
+        this.syncPanel.opened();
+        $('#closeSyncDrawer').focus({ preventScroll: true });
+      }
+    };
+    $('#closeSyncDrawer').onclick = () => {
+      this.setDrawer('syncDrawer', 'syncBtn', false);
+      $('#syncBtn').focus({ preventScroll: true });
     };
     $('#undo').onclick = () => a.restore(a.history.undo(a.project));
     $('#redo').onclick = () => a.restore(a.history.redo(a.project));
@@ -231,6 +246,22 @@ export class UI {
       }
       e.target.value = '';
     };
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Escape' || $('#roomDialog').open || $('#syncPublishDialog').open) return;
+        const sync = !$('#syncDrawer').hidden && Boolean(this.syncPanel);
+        if (!sync && $('#assetDrawer').hidden) return;
+        const trigger = sync ? 'syncBtn' : 'assetsBtn';
+        const drawerId = sync ? 'syncDrawer' : 'assetDrawer';
+        const focused = $(`#${drawerId}`).contains(document.activeElement);
+        this.setDrawer(drawerId, trigger, false);
+        if (focused) $(`#${trigger}`).focus({ preventScroll: true });
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      },
+      true,
+    );
     window.addEventListener('keydown', (e) => {
       if (a.atlasActive && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
@@ -244,6 +275,11 @@ export class UI {
         a.restore(e.shiftKey ? a.history.redo(a.project) : a.history.undo(a.project));
       }
     });
+  }
+  setDrawer(id, trigger, open) {
+    $(`#${id}`).hidden = !open;
+    $(`#${trigger}`).setAttribute('aria-expanded', String(open));
+    if (!open && id === 'syncDrawer') this.syncPanel?.maskToken(true);
   }
   openRoomDialog(action) {
     const room = this.a.room;
@@ -324,7 +360,7 @@ export class UI {
     const slotNames = Object.keys(a.packs.manifest.slots);
     const art = slotNames.filter((key) => a.packs.source(key) === 'art').length;
     const ai = slotNames.filter((key) => a.packs.source(key) === 'ai').length;
-    $('#assets').innerHTML = `🎨 素材 <small>${ai} AI / ${art} 美术</small>`;
+    $('#assetsBtn').innerHTML = `🎨 素材 <small>${ai} AI / ${art} 美术</small>`;
     this.updateSound();
     $('#addRoom').disabled = a.play.active;
     $('#resizeRoom').disabled = a.play.active;
@@ -424,7 +460,8 @@ export class UI {
     $('#validation').innerHTML = errs.length
       ? errs.map((e) => `<p class="error">${escape(e)}</p>`).join('')
       : '工程校验通过';
-    if (!$('#drawer').hidden) this.slots();
+    if (!$('#assetDrawer').hidden) this.slots();
+    this.syncPanel?.update();
   }
   updateSound() {
     const enabled = this.a.sfx.enabled;

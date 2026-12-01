@@ -2,27 +2,39 @@ import { createEntity, dimensions, validateStructure } from './schema.js';
 
 const ROOM_FORMAT = 'whaleforge-room';
 
-export function roomFile(room) {
+export function buildRoomBundle(room) {
   return { format: ROOM_FORMAT, version: 1, room };
 }
 
-export function mergeRoomFiles(project, files) {
+export { buildRoomBundle as roomFile };
+
+export function validateRoomBundle(bundle, name) {
+  if (bundle?.format !== ROOM_FORMAT || bundle.version !== 1) {
+    throw Error(`${name} 不是 WhaleForge 单房文件`);
+  }
+  const { room } = bundle;
+  const errors = validateStructure({
+    format: 'whaleforge',
+    version: 1,
+    tileSize: 16,
+    rooms: [room],
+  });
+  if (errors.length) throw Error(`${name}：${errors.join('；')}`);
+  if (
+    !room.id.trim() ||
+    room.id.includes(':') ||
+    typeof room.name !== 'string' ||
+    !room.name.trim()
+  )
+    throw Error(`${name} 的房间 ID 或名称无效`);
+  return room;
+}
+
+export function mergeRoomBundles(project, files) {
   const rooms = project.rooms.slice();
   const ids = new Set();
   for (const { name, data } of files) {
-    if (data?.format !== ROOM_FORMAT || data.version !== 1) {
-      throw Error(`${name} 不是 WhaleForge 单房文件`);
-    }
-    const room = data.room;
-    const errors = validateStructure({ ...project, rooms: [room] });
-    if (errors.length) throw Error(`${name}：${errors.join('；')}`);
-    if (
-      !room.id.trim() ||
-      room.id.includes(':') ||
-      typeof room.name !== 'string' ||
-      !room.name.trim()
-    )
-      throw Error(`${name} 的房间 ID 或名称无效`);
+    const room = validateRoomBundle(data, name);
     if (ids.has(room.id)) throw Error(`选中的文件有重复房间 ID：${room.id}`);
     ids.add(room.id);
     const index = rooms.findIndex((existing) => existing.id === room.id);
@@ -31,6 +43,8 @@ export function mergeRoomFiles(project, files) {
   }
   return { ...project, rooms };
 }
+
+export { mergeRoomBundles as mergeRoomFiles };
 
 const solid = (cell) => /^[SHB]$/.test(cell);
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n));

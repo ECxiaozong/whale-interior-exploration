@@ -41,13 +41,17 @@ class WhaleForgeHandler(SimpleHTTPRequestHandler):
         pass
 
 
+class WhaleForgeServer(ThreadingHTTPServer):
+    request_queue_size = 64
+
+
 def main() -> None:
     if len(sys.argv) < 3:
         sys.exit("Usage: local_server.py <root_dir> <port>")
     root = os.path.realpath(sys.argv[1])
     port = int(sys.argv[2])
     handler = functools.partial(WhaleForgeHandler, directory=root)
-    server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+    server = WhaleForgeServer(("127.0.0.1", port), handler)
     server.serve_forever()
 
 

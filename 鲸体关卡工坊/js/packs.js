@@ -90,12 +90,21 @@ async function saveOverrides(id, overrides) {
   }
 }
 
-const image = (url) =>
+const image = (url, retries = 2) =>
   new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('图片加载失败'));
-    img.src = url;
+    const attempt = (left) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => {
+        if (left > 0 && !url.startsWith('data:')) {
+          setTimeout(() => attempt(left - 1), 80);
+        } else {
+          reject(new Error('图片加载失败'));
+        }
+      };
+      img.src = url;
+    };
+    attempt(retries);
   });
 
 const LIBRARY = 'assets';
@@ -106,6 +115,7 @@ export class AssetLibrary extends EventTarget {
   images = {};
   baseImages = {};
   overrides = {};
+  syncedSlots = {};
   slotUpdates = Promise.resolve();
 
   async load() {
@@ -128,7 +138,11 @@ export class AssetLibrary extends EventTarget {
       const legacy = await Promise.all(legacyIds.map(readOverrides));
       slots = Object.assign({}, ...legacy);
     }
-    this.apply(await this.decode(slots));
+    const cached = slots?.version === 1 && slots.overrides && slots.syncedSlots;
+    this.apply(
+      await this.decode(cached ? slots.overrides : slots),
+      cached ? slots.syncedSlots : {},
+    );
   }
 
   async decode(slots) {
@@ -145,8 +159,11 @@ export class AssetLibrary extends EventTarget {
     return entries.filter(Boolean);
   }
 
-  apply(entries) {
+  apply(entries, syncedSlots = {}) {
     this.overrides = Object.fromEntries(entries.map(([key, url]) => [key, url]));
+    this.syncedSlots = Object.fromEntries(
+      Object.entries(syncedSlots).filter(([key]) => Object.hasOwn(this.overrides, key)),
+    );
     this.images = {
       ...this.baseImages,
       ...Object.fromEntries(entries.map(([key, , img]) => [key, img])),
@@ -164,15 +181,73 @@ export class AssetLibrary extends EventTarget {
     return next;
   }
 
+  persist() {
+    return saveOverrides(LIBRARY, {
+      version: 1,
+      overrides: this.overrides,
+      syncedSlots: this.syncedSlots,
+    });
+  }
+
+  async applyOverrides(slots, syncedSlots, errorMessage) {
+    const entries = await this.decode(slots);
+    if (entries.length !== Object.keys(slots).length) throw Error(errorMessage);
+    this.apply(entries, syncedSlots);
+    await this.persist();
+  }
+
   setSlot(key, url) {
     return this.update(async () => {
       const slots = { ...this.overrides };
+      const syncedSlots = { ...this.syncedSlots };
       if (url) slots[key] = url;
       else delete slots[key];
-      const entries = await this.decode(slots);
-      if (entries.length !== Object.keys(slots).length) throw Error('图片无法读取，请换一张 PNG');
-      this.apply(entries);
-      await saveOverrides(LIBRARY, slots);
+      if (url !== this.overrides[key]) delete syncedSlots[key];
+      await this.applyOverrides(slots, syncedSlots, '图片无法读取，请换一张 PNG');
+    });
+  }
+
+  pendingOverrides(scope) {
+    return Object.fromEntries(
+      Object.entries(this.overrides).filter(([key]) => this.syncedSlots[key] !== scope),
+    );
+  }
+
+  mergeOverrides(incoming, { scope, preservePending = false } = {}) {
+    return this.update(async () => {
+      const slots = { ...this.overrides };
+      const syncedSlots = { ...this.syncedSlots };
+      const updated = [];
+      for (const [key, url] of Object.entries(incoming)) {
+        if (!Object.hasOwn(this.manifest.slots, key)) throw Error(`云端素材含无效槽位「${key}」`);
+        if (
+          preservePending &&
+          Object.hasOwn(this.overrides, key) &&
+          this.overrides[key] !== url &&
+          this.syncedSlots[key] !== scope
+        )
+          continue;
+        slots[key] = url;
+        if (scope !== undefined) syncedSlots[key] = scope;
+        else if (url !== this.overrides[key]) delete syncedSlots[key];
+        updated.push(key);
+      }
+      if (updated.length) {
+        await this.applyOverrides(slots, syncedSlots, '云端素材含无效槽位或 PNG');
+      }
+      return updated;
+    });
+  }
+
+  markSynced(scope, uploaded) {
+    return this.update(async () => {
+      const syncedSlots = { ...this.syncedSlots };
+      for (const [key, url] of Object.entries(uploaded)) {
+        if (this.overrides[key] === url) syncedSlots[key] = scope;
+      }
+      this.syncedSlots = syncedSlots;
+      this.dispatchEvent(new Event('change'));
+      await this.persist();
     });
   }
 
@@ -212,10 +287,10 @@ export class AssetLibrary extends EventTarget {
       ? Object.fromEntries(Object.entries(data.slots).filter(([key]) => key in this.manifest.slots))
       : data.slots;
     return this.update(async () => {
-      const entries = await this.decode(slots);
-      if (entries.length !== Object.keys(slots).length) throw Error('覆盖包包含无效槽位或 PNG');
-      this.apply(entries);
-      await saveOverrides(LIBRARY, slots);
+      const syncedSlots = Object.fromEntries(
+        Object.entries(this.syncedSlots).filter(([key]) => this.overrides[key] === slots[key]),
+      );
+      await this.applyOverrides(slots, syncedSlots, '覆盖包包含无效槽位或 PNG');
     });
   }
 }

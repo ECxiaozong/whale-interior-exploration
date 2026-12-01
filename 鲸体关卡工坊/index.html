@@ -34,7 +34,22 @@
           <input type="checkbox" id="whitebox" />
           白盒
         </label>
-        <button id="assets" aria-controls="drawer" aria-expanded="false">🎨 素材</button>
+        <button id="assetsBtn" aria-controls="assetDrawer" aria-expanded="false">🎨 素材</button>
+        <button
+          id="syncBtn"
+          type="button"
+          title="连接团队 GitHub 私有库，一站式拉取/提交关卡与素材"
+          aria-controls="syncDrawer"
+          aria-expanded="false"
+        >
+          ☁️ 团队同步<span
+            id="syncDot"
+            class="sync-dot"
+            role="img"
+            aria-label="已配置密钥"
+            hidden
+          ></span>
+        </button>
         <button id="sound" aria-label="音效" aria-pressed="true" title="音效">🔊</button>
         <button id="exportGodot">导出 Godot</button>
         <button id="undo" title="撤销">↶</button>
@@ -109,7 +124,7 @@
           <div id="validation"></div>
         </div>
       </aside>
-      <aside id="drawer" class="drawer" hidden>
+      <aside id="assetDrawer" class="drawer" hidden>
         <div class="drawer-head">
           <h2>素材库</h2>
           <button id="closeDrawer" aria-label="关闭">×</button>
@@ -120,7 +135,109 @@
         </div>
         <div id="slots"></div>
       </aside>
+      <aside id="syncDrawer" class="drawer sync-drawer" aria-labelledby="syncTitle" hidden>
+        <div class="drawer-head">
+          <h2 id="syncTitle">团队同步</h2>
+          <button id="closeSyncDrawer" type="button" aria-label="关闭团队同步">×</button>
+        </div>
+        <div class="sync-body">
+          <div id="syncConnection" class="sync-card sync-connection" hidden>
+            <span id="syncConnectionText"></span>
+            <button id="syncEditSettings" type="button">修改设置</button>
+          </div>
+          <form id="syncConfig" class="sync-card">
+            <div class="sync-fields">
+              <label>
+                你的名字（署名用）
+                <input name="author" autocomplete="off" />
+              </label>
+              <div class="sync-token-field">
+                <label for="syncToken">团队同步密钥（向组长领取）</label>
+                <span class="sync-token">
+                  <input
+                    id="syncToken"
+                    name="token"
+                    type="password"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                  />
+                  <button id="syncToggleToken" type="button" aria-controls="syncToken">显示</button>
+                </span>
+              </div>
+            </div>
+            <details>
+              <summary>仓库高级设置（默认已填好）</summary>
+              <div class="sync-fields sync-advanced">
+                <label>仓库所有者 <input name="owner" required spellcheck="false" /></label>
+                <label>仓库名 <input name="repo" required spellcheck="false" /></label>
+                <label>分支 <input name="branch" required spellcheck="false" /></label>
+                <label>工坊目录 <input name="basePath" spellcheck="false" /></label>
+              </div>
+            </details>
+            <button id="syncSaveConfig" type="submit">保存并测试连接</button>
+          </form>
+          <button id="syncPull" class="sync-primary active" type="button" disabled>
+            🔄 拉取团队最新进度
+          </button>
+          <section class="sync-card" aria-labelledby="syncRoomTitle">
+            <h3 id="syncRoomTitle">提交当前房间</h3>
+            <p class="sync-room-current">
+              <strong id="syncRoomName"></strong>
+              <span id="syncRoomId" class="muted"></span>
+            </p>
+            <label>
+              改动说明（可选）
+              <input id="syncRoomNote" type="text" />
+            </label>
+            <button id="syncPushRoom" class="sync-primary" type="button" disabled>
+              ☁️ 提交本房到团队库
+            </button>
+          </section>
+          <section class="sync-card" aria-labelledby="syncMergeTitle">
+            <div class="sync-section-head">
+              <h3 id="syncMergeTitle">汇总队友房间</h3>
+              <button id="syncRefreshRooms" type="button" disabled>刷新列表</button>
+            </div>
+            <p id="syncRoomListEmpty" class="muted" hidden></p>
+            <ul id="syncRoomList" class="sync-room-list" aria-label="队友提交的房间" hidden></ul>
+            <button id="syncMerge" type="button" disabled>合并勾选房间到画布</button>
+            <button id="syncPublish" class="sync-primary" type="button" disabled>
+              🚀 发布当前大世界为主工程
+            </button>
+          </section>
+          <section class="sync-card" aria-labelledby="syncArtTitle">
+            <h3 id="syncArtTitle">美术素材同步</h3>
+            <p id="syncPendingCount" class="muted"></p>
+            <ul id="syncPendingList" class="sync-pending-list" aria-label="待上传素材" hidden></ul>
+            <button id="syncPushAssets" class="sync-primary" type="button" disabled>
+              ⬆ 上传已替换素材到团队库
+            </button>
+            <button id="syncPullAssets" class="sync-primary" type="button" disabled>
+              ⬇ 同步最新美术素材
+            </button>
+          </section>
+        </div>
+        <div id="syncStatus" class="sync-status" role="status" aria-atomic="true"></div>
+        <footer class="sync-footer">
+          <span>网络不便？直接导出本地文件发群</span>
+          <div>
+            <button id="syncExportRoom" type="button">导出本房</button>
+            <button id="syncSaveProject" type="button">保存工程</button>
+          </div>
+        </footer>
+      </aside>
     </main>
+    <dialog id="syncPublishDialog" aria-labelledby="syncPublishTitle">
+      <form method="dialog">
+        <h2 id="syncPublishTitle">发布为团队主工程？</h2>
+        <p id="syncPublishTarget"></p>
+        <div class="dialog-actions">
+          <button type="submit" value="cancel" autofocus>取消</button>
+          <button class="active" type="submit" value="publish">发布主工程</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="roomDialog" aria-labelledby="roomDialogTitle">
       <form id="roomForm">
         <h2 id="roomDialogTitle"></h2>

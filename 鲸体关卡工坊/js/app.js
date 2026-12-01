@@ -158,6 +158,13 @@ class App {
     this.changed();
     this.updateUI();
   }
+  applySyncedProject(project) {
+    if (this.atlasActive) return false;
+    this.history.push(this.project);
+    this.restore(project);
+    this.fit();
+    return true;
+  }
   notify(event, payload) {
     if (window.parent !== window)
       window.parent.postMessage({ source: 'whaleforge', event, ...payload }, '*');
@@ -172,6 +179,9 @@ class App {
     this.atlasActive = true;
     clearTimeout(this.timer);
     document.body.classList.add('embed', 'atlas-widget');
+    this.ui.setDrawer('syncDrawer', 'syncBtn', false);
+    const publishDialog = this.ui.syncPanel?.publishDialog;
+    if (publishDialog?.open) publishDialog.close();
     const content = msg.content ?? msg.file?.content;
     let project = this.project;
     try {

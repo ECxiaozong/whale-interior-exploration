@@ -1014,10 +1014,10 @@ export class Play {
   keydown(event) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     const field = event.target.closest?.(
-      'dialog, input, select, textarea, [contenteditable="true"]',
+      'dialog, #syncDrawer, input, select, textarea, [contenteditable="true"]',
     );
     if (field) return;
-    if (event.code === 'Tab' && !event.target.closest?.('.play-hud, #drawer')) {
+    if (event.code === 'Tab' && !event.target.closest?.('.play-hud, #assetDrawer, #syncBtn')) {
       event.preventDefault();
       if (!event.repeat) {
         if (event.shiftKey && this.active) this.dropAtPointer();

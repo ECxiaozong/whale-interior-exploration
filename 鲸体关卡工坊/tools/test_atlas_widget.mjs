@@ -48,7 +48,7 @@ test('Atlas 握手、两种消息入口、保存按钮和快捷键回写画板',
     if (!elements.has(id)) elements.set(id, new Element());
     return elements.get(id);
   };
-  $('#drawer').hidden = true;
+  $('#assetDrawer').hidden = true;
   const document = {
     body: new Element(),
     documentElement: new Element(),
