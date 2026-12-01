@@ -33,9 +33,9 @@ jobs:
         run: rm -f "$CI_KIT/CI_HEALTH_REPORT.md" "$CI_KIT/ci_report.json"
       - name: Install validator dependencies
         run: |
-          python -m pip install 'Pillow==12.3.0' numpy scipy
+          python -m pip install 'Pillow==12.3.0' numpy scipy pypdf jsonschema
           sudo apt-get update -qq
-          sudo apt-get install -y glslc ffmpeg
+          sudo apt-get install -y glslc ffmpeg poppler-utils
       - name: Install Chromium for the full gate
         if: matrix.full == true
         run: |
