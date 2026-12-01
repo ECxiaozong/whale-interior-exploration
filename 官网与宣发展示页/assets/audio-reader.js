@@ -12,7 +12,8 @@
   window.readOpus = async (name) => {
     if (!/^[a-z0-9_]+$/.test(name)) throw Error('Unknown audio file');
     if (location.protocol !== 'file:') {
-      const response = await fetch('assets/requiem/audio/' + name + '.ogg');
+      const directory = name === '07_morning_shore_epilogue' ? 'assets/audio/' : 'assets/requiem/audio/';
+      const response = await fetch(directory + name + '.ogg');
       if (!response.ok) throw Error(response.statusText);
       return response.arrayBuffer();
     }

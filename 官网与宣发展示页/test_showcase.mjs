@@ -7,7 +7,8 @@ import { join, dirname, resolve, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runInNewContext, Script } from 'node:vm';
 
-const root = dirname(fileURLToPath(import.meta.url));
+const sourceRoot = dirname(fileURLToPath(import.meta.url));
+const root = process.env.SHOWCASE_ROOT ? resolve(process.env.SHOWCASE_ROOT) : sourceRoot;
 const read = (path) => readFile(join(root, path));
 const string = async (path) => (await read(path)).toString();
 async function walk(dir) {
@@ -19,21 +20,51 @@ async function walk(dir) {
   return paths;
 }
 const files = await walk('assets');
-const images = files.filter((f) => /\.(png|webp)$/.test(f));
+const images = files.filter((f) => /\.(png|webp|gif|jpg)$/.test(f));
 const oggs = files.filter((f) => f.endsWith('.ogg'));
-const music = oggs.filter((f) => /\/0[1-6]_/.test(f)).sort();
+const music = oggs.filter((f) => /\/0[1-7]_/.test(f)).sort();
 const available = new Set(files);
-assert.equal(music.length, 6);
-assert.equal(oggs.length, 38);
+assert.equal(music.length, 7);
+assert.equal(oggs.length, 39);
 for (const f of images) {
   const bytes = await read(f);
-  assert.ok(
-    f.endsWith('.png')
-      ? bytes.subarray(1, 4).toString() === 'PNG'
-      : bytes.subarray(8, 12).toString() === 'WEBP',
-    f,
-  );
+  const signatures = {
+    '.png': bytes.subarray(1, 4).toString() === 'PNG',
+    '.webp': bytes.subarray(8, 12).toString() === 'WEBP',
+    '.gif': bytes.subarray(0, 4).toString() === 'GIF8',
+    '.jpg': bytes.readUInt16BE(0) === 0xffd8,
+  };
+  assert.ok(signatures[extname(f)], f);
 }
+const clips = files.filter((p) => p.startsWith('assets/gifs/')).sort();
+const shotFiles = files.filter((p) => p.startsWith('assets/screenshots/with_hud/')).sort()
+  .map((p) => p.split('/').at(-1));
+assert.equal(clips.length, 6);
+assert.equal(shotFiles.length, 10);
+for (const file of shotFiles) {
+  for (const variant of ['with_hud', 'clean_no_hud']) {
+    const png = await read('assets/screenshots/' + variant + '/' + file);
+    assert.equal(png.readUInt32BE(16), 1920);
+    assert.equal(png.readUInt32BE(20), 1080);
+  }
+}
+const trailer = await read('assets/media/trailer_60s_web.mp4');
+assert.ok(trailer.length <= 6_000_000);
+const atoms = [];
+for (let pos = 0; pos < trailer.length;) {
+  const length = trailer.readUInt32BE(pos);
+  assert.ok(length >= 8 && pos + length <= trailer.length);
+  atoms.push(trailer.toString('ascii', pos + 4, pos + 8));
+  pos += length;
+}
+assert.ok(atoms.includes('moov') && atoms.indexOf('moov') < atoms.indexOf('mdat'));
+assert.ok((await read('assets/audio/07_morning_shore_epilogue.ogg')).length < 600_000);
+const storeContext = { window: {} };
+runInNewContext(await string('assets/store-copy.js'), storeContext);
+const catalog = JSON.parse(JSON.stringify(storeContext.window.storeCopy));
+assert.deepEqual(Object.keys(catalog).sort(), ['de','en','es','fr','ja','ko','pt_BR','zh_CN']);
+const originalCatalog = join(sourceRoot, '../多语种出海本地化包/steam_store/steam_store_8lang.json');
+if (existsSync(originalCatalog)) assert.deepEqual(catalog, JSON.parse(await readFile(originalCatalog)));
 for (const f of oggs) {
   const bytes = await read(f),
     name = f.split('/').at(-1).slice(0, -4);
@@ -60,7 +91,7 @@ for (const sheet of Object.values(game.pixels.sheets))
 for (const path of Object.values(game.sprites))
   assert.ok(available.has('assets/' + path), path);
 const siteHTML = await string('index.html');
-for (const f of ['index.html', 'play.html', 'styles.css', 'play.css']) {
+for (const f of ['index.html', 'play.html', 'assets/press/ost-booklet.html', 'styles.css', 'play.css']) {
   const text = await string(f);
   const refs = f.endsWith('.html')
     ? [...text.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1])
@@ -69,7 +100,7 @@ for (const f of ['index.html', 'play.html', 'styles.css', 'play.css']) {
     if (ref.startsWith('#'))
       assert.ok(siteHTML.includes('id="' + ref.slice(1) + '"'), ref);
     else
-      assert.ok(existsSync(join(root, ref.split(/[?#]/)[0])), f + ' → ' + ref);
+      assert.ok(existsSync(join(root, dirname(f), ref.split(/[?#]/)[0])), f + ' → ' + ref);
   }
 }
 for (const f of ['app.js', ...files.filter((f) => f.endsWith('.js'))])
@@ -108,7 +139,7 @@ assert.ok(
   playwright,
   'Set PLAYWRIGHT_MODULE to the Playwright entry, or use --static.',
 );
-const temp = await mkdtemp(join(root, '.showcase-test-'));
+const temp = await mkdtemp(join(sourceRoot, '.showcase-test-'));
 const previousTmp = process.env.TMPDIR;
 process.env.TMPDIR = temp;
 const prefix = 'https://showcase.test/festival/subfolder/';
@@ -119,6 +150,10 @@ const types = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.ogg': 'audio/ogg',
+  '.mp4': 'video/mp4',
+  '.gif': 'image/gif',
+  '.jpg': 'image/jpeg',
+  '.pdf': 'application/pdf',
 };
 let browser;
 try {
@@ -213,34 +248,96 @@ try {
   }
   for (const mode of ['file', 'subpath']) {
     const base = mode === 'file' ? pathToFileURL(root + '/').href : prefix;
-    await page.goto(base + 'index.html');
-    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
-    assert.equal(await page.locator('.comparison').isVisible(), false);
-    assert.equal(await page.evaluate(() => samples.length), 0);
-    assert.ok(
-      ![...resources].some(
-        (p) => p.endsWith('.ogg') || p.includes('/local-audio/'),
-      ),
-      'Audio before user gesture',
-    );
     const viewportSizes = [
       [1440, 900],
       [390, 844],
     ];
     for (const [width, height] of viewportSizes) {
       await page.setViewportSize({ width, height });
-      for (const [id, lang] of [
-        ['zh', 'zh-CN'],
-        ['en', 'en'],
-      ]) {
-        await page.locator('#' + id).click();
-        assert.equal(await page.locator('html').getAttribute('lang'), lang);
-        assert.equal(
-          await page.locator('#field h2').innerText(),
-          id === 'en' ? 'Borrowed forms' : '借来的形态',
-        );
+      resources.clear();
+      await page.goto(base + 'index.html');
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+      assert.equal(await page.locator('.comparison').isVisible(), false);
+      assert.equal(await page.evaluate(() => samples.length), 0);
+      assert.ok(
+        ![...resources].some(
+          (p) => p.endsWith('.mp4') || p.endsWith('.ogg') || p.includes('/local-audio/'),
+        ),
+        'Video/audio before user gesture',
+      );
+      assert.equal(await page.locator('#language option').count(), 8);
+      for (const [id, entry] of Object.entries(catalog)) {
+        await page.selectOption('#language', id);
+        assert.equal(await page.locator('html').getAttribute('lang'), id.replace('_', '-'));
+        assert.equal(await page.title(), entry.title);
+        assert.equal(await page.locator('h1').innerText(), entry.title);
+        assert.equal(await page.locator('#heroHook').innerText(), entry.trailer_hooks[0]);
+        assert.equal(await page.locator('#heroLead').innerText(), entry.itch_tagline);
+        assert.equal(await page.locator('#pressIntro').innerText(), entry.short_description);
+        assert.deepEqual(await page.locator('#features li').allTextContents(), entry.key_features);
+        for (const [i, expected] of [entry.trailer_hooks[0], entry.short_description,
+          entry.key_features.join('\n'), entry.title].entries()) {
+          await button('copyTabs', i).click();
+          assert.equal(await page.locator('#copyText').textContent(), expected);
+          await page.waitForFunction(() => document.querySelector('#copyStatus').textContent !== '');
+          if (mode === 'subpath') assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected);
+        }
         await layout();
       }
+      await page.locator('#zh').click();
+      assert.equal(await page.inputValue('#language'), 'zh_CN');
+      assert.equal(await page.locator('#field h2').innerText(), '借来的形态');
+      await page.selectOption('#language', 'en');
+      const video = page.locator('#trailer');
+      assert.deepEqual(await video.evaluate((v) => [v.readyState, v.paused]), [0, true]);
+      assert.equal([...resources].filter((url) => url.endsWith('.mp4')).length, 0);
+      assert.ok(await video.evaluate((v) => v.controls && v.playsInline && v.preload === 'none'));
+      await video.evaluate(async (v) => { await v.play(); });
+      await page.waitForFunction(() => document.querySelector('#trailer').currentTime > 0.05);
+      assert.deepEqual(await video.evaluate((v) => {
+        v.pause();
+        return [v.videoWidth, v.videoHeight, Math.round(v.duration)];
+      }), [1280, 720, 60]);
+      const cards = page.locator('#gifs .clip-card');
+      assert.equal(await cards.count(), 6);
+      for (const [i, path] of clips.entries()) {
+        const card = cards.nth(i);
+        if (i >= 4) {
+          assert.equal(await card.locator('img').count(), 0);
+          await card.locator('summary').click();
+        }
+        const img = card.locator('img');
+        await img.scrollIntoViewIfNeeded();
+        assert.deepEqual(await img.evaluate(async (el) => {
+          await el.decode(); return [el.naturalWidth, el.naturalHeight, el.getAttribute('src')];
+        }), [640, 360, path]);
+        if (i >= 4) await card.locator('summary').click();
+      }
+      assert.equal(await page.locator('#shots button').count(), 10);
+      for (const variant of ['with_hud', 'clean_no_hud']) {
+        await page.locator('#screens .hud-input').setChecked(variant === 'with_hud');
+        await page.waitForFunction(() => document.querySelectorAll('#shots button.covered').length === 2);
+        await button('shots', 0).click();
+        for (const [i, file] of shotFiles.entries()) {
+          if (i >= 8) {
+            assert.equal(await page.locator('#fullShot').isVisible(), false);
+            await page.locator('#unlockShot').click();
+          }
+          const img = page.locator('#fullShot');
+          assert.deepEqual(await img.evaluate(async (el) => {
+            await el.decode(); return [el.naturalWidth, el.naturalHeight, el.getAttribute('src')];
+          }), [1920, 1080, 'assets/screenshots/' + variant + '/' + file]);
+          await page.keyboard.press('ArrowRight');
+        }
+        await page.locator('#shotLight .hud-input').click();
+        assert.equal(await page.locator('#screens .hud-input').isChecked(), variant !== 'with_hud');
+        await layout();
+        await page.keyboard.press('Escape');
+        await page.locator('#shotLight').waitFor({ state: 'hidden' });
+      }
+      await button('shots', 9).click();
+      assert.equal(await page.locator('#fullShot').isVisible(), true);
+      await page.locator('#closeShot').click();
       for (let i = 0; i < 6; i++) {
         await button('acts', i).click();
         await page.waitForFunction(
@@ -377,13 +474,13 @@ try {
       assert.equal(await page.locator('#lightbox').isVisible(), false);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       await clickEffect(button('tracks', i));
       assert.equal(await page.evaluate(() => samples.at(-1).source.loop), true);
       assert.ok(
         Math.abs(
           (await page.evaluate(() => samples.at(-1).duration)) -
-            [30, 30, 28.8, 30, 32, 36][i],
+            [30, 30, 28.8, 30, 32, 36, 94.737][i],
         ) < 0.03,
       );
     }
@@ -424,7 +521,7 @@ try {
       assert.ok(available.has(path));
     }
     {
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 6; i++) {
         await button('copyTabs', i).click();
         await page.waitForFunction(
           () => document.querySelector('#copyStatus').textContent === 'Copied',
@@ -435,7 +532,7 @@ try {
             await page.evaluate(() => navigator.clipboard.readText()),
             value,
           );
-        if (i) assert.equal(value.split(/\s+/).length, i === 1 ? 30 : 100);
+        if (i >= 4) assert.equal(value.split(/\s+/).length, i === 4 ? 30 : 100);
       }
       for (const [i, [name, path]] of downloads.entries()) {
         const wait = page.waitForEvent('download');
@@ -445,6 +542,11 @@ try {
         assert.deepEqual(await readFile(await result.path()), await read(path));
       }
     }
+    await page.locator('a[href="assets/press/ost-booklet.html"]').click();
+    assert.equal(await page.locator('.booklet h3').count(), 7);
+    await layout();
+    await page.locator('.booklet a').first().click();
+    assert.equal(new URL(page.url()).hash, '#sound');
     await page.locator('.demo').first().click();
     await page.waitForSelector('[data-ready=true]');
     assert.equal(
@@ -460,7 +562,7 @@ try {
     console.log(
       'PASS ' +
         mode +
-        ' · 1440×900 and 390×844, EN/中文, 6 scenes, sprites/materials, drag + keyboard curtain, gallery, jukebox, ' +
+        ' · 1440×900 and 390×844, 8 locales + copied store text, 60s trailer playback, 6 GIFs, 20 HD screenshots, 7 tracks, 6 scenes, sprites/materials, drag + keyboard curtain, gallery, jukebox, ' +
         decoded.join('/') +
         ' media decoded, 51-room demo launched',
     );

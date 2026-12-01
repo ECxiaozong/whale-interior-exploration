@@ -65,6 +65,13 @@
       '0:36',
     ],
   ];
+  const tracks = acts.map(([, , , file, en, zh, bpm, duration]) => ({
+    file, en, zh, bpm, duration,
+  }));
+  tracks.push({
+    file: '07_morning_shore_epilogue', en: 'Morning Shore Epilogue', zh: '海岸破晓尾声',
+    bpm: 76, duration: '1:35',
+  });
   const forms = [
     [
       'Hippo',
@@ -137,7 +144,7 @@
       'Windows、macOS 和桌面浏览器',
     ],
     ['Input', '操作', 'Keyboard & mouse', '键盘与鼠标'],
-    ['Languages', '语言', 'English · Simplified Chinese', '英语 · 简体中文'],
+    ['Demo languages', '试玩语言', 'English · Simplified Chinese', '英语 · 简体中文'],
     [
       'Status',
       '状态',
@@ -163,10 +170,10 @@
     ['social_og_card_1200x630', 'Social card', '社交分享卡', '1200 × 630'],
   ];
   const pressCopy = [
-    'Cute hippo. Haunted whale. No words.',
     'Inside a whale, a little hippo borrows a shrimp’s claw, a pufferfish’s buoyancy and an octopus’s grip. Read the walls, follow the currents and find a way back to daylight.',
     'There is still daylight between the whale’s teeth. A small blue hippo watches it disappear, then turns toward the dark. In Whale Requiem, each animal you meet gives you another way to move. A pistol shrimp can send you flying backwards. A pufferfish lets you rise through water, and an octopus can hold your weight against a rough ceiling. Every room asks you to look before you leap. A strip of pale bone, a ripple above an empty gap, even the wet shine on a wall can change your route. Keep an eye on the little red scarf heading home.',
   ];
+  let locale = 'en';
   let chinese = false,
     act = 0,
     form = 0,
@@ -594,7 +601,7 @@
     updateMusic();
     try {
       await unlock();
-      const data = await buffer(acts[i][3]);
+      const data = await buffer(tracks[i].file);
       if (token !== request) return;
       voice = context.createBufferSource();
       voice.buffer = data;
@@ -633,22 +640,23 @@
     if (voice) voice.loop = looping;
     updateMusic();
   };
-  const trackButtons = acts.map((a, i) => {
+  const trackButtons = tracks.map((a, i) => {
     const b = createButton('tracks', 'track', () => {
       if (i === track && voice) toggleMusic();
       else playMusic(i);
     });
     b.innerHTML =
-      '<span class="mono"></span><span></span><small>' + a[7] + '</small>';
+      '<span class="mono"></span><span></span><small>' + a.duration + '</small>';
     return b;
   });
   const effectButtons = effects.map((e) =>
     createButton('sfx', 'small-btn', () => sfx(e[0])),
   );
   function updateMusic() {
-    const a = acts[track];
-    $('trackAct').textContent = actName(track) + ' / ' + a[6] + ' BPM';
-    $('trackName').textContent = t(a[4], a[5]);
+    const a = tracks[track];
+    const chapter = track < acts.length ? actName(track) : t('Epilogue', '尾声');
+    $('trackAct').textContent = chapter + ' / ' + a.bpm + ' BPM';
+    $('trackName').textContent = t(a.en, a.zh);
     $('playTrack').textContent = pendingMusic
       ? t('Cancel', '取消')
       : voice
@@ -668,7 +676,7 @@
       pressed(b, i === track);
       b.firstChild.textContent =
         voice && track === i ? '♫' : String(i + 1).padStart(2, '0');
-      b.children[1].textContent = t(acts[i][4], acts[i][5]);
+      b.children[1].textContent = t(tracks[i].en, tracks[i].zh);
     });
     effectButtons.forEach((b, i) => {
       b.textContent = '♪ ' + t(effects[i][1], effects[i][2]);
@@ -709,24 +717,29 @@
     }
     requestAnimationFrame(tick);
   }
-  const copyLabels = [
-    ['Copy hook', '复制宣传语'],
-    ['Copy 30 words', '复制 30 词'],
-    ['Copy 100 words', '复制 100 词'],
-  ];
-  const copyButtons = copyLabels.map((_, i) =>
-    createButton('copyTabs', 'small-btn', () => copyEnglish(i)),
+  const copyKeys = ['hook', 'description', 'points', 'title'];
+  function copyValues() {
+    const store = window.storeCopy[locale];
+    return [store.trailer_hooks[0], store.short_description, store.key_features.join('\n'),
+      store.title, ...pressCopy];
+  }
+  const copyButtons = [...copyKeys, '30', '100'].map((key, i) =>
+    createButton('copyTabs', 'small-btn', () => copyStoreText(i)),
   );
   function updateCopy() {
     copyButtons.forEach((b, i) => {
-      b.textContent = titleOf(copyLabels[i]);
+      b.hidden = i >= copyKeys.length && locale !== 'en' && !chinese;
+      b.textContent = i < copyKeys.length
+        ? showroom.ui(copyKeys[i])
+        : t('Copy ' + (i === 4 ? 30 : 100) + ' words', '复制英文 ' + (i === 4 ? 30 : 100) + ' 词');
       pressed(b, i === copy);
     });
-    $('copyText').textContent = pressCopy[copy];
+    $('copyText').lang = copy < copyKeys.length ? document.documentElement.lang : 'en';
+    $('copyText').textContent = copyValues()[copy];
     $('copyStatus').textContent = '';
   }
   let copyAttempt = 0;
-  async function copyEnglish(i) {
+  async function copyStoreText(i) {
     copy = i;
     updateCopy();
     const attempt = ++copyAttempt;
@@ -739,7 +752,7 @@
     };
     let ok = false;
     try {
-      await navigator.clipboard.writeText(pressCopy[i]);
+      await navigator.clipboard.writeText($('copyText').textContent);
       ok = true;
     } catch {
       if (attempt !== copyAttempt) return;
@@ -751,7 +764,7 @@
     }
     if (attempt === copyAttempt)
       $('copyStatus').textContent = ok
-        ? t('Copied', '已复制')
+        ? showroom.ui('copied')
         : t(
             'Text selected. Copy with your keyboard or selection menu.',
             '文字已选中，请使用键盘或选区菜单复制。',
@@ -829,13 +842,25 @@
     );
     updateCopy();
   }
-  function language(zh) {
-    chinese = zh;
-    document.documentElement.lang = zh ? 'zh-CN' : 'en';
-    document.title = t(
-      'Whale Requiem · Official Field Guide & Press Kit',
-      '鲸魂曲 · 互动官网与媒体资料包',
-    );
+  function language(id) {
+    locale = Object.hasOwn(window.storeCopy, id) ? id : 'en';
+    chinese = locale === 'zh_CN';
+    const store = window.storeCopy[locale];
+    document.documentElement.lang = locale.replace('_', '-');
+    document.title = store.title;
+    document.querySelector('meta[name="description"]').content = store.short_description;
+    $('language').value = locale;
+    $('storeTitle').textContent = store.title;
+    $('heroHook').textContent = store.trailer_hooks[0];
+    $('heroLead').textContent = store.itch_tagline;
+    $('pressIntro').textContent = store.short_description;
+    $('features').replaceChildren(...store.key_features.map((text) => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }));
+    ++copyAttempt;
+    if (copy >= copyKeys.length && locale !== 'en' && !chinese) copy = 0;
     document.querySelectorAll('[data-zh]').forEach((el) => {
       el.dataset.en ??= el.textContent;
       el.textContent = t(el.dataset.en, el.dataset.zh);
@@ -844,8 +869,8 @@
       el.dataset.labelEn ??= el.getAttribute('aria-label');
       el.setAttribute('aria-label', t(el.dataset.labelEn, el.dataset.labelZh));
     });
-    pressed($('en'), !zh);
-    pressed($('zh'), zh);
+    showroom.language(locale);
+    pressed($('zh'), chinese);
     refreshDemoLinks();
     updateAct();
     updateLab();
@@ -859,8 +884,8 @@
     );
     if ($('lightbox').open) showMural();
   }
-  $('en').onclick = () => language(false);
-  $('zh').onclick = () => language(true);
+  $('language').onchange = (e) => language(e.target.value);
+  $('zh').onclick = () => language('zh_CN');
   function refreshDemoLinks() {
     const repo =
       location.protocol !== 'file:' &&
@@ -874,7 +899,7 @@
         : 'play.html?lang=' + (chinese ? 'zh_CN' : 'en');
     });
   }
-  language(new URLSearchParams(location.search).get('lang') === 'zh_CN');
+  language(new URLSearchParams(location.search).get('lang'));
   paintMeter();
   requestAnimationFrame(tick);
 })();

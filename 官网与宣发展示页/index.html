@@ -6,12 +6,14 @@
     <meta name="theme-color" content="#081517" />
     <meta
       name="description"
-      content="Explore Whale Requiem, a wordless pixel-art puzzle-platformer. Play the 51-room browser demo, listen to six original tracks and download press artwork."
+      content="Explore Whale Requiem, a wordless pixel-art puzzle-platformer. Play the 51-room browser demo, watch the 60-second teaser, listen to seven tracks and download press artwork."
     />
     <title>Whale Requiem · Official Field Guide &amp; Press Kit</title>
     <link rel="icon" href="assets/hippo.png" />
     <link rel="stylesheet" href="styles.css" />
     <script defer src="assets/audio-reader.js"></script>
+    <script defer src="assets/store-copy.js"></script>
+    <script defer src="assets/showroom.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -27,15 +29,24 @@
           /><span>Whale Requiem</span></a
         >
         <nav aria-label="Main navigation" data-label-zh="主导航">
-          <a href="#field" data-zh="形态实验台">Field lab</a
-          ><a href="#mirror" data-zh="脑镜">Mirror</a
-          ><a href="#gallery" data-zh="壁画">Murals</a
-          ><a href="#sound" data-zh="原声带">Soundtrack</a
-          ><a href="#press" data-zh="媒体资料">Press kit</a>
+          <a href="#screening" data-ui="trailer">Trailer</a>
+          <a href="#screens" data-ui="screens">Screenshots</a>
+          <a href="#field" data-ui="lab" data-zh="形态实验台">Field lab</a
+          ><a href="#sound" data-ui="ost" data-zh="原声带">Soundtrack</a
+          ><a href="#press" data-ui="press" data-zh="媒体资料">Press kit</a>
         </nav>
         <div class="lang" role="group" aria-label="Language / 语言">
-          <button lang="en" id="en" aria-pressed="true">EN</button><span>/</span
-          ><button lang="zh-CN" id="zh" aria-pressed="false">中文</button>
+          <select id="language" aria-label="Language / 语言">
+            <option value="en" lang="en">EN</option>
+            <option value="zh_CN" lang="zh-CN">简体中文</option>
+            <option value="ja" lang="ja">日本語</option>
+            <option value="ko" lang="ko">한국어</option>
+            <option value="es" lang="es">Español</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="pt_BR" lang="pt-BR">Português</option>
+          </select>
+          <button lang="zh-CN" id="zh" aria-label="切换到简体中文" aria-pressed="false">中文</button>
         </div>
       </div>
     </header>
@@ -54,38 +65,21 @@
           <div class="intro">
             <p class="kicker">
               <i></i
-              ><span data-zh="单人 · 像素解谜平台游戏"
+              ><span data-ui="genre" data-zh="单人 · 像素解谜平台游戏"
                 >Single-player · Pixel puzzle-platformer</span
               >
             </p>
-            <h1>
-              <img
-                class="logo"
-                src="assets/requiem/pixel/whale_requiem_title_logo.png"
-                width="320"
-                height="96"
-                alt="Whale Requiem · 鲸魂曲"
-              />
-            </h1>
-            <p class="hook" data-zh="可爱河马。幽魂巨鲸。无言之旅。">
-              Cute hippo. Haunted whale. No words.
-            </p>
-            <p
-              class="lead"
-              data-zh="借着手枪虾的弹响，踏上穿越鲸腹的旅程。一只小河马，在这场平台解谜冒险里遇上了天大的难题。"
-            >
-              Borrow a pistol shrimp’s snap to find your way through a whale. A
-              small puzzle-platformer about a hippo in a very large predicament.
-            </p>
+            <h1 id="storeTitle">Whale Requiem — A Thread of Daylight</h1>
+            <p class="hook" id="heroHook">Cute hippo. Haunted whale. No words.</p>
+            <p class="lead" id="heroLead">A little hippo, a borrowed claw and a long way home through a haunted whale.</p>
             <div class="actions">
               <a class="btn primary demo" href="play.html"
                 ><b aria-hidden="true">▶</b
-                ><span data-zh="试玩 51 房网页版"
+                ><span data-ui="demo" data-zh="试玩 51 房网页版"
                   >Play the 51-room demo</span
                 ></a
-              ><a class="btn ghost" href="#press"
-                ><span aria-hidden="true">▤</span
-                ><span data-zh="媒体资料包">Press kit</span></a
+              ><a class="btn ghost" href="#screening"
+                ><span data-ui="trailer">Trailer</span> · 1:00</a
               >
             </div>
           </div>
@@ -96,7 +90,7 @@
         <div class="wrap">
           <div class="route-top">
             <span class="kicker"
-              ><i></i><span data-zh="预览六幕">Explore the six acts</span></span
+              ><i></i><span data-ui="acts" data-zh="预览六幕">Explore the six acts</span></span
             ><span class="motion-tip" data-zh="移动指针，观察景深"
               >Move your pointer for parallax</span
             >
@@ -104,13 +98,51 @@
           <div id="acts" class="acts"></div>
         </div>
       </section>
+      <section class="section wrap" id="screening">
+        <div class="section-head">
+          <div><div class="kicker"><i></i>Whale Requiem · 01:00</div>
+            <h2 data-ui="trailer">Trailer</h2></div>
+        </div>
+        <div class="screening-grid">
+          <video id="trailer" controls playsinline preload="none" width="1280" height="720"
+            poster="assets/media/trailer_poster.webp" src="assets/media/trailer_60s_web.mp4"
+            aria-label="Whale Requiem trailer"></video>
+          <aside class="feature-panel">
+            <h3 data-ui="features">Inside the whale</h3>
+            <ul id="features"></ul>
+          </aside>
+        </div>
+        <h3 class="downloads-head" data-ui="mechanics">Mechanics in motion</h3>
+        <div id="gifs" class="clip-grid"></div>
+      </section>
+      <section class="section wrap" id="screens">
+        <div class="section-head">
+          <div><div class="kicker"><i></i>Steam · 1920 × 1080</div>
+            <h2 data-ui="screens">Screenshots</h2></div>
+          <label class="hud-switch"><input type="checkbox" checked class="hud-input"><span data-ui="hud">Show HUD</span></label>
+        </div>
+        <div id="shots" class="shot-grid"></div>
+      </section>
+      <dialog id="shotLight" aria-labelledby="shotTitle">
+        <div class="light-head"><span id="shotTitle"></span>
+          <button class="small-btn" id="closeShot" data-ui="close">Close</button></div>
+        <div class="shot-stage">
+          <img id="fullShot" alt="" hidden>
+          <button id="unlockShot" class="small-btn" data-ui="reveal">Reveal spoiler</button>
+        </div>
+        <div class="light-foot">
+          <button class="small-btn" id="prevShot" data-ui="prev">Previous</button>
+          <label class="hud-switch"><input type="checkbox" checked class="hud-input"><span data-ui="hud">Show HUD</span></label>
+          <button class="small-btn" id="nextShot" data-ui="next">Next</button>
+        </div>
+      </dialog>
       <section class="section wrap" id="field">
         <div class="section-head">
           <div>
             <div class="kicker">
               <i></i><span data-zh="交互实验台">Interactive field lab</span>
             </div>
-            <h2 data-zh="借来的形态">Borrowed forms</h2>
+            <h2 data-ui="forms" data-zh="借来的形态">Borrowed forms</h2>
           </div>
           <p
             data-zh="选择形态，看看小河马能做什么。再敲一敲墙，听听它如何回应。"
@@ -174,7 +206,7 @@
             <div class="kicker">
               <i></i><span data-zh="第五幕 · 大脑">Act V · Brain</span>
             </div>
-            <h2 data-zh="镜子的另一侧">Beyond the mirror</h2>
+            <h2 data-ui="mirror" data-zh="镜子的另一侧">Beyond the mirror</h2>
           </div>
           <button class="small-btn" id="shield" hidden data-zh="合上帘幕">
             Close shield
@@ -226,7 +258,7 @@
               <i></i
               ><span data-zh="鲸腹中的叙事">Environmental storytelling</span>
             </div>
-            <h2 data-zh="无字壁画">Wordless murals</h2>
+            <h2 data-ui="murals" data-zh="无字壁画">Wordless murals</h2>
           </div>
           <span class="meta" data-zh="六幅浮雕 · 点击放大"
             >Six reliefs · Select to enlarge</span
@@ -256,14 +288,15 @@
             <div class="kicker">
               <i></i><span data-zh="音乐与音效">Music &amp; sound</span>
             </div>
-            <h2 data-zh="鲸腹原声带">The soundtrack</h2>
+            <h2 data-ui="ost" data-zh="鲸腹原声带">The soundtrack</h2>
           </div>
-          <span class="meta" data-zh="六幕原声 · Ogg Opus"
-            >Six original loops · Ogg Opus</span
+          <span class="meta" data-zh="七首原声 · Ogg Opus"
+            >Seven tracks · Ogg Opus</span
           >
         </div>
         <div class="jukebox">
           <div class="player">
+            <img class="album-cover" loading="lazy" width="600" height="600" src="assets/audio/cover_600x600.jpg" alt="Whale Requiem OST">
             <span class="mono" id="trackAct"></span>
             <h3 id="trackName"></h3>
             <canvas
@@ -291,11 +324,17 @@
             <div class="kicker">
               <i></i><span data-zh="媒体与评委">For press &amp; jurors</span>
             </div>
-            <h2 data-zh="媒体资料包">Press kit</h2>
+            <h2 data-ui="press" data-zh="媒体资料包">Press kit</h2>
           </div>
           <span class="meta" data-zh="游戏资料 · 宣传文案 · 商店原图"
             >Fact sheet · Copy · Store artwork</span
           >
+        </div>
+        <p id="pressIntro" class="press-intro"></p>
+        <div class="press-links">
+          <a class="small-btn" href="assets/press/pitch-deck-en.pdf">Pitch Deck · EN · PDF</a>
+          <a class="small-btn" href="assets/press/ost-booklet.html">OST · Album notes / 唱片手记</a>
+          <a class="small-btn" href="#sound" data-ui="listen">Listen to the OST</a>
         </div>
         <div class="press-grid">
           <article class="instrument facts">
@@ -303,9 +342,9 @@
             <dl id="facts"></dl>
           </article>
           <article class="instrument copy">
-            <h3 data-zh="英文宣传文案">English press copy</h3>
+            <h3 data-ui="store">Store copy</h3>
             <div id="copyTabs"></div>
-            <blockquote lang="en" id="copyText"></blockquote>
+            <blockquote id="copyText"></blockquote>
             <span id="copyStatus" role="status"></span>
           </article>
         </div>
