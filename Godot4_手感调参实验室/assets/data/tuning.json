@@ -1,0 +1,38 @@
+{
+  "defaults": {
+    "movement.coyote_s": 0.09,
+    "boss.chase_speed": 5.1875,
+    "boss.accel_curve": 1.0,
+    "wind.speed": 6.0
+  },
+  "controls": {
+    "movement.walk_speed": [2, 14, 0.1],
+    "movement.jump_speed": [8, 30, 0.1],
+    "movement.gravity": [16, 95, 0.5],
+    "movement.coyote_s": [0, 0.3, 0.01],
+    "shrimp.hard_tiles": [1, 14, 0.1],
+    "shrimp.air_tiles": [0.5, 10, 0.1],
+    "shrimp.hitstop_frames": [0, 6, 1],
+    "shrimp.reach_tiles": [0.25, 8, 0.25],
+    "puffer.fall_speed": [0.5, 8, 0.1],
+    "puffer.recoil_scale": [0.1, 1.5, 0.05],
+    "water.buoyancy": [8, 80, 0.5],
+    "octopus.cling_speed": [0.5, 8, 0.1],
+    "octopus.contact_reach_tiles": [0.02, 0.6, 0.01],
+    "wind.speed": [0, 16, 0.5],
+    "boss.chase_speed": [0, 18, 0.0125],
+    "boss.accel_curve": [0.25, 3, 0.05]
+  },
+  "presets": {
+    "Calibrated Baseline": {},
+    "Snappy Celeste-like": {
+      "movement.walk_speed": 8.8, "movement.jump_speed": 21.0, "movement.gravity": 63.0, "movement.coyote_s": 0.12,
+      "shrimp.hard_tiles": 6.2, "shrimp.air_tiles": 3.8, "shrimp.hitstop_frames": 1, "octopus.cling_speed": 3.4
+    },
+    "Heavy Deep-Sea": {
+      "movement.walk_speed": 5.1, "movement.jump_speed": 15.0, "movement.gravity": 53.0, "movement.coyote_s": 0.06,
+      "shrimp.hard_tiles": 4.0, "shrimp.air_tiles": 2.3, "shrimp.hitstop_frames": 4, "puffer.fall_speed": 3.5,
+      "puffer.recoil_scale": 0.55, "water.buoyancy": 23.0, "boss.chase_speed": 4.4
+    }
+  }
+}

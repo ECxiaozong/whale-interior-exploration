@@ -1,0 +1,25 @@
+config_version=5
+
+[application]
+config/name="Whale Requiem · Motion Lab"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="WhaleRequiemMotionLab"
+run/main_scene="res://scenes/lab.tscn"
+
+[autoload]
+AudioManager="*res://scripts/audio_manager.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[physics]
+common/physics_ticks_per_second=60
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.035, 0.067, 0.086, 1)
