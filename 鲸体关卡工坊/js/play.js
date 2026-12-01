@@ -448,7 +448,7 @@ export class PlayWorld {
             basin.startY,
           );
         }
-        this.effect('bubbles', centerX(block), centerY(block), '#b8ffe1', 0.55);
+        this.effect('acidSplash', centerX(block), centerY(block), '#b8ffe1', 0.55);
       }
     }
   }
@@ -613,7 +613,7 @@ export class PlayWorld {
     if (dx) p.facing = dx;
     const color = soft ? '#d49ae8' : hard ? '#e4ffff' : '#7cf7ef';
     this.effect('trace', x, y, color, 0.13, { origin });
-    this.effect('ring', x, y, color, soft ? 0.28 : 0.36, { soft });
+    this.effect('ring', x, y, color, soft ? 0.28 : 0.36, { soft, hard: Boolean(hard), shot: true });
     p.pose = { kind: dx ? 'side' : 'vertical', until: this.time + 0.15 };
     this.effect('chips', x, y, color, 0.19);
 
@@ -702,6 +702,7 @@ export class PlayWorld {
     const movement = this.sweep(p, 'x', dx);
     const hit = movement.hit;
     const canPush = !p.inflated && hit && BLOCK_TYPES.has(hit.type) && !hit.slide && !hit.remote;
+    p.pushing = Boolean(canPush);
     if (canPush) {
       hit.x += this.sweep(hit, 'x', dx - movement.distance).distance;
     }
@@ -729,6 +730,13 @@ export class PlayWorld {
     const wasInflated = p.inflated;
     const wasClinging = p.cling;
     p.pullBox = null;
+    p.pushing = false;
+    const hat = Boolean(tentacle && !input.inflate);
+    if (hat && !p.hatOn) {
+      p.hatAt = this.time;
+      this.sound('hat');
+    }
+    p.hatOn = hat;
     this.resizePlayer(this.abilities.puffer && input.inflate);
     p.puffVelocity =
       (p.puffVelocity + ((p.inflated ? puffer.size : 1) - p.puff) * 420 * STEP) *
@@ -737,8 +745,9 @@ export class PlayWorld {
     if (p.inflated && !wasInflated) {
       this.effect('ring', centerX(p), centerY(p), '#a1ffe8', 0.28);
       this.effect('bubbles', centerX(p), centerY(p), '#b5ffeb', 0.32);
+      p.inflatedAt = this.time;
       this.sound('puff');
-    }
+    } else if (wasInflated && !p.inflated) this.sound('deflate');
     p.buffer = jumpPressed ? movement.jumpBufferSeconds : Math.max(0, p.buffer - STEP);
     p.coyote = p.grounded ? movement.coyoteSeconds : Math.max(0, p.coyote - STEP);
     p.clingCooldown = Math.max(0, p.clingCooldown - STEP);
@@ -787,6 +796,10 @@ export class PlayWorld {
       p.grounded = Boolean(this.sweep(p, 'y', 0.015).hit);
       if (p.grounded) p.airShot = true;
       p.mirrorContact = false;
+      if ((p.cling.axis === 'x' ? vertical : horizontal) && this.time >= (p.nextClimb ?? 0)) {
+        this.sound('climb');
+        p.nextClimb = this.time + 0.32;
+      }
       return;
     }
 
@@ -849,11 +862,19 @@ export class PlayWorld {
       p.downRecoil = 0;
     }
     if (p.grounded) {
+      if (horizontal && Math.abs(p.vx) > 0.4 && this.time >= (p.nextStep ?? 0)) {
+        const floor = verticalTravel.hit;
+        this.sound(
+          p.pushing || p.pullBox ? 'push' : floor?.tile === 'S' ? 'stepFlesh' : 'stepBone',
+        );
+        p.nextStep = this.time + 0.31;
+      }
       p.airShot = true;
       p.skillFlight = false;
       if (!wasGrounded && previous > 2.4) {
         p.pose = { kind: 'side', until: this.time + 0.12 };
         this.effect('dust', centerX(p), bottom(p), '#c9abbf', 0.21);
+        p.landedAt = this.time;
         this.sound('land');
       }
     }
@@ -863,6 +884,10 @@ export class PlayWorld {
       else p.trail.pop();
     }
     if (p.inflated && (wind.x || wind.y) && this.time >= (p.windTrailAt ?? 0)) {
+      if (this.time >= (p.nextWind ?? 0)) {
+        this.sound('wind');
+        p.nextWind = this.time + 1.2;
+      }
       const speed = Math.max(1, Math.hypot(p.vx, p.vy));
       this.effect(
         'stream',
@@ -954,6 +979,13 @@ export class PlayWorld {
       return;
     }
     this.time += STEP;
+    for (const jaw of this.hazards) {
+      if (jaw.type !== 'teeth' || Math.abs(jaw.x - this.player.x) > 10) continue;
+      const period = Math.max(0.25, jaw.props.period ?? 2.4);
+      const cycle = Math.floor(this.time / period + (jaw.props.phase ?? 0));
+      if (jaw.lastCycle !== undefined && cycle !== jaw.lastCycle) this.sound('snap');
+      jaw.lastCycle = cycle;
+    }
     if (this.tip && this.time >= this.tip.until) this.tip = null;
     this.updateBlocks();
     this.updateLiquids();
@@ -1037,6 +1069,7 @@ export class Play {
 
   toggle({ airDrop = false } = {}) {
     if (!this.active && this.app.project?.campaign?.id === 'whale-requiem-full') {
+      this.app.sfx?.unlock();
       this.app.openCampaign(true);
       return;
     }

@@ -701,6 +701,7 @@ for (const id of order) {
   console.log(id, frames - start, 'frames', [...new Set(events)].join(','));
 }
 assert.ok(game.progress.completed);
+assert.equal(game.progress.stats.deaths, 0);
 assert.deepEqual(game.progress.spirits, ['shrimp', 'puffer', 'octopus']);
 assert.ok(
   ['octopus', 'puffer', 'shrimp'].every(

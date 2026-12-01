@@ -1,0 +1,4138 @@
+{
+  "version": 1,
+  "units": "source pixels; rect = [x, y, width, height]; material origins and mask cells in tiles",
+  "sheets": {
+    "hippo_base_sheet": {
+      "image": "hippo_base_sheet.png",
+      "size": [
+        192,
+        192
+      ],
+      "cell_size": [
+        32,
+        32
+      ],
+      "anchor_px": [
+        16,
+        31
+      ],
+      "animations": {
+        "idle": {
+          "label": "呼吸待机",
+          "row": 0,
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "walk": {
+          "label": "短腿行走",
+          "row": 1,
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                128,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                160,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "jump_fall_land": {
+          "label": "起跳与落地",
+          "row": 2,
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "push": {
+          "label": "前爪推箱",
+          "row": 3,
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "eat_orange": {
+          "label": "抱吃小橘子",
+          "row": 4,
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                128,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                128,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                128,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                128,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "hurt": {
+          "label": "受击退弹",
+          "row": 5,
+          "fps": 12,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                160,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                160,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "hippo_puffer_sheet": {
+      "image": "hippo_puffer_sheet.png",
+      "size": [
+        192,
+        144
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "anchor_px": [
+        24,
+        47
+      ],
+      "animations": {
+        "inflate": {
+          "label": "鼓腮膨胀",
+          "row": 0,
+          "fps": 9,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                0,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                47
+              ]
+            },
+            {
+              "rect": [
+                48,
+                0,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                47
+              ]
+            },
+            {
+              "rect": [
+                96,
+                0,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                47
+              ]
+            }
+          ]
+        },
+        "float_glide": {
+          "label": "轻蹄浮游",
+          "row": 1,
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                48,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                47
+              ]
+            },
+            {
+              "rect": [
+                48,
+                48,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                47
+              ]
+            },
+            {
+              "rect": [
+                96,
+                48,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                47
+              ]
+            },
+            {
+              "rect": [
+                144,
+                48,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                47
+              ]
+            }
+          ]
+        },
+        "spike_poke": {
+          "label": "碰刺漏气",
+          "row": 2,
+          "fps": 12,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                96,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                47
+              ]
+            },
+            {
+              "rect": [
+                48,
+                96,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                47
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "octopus_hat_cling_sheet": {
+      "image": "octopus_hat_cling_sheet.png",
+      "size": [
+        128,
+        96
+      ],
+      "cell_size": [
+        32,
+        32
+      ],
+      "anchor_px": [
+        16,
+        31
+      ],
+      "animations": {
+        "hat_pop": {
+          "label": "章鱼帽冒出",
+          "row": 0,
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "wall_cling_climb": {
+          "label": "吸盘扒墙",
+          "row": 1,
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "pull_box": {
+          "label": "贴身拉箱",
+          "row": 2,
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        }
+      },
+      "subclips": {
+        "hat_idle": {
+          "source": "hat_pop",
+          "indices": [
+            1,
+            2,
+            1
+          ],
+          "fps": 4,
+          "loop": true
+        }
+      },
+      "hat_overlay": {
+        "rect": [
+          43,
+          0,
+          8,
+          6
+        ],
+        "position_from_foot_px": [
+          -5,
+          -31
+        ]
+      }
+    },
+    "shrimp_claw_vfx_sheet": {
+      "image": "shrimp_claw_vfx_sheet.png",
+      "size": [
+        192,
+        96
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "anchor_px": [
+        24,
+        24
+      ],
+      "animations": {
+        "claw_flash": {
+          "label": "能量巨钳",
+          "row": 0,
+          "fps": 16,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                0,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                24
+              ]
+            },
+            {
+              "rect": [
+                48,
+                0,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                24
+              ]
+            },
+            {
+              "rect": [
+                96,
+                0,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                24
+              ]
+            },
+            {
+              "rect": [
+                144,
+                0,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                24
+              ]
+            }
+          ]
+        },
+        "muzzle_ring": {
+          "label": "命中波环",
+          "row": 1,
+          "fps": 16,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                48,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                24
+              ]
+            },
+            {
+              "rect": [
+                48,
+                48,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                24
+              ]
+            },
+            {
+              "rect": [
+                96,
+                48,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                24
+              ]
+            },
+            {
+              "rect": [
+                144,
+                48,
+                48,
+                48
+              ],
+              "anchor_px": [
+                24,
+                24
+              ]
+            }
+          ]
+        }
+      },
+      "subclips": {
+        "ring_air": {
+          "source": "muzzle_ring",
+          "indices": [
+            0,
+            1
+          ]
+        },
+        "ring_solid": {
+          "source": "muzzle_ring",
+          "indices": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "octopus_spirit_sheet": {
+      "image": "octopus_spirit_sheet.png",
+      "size": [
+        128,
+        160
+      ],
+      "cell_size": [
+        32,
+        32
+      ],
+      "anchor_px": [
+        16,
+        31
+      ],
+      "animations": {
+        "idle": {
+          "row": 0,
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "cheer": {
+          "row": 1,
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "hold_boss": {
+          "row": 2,
+          "fps": 9,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "skeleton_reveal": {
+          "row": 3,
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "skeleton_idle": {
+          "row": 4,
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                128,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                128,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "puffer_spirit_sheet": {
+      "image": "puffer_spirit_sheet.png",
+      "size": [
+        128,
+        160
+      ],
+      "cell_size": [
+        32,
+        32
+      ],
+      "anchor_px": [
+        16,
+        31
+      ],
+      "animations": {
+        "idle": {
+          "row": 0,
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "cheer": {
+          "row": 1,
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "hold_boss": {
+          "row": 2,
+          "fps": 9,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "skeleton_reveal": {
+          "row": 3,
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "skeleton_idle": {
+          "row": 4,
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                128,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                128,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "shrimp_spirit_sheet": {
+      "image": "shrimp_spirit_sheet.png",
+      "size": [
+        128,
+        160
+      ],
+      "cell_size": [
+        32,
+        32
+      ],
+      "anchor_px": [
+        16,
+        31
+      ],
+      "animations": {
+        "idle": {
+          "row": 0,
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                0,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "cheer": {
+          "row": 1,
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                32,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "hold_boss": {
+          "row": 2,
+          "fps": 9,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                64,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "skeleton_reveal": {
+          "row": 3,
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                64,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                96,
+                96,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        },
+        "skeleton_idle": {
+          "row": 4,
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                128,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            },
+            {
+              "rect": [
+                32,
+                128,
+                32,
+                32
+              ],
+              "anchor_px": [
+                16,
+                31
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "whale_ghost_body_segments": {
+      "image": "whale_ghost_body_segments.png",
+      "size": [
+        256,
+        256
+      ],
+      "cell_size": [
+        64,
+        64
+      ],
+      "anchor_px": [
+        0,
+        32
+      ],
+      "animations": {
+        "shoulder": {
+          "row": 0,
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                32
+              ],
+              "socket_out_px": [
+                64,
+                30
+              ]
+            },
+            {
+              "rect": [
+                64,
+                0,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                30
+              ],
+              "socket_out_px": [
+                64,
+                32
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                32
+              ],
+              "socket_out_px": [
+                64,
+                34
+              ]
+            },
+            {
+              "rect": [
+                192,
+                0,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                34
+              ],
+              "socket_out_px": [
+                64,
+                32
+              ]
+            }
+          ]
+        },
+        "ribcage": {
+          "row": 1,
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                64,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                32
+              ],
+              "socket_out_px": [
+                64,
+                30
+              ]
+            },
+            {
+              "rect": [
+                64,
+                64,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                30
+              ],
+              "socket_out_px": [
+                64,
+                32
+              ]
+            },
+            {
+              "rect": [
+                128,
+                64,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                32
+              ],
+              "socket_out_px": [
+                64,
+                34
+              ]
+            },
+            {
+              "rect": [
+                192,
+                64,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                34
+              ],
+              "socket_out_px": [
+                64,
+                32
+              ]
+            }
+          ]
+        },
+        "peduncle": {
+          "row": 2,
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                128,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                32
+              ],
+              "socket_out_px": [
+                64,
+                30
+              ]
+            },
+            {
+              "rect": [
+                64,
+                128,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                30
+              ],
+              "socket_out_px": [
+                64,
+                32
+              ]
+            },
+            {
+              "rect": [
+                128,
+                128,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                32
+              ],
+              "socket_out_px": [
+                64,
+                34
+              ]
+            },
+            {
+              "rect": [
+                192,
+                128,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                34
+              ],
+              "socket_out_px": [
+                64,
+                32
+              ]
+            }
+          ]
+        },
+        "flukes": {
+          "row": 3,
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                192,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                32
+              ],
+              "socket_out_px": null
+            },
+            {
+              "rect": [
+                64,
+                192,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                30
+              ],
+              "socket_out_px": null
+            },
+            {
+              "rect": [
+                128,
+                192,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                32
+              ],
+              "socket_out_px": null
+            },
+            {
+              "rect": [
+                192,
+                192,
+                64,
+                64
+              ],
+              "anchor_px": [
+                0,
+                32
+              ],
+              "socket_in_px": [
+                0,
+                34
+              ],
+              "socket_out_px": null
+            }
+          ]
+        }
+      }
+    },
+    "whale_ghost_head_sheet": {
+      "image": "whale_ghost_head_sheet.png",
+      "size": [
+        576,
+        256
+      ],
+      "cell_size": [
+        96,
+        64
+      ],
+      "anchor_px": [
+        96,
+        32
+      ],
+      "animations": {
+        "chase_glide": {
+          "row": 0,
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                0,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                15,
+                23,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                96,
+                0,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                15,
+                22,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                192,
+                0,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                16,
+                22,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                288,
+                0,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                16,
+                23,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                15,
+                24,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                480,
+                0,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                14,
+                24,
+                59,
+                12
+              ]
+            }
+          ]
+        },
+        "roar_telegraph": {
+          "row": 1,
+          "fps": 5,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                64,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                15,
+                23,
+                59,
+                12
+              ],
+              "events": [
+                {
+                  "type": "audio",
+                  "file": "whale_ghost_roar.wav"
+                }
+              ]
+            },
+            {
+              "rect": [
+                96,
+                64,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                16,
+                22,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                192,
+                64,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                17,
+                21,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                288,
+                64,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                17,
+                21,
+                59,
+                12
+              ]
+            }
+          ]
+        },
+        "chomp_lunge": {
+          "row": 2,
+          "fps": 12,
+          "loop": false,
+          "frames": [
+            {
+              "rect": [
+                0,
+                128,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                17,
+                21,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                96,
+                128,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                12,
+                22,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                192,
+                128,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                9,
+                24,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                288,
+                128,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                13,
+                23,
+                59,
+                12
+              ]
+            }
+          ]
+        },
+        "stunned_held": {
+          "row": 3,
+          "fps": 9,
+          "loop": true,
+          "frames": [
+            {
+              "rect": [
+                0,
+                192,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                16,
+                23,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                96,
+                192,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                18,
+                21,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                192,
+                192,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                15,
+                24,
+                59,
+                12
+              ]
+            },
+            {
+              "rect": [
+                288,
+                192,
+                96,
+                64
+              ],
+              "anchor_px": [
+                96,
+                32
+              ],
+              "hurtbox_rect": [
+                17,
+                23,
+                59,
+                12
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "vfx_combat_impact_sheet": {
+      "image": "vfx_combat_impact_sheet.png",
+      "size": [
+        192,
+        128
+      ],
+      "cell_size": [
+        32,
+        32
+      ],
+      "animations": {
+        "shrimp_hard_hitstop": {
+          "label": {
+            "en": "Hard recoil",
+            "zh_CN": "硬骨反冲"
+          },
+          "row": 0,
+          "fps": 60,
+          "loop": false,
+          "anchor_px": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "rect": [
+                0,
+                0,
+                32,
+                32
+              ],
+              "duration": 2
+            },
+            {
+              "rect": [
+                32,
+                0,
+                32,
+                32
+              ],
+              "duration": 2
+            },
+            {
+              "rect": [
+                64,
+                0,
+                32,
+                32
+              ],
+              "duration": 3
+            },
+            {
+              "rect": [
+                96,
+                0,
+                32,
+                32
+              ],
+              "duration": 3
+            },
+            {
+              "rect": [
+                128,
+                0,
+                32,
+                32
+              ],
+              "duration": 4
+            },
+            {
+              "rect": [
+                160,
+                0,
+                32,
+                32
+              ],
+              "duration": 4
+            }
+          ],
+          "contact_hold_ticks_60hz": 2
+        },
+        "shrimp_soft_muffle": {
+          "label": {
+            "en": "Soft absorption",
+            "zh_CN": "软肉吸能"
+          },
+          "row": 1,
+          "fps": 15,
+          "loop": false,
+          "anchor_px": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "rect": [
+                0,
+                32,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                32,
+                32,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                64,
+                32,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                96,
+                32,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                128,
+                32,
+                32,
+                32
+              ],
+              "duration": 1
+            }
+          ]
+        },
+        "rock_shatter": {
+          "label": {
+            "en": "Bone fracture",
+            "zh_CN": "脆骨碎裂"
+          },
+          "row": 2,
+          "fps": 18,
+          "loop": false,
+          "anchor_px": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "rect": [
+                0,
+                64,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                32,
+                64,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                64,
+                64,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                96,
+                64,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                128,
+                64,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                160,
+                64,
+                32,
+                32
+              ],
+              "duration": 1
+            }
+          ]
+        },
+        "hippo_hurt_flash": {
+          "label": {
+            "en": "Hurt flash",
+            "zh_CN": "受击闪环"
+          },
+          "row": 3,
+          "fps": 18,
+          "loop": false,
+          "anchor_px": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "rect": [
+                0,
+                96,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                32,
+                96,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                64,
+                96,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                96,
+                96,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                128,
+                96,
+                32,
+                32
+              ],
+              "duration": 1
+            }
+          ]
+        }
+      }
+    },
+    "vfx_world_magic_sheet": {
+      "image": "vfx_world_magic_sheet.png",
+      "size": [
+        192,
+        256
+      ],
+      "cell_size": [
+        32,
+        32
+      ],
+      "animations": {
+        "acid_splash_bubble": {
+          "label": {
+            "en": "Acid blisters",
+            "zh_CN": "胃酸毒泡"
+          },
+          "row": 0,
+          "fps": 12,
+          "loop": false,
+          "anchor_px": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "rect": [
+                0,
+                0,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                32,
+                0,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                64,
+                0,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                96,
+                0,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                128,
+                0,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                160,
+                0,
+                32,
+                32
+              ],
+              "duration": 1
+            }
+          ]
+        },
+        "water_breach_spray": {
+          "label": {
+            "en": "Surface breach",
+            "zh_CN": "破水飞溅"
+          },
+          "row": 1,
+          "fps": 18,
+          "loop": false,
+          "anchor_px": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "rect": [
+                0,
+                32,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                32,
+                32,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                64,
+                32,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                96,
+                32,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                128,
+                32,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                160,
+                32,
+                32,
+                32
+              ],
+              "duration": 1
+            }
+          ]
+        },
+        "orange_heal_sparkle": {
+          "label": {
+            "en": "Citrus restore",
+            "zh_CN": "橘子回血"
+          },
+          "row": 2,
+          "fps": 12,
+          "loop": false,
+          "anchor_px": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "rect": [
+                0,
+                64,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                32,
+                64,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                64,
+                64,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                96,
+                64,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                128,
+                64,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                160,
+                64,
+                32,
+                32
+              ],
+              "duration": 1
+            }
+          ]
+        },
+        "altar_white_cleanse": {
+          "label": {
+            "en": "Altar light",
+            "zh_CN": "白光祭坛"
+          },
+          "row": 3,
+          "fps": 10,
+          "loop": false,
+          "anchor_px": [
+            16,
+            26
+          ],
+          "frames": [
+            {
+              "rect": [
+                0,
+                96,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                32,
+                96,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                64,
+                96,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                96,
+                96,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                128,
+                96,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                160,
+                96,
+                32,
+                32
+              ],
+              "duration": 1
+            }
+          ]
+        },
+        "altar_purple_corrupt": {
+          "label": {
+            "en": "Altar corruption",
+            "zh_CN": "腐化祭坛"
+          },
+          "row": 4,
+          "fps": 10,
+          "loop": false,
+          "anchor_px": [
+            16,
+            26
+          ],
+          "frames": [
+            {
+              "rect": [
+                0,
+                128,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                32,
+                128,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                64,
+                128,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                96,
+                128,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                128,
+                128,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                160,
+                128,
+                32,
+                32
+              ],
+              "duration": 1
+            }
+          ]
+        },
+        "mirror_ripple": {
+          "label": {
+            "en": "Mirror bridge",
+            "zh_CN": "镜桥涟漪"
+          },
+          "row": 5,
+          "fps": 12,
+          "loop": false,
+          "anchor_px": [
+            16,
+            22
+          ],
+          "frames": [
+            {
+              "rect": [
+                0,
+                160,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                32,
+                160,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                64,
+                160,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                96,
+                160,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                128,
+                160,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                160,
+                160,
+                32,
+                32
+              ],
+              "duration": 1
+            }
+          ]
+        },
+        "wind_streak": {
+          "label": {
+            "en": "Air current",
+            "zh_CN": "风道气流"
+          },
+          "row": 6,
+          "fps": 16,
+          "loop": true,
+          "anchor_px": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "rect": [
+                0,
+                192,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                32,
+                192,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                64,
+                192,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                96,
+                192,
+                32,
+                32
+              ],
+              "duration": 1
+            }
+          ],
+          "direction": "up",
+          "right_rotation_degrees": 90
+        },
+        "k17_anchor_spark": {
+          "label": {
+            "en": "Anchor release",
+            "zh_CN": "巨锚掀拔"
+          },
+          "row": 7,
+          "fps": 18,
+          "loop": false,
+          "anchor_px": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "rect": [
+                0,
+                224,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                32,
+                224,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                64,
+                224,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                96,
+                224,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                128,
+                224,
+                32,
+                32
+              ],
+              "duration": 1
+            },
+            {
+              "rect": [
+                160,
+                224,
+                32,
+                32
+              ],
+              "duration": 1
+            }
+          ]
+        }
+      }
+    },
+    "props_sheet": {
+      "image": "props_sheet.png",
+      "size": [
+        256,
+        64
+      ],
+      "sprites": {
+        "fishbone": {
+          "label": "鱼骨尖刺",
+          "pivot": [
+            8,
+            8
+          ],
+          "frames": [
+            {
+              "state": "up",
+              "rect": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "down",
+              "rect": [
+                16,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "left",
+              "rect": [
+                32,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "right",
+              "rect": [
+                48,
+                0,
+                16,
+                16
+              ]
+            }
+          ]
+        },
+        "bone_crate": {
+          "label": "硬骨箱",
+          "pivot": [
+            8,
+            8
+          ],
+          "frames": [
+            {
+              "state": "idle",
+              "rect": [
+                64,
+                0,
+                16,
+                16
+              ]
+            }
+          ]
+        },
+        "salt": {
+          "label": "溶盐块",
+          "pivot": [
+            8,
+            8
+          ],
+          "frames": [
+            {
+              "state": "intact",
+              "rect": [
+                80,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "dissolving",
+              "rect": [
+                96,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "shards",
+              "rect": [
+                112,
+                0,
+                16,
+                16
+              ]
+            }
+          ]
+        },
+        "spring_plug": {
+          "label": "弹性堵口塞",
+          "pivot": [
+            8,
+            8
+          ],
+          "frames": [
+            {
+              "state": "seated",
+              "rect": [
+                128,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "pulled",
+              "rect": [
+                144,
+                0,
+                16,
+                16
+              ]
+            }
+          ]
+        },
+        "bone_platform": {
+          "label": "脆裂骨平台",
+          "pivot": [
+            8,
+            8
+          ],
+          "frames": [
+            {
+              "state": "intact",
+              "rect": [
+                160,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "cracked",
+              "rect": [
+                176,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "collapse",
+              "rect": [
+                192,
+                0,
+                16,
+                16
+              ]
+            }
+          ]
+        },
+        "orange": {
+          "label": "小橘子",
+          "pivot": [
+            8,
+            8
+          ],
+          "frames": [
+            {
+              "state": "idle",
+              "rect": [
+                208,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "glint",
+              "rect": [
+                224,
+                0,
+                16,
+                16
+              ]
+            }
+          ]
+        },
+        "candle": {
+          "label": "烛台",
+          "pivot": [
+            8,
+            8
+          ],
+          "frames": [
+            {
+              "state": "unlit",
+              "rect": [
+                0,
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "flame_1",
+              "rect": [
+                16,
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "flame_2",
+              "rect": [
+                32,
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "flame_3",
+              "rect": [
+                48,
+                16,
+                16,
+                16
+              ]
+            }
+          ]
+        },
+        "teeth_gate": {
+          "label": "鲸齿闸门",
+          "pivot": [
+            8,
+            8
+          ],
+          "frames": [
+            {
+              "state": "upper",
+              "rect": [
+                64,
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "state": "lower",
+              "rect": [
+                80,
+                16,
+                16,
+                16
+              ]
+            }
+          ]
+        },
+        "heavy_hatch": {
+          "label": "重型活板门",
+          "pivot": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "state": "locked",
+              "rect": [
+                0,
+                32,
+                32,
+                32
+              ]
+            },
+            {
+              "state": "loose",
+              "rect": [
+                32,
+                32,
+                32,
+                32
+              ]
+            }
+          ]
+        },
+        "rust_anchor": {
+          "label": "生锈船锚",
+          "pivot": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "state": "locked",
+              "rect": [
+                64,
+                32,
+                32,
+                32
+              ]
+            },
+            {
+              "state": "loose",
+              "rect": [
+                96,
+                32,
+                32,
+                32
+              ]
+            }
+          ]
+        },
+        "altar_white": {
+          "label": "白光祭坛",
+          "pivot": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "state": "rest",
+              "rect": [
+                128,
+                32,
+                32,
+                32
+              ]
+            },
+            {
+              "state": "pulse",
+              "rect": [
+                160,
+                32,
+                32,
+                32
+              ]
+            }
+          ]
+        },
+        "altar_blood": {
+          "label": "血蚀祭坛",
+          "pivot": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "state": "rest",
+              "rect": [
+                192,
+                32,
+                32,
+                32
+              ]
+            },
+            {
+              "state": "pulse",
+              "rect": [
+                224,
+                32,
+                32,
+                32
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "hud_icons_sheet": {
+      "image": "hud_icons_sheet.png",
+      "size": [
+        96,
+        64
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "groups": {
+        "health": {
+          "frames": {
+            "full": {
+              "rect": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "half": {
+              "rect": [
+                16,
+                0,
+                16,
+                16
+              ]
+            },
+            "empty": {
+              "rect": [
+                32,
+                0,
+                16,
+                16
+              ]
+            },
+            "shield_full": {
+              "rect": [
+                48,
+                0,
+                16,
+                16
+              ]
+            },
+            "shield_half": {
+              "rect": [
+                64,
+                0,
+                16,
+                16
+              ]
+            },
+            "flash": {
+              "rect": [
+                80,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "copy_key": "hud.health",
+          "label": {
+            "en": "Hearts",
+            "zh_CN": "生命"
+          }
+        },
+        "shrimp": {
+          "frames": {
+            "locked": {
+              "rect": [
+                0,
+                16,
+                16,
+                16
+              ]
+            },
+            "ready": {
+              "rect": [
+                16,
+                16,
+                16,
+                16
+              ]
+            },
+            "active": {
+              "rect": [
+                32,
+                16,
+                16,
+                16
+              ]
+            }
+          },
+          "copy_key": "ability.shrimp",
+          "label": {
+            "en": "Pistol shrimp",
+            "zh_CN": "手枪虾"
+          }
+        },
+        "puffer": {
+          "frames": {
+            "locked": {
+              "rect": [
+                48,
+                16,
+                16,
+                16
+              ]
+            },
+            "ready": {
+              "rect": [
+                64,
+                16,
+                16,
+                16
+              ]
+            },
+            "active": {
+              "rect": [
+                80,
+                16,
+                16,
+                16
+              ]
+            }
+          },
+          "copy_key": "ability.puffer",
+          "label": {
+            "en": "Pufferfish",
+            "zh_CN": "河豚"
+          }
+        },
+        "octopus": {
+          "frames": {
+            "locked": {
+              "rect": [
+                0,
+                32,
+                16,
+                16
+              ]
+            },
+            "ready": {
+              "rect": [
+                16,
+                32,
+                16,
+                16
+              ]
+            },
+            "active": {
+              "rect": [
+                32,
+                32,
+                16,
+                16
+              ]
+            }
+          },
+          "copy_key": "ability.octopus",
+          "label": {
+            "en": "Octopus",
+            "zh_CN": "章鱼"
+          }
+        },
+        "orange": {
+          "frames": {
+            "idle": {
+              "rect": [
+                48,
+                32,
+                16,
+                16
+              ]
+            },
+            "glint": {
+              "rect": [
+                64,
+                32,
+                16,
+                16
+              ]
+            }
+          },
+          "label": {
+            "en": "Orange",
+            "zh_CN": "橘子"
+          }
+        },
+        "memory": {
+          "frames": {
+            "idle": {
+              "rect": [
+                80,
+                32,
+                16,
+                16
+              ]
+            },
+            "glint": {
+              "rect": [
+                0,
+                48,
+                16,
+                16
+              ]
+            }
+          },
+          "label": {
+            "en": "Memory fragment",
+            "zh_CN": "记忆碎片"
+          }
+        },
+        "system": {
+          "frames": {
+            "en": {
+              "rect": [
+                16,
+                48,
+                16,
+                16
+              ],
+              "label": {
+                "en": "English",
+                "zh_CN": "English"
+              }
+            },
+            "zh": {
+              "rect": [
+                32,
+                48,
+                16,
+                16
+              ],
+              "label": {
+                "en": "简体中文",
+                "zh_CN": "简体中文"
+              }
+            },
+            "volume_on": {
+              "rect": [
+                48,
+                48,
+                16,
+                16
+              ],
+              "label": {
+                "en": "Sound on",
+                "zh_CN": "声音开"
+              }
+            },
+            "volume_off": {
+              "rect": [
+                64,
+                48,
+                16,
+                16
+              ],
+              "label": {
+                "en": "Sound off",
+                "zh_CN": "声音关"
+              }
+            },
+            "reset_r": {
+              "rect": [
+                80,
+                48,
+                16,
+                16
+              ],
+              "label": {
+                "en": "Reset room",
+                "zh_CN": "重置本房"
+              }
+            }
+          }
+        }
+      }
+    },
+    "fluid_water_acid_sheet": {
+      "image": "fluid_water_acid_sheet.png",
+      "size": [
+        80,
+        32
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "water": {
+        "row": 0,
+        "fps": 6
+      },
+      "acid": {
+        "row": 1,
+        "fps": 5
+      },
+      "surface_columns": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "body_column": 4
+    },
+    "wall_2x2_autotile_sheet": {
+      "image": "wall_2x2_autotile_sheet.png",
+      "size": [
+        320,
+        160
+      ],
+      "materials": {
+        "hard_bone": [
+          0,
+          0
+        ],
+        "soft_flesh": [
+          10,
+          0
+        ],
+        "slick_hard": [
+          0,
+          5
+        ],
+        "mucus_soft": [
+          10,
+          5
+        ]
+      },
+      "cell_size": [
+        16,
+        16
+      ],
+      "neighbors": [
+        "top_side",
+        "top_right_corner",
+        "right_side",
+        "bottom_right_corner",
+        "bottom_side",
+        "bottom_left_corner",
+        "left_side",
+        "top_left_corner"
+      ],
+      "mask_cells": {
+        "28": [
+          0,
+          0
+        ],
+        "124": [
+          1,
+          0
+        ],
+        "112": [
+          2,
+          0
+        ],
+        "31": [
+          0,
+          1
+        ],
+        "255": [
+          1,
+          1
+        ],
+        "241": [
+          2,
+          1
+        ],
+        "7": [
+          0,
+          2
+        ],
+        "199": [
+          1,
+          2
+        ],
+        "193": [
+          2,
+          2
+        ],
+        "0": [
+          3,
+          0
+        ],
+        "1": [
+          4,
+          0
+        ],
+        "4": [
+          5,
+          0
+        ],
+        "5": [
+          6,
+          0
+        ],
+        "16": [
+          7,
+          0
+        ],
+        "17": [
+          8,
+          0
+        ],
+        "20": [
+          9,
+          0
+        ],
+        "21": [
+          3,
+          1
+        ],
+        "23": [
+          4,
+          1
+        ],
+        "29": [
+          5,
+          1
+        ],
+        "64": [
+          6,
+          1
+        ],
+        "65": [
+          7,
+          1
+        ],
+        "68": [
+          8,
+          1
+        ],
+        "69": [
+          9,
+          1
+        ],
+        "71": [
+          3,
+          2
+        ],
+        "80": [
+          4,
+          2
+        ],
+        "81": [
+          5,
+          2
+        ],
+        "84": [
+          6,
+          2
+        ],
+        "85": [
+          7,
+          2
+        ],
+        "87": [
+          8,
+          2
+        ],
+        "92": [
+          9,
+          2
+        ],
+        "93": [
+          0,
+          3
+        ],
+        "95": [
+          1,
+          3
+        ],
+        "113": [
+          2,
+          3
+        ],
+        "116": [
+          3,
+          3
+        ],
+        "117": [
+          4,
+          3
+        ],
+        "119": [
+          5,
+          3
+        ],
+        "125": [
+          6,
+          3
+        ],
+        "127": [
+          7,
+          3
+        ],
+        "197": [
+          8,
+          3
+        ],
+        "209": [
+          9,
+          3
+        ],
+        "213": [
+          0,
+          4
+        ],
+        "215": [
+          1,
+          4
+        ],
+        "221": [
+          2,
+          4
+        ],
+        "223": [
+          3,
+          4
+        ],
+        "245": [
+          4,
+          4
+        ],
+        "247": [
+          5,
+          4
+        ],
+        "253": [
+          6,
+          4
+        ]
+      }
+    },
+    "abyss_eye_socket": {
+      "image": "abyss_eye_socket.png",
+      "size": [
+        64,
+        40
+      ]
+    },
+    "abyss_eye_pupil": {
+      "image": "abyss_eye_pupil.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "whale_requiem_title_logo": {
+      "image": "whale_requiem_title_logo.png",
+      "size": [
+        320,
+        96
+      ]
+    }
+  }
+}

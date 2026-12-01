@@ -1,3 +1,4 @@
+import { tr } from './requiem-i18n.js';
 import { dimensions, flow } from './instruments.js';
 const names = { organ: '经络风琴', hold: '压舱沙盘', carving: '航海拓片' };
 const help = {
@@ -30,9 +31,9 @@ export function mountInstrument(host, game, act, close) {
     kind = board.kind;
   host.innerHTML =
     '<div class="rq-instrument"><div class="rq-paper-head"><div><small></small><h2></h2></div><button data-close>收起 ×</button></div><p></p><div class="rq-board-wrap"><div class="rq-board"></div></div><div class="rq-board-actions"><span></span><button data-undo>撤回一步 Z</button><button data-restart>复原盘面</button></div></div>';
-  host.querySelector('h2').textContent = board.title;
-  host.querySelector('small').textContent = names[kind];
-  host.querySelector('p').textContent = help[kind];
+  host.querySelector('h2').textContent = tr(board.title);
+  host.querySelector('small').textContent = tr(names[kind]);
+  host.querySelector('p').textContent = tr(help[kind]);
   const grid = host.querySelector('.rq-board'),
     counter = host.querySelector('.rq-board-actions span');
   grid.classList.add('rq-' + kind);
@@ -62,7 +63,10 @@ export function mountInstrument(host, game, act, close) {
       const i = y * w + x,
         el = cell('button', 'rq-cell', '');
       el.dataset.cell = i;
-      el.setAttribute('aria-label', `第 ${y + 1} 行第 ${x + 1} 列`);
+      el.setAttribute(
+        'aria-label',
+        tr(`第 ${y + 1} 行第 ${x + 1} 列`, `Row ${y + 1}, column ${x + 1}`),
+      );
       cells.push(el);
     }
   }
@@ -103,10 +107,10 @@ export function mountInstrument(host, game, act, close) {
     });
     counter.textContent =
       kind === 'organ'
-        ? `通气 ${stream.filled.size} / ${board.pipes.filter(Boolean).length}`
+        ? `${tr('通气', 'Flow')} ${stream.filled.size} / ${board.pipes.filter(Boolean).length}`
         : kind === 'hold'
-          ? `归位 ${board.targets.filter((i) => state.boxes.includes(i)).length} / ${board.targets.length}`
-          : '拓印会在图案吻合时显现';
+          ? `${tr('归位', 'Docked')} ${board.targets.filter((i) => state.boxes.includes(i)).length} / ${board.targets.length}`
+          : tr('拓印会在图案吻合时显现');
   }
   function change(a) {
     act(a);

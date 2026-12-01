@@ -1,0 +1,672 @@
+{
+  "default_locale": "en",
+  "strings": {
+    "ui.title": {
+      "en": "Whale Requiem",
+      "zh_CN": "鲸魂曲"
+    },
+    "ui.start": {
+      "en": "Start",
+      "zh_CN": "开始"
+    },
+    "ui.continue": {
+      "en": "Continue",
+      "zh_CN": "继续游戏"
+    },
+    "ui.pause": {
+      "en": "Paused",
+      "zh_CN": "已暂停"
+    },
+    "ui.resume": {
+      "en": "Resume",
+      "zh_CN": "继续"
+    },
+    "ui.controls": {
+      "en": "Controls",
+      "zh_CN": "操作"
+    },
+    "ui.settings": {
+      "en": "Settings",
+      "zh_CN": "设置"
+    },
+    "ui.language": {
+      "en": "Language",
+      "zh_CN": "语言"
+    },
+    "ui.english": {
+      "en": "English",
+      "zh_CN": "English"
+    },
+    "ui.chinese": {
+      "en": "简体中文",
+      "zh_CN": "简体中文"
+    },
+    "ui.back": {
+      "en": "Back",
+      "zh_CN": "返回"
+    },
+    "ui.reset_room": {
+      "en": "Reset room",
+      "zh_CN": "重置本房"
+    },
+    "ui.title_screen": {
+      "en": "Title screen",
+      "zh_CN": "标题画面"
+    },
+    "ui.return_title": {
+      "en": "Return to title?",
+      "zh_CN": "返回标题画面？"
+    },
+    "ui.since_altar": {
+      "en": "Progress since your last save will be lost.",
+      "zh_CN": "上次存档后的进度将丢失。"
+    },
+    "ui.stay": {
+      "en": "Keep playing",
+      "zh_CN": "继续游戏"
+    },
+    "ui.credits": {
+      "en": "Credits",
+      "zh_CN": "制作人员"
+    },
+    "ui.quit": {
+      "en": "Quit",
+      "zh_CN": "退出游戏"
+    },
+    "ui.retry": {
+      "en": "Try again",
+      "zh_CN": "重试"
+    },
+    "ui.save_failed": {
+      "en": "Couldn't save your progress.",
+      "zh_CN": "进度保存失败。"
+    },
+    "ui.load_failed": {
+      "en": "Couldn't load your save.",
+      "zh_CN": "存档读取失败。"
+    },
+    "ui.end": {
+      "en": "The End",
+      "zh_CN": "终"
+    },
+    "controls.move": {
+      "en": "Move",
+      "zh_CN": "移动"
+    },
+    "controls.jump": {
+      "en": "Jump",
+      "zh_CN": "跳跃"
+    },
+    "controls.aim": {
+      "en": "Aim the claw",
+      "zh_CN": "瞄准虾钳"
+    },
+    "controls.fire": {
+      "en": "Fire the claw",
+      "zh_CN": "虾钳轰击"
+    },
+    "controls.inflate": {
+      "en": "Inflate / deflate",
+      "zh_CN": "鼓起／收身"
+    },
+    "controls.cling": {
+      "en": "Grip (hold)",
+      "zh_CN": "吸附（按住）"
+    },
+    "controls.climb": {
+      "en": "Climb",
+      "zh_CN": "沿墙爬行"
+    },
+    "controls.interact": {
+      "en": "Interact",
+      "zh_CN": "互动"
+    },
+    "controls.reset": {
+      "en": "Reset room",
+      "zh_CN": "重置本房"
+    },
+    "ability.shrimp": {
+      "en": "Pistol shrimp",
+      "zh_CN": "手枪虾"
+    },
+    "ability.puffer": {
+      "en": "Pufferfish",
+      "zh_CN": "河豚"
+    },
+    "ability.octopus": {
+      "en": "Octopus",
+      "zh_CN": "章鱼"
+    },
+    "hud.health": {
+      "en": "Hearts",
+      "zh_CN": "生命"
+    },
+    "hud.health_value": {
+      "en": "Hearts: {current} / {max}",
+      "zh_CN": "生命：{current}／{max}"
+    },
+    "mouth.move": {
+      "en": "{move} to walk.",
+      "zh_CN": "{move} 行走。"
+    },
+    "mouth.jump": {
+      "en": "{jump} to jump.",
+      "zh_CN": "{jump} 跳跃。"
+    },
+    "mouth.box": {
+      "en": "Walk into the box to push it.",
+      "zh_CN": "抵住箱子，往前走就能推动它。"
+    },
+    "mouth.teeth": {
+      "en": "Watch for the gap between bites.",
+      "zh_CN": "等鲸齿张开再走。"
+    },
+    "mouth.fall": {
+      "en": "A missed jump costs no hearts.",
+      "zh_CN": "跳空不会扣心。"
+    },
+    "mouth.bone": {
+      "en": "Fish bones cost one heart.",
+      "zh_CN": "碰到鱼骨刺会掉一颗心。"
+    },
+    "mouth.safe": {
+      "en": "You'll return to the last safe spot you stood on.",
+      "zh_CN": "你会回到上一个踩过的安全落脚点。"
+    },
+    "stomach.aim": {
+      "en": "Aim with the mouse. Press {fire} to fire.",
+      "zh_CN": "移动鼠标瞄准，按{fire}轰击。"
+    },
+    "stomach.recoil": {
+      "en": "Aim down and fire to launch upward.",
+      "zh_CN": "瞄准下方轰击，就能向上弹起。"
+    },
+    "stomach.brittle": {
+      "en": "Get close. Fire at the crack.",
+      "zh_CN": "靠近裂纹，朝它轰击。"
+    },
+    "stomach.bone": {
+      "en": "Bone kicks you back harder than air.",
+      "zh_CN": "打在硬骨上，比打空气弹得更远。"
+    },
+    "stomach.soft": {
+      "en": "Soft flesh absorbs the blast.",
+      "zh_CN": "软肉会吸收冲击。"
+    },
+    "stomach.air": {
+      "en": "You get one blast against air before you land.",
+      "zh_CN": "落地前只能朝空气借力一次。"
+    },
+    "stomach.cliff": {
+      "en": "Step off first. Save the blast for the gap.",
+      "zh_CN": "先走下断崖，留一发反冲过沟。"
+    },
+    "stomach.brush": {
+      "en": "Brushing a wall won't restore your air blast.",
+      "zh_CN": "擦墙不会恢复空中反冲。"
+    },
+    "stomach.plates": {
+      "en": "Both plates need weight at the same time.",
+      "zh_CN": "两块压板要同时压住。"
+    },
+    "stomach.box_shot": {
+      "en": "A blast sends you and the box in opposite directions.",
+      "zh_CN": "一发轰击能让你和箱子朝相反方向移动。"
+    },
+    "stomach.reset": {
+      "en": "Box stuck? {reset} resets this room.",
+      "zh_CN": "箱子推死了？按 {reset} 重置本房。"
+    },
+    "stomach.salt": {
+      "en": "Push the salt block into the acid to raise the raft.",
+      "zh_CN": "把盐块推入胃酸，液面会托起浮板。"
+    },
+    "stomach.orange": {
+      "en": "An orange restores one heart.",
+      "zh_CN": "一颗橘子回一颗心。"
+    },
+    "stomach.candle": {
+      "en": "The shrimp's flash can light a wick.",
+      "zh_CN": "虾钳的闪光可以点燃烛芯。"
+    },
+    "stomach.candle_door": {
+      "en": "Light every candle in this room.",
+      "zh_CN": "点亮房间里的所有蜡烛。"
+    },
+    "lung.toggle": {
+      "en": "Press {inflate} to puff up. Press it again to deflate.",
+      "zh_CN": "按 {inflate} 鼓起，再按一次收身。"
+    },
+    "lung.lift": {
+      "en": "Puff up in the rising air.",
+      "zh_CN": "在上升气流里鼓起来。"
+    },
+    "lung.land": {
+      "en": "Deflate to drop out of the current.",
+      "zh_CN": "收身就能落出气流。"
+    },
+    "lung.drift": {
+      "en": "Puff up in midair to slow your fall.",
+      "zh_CN": "在空中鼓起，能让自己慢慢落下。"
+    },
+    "lung.glide": {
+      "en": "Fire sideways while inflated to drift farther.",
+      "zh_CN": "鼓起后向侧面轰击，能在空中漂得更远。"
+    },
+    "lung.vent": {
+      "en": "Block one vent and watch the other.",
+      "zh_CN": "堵住一个风口，看看另一个。"
+    },
+    "lung.narrow": {
+      "en": "Deflate to fit through the gap.",
+      "zh_CN": "收身才能穿过窄缝。"
+    },
+    "lung.acid": {
+      "en": "While inflated, stomach acid can't hurt you.",
+      "zh_CN": "鼓起时，胃酸伤不到你。"
+    },
+    "lung.spines": {
+      "en": "While inflated, fish bones cost half a heart.",
+      "zh_CN": "鼓起时，碰到鱼骨刺只掉半颗心。"
+    },
+    "lung.water": {
+      "en": "You can walk along the bottom in clear water.",
+      "zh_CN": "在清水里可以沿着水底走。"
+    },
+    "lung.float": {
+      "en": "Puff up underwater and you'll float straight up.",
+      "zh_CN": "在水下鼓起，就会径直上浮。"
+    },
+    "lung.deep": {
+      "en": "Start deeper to rise higher above the water.",
+      "zh_CN": "鼓起的位置越深，跃出水面就越高。"
+    },
+    "heart.grip": {
+      "en": "Hold {cling} against a rough wall to grip it.",
+      "zh_CN": "贴近粗糙墙面，按住 {cling} 吸附。"
+    },
+    "heart.climb": {
+      "en": "Hold {cling} and use {vertical} to climb.",
+      "zh_CN": "按住 {cling}，用 {vertical} 爬上爬下。"
+    },
+    "heart.ceiling": {
+      "en": "Hold {cling} under the ceiling and move across.",
+      "zh_CN": "在粗糙的天花板下按住 {cling}，可以倒吊着横移。"
+    },
+    "heart.release": {
+      "en": "Release {cling} to let go.",
+      "zh_CN": "松开 {cling} 就会脱离。"
+    },
+    "heart.slick": {
+      "en": "The suckers slip on slime.",
+      "zh_CN": "吸盘碰到黏液会打滑。"
+    },
+    "heart.deflate": {
+      "en": "Deflate before using the octopus.",
+      "zh_CN": "先收身，再用章鱼吸附。"
+    },
+    "heart.drag": {
+      "en": "Hold {cling} beside the box and walk backward.",
+      "zh_CN": "贴着箱子按住 {cling}，往后走就能拉箱。"
+    },
+    "heart.plug": {
+      "en": "Grip the loose bone and pull it free.",
+      "zh_CN": "吸住松动的骨栓，把它拔出来。"
+    },
+    "heart.lever": {
+      "en": "Grip the lever and pull.",
+      "zh_CN": "吸住拉杆，向后拉。"
+    },
+    "heart.pulse": {
+      "en": "Watch the wall move with each heartbeat.",
+      "zh_CN": "留意墙壁随心跳收缩的节奏。"
+    },
+    "heart.load": {
+      "en": "Keep your grip on the weight. Use recoil for a stronger pull.",
+      "zh_CN": "吸牢重物，借虾钳反冲用力拉。"
+    },
+    "brain.bridge": {
+      "en": "The bridge in the reflection can hold you.",
+      "zh_CN": "倒影里的桥能托住你。"
+    },
+    "brain.rule": {
+      "en": "What you can see is real. The reflection reveals what you can't see.",
+      "zh_CN": "眼前看得见的都是真的，倒影还能照出隐藏的东西。"
+    },
+    "brain.wall": {
+      "en": "Fire where the bone wall appears in the reflection.",
+      "zh_CN": "对准倒影里骨壁对应的位置轰击。"
+    },
+    "brain.wind": {
+      "en": "Puff up where the reflection shows rising air.",
+      "zh_CN": "在倒影里上升气流对应的位置鼓起。"
+    },
+    "brain.candle": {
+      "en": "Aim for the wick you can see in the reflection.",
+      "zh_CN": "瞄准倒影里烛芯对应的位置。"
+    },
+    "return.head": {
+      "en": "Dodge the head. The body passes through you.",
+      "zh_CN": "躲开鲸魂的头，身体可以穿过。"
+    },
+    "return.powers": {
+      "en": "Your spirits' gifts still work.",
+      "zh_CN": "三位灵体给你的力量都还在。"
+    },
+    "return.exit": {
+      "en": "Daylight between the teeth. Break through.",
+      "zh_CN": "牙缝里有天光。破开鲸齿。"
+    },
+    "altar.name": {
+      "en": "Altar",
+      "zh_CN": "祭坛"
+    },
+    "altar.rest": {
+      "en": "Rest",
+      "zh_CN": "休息"
+    },
+    "altar.spirit": {
+      "en": "Reach out",
+      "zh_CN": "伸手"
+    },
+    "altar.saved": {
+      "en": "Progress saved",
+      "zh_CN": "进度已保存"
+    },
+    "altar.full": {
+      "en": "Hearts restored",
+      "zh_CN": "生命已回满"
+    },
+    "altar.respawn": {
+      "en": "Back at the altar",
+      "zh_CN": "已回到祭坛"
+    },
+    "altar.white": {
+      "en": "A statue lit by white light.",
+      "zh_CN": "白光笼罩着神像。"
+    },
+    "altar.red": {
+      "en": "The same statue stands in red light.",
+      "zh_CN": "同一尊神像笼罩在红光里。"
+    },
+    "act.01": {
+      "en": "Daylight slips between the teeth.",
+      "zh_CN": "牙缝里透进一线天光。"
+    },
+    "act.02": {
+      "en": "A shrimp skeleton lies in the white light.",
+      "zh_CN": "虾的骨骸留在白光里。"
+    },
+    "act.03": {
+      "en": "The great eye follows you.",
+      "zh_CN": "那只巨眼一直看着你。"
+    },
+    "act.04": {
+      "en": "The walls draw in with each beat.",
+      "zh_CN": "每一声心跳，墙壁都跟着收紧。"
+    },
+    "act.05": {
+      "en": "Below the dream, the altar glows red.",
+      "zh_CN": "梦境下方，祭坛泛着红光。"
+    },
+    "act.06": {
+      "en": "Three skeletons stay behind.",
+      "zh_CN": "三具骨骸留在了鲸腹。"
+    }
+  },
+  "phrases": {
+    "一线天光": "A Sliver of Daylight",
+    "海水退下以后，白布还在风里动。沿着光往里走。": "The tide has gone out. Follow the light past the fluttering white cloth.",
+    "象牙钟摆": "Ivory Pendulum",
+    "牙根相合时，等它吐出一口气。牙间有落脚的小骨台。": "Wait for the jaws to part. Small bone ledges lie between the teeth.",
+    "仰望颅窗": "Skull Window",
+    "壁上那扇高窗里，有一团光在睡觉。": "Something luminous sleeps beyond the high window.",
+    "退潮的舌脊": "Ebbtide Ridge",
+    "退路在蠕动。把骨箱留在凹下去的齿印上。": "The way back is stirring. Leave the crate on the sunken tooth mark.",
+    "献鲸行列": "The Offering",
+    "壁上每一双手都向上托着什么。": "Every pair of hands in the mural holds something aloft.",
+    "举灯人的队列": "The Lampbearers",
+    "搁浅的救生艇": "Stranded Lifeboat",
+    "漂下来的骨箱能固定船闸。船腹里的两段断桥高度不同。": "Drifting bone crates hold the lock open. The two broken bridges sit at different heights.",
+    "第一祭坛 · 空壳": "First Altar · Empty Shell",
+    "靠近熄灭的祭坛。虾光会被硬骨送回来。": "Approach the dark altar. Hard bone reflects the shrimp’s blast.",
+    "双芯灯窟": "Twin Wicks",
+    "两根灯芯连向同一扇门。虾光可以穿过灯火。": "Both wicks lead to one door. A claw flash travels through flame.",
+    "灯油回路": "Lamp Oil Circuit",
+    "留枪断崖": "Gunwale Drop",
+    "救生圈比崖沿低。让身体先落下，再向来路射击。": "The life ring hangs below the cliff. Drop first, then fire behind you.",
+    "盐的重量": "The Weight of Salt",
+    "把盐送进酸池。留意被液面托起的木板。卡住时按 R 复位。": "Push the salt into the acid and watch the raft rise. Press R if it gets stuck.",
+    "压舱盐仓": "Salt Ballast",
+    "一枪双响": "Double Report",
+    "两枚踏印只为彼此保留一拍。贝壳上有一处擦亮的枪痕。": "Each plate holds its beat for just an instant. A shot has polished a spot on the shell.",
+    "熄灯人的暗廊": "Lamplighter’s Passage",
+    "墙缝里漏出一线橘色。循着烛烟找路。": "Orange light seeps from a crack. Follow the candle smoke.",
+    "胃底分洪堰": "Stomach Spillway",
+    "下层是酸，上层的肋骨能把你送过断口。": "Acid pools below. Use the ribs above to cross the gap.",
+    "错层分洪": "Split-level Sluice",
+    "搁骨潮仓": "Ossuary Hold",
+    "两座仓各有一根灯芯。断桅的背光侧还有一道裂缝。": "Each hold has a wick. Another crack hides behind the broken mast.",
+    "第二祭坛 · 风铃": "Second Altar · Wind Chime",
+    "按 E 鼓起或收身。圆滚滚的身体会把风接住。": "Press E to inflate or deflate. A round body catches the wind.",
+    "一吸一呼": "One Breath",
+    "跟风抬升，到了横向支流再向右。": "Ride the updraft, then turn right into the side current.",
+    "支气管风琴": "Bronchial Organ",
+    "一格咽峡": "Narrow Throat",
+    "鼓起可以撑开瓣膜。走进一格高的骨环，要收身。": "Inflate to open the valve. Deflate to fit through the low bone ring.",
+    "无风之渊": "Still Air",
+    "深处没有风。起跳后鼓起，越过最高点再向后开钳。": "No wind reaches this deep. Jump, inflate and fire behind you after the apex.",
+    "清水双槽井": "Twin Cisterns",
+    "白布挂在深槽上。先收身沉底，等气泡超过头顶再鼓起。": "White cloth hangs above the deep shaft. Sink until the bubbles pass your head, then inflate.",
+    "测深人的铅锤": "The Sounding Lead",
+    "三通旁路": "Three-way Bypass",
+    "膨起的身体正好堵住侧孔。看另一支气流怎样托起骨箱。": "Plug the side vent with your inflated body. Watch the other current lift the crate.",
+    "逆风簧片": "Reed Valve",
+    "顺风时张开，逆风时收拢。窄台是两次呼吸的间隔。": "Open with the wind and fold against it. The narrow ledge marks the pause between breaths.",
+    "两叶一息": "Two Reeds, One Breath",
+    "呼吸交换室": "Air Exchange",
+    "浅囊的风要经过两片肉瓣，最后才抵达深水槽。": "Wind from the shallow sac passes through two valves before reaching the deep tank.",
+    "第三祭坛 · 余脉": "Third Altar · Afterpulse",
+    "按住 Shift 贴住粗糙面，W/S 攀爬。天花上仍可横移。": "Hold Shift against a rough surface. Climb with W/S or crawl along the ceiling.",
+    "四壁切片": "Four Wall Samples",
+    "白骨弹响，软肉吞光。覆着湿膜的两面都握不牢。": "Bone rings. Flesh absorbs light. Neither coated surface will hold a sucker.",
+    "收缩期": "Systole",
+    "听两次心跳，再踏上外移的心壁。浅色血痂只能踩一次。": "Count two heartbeats before stepping onto the moving wall. Pale scabs crumble after one step.",
+    "心肌传导": "Cardiac Conduction",
+    "钉死的舱底": "Sealed Hatch",
+    "铁环只会晃动。吸住它，在不松手时借一次后坐力。": "The iron ring only rattles. Hold it fast and use the claw’s recoil.",
+    "锚塞气道": "Anchor in the Airway",
+    "锈锚后面压着整整一肺风。它与那块门板有相同的铁环。": "A lungful of wind gathers behind the rusted anchor. Its ring matches the hatch.",
+    "凹槽里的骨栓": "Bone in the Socket",
+    "骨箱右边是死角。用吸盘贴住，朝后走三步。": "The crate is trapped on the right. Grip it and take three steps back.",
+    "旧船肋间": "Between the Ship’s Ribs",
+    "倒悬的钟舌": "Hanging Clapper",
+    "拉杆生在横梁底下。贴上去，沿天花找到它。": "The lever hangs under the beam. Grip the ceiling and crawl to it.",
+    "倒悬的送祭船": "The Inverted Barge",
+    "送葬船的配重": "Funeral Counterweight",
+    "浅沟里的箱子必须留在手边。贴住它，向来路开钳。": "Keep the crate within reach in the shallow ditch. Grip it and fire behind you.",
+    "镜湖初照": "First Reflection",
+    "镜背的火种": "Fire Behind the Glass",
+    "水下的灯芯还冷着。抬起枪，对准它在空气里的位置。": "The submerged wick is cold. Aim at its reflection in the air.",
+    "镜背的鲸": "The Whale Behind the Glass",
+    "反写的呼吸": "Breath in Reverse",
+    "下层白骨吹出的风，正托住上层的梦。": "Wind from the bones below holds up the dream above.",
+    "回流的肋笛": "The Returning Flute",
+    "三灵校音": "Three Spirits in Tune",
+    "堵住镜口，攀上软梁，点亮悬灯。三条脉络在闸门相遇。": "Plug the mirrored vent, climb the soft beam and light the lamp. Three channels meet at the gate.",
+    "骨的负形": "Negative Space",
+    "发亮的是镜下的骨缝。试着在它的倒影上借力，再回到上层。": "The bone seam glows beneath the mirror. Recoil from its reflection to reach the upper level.",
+    "沉梦之核": "Kernel of Sleep",
+    "神像没有眼睛。整条鲸替它做了一个梦。": "The statue has no eyes. The whole whale dreams for it.",
+    "剥落的颅窗": "Falling Skull Window",
+    "光从裂纹里向内倾倒。": "Light spills inward through the cracks.",
+    "最后一次收缩": "One Last Contraction",
+    "章鱼在你背后握紧了心壁。": "Behind you, the octopus grips the heart wall.",
+    "肋骨风暴": "Rib Storm",
+    "河豚迎着气流鼓起，拦住了那颗头颅。": "The puffer swells into the current and blocks the skull.",
+    "干涸的盐坞": "Dry Salt Dock",
+    "酸海退尽，盐粒像雪一样往上飞。": "The acid sea has drained. Salt rises like snow.",
+    "空壳的回音": "Echo of the Empty Shell",
+    "一声熟悉的钳响从背后传来。": "A familiar claw snaps behind you.",
+    "鲸口以外": "Beyond the Mouth",
+    "对着系白布的门牙，打出最后一发光。": "Fire one last shot at the tooth tied with white cloth.",
+    "鲸腹橘圃": "Orange Grove",
+    "曾有人在这里种过橘树。": "Someone once planted orange trees here.",
+    "果核里的春天": "Spring in the Seed",
+    "齿冠密室": "Crown Chamber",
+    "在硬骨井里能听见隔壁的浪。": "In the bone well you can hear the waves next door.",
+    "换齿的小船坞": "The Toothwright’s Dock",
+    "引魂灯舱": "Lantern Hold",
+    "盐渍剥落处露出点灯人的手印。": "Salt flakes away from the lamplighter’s handprint.",
+    "三盏不灭的灯": "Three Undying Flames",
+    "消失的鳃弓": "Lost Gill Arch",
+    "鲸没有鳃。是谁给它刻了这扇门？": "Whales have no gills. Who carved this door?",
+    "不属于鲸的鳃": "A Borrowed Gill",
+    "测深人之井": "Sounding Well",
+    "麻绳上的结记着当年的水深。": "The knots in the rope remember the water’s depth.",
+    "双槽船闸": "Twin Locks",
+    "无人系泊地": "Empty Mooring",
+    "钉孔连成一张没有归期的船票。": "Nail holes trace a ticket with no return date.",
+    "漂移的泊位": "Drifting Berth",
+    "螺旋耳蜗": "Spiral Cochlea",
+    "沿着螺线，第一次心跳仍困在中央。": "Follow the spiral. The first heartbeat still waits at its center.",
+    "耳蜗里留下的声音": "A Sound in the Cochlea",
+    "无面神座": "Faceless Throne",
+    "神像跪在鲸的影子面前。": "The statue kneels before the whale’s shadow.",
+    "空着的神座": "The Empty Throne",
+    "潮汐观测所": "Tide Observatory",
+    "水手替合眼的鲸记下月相。": "Sailors charted the moon for the sleeping whale.",
+    "最后的月相": "The Last Moon",
+    "口腔": "Mouth",
+    "胃囊": "Stomach",
+    "肺与气道": "Lungs",
+    "心脏": "Heart",
+    "大脑": "Brain",
+    "倒放归途": "Return",
+    "白布的一角系在门牙上。外头是海，里面也听得见浪。": "White cloth is tied to an incisor. Even in here, you can hear the sea.",
+    "第一排的人举起灯。第二排的人把鲸推离了水。": "The first row lifted their lamps. The second pushed the whale out of the water.",
+    "从井顶望出去，骨头的另一面也有日出。": "From the wellhead, the sun rises on the far side of the bone.",
+    "救生艇底刻着两个名字。一个被海水泡开，一个被小刀刮掉。": "Two names marked the lifeboat. The sea erased one. A knife scraped off the other.",
+    "最后一排的人松开了手。鲸从来没有回到海里。": "The last row let go. The whale never returned to the sea.",
+    "守灯人把橘核藏在舌下，等一个永远不会来的春天。": "The lamplighter kept a seed under his tongue, waiting for a spring that never came.",
+    "没有风时，肋骨也在轻轻响。": "Even when the wind stops, the ribs hum softly.",
+    "玻璃背面有一只合拢的眼睛。它在做谁的梦？": "An eye is closed behind the glass. Whose dream is it dreaming?",
+    "第二根灯芯照亮了一排鲸肋，每一根上都拴着船缆。": "The second wick lights a row of ribs. A mooring line is tied to each one.",
+    "还缺一段鲸歌。去无面神座或潮汐观测所修复遗迹，任选其一。": "One verse is missing. Restore either the Faceless Throne or the Tide Observatory.",
+    "还缺一段鲸歌。去消失的鳃弓或测深人之井修复遗迹，任选其一。": "One verse is missing. Restore either the Lost Gill Arch or the Sounding Well.",
+    "还缺一段鲸歌。去螺旋耳蜗或无人系泊地修复遗迹，任选其一。": "One verse is missing. Restore either the Spiral Cochlea or the Empty Mooring.",
+    "再看终章": "Replay ending",
+    "重新开始": "Start over",
+    "进入关卡工坊": "Open workshop",
+    "从一线天光重新出发？": "Return to the first sliver of daylight?",
+    "新旅程将覆盖当前浏览器里的冒险进度。": "A new journey will replace the adventure saved in this browser.",
+    "保留进度": "Keep progress",
+    "开始新旅程": "Start new journey",
+    "潮声回来了": "The Tide Returns",
+    "小河马踏上白布尽头的沙滩。海风从空空的领巾下穿过。": "The little hippo steps onto the sand where the white cloth ends. A sea breeze slips beneath the empty scarf.",
+    "在它身后，三副小小的骨头，替鲸守住了最后一个梦。": "Behind it, three little skeletons keep watch over the whale’s last dream.",
+    "旅程时长": "Journey time",
+    "走过的房间": "Rooms visited",
+    "复原的遗迹": "Relics restored",
+    "失足 · 受伤": "Falls · Hits",
+    "回到破梦前，继续探索": "Explore before the awakening",
+    "返回关卡工坊": "Return to workshop",
+    "回到标题": "Title screen",
+    "回到工坊": "Workshop",
+    "鲸腹海图": "Whale atlas",
+    "实心是已踏足的房间。菱形密室的另一端，会通往熟悉的地方。": "Filled rooms have been visited. Diamond-shaped secret rooms connect to familiar places.",
+    "动作与机关": "Controls and mechanisms",
+    "A / D · 空格": "A / D · Space",
+    "行走、跳跃。松开空格可以提早落下。": "Walk and jump. Release Space to cut your jump short.",
+    "鼠标左键": "Left mouse button",
+    "虾钳朝指针最近的八方向开火。硬面反冲五格，打空气三格，每次滞空留一枪。": "Aim in eight directions. Recoil travels five tiles off hard surfaces or three off air. You get one air blast per jump.",
+    "切换河豚。借风、免酸，在水底鼓起跃出水面。": "Inflate to catch wind or resist acid. Inflate underwater to breach the surface.",
+    "长按 Shift": "Hold Shift",
+    "吸附粗糙墙顶、拉箱、拉杆。W/S 沿墙爬，A/D 在顶上移动。重物需要同时开钳。": "Grip rough walls, ceilings, crates and levers. Use W/S on walls and A/D on ceilings. Fire while gripping to yank heavy objects.",
+    "读壁画或进入近旁的密道。": "Inspect a mural or enter a nearby secret passage.",
+    "复位本房、查看海图、暂停。受伤回到亲自站过的安全点，祭坛回满三心。": "Reset this room, open the atlas or pause. A hit returns you to safe footing. Altars restore all three hearts.",
+    "潮声暂歇": "Paused",
+    "动作与机关 H": "Controls H",
+    "鲸腹海图 M": "Atlas M",
+    "关闭声音": "Mute",
+    "开启声音": "Unmute",
+    "经络风琴": "Channel organ",
+    "压舱沙盘": "Ballast puzzle",
+    "航海拓片": "Nautical rubbing",
+    "收起 ×": "Close ×",
+    "撤回一步 Z": "Undo Z",
+    "复原盘面": "Reset board",
+    "转动管节，把每一支细管接回发光的源头。所有管口都要闭合。": "Rotate the pipes to connect every branch to the glowing source. Seal every open end.",
+    "方向键或 WASD 推动骨箱，把每只箱子留在铜环上。一次只能推一只。": "Use the arrows or WASD to push one crate at a time. Leave each crate on a brass ring.",
+    "数字是这一行或列连续亮格的长度，按顺序排列，两段之间至少空一格。左键涂亮，右键标空。": "Numbers give the lengths of bright runs in order. Leave a gap between runs. Left-click to fill and right-click to mark a space.",
+    "拓印会在图案吻合时显现": "Match the pattern to reveal the rubbing.",
+    "A / D 行走　·　空格跳跃　·　M 海图": "A / D to walk · Space to jump · M for the atlas",
+    "回到破梦之前。海图记着那些还没有走过的房间。": "Back before the awakening. The atlas remembers the paths still unexplored.",
+    "机关已复位，体力保留。": "Room reset. Hearts retained.",
+    "本房机关已复位。": "Room mechanisms reset.",
+    "橘子 · 恢复一心": "Orange · One heart restored",
+    "那只眼睛睁开了。回到鲸口！": "The eye has opened. Get back to the mouth!",
+    "回到落脚点。": "Back on safe footing.",
+    "白布飘起来了。向左，走出鲸口。": "The white cloth is flying. Go left, out of the whale’s mouth.",
+    "遗迹已复原": "Relic restored",
+    "虾打不碎，需章鱼按住 L 拔出": "Hold L with the octopus to pull this plug.",
+    "软肉壁无法借力": "Soft flesh absorbs the blast.",
+    "选择": "Select",
+    "画笔": "Brush",
+    "矩形": "Rectangle",
+    "填充": "Fill",
+    "橡皮": "Erase",
+    "框选": "Marquee",
+    "地形": "Terrain",
+    "机关与实体": "Objects",
+    "氛围装饰": "Scenery",
+    "软肉壁": "Soft flesh",
+    "硬骨壁": "Hard bone",
+    "脆岩": "Brittle rock",
+    "单向台": "One-way ledge",
+    "出生点": "Spawn",
+    "出口": "Exit",
+    "存档点": "Checkpoint",
+    "尖刺": "Spike",
+    "消化液": "Acid",
+    "风道": "Wind",
+    "硬骨箱": "Bone box",
+    "可溶盐块": "Salt block",
+    "漂浮板": "Float platform",
+    "延时压板": "Pressure plate",
+    "机关门": "Gate",
+    "骨刺栓": "Bone plug",
+    "祭坛蜡烛": "Candle",
+    "合闭牙齿": "Teeth",
+    "镜像轴": "Mirror line",
+    "背景巨眼": "Bg eye",
+    "火把": "Torch",
+    "蜡烛": "Candle",
+    "蘑菇": "Mushroom",
+    "藤蔓": "Vine",
+    "吊灯": "Lamp",
+    "骨骼": "Bone",
+    "舌脊": "Tongue",
+    "潮痕壁画": "Mural",
+    "清水": "Water",
+    "灵体神像": "Spirit",
+    "橘子": "Orange",
+    "巨型船锚": "Heavy anchor",
+    "沉重活板门": "Trapdoor",
+    "柔性肉瓣": "Valve",
+    "三通风口": "Vent",
+    "拉杆": "Lever",
+    "搏动平台": "Moving platform",
+    "一次性踏板": "Crumble platform",
+    "间歇酸雨": "Acid rain",
+    "覆膜墙": "Slick",
+    "藏有通道的墙": "Fake wall",
+    "镜中桥": "Mirror platform",
+    "镜中硬壁": "Mirror wall",
+    "沉睡大脑": "Brain",
+    "透光的门牙": "Final tooth",
+    "断后分身": "Spirit echo",
+    "壁画线索": "Lore",
+    "鲸魂头部": "Whale head"
+  }
+}

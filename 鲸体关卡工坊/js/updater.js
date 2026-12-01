@@ -8,6 +8,11 @@ export function isUpdatableAppPath(relPath) {
   }
   if (relPath.split('/').some((seg) => seg === '' || seg === '.' || seg === '..')) return false;
   if (UPDATABLE_ROOT_FILES.has(relPath)) return true;
+  if (
+    /^assets\/requiem\/pixel\/(?:[a-z0-9_]+\.png|pixel_manifest\.json)$/.test(relPath) ||
+    /^assets\/requiem\/audio\/[a-z0-9_]+\.ogg$/.test(relPath)
+  )
+    return true;
   if (relPath.startsWith('js/')) {
     return UPDATABLE_JS_EXTS.some((ext) => relPath.toLowerCase().endsWith(ext));
   }

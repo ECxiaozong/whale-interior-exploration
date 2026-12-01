@@ -8,6 +8,7 @@ import json
 import mimetypes
 import os
 import posixpath
+import re
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -23,6 +24,10 @@ def is_allowed_update_path(rel_path: str) -> bool:
     norm = posixpath.normpath(rel_path)
     if norm != rel_path or norm.startswith("..") or "/../" in norm:
         return False
+    if norm.startswith("assets/requiem/audio/"):
+        return bool(re.fullmatch(r"assets/requiem/audio/[a-z0-9_]+\.ogg", norm))
+    if norm.startswith("assets/requiem/pixel/"):
+        return bool(re.fullmatch(r"assets/requiem/pixel/(?:[a-z0-9_]+\.png|pixel_manifest\.json)", norm))
     if norm in ALLOWED_ROOT_FILES:
         return True
     if any(norm.startswith(prefix) for prefix in ALLOWED_PREFIXES):
@@ -58,6 +63,7 @@ mimetypes.add_type("application/javascript; charset=utf-8", ".js")
 mimetypes.add_type("application/javascript; charset=utf-8", ".mjs")
 mimetypes.add_type("text/css; charset=utf-8", ".css")
 mimetypes.add_type("application/json; charset=utf-8", ".json")
+mimetypes.add_type("audio/ogg", ".ogg")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("image/svg+xml", ".svg")
 

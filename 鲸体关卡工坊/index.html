@@ -16,25 +16,25 @@
       <div class="room-controls">
         <div class="brand">
           <span class="brand-icon" aria-hidden="true"><i></i></span>
-          <span class="brand-name">鲸体关卡工坊</span>
+          <span class="brand-name" data-zh="鲸体关卡工坊" data-en="WhaleForge">鲸体关卡工坊</span>
         </div>
+        <button id="campaignGo" class="campaign-launch">▶ 鲸魂曲完整版</button>
+        <a data-zh="5 房示范" data-en="5-room demo" id="starterGo" href="?open=samples/whale-starter.whaleforge.json" target="_blank" rel="noopener" hidden>5 房示范</a>
         <nav id="room" class="room-tabs" aria-label="房间"></nav>
         <button id="addRoom" title="新建房间" aria-label="新建房间">+</button>
-        <button id="overview" title="总览 · O" aria-pressed="false">🗺 总览</button>
+        <button data-zh="🗺 总览" data-en="🗺 Map" id="overview" title="总览 · O" aria-pressed="false">🗺 总览</button>
       </div>
       <div class="mode">
-        <button id="campaignGo" class="campaign-launch">▶ 鲸魂曲完整版</button>
-        <a id="starterGo" href="?open=samples/whale-starter.whaleforge.json" target="_blank" rel="noopener" hidden>5 房示范</a>
-        <button id="editMode">✎ 编辑</button>
+        <button id="editMode"><span data-zh="✎ 编辑" data-en="✎ Edit">✎ 编辑</span></button>
         <button id="playMode">
-          ▶ 试玩
+          <span data-zh="▶ 试玩" data-en="▶ Play">▶ 试玩</span>
           <kbd>Tab</kbd>
         </button>
       </div>
       <div class="top-actions">
         <label class="whitebox-toggle">
           <input type="checkbox" id="whitebox" />
-          白盒
+          <span data-zh="白盒" data-en="Whitebox">白盒</span>
         </label>
         <button id="assetsBtn" aria-controls="assetDrawer" aria-expanded="false">🎨 素材</button>
         <button
@@ -44,7 +44,7 @@
           title="发现工坊新版本，点击一键热更新"
           hidden
         >
-          ✨ 有新版本
+          <span data-zh="✨ 有新版本" data-en="✨ Update">✨ 有新版本</span>
         </button>
         <button
           id="syncBtn"
@@ -53,7 +53,7 @@
           aria-controls="syncDrawer"
           aria-expanded="false"
         >
-          ☁️ 团队同步<span
+          <span data-zh="☁️ 团队同步" data-en="☁ Team sync">☁️ 团队同步</span><span
             id="syncDot"
             class="sync-dot"
             role="img"
@@ -62,7 +62,7 @@
           ></span>
         </button>
         <button id="sound" aria-label="音效" aria-pressed="true" title="音效">🔊</button>
-        <button id="exportGodot">导出 Godot</button>
+        <button data-zh="导出 Godot" data-en="Export Godot" id="exportGodot">导出 Godot</button>
         <button id="undo" title="撤销">↶</button>
         <button id="redo" title="重做">↷</button>
         <button
@@ -74,16 +74,16 @@
           aria-expanded="false"
           hidden
         >
-          📌 批注<span id="atlasMarksCount" class="atlas-marks-count" hidden>0</span>
+          <span data-zh="📌 批注" data-en="📌 Notes">📌 批注</span><span id="atlasMarksCount" class="atlas-marks-count" hidden>0</span>
         </button>
-        <button id="open">打开</button>
-        <button id="save">保存</button>
+        <button data-zh="打开" data-en="Open" id="open">打开</button>
+        <button data-zh="保存" data-en="Save" id="save">保存</button>
       </div>
     </header>
     <main>
       <aside class="sidebar">
         <div class="sidebar-head">
-          <span>工具</span>
+          <span data-zh="工具" data-en="Tools">工具</span>
         </div>
         <div id="tools" class="tools"></div>
         <div id="palette"></div>
@@ -93,10 +93,11 @@
           <div>
             <strong id="roomTitle"></strong>
             <span id="dimensions" class="muted"></span>
-            <button id="resizeRoom">改尺寸</button>
-            <button id="deleteRoom">删除</button>
-            <button id="exportRoom">导出本房</button>
-            <button id="mergeRooms">合并房间</button>
+            <button id="editorLanguage" type="button" aria-label="Language / 语言">EN / 中</button>
+            <button data-zh="改尺寸" data-en="Resize" id="resizeRoom">改尺寸</button>
+            <button data-zh="删除" data-en="Delete" id="deleteRoom">删除</button>
+            <button data-zh="导出本房" data-en="Export room" id="exportRoom">导出本房</button>
+            <button data-zh="合并房间" data-en="Merge rooms" id="mergeRooms">合并房间</button>
           </div>
         </div>
         <div class="canvas-wrap">
@@ -105,28 +106,29 @@
             <button id="zoomOut" aria-label="缩小" title="缩小">−</button>
             <span id="zoomLevel">200%</span>
             <button id="zoomIn" aria-label="放大" title="放大">+</button>
-            <button id="fit" title="适应画布">适应</button>
+            <button data-zh="适应" data-en="Fit" id="fit" title="适应画布">适应</button>
             <span id="pointerPosition" title="鼠标格坐标">—</span>
-            <label class="view-option"><input type="checkbox" id="grid" checked />网格</label>
-            <label class="view-option"><input type="checkbox" id="rulers" />高度标尺</label>
+            <label class="view-option"><input type="checkbox" id="grid" checked /><span data-zh="网格" data-en="Grid">网格</span></label>
+            <label class="view-option"><input type="checkbox" id="rulers" /><span data-zh="高度标尺" data-en="Rulers">高度标尺</span></label>
           </div>
           <div id="playHud" class="play-hud" hidden>
             <div class="play-controls" role="group" aria-label="试玩能力">
               <label>
                 <input type="checkbox" data-ability="shrimp" checked />
-                虾
+                <span data-zh="虾" data-en="Shrimp">虾</span>
               </label>
               <label>
                 <input type="checkbox" data-ability="puffer" checked />
-                河豚
+                <span data-zh="河豚" data-en="Puffer">河豚</span>
               </label>
               <label>
                 <input type="checkbox" data-ability="octopus" checked />
-                章鱼
+                <span data-zh="章鱼" data-en="Octopus">章鱼</span>
               </label>
+              <button id="playLanguage" type="button" aria-label="Language / 语言">EN / 中</button>
               <span id="airShot" class="air-shot" aria-label="空中虾可用" role="img">●</span>
             </div>
-            <span class="play-keys">
+            <span class="play-keys" data-zh="A/D 移 · Space 跳 · J 虾 · K 河豚 · L 章鱼 · R 重置 · Tab 返回编辑" data-en="A/D Move · Space Jump · J Claw · K Puff · L Grip · R Reset · Tab Edit">
               A/D 移 · Space 跳 · J 虾 · K 河豚 · L 章鱼 · R 重置 · Tab 返回编辑
             </span>
             <div id="playTip" class="play-tip" role="status" hidden></div>
@@ -138,11 +140,11 @@
       </section>
       <aside id="inspector" class="inspector">
         <div class="sidebar-head">
-          <span>属性</span>
+          <span data-zh="属性" data-en="Properties">属性</span>
         </div>
         <div id="properties" class="properties"><p class="muted">选择实体或装饰以编辑属性</p></div>
         <div class="validation">
-          <div class="sidebar-head"><span>工程校验</span></div>
+          <div class="sidebar-head"><span data-zh="工程校验" data-en="Validation">工程校验</span></div>
           <div id="validation"></div>
         </div>
       </aside>
@@ -318,6 +320,7 @@
     <div id="toast" role="status"></div>
     <input id="fileRooms" type="file" accept=".room.json,application/json" multiple hidden />
     <input id="filePack" type="file" accept=".json,application/json" hidden />
+    <link rel="modulepreload" href="js/audio-pack.js" />
     <script type="module" src="js/app.js"></script>
   </body>
 </html>

@@ -1,13 +1,15 @@
+import { t, tr, locale, toggleLocale, translateTree } from './requiem-i18n.js';
+import { icon } from './pixel-art.js';
 import { CampaignEngine, STEP, aim8 } from './campaign-engine.js';
 import { Scene, loadArt, tints } from './campaign-scene.js';
 import { mountInstrument } from './instrument-ui.js';
 const storageKey = 'whaleforge-requiem-v1';
 const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
-const spirits = { shrimp: '手枪虾', puffer: '河豚', octopus: '章鱼' };
 const skillTip = {
-  shrimp: '瞄准身后的地面，按鼠标左键。虾钳会把你送向相反方向。',
-  puffer: '按 E 鼓起，再按一次收身。去听风，也去试试水。',
-  octopus: '按住 Shift 吸牢。贴墙用 W/S 爬，贴住箱子可向后拉。',
+  shrimp: () =>
+    t('stomach.aim', { fire: tr('鼠标左键', 'the left mouse button') }),
+  puffer: () => t('lung.toggle', { inflate: 'E' }),
+  octopus: () => t('heart.climb', { cling: 'Shift', vertical: 'W/S' }),
 };
 const timeLabel = (s) =>
   [Math.floor(s / 60), Math.floor(s % 60)]
@@ -19,8 +21,8 @@ const box = (el, html) => {
   return el;
 };
 const markup = `<canvas class="rq-stage" aria-label="鲸魂曲游戏画面" tabindex="0"></canvas>
-<header class="rq-hud"><div class="rq-location"><small></small><strong></strong></div><div class="rq-vitals"><span class="rq-health"></span><button data-action="map" title="海图 M"><canvas width="82" height="28"></canvas></button><button data-action="pause" aria-label="暂停">Ⅱ</button></div></header>
-<div class="rq-whisper" role="status"></div><footer class="rq-tools"><div class="rq-skills"></div><span class="rq-prompt"></span><button data-action="reset">R 重置本房</button></footer>
+<header class="rq-hud"><div class="rq-location"><small></small><strong></strong></div><div class="rq-vitals"><canvas class="rq-health" width="48" height="16" role="img"></canvas><button data-action="map" title="海图 M"><canvas width="82" height="28"></canvas></button><button data-action="pause" aria-label="暂停">Ⅱ</button></div></header>
+<div class="rq-whisper" role="status"></div><footer class="rq-tools"><div class="rq-inventory"><canvas class="rq-skills" width="64" height="16" role="img"></canvas><span class="rq-oranges"></span></div><span class="rq-prompt"></span><div class="rq-buttons"><button data-action="language"></button><button data-action="sound"></button><button data-action="view"></button><button data-action="reset"></button></div></footer>
 <section class="rq-overlay"></section>`;
 export class Adventure {
   constructor(sound, images) {
@@ -28,6 +30,7 @@ export class Adventure {
     this.baseImages = images;
   }
   async start(project, roomId) {
+    if (typeof document === 'undefined') return;
     if (!this.art) this.art = await loadArt();
     this.project = project;
     this.preview = Boolean(roomId);
@@ -43,6 +46,7 @@ export class Adventure {
     this.overlay = $('.rq-overlay');
     this.toast = $('.rq-whisper');
     this.scene = new Scene(this.stage, { ...this.baseImages, ...this.art });
+    this.scene.whitebox = this.whitebox;
     this.keys = new Set();
     this.presses = new Set();
     this.exploring = false;
@@ -87,6 +91,7 @@ export class Adventure {
       'blur',
       () => {
         this.focusPaused = true;
+        this.sound.setAct(0);
         if (this.mode === 'game') this.show('pause');
       },
       { signal },
@@ -95,6 +100,8 @@ export class Adventure {
       'focus',
       () => {
         this.focusPaused = false;
+        if (this.mode === 'instrument' && !document.hidden)
+          this.sound.setAct(this.game.room.act);
         this.last = performance.now();
       },
       { signal },
@@ -105,9 +112,11 @@ export class Adventure {
       () => {
         this.last = performance.now();
         if (document.hidden) {
+          this.sound.setAct(0);
           this.save();
           if (this.mode === 'game') this.show('pause');
-        }
+        } else if (this.mode === 'instrument' && !this.focusPaused)
+          this.sound.setAct(this.game.room.act);
       },
       { signal },
     );
@@ -132,8 +141,7 @@ export class Adventure {
     else this.show('title');
     this.last = performance.now();
     this.carry = 0;
-    this.nextNote = 0;
-    this.beat = 0;
+    this.labels();
     this.task = requestAnimationFrame((t) => this.frame(t));
   }
   makeGame(id, fresh = false) {
@@ -162,7 +170,7 @@ export class Adventure {
     this.riteEnd = 0;
     this.elapsed = this.game.progress.elapsed ?? this.game.time;
     this.entered = this.game.time;
-    this.scene.eating = 0;
+    this.scene.eating = this.scene.hurt = this.scene.poke = 0;
   }
   clear() {
     this.keys.clear();
@@ -172,6 +180,7 @@ export class Adventure {
   }
   play() {
     this.mode = 'game';
+    this.sound.setAct(this.game.room.act);
     this.overlay.hidden = true;
     this.root.dataset.screen = 'game';
     this.clear();
@@ -191,12 +200,13 @@ export class Adventure {
       this.savedAt = performance.now();
     } catch {
       this.saveError = true;
-      this.say('浏览器未能保存进度，请保持窗口开启。');
+      this.say(t('ui.save_failed'));
     }
   }
   leave() {
     this.save();
     const id = this.game.room.id;
+    this.sound.setAct(0);
     this.open = false;
     cancelAnimationFrame(this.task);
     this.abort.abort();
@@ -205,7 +215,7 @@ export class Adventure {
     this.onLeave?.(id);
   }
   say(text, seconds = 4) {
-    this.toast.textContent = text;
+    this.toast.textContent = tr(text);
     this.messageUntil = this.game.time + seconds;
   }
   escape() {
@@ -276,6 +286,23 @@ export class Adventure {
   }
   action(id) {
     this.sound.unlock();
+    if (id === 'language') {
+      toggleLocale();
+      this.toast.textContent = '';
+      this.labels();
+      if (this.mode === 'game') this.renderHUD();
+      else this.show(this.mode);
+      if (this.mode === 'game') this.stage.focus({ preventScroll: true });
+      return;
+    }
+    if (id === 'view') {
+      this.whitebox = !this.whitebox;
+      this.scene.whitebox = this.whitebox;
+      this.onView?.(this.whitebox);
+      this.labels();
+      if (this.mode !== 'game') this.show(this.mode);
+      return;
+    }
     if (id === 'start') {
       this.started = true;
       this.play();
@@ -328,22 +355,51 @@ export class Adventure {
     }
     if (id === 'sound') {
       this.sound.toggle();
-      this.show('pause');
+      this.labels();
+      if (this.mode !== 'game') this.show(this.mode);
     }
+  }
+  labels() {
+    this.root.lang = locale === 'en' ? 'en' : 'zh-CN';
+    this.root.setAttribute('aria-label', t('ui.title'));
+    this.stage.setAttribute('aria-label', t('ui.title'));
+    const button = (id) =>
+      this.root.querySelector('.rq-buttons [data-action="' + id + '"]');
+    button('language').textContent = locale === 'en' ? '中' : 'EN';
+    button('language').setAttribute('aria-label', t('ui.language'));
+    button('sound').textContent = this.sound.enabled ? '🔊' : '🔇';
+    button('sound').setAttribute('aria-label', tr('声音', 'Sound'));
+    button('sound').setAttribute('aria-pressed', String(this.sound.enabled));
+    button('view').textContent = this.whitebox
+      ? tr('美术', 'Art')
+      : tr('白盒', 'Boxes');
+    button('reset').textContent = 'R · ' + t('ui.reset_room');
+    this.root
+      .querySelector('[data-action="pause"]')
+      .setAttribute('aria-label', t('ui.pause'));
+    this.root.querySelector('[data-action="map"]').title = tr(
+      '海图 M',
+      'Atlas M',
+    );
   }
   show(mode) {
     this.clear();
     this.mode = mode;
+    this.sound.setAct(mode === 'instrument' ? this.game.room.act : 0);
     this.root.dataset.screen = mode;
     this.overlay.hidden = false;
     const g = this.game,
       progress = g.progress;
     const button = (id, label, primary = false) =>
       `<button data-action="${id}" class="${primary ? 'rq-primary' : ''}">${label}</button>`;
-    const close = button('resume', '返回旅程');
+    const close = button('resume', t('ui.resume'));
+    const language = button(
+      'language',
+      locale === 'en' ? '简体中文' : 'English',
+    );
     if (mode === 'title') {
       const hasSave = Boolean(this.record || this.started);
-      this.overlay.innerHTML = `<div class="rq-cover"><div class="rq-cover-copy"><small>W H A L E &nbsp; R E Q U I E M</small><h1>鲸魂曲</h1><div class="rq-title-rule"></div><div class="rq-title-actions">${button('start', progress.completed ? '再看终章' : hasSave ? '继续旅程' : '开始旅程', true)}${hasSave ? button('new', '重新开始') : ''}${button('editor', '进入关卡工坊')}</div></div></div>`;
+      this.overlay.innerHTML = `<div class="rq-cover"><div class="rq-cover-copy"><h1><img class="rq-logo" src="assets/requiem/pixel/whale_requiem_title_logo.png" alt="${t('ui.title')}"></h1><div class="rq-title-rule"></div><div class="rq-title-actions">${button('start', progress.completed ? '再看终章' : hasSave ? t('ui.continue') : t('ui.start'), true)}${hasSave ? button('new', '重新开始') : ''}${button('editor', '进入关卡工坊')}${language}</div></div></div>`;
     } else if (mode === 'confirm') {
       this.overlay.innerHTML = `<div class="rq-card"><h2>从一线天光重新出发？</h2><p>新旅程将覆盖当前浏览器里的冒险进度。</p><div>${button('title', '保留进度')}${button('fresh', '开始新旅程', true)}</div></div>`;
     } else if (mode === 'ending') {
@@ -354,7 +410,7 @@ export class Adventure {
       const memories = Object.keys(progress.flags).filter((s) =>
         s.startsWith('rubbing_'),
       ).length;
-      this.overlay.innerHTML = `<div class="rq-ending"><img class="rq-farewell-hippo" src="assets/requiem/hippo-idle.png" alt=""><div class="rq-ending-copy"><small>W H A L E &nbsp; R E Q U I E M</small><h1>潮声回来了</h1><p>小河马踏上白布尽头的沙滩。海风从空空的领巾下穿过。<br>在它身后，三副小小的骨头，替鲸守住了最后一个梦。</p><div class="rq-end-stats"><b>${timeLabel(this.elapsed)}<small>旅程时长</small></b><b>${progress.visited.length} / ${this.project.rooms.length}<small>走过的房间</small></b><b>${memories} / ${this.project.rooms.filter((r) => r.instrument).length}<small>复原的遗迹</small></b><b>${progress.stats.falls} · ${progress.stats.hits}<small>失足 · 受伤</small></b></div><p class="rq-act-times">六幕用时　${progress.timing.acts.map((seconds, i) => numerals[i] + ' ' + timeLabel(seconds)).join('　')}<br>其中遗迹用时　${timeLabel(progress.timing.instruments)}</p>${revisit && !this.preview ? button('revisit', '回到破梦前，继续探索', true) : ''}${button('editor', '返回关卡工坊')}${button('title', '回到标题')}</div></div>`;
+      this.overlay.innerHTML = `<div class="rq-ending"><img class="rq-farewell-hippo" src="assets/requiem/hippo-idle.png" alt=""><div class="rq-ending-copy"><small>W H A L E &nbsp; R E Q U I E M</small><h1>潮声回来了</h1><p>小河马踏上白布尽头的沙滩。海风从空空的领巾下穿过。<br>在它身后，三副小小的骨头，替鲸守住了最后一个梦。</p><div class="rq-end-stats"><b>${timeLabel(this.elapsed)}<small>旅程时长</small></b><b>${progress.visited.length} / ${this.project.rooms.length}<small>走过的房间</small></b><b>${memories} / ${this.project.rooms.filter((r) => r.instrument).length}<small>复原的遗迹</small></b><b>${progress.stats.falls} · ${progress.stats.hits}<small>失足 · 受伤</small></b></div><p class="rq-act-times">${tr('六幕用时', 'Act times')}　${progress.timing.acts.map((seconds, i) => numerals[i] + ' ' + timeLabel(seconds)).join('　')}<br>${tr('其中遗迹用时', 'Time with relics')}　${timeLabel(progress.timing.instruments)}</p>${revisit && !this.preview ? button('revisit', '回到破梦前，继续探索', true) : ''}${button('editor', '返回关卡工坊')}${button('title', '回到标题')}</div></div>`;
     } else if (mode === 'instrument') {
       this.boardKey = mountInstrument(
         this.overlay,
@@ -384,15 +440,16 @@ export class Adventure {
           )
           .map((e) => e.props.label);
         info.textContent =
-          room.name +
+          tr(room.name) +
           '　·　' +
           (paths.length
-            ? '相通的房间　' + paths.join(' / ')
-            : '通往海图尚未标记之处') +
+            ? tr('相通的房间　', 'Paths to ') +
+              paths.map((s) => tr(s)).join(' / ')
+            : tr('通往海图尚未标记之处', 'Leads into uncharted territory')) +
           (room.instrument
             ? g.has('rubbing_' + room.id)
-              ? '　·　遗迹已复原'
-              : '　·　遗迹待复原'
+              ? tr('　·　遗迹已复原', ' · Restored')
+              : tr('　·　遗迹待复原', ' · Unrestored')
             : '');
       };
       details(g.room);
@@ -402,7 +459,7 @@ export class Adventure {
         line.className = 'rq-map-row';
         const label = document.createElement('strong');
         label.textContent =
-          numerals[a - 1] + ' ' + this.project.campaign.acts[a - 1];
+          numerals[a - 1] + ' ' + tr(this.project.campaign.acts[a - 1]);
         line.append(label);
         for (const r of this.project.rooms.filter((r) => r.act === a)) {
           const seen = progress.visited.includes(r.id);
@@ -412,7 +469,7 @@ export class Adventure {
             (r.id === g.room.id ? 'current ' : '') +
             (r.optional ? 'secret' : '');
           node.textContent = seen
-            ? r.name.split(' · ').pop()
+            ? tr(r.name).split(' · ').pop()
             : r.optional
               ? '◇'
               : '·';
@@ -420,7 +477,7 @@ export class Adventure {
           if (seen && r.optional)
             node.title = r.entities
               .filter((e) => e.type === 'exit')
-              .map((e) => e.props.label)
+              .map((e) => tr(e.props.label))
               .join(' ↔ ');
           line.append(node);
         }
@@ -430,16 +487,17 @@ export class Adventure {
       this.overlay.innerHTML = `<div class="rq-card"><small>FIELD NOTES</small><h2>动作与机关</h2><dl class="rq-controls"><dt>A / D · 空格</dt><dd>行走、跳跃。松开空格可以提早落下。</dd><dt>鼠标左键</dt><dd>虾钳朝指针最近的八方向开火。硬面反冲五格，打空气三格，每次滞空留一枪。</dd><dt>E</dt><dd>切换河豚。借风、免酸，在水底鼓起跃出水面。</dd><dt>长按 Shift</dt><dd>吸附粗糙墙顶、拉箱、拉杆。W/S 沿墙爬，A/D 在顶上移动。重物需要同时开钳。</dd><dt>F / ↑</dt><dd>读壁画或进入近旁的密道。</dd><dt>R · M · Esc</dt><dd>复位本房、查看海图、暂停。受伤回到亲自站过的安全点，祭坛回满三心。</dd></dl>${close}</div>`;
     } else {
       this.save();
-      this.overlay.innerHTML = `<div class="rq-card"><small>WHALE REQUIEM</small><h2>潮声暂歇</h2><p class="rq-room-name"></p><div class="rq-menu">${close}${button('controls', '动作与机关 H')}${button('map', '鲸腹海图 M')}${button('sound', this.sound.enabled ? '关闭声音' : '开启声音')}${button('editor', '回到工坊')}</div></div>`;
+      this.overlay.innerHTML = `<div class="rq-card"><small>WHALE REQUIEM</small><h2>潮声暂歇</h2><p class="rq-room-name"></p><div class="rq-menu">${close}${button('controls', '动作与机关 H')}${button('map', '鲸腹海图 M')}${button('sound', this.sound.enabled ? '关闭声音' : '开启声音')}${language}${button('editor', '回到工坊')}</div></div>`;
       this.overlay.querySelector('.rq-room-name').textContent =
-        g.room.name +
+        tr(g.room.name) +
         '　·　' +
         timeLabel(this.elapsed) +
-        '　·　已发现 ' +
+        tr('　·　已发现 ', ' · Discovered ') +
         progress.knowledge.length +
-        ' / 17 条生物习性' +
-        (this.preview ? '　·　独立试玩' : '');
+        tr(' / 17 条生物习性', ' / 17 traits') +
+        (this.preview ? tr('　·　独立试玩', ' · Room preview') : '');
     }
+    translateTree(this.overlay);
     this.overlay.querySelector('button')?.focus({ preventScroll: true });
   }
   handleEvents() {
@@ -459,6 +517,7 @@ export class Adventure {
             );
           } catch {}
         }
+        this.sound.setAct(this.game.room.act);
         this.entered = this.game.time;
         this.toast.textContent = '';
         this.aim = null;
@@ -467,12 +526,12 @@ export class Adventure {
       if (e.type === 'reset') this.say('本房机关已复位。');
       if (e.type === 'ability') {
         this.riteEnd = this.game.time + 1.15;
-        this.say(spirits[e.ability] + '灵已留下。' + skillTip[e.ability], 7);
+        this.say(t('ability.' + e.ability) + ' · ' + skillTip[e.ability](), 7);
       }
-      if (e.type === 'checkpoint') this.say('祭坛亮起，三心已回满。');
+      if (e.type === 'checkpoint') this.say(t('altar.full'));
       if (e.type === 'lore') this.say(e.text, 6);
       if (e.type === 'heal') {
-        this.scene.eating = this.game.time + 1;
+        this.scene.eating = this.game.time + 2 / 3;
         this.say('橘子 · 恢复一心');
       }
       if (e.type === 'awakened') this.say('那只眼睛睁开了。回到鲸口！', 6);
@@ -485,14 +544,22 @@ export class Adventure {
           1.4,
           { ability: e.ability },
         );
-        this.say(spirits[e.ability] + '灵留在身后。它的力量仍在。');
+        this.say(t('ability.' + e.ability) + ' · ' + t('return.powers'));
       }
       if (e.type === 'fall') this.say('回到落脚点。');
-      if (e.type === 'damage') this.say('受伤 · −' + e.amount + ' 心');
-      if (e.type === 'revive') this.say('祭坛重新亮起。');
+      if (e.type === 'damage') {
+        this.scene.hurt = this.game.time + 1 / 6;
+        if (e.cause === 'spike' && e.amount === 0.5)
+          this.scene.poke = this.scene.hurt;
+        this.say(tr('受伤', 'Hit') + ' · −' + e.amount + ' ♥');
+      }
+      if (e.type === 'revive') this.say(t('altar.respawn'));
       if (e.type === 'mural') this.show('instrument');
       if (e.type === 'restored')
-        this.say('「' + e.title + '」复原，出口亮起。');
+        this.say(
+          tr(e.title) +
+            tr(' · 已复原，出口亮起。', ' · Restored. The exit is open.'),
+        );
       if (e.type === 'daylight') this.say('白布飘起来了。向左，走出鲸口。');
       if (e.type === 'ending') {
         this.save();
@@ -510,20 +577,33 @@ export class Adventure {
       'ACT ' +
       numerals[r.act - 1] +
       '　/　' +
-      this.project.campaign.acts[r.act - 1];
-    root.querySelector('.rq-location strong').textContent = r.name;
+      tr(this.project.campaign.acts[r.act - 1]);
+    root.querySelector('.rq-location strong').textContent = tr(r.name);
     const health = root.querySelector('.rq-health');
-    if (health.dataset.hp !== String(hp)) {
-      health.dataset.hp = hp;
-      health.setAttribute('aria-label', '体力 ' + hp + ' / 3');
-      health.innerHTML = [0, 1, 2]
-        .map(
-          (i) =>
-            `<i style="--fill:${Math.min(1, Math.max(0, hp - i)) * 100}%">♥</i>`,
-        )
-        .join('');
+    const inflated = g.player.inflated;
+    const healthKey = [hp, inflated, locale, this.whitebox].join('/');
+    if (health.dataset.hp !== healthKey) {
+      health.dataset.hp = healthKey;
+      health.setAttribute(
+        'aria-label',
+        t('hud.health_value', { current: hp, max: 3 }),
+      );
+      const c = health.getContext('2d');
+      c.imageSmoothingEnabled = false;
+      c.clearRect(0, 0, 48, 16);
+      for (let i = 0; i < 3; i++) {
+        const state =
+          hp <= i
+            ? 'empty'
+            : (inflated ? 'shield_' : '') + (hp - i >= 1 ? 'full' : 'half');
+        if (!this.whitebox && icon(c, 'health', state, i * 16, 0)) continue;
+        c.fillStyle = '#4a5361';
+        c.fillRect(i * 16 + 1, 3, 14, 10);
+        c.fillStyle = inflated ? '#f2c77d' : '#e67c89';
+        c.fillRect(i * 16 + 1, 3, 14 * Math.min(1, Math.max(0, hp - i)), 10);
+      }
     }
-    const mini = root.querySelector('.rq-vitals canvas'),
+    const mini = root.querySelector('[data-action="map"] canvas'),
       ctx = mini.getContext('2d');
     const sx = 80 / r.cols,
       sy = 26 / r.rows;
@@ -548,13 +628,42 @@ export class Adventure {
     ctx.fillStyle = '#ffdf82';
     ctx.fillRect(g.player.x * sx, 1 + g.player.y * sy, 3, 3);
     const abilities = g.abilities;
-    root.querySelector('.rq-skills').textContent = [
-      abilities.shrimp ? '鼠标  虾钳' : '空格  跳跃',
-      abilities.puffer ? 'E  河豚' : '',
-      abilities.octopus ? 'Shift  吸附' : '',
-    ]
-      .filter(Boolean)
-      .join('　 ');
+    const inventory = root.querySelector('.rq-skills'),
+      ic = inventory.getContext('2d');
+    const names = ['shrimp', 'puffer', 'octopus'];
+    const active = [g.player.shotCooldown > 0, inflated, g.player.hatOn];
+    const states = names.map((name, i) =>
+      !abilities[name] ? 'locked' : active[i] ? 'active' : 'ready',
+    );
+    const key = [...states, locale, this.whitebox].join('/');
+    if (inventory.dataset.state !== key) {
+      inventory.dataset.state = key;
+      ic.imageSmoothingEnabled = false;
+      ic.clearRect(0, 0, 64, 16);
+      names.forEach((name, i) => {
+        if (!this.whitebox && icon(ic, name, states[i], 16 * i, 0)) return;
+        ic.fillStyle = abilities[name] ? '#acf0df' : '#58616d';
+        ic.fillRect(16 * i + 3, 4, 10, 8);
+      });
+      if (this.whitebox) {
+        ic.fillStyle = '#edaa63';
+        ic.fillRect(52, 4, 8, 8);
+      } else icon(ic, 'orange', 'idle', 48, 0);
+      const label = names
+        .filter((n) => abilities[n])
+        .map((n) => t('ability.' + n))
+        .join(' · ');
+      inventory.setAttribute(
+        'aria-label',
+        label || tr('尚未获得能力', 'No abilities yet'),
+      );
+    }
+    const count = root.querySelector('.rq-oranges');
+    count.textContent = '×' + g.progress.oranges;
+    count.setAttribute(
+      'aria-label',
+      tr('橘子', 'Oranges') + ' ' + g.progress.oranges,
+    );
     const near = g.entities.find(
       (e) =>
         (e.type === 'mural' || e.props?.manual) &&
@@ -572,79 +681,23 @@ export class Adventure {
     );
     prompt.textContent =
       missing && (g.time - this.entered < 10 || sealed || r.id === 'somnus')
-        ? r.memoryHint
+        ? tr(r.memoryHint)
         : sealed && r.instrument
-          ? '先修复旁边的「' + r.instrument.title + '」，按 F 查看。'
+          ? tr('按 F 修复遗迹', 'Press F to restore') +
+            ' · ' +
+            tr(r.instrument.title)
           : near
             ? near.type === 'mural'
               ? g.has(near.props.flag)
-                ? '遗迹已复原'
+                ? tr('遗迹已复原')
                 : r.instrument
-                  ? 'F　查看' + r.instrument.title
+                  ? 'F · ' + tr(r.instrument.title)
                   : ''
-              : 'F　' + near.props.label
+              : 'F · ' + tr(near.props.label)
             : g.time - this.entered < 7 && r.id !== 'lookingglass'
-              ? r.hint
+              ? tr(r.hint)
               : '';
     if (this.messageUntil < g.time) this.toast.textContent = '';
-  }
-  music(dt) {
-    const ctx = this.sound.context;
-    if (!this.sound.enabled || ctx?.state !== 'running') return;
-    this.nextNote -= dt;
-    if (this.nextNote > 0) return;
-    const act = this.game.room.act,
-      tones = [
-        [0, 7, 12, 9, 4, 7, 2, 9],
-        [0, 3, 7, 10, 2, 5, 7, 3],
-        [0, 7, 14, 12, 9, 5, 7, 2],
-        [0, 0, 7, 3, 0, 5, 7, 2],
-        [0, 4, 11, 7, 3, 10, 7, 2],
-        [0, 1, 7, 0, 6, 3, 1, 7],
-      ][act - 1];
-    const base = [146.83, 130.81, 174.61, 110, 164.81, 98][act - 1];
-    const head = this.game.head,
-      player = this.game.player;
-    const chaseTempo =
-      head && head.stun <= 0
-        ? Math.min(
-            1,
-            0.72 + Math.hypot(head.x - player.x, head.y - player.y) * 0.025,
-          )
-        : 1;
-    this.nextNote =
-      [0.8, 0.69, 0.92, 0.52, 0.86, 0.32][act - 1] *
-      (this.mode === 'instrument' ? 1.35 : 1) *
-      chaseTempo;
-    const now = ctx.currentTime,
-      length = this.nextNote * 1.8,
-      osc = ctx.createOscillator(),
-      gain = ctx.createGain();
-    osc.type = this.beat % 4 === 0 ? 'sine' : 'triangle';
-    osc.frequency.value = base * 2 ** (tones[this.beat++ % 8] / 12);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.035, now + 0.065);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + length);
-    osc.connect(gain).connect(this.sound.master);
-    osc.start(now);
-    osc.stop(now + length + 0.01);
-    if (this.beat % 8 === 1) {
-      const bass = ctx.createOscillator(),
-        envelope = ctx.createGain(),
-        end = now + this.nextNote * 5;
-      bass.type = 'sine';
-      bass.frequency.setValueAtTime(base * 0.5, now);
-      bass.frequency.exponentialRampToValueAtTime(
-        base * (act === 6 ? 0.47 : 0.505),
-        end,
-      );
-      envelope.gain.setValueAtTime(0.001, now);
-      envelope.gain.linearRampToValueAtTime(0.054, now + 0.21);
-      envelope.gain.exponentialRampToValueAtTime(0.001, end);
-      bass.connect(envelope).connect(this.sound.master);
-      bass.start(now);
-      bass.stop(end + 0.01);
-    }
   }
   frame(now) {
     if (!this.open) return;
@@ -660,7 +713,7 @@ export class Adventure {
       this.game.progress.timing.acts[this.game.room.act - 1] += realDt;
       if (this.mode === 'instrument')
         this.game.progress.timing.instruments += realDt;
-      this.music(dt);
+
       if (this.mode === 'game') {
         this.carry += dt;
         const key = (...codes) => codes.some((k) => this.keys.has(k)),

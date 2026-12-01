@@ -1912,3 +1912,61 @@ dialog.requiem {
     margin: 4px 0;
   }
 }
+
+.rq-logo {
+  display: block;
+  width: min(72vw, 500px);
+  height: auto;
+  image-rendering: pixelated;
+}
+.rq-inventory, .rq-buttons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.rq-inventory canvas, canvas.rq-health {
+  display: block;
+  image-rendering: pixelated;
+  height: clamp(18px, 3.4vh, 32px);
+  width: auto;
+}
+.rq-buttons button { white-space: nowrap; }
+.rq-location { min-width: 0; }
+.rq-location strong { line-height: 1.15; }
+.embed.atlas-widget .mode { flex-wrap: nowrap; white-space: nowrap; }
+@media (max-width: 620px) {
+  .rq-tools { gap: 5px; padding-inline: 8px; }
+  .rq-buttons button { padding: 3px 6px; min-width: 26px; }
+  .rq-hud { gap: 5px; padding: 8px; }
+  .rq-location strong { font-size: 16px; }
+  .rq-vitals [data-action="map"] canvas { width: 40px; }
+  .embed.atlas-widget .mode button { padding-inline: 5px; }
+  .embed.atlas-widget .mode kbd { display: none; }
+
+}
+
+.room-controls > :is(#campaignGo,#starterGo) { flex: none; white-space: nowrap; }
+.embed.atlas-widget .topbar {
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+}
+.embed.atlas-widget :is(.top-actions,.room-controls) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.embed.atlas-widget .room-tabs { min-width: min(100%, 85px); }
+.embed.atlas-widget .top-actions { grid-column: auto; }
+@media (max-width: 1150px) {
+  .topbar:not(.embed .topbar) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .topbar:not(.embed .topbar) :is(.room-controls, .top-actions) {
+    grid-column: auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}

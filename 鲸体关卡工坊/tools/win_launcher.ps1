@@ -43,6 +43,8 @@ if ($ServerOnly) {
     ".js"   = "application/javascript; charset=utf-8"
     ".mjs"  = "application/javascript; charset=utf-8"
     ".css"  = "text/css; charset=utf-8"
+    ".ogg" = "audio/ogg"
+    ".webp" = "image/webp"
     ".json" = "application/json; charset=utf-8"
     ".png"  = "image/png"
     ".jpg"  = "image/jpeg"
@@ -117,7 +119,11 @@ if ($ServerOnly) {
               throw "路径不在热更新白名单内：$rel"
             }
             $isOk = ($allowedRoot -contains $rel)
-            if (-not $isOk -and ($rel.StartsWith("js/") -or $rel.StartsWith("assets/"))) {
+            if ($rel.StartsWith("assets/requiem/audio/")) {
+              $isOk = $rel -cmatch '^assets/requiem/audio/[a-z0-9_]+\.ogg$'
+            } elseif ($rel.StartsWith("assets/requiem/pixel/")) {
+              $isOk = $rel -cmatch '^assets/requiem/pixel/(?:[a-z0-9_]+\.png|pixel_manifest\.json)$'
+            } elseif (-not $isOk -and ($rel.StartsWith("js/") -or $rel.StartsWith("assets/"))) {
               $extCheck = [System.IO.Path]::GetExtension($rel).ToLowerInvariant()
               if ($allowedExts -contains $extCheck) { $isOk = $true }
             }

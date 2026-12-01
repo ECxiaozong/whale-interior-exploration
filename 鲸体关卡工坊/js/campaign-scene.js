@@ -1,3 +1,4 @@
+import * as pixel from './pixel-art.js';
 import { organTile } from './organ-terrain.js';
 import { teethGeometry } from './campaign-engine.js';
 const backgrounds = ['mouth', 'stomach', 'lung', 'heart', 'brain', 'return'];
@@ -10,32 +11,17 @@ export const tints = [
   '#a8a9ff',
 ];
 const art = [
-  'hippo-idle',
-  'hippo-jump',
-  'hippo-orange',
-  'hippo-octopus',
-  'hippo-puffer',
-  'ghost-whale',
-  'bones-octopus',
-  'bones-shrimp',
-  'bones-puffer',
-  'anchor',
   'brain-core',
   'mural',
   'tissue-muscle',
   'tissue-ivory',
   'tissue-fascia',
   'tissue-marrow',
-  'energy-claw',
-  'spirit-shrimp',
-  'spirit-puffer',
-  'spirit-octopus',
   'exit-cloth',
-  'orange',
-  'bone-crate',
-  'salt-block',
 ];
 export async function loadArt() {
+  if (typeof Image === 'undefined') return {};
+  await pixel.loadPixels();
   const entries = await Promise.all(
     [...backgrounds, ...art].map(async (id) => {
       const img = new Image();
@@ -78,31 +64,11 @@ function sprite(c, img, x, y, w, h, flip = false) {
   c.drawImage(img, 0, 0, Math.round(w), Math.round(h));
   c.restore();
 }
-function liquid(c, x, y, w, h, t, acid) {
-  rect(c, acid ? '#8dd04265' : '#318bc476', x, y, w, h);
-  for (let i = 0; i < w; i += 4) {
-    const wave = Math.round(Math.sin(i * 0.14 + t * 3) * 1.4);
-    rect(c, acid ? '#cde57f' : '#a9ecff', x + i, y + wave, 4, 1);
-    if ((i / 4) % 5 === 0)
-      rect(
-        c,
-        acid ? '#d2ea9f' : '#86dcff',
-        x + i + 2,
-        y +
-          4 +
-          ((((i + Math.round(t * -15)) % Math.max(4, h - 4)) + h) %
-            Math.max(4, h - 4)),
-        2,
-        2,
-      );
-  }
-}
-
 export class Scene {
-  constructor(canvas, images) {
+  constructor(canvas, images = {}) {
     this.canvas = canvas;
     this.images = images;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas?.getContext('2d');
   }
   camera(game) {
     const c = this.canvas,
@@ -136,6 +102,7 @@ export class Scene {
     };
   }
   draw(game, aim, held, roomAge) {
+    if (!this.ctx) return;
     const c = this.ctx,
       p = game.player,
       r = game.room,
@@ -145,6 +112,10 @@ export class Scene {
     const cam = this.camera(game);
     this.cam = cam;
     c.imageSmoothingEnabled = false;
+    if (this.whitebox || !pixel.pixelsReady() || !this.images[backgrounds[a]]) {
+      this.drawWhitebox(game, cam);
+      return;
+    }
     const bg = this.images[backgrounds[a]];
     const scale = Math.max(cam.w / bg.width, cam.h / bg.height) * 1.055;
     c.drawImage(
@@ -204,25 +175,20 @@ export class Scene {
       const x = r.id === 'skylight' ? 370 : 125,
         y = r.id === 'skylight' ? 44 : 97;
       c.globalAlpha = 0.8;
-      sprite(c, this.images.bg_eye, x, y, 54, 31);
+      pixel.eye(c, x, y, 64, 40, (p.x + p.w / 2) * 16, (p.y + p.h / 2) * 16);
       c.globalAlpha = 1;
-      rect(
-        c,
-        '#d8efe3',
-        x +
-          25 +
-          Math.round(Math.max(-7, Math.min(7, (p.x * 16 - x - 25) * 0.05))),
-        y +
-          14 +
-          Math.round(Math.max(-3, Math.min(3, (p.y * 16 - y - 15) * 0.035))),
-        3,
-        6,
-      );
       if (r.id === 'skylight')
         sprite(c, this.images['brain-core'], x + 36, 7, 31, 35);
     }
     // The collision grid changes only on a break or reset. Cache the organ
     // cross-section so resting in a large room doesn't repaint every grain.
+    const at = pixel.materialAt(
+      (x, y) => game.terrain[y]?.[x],
+      game.entities.filter((e) => e.type === 'slick'),
+    );
+    const tile = (brush, x, y) =>
+      pixel.wall(brush, x, y, at) ||
+      organTile(brush, game.terrain, x, y, r.act, this.images);
     const Layer = r.cols * r.rows <= 16000 && globalThis.OffscreenCanvas;
     if (
       Layer &&
@@ -236,8 +202,7 @@ export class Scene {
       const brush = this.layer.getContext('2d');
       brush.imageSmoothingEnabled = false;
       for (let y = 0; y < r.rows; y++)
-        for (let x = 0; x < r.cols; x++)
-          organTile(brush, game.terrain, x, y, r.act, this.images);
+        for (let x = 0; x < r.cols; x++) tile(brush, x, y);
     }
     if (this.layer && this.layerRoom === r) c.drawImage(this.layer, 0, 0);
     const ix = Math.max(0, Math.floor(cam.x / 16)),
@@ -253,9 +218,8 @@ export class Scene {
           x < Math.min(r.cols, Math.ceil((cam.x + cam.w) / 16));
           x++
         ) {
-          const tile = game.terrain[y][x];
-          if (tile === '.') continue;
-          organTile(c, game.terrain, x, y, r.act, this.images);
+          if (game.terrain[y][x] === '.') continue;
+          tile(c, x, y);
         }
     if (r.act === 5) {
       const line = (game.mirrors[0]?.y ?? 14) * 16 + 8;
@@ -270,17 +234,27 @@ export class Scene {
       for (let j = 0; j < 6; j++) {
         const py = line + 21 + (j % 3) * 12;
         c.globalAlpha = 0.55;
-        sprite(
+        pixel.spirit(
           c,
-          this.images['bones-' + ['shrimp', 'puffer', 'octopus'][j % 3]],
+          ['shrimp', 'puffer', 'octopus'][j % 3],
+          'skeleton_idle',
+          t,
           j * 113 + 26,
           py,
-          22,
-          15,
-          j % 2 === 0,
+          24,
+          24,
         );
       }
       c.globalAlpha = 1;
+      pixel.prop(
+        c,
+        'altar_blood',
+        Math.floor(t * 3) % 2,
+        170,
+        line + 3,
+        32,
+        32,
+      );
       rect(c, '#dea7ca77', 0, line, r.cols * 16, 1);
       for (let n = 0; n < 24; n++)
         rect(
@@ -310,60 +284,16 @@ export class Scene {
       lamp.addColorStop(1, lit ? '#080a1c65' : '#080a1cd9');
       rect(c, lamp, cam.x, cam.y, cam.w, cam.h);
     }
-    if (game.head) {
-      const h = game.head,
-        w = h.w * 16 * 4.4,
-        x = h.facing > 0 ? (h.x + h.w) * 16 - w : h.x * 16;
-      c.globalAlpha = 0.7 + 0.09 * Math.cos(t * 4);
-      sprite(
-        c,
-        this.images['ghost-whale'],
-        x,
-        h.y * 16 - 3,
-        w,
-        h.h * 16 + 9,
-        h.facing < 0,
-      );
-      c.globalAlpha = 1;
-      glow(
-        c,
-        (h.x + (h.facing > 0 ? 0.75 : 0.25) * h.w) * 16,
-        (h.y + 0.4 * h.h) * 16,
-        12,
-        '#faafa098',
-      );
-    }
-    const px = (p.x + p.w * 0.5) * 16,
-      py = (p.y + p.h * 0.5) * 16;
-    if (!(game.immune > 0.05 && Math.floor(t * 16) % 2 && game.immune < 0.68)) {
-      c.save();
-      c.translate(px, py);
-      if (p.cling?.axis === 'y') c.rotate(Math.PI);
-      else if (p.cling?.axis === 'x')
-        c.rotate(p.cling.direction * Math.PI * -0.5);
-      const hip = p.inflated
-        ? 'puffer'
-        : held && game.abilities.octopus
-          ? 'octopus'
-          : this.eating > t
-            ? 'orange'
-            : !p.grounded
-              ? 'jump'
-              : 'idle';
-      const w = p.inflated ? 26 : 19,
-        h = p.inflated ? 25 : 18;
-      const bob =
-        p.grounded && Math.abs(p.vx) > 0.5 ? Math.sin(t * 24) * 1.2 : 0;
-      sprite(
-        c,
-        this.images['hippo-' + hip],
-        -w / 2,
-        8 * p.h - h + bob,
-        w,
-        h,
-        p.facing < 0,
-      );
-      c.restore();
+    if (game.head) pixel.whale(c, game.head, t);
+    const px = (p.x + p.w / 2) * 16,
+      py = (p.y + p.h / 2) * 16;
+    if (game.immune < 0.05 || game.immune > 0.68 || !(Math.floor(t * 16) % 2)) {
+      pixel.player(c, p, t, {
+        hat: held && game.abilities.octopus,
+        eating: this.eating,
+        hurt: this.hurt,
+        poke: this.poke,
+      });
     }
     if (p.cling || game.held) {
       const toward = p.cling?.direction ?? p.facing;
@@ -391,37 +321,25 @@ export class Scene {
         y = effect.y * 16;
       c.save();
       c.globalAlpha = Math.max(0, 1 - f);
-      if (effect.kind === 'trace') {
-        const ox = effect.origin.x * 16,
-          oy = effect.origin.y * 16;
-        path(
-          c,
-          '#d6ffff',
-          [
-            [ox, oy],
-            [x, y],
-          ],
-          false,
-          2,
-        );
-        c.translate(ox, oy);
-        c.rotate(Math.atan2(y - oy, x - ox));
-        c.rotate((-145 * Math.PI) / 180);
-        sprite(c, this.images['energy-claw'], -22, -8.5, 24.2, 20.8);
-      } else if (effect.kind === 'flash') glow(c, x, y, 35, '#dfffffe0');
-      else if (effect.kind === 'heave') {
+      if (pixel.pixelEffect(c, effect)) {
+        c.restore();
+        continue;
+      }
+      if (effect.kind === 'heave') {
         c.translate(x, y - 45 * f);
         c.rotate(f * 2);
         if (effect.item === 'heavy_anchor')
-          sprite(c, this.images.anchor, -10, -8, 30, 30);
+          pixel.prop(c, 'rust_anchor', 1, -10, -8, 30, 30);
         else {
           rect(c, '#82664c', -20, -4, 40, 8);
           rect(c, '#d1bb86', -18, -3, 36, 2);
         }
       } else if (effect.kind === 'echo') {
-        sprite(
+        pixel.spirit(
           c,
-          this.images['spirit-' + effect.ability],
+          effect.ability,
+          'hold_boss',
+          effect.age,
           x + Math.sin(f * Math.PI) * 20 + f * 36,
           y - f * 12,
           26,
@@ -453,6 +371,56 @@ export class Scene {
     c.restore();
   }
 
+  drawWhitebox(game, cam) {
+    const c = this.ctx,
+      p = game.player;
+    rect(c, '#111a27', 0, 0, cam.w, cam.h);
+    c.save();
+    c.translate(-cam.x, -cam.y);
+    const tiles = { H: '#83dfea', S: '#a664ad', B: '#f68b75', '-': '#ffd57b' };
+    game.terrain.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++)
+        if (tiles[row[x]])
+          rect(c, tiles[row[x]], x * 16, y * 16, 16, row[x] === '-' ? 4 : 16);
+    });
+    const colors = {
+      acid: '#489978',
+      water: '#396b95',
+      exit: '#9993dd',
+      spike: '#fa9b89',
+      checkpoint: '#e6c46b',
+      orange: '#ffab55',
+      wind: '#375b70',
+      mirror_line: '#beabdc',
+    };
+    const box = (e, color) =>
+      rect(c, color, e.x * 16, e.y * 16, e.w * 16, e.h * 16);
+    for (const e of game.entities) {
+      if (e.removed || e.taken || ['spawn', 'whale_head'].includes(e.type))
+        continue;
+      if (e.type === 'teeth')
+        teethGeometry(e, game.time).forEach((j) => box(j, '#ddd6cf'));
+      else if (e.type === 'gate')
+        box({ ...e, h: e.h * (1 - e.open) }, '#b7b4ab');
+      else if (e.type === 'acid') box(game.acidShape(e), colors.acid);
+      else if (
+        e.type !== 'exit' ||
+        !e.props.secret ||
+        Math.abs(p.x - e.x) < 3.5
+      )
+        box(e, colors[e.type] ?? '#9d879d');
+    }
+    if (game.head) box(game.head, '#c4a8f4');
+    box(p, p.inflated ? '#ffd797' : '#82efb6');
+    for (const e of game.effects)
+      if (e.kind === 'trace')
+        path(c, '#ddffff', [
+          [e.origin.x * 16, e.origin.y * 16],
+          [e.x * 16, e.y * 16],
+        ]);
+    c.restore();
+  }
+
   object(game, e, age) {
     const c = this.ctx,
       t = game.time,
@@ -463,6 +431,11 @@ export class Scene {
       h = e.h * 16;
     const img = (id, left = x, top = y, width = w, height = h) =>
       sprite(c, this.images[id], left, top, width, height);
+    if (pixel.drawProp(c, e, t, x, y, w, h)) {
+      if (e.type === 'candle' && e.props.lit)
+        glow(c, x + w / 2, y + 2, 22, '#ffba553e');
+      return;
+    }
     const near = Math.abs(p.x - e.x) < 3.5;
     switch (e.type) {
       case 'spawn':
@@ -512,7 +485,7 @@ export class Scene {
         break;
       }
       case 'acid':
-        liquid(
+        pixel.fluid(
           c,
           x,
           game.acidShape(e).y * 16,
@@ -523,7 +496,7 @@ export class Scene {
         );
         break;
       case 'water':
-        liquid(c, x, y, w, h, t, false);
+        pixel.fluid(c, x, y, w, h, t, false);
         break;
       case 'wind': {
         if (e.props.active === false) break;
@@ -556,8 +529,10 @@ export class Scene {
       }
       case 'teeth':
         teethGeometry(e, t).forEach((j, i) =>
-          img(
-            i ? 'teeth_up' : 'teeth_down',
+          pixel.prop(
+            c,
+            'teeth_gate',
+            i,
             j.x * 16,
             j.y * 16,
             j.w * 16,
@@ -570,35 +545,28 @@ export class Scene {
         const ability = e.props.ability,
           spent = game.abilities[ability];
         glow(c, x + w / 2, y + h * 0.5, 32, spent ? '#c4d6d329' : '#ffdf8d87');
-        img('checkpoint', x - 4, y + h - 28, w + 8, 28);
-        if (ability) {
-          c.globalAlpha = spent ? 1 : 0.92;
-          img(
-            (spent ? 'bones-' : 'spirit-') + ability,
+        pixel.prop(
+          c,
+          e.props.state === 'corrupt' ? 'altar_blood' : 'altar_white',
+          Math.floor(t * 3) % 2,
+          x,
+          y + h - 32,
+          w,
+          32,
+        );
+        if (ability)
+          pixel.spirit(
+            c,
+            ability,
+            spent ? 'skeleton_idle' : 'idle',
+            t,
             x + w - 2,
-            y + h - (spent ? 15 : 32) + (!spent ? Math.sin(t * 2) * 2 : 0),
+            y + h - 24,
             24,
-            spent ? 15 : 21,
+            24,
           );
-          c.globalAlpha = 1;
-        }
         break;
       }
-      case 'orange':
-        if (!e.taken) {
-          glow(c, x + w / 2, y + h - 8, 18, '#ffab4e83');
-          img('orange', x, y + h - 16, 16, 16);
-        }
-        break;
-      case 'bone_box':
-        img('bone-crate');
-        break;
-      case 'salt_block':
-        if (!e.dissolve) img('salt-block');
-        break;
-      case 'heavy_anchor':
-        img('anchor');
-        break;
       case 'brain':
         img('brain-core');
         glow(c, x + w / 2, y + h / 2, 35, '#f3b0ac46');
@@ -615,10 +583,6 @@ export class Scene {
         rect(c, '#e8cf93', x, y + height - 2, w, 2);
         break;
       }
-      case 'trapdoor':
-        rect(c, '#875236', x, y, w, h * 0.5);
-        rect(c, '#f7c27b', x + w / 2 - 3, y - 3, 6, 5);
-        break;
       case 'valve':
         if (!e.opened) {
           rect(c, '#ba6689', x, y, w, h);
@@ -741,8 +705,11 @@ export class Scene {
       case 'spirit_echo':
         if (!e.taken) {
           c.globalAlpha = 0.8;
-          img(
-            'spirit-' + e.props.ability,
+          pixel.spirit(
+            c,
+            e.props.ability,
+            'cheer',
+            t,
             x - 4,
             Math.min(y + h - 30, game.player.y * 16 - 12) + Math.sin(t * 3) * 2,
             28,
@@ -788,54 +755,6 @@ export class Scene {
           4,
           2,
         );
-        break;
-      }
-      case 'spike': {
-        const count = Math.max(1, Math.round(w / 9));
-        for (let i = 0; i < count; i++) {
-          const sx = x + (i * w) / count;
-          path(
-            c,
-            '#503a4a',
-            [
-              [sx, y + h],
-              [sx + 6, y + 1],
-              [sx + 10, y + h * 0.68],
-              [sx + w / count, y + h],
-            ],
-            true,
-          );
-          path(
-            c,
-            '#e8d6bc',
-            [
-              [sx + 2, y + h - 2],
-              [sx + 6, y + 1],
-              [sx + 7, y + h * 0.72],
-            ],
-            true,
-          );
-        }
-        break;
-      }
-      case 'candle': {
-        rect(c, '#ad977d', x + 5, y + 5, 6, 11);
-        rect(c, '#edcf9b', x + 5, y + 5, 2, 9);
-        rect(c, '#685159', x + 7, y + 3, 2, 3);
-        if (e.props.lit) {
-          glow(c, x + 8, y + 2, 29, '#ffb45e99');
-          path(
-            c,
-            '#ffe7a1',
-            [
-              [x + 6, y + 4],
-              [x + 8, y - 2 + Math.sin(t * 7)],
-              [x + 10, y + 3],
-              [x + 8, y + 5],
-            ],
-            true,
-          );
-        }
         break;
       }
       default:

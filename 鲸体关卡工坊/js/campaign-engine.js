@@ -182,6 +182,14 @@ export class CampaignEngine extends PlayWorld {
       deaths: 0,
       shots: 0,
     };
+    this.progress.oranges ??= project.rooms.reduce(
+      (count, r) =>
+        count +
+        r.entities.filter(
+          (e) => e.type === 'orange' && this.progress.flags[r.id + '/' + e.id],
+        ).length,
+      0,
+    );
     this.progress.rubbings ??= {};
     this.events = [];
 
@@ -741,6 +749,7 @@ export class CampaignEngine extends PlayWorld {
         const candle = item.target.source ?? item.target;
         if (!candle.props.lit) {
           candle.props.lit = true;
+          this.sound('ignite');
           this.mark(candle);
           this.know('K12');
           if (item.target.mirror) this.know('K13');
@@ -786,8 +795,15 @@ export class CampaignEngine extends PlayWorld {
     if (dx) p.facing = Math.sign(dx);
     p.pose = { kind: dx ? 'side' : 'vertical', until: this.time + 0.17 };
     this.effect('trace', x, y, tint, 0.16, { origin });
-    this.effect('ring', x, y, tint, 0.32, { soft });
-    this.sound(soft ? 'soft' : hard ? 'hard' : 'air');
+    this.effect('ring', x, y, tint, 0.32, {
+      soft,
+      hard: Boolean(hard),
+      shot: true,
+    });
+    if (hit?.tile !== 'B')
+      this.sound(
+        soft ? 'soft' : hard ? 'hard' : this.submerged() ? 'waterShot' : 'air',
+      );
     if (hit?.tile === 'B') {
       const { state, col, row } = hit;
       state.terrain[row] =
@@ -830,7 +846,8 @@ export class CampaignEngine extends PlayWorld {
       this.mark(this.held);
       this.openWind(this.held);
       this.know('K17');
-      this.sound('unplug');
+      this.sound('yank');
+      this.effect('yank', cx(this.held), cy(this.held), '#ffecb5');
     }
     if (hit?.type === 'bone_box' && hit !== carry && !hit.slide) {
       const axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
@@ -969,14 +986,11 @@ export class CampaignEngine extends PlayWorld {
       p.vy *= 0.82;
       p.waterJump = false;
     }
-    if (
-      water &&
-      !this.submerged() &&
-      p.inflated &&
-      p.vy < 0 &&
-      this.maxDepth >= 1
-    )
-      this.know('K8');
+    if (water && cy(p) < water.y && p.inflated && p.vy < 0) {
+      this.sound('breach');
+      this.effect('breach', cx(p), water.y, '#a6eafc');
+      if (this.maxDepth >= 1) this.know('K8');
+    }
     if (!water) this.maxDepth = 0;
     if (p.pullBox) this.know('K10');
     if (p.mirrorContact) this.know('K13');
@@ -995,6 +1009,12 @@ export class CampaignEngine extends PlayWorld {
       if (e.type === 'slick' && p.inflated && touch(e, p, 0.65))
         this.know('K11');
     }
+    const slipping =
+      holding &&
+      !p.cling &&
+      this.entities.some((e) => e.type === 'slick' && touch(e, p, 0.12));
+    if (slipping && !p.slipping) this.sound('slip');
+    p.slipping = slipping;
     if (this.cargo) {
       const b = this.cargo;
       this.cargoTime -= STEP;
@@ -1079,6 +1099,7 @@ export class CampaignEngine extends PlayWorld {
       return;
     const facing = marker?.props.dir === 'left' ? -1 : 1;
     this.head = {
+      born: this.time,
       x: marker?.x ?? this.player.x - facing * 10,
       y: marker?.y ?? this.player.y - 1,
       w: marker?.w ?? 2.2,
@@ -1093,6 +1114,10 @@ export class CampaignEngine extends PlayWorld {
     if (!this.head) return;
     const h = this.head,
       p = this.player;
+    if (!h.roared) {
+      h.roared = true;
+      this.sound('roar');
+    }
     if (h.stun > 0) {
       h.stun -= STEP;
       return;
@@ -1104,6 +1129,8 @@ export class CampaignEngine extends PlayWorld {
     const pursuit = h.speed + clamp((d - 4) * 0.65, 0, 6);
     h.x += (dx / d) * pursuit * STEP;
     h.y += (dy / d) * pursuit * STEP;
+    if (d < h.w + 1 && this.time >= (h.biteAt ?? -1) + 0.7)
+      h.biteAt = this.time;
     if (touch(p, h) && this.damage(1, 'head', true) && this.head) {
       this.head.stun = 2.5;
       this.head.x -= h.facing * 2;
@@ -1142,8 +1169,14 @@ export class CampaignEngine extends PlayWorld {
     this.progress.stats.hits++;
     this.progress.hearts = Math.max(0, this.progress.hearts - amount);
     this.immune = 1.15;
+    this.effect(
+      cause === 'acid' ? 'acidSplash' : 'hurt',
+      cx(this.player),
+      cy(this.player),
+      '#ffb5b8',
+    );
     this.publish('damage', { amount, cause });
-    this.sound('death');
+    this.sound(cause === 'spike' && amount === 0.5 ? 'poke' : 'hurt');
     if (!this.progress.hearts) this.revive();
     else if (rewind) this.backToSafety();
     else {
@@ -1172,7 +1205,13 @@ export class CampaignEngine extends PlayWorld {
               y: p.y,
             };
             this.mark(e);
-            this.sound('plate');
+            this.sound('altar');
+            this.effect(
+              e.props.state === 'corrupt' ? 'corrupt' : 'save',
+              cx(e),
+              cy(e),
+              '#ddffdc',
+            );
             this.publish('checkpoint', { id: e.id });
             if (e.props.ability) this.grant(e);
           }
@@ -1189,6 +1228,9 @@ export class CampaignEngine extends PlayWorld {
             e.taken = true;
             this.progress.hearts = Math.min(3, this.progress.hearts + 1);
             this.mark(e);
+            this.progress.oranges++;
+            this.sound('orange');
+            this.effect('heal', cx(p), cy(p), '#ffe09a');
             this.publish('heal', { amount: 1 });
           }
           break;
@@ -1254,7 +1296,6 @@ export class CampaignEngine extends PlayWorld {
     if (!this.progress.spirits.includes(ability))
       this.progress.spirits.push(ability);
     this.publish('ability', { ability });
-    this.sound('unplug');
   }
 
   updateHazards() {
@@ -1389,7 +1430,7 @@ export class CampaignEngine extends PlayWorld {
       this.mark(entity);
       this.panel = null;
       this.publish('restored', { title: board.title });
-      this.sound('unplug');
+      this.sound('gate');
     }
     this.publish('save');
     return true;

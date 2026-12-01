@@ -5,7 +5,9 @@ import { Renderer } from './renderer.js';
 import { Editor } from './editor.js';
 import { Play } from './play.js';
 import { UI } from './ui.js';
-import { Sfx } from './sfx.js';
+import { AudioPack } from './audio-pack.js';
+import { loadCopy } from './requiem-i18n.js';
+import { loadPixels } from './pixel-art.js';
 import { SIZE } from './autotile.js';
 import { ATLAS_PROTOCOL, AtlasV2Bridge } from './atlas-v2.js';
 
@@ -17,7 +19,7 @@ class App {
     this.rulers = false;
     this.history = new History();
     this.overview = false;
-    this.sfx = new Sfx();
+    this.sfx = new AudioPack();
     this.packs = new AssetLibrary();
     this.selected = null;
     this.params = new URLSearchParams(location.search);
@@ -55,7 +57,7 @@ class App {
     this.project = withWorldLayout(p);
     this.roomId = this.params.get('room') || p.rooms[0].id;
     if (!this.room) this.roomId = p.rooms[0].id;
-    await this.packs.load();
+    await Promise.all([this.packs.load(), loadPixels(), loadCopy()]);
     this.play = new Play(this);
     this.renderer = new Renderer(this.canvas, this);
     this.editor = new Editor(this);
@@ -84,7 +86,17 @@ class App {
     try {
       const { Adventure } = await import('./campaign-ui.js');
       this.adventure ??= new Adventure(this.sfx, this.packs.images);
-      this.adventure.onLeave = (roomId) => { this.setRoom(roomId); this.canvas.focus(); };
+      this.adventure.whitebox = this.whitebox;
+      this.adventure.onView = (value) => {
+        this.whitebox = value;
+        document.querySelector('#whitebox').checked = value;
+        this.notify('whitebox', { whitebox: value });
+      };
+      this.adventure.onLeave = (roomId) => {
+        this.setRoom(roomId);
+        this.ui.update();
+        this.canvas.focus();
+      };
       await this.adventure.start(this.project, preview ? this.roomId : null);
     } catch (error) {
       this.toast('无法开始冒险 · ' + error.message);
@@ -284,9 +296,15 @@ class App {
       this.play.toggle();
   }
 }
-const app = new App();
-window.whaleForge = app;
-app.init().catch((e) => {
-  console.error(e);
-  document.querySelector('#status').textContent = e.message;
-});
+if (
+  typeof document !== 'undefined' &&
+  typeof window !== 'undefined' &&
+  typeof Image !== 'undefined'
+) {
+  const app = new App();
+  window.whaleForge = app;
+  app.init().catch((e) => {
+    console.error(e);
+    document.querySelector('#status').textContent = e.message;
+  });
+}

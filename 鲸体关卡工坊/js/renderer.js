@@ -1,3 +1,5 @@
+import { tr } from './requiem-i18n.js';
+import * as pixel from './pixel-art.js';
 import { drawTile, SIZE } from './autotile.js';
 import { dimensions, sharedEdges, worldTile } from './schema.js';
 import { drawSeams, drawWorldLinks } from './overview.js';
@@ -40,16 +42,17 @@ function line(ctx, x, y, endX, endY) {
 export class Renderer {
   constructor(canvas, app) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas?.getContext('2d');
     this.app = app;
     this.labels = [];
-    this.roomLayer = document.createElement('canvas');
+    this.roomLayer = globalThis.document?.createElement('canvas');
     this.pointer = { x: 0, y: 0, inside: false };
-    requestAnimationFrame((time) => this.frame(time));
+    if (this.ctx && this.roomLayer) requestAnimationFrame((time) => this.frame(time));
   }
 
   frame(time) {
     const { app, canvas, ctx: c } = this;
+    if (!c || !this.roomLayer) return;
     if (app.adventure?.open) {
       requestAnimationFrame((next) => this.frame(next));
       return;
@@ -176,7 +179,7 @@ export class Renderer {
 
   drawLabel(c, label) {
     const { room, active } = label;
-    const text = `${room.name}  ·  ${room.cols} × ${room.rows}`;
+    const text = `${tr(room.name)}  ·  ${room.cols} × ${room.rows}`;
     c.font = '600 11px system-ui';
     const w = Math.min(label.width - 8, c.measureText(text).width + 18);
     if (w < 22) return;
@@ -223,9 +226,17 @@ export class Renderer {
     for (const entity of entities) {
       if (entity.type === 'wind') this.wind(c, entity, seconds);
     }
+    const at = pixel.materialAt(
+      tileAt,
+      entities.filter((e) => e.type === 'slick'),
+    );
     for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++)
-        drawTile(c, packs, { terrain }, x, y, terrain[y][x], whitebox, tileAt);
+      for (let x = 0; x < cols; x++) {
+        const tile = terrain[y][x];
+        const slot = tile === 'H' ? 'hard_wall' : 'soft_wall';
+        if (!whitebox && !packs.overrides?.[slot] && pixel.wall(c, x, y, at)) continue;
+        drawTile(c, packs, { terrain }, x, y, tile, whitebox, tileAt);
+      }
     }
     for (const entity of entities) {
       if (entity.type === 'acid')
@@ -240,6 +251,20 @@ export class Renderer {
       if (entity.type === 'mirror_line') {
         const [x, y, w] = pixels(entity);
         this.mirror(c, x, y, w, seconds, rows * SIZE);
+        if (!whitebox && room.act === 5) {
+          ['shrimp', 'puffer', 'octopus'].forEach((name, i) =>
+            pixel.spirit(
+              c,
+              name,
+              'skeleton_idle',
+              seconds,
+              x + ((i + 0.5) * w) / 3 - 12,
+              y + 14,
+              24,
+              24,
+            ),
+          );
+        }
       }
     }
   }
@@ -260,19 +285,21 @@ export class Renderer {
       const terrain = [...room.terrain];
       for (let row = y; row < y + h; row++)
         terrain[row] = terrain[row].slice(0, x) + tile.repeat(w) + terrain[row].slice(x + w);
-      for (let row = y; row < y + h; row++) {
-        for (let col = x; col < x + w; col++)
-          drawTile(
-            c,
-            this.app.packs,
-            { terrain },
-            col,
-            row,
-            tile,
-            this.app.whitebox,
-            (xx, yy) => terrain[yy]?.[xx] ?? tileAt(xx, yy),
-          );
-      }
+      const neighbors = (xx, yy) => terrain[yy]?.[xx] ?? tileAt(xx, yy);
+      const at = pixel.materialAt(
+        neighbors,
+        room.entities.filter((e) => e.type === 'slick'),
+      );
+      for (let row = y; row < y + h; row++)
+        for (let col = x; col < x + w; col++) {
+          if (
+            !this.app.whitebox &&
+            !this.app.packs.overrides?.[tile === 'H' ? 'hard_wall' : 'soft_wall'] &&
+            pixel.wall(c, col, row, at)
+          )
+            continue;
+          drawTile(c, this.app.packs, { terrain }, col, row, tile, this.app.whitebox, neighbors);
+        }
     } else if (item.type === 'acid') this.acid(c, item, seconds);
     else if (item.type === 'wind') this.wind(c, item, seconds);
     else if (item.layer) this.deco(c, item);
@@ -306,6 +333,22 @@ export class Renderer {
     const [width, height] = dimensions(item);
     const size = width * SIZE;
     const key = item.type === 'deco_candle' ? 'candle' : item.type;
+    if (!this.app.whitebox && !this.app.packs.overrides?.[key]) {
+      if (
+        key === 'bg_eye' &&
+        pixel.eye(
+          c,
+          x,
+          y,
+          size,
+          height * SIZE,
+          world ? (world.player.x + 0.5) * SIZE : this.pointer.x,
+          world ? (world.player.y + 0.5) * SIZE : this.pointer.y,
+        )
+      )
+        return;
+      if (key === 'candle' && pixel.prop(c, 'candle', 1, x, y, size, height * SIZE)) return;
+    }
     const hasSprite = this.sprite(c, key, x, y, size, height * SIZE, {
       align: height > width ? 'top' : 'bottom',
     });
@@ -401,6 +444,12 @@ export class Renderer {
 
   acid(c, basin, seconds) {
     const [x, y, w, h] = pixels(basin);
+    if (
+      !this.app.whitebox &&
+      !this.app.packs.overrides?.acid_bubble &&
+      pixel.fluid(c, x, y, w, h, seconds, true)
+    )
+      return;
     const liquid = c.createLinearGradient(0, y, 0, y + h);
     liquid.addColorStop(0, '#49e4ad94');
     liquid.addColorStop(1, '#16594cca');
@@ -478,6 +527,51 @@ export class Renderer {
   entity(c, entity, seconds, world) {
     const [x, y, w, h] = pixels(entity);
     const props = entity.props || {};
+    if (!this.app.whitebox && !this.app.packs.overrides?.[entity.type]) {
+      if (entity.type === 'slick' && pixel.pixelsReady()) return;
+      if (pixel.drawProp(c, entity, seconds, x, y, w, h)) return;
+      if (entity.type === 'water' && pixel.fluid(c, x, y, w, h, seconds, false)) return;
+      if (
+        ['checkpoint', 'spirit'].includes(entity.type) &&
+        !(props.state === 'corrupt' && this.app.packs.overrides?.checkpoint_corrupt)
+      ) {
+        if (
+          pixel.prop(
+            c,
+            props.state === 'corrupt' ? 'altar_blood' : 'altar_white',
+            Math.floor(seconds * 3) % 2,
+            x,
+            y + h - w,
+            w,
+            w,
+          )
+        ) {
+          if (props.ability)
+            pixel.spirit(c, props.ability, 'idle', seconds, x + w - 2, y + h - 20, 20, 20);
+          return;
+        }
+      }
+      if (entity.type === 'whale_head') {
+        pixel.whale(
+          c,
+          { ...entity, w: w / SIZE, h: h / SIZE, facing: props.dir === 'left' ? -1 : 1 },
+          seconds,
+        );
+        return;
+      }
+      if (
+        entity.type === 'spirit_echo' &&
+        pixel.spirit(c, props.ability, 'hold_boss', seconds, x, y, w, h)
+      )
+        return;
+      if (
+        entity.type === 'spawn' &&
+        !world &&
+        !this.app.packs.overrides?.hippo_idle &&
+        pixel.animation(c, 'hippo_base_sheet', 'idle', seconds, x, y, w, h)
+      )
+        return;
+    }
     switch (entity.type) {
       case 'spawn':
         if (!world) this.sprite(c, 'hippo_idle', x, y, w, h) || this.token(c, entity, x, y, w, h);
@@ -687,10 +781,26 @@ export class Renderer {
     const contact =
       p.cling || p.pullBox || world.plugs.find((plug) => plug.pull > 0 && !plug.removed);
     if (contact) this.tentacles(c, p, contact, world.time);
-    for (let i = p.trail.length - 1; i >= 1; i--) this.avatar(c, p.trail[i], 0, 0.42 - i * 0.09);
+    for (let i = p.trail.length - 1; i >= 1; i--) {
+      c.save();
+      c.globalAlpha *= 0.42 - i * 0.09;
+      const ghost = p.trail[i];
+      if (
+        this.app.whitebox ||
+        this.app.packs.overrides?.[p.inflated ? 'puffer' : 'hippo_idle'] ||
+        !pixel.player(c, { ...p, ...ghost }, world.time)
+      )
+        this.avatar(c, ghost);
+      c.restore();
+    }
     const pose = p.pose;
     const envelope = Math.max(0, (pose?.until - world.time || 0) / 0.15);
-    this.avatar(c, p, envelope * (pose?.kind === 'side' ? 0.27 : -0.24));
+    if (
+      this.app.whitebox ||
+      this.app.packs.overrides?.[p.inflated ? 'puffer' : 'hippo_idle'] ||
+      !pixel.player(c, p, world.time, { hat: p.hatOn })
+    )
+      this.avatar(c, p, envelope * (pose?.kind === 'side' ? 0.27 : -0.24));
 
     if (world.abilities.shrimp) {
       const glow = p.airShot ? '#82fff0' : '#858999';
@@ -709,6 +819,7 @@ export class Renderer {
   }
 
   effect(c, effect) {
+    if (!this.app.whitebox && pixel.pixelEffect(c, effect)) return;
     const { kind, age, duration, color } = effect;
     const t = age / duration;
     const x = effect.x * SIZE;

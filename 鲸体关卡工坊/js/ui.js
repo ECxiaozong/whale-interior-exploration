@@ -1,3 +1,5 @@
+import * as pixel from './pixel-art.js';
+import { tr, locale, toggleLocale } from './requiem-i18n.js';
 import { CAMPAIGN_TYPES, isCampaign } from './campaign-schema.js';
 import {
   DECOS,
@@ -59,15 +61,32 @@ export class UI {
     const tile = Object.keys(slots).find((char) => slots[char] === slot);
     const img = packs.images[slot];
     let markup;
-    if (tile || img) {
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 32;
-      const c = canvas.getContext('2d');
-      c.imageSmoothingEnabled = false;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 32;
+    const c = canvas.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    let hasPixel = false;
+    if (!packs.overrides[slot]) {
       if (tile) {
+        c.save?.();
+        c.scale(2, 2);
+        hasPixel = pixel.wall(
+          c,
+          0,
+          0,
+          pixel.materialAt((x, y) => (x === 0 && y === 0 ? tile : '.'), []),
+        );
+        c.restore?.();
+      } else if (slot === 'hippo_idle')
+        hasPixel = pixel.animation(c, 'hippo_base_sheet', 'idle', 0, 0, 0, 32, 32);
+      else if (slot === 'checkpoint') hasPixel = pixel.prop(c, 'altar_white', 0, 0, 0, 32, 32);
+      else hasPixel = pixel.drawProp(c, { type: slot }, 0, 0, 0, 32, 32);
+    }
+    if (hasPixel || tile || img) {
+      if (!hasPixel && tile) {
         c.scale(2, 2);
         drawTile(c, packs, { terrain: [tile] }, 0, 0, tile);
-      } else {
+      } else if (!hasPixel) {
         const crop = packs.source(slot) === 'ooo' && packs.manifest.slots[slot]?.studyCrop;
         const [x, y, w, h] = crop || [0, 0, img.width, img.height];
         const scale = Math.min(32 / w, 32 / h);
@@ -98,7 +117,13 @@ export class UI {
       a.setRoom(tab.dataset.room);
       a.canvas.focus({ preventScroll: true });
     };
+    $('#editorLanguage').onclick = $('#playLanguage').onclick = () => {
+      toggleLocale();
+      this.update();
+      a.canvas.focus({ preventScroll: true });
+    };
     $('#campaignGo').onclick = () => {
+      a.sfx.unlock();
       if (isCampaign(a.project)) a.openCampaign();
       else window.open('?adventure=1', '_blank', 'noopener');
     };
@@ -223,7 +248,13 @@ export class UI {
     $('#undo').onclick = () => a.restore(a.history.undo(a.project));
     $('#redo').onclick = () => a.restore(a.history.redo(a.project));
     $('#save').onclick = () => {
-      if (!a.atlasActive) download(isCampaign(a.project) ? 'whale-requiem-full.whaleforge.json' : 'whale-starter.whaleforge.json', a.project);
+      if (!a.atlasActive)
+        download(
+          isCampaign(a.project)
+            ? 'whale-requiem-full.whaleforge.json'
+            : 'whale-starter.whaleforge.json',
+          a.project,
+        );
       else a.saveToAtlas().catch(() => a.toast('保存失败，请重试'));
     };
     $('#open').onclick = () => $('#fileOpen').click();
@@ -351,10 +382,14 @@ export class UI {
     const a = this.a,
       r = a.room;
     if (!r) return;
+    document.querySelectorAll?.('[data-zh][data-en]').forEach((el) => {
+      el.textContent = locale === 'en' ? el.dataset.en : el.dataset.zh;
+    });
+    document.documentElement.lang = locale === 'en' ? 'en' : 'zh-CN';
     const roomButtons = a.project.rooms
       .map(
         (q) =>
-          `<button class="room-tab" data-room="${escape(q.id)}" aria-pressed="${q.id === r.id}" title="${escape(q.name)}">${escape(q.name)}</button>`,
+          `<button class="room-tab" data-room="${escape(q.id)}" aria-pressed="${q.id === r.id}" title="${escape(tr(q.name))}">${escape(tr(q.name))}</button>`,
       )
       .join('');
     if (this.roomButtons !== roomButtons) {
@@ -365,18 +400,26 @@ export class UI {
     const slotNames = Object.keys(a.packs.manifest.slots);
     const art = slotNames.filter((key) => a.packs.source(key) === 'art').length;
     const ai = slotNames.filter((key) => a.packs.source(key) === 'ai').length;
-    $('#assetsBtn').innerHTML = `🎨 素材 <small>${ai} AI / ${art} 美术</small>`;
+    $('#assetsBtn').innerHTML =
+      `🎨 ${tr('素材', 'Assets')} <small>${ai} AI / ${art} ${tr('美术', 'art')}</small>`;
     this.updateSound();
-    $('#campaignGo').textContent = isCampaign(a.project) ? '继续冒险' : '▶ 鲸魂曲完整版';
+    $('#campaignGo').textContent = isCampaign(a.project)
+      ? tr('继续冒险', 'Adventure')
+      : tr('▶ 鲸魂曲完整版', '▶ Requiem');
     $('#starterGo').hidden = !isCampaign(a.project);
-    $('#playMode').title = isCampaign(a.project) ? '从本房试玩，三能力开放，使用独立临时进度' : '试玩示范';
+    $('#playMode').title = isCampaign(a.project)
+      ? tr(
+          '从本房试玩，三能力开放，使用独立临时进度',
+          'Preview this room with all abilities and a separate save',
+        )
+      : tr('试玩示范', 'Play demo');
     $('#addRoom').disabled = a.play.active;
     $('#resizeRoom').disabled = a.play.active;
     $('#deleteRoom').disabled = a.play.active || a.project.rooms.length <= 1;
     $('#mergeRooms').disabled = a.play.active;
     $('#overview').disabled = a.play.active;
     $('#overview').setAttribute('aria-pressed', String(a.overview));
-    $('#roomTitle').textContent = a.overview ? '大地图总览' : r.name;
+    $('#roomTitle').textContent = a.overview ? tr('大地图总览', 'World map') : tr(r.name);
     $('#dimensions').textContent = a.overview
       ? `${a.project.rooms.length} 间房`
       : `${r.cols} × ${r.rows}`;
@@ -388,7 +431,10 @@ export class UI {
         ? '拖动房间移动 · 双击房间返回编辑'
         : a.editor.tool === 'marquee'
           ? '拖拽框选 · ⌘/Ctrl+C 复制 · ⌘/Ctrl+V 粘贴 · Delete 清空'
-          : '拖动房名或 Alt 拖动房间 · Shift+Tab 从鼠标格试玩';
+          : tr(
+              '拖动房名或 Alt 拖动房间 · Shift+Tab 从鼠标格试玩',
+              'Drag the room label or Alt-drag the room · Shift+Tab to play from the pointer',
+            );
     document.body.classList.toggle('playing', a.play.active);
     document.body.classList.toggle('overview', a.overview);
     a.canvas.setAttribute('aria-label', a.overview ? '总览画布' : '世界地图画布');
@@ -407,7 +453,7 @@ export class UI {
     ]
       .map(
         ([id, icon, title, key]) =>
-          `<button data-tool="${id}" aria-pressed="${a.editor.tool === id}" title="${title} · ${key}"><i aria-hidden="true">${icon}</i><span>${title}</span><kbd>${key}</kbd></button>`,
+          `<button data-tool="${id}" aria-pressed="${a.editor.tool === id}" title="${tr(title)} · ${key}"><i aria-hidden="true">${icon}</i><span>${tr(title)}</span><kbd>${key}</kbd></button>`,
       )
       .join('');
     $('#tools')
@@ -432,7 +478,9 @@ export class UI {
       ],
       [
         '机关与实体',
-        Object.entries(TYPES).filter(([key]) => isCampaign(a.project) || !Object.hasOwn(CAMPAIGN_TYPES, key)).map(([k, v]) => [k, v[0], k === 'spawn' ? 'hippo_idle' : k]),
+        Object.entries(TYPES)
+          .filter(([key]) => isCampaign(a.project) || !Object.hasOwn(CAMPAIGN_TYPES, key))
+          .map(([k, v]) => [k, v[0], k === 'spawn' ? 'hippo_idle' : k]),
       ],
       [
         '氛围装饰',
@@ -443,12 +491,12 @@ export class UI {
       .map(([title, items]) => {
         const buttons = items.map(([key, name, slot]) => {
           const active = a.editor.item === key ? 'active' : '';
-          return `<button class="palette-item ${active}" data-item="${key}" aria-pressed="${Boolean(active)}" title="${escape(name)}">
+          return `<button class="palette-item ${active}" data-item="${key}" aria-pressed="${Boolean(active)}" title="${escape(tr(name))}">
           <span class="thumb">${this.thumb(slot)}</span>
-          <span>${escape(name)}</span>
+          <span>${escape(tr(name))}</span>
         </button>`;
         });
-        return `<div class="group-title">${title}</div>
+        return `<div class="group-title">${tr(title)}</div>
         <div class="palette-grid">${buttons.join('')}</div>`;
       })
       .join('');
@@ -467,7 +515,7 @@ export class UI {
     const errs = validate(a.project);
     $('#validation').innerHTML = errs.length
       ? errs.map((e) => `<p class="error">${escape(e)}</p>`).join('')
-      : '工程校验通过';
+      : tr('工程校验通过', 'Project valid');
     if (!$('#assetDrawer').hidden) this.slots();
     this.syncPanel?.update();
   }
@@ -476,7 +524,7 @@ export class UI {
     const button = $('#sound');
     button.textContent = enabled ? '🔊' : '🔇';
     button.setAttribute('aria-pressed', String(enabled));
-    button.title = enabled ? '关闭音效' : '开启音效';
+    button.title = enabled ? tr('关闭声音') : tr('开启声音');
   }
   updateCanvasControls() {
     const a = this.a;
@@ -497,13 +545,17 @@ export class UI {
     const world = this.a.play.world;
     if (!this.a.play.active || !world) return;
     const ready = world.player.airShot && world.abilities.shrimp;
-    const label = !world.abilities.shrimp ? '手枪虾已停用' : ready ? '空中虾可用' : '空中虾已用';
+    const label = !world.abilities.shrimp
+      ? tr('手枪虾已停用', 'Claw disabled')
+      : ready
+        ? tr('空中虾可用', 'Air blast ready')
+        : tr('空中虾已用', 'Air blast spent');
     this.airShot.classList.toggle('ready', ready);
     if (this.airShot.getAttribute('aria-label') !== label) {
       this.airShot.textContent = ready ? '●' : '○';
       this.airShot.setAttribute('aria-label', label);
     }
-    const tip = world.tip?.text ?? '';
+    const tip = tr(world.tip?.text ?? '');
     if (this.playTip.textContent !== tip) this.playTip.textContent = tip;
     this.playTip.hidden = !tip;
   }
@@ -518,7 +570,7 @@ export class UI {
       o = a.selected,
       el = $('#properties');
     if (!o) {
-      el.innerHTML = '<p class="muted">选择实体或装饰以编辑属性</p>';
+      el.innerHTML = `<p class="muted">${tr('选择实体或装饰以编辑属性', 'Select an object to edit its properties.')}</p>`;
       return;
     }
     const name = TYPES[o.type]?.[0] || DECOS[o.type] || o.type;
@@ -645,7 +697,10 @@ export class UI {
           o[input.dataset.key] = val;
         } else {
           if (Array.isArray(o.props?.[input.dataset.prop]))
-            val = String(val).split(/[,，]/).map((part) => part.trim()).filter(Boolean);
+            val = String(val)
+              .split(/[,，]/)
+              .map((part) => part.trim())
+              .filter(Boolean);
           (o.props ??= {})[input.dataset.prop] = val;
           if (input.dataset.prop === 'toRoom') {
             const target = a.project.rooms.find((r) => r.id === val);
