@@ -385,6 +385,14 @@ def verify():
 
 def run_engine(binary):
     binary = shutil.which(binary) or str(Path(binary).expanduser().resolve())
+    if not (ROOT / ".godot").exists():
+        # Warm up .godot/imported on a fresh checkout so custom theme fonts load cleanly on the checked import.
+        warm = subprocess.run([binary, "--headless", "--path", str(ROOT), "--import"],
+                              cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, errors="replace", timeout=180)
+        if warm.returncode in (-6, 134):
+            raise RuntimeError("Godot stopped with SIGABRT. On sandboxed macOS, check the crash report "
+                               "for _RegisterApplication; run --godot on the host to verify physics.")
     for args in (["--import"], ["--script", "res://tests/verify_vertical_slice.gd"]):
         command = [binary, "--headless", "--path", str(ROOT), *args]
         proc = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,

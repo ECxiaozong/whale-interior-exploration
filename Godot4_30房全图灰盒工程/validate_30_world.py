@@ -267,6 +267,13 @@ def run_engine(executable):
     binary = shutil.which(executable) or str(Path(executable).expanduser().resolve())
     if not Path(binary).is_file() and executable=="godot":
         binary = str(Path.home()/"Applications/Godot-4.4.1.app/Contents/MacOS/Godot")
+    if not (ROOT/".godot").exists():
+        # Warm up .godot/imported on a fresh checkout so custom project fonts load cleanly on the checked import.
+        warm = subprocess.run([binary,"--headless","--audio-driver","Dummy","--path",str(ROOT),"--import"],
+                              cwd=ROOT, timeout=180, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, errors="replace")
+        if warm.returncode in (-6,134):
+            raise RuntimeError("Godot SIGABRT; run --godot from a host terminal with the macOS GUI session.")
     for args in (["--import"],["--script","res://tests/verify_30_rooms.gd"]):
         # Keep logs local. On macOS the headless binary still needs an Aqua launch context.
         work = ROOT/".acceptance"
