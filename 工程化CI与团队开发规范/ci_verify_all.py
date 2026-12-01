@@ -32,10 +32,12 @@ ALBUM = '原声带数字专辑包/validate_ost_album.py'
 SHOTS = 'Steam商店实机截图包/validate_screenshots.py'
 MURALS = '叙事壁画与宣发资产包/validate_murals_store.py'
 GOLD = 'Godot4_鲸魂曲原型工程/validate_project.py'
-ENGINE = {TILES, NPC, A11Y, SHEETS, VFX,
+SHADERS = 'Godot4_像素着色器与氛围特效库/validate_shaders.py'
+SYNC = HERE.name + '/sync_assets_to_builds.py'
+ENGINE = {TILES, NPC, A11Y, SHEETS, VFX, SHADERS,
           GOLD, 'Godot4_30房全图灰盒工程/validate_30_world.py',
           'Godot4_手感调参实验室/validate_tuning_lab.py'}
-BASELINE = ENGINE | {MEDIA, SHOWCASE, BROWSER,
+BASELINE = ENGINE | {MEDIA, SHOWCASE, BROWSER, SYNC,
     DECKS, ALBUM, SHOTS, AUDIO,
     '完整关卡策划蓝图/03_房间连通与数值标尺自动校验.py', MURALS,
     '出海宣发与Playtest套件/validate_launch_kit.py', '多语种出海本地化包/validate_localization.py',
@@ -84,7 +86,8 @@ def discover(repo):
     paths = set(BASELINE)
     for pattern in ('validate_*.py', 'test_*.mjs', 'check_*.py', '*自动校验.py'):
         paths.update(p.relative_to(repo).as_posix() for p in repo.rglob(pattern) if p.is_file())
-    return sorted(paths)
+    # Check the untouched snapshot before any validator can regenerate files.
+    return [SYNC, *sorted(paths - {SYNC})]
 
 
 def environment(work):
@@ -139,7 +142,7 @@ def python_requirements(rel, full):
                 "import PIL.Image; assert PIL.__version__ == '12.3.0'", 'from PIL import Image')
     if rel == DECKS:
         return 'Pillow + pypdf', 'from PIL import Image; from pypdf import PdfReader'
-    if rel in {A11Y, ALBUM}:
+    if rel in {A11Y, ALBUM, SHADERS}:
         return 'Pillow + numpy', 'from PIL import Image; import numpy'
     if rel == AUDIO:
         return 'numpy + scipy', 'import numpy; from scipy import signal'
@@ -162,6 +165,8 @@ def select_python(requirement, sites, env):
 
 def invocation(rel, python, full, godot):
     name = Path(rel).name
+    if rel == SYNC:
+        return [python, '-B', name, '--check'], '上游与下游副本 SHA-256'
     scope = {DECKS: '双语 PDF 内容、嵌入 ZIP 与 24 页渲染', ALBUM: '双格式解码、母带哈希与响度',
              SHOTS: 'PNG 哈希、6 倍像素、HUD 与接触表'}.get(rel, '原生验证器')
     if rel == MEDIA and full:
@@ -252,23 +257,28 @@ def check(repo, rel, python, env, full, godot, dependency_error=None):
     path = repo / rel
     cmd, scope = invocation(rel, python, full, godot)
     status, code, log = 'FAIL', None, ''
-    if not path.is_file():
+    if rel == SHADERS and not path.exists() and not path.is_symlink():
+        status, log = 'SKIP', '可选着色器库尚未提供 validate_shaders.py'
+    elif not path.is_file():
         log = '缺少已登记的验证器'
     elif dependency_error:
         log = dependency_error
     else:
         try:
             code, log = execute(cmd, path.parent, env, 600 if full or godot else 240)
+            if code == 0 and rel == SYNC and 'SSOT_SYNC_PASS' not in log.splitlines():
+                code, log = 1, log + '\n缺少 SSOT_SYNC_PASS'
             if code == 0 and godot and rel == SHEETS:
                 code, engine_log = probe_sprite_sheets(path.parent, godot, env)
                 log += '\n' + engine_log
-            if code == 0 and rel == GOLD:
-                required = ['STATIC_GOLD_EDITION_PASS']
+            if code == 0 and rel in {GOLD, SHADERS}:
+                suite = 'GOLD_EDITION' if rel == GOLD else 'SHADERS'
+                required = [f'STATIC_{suite}_PASS']
                 if godot:
-                    required.append('GODOT_GOLD_EDITION_PASS')
+                    required.append(f'GODOT_{suite}_PASS')
                 missing = [token for token in required if not re.search(r'^' + token + r'\b', log, re.M)]
                 if missing:
-                    log += '\n缺少金版验收标记：' + ', '.join(missing)
+                    log += '\n缺少验收标记：' + ', '.join(missing)
                     code = 1
             if godot and rel in ENGINE and re.search(r'^SKIP\s+Godot', log, re.M | re.I):
                 log += '\n要求的 Godot 验收被上游跳过'
@@ -342,6 +352,8 @@ def main():
         args.json_out = (HERE / args.json_out).resolve()
         if HERE not in args.json_out.parents or args.json_out.suffix != '.json':
             cli.error('--json-out 需要本目录内的 .json 路径')
+        if args.json_out == HERE / 'asset_sync_map.json':
+            cli.error('--json-out 不能覆盖资产映射表')
     if args.with_godot:
         args.with_godot = str(Path(shutil.which(args.with_godot) or args.with_godot).expanduser().resolve())
     started = time.monotonic()
@@ -352,6 +364,10 @@ def main():
             work = Path(tmp)
             repo = work / 'repo'
             shutil.copytree(ROOT, repo, ignore=ignore, symlinks=True)
+            (repo / HERE.name).mkdir()
+            for name in ('sync_assets_to_builds.py', 'asset_sync_map.json'):
+                if (HERE / name).is_file():
+                    shutil.copyfile(HERE / name, repo / HERE.name / name)
             for link in repo.rglob('*'):
                 if link.is_symlink() and not link.resolve().is_relative_to(repo):
                     raise ValueError(f'符号链接离开隔离工作区：{link.relative_to(repo)}')
