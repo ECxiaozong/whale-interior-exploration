@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""静态检查 Tiled 房间、目录或世界。--strict 将设计警告也计为失败。"""
+import argparse
+import json
+import math
+import re
+from collections import deque
+from dataclasses import dataclass, field
+from pathlib import Path
+
+DEFAULT_WORLD = Path(__file__).resolve().parent / "正式关卡/正式大世界.world"
+SIZES = {(32, 18), (64, 18), (96, 18), (32, 36), (64, 36)}
+REWARDS = {"Orange", "ExitDoor", "Altar", "DecorProp", "橘子", "出口", "祭坛", "装饰与补充物"}
+DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+@dataclass
+class Report:
+    path: Path
+    rid: str = ""
+    area: str = ""
+    pixels: tuple = ()
+    errors: list = field(default_factory=list)
+    warnings: list = field(default_factory=list)
+
+
+def read_json(path):
+    with path.open(encoding="utf-8") as stream:
+        data = json.load(stream)
+    if not isinstance(data, dict):
+        raise ValueError("顶层必须是 JSON 对象")
+    return data
+
+
+def tile_cells(layer, width, height):
+    if (layer.get("type"), layer.get("width"), layer.get("height")) != ("tilelayer", width, height):
+        raise ValueError(f"{layer['name']} 图层类型或尺寸错误")
+    data = layer.get("data")
+    if not isinstance(data, list) or len(data) != width * height:
+        raise ValueError(f"{layer['name']} 图块数量错误")
+    if any(type(v) is not int or not 0 <= v <= 0xffffffff for v in data):
+        raise ValueError(f"{layer['name']} 含有非法 GID")
+    return {(i % width, i // width) for i, v in enumerate(data) if v & 0x1fffffff}
+
+
+def thin_edges(solid, width, height):
+    # 忽略四角；少量出口和局部薄壁不构成整边薄框。
+    edges = {
+        "上": [(x, 0, 0, 1) for x in range(1, width - 1)],
+        "下": [(x, height - 1, 0, -1) for x in range(1, width - 1)],
+        "左": [(0, y, 1, 0) for y in range(1, height - 1)],
+        "右": [(width - 1, y, -1, 0) for y in range(1, height - 1)],
+    }
+    return [name for name, samples in edges.items() if samples and
+            sum((x, y) in solid and (x + dx, y + dy) not in solid
+                for x, y, dx, dy in samples) >= 0.75 * len(samples)]
+
+
+def critical_steps(solid, width, height, doors):
+    """从台沿向外看至七格间隙，只比较可直接抵达的台面或坑的对岸。坐标为支撑格。"""
+    def landable(x, y):
+        return (0 < x < width - 1 and 1 < y < height and (x, y) in solid
+                and (x, y - 1) not in solid and (x, y - 1) not in doors)
+
+    hits = set()
+    for x, y in sorted(solid):
+        if not landable(x, y):
+            continue
+        # 一格矮道的过梁以及出口触发区的顶沿不是攀升标尺。
+        if (x, y + 1) in doors or ((x, y + 1) not in solid and (x, y + 2) in solid):
+            continue
+        for step in (-1, 1):
+            lowest = height + 1
+            for distance in range(1, 9):
+                nx = x + step * distance
+                if not 0 < nx < width - 1 or (nx, y - 1) in solid or (nx, y) in solid:
+                    break
+                floor = next((row for row in range(y + 1, height) if (nx, row) in solid), height)
+                if any((nx, row) in doors for row in range(y - 1, floor)):
+                    break
+                # 第一列给出崖脚；跨沟时只看比沟底高的第一个落脚点。
+                if distance == 1 or floor < lowest:
+                    if floor - y in (3, 6, 8) and landable(nx, floor):
+                        hits.add(((x, y), (nx, floor)))
+                    if distance > 1:
+                        break
+                lowest = min(lowest, floor)
+    return sorted(hits)
+
+
+def flood(seeds, allowed, limit=None):
+    seen = set(seeds) & allowed
+    queue = deque((cell, 0) for cell in seen)
+    while queue:
+        (x, y), depth = queue.popleft()
+        if depth == limit:
+            continue
+        for dx, dy in DIRECTIONS:
+            cell = x + dx, y + dy
+            if cell in allowed and cell not in seen:
+                seen.add(cell)
+                queue.append((cell, depth + 1))
+    return seen
+
+
+def components(cells):
+    remaining = set(cells)
+    while remaining:
+        component = flood([next(iter(remaining))], remaining)
+        remaining -= component
+        yield component
+
+
+def empty_secrets(fake, air, rewards, spawns):
+    # 移除假墙入口后，与出生区分开的连通空腔即为墙后区域。
+    passages = air - fake
+    pockets = list(components(passages))
+    main = [p for p in pockets if p & spawns]
+    if not main and pockets:
+        main = [max(pockets, key=len)]
+    for wall in components(fake):
+        near = flood(wall, passages | (wall & air), limit=4)
+        if near & rewards:
+            continue
+        if any(p not in main and p & near and p & rewards for p in pockets):
+            continue
+        yield min(wall)
+
+
+def object_cells(obj, layer, tw, th):
+    x = obj["x"] + layer.get("offsetx", 0)
+    y = obj["y"] + layer.get("offsety", 0)
+    w, h = obj["width"], obj["height"]
+    if obj.get("gid"):
+        y -= h
+    left, top = math.floor(x / tw), math.floor(y / th)
+    right = max(left + 1, math.ceil((x + w) / tw))
+    bottom = max(top + 1, math.ceil((y + h) / th))
+    return {(i, j) for j in range(top, bottom) for i in range(left, right)}
+
+
+def inspect_room(doc, report):
+    w, h, tw, th = (doc[k] for k in ("width", "height", "tilewidth", "tileheight"))
+    if any(type(v) is not int or v <= 0 for v in (w, h, tw, th)):
+        raise ValueError("房间或瓦片尺寸无效")
+    report.pixels = w * tw, h * th
+    props = {v["name"]: v["value"] for v in doc.get("properties", [])}
+    rid = props.get("id")
+    if isinstance(rid, str) and rid.strip():
+        report.rid = rid
+    else:
+        report.errors.append("房间 id 为空或类型错误")
+    shader = props.get("shader_id")
+    if type(shader) is not int or not 1 <= shader <= 8:
+        report.errors.append("shader_id 须为 1–8 的整数")
+    if (w, h) not in SIZES:
+        report.errors.append(f"房型尺寸 {w}×{h} 不合规")
+    single = (w, h) == (32, 18)
+    mode = props.get("camera_mode", "auto")
+    if mode not in ("auto", "lock", "follow", "snap"):
+        report.errors.append(f"未知 camera_mode {mode}")
+    elif mode != "auto" and ((single and mode != "lock") or (not single and mode == "lock")):
+        report.warnings.append(f"镜头 {mode}，此房建议使用 {'lock' if single else 'snap 或 follow'}")
+
+    refs = doc.get("tilesets")
+    if not refs:
+        report.errors.append("缺少瓦片集引用")
+    formal = "正式关卡" in report.path.parts
+    if formal and refs and len({ref["source"] for ref in refs}) != 8:
+        report.errors.append("正式关卡须引用八套瓦片集")
+    for ref in refs or []:
+        source = ref["source"]
+        if (formal and not re.fullmatch(r"\.\./\.\./tilesets/[^/\\]+\.tsj", source)
+                or Path(source).is_absolute() or not (report.path.parent / source).is_file()):
+            report.errors.append(f"瓦片集路径无效 {source}")
+
+    layers = {layer["name"]: layer for layer in doc["layers"]}
+    solid = tile_cells(layers["地形墙体"], w, h)
+    air = {(x, y) for y in range(h) for x in range(w)} - solid
+    ratio = len(air) / (w * h)
+    report.area = f"{len(air)}/{w*h} 格，开放 {ratio:.2%}"
+    # 单屏大厅可用 room_type=hall/boss 标记；多屏默认采用大厅范围。
+    standard = single and props.get("room_type") not in ("hall", "boss", "大厅", "Boss")
+    upper = 0.40 if standard else 0.60
+    if standard and ratio > 0.55:
+        report.warnings.append("开放面积超过 55%，疑似空方盒")
+    elif not 0.25 <= ratio <= upper:
+        report.warnings.append(f"开放面积超出建议范围 25%–{upper:.0%}")
+    thin = thin_edges(solid, w, h)
+    if thin:
+        report.warnings.append(f"{'、'.join(thin)}侧为一格薄框")
+
+    entities = layers["机关与实体"]
+    rewards, doors, spawns = set(), set(), set()
+    for obj in entities["objects"]:
+        kind = obj.get("type") or obj.get("class")
+        cells = object_cells(obj, entities, tw, th)
+        if kind in REWARDS:
+            rewards.update(cells)
+        if kind in ("ExitDoor", "出口"):
+            doors.update(cells)
+        if kind in ("Spawn", "出生点"):
+            spawns.update(cells)
+    for lip, base in critical_steps(solid, w, h, doors):
+        report.warnings.append(f"疑似 {base[1]-lip[1]} 格临界台 {base} → {lip}（格坐标）")
+    if "伪装假墙" in layers:
+        fake = tile_cells(layers["伪装假墙"], w, h)
+        for coord in empty_secrets(fake, air, rewards, spawns):
+            report.warnings.append(f"K14 假墙 {coord} 附近或墙后缺少回报")
+
+
+def check_world(path):
+    entries = read_json(path)["maps"]
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("世界没有房间")
+    result = []
+    for entry in entries:
+        room = path.parent / entry["fileName"]
+        rect = tuple(entry[k] for k in ("x", "y", "width", "height"))
+        if any(type(n) is not int for n in rect) or min(rect[2:]) <= 0:
+            raise ValueError(f"{room.name} 的世界坐标或尺寸错误")
+        result.append((room.resolve(), rect))
+    return result
+
+
+INPUT_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError)
+
+
+def scan(target):
+    target = target.resolve()
+    worlds = []
+    paths = set()
+    if target.is_dir():
+        worlds = sorted(target.rglob("*.world"))
+        paths.update(p.resolve() for p in target.rglob("*.tmj"))
+    elif target.suffix == ".world":
+        worlds = [target]
+    elif target.suffix == ".tmj":
+        paths.add(target)
+    else:
+        return [Report(target, errors=["目标须为 .tmj、.world 或目录"])]
+    # 单查某一幕或房间时也读取正式世界作为参照，只展示所选房间。
+    selected = None
+    formal = next((p for p in target.parents if p.name == "正式关卡"), None)
+    if paths and formal and (formal / "正式大世界.world").is_file():
+        selected = paths.copy()
+        worlds.append(formal / "正式大世界.world")
+    reports = {}
+    errors = []
+    layouts = []
+    for world in worlds:
+        try:
+            entries = check_world(world)
+            layouts.append((world, entries))
+            paths.update(path for path, _ in entries)
+        except INPUT_ERRORS as exc:
+            errors.append(Report(world, errors=[f"无法读取世界（{exc}）"]))
+    ids = {}
+    for path in sorted(paths):
+        report = reports[path] = Report(path)
+        try:
+            inspect_room(read_json(path), report)
+        except INPUT_ERRORS as exc:
+            report.errors.append(f"无法解析房间（{exc}）")
+        if report.rid:
+            ids.setdefault(report.rid, []).append(report)
+    for rid, group in ids.items():
+        if len(group) > 1:
+            for report in group:
+                report.errors.append(f"房间 id 重复 {rid}")
+    for world, entries in layouts:
+        seen = set()
+        for index, (path, (x, y, w, h)) in enumerate(entries):
+            report = reports[path]
+            if path in seen:
+                report.errors.append(f"{world.name} 重复注册同一房间 id")
+            seen.add(path)
+            if report.pixels and report.pixels != (w, h):
+                report.errors.append(f"{world.name} 登记尺寸与房间不一致")
+            for other, (ox, oy, ow, oh) in entries[:index]:
+                if x < ox + ow and ox < x + w and y < oy + oh and oy < y + h:
+                    report.errors.append(f"{world.name} 与 {other.name} 重叠")
+                    if path != other:
+                        reports[other].errors.append(f"{world.name} 与 {path.name} 重叠")
+    shown = [r for p, r in reports.items() if selected is None or p in selected]
+    return errors + shown or [Report(target, errors=["未找到房间"])]
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", nargs="?", type=Path, default=DEFAULT_WORLD, help="房间、目录或 .world")
+    parser.add_argument("--strict", action="store_true", help="设计警告也返回非零退出码")
+    args = parser.parse_args(argv)
+    failed = False
+    for report in scan(args.target):
+        status = "FAIL" if report.errors else "WARN" if report.warnings else "PASS"
+        print(f"[{status}] {report.rid or report.path.name}  {report.area}")
+        for issue in report.errors:
+            print(f"  错误  {issue}")
+        for issue in report.warnings:
+            print(f"  警告  {issue}")
+        failed |= bool(report.errors or (args.strict and report.warnings))
+    return int(failed)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
