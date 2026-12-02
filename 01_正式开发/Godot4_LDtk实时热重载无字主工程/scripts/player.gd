@@ -780,16 +780,28 @@ func _update_visual() -> void:
 	_visual.position = Vector2.UP * _shape.size.y if ceiling else Vector2.ZERO
 	_visual.scale = Vector2(_squash.x, _squash.y * (-1.0 if ceiling else 1.0))
 	if _aura_sprite != null:
-		var breath := 0.94 + 0.06 * sin(float(Time.get_ticks_msec()) * 0.004)
-		var base_col := Color(0.62, 0.88, 1.0, 0.24)
+		var breath := 0.95 + 0.05 * sin(float(Time.get_ticks_msec()) * 0.004)
+		var act_id := 1
+		if room_root != null and "settings" in room_root and room_root.settings is Dictionary:
+			act_id = int(room_root.settings.get("act", 1))
+		var base_col := Color(0.58, 0.84, 0.98, 0.15)
+		match act_id:
+			2:
+				base_col = Color(0.56, 0.90, 0.72, 0.15)
+			4:
+				base_col = Color(0.95, 0.60, 0.68, 0.15)
+			5:
+				base_col = Color(0.76, 0.66, 1.0, 0.16)
+			6:
+				base_col = Color(1.0, 0.86, 0.60, 0.16)
 		if inflated:
-			base_col = Color(1.0, 0.86, 0.48, 0.30)
+			base_col = Color(1.0, 0.84, 0.46, 0.20)
 		elif _hat:
-			base_col = Color(0.86, 0.56, 1.0, 0.28)
-		base_col.a = minf(0.55, base_col.a + _aura_pulse * 0.22)
+			base_col = Color(0.84, 0.56, 0.98, 0.19)
+		base_col.a = minf(0.42, base_col.a + _aura_pulse * 0.18)
 		_aura_sprite.modulate = base_col
-		_aura_sprite.position = Vector2(0.0, -22.0 if inflated else -12.0)
-		var sc := (1.35 if inflated else 1.0) * breath * (1.0 + _aura_pulse * 0.25)
+		_aura_sprite.position = Vector2(0.0, -21.0 if inflated else -11.0)
+		var sc := (2.05 if inflated else 1.55) * breath * (1.0 + _aura_pulse * 0.20)
 		_aura_sprite.scale = Vector2(sc, sc)
 	var sheet := BASE
 	var anim: StringName = &"idle"
@@ -853,15 +865,17 @@ func bind_crates(crates: Array) -> void:
 
 func _setup_juice_visuals() -> void:
 	if _visual != null:
-		var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
-		for py in range(64):
-			for px in range(64):
-				var d := Vector2(px - 31.5, py - 31.5).length() / 31.5
-				var a := pow(clampf(1.0 - d, 0.0, 1.0), 2.1)
+		var img := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+		for py in range(24):
+			for px in range(24):
+				var d := Vector2(px - 11.5, py - 11.5).length() / 11.5
+				var raw := pow(clampf(1.0 - d, 0.0, 1.0), 2.8)
+				var a := floorf(raw * 5.0) / 5.0
 				img.set_pixel(px, py, Color(1.0, 1.0, 1.0, a))
 		_aura_sprite = Sprite2D.new()
 		_aura_sprite.name = "HeroGlowAura"
 		_aura_sprite.texture = ImageTexture.create_from_image(img)
+		_aura_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_aura_sprite.z_index = -1
 		var mat := CanvasItemMaterial.new()
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD

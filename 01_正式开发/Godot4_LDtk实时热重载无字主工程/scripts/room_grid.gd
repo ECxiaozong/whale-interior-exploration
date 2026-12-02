@@ -46,6 +46,28 @@ var fake_cells: Dictionary = {}
 var patterns: Dictionary = {}
 var solids: Array[Rect2] = []
 var acid_bounds: Array[Rect2] = []
+var _terrain_raw: PackedInt32Array = PackedInt32Array()
+var _terrain_w := 0
+var _terrain_h := 0
+var _cavern_core: Sprite2D = null
+var _act_theme := 1
+
+const ACT_SURFACE_TINTS := {
+	1: Color(0.68, 0.78, 0.88, 1.0),
+	2: Color(0.66, 0.74, 0.68, 1.0),
+	3: Color(0.70, 0.78, 0.86, 1.0),
+	4: Color(0.74, 0.58, 0.62, 1.0),
+	5: Color(0.66, 0.64, 0.82, 1.0),
+	6: Color(0.46, 0.36, 0.34, 1.0),
+}
+const ACT_CORE_DARKS := {
+	1: Color(0.035, 0.065, 0.115, 1.0),
+	2: Color(0.045, 0.085, 0.060, 1.0),
+	3: Color(0.040, 0.075, 0.110, 1.0),
+	4: Color(0.100, 0.035, 0.055, 1.0),
+	5: Color(0.060, 0.040, 0.110, 1.0),
+	6: Color(0.090, 0.055, 0.045, 1.0),
+}
 
 static func collision(body: CollisionObject2D, size: Vector2, offset := Vector2.ZERO, one_way := false) -> void:
 	var shape := RectangleShape2D.new()
@@ -87,6 +109,10 @@ func configure(layer: Dictionary) -> void:
 	add_child(tiles)
 	var width := int(layer.__cWid)
 	var grid := PackedInt32Array(layer.intGridCsv)
+	if ground:
+		_terrain_raw = grid.duplicate()
+		_terrain_w = width
+		_terrain_h = int(ceil(float(grid.size()) / float(maxi(1, width))))
 	for i in grid.size():
 		var kind := grid[i]
 		if kind == 0:
@@ -160,6 +186,11 @@ func configure(layer: Dictionary) -> void:
 func shatter(body: StaticBody2D) -> void:
 	var cell: Vector2i = body.get_meta("cell")
 	terrain.erase_cell(cell)
+	if _terrain_w > 0:
+		var idx := cell.y * _terrain_w + cell.x
+		if idx >= 0 and idx < _terrain_raw.size():
+			_terrain_raw[idx] = 0
+			_rebuild_cavern_core()
 	if patterns.has(2):
 		patterns[2].erase_cell(cell)
 	solids.erase(body.get_meta("bounds"))
@@ -200,8 +231,86 @@ func remove_teeth(body: StaticBody2D) -> void:
 		for x in int(rect.size.x/16):
 			var cell := first+Vector2i(x,y)
 			terrain.erase_cell(cell)
+			if _terrain_w > 0:
+				var idx := cell.y * _terrain_w + cell.x
+				if idx >= 0 and idx < _terrain_raw.size():
+					_terrain_raw[idx] = 0
 			if patterns.has(0):
 				patterns[0].erase_cell(cell)
+	_rebuild_cavern_core()
 	solids.erase(rect)
 	body.collision_layer = 0
 	body.queue_free()
+
+func apply_act_cavern_palette(act: int) -> void:
+	_act_theme = clampi(act, 1, 6)
+	var surf: Color = ACT_SURFACE_TINTS.get(_act_theme, Color(0.7, 0.78, 0.86, 1.0))
+	terrain.modulate = surf
+	if fake_walls != null:
+		fake_walls.modulate = surf
+	_rebuild_cavern_core()
+
+func _is_bone_core_at(x: int, y: int) -> bool:
+	if x < 0 or x >= _terrain_w or y < 0 or y >= _terrain_h:
+		return true
+	var idx := y * _terrain_w + x
+	if idx < 0 or idx >= _terrain_raw.size():
+		return true
+	return _terrain_raw[idx] == 1
+
+func _is_same_kind_at(x: int, y: int, kind: int) -> bool:
+	if x < 0 or x >= _terrain_w or y < 0 or y >= _terrain_h:
+		return false
+	var idx := y * _terrain_w + x
+	if idx < 0 or idx >= _terrain_raw.size():
+		return false
+	return _terrain_raw[idx] == kind
+
+func _rebuild_cavern_core() -> void:
+	if _terrain_w <= 0 or _terrain_h <= 0 or _terrain_raw.is_empty():
+		return
+	var dark: Color = ACT_CORE_DARKS.get(_act_theme, Color(0.04, 0.07, 0.12, 1.0))
+	var img := Image.create(_terrain_w * 2, _terrain_h * 2, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in range(_terrain_h):
+		for x in range(_terrain_w):
+			var k := _terrain_raw[y * _terrain_w + x]
+			if k == 1:
+				# Solid bone only (never darken breakable brittle_rock kind=2).
+				var card_solid := (
+					_is_bone_core_at(x, y - 1) and _is_bone_core_at(x, y + 1)
+					and _is_bone_core_at(x - 1, y) and _is_bone_core_at(x + 1, y)
+				)
+				if not card_solid:
+					continue
+				for sy in range(2):
+					for sx in range(2):
+						var dx := -1 if sx == 0 else 1
+						var dy := -1 if sy == 0 else 1
+						if _is_bone_core_at(x + dx, y + dy):
+							img.set_pixel(x * 2 + sx, y * 2 + sy, Color(dark.r, dark.g, dark.b, 0.96))
+			elif k in [3, 4]:
+				# Soft flesh & mucus: decoupled from bone, gently darkened only inside same-material bulk.
+				var same_card := (
+					_is_same_kind_at(x, y - 1, k) and _is_same_kind_at(x, y + 1, k)
+					and _is_same_kind_at(x - 1, y, k) and _is_same_kind_at(x + 1, y, k)
+				)
+				if not same_card:
+					continue
+				var tint := Color(0.24, 0.05, 0.09, 0.38) if k == 3 else Color(0.14, 0.08, 0.28, 0.38)
+				for sy in range(2):
+					for sx in range(2):
+						var dx := -1 if sx == 0 else 1
+						var dy := -1 if sy == 0 else 1
+						if _is_same_kind_at(x + dx, y + dy, k):
+							img.set_pixel(x * 2 + sx, y * 2 + sy, tint)
+	if _cavern_core == null:
+		_cavern_core = Sprite2D.new()
+		_cavern_core.name = "CavernCoreShade"
+		_cavern_core.centered = false
+		_cavern_core.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_cavern_core.scale = Vector2(8.0, 8.0)
+		_cavern_core.z_index = 1
+		add_child(_cavern_core)
+	_cavern_core.position = terrain.position
+	_cavern_core.texture = ImageTexture.create_from_image(img)

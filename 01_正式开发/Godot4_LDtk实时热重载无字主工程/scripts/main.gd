@@ -16,7 +16,7 @@ const SHADERS := [
 	preload("res://assets/shaders/08_coast_sunrise_bloom_palette.gdshader")
 ]
 const CRT_SHADER := preload("res://scripts/crt_post.gdshader")
-const CRT_PRESETS := [0.0, 0.45, 0.85]
+const CRT_PRESETS := [0.0, 0.35, 0.65]
 const CRT_LABELS := ["CRT:关闭", "CRT:柔和", "CRT:复古"]
 var rooms := {}
 var room: Room
@@ -177,6 +177,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		player.plug_pulled.connect(room.on_plug_pulled)
 	room.build(rooms[id],player,collected)
 	room.restore_channels(id, saved_unlocked_channels.merged(temp_unlocked_channels))
+	room.grid.apply_act_cavern_palette(int(room.settings.act))
 	room.grid.show_patterns(patterns)
 	player.room_root = room
 	player.bind_crates(room.by_kind.get("Crate",[]) + room.by_kind.get("Salt",[]))
@@ -233,10 +234,6 @@ func cycle_camera_mode() -> void:
 	_update_camera(true)
 
 func _setup_crt_post() -> void:
-	var layer := CanvasLayer.new()
-	layer.name = "CRTPostLayer"
-	layer.layer = 30
-	add_child(layer)
 	var rect := ColorRect.new()
 	rect.name = "CRTRect"
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -247,7 +244,9 @@ func _setup_crt_post() -> void:
 	crt_mat.set_shader_parameter("intensity", CRT_PRESETS[crt_index])
 	crt_mat.set_shader_parameter("glitch", 0.0)
 	rect.material = crt_mat
-	layer.add_child(rect)
+	add_child(rect)
+	# Keep CRT strictly below HUD so hearts, orange, and spirit silhouettes stay razor crisp.
+	move_child(rect, hud.get_index())
 
 func cycle_crt_mode() -> void:
 	set_crt_mode((crt_index + 1) % CRT_PRESETS.size())
@@ -332,13 +331,30 @@ func mount_shader(id: int) -> void:
 	mat.shader = SHADERS[id-1]
 	picture.material = null
 	player.body_sprite.material = null
+	if room != null:
+		room.set_backdrop_shader(null)
 	if id in [6,7]:
 		# These atlases use alpha-neighbour sampling around a silhouette.
 		player.body_sprite.material = mat
+	elif id in [2, 3]:
+		# Keep Act 2 acid vapor & Act 3 wind distortion strictly in the cavern backdrop, never painting over solid rock walls.
+		if id == 2:
+			mat.set_shader_parameter("surface_y", 0.78)
+			mat.set_shader_parameter("strength", 0.24)
+		else:
+			mat.set_shader_parameter("strength", 0.22)
+		if room != null:
+			room.set_backdrop_shader(mat)
 	else:
-		if id == 1:
-			# Keep Act 1 caustics as a crisp, light underwater shimmer instead of hazy cyan fog.
-			mat.set_shader_parameter("strength", 0.16)
+		match id:
+			1:
+				mat.set_shader_parameter("strength", 0.16)
+			4:
+				mat.set_shader_parameter("pressure", 0.26)
+			5:
+				mat.set_shader_parameter("ripple_px", 1.1)
+			8:
+				mat.set_shader_parameter("dawn", 0.36)
 		picture.material = mat
 
 func _process(dt: float) -> void:

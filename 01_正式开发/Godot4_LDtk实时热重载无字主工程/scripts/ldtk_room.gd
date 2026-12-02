@@ -39,17 +39,17 @@ const SPIRITS := {
 }
 # Tiled 压力板在运行时使用 Plate。颜色 alpha 是每种机关的峰值亮度。
 const GLOW_COLORS := {
-	"Altar": Color(0.74, 1.0, 0.96, 0.34),
-	"Orange": Color(1.0, 0.39, 0.15, 0.44),
-	"PurpleCandle": Color(0.50, 0.25, 0.69, 0.17),
-	"Plate": Color(0.30, 0.68, 0.57, 0.16),
-	"Salt": Color(1.0, 0.91, 0.71, 0.23),
-	"HeavyAnchor": Color(0.98, 0.75, 0.55, 0.21),
+	"Altar": Color(0.74, 0.98, 0.96, 0.14),
+	"Orange": Color(1.0, 0.44, 0.18, 0.26),
+	"PurpleCandle": Color(0.62, 0.34, 0.86, 0.26),
+	"Plate": Color(0.30, 0.68, 0.57, 0.14),
+	"Salt": Color(1.0, 0.91, 0.74, 0.16),
+	"HeavyAnchor": Color(0.98, 0.76, 0.56, 0.16),
 }
 const CANDLE_RADIUS_TILES := 1.6
-const UNLIT_CANDLE_SCALE := 0.32
-const LIT_CANDLE := Color(0.78, 0.45, 1.0, 0.76)
-const ACTIVE_PLATE := Color(0.40, 1.0, 0.77, 0.53)
+const UNLIT_CANDLE_SCALE := 0.48
+const LIT_CANDLE := Color(0.78, 0.48, 1.0, 0.50)
+const ACTIVE_PLATE := Color(0.40, 0.98, 0.77, 0.42)
 
 class PropGlow extends Sprite2D:
 	var phase := 0.0
@@ -177,6 +177,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 				art.region_enabled = true
 				art.region_rect = Rect2(box[0], box[1], box[2], box[3])
 				art.scale = size / Vector2(box[2], box[3])
+				if str(f.sprite).begins_with("mural_"):
+					art.modulate = Color(0.50, 0.62, 0.76, 0.70)
 				node.add_child(art)
 		_:
 			node = Area2D.new()
@@ -261,20 +263,22 @@ func additive_material() -> CanvasItemMaterial:
 
 func attach_glow(node: Node2D, kind: String, size: Vector2) -> void:
 	if glow_texture == null:
-		var img := Image.create(33, 33, false, Image.FORMAT_RGBA8)
+		var img := Image.create(24, 24, false, Image.FORMAT_RGBA8)
 		for y in img.get_height():
 			for x in img.get_width():
-				var distance := Vector2(x - 16, y - 16).length() / 16.0
-				var falloff := maxf(0.0, 1.0 - distance)
-				img.set_pixel(x, y, Color(1, 1, 1, falloff * falloff))
+				var distance := Vector2(x - 11.5, y - 11.5).length() / 11.5
+				var raw := pow(maxf(0.0, 1.0 - distance), 2.6)
+				var stepped := floorf(raw * 5.0) / 5.0
+				img.set_pixel(x, y, Color(1, 1, 1, stepped))
 		glow_texture = ImageTexture.create_from_image(img)
 	var glow := PropGlow.new()
 	glow.name = "Glow"
 	glow.texture = glow_texture
+	glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	glow.material = additive_material()
 	glow.self_modulate = GLOW_COLORS[kind]
 	glow.phase = fmod(node.position.x + node.position.y, TAU)
-	glow.scale = (size + Vector2(24, 24)) / glow_texture.get_size()
+	glow.scale = (size + Vector2(14, 14)) / glow_texture.get_size()
 	if kind == "PurpleCandle":
 		glow.position.y = -0.30 * size.y
 		glow.scale *= UNLIT_CANDLE_SCALE
@@ -635,3 +639,14 @@ func final_anchor_closed() -> bool:
 		if anchor.visible and anchor.get_meta("fields").is_final:
 			return true
 	return false
+
+func set_backdrop_shader(mat: ShaderMaterial) -> void:
+	if backdrop == null or not is_instance_valid(backdrop):
+		return
+	var stack: Array[Node] = [backdrop]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		if cur is Sprite2D:
+			(cur as Sprite2D).material = mat
+		for child in cur.get_children():
+			stack.append(child)
