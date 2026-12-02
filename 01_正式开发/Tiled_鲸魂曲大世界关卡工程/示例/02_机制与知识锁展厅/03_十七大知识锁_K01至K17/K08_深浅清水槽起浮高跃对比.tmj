@@ -16,7 +16,7 @@
     {
       "name": "id",
       "type": "string",
-      "value": "G08"
+      "value": "K08"
     },
     {
       "name": "act",
@@ -41,46 +41,46 @@
     {
       "name": "showcase_title",
       "type": "string",
-      "value": "知识锁 K8：深浅水起浮对比（深潜高跃）"
+      "value": "知识锁 K08：深浅水起浮（深潜高跃）"
     },
     {
       "name": "showcase_goal",
       "type": "string",
-      "value": "左槽浅清水(3 格深)只能跃上低台；右槽深清水(8 格深)沉底后再按河豚膨胀起浮，可直冲上高悬终点台！"
+      "value": "左槽浅清水(3 格深)只能跃上低台；右槽深清水(9 格深)沉到底再变河豚起浮，像水下气球冲上高悬台！"
     }
   ],
   "tilesets": [
     {
       "firstgid": 1,
-      "source": "../../tilesets/墙面2x2材质.tsj"
+      "source": "../../../tilesets/墙面2x2材质.tsj"
     },
     {
       "firstgid": 257,
-      "source": "../../tilesets/流体与风道.tsj"
+      "source": "../../../tilesets/流体与风道.tsj"
     },
     {
       "firstgid": 513,
-      "source": "../../tilesets/机关道具.tsj"
+      "source": "../../../tilesets/机关道具.tsj"
     },
     {
       "firstgid": 769,
-      "source": "../../tilesets/主角与形态参考.tsj"
+      "source": "../../../tilesets/主角与形态参考.tsj"
     },
     {
       "firstgid": 897,
-      "source": "../../tilesets/NPC与Boss精灵.tsj"
+      "source": "../../../tilesets/NPC与Boss精灵.tsj"
     },
     {
       "firstgid": 1025,
-      "source": "../../tilesets/主角像素帧.tsj"
+      "source": "../../../tilesets/主角像素帧.tsj"
     },
     {
       "firstgid": 1281,
-      "source": "../../tilesets/NPC与Boss图集.tsj"
+      "source": "../../../tilesets/NPC与Boss图集.tsj"
     },
     {
       "firstgid": 1537,
-      "source": "../../tilesets/特效与UI图标.tsj"
+      "source": "../../../tilesets/特效与UI图标.tsj"
     }
   ],
   "layers": [
@@ -956,38 +956,6 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
         257,
         257,
         257,
@@ -996,6 +964,38 @@
         257,
         257,
         257,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        261,
+        261,
+        261,
+        261,
+        261,
+        261,
+        261,
+        261,
         0,
         0,
         0,
@@ -1319,7 +1319,7 @@
         },
         {
           "id": 3,
-          "name": "浅水低台参考",
+          "name": "浅水低台",
           "type": "Orange",
           "class": "橘子",
           "x": 192,
@@ -1332,14 +1332,14 @@
             {
               "name": "orange_id",
               "type": "string",
-              "value": "g08_low"
+              "value": "k08_low"
             }
           ],
           "gid": 526
         },
         {
           "id": 4,
-          "name": "深水高跃终点",
+          "name": "深水高跃台",
           "type": "Orange",
           "class": "橘子",
           "x": 432,
@@ -1352,7 +1352,7 @@
             {
               "name": "orange_id",
               "type": "string",
-              "value": "g08_high"
+              "value": "k08_high"
             }
           ],
           "gid": 526
