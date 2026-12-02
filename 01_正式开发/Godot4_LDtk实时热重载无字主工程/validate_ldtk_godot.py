@@ -7,8 +7,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import wave
 
 ROOT = Path(__file__).resolve().parent
@@ -16,7 +18,9 @@ REPO = ROOT.parent.parent
 ASSETS = ROOT / "assets"
 SAMPLE = ASSETS / "levels/whale_requiem.ldtk"
 FULL = REPO / "99_历史归档与废弃原型/LDtk_鲸魂曲大世界关卡工程/whale_requiem.ldtk"
-TILED = ROOT.parent / "Tiled_鲸魂曲大世界关卡工程/示例/01_30房大世界参考/30房大世界参考.world"
+TILED_ROOT = ROOT.parent / "Tiled_鲸魂曲大世界关卡工程"
+FORMAL = TILED_ROOT / "正式关卡/正式大世界.world"
+TILED = TILED_ROOT / "示例/01_30房大世界参考/30房大世界参考.world"
 LAYERS = {
     "Terrain": "HardBone BrittleRock SoftFlesh Mucus OneWayBone ExitTeeth".split(),
     "Fluids": "Water Acid WindUp WindLeft WindRight MirrorWater".split(),
@@ -29,7 +33,7 @@ ENTITY_FIELDS = {
     "AbyssalEye": "radius_px", "WhaleGhostTrigger": "speed", "HoldoutGate": "animal",
     "MirrorBridge": "width_tiles", "PurpleCandle": "channel",
 }
-TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "DecorProp": "sprite"}
+TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "DecorProp": "sprite", "LoosePlug": ""}
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
 MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "LDTK_EXTERNAL_HOT_RELOAD_PASS",
            "TILED_HOT_RELOAD_PASS", "TILED_TILE_OBJECT_COORDS_PASS",
@@ -287,18 +291,75 @@ def tiled_properties(obj):
     return values
 
 
+def relative_source(owner, source):
+    require(isinstance(source, str) and source and not Path(source).is_absolute(),
+            f"{owner}: invalid relative path {source!r}")
+    return (owner.parent / source).resolve()
+
+
+def cached_json(cache, path):
+    if path not in cache:
+        doc = read(path)
+        require(isinstance(doc, dict) and doc, f"{path}: expected a JSON object")
+        cache[path] = doc
+    return cache[path]
+
+
+def tiled_object(instance, room_path, map_sets, cache):
+    base, binding = {}, None
+    ref = instance.get("template", "")
+    if ref != "":
+        path = relative_source(room_path, ref)
+        template = cached_json(cache, path)
+        base = template.get("object")
+        require(isinstance(base, dict), f"{path}: missing template object")
+        if "tileset" in template:
+            tileset = template["tileset"]
+            first = tileset["firstgid"]
+            require(type(first) is int and first > 0, f"{path}: tileset firstgid")
+            binding = first, cached_json(cache, relative_source(path, tileset["source"]))
+
+    obj = {**base, **instance}
+    if instance.get("class") and not instance.get("type"):
+        obj["type"] = instance["class"]
+    fields = {**tiled_properties(base), **tiled_properties(instance)}
+    if "gid" in obj:
+        gid = obj["gid"]
+        require(type(gid) in (int, float) and 0 <= gid <= 0xffffffff and gid == int(gid),
+                f"{room_path}: object {instance['id']} GID")
+        gid = int(gid) & 0x0fffffff
+        if gid and ("width" not in obj or "height" not in obj or not (obj.get("type") or obj.get("class"))):
+            if "gid" in instance:
+                first = max((first for first in map_sets if first <= gid), default=None)
+                binding = (first, map_sets[first]) if first is not None else None
+            require(binding is not None, f"{room_path}: missing tileset for object {instance['id']}")
+            first, tileset = binding
+            local_id = gid - first
+            tile = next((t for t in tileset.get("tiles", []) if t["id"] == local_id), None)
+            require(tile is not None or ("image" in tileset and 0 <= local_id < tileset.get("tilecount", 0)),
+                    f"{room_path}: undefined tile {local_id}")
+            tile = tile or {}
+            obj.setdefault("width", tile.get("imagewidth", tileset.get("tilewidth")))
+            obj.setdefault("height", tile.get("imageheight", tileset.get("tileheight")))
+            if not (obj.get("type") or obj.get("class")):
+                obj["class"] = tile.get("type") or tile.get("class")
+    return obj, fields
+
+
 def check_tiled_world(path, required_rooms=()):
     world = read(path)
     entries = world["maps"]
     require(isinstance(entries, list) and entries, f"{path}: missing maps")
-    by_name = {"地形墙体": "Terrain", "流体与风道": "Fluids", "机关与实体": "Entities"}
+    by_name = {"地形墙体": "Terrain", "流体与风道": "Fluids", "机关与实体": "Entities", "伪装假墙": "FakeWall"}
     entity_classes = {
         "出生点": "Spawn", "出口": "ExitDoor", "骨箱": "Crate", "压力板": "Plate", "闸门": "Gate",
         "盐块": "Salt", "酸液浮台": "AcidRaft", "橘子": "Orange", "祭坛": "Altar", "尖刺": "Spike",
         "重锚": "HeavyAnchor", "动物灵": "Spirit", "深渊巨眼": "AbyssalEye", "鲸魂触发": "WhaleGhostTrigger",
         "断后门": "HoldoutGate", "镜中桥": "MirrorBridge", "紫烛": "PurpleCandle",
+        "装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
     }
     materials, spawns, exits = {}, {}, []
+    cache = {}
     for entry in entries:
         rel = Path(entry["fileName"])
         require(not rel.is_absolute() and rel.suffix == ".tmj", f"{path}: {rel}")
@@ -317,14 +378,16 @@ def check_tiled_world(path, required_rooms=()):
                 room["tilewidth"] == room["tileheight"] == 16 and
                 (entry["width"], entry["height"]) == (w * 16, h * 16), f"{rel}: room dimensions")
         gids = {"Terrain": {0}, "Fluids": {0}}
+        map_sets = {}
         for ref in room["tilesets"]:
             first = ref["firstgid"]
-            require(type(first) is int and first > 0 and not Path(ref["source"]).is_absolute(), f"{rel}: tileset")
-            source = (room_path.parent / ref["source"]).resolve()
+            require(type(first) is int and first > 0, f"{rel}: tileset firstgid")
+            source = relative_source(room_path, ref["source"])
+            map_sets[first] = cached_json(cache, source)
             if source not in materials:
                 kinds = {"Terrain": set(), "Fluids": set()}
                 # Atlases can omit tiles entirely. Image collections can have sparse IDs.
-                tiles = read(source).get("tiles", [])
+                tiles = map_sets[first].get("tiles", [])
                 require(isinstance(tiles, list), f"{source}: tiles")
                 for tile in tiles:
                     require(type(tile["id"]) is int and tile["id"] >= 0, f"{source}: tile id")
@@ -336,6 +399,7 @@ def check_tiled_world(path, required_rooms=()):
                 materials[source] = kinds
             for layer in gids:
                 gids[layer].update(first + i for i in materials[source][layer])
+        gids["FakeWall"] = gids["Terrain"]
         names, objects, links = set(), {}, []
         spawns[rid] = set()
         for layer in room["layers"]:
@@ -349,24 +413,20 @@ def check_tiled_world(path, required_rooms=()):
             if name in gids:
                 cells = layer["data"]
                 require(layer["type"] == "tilelayer" and isinstance(cells, list) and len(cells) == w*h and
-                        all(type(g) is int and 0 <= g <= 0xffffffff and (g & 0x1fffffff) in gids[name] for g in cells),
+                        all(type(g) is int and 0 <= g <= 0xffffffff and (g & 0x0fffffff) in gids[name] for g in cells),
                         f"{rel}: {name} dimensions or unmapped GID")
                 continue
             require(layer["type"] == "objectgroup", f"{rel}: Entities")
-            for obj in layer["objects"]:
+            for instance in layer["objects"]:
+                obj, fields = tiled_object(instance, room_path, map_sets, cache)
                 kind = obj.get("type") or obj.get("class")
                 kind = entity_classes.get(kind, kind)
-                oid = obj["id"]
-                if "gid" in obj:
-                    gid = obj["gid"]
-                    require(type(gid) in (int, float) and 0 <= gid <= 0xffffffff and gid == int(gid),
-                            f"{rel}: object {oid} GID")
+                oid = instance["id"]
                 require(type(oid) is int and oid not in objects and kind in TILED_ENTITY_FIELDS and
-                        all(type(obj[k]) in (int, float) for k in ("x", "y")) and
-                        all(type(obj[k]) in (int, float) and obj[k] > 0 and obj[k] == int(obj[k])
+                        all(type(obj.get(k)) in (int, float) for k in ("x", "y")) and
+                        all(type(obj.get(k)) in (int, float) and obj[k] > 0 and obj[k] == int(obj[k])
                             for k in ("width", "height")), f"{rel}: invalid entity {oid}")
                 objects[oid] = kind
-                fields = tiled_properties(obj)
                 if kind == "Plate":
                     link = fields.pop("linked_gate_id")
                     require(type(link) is int, f"{rel}: linked_gate_id")
@@ -378,12 +438,121 @@ def check_tiled_world(path, required_rooms=()):
                     spawns[rid].add(fields["spawn_id"])
                 elif kind == "ExitDoor":
                     exits.append((fields["target_room"], fields["target_spawn"]))
-        require(names == {"Terrain", "Fluids", "Entities"} and spawns[rid], f"{rel}: layers/spawn")
+        require({"Terrain", "Fluids", "Entities"} <= names and spawns[rid], f"{rel}: layers/spawn")
         require(all(objects.get(link) == "Gate" for link in links), f"{rel}: broken Plate link")
     require(all(spawn in spawns.get(target, ()) for target, spawn in exits), f"{path}: broken ExitDoor")
     if required_rooms:
         require(set(spawns) == set(required_rooms), f"{path}: expected R01–R30 and SEA")
     print(f"Tiled verified: {len(spawns)} rooms, {len(materials)} tilesets — {path}")
+
+
+def template_ref_probe(run, godot_args):
+    with tempfile.TemporaryDirectory(prefix="whale-tiled-") as tmp:
+        root = Path(tmp).resolve()
+        ref = "../../常用预设模板/01_通用出生与存档/回血红橘子.tj"
+        room_path = root / "正式关卡/口腔/probe.tmj"
+        room_path.parent.mkdir(parents=True)
+        template = (room_path.parent / ref).resolve()
+        template.parent.mkdir(parents=True)
+        source = TILED_ROOT / template.relative_to(root)
+        if not source.is_file():
+            source = TILED_ROOT / "常用预设模板/02_四向鱼骨刺与补给/回血红橘子.tj"
+        shutil.copyfile(source, template)
+        tile_source = read(template)["tileset"]["source"]
+        for asset in [TILED_ROOT / "tilesets/墙面2x2材质.tsj", relative_source(source, tile_source)]:
+            dest = root / asset.relative_to(TILED_ROOT)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(asset, dest)
+
+        def save(path, doc):
+            path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+
+        def props(**values):
+            return [{"name": k, "type": "int" if type(v) is int else "string", "value": v}
+                    for k, v in values.items()]
+
+        objects = [
+            {"id": 1, "type": "Spawn", "properties": props(spawn_id="start")},
+            {"id": 2, "template": ref},
+            {"id": 3, "template": ref, "width": 12, "properties": props(orange_id="override")},
+            {"id": 4, "type": "", "class": "装饰与补充物", "properties": props(sprite="decor")},
+            {"id": 5, "type": "LoosePlug", "properties": props(channel="plug")},
+        ]
+        for obj in objects:
+            obj.update(x=16, y=48)
+            if "template" not in obj:
+                obj.update(width=16, height=16)
+        layers = [{"name": name, "type": "tilelayer", "data": [gid] + [0] * 7}
+                  for name, gid in (("地形墙体", 0), ("流体与风道", 0), ("伪装假墙", 1))]
+        layers.append({"name": "机关与实体", "type": "objectgroup", "objects": objects})
+        save(room_path, {"width": 2, "height": 4, "tilewidth": 16, "tileheight": 16, "layers": layers,
+                         "properties": props(id="probe", act=1, shader_id=1, bgm_track="act1_mouth", mirror_y=-1),
+                         "tilesets": [{"firstgid": 1, "source": "../../tilesets/墙面2x2材质.tsj"}]})
+        world = root / "正式关卡/probe.world"
+        save(world, {"maps": [{"fileName": "口腔/probe.tmj", "x": 0, "y": 0, "width": 32, "height": 64}]})
+        check_tiled_world(world)
+
+        # A template-only save switches to a sparse image collection absent from the map.
+        edited = read(template)
+        edited["tileset"] = {"firstgid": 5, "source": "图集.tsj"}
+        obj = edited["object"]
+        del obj["width"], obj["height"]
+        obj.update(type="", gid=0x80000000 | 14)
+        obj["properties"] += props(revision="edited")
+        tile = {"id": 9, "image": "probe.png", "imagewidth": 16, "imageheight": 48}
+        tsj = template.with_name("图集.tsj")
+        atlas = {"columns": 0, "tilewidth": 32, "tileheight": 64, "tiles": [tile]}
+        save(tsj, atlas)
+        save(template, edited)
+        check_tiled_world(world)
+        save(root / "edited.tj", edited)
+        shutil.copyfile(source, template)
+        tile["imageheight"] = 32
+        save(root / "edited.tsj", atlas)
+
+        # Exercise the production watcher, including its two-stable-polls commit rule.
+        driver = root / "probe.gd"
+        driver.write_text('''extends SceneTree
+var watcher := preload("res://scripts/ldtk_hot_reloader.gd").new()
+var snapshots := []
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	watcher.world_ready.connect(func(rooms): snapshots.append(rooms["probe"].layerInstances))
+	watcher.watch(args[0])
+	for i in [1, 3]:
+		if DirAccess.copy_absolute(args[i], args[i + 1]) != OK:
+			watcher.free()
+			quit(1)
+			return
+		watcher.refresh(false)
+		watcher.refresh(false)
+	var file := FileAccess.open(args[5], FileAccess.WRITE)
+	file.store_string(JSON.stringify(snapshots))
+	file.close()
+	watcher.free()
+	quit()
+''', encoding="utf-8")
+        result = root / "result.json"
+        run([*godot_args, "--script", str(driver), "--", *map(str, (
+            world, root / "edited.tj", template, root / "edited.tsj", tsj, result))], 20)
+        snapshots = read(result)
+        require(len(snapshots) == 3, "expected initial load, template-only and tileset-only reloads")
+        for layers, height in zip(snapshots, (16, 48, 32)):
+            by_name = {layer["__identifier"]: layer for layer in layers}
+            require(by_name["FakeWall"]["intGridCsv"] == [1] + [0] * 7, "fake wall material")
+            entities = by_name["Entities"]["entityInstances"]
+            require([e["__identifier"] for e in entities] == ["Spawn", "Orange", "Orange", "DecorProp", "LoosePlug"],
+                    "template probe entity kinds")
+            fields = [{f["__identifier"]: f["__value"] for f in e["fieldInstances"]} for e in entities]
+            require(fields[3:] == [{"sprite": "decor"}, {"channel": "plug"}], "decor/plug properties")
+            for e, f, width, orange_id in zip(entities[1:3], fields[1:3], (16, 12), ("orange_1", "override")):
+                expected = {"orange_id": orange_id}
+                if height != 16:
+                    expected["revision"] = "edited"
+                require(f == expected and [e["width"], e["height"]] == [width, height] and
+                        e["px"] == [16 + width / 2, 48 - height / 2], "template properties, size or tile anchor")
+    print("TILED_TEMPLATE_REF_PASS", flush=True)
 
 
 def godot_probe(binary, source):
@@ -402,6 +571,7 @@ def godot_probe(binary, source):
     cache = ROOT / ".godot/imported"
     if not cache.is_dir() or not any(cache.glob("*.ctex")):
         run([*base, "--import"], 240)
+    template_ref_probe(run, base)
     output = run([*base, "--script", "res://tests/verify_ldtk_runtime.gd", "--",
                   "--world-path=" + str(source)], 120)
     for marker in MARKERS:
@@ -422,8 +592,9 @@ def main():
         check_world(FULL, rooms)
     if TILED.exists():
         check_tiled_world(TILED, rooms)
+    check_tiled_world(FORMAL, required_rooms=False)
     require(source.is_file(), f"world file missing: {source}")
-    if source not in (SAMPLE, FULL, TILED):
+    if source not in (SAMPLE, FULL, TILED, FORMAL):
         if source.suffix.lower() == ".world":
             check_tiled_world(source)
         else:

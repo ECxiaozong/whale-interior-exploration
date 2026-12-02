@@ -8,12 +8,12 @@ const ENTITY_CLASSES := {
 	"盐块": "Salt", "酸液浮台": "AcidRaft", "橘子": "Orange", "祭坛": "Altar", "尖刺": "Spike",
 	"重锚": "HeavyAnchor", "动物灵": "Spirit", "深渊巨眼": "AbyssalEye", "鲸魂触发": "WhaleGhostTrigger",
 	"断后门": "HoldoutGate", "镜中桥": "MirrorBridge", "紫烛": "PurpleCandle",
-	"装饰与补充物": "DecorProp"
+	"装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug"
 }
 
-# Keep parsed maps across polls. A new TMJ can introduce a new TSJ dependency.
+# Retain parsed documents across polls, but fingerprint every reachable file once per poll.
 var map_cache := {}
-var tileset_cache := {}
+var asset_cache := {}
 
 static func relative_file(value: Variant) -> bool:
 	return value is String and not value.is_empty() and not value.is_absolute_path()
@@ -30,23 +30,50 @@ static func parse_index(bytes: PackedByteArray) -> Dictionary:
 				return {}
 	return doc
 
+static func tileset_ref(owner: String, ref: Variant) -> Dictionary:
+	if not ref is Dictionary or not relative_file(ref.get("source")) or not integer(ref.get("firstgid")) or ref.firstgid < 1:
+		return {}
+	return {"path": owner.get_base_dir().path_join(ref.source).simplify_path(), "first": int(ref.firstgid)}
+
+static func layer_name(layer: Dictionary) -> Variant:
+	var kind: Variant = layer.get("class")
+	return kind if kind in LAYER_NAMES.values() else LAYER_NAMES.get(layer.get("name"))
+
 static func parse_map_snapshot(file: Dictionary, rel: String) -> Dictionary:
 	var map := {} if file.is_empty() else parse_object(file.bytes)
 	var sets := []
 	if map.get("tilesets") is Array:
 		for ref in map.tilesets:
-			if not ref is Dictionary or not relative_file(ref.get("source")) or not integer(ref.get("firstgid")) or ref.firstgid < 1:
+			var binding := tileset_ref(rel, ref)
+			if binding.is_empty():
 				sets.clear()
 				break
-			var source := rel.get_base_dir().path_join(ref.source).simplify_path()
-			sets.append({"path": source, "first": int(ref.firstgid)})
-	return {"file": file, "map": map, "sets": sets}
+			sets.append(binding)
+	var templates := {}
+	if map.get("layers") is Array:
+		for layer in map.layers:
+			if not layer is Dictionary or layer_name(layer) != "Entities" or not layer.get("objects") is Array:
+				continue
+			for obj in layer.objects:
+				if obj is Dictionary and relative_file(obj.get("template")):
+					templates[obj.template] = rel.get_base_dir().path_join(obj.template).simplify_path()
+	return {"file": file, "map": map, "sets": sets, "templates": templates}
+
+func read_asset(path: String, world_dir: String, assets: Dictionary, files: Dictionary) -> Dictionary:
+	if not assets.has(path):
+		var file := read_file(world_dir.path_join(path).simplify_path())
+		files[path] = file
+		var parsed: Dictionary = asset_cache.get(path, {})
+		if parsed.is_empty() or parsed.file != file:
+			parsed = {"file": file, "doc": {} if file.is_empty() else parse_object(file.bytes)}
+		assets[path] = parsed
+	return assets[path]
 
 func read_dependencies(doc: Dictionary, world_path: String) -> Dictionary:
 	var world_dir := world_path.get_base_dir()
 	var files := {}
 	var maps := {}
-	var tilesets := {}
+	var assets := {}
 	for entry in doc.maps:
 		var rel: String = entry.fileName
 		var file := read_file(world_dir.path_join(rel).simplify_path())
@@ -55,18 +82,21 @@ func read_dependencies(doc: Dictionary, world_path: String) -> Dictionary:
 		if cached.is_empty() or cached.file != file:
 			cached = parse_map_snapshot(file, rel)
 		maps[rel] = cached
+		var deps := {}
 		for ref in cached.sets:
-			if tilesets.has(ref.path):
-				continue
-			var tileset := read_file(world_dir.path_join(ref.path).simplify_path())
-			files[ref.path] = tileset
-			var parsed: Dictionary = tileset_cache.get(ref.path, {})
-			if parsed.is_empty() or parsed.file != tileset:
-				var kinds := {} if tileset.is_empty() else material_ids(tileset.bytes)
-				parsed = {"file": tileset, "kinds": kinds}
-			tilesets[ref.path] = parsed
+			deps[ref.path] = true
+		for path in cached.templates.values():
+			deps[path] = true
+			var template := read_asset(path, world_dir, assets, files)
+			if template.doc.has("tileset"):
+				var binding := tileset_ref(path, template.doc.tileset)
+				if not binding.is_empty():
+					deps[binding.path] = true
+		for path in deps:
+			read_asset(path, world_dir, assets, files)
+		cached.dependencies = deps
 	map_cache = maps
-	tileset_cache = tilesets
+	asset_cache = assets
 	return files
 
 static func properties(items: Variant) -> Dictionary:
@@ -84,8 +114,7 @@ static func field_instances(values: Dictionary) -> Array:
 		result.append({"__identifier": key, "__value": values[key]})
 	return result
 
-static func material_ids(bytes: PackedByteArray) -> Dictionary:
-	var doc := parse_object(bytes)
+static func material_ids(doc: Dictionary) -> Dictionary:
 	if doc.is_empty() or not doc.get("tiles", []) is Array:
 		return {}
 	# A visual-only TSJ is valid and contributes two empty material maps.
@@ -102,12 +131,79 @@ static func material_ids(bytes: PackedByteArray) -> Dictionary:
 				kinds[layer][int(tile.id)] = int(props[key])
 	return kinds
 
-static func convert_entities(objects: Variant) -> Array:
+func tile_defaults(gid: int, binding: Dictionary) -> Dictionary:
+	if binding.is_empty():
+		return {}
+	var doc: Dictionary = asset_cache[binding.path].doc
+	var local_id: int = gid - binding.first
+	if local_id < 0 or not doc.get("tiles", []) is Array:
+		return {}
+	for tile in doc.get("tiles", []):
+		if tile is Dictionary and tile.get("id") == local_id:
+			return {"width": tile.get("imagewidth", doc.get("tilewidth")),
+				"height": tile.get("imageheight", doc.get("tileheight")),
+				"class": tile.get("type") if tile.get("type") else tile.get("class")}
+	if doc.has("image") and integer(doc.get("tilecount")) and local_id < doc.tilecount:
+		return {"width": doc.get("tilewidth"), "height": doc.get("tileheight")}
+	return {}
+
+func expand_object(instance: Dictionary, cached: Dictionary) -> Dictionary:
+	var base := {}
+	var binding := {}
+	var ref: Variant = instance.get("template", "")
+	if ref != "":
+		if not cached.templates.has(ref):
+			return {}
+		var path: String = cached.templates[ref]
+		var template: Dictionary = asset_cache[path].doc
+		if not template.get("object") is Dictionary:
+			return {}
+		base = template.object
+		if template.has("tileset"):
+			binding = tileset_ref(path, template.tileset)
+			if binding.is_empty() or asset_cache[binding.path].doc.is_empty():
+				return {}
+	var obj := base.merged(instance, true)
+	if instance.get("class") and not instance.get("type"):
+		obj.type = instance["class"]
+	var props := {}
+	for source: Dictionary in [base, instance]:
+		var items: Variant = source.get("properties", [])
+		var values := properties(items)
+		if not items is Array or items.size() != values.size():
+			return {}
+		props.merge(values, true)
+	obj.properties = props
+	if obj.has("gid"):
+		if not integer(obj.gid) or obj.gid < 0 or obj.gid > 0xffffffff:
+			return {}
+		var gid := int(obj.gid) & 0x0fffffff
+		if gid > 0 and (not obj.has_all(["width", "height"]) or not (obj.get("type") or obj.get("class"))):
+			# An inherited gid belongs to the template. An explicit gid belongs to the map.
+			if instance.has("gid"):
+				binding = {}
+				for candidate in cached.sets:
+					if candidate.first <= gid and candidate.first > binding.get("first", 0):
+						binding = candidate
+			var defaults := tile_defaults(gid, binding)
+			obj.merge(defaults)
+			if not (obj.get("type") or obj.get("class")):
+				obj["class"] = defaults.get("class")
+	return obj
+
+func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 	var entities := []
+	var ids := {}
+	var has_spawn := false
 	if not objects is Array:
 		return []
-	for obj in objects:
-		if not obj is Dictionary or not integer(obj.get("id")):
+	for instance in objects:
+		if not instance is Dictionary or not integer(instance.get("id")) or ids.has(instance.id):
+			return []
+		ids[instance.id] = true
+		var obj := expand_object(instance, cached)
+		if obj.is_empty():
+			push_warning("Invalid Tiled object %s (template: %s)" % [instance.id, instance.get("template", "")])
 			return []
 		for key in ["x", "y"]:
 			if not (obj.get(key) is int or obj.get(key) is float):
@@ -116,25 +212,39 @@ static func convert_entities(objects: Variant) -> Array:
 		if kind == "":
 			kind = obj.get("class")
 		kind = ENTITY_CLASSES.get(kind, kind)
-		if not integer(obj.get("width")) or not integer(obj.get("height")):
+		if not integer(obj.get("width")) or not integer(obj.get("height")) or obj.width <= 0 or obj.height <= 0:
 			return []
 		# Orthogonal tile objects are anchored bottom-left, rectangles top-left.
-		var tile_object: bool = obj.has("gid") and integer(obj.get("gid")) and int(obj.get("gid")) > 0
+		var tile_object := (int(obj.get("gid", 0)) & 0x0fffffff) != 0
 		var half_height := float(obj.height) * 0.5
 		var center := [obj.x + obj.width * 0.5, obj.y - half_height if tile_object else obj.y + half_height]
-		var props := properties(obj.get("properties"))
+		var props: Dictionary = obj.properties
 		if kind == "Plate" and props.has("linked_gate_id"):
 			var link: Variant = props.linked_gate_id
 			if not integer(link):
 				return []
 			props.erase("linked_gate_id")
 			props["linked_gate"] = {"entityIid": str(int(link))} if link != 0 else null
-		entities.append({"__identifier": kind, "iid": str(int(obj.id)), "px": center,
+		var entity := {"__identifier": kind, "iid": str(int(obj.id)), "px": center,
 			"width": obj.width, "height": obj.height, "__pivot": [0.5, 0.5],
-			"fieldInstances": field_instances(props)})
-	return entities
+			"fieldInstances": field_instances(props)}
+		# LoosePlug is a Tiled-only entity with no mandatory custom fields.
+		if (kind != "LoosePlug" or FIELDS.has(kind)) and not valid_entity(entity):
+			return []
+		entities.append(entity)
+		has_spawn = has_spawn or kind == "Spawn"
+	return entities if has_spawn else []
 
-static func convert_room(entry: Dictionary, map: Dictionary, meta: Dictionary, gids: Dictionary) -> Dictionary:
+func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids: Dictionary) -> Dictionary:
+	var map: Dictionary = cached.map
+	if not meta.get("bgm_track") is String or not integer(meta.get("mirror_y")):
+		return {}
+	if not integer(meta.get("act")) or meta.act < 0 or meta.act > 6:
+		return {}
+	if not integer(meta.get("shader_id")) or meta.shader_id < 1 or meta.shader_id > 8:
+		return {}
+	if not meta.get("camera_mode", "auto") is String or meta.get("camera_mode", "auto").to_lower() not in ["auto", "lock", "snap", "follow"]:
+		return {}
 	if map.get("tilewidth") != 16 or map.get("tileheight") != 16 or not map.get("layers") is Array:
 		return {}
 	if not integer(map.get("width")) or not integer(map.get("height")) or map.width <= 0 or map.height <= 0:
@@ -144,21 +254,25 @@ static func convert_room(entry: Dictionary, map: Dictionary, meta: Dictionary, g
 	var room := {"identifier": meta.id, "iid": meta.id, "worldX": entry.x, "worldY": entry.y,
 		"pxWid": int(map.width)*16, "pxHei": int(map.height)*16,
 		"fieldInstances": field_instances(settings), "layerInstances": []}
+	var found := {}
 	for src in map.layers:
 		if not src is Dictionary:
 			return {}
-		var name_: Variant = src.get("class")
-		if name_ not in ["Entities", "Terrain", "Fluids", "FakeWall"]:
-			name_ = LAYER_NAMES.get(src.get("name"))
+		var name_: Variant = layer_name(src)
 		if name_ == null:
 			continue
+		if found.has(name_) or not integer(src.get("offsetx", 0)) or not integer(src.get("offsety", 0)):
+			return {}
+		found[name_] = true
 		var layer := {"__identifier": name_, "iid": str(meta.id) + "/" + str(name_), "__gridSize": 16, "__cWid": map.width, "__cHei": map.height,
 			"__pxTotalOffsetX": src.get("offsetx", 0), "__pxTotalOffsetY": src.get("offsety", 0)}
 		if name_ == "Entities":
 			if src.get("type") != "objectgroup":
 				return {}
 			layer.__type = "Entities"
-			layer.entityInstances = convert_entities(src.get("objects"))
+			layer.entityInstances = convert_entities(src.get("objects"), cached)
+			if layer.entityInstances.is_empty():
+				return {}
 		else:
 			if src.get("type") != "tilelayer" or not src.get("data") is Array or src.data.size() != int(map.width)*int(map.height):
 				return {}
@@ -168,13 +282,13 @@ static func convert_room(entry: Dictionary, map: Dictionary, meta: Dictionary, g
 			for raw in src.data:
 				if not integer(raw) or raw < 0 or raw > 0xffffffff:
 					return {}
-				var gid := int(raw) & 0x1FFFFFFF
+				var gid := int(raw) & 0x0fffffff
 				if not gid_table.has(gid):
 					return {}
 				csv.append(gid_table[gid])
 			layer.intGridCsv = csv
 		room.layerInstances.append(layer)
-	return room if valid_level(room) else {}
+	return room if found.has_all(["Terrain", "Fluids", "Entities"]) else {}
 
 func assemble_rooms(doc: Dictionary, files: Dictionary, previous_files := {}, previous_rooms := {}) -> Dictionary:
 	var rooms := {}
@@ -182,26 +296,28 @@ func assemble_rooms(doc: Dictionary, files: Dictionary, previous_files := {}, pr
 		var rel: String = entry.fileName
 		var cached: Dictionary = map_cache[rel]
 		var meta := properties(cached.map.get("properties"))
-		if not meta.get("id") is String or rooms.has(meta.id) or cached.sets.is_empty():
+		if not meta.get("id") is String or meta.id.is_empty() or rooms.has(meta.id) or cached.sets.is_empty():
 			return {}
 		var reuse: bool = previous_rooms.has(meta.id) and files[rel] == previous_files.get(rel)
-		for ref in cached.sets:
-			if files[ref.path].is_empty():
-				return {}
-			reuse = reuse and files[ref.path] == previous_files.get(ref.path)
+		for path in cached.dependencies:
+			reuse = reuse and files[path] == previous_files.get(path)
 		if reuse:
 			rooms[meta.id] = previous_rooms[meta.id]
 			continue
 		var gids := {"Terrain": {0: 0}, "Fluids": {0: 0}}
 		for ref in cached.sets:
-			var kinds: Dictionary = tileset_cache[ref.path].kinds
+			var asset: Dictionary = asset_cache[ref.path]
+			if not asset.has("kinds"):
+				asset.kinds = material_ids(asset.doc)
+			var kinds: Dictionary = asset.kinds
 			if kinds.is_empty():
 				return {}
 			for layer in gids:
 				for local_id in kinds[layer]:
 					gids[layer][ref.first + local_id] = kinds[layer][local_id]
-		var room := convert_room(entry, cached.map, meta, gids)
+		var room := convert_room(entry, cached, meta, gids)
 		if room.is_empty():
+			push_warning("Invalid Tiled room: " + rel)
 			return {}
 		rooms[meta.id] = room
 	return rooms
