@@ -77,7 +77,7 @@ def validate_sets(path, project):
             if i<2:
                 key,labels = (("terrain_kind",build.WALL),("fluid_kind",build.FLUID))[i]
                 kind=p[key][1]
-                check(p[key][0]=="int" and 1<=kind<=6 and labels[kind-1]==t["class"], f"{name} 材质有误")
+                check(p[key][0]=="int" and 1<=kind<=len(labels) and labels[kind-1]==t["class"], f"{name} 材质有误")
                 materials[gid]=kind
         if i==0:
             check(len(ts["wangsets"])==6, "墙面应有六种地形笔刷")
