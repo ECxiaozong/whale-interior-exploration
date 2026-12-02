@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "全烛开门(candle1)",
+    "type": "Gate",
+    "class": "闸门",
+    "width": 16,
+    "height": 48,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "candle1"
+      },
+      {
+        "name": "requires_plates",
+        "type": "int",
+        "value": 0
+      }
+    ],
+    "gid": 21
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/机关道具.tsj"
+  }
+}

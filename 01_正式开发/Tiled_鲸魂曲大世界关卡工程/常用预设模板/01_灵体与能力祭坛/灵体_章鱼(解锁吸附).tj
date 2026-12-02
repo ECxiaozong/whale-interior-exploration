@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "章鱼灵",
+    "type": "Spirit",
+    "class": "动物灵",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "animal",
+        "type": "string",
+        "value": "octopus"
+      },
+      {
+        "name": "is_mirror_reveal",
+        "type": "bool",
+        "value": false
+      }
+    ],
+    "gid": 3
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/NPC与Boss精灵.tsj"
+  }
+}

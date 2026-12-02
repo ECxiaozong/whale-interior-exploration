@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "下出口",
+    "type": "ExitDoor",
+    "class": "出口",
+    "width": 48,
+    "height": 16,
+    "properties": [
+      {
+        "name": "target_room",
+        "type": "string",
+        "value": "A1_01"
+      },
+      {
+        "name": "target_spawn",
+        "type": "string",
+        "value": "start"
+      },
+      {
+        "name": "direction",
+        "type": "string",
+        "value": "down"
+      }
+    ]
+  }
+}

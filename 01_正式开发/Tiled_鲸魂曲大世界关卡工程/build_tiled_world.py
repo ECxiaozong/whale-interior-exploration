@@ -249,7 +249,7 @@ def editor_files(out, definitions):
             obj["gid"] = gid-ref["firstgid"]+1
         filename = "房间出口" if kind=="ExitDoor" else label
         write(out/"templates"/(filename+".tj"),template)
-    write(out/PROJECT,dict(folders=["正式关卡","示例","templates","tilesets","assets"],extensionsPath="",automappingRulesFile="",propertyTypes=classes))
+    write(out/PROJECT,dict(folders=["正式关卡","常用预设模板","示例","templates","tilesets","assets"],extensionsPath="",automappingRulesFile="",propertyTypes=classes))
 
 
 def generate(out):

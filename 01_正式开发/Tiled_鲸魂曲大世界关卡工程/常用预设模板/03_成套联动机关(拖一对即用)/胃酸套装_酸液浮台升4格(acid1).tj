@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "酸液浮台(acid1)",
+    "type": "AcidRaft",
+    "class": "酸液浮台",
+    "width": 48,
+    "height": 16,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "acid1"
+      },
+      {
+        "name": "range_px",
+        "type": "int",
+        "value": 64
+      }
+    ],
+    "gid": 11
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/机关道具.tsj"
+  }
+}

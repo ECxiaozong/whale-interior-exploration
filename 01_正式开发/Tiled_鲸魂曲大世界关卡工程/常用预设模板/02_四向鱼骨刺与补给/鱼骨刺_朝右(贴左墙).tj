@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "object": {
+    "name": "朝右侧刺",
+    "type": "Spike",
+    "class": "尖刺",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "direction",
+        "type": "string",
+        "value": "right"
+      }
+    ],
+    "gid": 4
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/机关道具.tsj"
+  }
+}

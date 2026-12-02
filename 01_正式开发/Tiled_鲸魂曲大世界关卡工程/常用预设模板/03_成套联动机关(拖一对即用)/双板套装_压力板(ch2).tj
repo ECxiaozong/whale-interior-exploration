@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "压板(ch2)",
+    "type": "Plate",
+    "class": "压力板",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "ch2"
+      },
+      {
+        "name": "linked_gate_id",
+        "type": "object",
+        "value": 0
+      }
+    ],
+    "gid": 11
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/机关道具.tsj"
+  }
+}
