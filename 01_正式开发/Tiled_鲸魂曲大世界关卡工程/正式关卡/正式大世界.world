@@ -1,0 +1,48 @@
+{
+  "type": "world",
+  "onlyShowAdjacentMaps": false,
+  "maps": [
+    {
+      "fileName": "01_第一幕_口腔/A1_01.tmj",
+      "x": 0,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "02_第二幕_胃袋/A2_01.tmj",
+      "x": 2048,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "03_第三幕_肺腔/A3_01.tmj",
+      "x": 4096,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "04_第四幕_心脏/A4_01.tmj",
+      "x": 6144,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_01.tmj",
+      "x": 8192,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "06_第六幕_逃亡与海面/A6_01.tmj",
+      "x": 10240,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    }
+  ]
+}
