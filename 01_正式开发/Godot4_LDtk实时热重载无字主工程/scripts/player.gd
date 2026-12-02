@@ -51,7 +51,7 @@ const EPS := 0.001
 @export var puffer_unlocked := false
 @export var octopus_unlocked := false
 var mouse_aim := false
-var puffer_can_walk := true
+var puffer_can_walk := false
 
 var cfg: Dictionary
 var tile: float
@@ -75,6 +75,8 @@ var _box_fall: Dictionary = {} # CharacterBody2D -> 下落速度（像素/秒）
 var _carry_box: CharacterBody2D
 var _carry_shape_owner: int
 var _pulse_vx := 0.0
+# 上一拍随风或脉冲临时增加的速度；下一拍只继承自身惯性。
+var _transport_vx := 0.0
 var _pulse_left := 0
 var _cooldown := 0
 var _hitstop := 0
@@ -102,6 +104,7 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	cfg = parsed
+	cfg.octopus.cling_speed = 4.4
 	tile = float(cfg.tile_px)
 	if Engine.physics_ticks_per_second != int(cfg.simulation_hz):
 		push_warning("请将项目 Physics Ticks per Second 设为 %d" % int(cfg.simulation_hz))
@@ -422,6 +425,7 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	var wet := water != null
 	var before := global_position
 	if _surface_dir != Vector2.ZERO:
+		_transport_vx = 0.0
 		var tangent := Vector2(x, 0) if _surface_dir == Vector2.UP else Vector2(0, y)
 		if tangent != Vector2.ZERO and foot_clock <= 0.0:
 			sound("octo_suction_climb")
@@ -430,15 +434,35 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 		# 沿法线吸紧，避免从可吸墙的探测边缘悬空爬行。
 		move_and_collide(_surface_dir * float(cfg.octopus.contact_reach_tiles) * tile)
 	else:
-		var speed := float(cfg.movement.walk_speed)
-		if wet:
-			speed = 0.0 if inflated else float(cfg.water.walk_speed)
-		elif inflated:
-			speed = float(cfg.puffer.walk_speed) if puffer_can_walk else 0.0
-		velocity.x = x * speed * tile
+		var locked_puffer := inflated and not puffer_can_walk and not wet
+		var gliding := locked_puffer and not is_on_floor()
+		if locked_puffer:
+			velocity.x -= _transport_vx
+			if gliding:
+				# 输入只能缓慢趋向微调速度。超出助跑速度的炮冲余速衰减更快。
+				var run_limit := float(cfg.movement.walk_speed) * tile
+				var cruise := clampf(velocity.x, -run_limit, run_limit)
+				var excess := velocity.x - cruise
+				# 起跳时保留助跑，进入慢落后逐渐增加空气阻力。
+				var fall_ratio := clampf(velocity.y / (float(cfg.puffer.fall_speed) * tile), 0.0, 1.0)
+				var drag := lerpf(0.02, 0.29, fall_ratio)
+				velocity.x = lerpf(x * 0.5 * tile, cruise, exp(-drag * dt)) + excess * exp(-3.4 * dt)
+			else:
+				velocity.x = move_toward(velocity.x, 0.0, 100.0 * tile * dt)
+		else:
+			var speed := float(cfg.movement.walk_speed)
+			if wet:
+				speed = 0.0 if inflated else float(cfg.water.walk_speed)
+			elif inflated:
+				speed = float(cfg.puffer.walk_speed)
+			velocity.x = x * speed * tile
+		_transport_vx = 0.0
 		if _pulse_left > 0:
 			velocity.x += _pulse_vx
 			_pulse_left -= 1
+			# 最后一拍将反冲交给空中惯性，下一拍从当前速度自然衰减。
+			if not gliding or _pulse_left > 0:
+				_transport_vx = _pulse_vx
 		if jump and coyote > 0.0 and not (wet and inflated):
 			coyote = 0.0
 			buffer = 0.0
@@ -467,9 +491,11 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 		if wind != Vector2.ZERO and not in_wind:
 			sound("puffer_wind_float")
 		in_wind = wind != Vector2.ZERO
+		_transport_vx += wind.x * tile
 		velocity.x += wind.x * tile
 		if not is_zero_approx(wind.y):
 			velocity.y = wind.y * tile
+	var requested_vx := velocity.x
 	if _carry_box != null:
 		_move_with_box(_carry_box)
 	else:
@@ -485,6 +511,9 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			var dx := global_position.x - before.x
 			if dx * (before.x - box.global_position.x) > 0.0 and not box.get_meta("seated", false):
 				box.move_and_collide(Vector2(dx, 0))
+	# 滑动求解若已消掉法向速度，下一拍不能再扣除被墙挡住的输送速度。
+	if not is_equal_approx(velocity.x, requested_vx):
+		_transport_vx = 0.0
 	if wet and inflated and _float_volume == water:
 		var top := _waterline(water)
 		if before.y >= top - EPS and global_position.y <= top and velocity.y < 0.0:
@@ -743,6 +772,7 @@ func _respawn_at(feet: Vector2) -> void:
 	_inside_altar = null
 	_inside_acid = false
 	_pulse_left = 0
+	_transport_vx = 0.0
 	_hitstop = 0
 	_cooldown = 0
 	_release_left = 0.0
