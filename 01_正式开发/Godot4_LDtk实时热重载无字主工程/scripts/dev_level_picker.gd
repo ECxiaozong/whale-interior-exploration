@@ -7,13 +7,35 @@ const WORLDS := [
 	{"name": "30房大世界参考", "rel": "../Tiled_鲸魂曲大世界关卡工程/示例/01_30房大世界参考/30房大世界参考.world"},
 ]
 
+const TUNABLES := [
+	{"sec": "movement", "key": "walk_speed", "label": "移动速度(格/s)", "step": 0.4, "min": 1.0, "max": 16.0, "int": false},
+	{"sec": "movement", "key": "jump_speed", "label": "起跳速度(格/s)", "step": 0.5, "min": 6.0, "max": 30.0, "int": false},
+	{"sec": "movement", "key": "gravity", "label": "重力加速度", "step": 2.0, "min": 10.0, "max": 90.0, "int": false},
+	{"sec": "movement", "key": "fall_speed", "label": "最大下落速度", "step": 1.0, "min": 6.0, "max": 40.0, "int": false},
+	{"sec": "shrimp", "key": "air_tiles", "label": "虾·空气反冲(格)", "step": 0.25, "min": 0.5, "max": 10.0, "int": false},
+	{"sec": "shrimp", "key": "hard_tiles", "label": "虾·硬墙反冲(格)", "step": 0.25, "min": 1.0, "max": 12.0, "int": false},
+	{"sec": "shrimp", "key": "reach_tiles", "label": "虾·射程(格)", "step": 0.25, "min": 1.0, "max": 6.0, "int": false},
+	{"sec": "shrimp", "key": "cooldown_frames", "label": "虾·冷却(帧)", "step": 1.0, "min": 1.0, "max": 30.0, "int": true},
+	{"sec": "shrimp", "key": "hitstop_frames", "label": "虾·硬墙顿帧(帧)", "step": 1.0, "min": 0.0, "max": 8.0, "int": true},
+	{"sec": "shrimp", "key": "box_slide_tiles", "label": "虾·骨箱滑行(格)", "step": 0.5, "min": 0.5, "max": 8.0, "int": false},
+	{"sec": "puffer", "key": "walk_speed", "label": "河豚·膨胀移速", "step": 0.4, "min": 0.0, "max": 10.0, "int": false},
+	{"sec": "puffer", "key": "fall_gravity", "label": "河豚·慢落重力", "step": 0.5, "min": 1.0, "max": 25.0, "int": false},
+	{"sec": "puffer", "key": "recoil_scale", "label": "河豚·叠虾系数", "step": 0.05, "min": 0.2, "max": 1.2, "int": false},
+	{"sec": "octopus", "key": "cling_speed", "label": "章鱼·扒墙爬速", "step": 0.2, "min": 0.6, "max": 8.0, "int": false},
+]
+
 var main_ref: Node
 var panel: PanelContainer
 var world_bar: HBoxContainer
 var room_grid: GridContainer
+var tune_box: VBoxContainer
 var unlock_btn: Button
 var aim_btn: Button
 var puffer_btn: Button
+var tune_btn: Button
+var copy_btn: Button
+var default_cfg: Dictionary = {}
+var tuning_mode := false
 var active_world_path := ""
 var is_open := false
 
@@ -106,6 +128,11 @@ func _ensure_ui() -> void:
 		refresh()
 	)
 	tools.add_child(puffer_btn)
+	tune_btn = _make_btn("手感调参", func():
+		tuning_mode = not tuning_mode
+		refresh()
+	)
+	tools.add_child(tune_btn)
 	tools.add_child(_make_btn("重置(R)", func():
 		close_picker()
 		main_ref.enter(main_ref.current, main_ref.entry)
@@ -117,12 +144,21 @@ func _ensure_ui() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
 
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
+
 	room_grid = GridContainer.new()
 	room_grid.columns = 2
 	room_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room_grid.add_theme_constant_override("h_separation", 6)
 	room_grid.add_theme_constant_override("v_separation", 5)
-	scroll.add_child(room_grid)
+	body.add_child(room_grid)
+
+	tune_box = VBoxContainer.new()
+	tune_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tune_box.add_theme_constant_override("separation", 4)
+	body.add_child(tune_box)
 
 
 func _make_btn(caption: String, cb: Callable, highlight := false) -> Button:
@@ -168,10 +204,20 @@ func refresh() -> void:
 		, selected))
 
 	var p = main_ref.player
+	if default_cfg.is_empty() and p.cfg is Dictionary:
+		default_cfg = p.cfg.duplicate(true)
 	var all_on: bool = p.shrimp_unlocked and p.puffer_unlocked and p.octopus_unlocked
 	unlock_btn.text = "三能力:全开" if all_on else "三能力:正常"
 	aim_btn.text = "瞄准:鼠标左键" if p.mouse_aim else "瞄准:键盘8向"
 	puffer_btn.text = "河豚:可缓移" if p.puffer_can_walk else "河豚:禁平移"
+	tune_btn.text = "返回选关" if tuning_mode else "手感调参"
+	tune_btn.modulate = Color(0.55, 0.92, 1.0) if tuning_mode else Color.WHITE
+
+	room_grid.visible = not tuning_mode
+	tune_box.visible = tuning_mode
+	if tuning_mode:
+		_refresh_tunables(p)
+		return
 
 	for c in room_grid.get_children():
 		c.queue_free()
@@ -186,3 +232,52 @@ func refresh() -> void:
 			close_picker()
 			main_ref.enter(rid)
 		, is_cur))
+
+
+func _adjust_param(p: Node, item: Dictionary, delta: float) -> void:
+	var sec: Dictionary = p.cfg[item.sec]
+	var next_v := clampf(float(sec[item.key]) + delta, float(item.min), float(item.max))
+	sec[item.key] = int(round(next_v)) if item.int else snappedf(next_v, 0.01)
+	refresh()
+
+
+func _refresh_tunables(p: Node) -> void:
+	for c in tune_box.get_children():
+		c.queue_free()
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 6)
+	tune_box.add_child(actions)
+	copy_btn = _make_btn("复制当前手感JSON(发群对齐)", func():
+		DisplayServer.clipboard_set(JSON.stringify(p.cfg, "  "))
+		copy_btn.text = "已复制JSON到剪贴板!"
+	, true)
+	actions.add_child(copy_btn)
+	actions.add_child(_make_btn("恢复默认手感", func():
+		if not default_cfg.is_empty():
+			p.cfg = default_cfg.duplicate(true)
+			refresh()
+	))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 4)
+	tune_box.add_child(grid)
+	for item in TUNABLES:
+		var row := HBoxContainer.new()
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_theme_constant_override("separation", 4)
+		var cur: Variant = p.cfg[item.sec][item.key]
+		var val_str := str(int(cur)) if item.int else ("%.2f" % float(cur))
+		var name_btn := _make_btn("%s: %s" % [item.label, val_str], func(): pass)
+		name_btn.disabled = true
+		var minus_btn := _make_btn("-", func(): _adjust_param(p, item, -float(item.step)))
+		minus_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+		minus_btn.custom_minimum_size.x = 24
+		var plus_btn := _make_btn("+", func(): _adjust_param(p, item, float(item.step)))
+		plus_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+		plus_btn.custom_minimum_size.x = 24
+		row.add_child(name_btn)
+		row.add_child(minus_btn)
+		row.add_child(plus_btn)
+		grid.add_child(row)
