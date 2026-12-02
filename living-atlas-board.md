@@ -339,16 +339,16 @@ flowchart LR
 - [核心] 下一步落脚点·3 步跑起团队：① 全员试玩最新实机包统一预期；② 美术先出「口腔最小首屏定调包」替换进实机验收画风；③ 严格按「一幕（4–5 房）一盲测验收」节奏推进，绝不六幕同时铺开。 <!-- atlas:wf-next-steps -->
 
 ## 新人零基础同步教程（Mac / Windows 通用免命令行完整版） <!-- atlas:wf-lazy-sync-full -->
-- [核心][联动] 一句话原则：全队无需背任何 Git 黑框命令，装好 3 个免费软件后，每天干活只做 3 次鼠标点击——**开工前拉最新 → 改自己负责的房间/素材 → 收工点提交推送**。（纯美术同学只装第 1 个 **GitHub Desktop** 即可！） <!-- atlas:wf-lazy-sync -->
+- [核心][联动] 一句话原则：仓库已**公开开源**，全队无需背任何 Git 黑框命令，**全员统一装好 3 个免费软件**后，每天干活只做 3 次鼠标点击——**开工前拉最新 → 改自己负责的房间/素材 → 收工点提交推送**。 <!-- atlas:wf-lazy-sync -->
 
-**第一步：只装 3 个免费软件（一次性，5 分钟，官网下安装包一路下一步）**
+**第一步：全员装好 3 个免费软件（一次性，5 分钟，官网下安装包一路下一步）**
 | 序号 | 软件名 | 用来干嘛 | Mac 怎么装 | Windows 怎么装 |
 | --- | --- | --- | --- | --- |
 | 1 | GitHub Desktop | 点鼠标同步团队文件（替代敲命令行） | `desktop.github.com` 下 macOS 版拖进「应用程序」 | `desktop.github.com` 下 Windows 版双击安装 |
-| 2 | Tiled 1.12.2 | 全中文画地图（策划/关卡必装） | `mapeditor.org` 下 macOS 版拖进「应用程序」 | `mapeditor.org` 下 Windows 64-bit 安装包 |
-| 3 | Godot 4.4.1 | 运行试玩游戏（改完地图实时热刷新） | `godotengine.org` 下 4.4.1 macOS Standard 版 | `godotengine.org` 下 4.4.1 Win64 Standard 解压即用 |
+| 2 | Tiled 1.12.2 | 全中文画地图（看整条大鲸鱼 30 房） | `mapeditor.org` 下 macOS 13+ 版拖进「应用程序」 | `mapeditor.org` 下 Windows 64-bit 安装包 |
+| 3 | Godot 4.4.1（标准版） | 运行试玩游戏（改完地图/换图实时热刷新） | `godotengine.org` 下 4.4.1 macOS Standard 版 | `godotengine.org` 下 4.4.1 Win64 Standard 解压即用 |
 
-- [联动] 第二步 · 把团队仓库拉到自己电脑（一次性，1 分钟）：① 打开 **GitHub Desktop** → 点 `Sign in to GitHub.com` 登录账号（确保已加入私有库 `ECxiaozong/whale-interior-exploration`）；② 点 `Clone a repository from the Internet...` 选中仓库；③ 选择简洁英文路径——**Mac 建议** `/Users/你的名字/Workspace/whale-requiem`，**Windows 建议** `D:\whale-requiem`（避开桌面与中文路径编码坑）；④ 点蓝色 `Clone` 等进度条完成即可。 <!-- atlas:wf-sync-step2 -->
+- [联动] 第二步 · 把公开开源仓库拉到自己电脑（一次性，1 分钟，零权限等待！）：① 打开 **GitHub Desktop** → 点 `Clone a repository from the Internet...` → 切到 **`URL`** 标签粘贴 `https://github.com/ECxiaozong/whale-interior-exploration`；② 选择简洁英文路径——**Mac 建议** `/Users/你的名字/Workspace/whale-requiem`，**Windows 建议** `D:\whale-requiem`（避开桌面与中文路径编码坑）；③ 点蓝色 `Clone` 即可立刻体验与编辑（只有第一次点 Push 往云端交改动前，再登录 GitHub 并加一次协作者即可）。 <!-- atlas:wf-sync-step2 -->
 - [联动] 第三步 · 每天开工与收工 3 句口诀：① **开工前（10 秒）**：打开 GitHub Desktop 点顶部 `Fetch origin`，若按钮变成 `Pull origin` 再点一次拉队友最新改动；② **干活时**：各自只改认领的抽屉，绝不撞车；③ **收工前（10 秒）**：切回 GitHub Desktop 确认左侧只勾选了自己改的文件 → 左下角 `Summary` 写一句大白话（如「改了 R02 酸池跳宽」或「更新小河马待机图」）→ 点 `Commit to main` → 点上方 `Push origin` 完成。 <!-- atlas:wf-sync-step3 -->
 - [联动] 各角色防撞车领地分工：① **策划/关卡**：全中文 Tiled 打开 `01_正式开发/Tiled_鲸魂曲大世界关卡工程/whale_requiem.world`，**只改自己认领的 `.tmj` 房间**（如 R01–R05 与 R06–R10 各自独立文件，两人同改 0 冲突），旁开 Godot 4.4.1 按 `⌘S` / `Ctrl+S` 0.15 秒自动热刷新；② **美术**：只覆盖指定目录里的同名 PNG（对齐像素尺寸与透明底），无需碰引擎与代码；③ **音频**：只往 `02_权威美术与音频资产/音频与原声带包/` 放无缝 WAV/音效；④ **程序**：只改 Godot `scripts/` 与总配置。 <!-- atlas:wf-sync-roles -->
 - [风险] 遇到意外 3 条保命指南（别慌）：① **Push 提示先 Pull**：说明刚有队友提交，先点 `Pull origin` 再点 `Push origin`（没改同一间房会自动秒合并）；② **改乱想反悔**：GitHub Desktop 左侧右键改乱的文件 → 点 `Discard Changes...` 立刻复原；③ **真弹出 Conflict（冲突）**：**千万别瞎点覆盖**，直接截图发群叫程序同学 1 分钟处理。 <!-- atlas:wf-sync-rescue -->
@@ -363,7 +363,7 @@ flowchart LR
 | 美术 / 音频 | 画定调图、像素动画、做原声与音效风格把关 | 自动检查 PNG 尺寸/透明底/网格、备份旧图、替换进槽位并开游戏看实机 |
 | 排错与救急 | 把报错截图/文字发给 AI，不乱点覆盖 | 自动备份本地改动、排查 Git 冲突/Tiled/Godot 报错并安全修复 |
 
-- [核心][联动] 一整段万能总控提示词（新人把整段直接发给 Codex / Agent 即可）：`你是《鲸魂曲》团队协作助手，请严格遵守：1) 我的角色是【策划 / 美术 / 音频 / 程序，选填一个】，我负责的内容是【如：第一幕 R01-R05 / 小河马像素图】。2) 首次启动时请自动检测我的系统（Mac 或 Windows），帮我配置 Git、将私有库 ECxiaozong/whale-interior-exploration 克隆到干净英文路径（Mac ~/Workspace/whale-requiem，Win D:\whale-requiem）；如我是策划/程序则顺手装好全中文 Tiled 1.12.2 与 Godot 4.4.1（纯美术只拉仓库即可）。3) 以后只要我说「开工」，就拉取 origin/main 最新代码；我说「收工」，先列出我改动的文件并检查是否误动他人领地，确认无误只提交我自己的改动、写中文说明并 push。4) 策划改房间时严禁改他人 .tmj、保持相邻门洞畅通并跑校验；美术换图时先检透明底与 16×16/32×32 网格、备份旧图再替换并拉起 Godot 试玩。5) 遇到任何 Git 冲突或工具报错，严禁直接 discard 或强推覆盖，必须先备份我的本地修改再安全修复。现在请先帮我检查环境并告诉我下一步。` <!-- atlas:wf-ai-master -->
+- [核心][联动] 一整段万能总控提示词（新人把整段直接发给 Codex / Agent 即可）：`你是《鲸魂曲》团队协作助手，请严格遵守：1) 我的角色是【策划 / 美术 / 音频 / 程序，选填一个】，我负责的内容是【如：第一幕 R01-R05 / 小河马像素图】。2) 首次启动时请自动检测我的系统（Mac 或 Windows），帮我配置 Git、将公开开源仓库 https://github.com/ECxiaozong/whale-interior-exploration 克隆到干净英文路径（Mac ~/Workspace/whale-requiem，Win D:\whale-requiem），并统一装好全中文 Tiled 1.12.2（打开 01_正式开发/Tiled_鲸魂曲大世界关卡工程/whale_requiem.tiled-project）与 Godot 4.4.1 标准版（导入 01_正式开发/Godot4_LDtk实时热重载无字主工程）。3) 以后只要我说「开工」，就拉取 origin/main 最新代码；我说「收工」，先列出我改动的文件并检查是否误动他人领地，确认无误只提交我自己的改动、写中文说明并 push。4) 策划改房间时严禁改他人 .tmj、保持相邻门洞畅通并跑校验；美术换图时先检透明底与 16×16/32×32 网格、备份旧图再替换并拉起 Godot 试玩。5) 遇到任何 Git 冲突或工具报错，严禁直接 discard 或强推覆盖，必须先备份我的本地修改再安全修复。现在请先帮我检查环境并告诉我下一步。` <!-- atlas:wf-ai-master -->
 - [联动] 发完上面一整段后，每天只需对 AI 说一句大白话：① 首次上手说 `帮我装环境并打开工程`；② 每天开工说 `开工，拉最新`；③ 美术导入说 `把桌面 xxx.png 检图入库并开游戏给我看`；④ 策划辅助说 `按标尺帮我调 R02 酸池宽度并校验`；⑤ 收工说 `收工，检查防撞车并提交`；⑥ 出错贴图说 `别丢我改动，先备份再修`。 <!-- atlas:wf-ai-quick -->
 
 # 12/2 团队评审会议议程与画板导览 <!-- atlas:meeting-roadmap-1202 -->

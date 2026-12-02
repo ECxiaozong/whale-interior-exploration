@@ -8,25 +8,28 @@
 
 > **全部都是免费开源软件，官网直接下安装包，一路点「下一步 / 拖进应用程序」即可。**
 
-| 序号 | 软件名 | 用来干嘛 | Mac 怎么装 | Windows 怎么装 |
+| 序号 | 软件名 | 用来干嘛 | Mac 直链下载 | Windows 直链下载 |
 | :---: | :--- | :--- | :--- | :--- |
-| **1** | **GitHub Desktop** | 点鼠标同步团队文件（**替代敲黑框命令**） | 去 [desktop.github.com](https://desktop.github.com) 下 macOS 版拖进「应用程序」 | 去 [desktop.github.com](https://desktop.github.com) 下 Windows 版双击安装 |
-| **2** | **Tiled 1.12.2** | **全中文**画地图软件（策划/关卡必装） | 去 [mapeditor.org](https://www.mapeditor.org/) 下 macOS 版拖进「应用程序」 | 去 [mapeditor.org](https://www.mapeditor.org/) 下 Windows 64-bit 安装包 |
-| **3** | **Godot 4.4.1** | 运行试玩游戏（改完地图实时热刷新） | 去 [godotengine.org/download](https://godotengine.org/download/archive/4.4.1-stable/) 下 macOS Standard 版拖进「应用程序」 | 去 [godotengine.org/download](https://godotengine.org/download/archive/4.4.1-stable/) 下 Windows 64-bit Standard 版解压即用 |
+| **1** | **GitHub Desktop** | 点鼠标同步团队文件（**替代敲黑框命令**） | [Mac (Apple芯片 M1–M4)](https://desktop.github.com/download/darwin-arm64) / [Intel](https://desktop.github.com/download/darwin) | [Windows 64-bit 安装包](https://desktop.github.com/download/win32) |
+| **2** | **Tiled 1.12.2** | **全中文**画地图软件（看整条大鲸鱼 30 房） | [macOS 13+ 压缩包](https://github.com/mapeditor/tiled/releases/download/v1.12.2/Tiled-1.12.2_macOS-13%2B.zip) | [Windows 64-bit 安装包 (.msi)](https://github.com/mapeditor/tiled/releases/download/v1.12.2/Tiled-1.12.2_Windows-10%2B_x86_64.msi) |
+| **3** | **Godot 4.4.1（标准版）** | 运行试玩游戏（改完地图/换完图实时热刷新） | [macOS 通用标准版](https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_macos.universal.zip) | [Windows 64-bit 标准版](https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_win64.exe.zip) |
 
-*(纯美术同学只装 **第 1 个 GitHub Desktop** 就够了，不需要装 Tiled 和 Godot！)*
+*(全员统一装齐这 3 个免费软件，所有人都能随时打开 Tiled 看整张鲸鱼地图、在 Godot 里亲自跑实机！注意 Godot 认准 **Standard 标准版**，不要下 `.NET` 版。)*
 
 ---
 
-## 第二步：把团队仓库拉到自己电脑上（一次性，1 分钟）
+## 第二步：把公开开源仓库拉到自己电脑上（一次性，1 分钟！）
 
-1. 打开 **GitHub Desktop**，点 **`Sign in to GitHub.com`** 登录你的 GitHub 账号（确保队长已经把你拉进私有库 `ECxiaozong/whale-interior-exploration`）。
-2. 点 **`Clone a repository from the Internet...`**（克隆仓库）。
-3. 在列表里选中 **`ECxiaozong/whale-interior-exploration`**。
-4. 选一个**路径尽量简单、别放桌面临时文件夹**的位置：
+> **🎉 仓库已直接公开开源，零等待！** 地址：`https://github.com/ECxiaozong/whale-interior-exploration`
+> 任何人不用等私有权限邀请，立刻就能克隆下来试玩、改图、画地图（只有**第一次点 Push 提交代码**前，把你的 GitHub 用户名发群里加一次协作者即可）。
+
+1. 打开 **GitHub Desktop**，点 **`Clone a repository from the Internet...`**（克隆仓库）。
+2. 切到最右侧的 **`URL`** 标签页，粘贴开源仓库地址：
+   - `https://github.com/ECxiaozong/whale-interior-exploration`
+3. 选一个**路径尽量简单、别放桌面临时文件夹**的位置：
    - **Mac 建议**：`/Users/你的名字/Workspace/whale-requiem`
    - **Windows 建议**：`D:\whale-requiem`（**尽量放英文路径，少踩 Windows 中文编码坑**）
-5. 点蓝色的 **`Clone`**，等进度条拉完就搞定！
+4. 点蓝色的 **`Clone`**，等进度条拉完就搞定！（如需往云端提交改动，再在菜单登录一次 GitHub 账号并让队长加 Collaborator。）
 
 ---
 
@@ -87,8 +90,8 @@
 
 2. 首次环境配置（我让你“装环境”时执行）：
    - 自动检测我当前是 Mac 还是 Windows；
-   - 检查/安装 Git，并把私有仓库 ECxiaozong/whale-interior-exploration 克隆到干净的英文路径（Mac 用 ~/Workspace/whale-requiem，Windows 用 D:\whale-requiem）；
-   - 如果我是策划或程序，帮我安装全中文版 Tiled 1.12.2（设为简体中文，启动时带 --project 打开 whale_requiem.tiled-project）和 Godot 4.4.1；如果我是纯美术，只拉仓库即可，不用装引擎。
+   - 检查/安装 Git，并把公开开源仓库 https://github.com/ECxiaozong/whale-interior-exploration 克隆到干净的英文路径（Mac 用 ~/Workspace/whale-requiem，Windows 用 D:\whale-requiem）；
+   - 统一帮我装好全中文版 Tiled 1.12.2（设为简体中文，启动时带 --project 打开 01_正式开发/Tiled_鲸魂曲大世界关卡工程/whale_requiem.tiled-project）和 Godot 4.4.1 标准版（导入 01_正式开发/Godot4_LDtk实时热重载无字主工程/project.godot）。
 
 3. 日常防撞车同步（我说“开工”或“收工”时执行）：
    - 我说「开工」：拉取 origin/main 最新代码并告诉我队友刚更新了什么；
