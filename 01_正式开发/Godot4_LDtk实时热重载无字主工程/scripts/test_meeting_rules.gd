@@ -9,6 +9,7 @@ var hero
 var failures := 0
 var revival_feet := Vector2.INF
 var world_path := "user://meeting_rules_%d_%d.world" % [OS.get_process_id(), Time.get_ticks_usec()]
+var slot := world_path.get_basename() + ".json"
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -37,6 +38,8 @@ func level(props: Array) -> Dictionary:
 func start_game() -> void:
 	game = MAIN.instantiate()
 	game.source_path = world_path
+	game.override_path = slot
+	game.save_enabled = true
 	root.add_child(game)
 	current_scene = game
 	game.watcher.set_process(false)
@@ -60,7 +63,6 @@ func ticks(count: int) -> void:
 func run() -> void:
 	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	start_game()
-	var save_path: String = game.save_path
 	await checkpoint_rules()
 	await plug_rules()
 	await candle_rules()
@@ -69,7 +71,7 @@ func run() -> void:
 	check(game.current == "A" and hero.position == Vector2(104, FLOOR_Y)
 		and hero.shrimp_unlocked and not game.room.entities.a_fruit.visible, "重新启动从落盘祭坛继续")
 	game.free()
-	check(DirAccess.remove_absolute(save_path) == OK, "清理本次测试专用存档")
+	check(DirAccess.remove_absolute(slot) == OK, "清理本次测试专用存档")
 	root.get_node("AudioManager").stop_all()
 	await create_timer(0.2, true, false, true).timeout
 	check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphans, "孤儿节点数恢复基线")

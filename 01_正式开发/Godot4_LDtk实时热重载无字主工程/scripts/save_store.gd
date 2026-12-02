@@ -1,0 +1,120 @@
+extends RefCounted
+## 世界槽只接受 JSON 基本类型。磁盘格式与场景里的 Vector2、集合字典分开。
+const SCHEMA_VERSION := 1
+const ABILITIES := ["shrimp", "puffer", "octopus"]
+
+static func normalize_world(world_path: String) -> String:
+	if world_path.is_relative_path():
+		world_path = "res://".path_join(world_path)
+	return ProjectSettings.globalize_path(world_path).simplify_path()
+
+static func path_for_world(world_path: String, override_path := "") -> String:
+	if not override_path.is_empty():
+		return override_path
+	return "user://whale_requiem_save_%s.json" % normalize_world(world_path).sha256_text().left(16)
+
+static func _legacy_path(world_path: String) -> String:
+	return "user://altar_%s.cfg" % normalize_world(world_path).sha256_text()
+
+static func read_save(world_path: String, override_path := "") -> Dictionary:
+	var path := path_for_world(world_path, override_path)
+	if not FileAccess.file_exists(path):
+		if override_path.is_empty():
+			return _read_legacy(world_path)
+		return {}
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return {}
+	var json := JSON.new()
+	if json.parse(file.get_as_text()) != OK or not _valid(json.data):
+		return {}
+	return json.data
+
+static func write_save(world_path: String, state: Dictionary, override_path := "") -> Error:
+	var data := state.merged({"schema_version": SCHEMA_VERSION}, true)
+	if not _valid(data):
+		return ERR_INVALID_DATA
+	var path := path_for_world(world_path, override_path)
+	var pending := path + ".%d.%d.tmp" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var file := FileAccess.open(pending, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	var bytes := JSON.stringify(data, "", true, true).to_utf8_buffer()
+	file.store_buffer(bytes)
+	file.flush()
+	var err := file.get_error()
+	if err == OK and file.get_length() != bytes.size():
+		err = ERR_FILE_CANT_WRITE
+	file.close()
+	if err == OK:
+		err = DirAccess.rename_absolute(pending, path)
+	if err != OK:
+		DirAccess.remove_absolute(pending)
+	return err
+
+static func clear_save(world_path: String, override_path := "") -> Error:
+	var paths := [path_for_world(world_path, override_path)]
+	if override_path.is_empty():
+		paths.push_front(_legacy_path(world_path))
+	for path: String in paths:
+		if FileAccess.file_exists(path):
+			var err := DirAccess.remove_absolute(path)
+			if err != OK:
+				return err
+	return OK
+
+static func _number(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(value)
+
+static func _pair(value: Variant) -> bool:
+	return value is Array and value.size() == 2 and _number(value[0]) and _number(value[1])
+
+static func _valid(data: Variant) -> bool:
+	if not data is Dictionary or data.get("schema_version") != SCHEMA_VERSION:
+		return false
+	if not data.get("checkpoint_room") is String or data.checkpoint_room.is_empty():
+		return false
+	if not _pair(data.get("checkpoint_spawn")) or not Vector2(data.checkpoint_spawn[0], data.checkpoint_spawn[1]).is_finite():
+		return false
+	if not data.get("abilities") is Dictionary or not data.get("visited_cells") is Dictionary:
+		return false
+	for ability in ABILITIES:
+		if not data.abilities.get(ability) is bool:
+			return false
+	for field in ["saved_collected", "saved_unlocked_channels", "altar_rooms"]:
+		if not data.get(field) is Array:
+			return false
+		for id in data[field]:
+			if not id is String:
+				return false
+	for id in data.visited_cells:
+		if not id is String or not data.visited_cells[id] is Array:
+			return false
+		for cell in data.visited_cells[id]:
+			if not _pair(cell):
+				return false
+			for coord in cell:
+				if coord < 0 or coord > 2147483647 or coord != floor(coord):
+					return false
+	var crt: Variant = data.get("crt_index")
+	return _number(crt) and crt >= 0 and crt <= 2 and crt == floor(crt)
+
+static func _read_legacy(world_path: String) -> Dictionary:
+	var path := _legacy_path(world_path)
+	var cfg := ConfigFile.new()
+	if not FileAccess.file_exists(path) or cfg.load(path) != OK:
+		return {}
+	var id: Variant = cfg.get_value("altar", "room", "")
+	var feet: Variant = cfg.get_value("altar", "spawn", Vector2.INF)
+	var oranges: Variant = cfg.get_value("altar", "oranges", {})
+	var channels: Variant = cfg.get_value("altar", "unlocked_channels", {})
+	if not feet is Vector2 or not oranges is Dictionary or not channels is Dictionary:
+		return {}
+	var abilities := {}
+	for ability in ABILITIES:
+		abilities[ability] = cfg.get_value("abilities", ability, false)
+	var data := {"schema_version": SCHEMA_VERSION, "checkpoint_room": id,
+		"checkpoint_spawn": [feet.x, feet.y], "abilities": abilities,
+		"saved_collected": oranges.keys(), "saved_unlocked_channels": channels.keys(),
+		"visited_cells": {}, "altar_rooms": [id], "crt_index": 1}
+	return data if _valid(data) else {}

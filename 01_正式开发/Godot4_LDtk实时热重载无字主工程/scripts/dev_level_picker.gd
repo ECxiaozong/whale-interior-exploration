@@ -229,6 +229,13 @@ func refresh() -> void:
 			refresh()
 		, selected))
 
+	var restart := _make_btn("清档重来", func():
+		close_picker()
+		main_ref.reset_save_and_restart()
+	)
+	restart.size_flags_horizontal = Control.SIZE_SHRINK_END
+	world_bar.add_child(restart)
+
 	var p = main_ref.player
 	if default_cfg.is_empty() and p.cfg is Dictionary:
 		default_cfg = p.cfg.duplicate(true)

@@ -1,6 +1,7 @@
 extends Node
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Room := preload("res://scripts/ldtk_room.gd")
+const SaveStore := preload("res://scripts/save_store.gd")
 const Picker := preload("res://scripts/dev_level_picker.gd")
 const Minimap := preload("res://scripts/wordless_minimap.gd")
 const HERO := preload("res://scenes/player.tscn")
@@ -31,7 +32,11 @@ var temp_unlocked_channels := {}
 var collected: Dictionary:
 	get:
 		return saved_collected.merged(temp_collected)
+var save_enabled := not DisplayServer.get_name().to_lower().begins_with("headless")
+var override_path := ""
 var save_path := ""
+var _world_path := ""
+var _first_room := ""
 var death_pending := false
 var patterns := false
 var source_path := ""
@@ -92,11 +97,7 @@ func _ready() -> void:
 	watcher.watch(source_path if not source_path.is_empty() else Loader.path_for_session())
 
 func switch_world(world_file: String) -> void:
-	var previous_save := save_path
 	watcher.watch(world_file)
-	if save_path != previous_save:
-		minimap.reset_exploration()
-		minimap._sync()
 
 func mouse_aim_vector(origin_world: Vector2) -> Vector2:
 	if picture == null or source == null:
@@ -122,23 +123,17 @@ func _load_world(snapshot: Dictionary) -> void:
 			level = {"worldX": next_x, "worldY": 0}.merged(level, true)
 			rooms[id] = level
 		next_x = maxi(next_x, int(level.worldX) + int(level.pxWid))
-	var fallback := "R01" if rooms.has("R01") else str(sorted_ids[0])
-	var path := "user://altar_%s.cfg" % ProjectSettings.globalize_path(watcher.path).simplify_path().sha256_text()
-	var new_world := path != save_path
+	_first_room = "R01" if rooms.has("R01") else str(sorted_ids[0])
+	var world_path := SaveStore.normalize_world(watcher.path)
+	var new_world := _world_path != world_path
 	if new_world:
-		save_path = path
-		current = ""
-		entry = ""
-		death_pending = false
-		checkpoint_room = ""
-		temp_collected.clear()
-		saved_collected.clear()
-		temp_unlocked_channels.clear()
-		saved_unlocked_channels.clear()
-		_read_checkpoint()
-		hud.orange_lit = not saved_collected.is_empty()
-	var next := current if rooms.has(current) else fallback
+		_world_path = world_path
+		save_path = SaveStore.path_for_world(_world_path, override_path)
+		_reset_progress()
+		if save_enabled:
+			_restore_checkpoint(SaveStore.read_save(_world_path, override_path))
 	var resume := new_world and rooms.has(checkpoint_room)
+	var next := current if rooms.has(current) else _first_room
 	enter(checkpoint_room if resume else next, entry, live and next == current,
 		Vector2.ZERO, Vector2.ZERO, resume)
 	revision += 1
@@ -258,6 +253,15 @@ func cycle_crt_mode() -> void:
 	set_crt_mode((crt_index + 1) % CRT_PRESETS.size())
 
 func set_crt_mode(idx: int) -> void:
+	_apply_crt_mode(idx)
+	# A preference change must never commit pickups or abilities acquired since the altar.
+	if save_enabled and not _world_path.is_empty():
+		var committed := SaveStore.read_save(_world_path, override_path)
+		if rooms.has(committed.get("checkpoint_room", "")):
+			committed.crt_index = crt_index
+			_persist(committed)
+
+func _apply_crt_mode(idx: int) -> void:
 	crt_index = posmod(idx, CRT_PRESETS.size())
 	if crt_mat != null:
 		crt_mat.set_shader_parameter("intensity", CRT_PRESETS[crt_index])
@@ -396,56 +400,101 @@ func _respawn() -> void:
 	enter(checkpoint_room, "", false, Vector2.ZERO, Vector2.ZERO, true)
 	death_pending = false
 
-func _read_checkpoint() -> void:
-	var save := ConfigFile.new()
-	if not FileAccess.file_exists(save_path) or save.load(save_path) != OK:
-		return
-	var id = save.get_value("altar", "room", "")
-	var feet = save.get_value("altar", "spawn", Vector2.INF)
-	var oranges = save.get_value("altar", "oranges", {})
-	if not rooms.has(id) or not feet is Vector2 or not feet.is_finite() or not oranges is Dictionary:
-		return
-	checkpoint_room = id
-	checkpoint_spawn = feet
-	saved_collected = oranges
-	var unlocked = save.get_value("altar", "unlocked_channels", {})
-	if unlocked is Dictionary:
-		saved_unlocked_channels = unlocked
+func _reset_progress() -> void:
+	current = ""
+	entry = ""
+	death_pending = false
+	checkpoint_room = ""
+	checkpoint_spawn = Vector2.ZERO
+	temp_collected.clear()
+	saved_collected.clear()
+	temp_unlocked_channels.clear()
+	saved_unlocked_channels.clear()
 	for ability in Room.SPIRITS:
-		player.set(ability + "_unlocked", save.get_value("abilities", ability, false))
+		player.set(ability + "_unlocked", false)
+	player._set_health(player.health_limit)
+	player._invulnerable = 0.0
+	_was_revealed = false
+	crt_glitch_left = 0.0
+	shake_left = 0.0
+	camera.offset = Vector2.ZERO
+	hud.orange_lit = false
+	minimap.reset_exploration()
+	_apply_crt_mode(1)
+
+func reset_save_and_restart() -> void:
+	if _world_path.is_empty():
+		return
+	if save_enabled:
+		var err := SaveStore.clear_save(_world_path, override_path)
+		if err != OK:
+			push_warning("清档失败：" + error_string(err))
+			return
+	_reset_progress()
+	minimap.set_open(false)
+	enter(_first_room)
+
+func _restore_checkpoint(state: Dictionary) -> void:
+	if not rooms.has(state.get("checkpoint_room", "")):
+		return
+	checkpoint_room = state.checkpoint_room
+	checkpoint_spawn = Vector2(state.checkpoint_spawn[0], state.checkpoint_spawn[1])
+	for id in state.saved_collected:
+		saved_collected[id] = true
+	for id in state.saved_unlocked_channels:
+		saved_unlocked_channels[id] = true
+	for ability in Room.SPIRITS:
+		player.set(ability + "_unlocked", state.abilities[ability])
+	hud.orange_lit = not saved_collected.is_empty()
+	_apply_crt_mode(int(state.crt_index))
+	# Build the new world's index before importing cells. The map prunes missing rooms and cells.
+	minimap._sync()
+	for id in state.visited_cells:
+		for cell in state.visited_cells[id]:
+			minimap.mark_visited(id, Vector2i(cell[0], cell[1]))
+	for id in state.altar_rooms:
+		minimap.mark_altar(id)
 
 func _remember_channel(channel: String) -> void:
 	var key := current + ":" + channel
 	if not saved_unlocked_channels.has(key):
 		temp_unlocked_channels[key] = true
 
-func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary) -> bool:
-	var save := ConfigFile.new()
-	save.set_value("altar", "room", current)
-	save.set_value("altar", "spawn", feet)
-	save.set_value("altar", "oranges", oranges)
-	save.set_value("altar", "unlocked_channels", unlocked)
-	for ability in Room.SPIRITS:
-		save.set_value("abilities", ability, player.get(ability + "_unlocked"))
-	var pending := save_path + ".%d.tmp" % OS.get_process_id()
-	var error := save.save(pending)
-	if error == OK:
-		error = DirAccess.rename_absolute(pending, save_path)
-	if error != OK:
-		DirAccess.remove_absolute(pending)
-		push_error("祭坛存档写入失败：" + error_string(error))
-	return error == OK
+func _persist(state: Dictionary) -> bool:
+	var err := SaveStore.write_save(_world_path, state, override_path)
+	if err != OK:
+		push_warning("祭坛存档写入失败：" + error_string(err))
+	return err == OK
+
+func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary, ability: String) -> bool:
+	var abilities := {}
+	for spirit in Room.SPIRITS:
+		abilities[spirit] = spirit == ability or player.get(spirit + "_unlocked")
+	minimap._sync()
+	var cells := {}
+	for id in minimap._visited:
+		var coords := []
+		for cell: Vector2i in minimap._visited[id]:
+			coords.append([cell.x, cell.y])
+		cells[id] = coords
+	var altars := minimap._altars.keys()
+	if current not in altars:
+		altars.append(current)
+	return _persist({"checkpoint_room": current, "checkpoint_spawn": [feet.x, feet.y],
+		"abilities": abilities, "saved_collected": oranges.keys(),
+		"saved_unlocked_channels": unlocked.keys(), "visited_cells": cells,
+		"altar_rooms": altars, "crt_index": crt_index})
 
 func _altar(area: Area2D) -> void:
 	var f: Dictionary = area.get_meta("fields")
 	var ability := str(f.ability).to_lower()
-	if ability in Room.SPIRITS and not player.get(ability+"_unlocked"):
-		player.set(ability+"_unlocked",true)
 	var oranges := collected
 	var unlocked := saved_unlocked_channels.merged(temp_unlocked_channels)
-	if not _write_checkpoint(player.altar_spawn, oranges, unlocked):
+	if save_enabled and not _write_checkpoint(player.altar_spawn, oranges, unlocked, ability):
 		player.altar_spawn = checkpoint_spawn
 		return
+	if ability in Room.SPIRITS:
+		player.set(ability + "_unlocked", true)
 	checkpoint_room = current
 	checkpoint_spawn = player.altar_spawn
 	saved_collected = oranges

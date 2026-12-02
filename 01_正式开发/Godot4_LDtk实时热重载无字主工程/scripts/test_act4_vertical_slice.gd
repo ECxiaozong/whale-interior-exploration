@@ -1,5 +1,6 @@
 extends SceneTree
 
+const SaveStore := preload("res://scripts/save_store.gd")
 const MAIN := preload("res://scenes/main.tscn")
 const Tiled := preload("res://scripts/tiled_world_loader.gd")
 const FORMAL := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
@@ -25,14 +26,13 @@ func ticks(count: int) -> void:
 
 func run() -> void:
 	var baseline := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
-	var slot := "user://qa_act4_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var slot := "user://qa_act4_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 	game = MAIN.instantiate()
 	game.source_path = ProjectSettings.globalize_path("res://").path_join(FORMAL).simplify_path()
-	# 跳过正式玩家槽的自动读档；第一个物理帧前将所有写入转向本次测试。
-	game.save_path = "user://altar_%s.cfg" % game.source_path.sha256_text()
+	game.override_path = slot
+	game.save_enabled = true
 	root.add_child(game)
 	current_scene = game
-	game.save_path = slot
 	game.watcher.set_process(false)
 	hero = game.player
 	if check(game.rooms.has_all(ROUTE), "正式世界缺少第四幕房间"):
@@ -158,8 +158,8 @@ func play_act() -> void:
 		return
 	if not await cross_to("A4_03") or not await touch_altar():
 		return
-	var disk := ConfigFile.new()
-	if not check(disk.load(game.save_path) == OK and disk.get_value("altar", "unlocked_channels", {}).has("A4_02:plug_a402")
+	var disk := SaveStore.read_save(game.source_path, game.override_path)
+	if not check(not disk.is_empty() and "A4_02:plug_a402" in disk.saved_unlocked_channels
 			and game.temp_unlocked_channels.is_empty(), "异房祭坛未提交骨栓通道"):
 		return
 	if not await cross_to("A4_02") or not plug_state(true) or not await die_at_checkpoint("A4_03"):

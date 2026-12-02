@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Format := preload("res://scripts/world_room_format.gd")
+const SaveStore := preload("res://scripts/save_store.gd")
 const MAIN := preload("res://scenes/main.tscn")
 const WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
 const ROUTE := ["A1_01", "A1_02", "A1_03", "A1_04", "A1_05", "A2_01"]
@@ -25,14 +26,13 @@ func check(ok: bool, message: String) -> bool:
 
 func run() -> void:
 	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
-	var save := "user://qa_act1_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var save := "user://qa_act1_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 	game = MAIN.instantiate()
 	game.source_path = ProjectSettings.globalize_path("res://").path_join(WORLD).simplify_path()
-	# 标记世界已选定，防止首次加载恢复玩家自己的存档；首个物理帧前切换到临时槽。
-	game.save_path = "user://altar_%s.cfg" % game.source_path.sha256_text()
+	game.override_path = save
+	game.save_enabled = true
 	root.add_child(game)
 	current_scene = game
-	game.save_path = save
 	game.watcher.set_process(false)
 	hero = game.player
 	hero.respawned_at_altar.connect(func(): revival_feet = hero.position)
@@ -248,9 +248,9 @@ func attune() -> void:
 			await physics_frame
 		check(hero.shrimp_unlocked and game.checkpoint_room == "A1_03" and game.checkpoint_spawn == feet,
 			"触碰虾灵祭坛应解锁能力并更新存档点")
-		var saved := ConfigFile.new()
-		check(saved.load(game.save_path) == OK and saved.get_value("altar", "room", "") == "A1_03"
-			and saved.get_value("altar", "spawn", Vector2.INF) == feet and saved.get_value("abilities", "shrimp", false),
+		var saved := SaveStore.read_save(game.source_path, game.override_path)
+		check(not saved.is_empty() and saved.checkpoint_room == "A1_03"
+			and saved.checkpoint_spawn == [feet.x, feet.y] and saved.abilities.shrimp,
 			"虾灵能力和祭坛位置应同步落盘")
 		return
 	check(false, "A1_03 缺少虾灵祭坛")

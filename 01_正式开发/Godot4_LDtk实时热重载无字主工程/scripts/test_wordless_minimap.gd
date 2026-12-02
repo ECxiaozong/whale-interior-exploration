@@ -51,13 +51,12 @@ func run() -> void:
 	var baseline := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	var game = MAIN.instantiate()
 	game.source_path = ProjectSettings.globalize_path("res://").path_join(WORLD).simplify_path()
-	# Use a fresh in-memory session. Prevent the loader from restoring a personal save.
-	game.save_path = "user://altar_%s.cfg" % game.source_path.sha256_text()
+	var slot := "user://qa_minimap_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	game.override_path = slot
+	game.save_enabled = false
 	root.add_child(game)
 	game.watcher.set_process(false)
 	game.player.set_physics_process(false)
-	var slot := "user://qa_minimap_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
-	game.save_path = slot
 	var map := game.get("minimap") as Minimap
 	var map_id := 0
 	var canvas_id := 0
@@ -119,12 +118,14 @@ func exercise(map: Minimap, game: Node) -> void:
 	check(map._altars.is_empty(), "触碰前祭坛应未点亮")
 	var altar: Area2D = game.room.by_kind.Altar[0]
 	var feet: Vector2 = altar.get_node("Spawn").global_position
+	game.save_enabled = true
 	game.player._respawn_at(feet)
 	game.player.set_physics_process(true)
 	for tick in 4:
 		await physics_frame
 	check(map._altars == {"A1_01": true} and game.checkpoint_spawn == feet
-		and FileAccess.file_exists(game.save_path), "触坛须存档并点亮地图")
+		and FileAccess.file_exists(game.override_path), "触坛须存档并点亮地图")
+	game.save_enabled = false
 
 	game.enter("A1_05", "from_a1_04")
 	game.player.set_physics_process(false)
