@@ -16,3 +16,5 @@ __pycache__/
 # 本地临时导出产物
 鲸体关卡工坊/godot_export/
 *.tmp
+
+*.tiled-session

@@ -1,6 +1,9 @@
 {
   "folders": [
-    "."
+    "rooms",
+    "templates",
+    "tilesets",
+    "assets"
   ],
   "extensionsPath": "",
   "automappingRulesFile": "",
