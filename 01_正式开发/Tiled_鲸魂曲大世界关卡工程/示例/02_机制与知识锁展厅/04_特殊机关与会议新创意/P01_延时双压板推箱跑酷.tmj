@@ -41,12 +41,12 @@
     {
       "name": "showcase_title",
       "type": "string",
-      "value": "特色机关 ①：1.5 秒延时双压板（离板保持余量）"
+      "value": "离板保持 2 秒的双压板"
     },
     {
       "name": "showcase_goal",
       "type": "string",
-      "value": "区别于 K5 一枪双响：踩下近压板 A 后有 1.5 秒保持余量，趁倒计时未灭冲去压下远处 B 开闸门。"
+      "value": "依次踩过 A、B 两板，趁双板同亮时跳上门槛，穿过牙闸取橘子。"
     }
   ],
   "tilesets": [
@@ -1298,7 +1298,7 @@
           "type": "Gate",
           "class": "闸门",
           "x": 384,
-          "y": 208,
+          "y": 256,
           "width": 16,
           "height": 64,
           "rotation": 0,
@@ -1322,7 +1322,7 @@
           "name": "延时压板A",
           "type": "Plate",
           "class": "压力板",
-          "x": 128,
+          "x": 224,
           "y": 272,
           "width": 14,
           "height": 4,
@@ -1338,6 +1338,11 @@
               "name": "linked_gate_id",
               "type": "object",
               "value": 2
+            },
+            {
+              "name": "hold_seconds",
+              "type": "float",
+              "value": 2.0
             }
           ],
           "gid": 523
@@ -1363,6 +1368,11 @@
               "name": "linked_gate_id",
               "type": "object",
               "value": 2
+            },
+            {
+              "name": "hold_seconds",
+              "type": "float",
+              "value": 2.0
             }
           ],
           "gid": 523

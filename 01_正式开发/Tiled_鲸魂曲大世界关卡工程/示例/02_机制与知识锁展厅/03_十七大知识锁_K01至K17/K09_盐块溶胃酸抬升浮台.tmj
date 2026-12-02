@@ -46,7 +46,7 @@
     {
       "name": "showcase_goal",
       "type": "string",
-      "value": "胃酸浮台卡在低位够不到右上高台：把左侧多孔淡白盐块推/打进胃酸溶解，浮台自动上升！"
+      "value": "在左岸祭坛取得虾炮，将盐块推入或轰入胃酸。筏面垂直升高 4 格后，从左岸跳上筏，再跳到右岸取橘子。"
     }
   ],
   "tilesets": [
@@ -1294,9 +1294,9 @@
         },
         {
           "id": 2,
-          "name": "虾灵",
-          "type": "Spirit",
-          "class": "动物灵",
+          "name": "虾灵祭坛",
+          "type": "Altar",
+          "class": "祭坛",
           "x": 64,
           "y": 192,
           "width": 16,
@@ -1305,17 +1305,17 @@
           "visible": true,
           "properties": [
             {
-              "name": "animal",
+              "name": "ability",
               "type": "string",
               "value": "shrimp"
             },
             {
-              "name": "is_mirror_reveal",
-              "type": "bool",
-              "value": false
+              "name": "act",
+              "type": "int",
+              "value": 2
             }
           ],
-          "gid": 897
+          "gid": 904
         },
         {
           "id": 3,
@@ -1342,9 +1342,9 @@
           "name": "胃酸浮台",
           "type": "AcidRaft",
           "class": "酸液浮台",
-          "x": 240,
+          "x": 176,
           "y": 224,
-          "width": 48,
+          "width": 144,
           "height": 16,
           "rotation": 0,
           "visible": true,
@@ -1358,6 +1358,11 @@
               "name": "range_px",
               "type": "int",
               "value": 64
+            },
+            {
+              "name": "vertical",
+              "type": "bool",
+              "value": true
             }
           ],
           "gid": 523
