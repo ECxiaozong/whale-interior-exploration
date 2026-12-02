@@ -59,15 +59,43 @@
       "height": 288
     },
     {
-      "fileName": "05_第五幕_鲸脑/A5_01.tmj",
+      "fileName": "04_第四幕_心脏/A4_02.tmj",
       "x": 4096,
       "y": 288,
       "width": 512,
       "height": 288
     },
     {
-      "fileName": "06_第六幕_逃亡与海面/A6_01.tmj",
+      "fileName": "04_第四幕_心脏/A4_03.tmj",
       "x": 4608,
+      "y": 288,
+      "width": 1024,
+      "height": 288
+    },
+    {
+      "fileName": "04_第四幕_心脏/A4_04.tmj",
+      "x": 5632,
+      "y": 288,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "04_第四幕_心脏/A4_05.tmj",
+      "x": 6144,
+      "y": 288,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_01.tmj",
+      "x": 6656,
+      "y": 288,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "06_第六幕_逃亡与海面/A6_01.tmj",
+      "x": 7168,
       "y": 288,
       "width": 512,
       "height": 288
