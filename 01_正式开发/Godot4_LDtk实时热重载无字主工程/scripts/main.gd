@@ -59,6 +59,7 @@ var c_pressed := -1
 var closing := false
 var picker: CanvasLayer
 var minimap: Minimap
+var telemetry: Node
 @onready var source: SubViewport = $Source
 @onready var picture: TextureRect = $Picture
 @onready var hud = $HUD
@@ -93,8 +94,31 @@ func _ready() -> void:
 	picker = Picker.new()
 	add_child(picker)
 	picker.setup(self)
+	_setup_playtest_telemetry()
 	watcher.world_ready.connect(_load_world)
 	watcher.watch(source_path if not source_path.is_empty() else Loader.path_for_session())
+
+func _setup_playtest_telemetry() -> void:
+	var args := OS.get_cmdline_user_args()
+	var path := OS.get_environment("WR_PLAYTEST_LOG")
+	if path.is_empty() and not args.has("--playtest-log"):
+		return
+	var recorder: GDScript = load("res://scripts/playtest_telemetry.gd")
+	if args.has("--playtest-log"):
+		path = recorder.cli_path(args)
+		if path.is_empty():
+			push_error("--playtest-log 缺少文件路径")
+			shutdown.call_deferred(1)
+			return
+	# 双击启动器为本场分配独立的祭坛存档槽。
+	if OS.has_environment("WR_PLAYTEST_SAVE") and override_path.is_empty():
+		override_path = OS.get_environment("WR_PLAYTEST_SAVE")
+	telemetry = recorder.new()
+	telemetry.enabled = true
+	telemetry.log_path = path
+	add_child(telemetry)
+	if not telemetry.is_recording():
+		shutdown.call_deferred(1)
 
 func switch_world(world_file: String) -> void:
 	watcher.watch(world_file)
@@ -575,9 +599,19 @@ func _notification(what: int) -> void:
 		shutdown()
 
 func shutdown(code := 0) -> void:
+	if closing:
+		return
 	closing = true
+	var drain_until := 0
+	if telemetry != null:
+		telemetry.free() # _exit_tree 写入 session_end 并关闭文件。
+		telemetry = null
+		drain_until = Time.get_ticks_msec() + 150
 	get_tree().paused = true
 	watcher.set_process(false)
 	get_node("/root/AudioManager").stop_all()
 	await get_tree().create_timer(0.15,true,false,true).timeout
+	# 慢帧可能提前耗尽计时器。试玩退出时给音频线程留足实际回收时间。
+	while Time.get_ticks_msec() < drain_until:
+		await get_tree().process_frame
 	get_tree().quit(code)
