@@ -37,11 +37,20 @@ LDTK = '99_历史归档与废弃原型/LDtk_鲸魂曲大世界关卡工程/valid
 TILED = '01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_tiled_world.py'
 LDTK_GODOT = '01_正式开发/Godot4_LDtk实时热重载无字主工程/validate_ldtk_godot.py'
 TEAM_SYNC = '01_正式开发/团队多人协作工具箱/test_team_sync.py'
+ROOM_DESIGN = str(Path(TILED).with_name('validate_room_design.py'))
+ROOM_TEST = str(Path(TILED).with_name('test_validate_room_design.py'))
+OVERVIEW_TEST = str(Path(TILED).with_name('test_render_formal_overview.py'))
+DOCTOR_TEST = str(Path(TEAM_SYNC).with_name('test_doctor_all.py'))
+PLAYTEST_TEST = str(Path(TEAM_SYNC).with_name('test_summarize_playtest.py'))
+ART_VERIFY_TEST = '02_权威美术与音频资产/test_verify_art_delivery.py'
+ART_IMPORT_TEST = '02_权威美术与音频资产/test_import_art_asset.py'
+FROZEN_FINDINGS = {GOLD, LDTK}
 SYNC = '05_工程化CI与规范/工程化CI与团队开发规范/sync_assets_to_builds.py'
 ENGINE = {TILES, NPC, A11Y, SHEETS, VFX, SHADERS, LDTK_GODOT,
           GOLD, '99_历史归档与废弃原型/Godot4_30房全图灰盒工程/validate_30_world.py',
           '99_历史归档与废弃原型/Godot4_手感调参实验室/validate_tuning_lab.py'}
 BASELINE = ENGINE | {MEDIA, SHOWCASE, BROWSER, SYNC, LDTK, TILED, TEAM_SYNC,
+    ROOM_DESIGN, ROOM_TEST, OVERVIEW_TEST, DOCTOR_TEST, PLAYTEST_TEST, ART_VERIFY_TEST, ART_IMPORT_TEST,
     DECKS, ALBUM, SHOTS, AUDIO,
     '04_策划文档与会议纪要/完整关卡策划蓝图/03_房间连通与数值标尺自动校验.py', MURALS,
     '03_宣发与出海交付/出海宣发与Playtest套件/validate_launch_kit.py', '03_宣发与出海交付/多语种出海本地化包/validate_localization.py',
@@ -150,7 +159,8 @@ def python_requirements(rel, full):
         return 'Pillow + numpy', 'from PIL import Image; import numpy'
     if rel == AUDIO:
         return 'numpy + scipy', 'import numpy; from scipy import signal'
-    if rel in {SHOTS, SHEETS, TILES, NPC, MEDIA, MURALS, LDTK, TILED, WORKSHOP + 'check_project.py'}:
+    if rel in {SHOTS, SHEETS, TILES, NPC, MEDIA, MURALS, LDTK, TILED, WORKSHOP + 'check_project.py',
+               OVERVIEW_TEST, DOCTOR_TEST, ART_VERIFY_TEST, ART_IMPORT_TEST}:
         return 'Pillow', 'from PIL import Image; Image.Resampling.NEAREST'
     return 'Python 3.9+', 'pass'
 
@@ -171,6 +181,8 @@ def invocation(rel, python, full, godot):
     name = Path(rel).name
     if rel == SYNC:
         return [python, '-B', name, '--check'], '上游与下游副本 SHA-256'
+    if rel == ROOM_DESIGN:
+        return [python, '-B', name, '--strict'], '正式关卡设计（警告也失败）'
     scope = {DECKS: '双语 PDF 内容、嵌入 ZIP 与 24 页渲染', ALBUM: '双格式解码、母带哈希与响度',
              SHOTS: 'PNG 哈希、6 倍像素、HUD 与接触表'}.get(rel, '原生验证器')
     if rel == MEDIA and full:
@@ -272,6 +284,8 @@ def check(repo, rel, python, env, full, godot, dependency_error=None):
             code, log = execute(cmd, path.parent, env, 600 if full or godot else 240)
             if code == 0 and rel == SYNC and 'SSOT_SYNC_PASS' not in log.splitlines():
                 code, log = 1, log + '\n缺少 SSOT_SYNC_PASS'
+            if code == 0 and rel == TILES and godot and 'WHALE_QA_PASS' not in log:
+                code, log = 1, log + '\n缺少瓦片包引擎验收标记 WHALE_QA_PASS'
             if code == 0 and godot and rel == SHEETS:
                 code, engine_log = probe_sprite_sheets(path.parent, godot, env)
                 log += '\n' + engine_log
@@ -350,6 +364,8 @@ def main():
     group.add_argument('--fast', action='store_true', help='静态全检（默认）')
     group.add_argument('--full', action='store_true', help='加入完整媒体解码、浏览器交互、重建与全收集回放')
     cli.add_argument('--with-godot', metavar='EXECUTABLE', help='向支持引擎验证的模块传入 Godot 4.4.1')
+    cli.add_argument('--skip-team-sync', action='store_true', help='跳过会在临时仓库提交和推送的团队同步测试')
+    cli.add_argument('--no-frozen', action='store_true', help='仅跳过旧 Godot 原型与旧 LDtk 世界两项历史观察')
     cli.add_argument('--json-out', type=Path, metavar='PATH', help='本目录内的额外 JSON 输出，相对路径以本目录为基准')
     args = cli.parse_args()
     if args.json_out:
@@ -378,7 +394,22 @@ def main():
                     raise ValueError(f'符号链接离开隔离工作区：{link.relative_to(repo)}')
             python, sites, env = environment(work)
             runtimes = {}
+            previous_group = None
             for rel in discover(repo):
+                group_name = '只读归档兼容观察项' if rel.startswith('99_历史归档与废弃原型/') else '正式主工程护城河'
+                if group_name != previous_group:
+                    print(f'\n{group_name}', flush=True)
+                    previous_group = group_name
+                reason = None
+                if args.skip_team_sync and rel == TEAM_SYNC:
+                    reason = '--skip-team-sync'
+                if args.no_frozen and rel in FROZEN_FINDINGS:
+                    reason = '--no-frozen'
+                if reason:
+                    rows.append(dict(module=rel.split('/')[0], validator=rel, scope='按选项跳过', status='SKIP',
+                                     exit_code=None, elapsed_ms=0, summary=reason, output='', runtime=None))
+                    print(f'SKIP {rel}  {reason}', flush=True)
+                    continue
                 exe, run_env, error = 'node', env, None
                 if rel.endswith('.py'):
                     requirement = python_requirements(rel, args.full)
@@ -396,6 +427,9 @@ def main():
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         rows.append(dict(module='CI', validator='隔离工作区', scope='运行环境', status='FAIL',
                          exit_code=None, elapsed_ms=0, summary=str(exc), output=str(exc)))
+    for row in rows:
+        if row['validator'] in FROZEN_FINDINGS:
+            row['scope'] = '只读归档兼容观察项（历史已知） · ' + row['scope']
     return publish(rows, args, round((time.monotonic()-started)*1000), python)
 
 
