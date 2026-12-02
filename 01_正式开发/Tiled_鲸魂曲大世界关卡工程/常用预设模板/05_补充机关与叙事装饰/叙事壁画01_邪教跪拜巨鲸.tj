@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "tileset": {
+    "firstgid": 1,
+    "source": "../补充机关与叙事装饰.tsj"
+  },
+  "object": {
+    "gid": 21,
+    "name": "叙事壁画01_邪教跪拜巨鲸",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 48,
+    "height": 32,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "mural_cult"
+      }
+    ]
+  }
+}

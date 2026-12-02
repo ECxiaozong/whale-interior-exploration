@@ -1,0 +1,169 @@
+{
+  "columns": 0,
+  "grid": {
+    "height": 1,
+    "orientation": "orthogonal",
+    "width": 1
+  },
+  "margin": 0,
+  "name": "补充机关与叙事装饰",
+  "spacing": 0,
+  "tilecount": 25,
+  "tiledversion": "1.12.2",
+  "tileheight": 32,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "extra_decor/elastic_plug_v.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 1,
+      "image": "extra_decor/elastic_plug_h.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 2,
+      "image": "extra_decor/crumble_platform.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 3,
+      "image": "extra_decor/crumble_platform_broken.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 4,
+      "image": "extra_decor/moving_platform_l.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 5,
+      "image": "extra_decor/moving_platform_m.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 6,
+      "image": "extra_decor/moving_platform_r.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 7,
+      "image": "extra_decor/clay_pot.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 8,
+      "image": "extra_decor/clay_pot_broken.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 9,
+      "image": "extra_decor/falling_boulder.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 10,
+      "image": "extra_decor/acid_dripper.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 11,
+      "image": "extra_decor/acid_drop.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 12,
+      "image": "extra_decor/vent_up.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 13,
+      "image": "extra_decor/vent_right.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 14,
+      "image": "extra_decor/vent_tee.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 15,
+      "image": "extra_decor/flesh_pinch.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 16,
+      "image": "extra_decor/glow_anemone.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 17,
+      "image": "extra_decor/depth_ruler.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 18,
+      "image": "extra_decor/shipwreck_debris.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 19,
+      "image": "extra_decor/human_skeleton.png",
+      "imagewidth": 16,
+      "imageheight": 16
+    },
+    {
+      "id": 20,
+      "image": "extra_decor/mural_cult.png",
+      "imagewidth": 48,
+      "imageheight": 32
+    },
+    {
+      "id": 21,
+      "image": "extra_decor/mural_spirits.png",
+      "imagewidth": 48,
+      "imageheight": 32
+    },
+    {
+      "id": 22,
+      "image": "extra_decor/mural_prophecy.png",
+      "imagewidth": 48,
+      "imageheight": 32
+    },
+    {
+      "id": 23,
+      "image": "extra_decor/shipwreck_planks.png",
+      "imagewidth": 32,
+      "imageheight": 16
+    },
+    {
+      "id": 24,
+      "image": "extra_decor/ribcage_arch.png",
+      "imagewidth": 32,
+      "imageheight": 32
+    }
+  ],
+  "tilewidth": 48,
+  "type": "tileset",
+  "version": "1.10"
+}

@@ -7,6 +7,7 @@ const FX := preload("res://scripts/pixel_fx.gd")
 const Ghost := preload("res://scripts/whale_ghost.gd")
 const EYE := preload("res://assets/environment/parallax/act5_brain/abyss_eye.tscn")
 const PROPS := preload("res://assets/environment/props/props_sheet.png")
+const EXTRA_PROPS := preload("res://assets/environment/props/extra_props_decor_sheet.png")
 const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 const SHAFT_ENTRY_GRACE := 0.18
 const ACT_BACKDROP_COLORS := [
@@ -127,6 +128,18 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			size.y = minf(6,size.y)
 		"AbyssalEye":
 			node = EYE.instantiate()
+		"DecorProp":
+			node = Node2D.new()
+			node.z_index = -2
+			var extra_doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/environment/props/extra_props_decor_sheet.json"))
+			if extra_doc is Dictionary and extra_doc.get("sprites", {}).has(str(f.sprite)):
+				var box: Array = extra_doc.sprites[str(f.sprite)]
+				var art := Sprite2D.new()
+				art.texture = EXTRA_PROPS
+				art.region_enabled = true
+				art.region_rect = Rect2(box[0], box[1], box[2], box[3])
+				art.scale = size / Vector2(box[2], box[3])
+				node.add_child(art)
 		_:
 			node = Area2D.new()
 	node.name = kind + "_" + str(e.iid)

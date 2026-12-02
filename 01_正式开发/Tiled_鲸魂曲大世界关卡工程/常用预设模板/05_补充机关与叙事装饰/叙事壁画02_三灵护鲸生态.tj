@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "tileset": {
+    "firstgid": 1,
+    "source": "../补充机关与叙事装饰.tsj"
+  },
+  "object": {
+    "gid": 22,
+    "name": "叙事壁画02_三灵护鲸生态",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 48,
+    "height": 32,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "mural_spirits"
+      }
+    ]
+  }
+}

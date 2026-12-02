@@ -29,6 +29,8 @@
   "assets/environment/parallax/act6_requiem/bg_mid.png": "b1d6f58507b6cd8ddc91693120b1e5ac09c193f269101fb9e51f3710af986b84",
   "assets/environment/parallax/act6_requiem/bg_near.png": "ccae24880e4fb2c67e12ea1b7e01e3f838376a7081d4b2fc3c8260ce1be33568",
   "assets/environment/parallax/act6_requiem/parallax.tscn": "e31f8487c54f16659418386624117e5bf5f6a6196ccedf8f74071cb3b53beb39",
+  "assets/environment/props/extra_props_decor_sheet.json": "9ddcf73df24351e19f6e83f05d8a2db07b4c78829dec6800280c445b9fe03626",
+  "assets/environment/props/extra_props_decor_sheet.png": "7099248f3285340a5b37262bee78a5f3fa939640d46e8f062521e703fa3bc7be",
   "assets/environment/props/props_sheet.json": "ebe568afe6af1a57f93a7769063514d2b1b8de1313316f954300e2c5084bbfff",
   "assets/environment/props/props_sheet.png": "b7bf3937e05c67a973fb872bf0243a3423658ed8f42cc7e2b5039ec8558e1c61",
   "assets/environment/tilesets/fluid_water_acid_sheet.png": "932feacf6a6e7580bbdc3da3d69dd338b7572fd10e06c26c37cf93147b68449d",

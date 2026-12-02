@@ -29,6 +29,7 @@ ENTITY_FIELDS = {
     "AbyssalEye": "radius_px", "WhaleGhostTrigger": "speed", "HoldoutGate": "animal",
     "MirrorBridge": "width_tiles", "PurpleCandle": "channel",
 }
+TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "DecorProp": "sprite"}
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
 MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "LDTK_EXTERNAL_HOT_RELOAD_PASS",
            "TILED_HOT_RELOAD_PASS", "TILED_TILE_OBJECT_COORDS_PASS",
@@ -360,7 +361,7 @@ def check_tiled_world(path, required_rooms=()):
                     gid = obj["gid"]
                     require(type(gid) in (int, float) and 0 <= gid <= 0xffffffff and gid == int(gid),
                             f"{rel}: object {oid} GID")
-                require(type(oid) is int and oid not in objects and kind in ENTITY_FIELDS and
+                require(type(oid) is int and oid not in objects and kind in TILED_ENTITY_FIELDS and
                         all(type(obj[k]) in (int, float) for k in ("x", "y")) and
                         all(type(obj[k]) in (int, float) and obj[k] > 0 and obj[k] == int(obj[k])
                             for k in ("width", "height")), f"{rel}: invalid entity {oid}")
@@ -372,7 +373,7 @@ def check_tiled_world(path, required_rooms=()):
                     if link:
                         links.append(link)
                     fields["linked_gate"] = link
-                require(set(ENTITY_FIELDS[kind].split()) <= fields.keys(), f"{rel}: {kind} properties")
+                require(set(TILED_ENTITY_FIELDS[kind].split()) <= fields.keys(), f"{rel}: {kind} properties")
                 if kind == "Spawn":
                     spawns[rid].add(fields["spawn_id"])
                 elif kind == "ExitDoor":

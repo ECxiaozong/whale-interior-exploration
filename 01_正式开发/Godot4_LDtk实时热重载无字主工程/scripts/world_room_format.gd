@@ -7,7 +7,7 @@ const FIELDS := {
 	"Altar":["ability","act"], "Spike":["direction"], "HeavyAnchor":["channel","is_final"],
 	"Spirit":["animal","is_mirror_reveal"], "AbyssalEye":["radius_px"],
 	"WhaleGhostTrigger":["speed"], "HoldoutGate":["animal"], "MirrorBridge":["width_tiles"],
-	"PurpleCandle":["channel"]
+	"PurpleCandle":["channel"], "DecorProp":["sprite"]
 }
 
 static func integer(v: Variant) -> bool:

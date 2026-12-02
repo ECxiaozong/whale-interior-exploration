@@ -1,0 +1,159 @@
+{
+  "tile_px": 16,
+  "sheet_size": [
+    160,
+    96
+  ],
+  "sprites": {
+    "elastic_plug_v": [
+      0,
+      0,
+      16,
+      16
+    ],
+    "elastic_plug_h": [
+      16,
+      0,
+      16,
+      16
+    ],
+    "crumble_platform": [
+      32,
+      0,
+      16,
+      16
+    ],
+    "crumble_platform_broken": [
+      48,
+      0,
+      16,
+      16
+    ],
+    "moving_platform_l": [
+      64,
+      0,
+      16,
+      16
+    ],
+    "moving_platform_m": [
+      80,
+      0,
+      16,
+      16
+    ],
+    "moving_platform_r": [
+      96,
+      0,
+      16,
+      16
+    ],
+    "clay_pot": [
+      112,
+      0,
+      16,
+      16
+    ],
+    "clay_pot_broken": [
+      128,
+      0,
+      16,
+      16
+    ],
+    "falling_boulder": [
+      144,
+      0,
+      16,
+      16
+    ],
+    "acid_dripper": [
+      0,
+      16,
+      16,
+      16
+    ],
+    "acid_drop": [
+      16,
+      16,
+      16,
+      16
+    ],
+    "vent_up": [
+      32,
+      16,
+      16,
+      16
+    ],
+    "vent_right": [
+      48,
+      16,
+      16,
+      16
+    ],
+    "vent_tee": [
+      64,
+      16,
+      16,
+      16
+    ],
+    "flesh_pinch": [
+      80,
+      16,
+      16,
+      16
+    ],
+    "glow_anemone": [
+      96,
+      16,
+      16,
+      16
+    ],
+    "depth_ruler": [
+      112,
+      16,
+      16,
+      16
+    ],
+    "shipwreck_debris": [
+      128,
+      16,
+      16,
+      16
+    ],
+    "human_skeleton": [
+      144,
+      16,
+      16,
+      16
+    ],
+    "mural_cult": [
+      0,
+      32,
+      48,
+      32
+    ],
+    "mural_spirits": [
+      48,
+      32,
+      48,
+      32
+    ],
+    "mural_prophecy": [
+      96,
+      32,
+      48,
+      32
+    ],
+    "shipwreck_planks": [
+      0,
+      64,
+      32,
+      16
+    ],
+    "ribcage_arch": [
+      32,
+      64,
+      32,
+      32
+    ]
+  }
+}
