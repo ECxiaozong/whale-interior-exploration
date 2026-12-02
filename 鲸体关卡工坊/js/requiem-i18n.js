@@ -29,7 +29,16 @@ export async function loadCopy() {
   for (const entry of Object.values(strings)) bySource.set(entry.zh_CN, entry);
   for (const [source, id] of Object.entries(pack?.phrase_keys ?? {})) bySource.set(source, strings[id]);
   for (const [source, entry] of Object.entries(workshop.phrases)) bySource.set(source, entry);
-  locale = pack?.default_locale ?? copy.default_locale;
+  const params = new URLSearchParams(globalThis.location?.search || '');
+  const isEditorDefault =
+    typeof globalThis.window?.LivingAtlasWidget?.send === 'function' ||
+    params.get('mode') === 'edit';
+  locale =
+    isEditorDefault && Object.hasOwn(languageNames, 'zh_CN')
+      ? 'zh_CN'
+      : (pack?.default_locale ?? copy.default_locale);
+  const queryLocale = params.get('lang');
+  if (Object.hasOwn(languageNames, queryLocale)) locale = queryLocale;
   try {
     const saved = globalThis.window?.localStorage?.getItem(preference);
     if (Object.hasOwn(languageNames, saved)) locale = saved;
