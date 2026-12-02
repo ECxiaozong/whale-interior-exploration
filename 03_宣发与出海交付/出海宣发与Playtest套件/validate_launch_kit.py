@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline release-kit acceptance. Temporary outputs are confined to the kit."""
+"""Offline release-kit acceptance with isolated temporary test outputs."""
 import argparse
 import base64
 import configparser
@@ -17,7 +17,8 @@ from urllib.parse import unquote, urlsplit
 from zipfile import ZipFile, ZIP_DEFLATED
 
 sys.dont_write_bytecode = True
-from telemetry_io import KIT, ROOT, FORGE, SCHEMA, check_schema, read_log
+import telemetry_io
+from telemetry_io import KIT, SCHEMA, check_schema, read_log
 
 PRESS = KIT / "01_English_PressKit_IGF_IndieCade_Steam.md"
 TRAILER = KIT / "02_60s_Trailer_Shotlist_and_Audio_CueSheet.md"
@@ -26,9 +27,15 @@ ANALYZER = KIT / "04_Playtest_Log_and_30Room_Pacing_Analyzer.py"
 RELEASE = KIT / "05_Release_Export_Checklist_and_Itch_Manifest.md"
 SAMPLE = KIT / "sample_blind_playtest.jsonl"
 SHELL = KIT / "itch_butler_release.sh"
-ART = ROOT / "叙事壁画与宣发资产包"
-AUDIO = ROOT / "音频与原声带包"
-GAME = ROOT / "Godot4_鲸魂曲原型工程"
+ROOT = KIT.parents[1]
+ASSETS = ROOT / "02_权威美术与音频资产"
+ARCHIVE = ROOT / "99_历史归档与废弃原型"
+ART = KIT.parent / "叙事壁画与宣发资产包"
+AUDIO = ASSETS / "音频与原声带包"
+GAME = ARCHIVE / "Godot4_鲸魂曲原型工程"
+WORKSHOP = ARCHIVE / "鲸体关卡工坊"
+BLUEPRINT = ROOT / "04_策划文档与会议纪要/完整关卡策划蓝图"
+RELOCATED = {p.name: p for p in (AUDIO, GAME, WORKSHOP, BLUEPRINT, ARCHIVE / "技术验证_Godot与数值标定")}
 ZIP = KIT / "Whale_Requiem_Press_Selection.zip"
 LINK = re.compile(r'\[[^\]\n]+\]\(([^)\n]+)\)')
 
@@ -83,7 +90,13 @@ def validate_assets(repack):
             require(not url.scheme and not href.startswith("/"), f"{doc.name}: non-portable {href}")
             if not url.path:
                 continue
-            p = (doc.parent / unquote(url.path)).resolve()
+            relative = Path(unquote(url.path))
+            p = doc.parent / relative
+            # The delivered copy still names the former sibling packages.
+            parts = relative.parts
+            if not p.exists() and len(parts) >= 2 and parts[0] == ".." and parts[1] in RELOCATED:
+                p = RELOCATED[parts[1]].joinpath(*parts[2:])
+            p = p.resolve()
             require(ROOT in p.parents and p.is_file() and p.stat().st_size, f"{doc.name} → {href}")
             targets.add(p)
             count += 1
@@ -136,9 +149,16 @@ def editorial():
 
 
 def exercise(tmp):
+    # The standalone analyzer and observer import the same sibling-based telemetry helper.
+    mini = tmp/"console"
+    mini.mkdir()
+    for name in (ANALYZER.name, "observe_playtest.py", "telemetry_io.py", SCHEMA.name):
+        shutil.copy2(KIT/name,mini/name)
+    for source in (WORKSHOP, BLUEPRINT):
+        (tmp/source.name).symlink_to(source,target_is_directory=True)
     sessions = read_log(SAMPLE)
     require(len(sessions)==5 and len({s.meta["experience"] for s in sessions.values()})>=4,"sample cohort")
-    forge = json.loads(FORGE.read_text(encoding="utf-8"))
+    forge = json.loads(telemetry_io.FORGE.read_text(encoding="utf-8"))
     edges = {r["id"]:{e["props"]["toRoom"] for e in r["entities"] if e["type"]=="exit"} for r in forge["rooms"]}
     acts = {r["id"]:r["act"] for r in forge["rooms"]}
     for s in sessions.values():
@@ -149,7 +169,7 @@ def exercise(tmp):
         require(all(b in edges[a] for a,b in zip(ids,ids[1:])), "impossible transition in fixture")
     for name, args in [("pacing_audit_report.md",[]),("sample_playtest_diagnosis.md",["--analyze-telemetry",str(SAMPLE)])]:
         out=tmp/name
-        call([sys.executable,"-B",str(ANALYZER),*args,"--output",str(out)])
+        call([sys.executable,"-B",str(mini/ANALYZER.name),*args,"--output",str(out)])
         require(out.read_bytes()==(KIT/name).read_bytes(),f"stale report {name}; rerun the analyzer")
     pacing = (KIT/"pacing_audit_report.md").read_text()
     require(len(re.findall(r"^\| R\d\d ",pacing,re.M))==30,"pacing rows")
@@ -168,12 +188,6 @@ def exercise(tmp):
             pass
         else:
             raise ValueError(f"accepted invalid event {changed}")
-    # A real observation is written next to the console. Use a temporary copy in the kit.
-    mini = tmp/"console"
-    mini.mkdir()
-    for name in ("observe_playtest.py","telemetry_io.py",SCHEMA.name):
-        shutil.copy2(KIT/name,mini/name)
-    (tmp/"鲸体关卡工坊").symlink_to(ROOT/"鲸体关卡工坊",target_is_directory=True)
     call([sys.executable,"-B",str(mini/"observe_playtest.py"),"godot6","macos","qa","regular","--route","spot"],
          input="\nenter G05\nsee K13\npause\nresume\nsolve K13\nleave stopped\nend timebox\n")
     pilot = read_log(next(mini.glob("obs-*.jsonl")))
@@ -244,13 +258,19 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack-press",action="store_true",help="rebuild the public selection before verification")
     args=parser.parse_args()
+    telemetry_io.FORGE = WORKSHOP / "samples/whale-requiem-full.whaleforge.json"
     validate_assets(args.pack_press)
     editorial()
     check_schema([])
-    with TemporaryDirectory(dir=KIT,prefix=".validate-") as path:
-        exercise(Path(path))
-        release_test(Path(path))
-    result=call([sys.executable,"-B",str(GAME/"validate_project.py")])
+    with TemporaryDirectory(prefix="whale-launch-") as path:
+        tmp = Path(path)
+        exercise(tmp)
+        release_test(tmp)
+        # The frozen verifier requires a sibling shader library and checks project symlinks.
+        project = shutil.copytree(GAME, tmp/GAME.name, symlinks=True, ignore=shutil.ignore_patterns(".godot"))
+        shaders = ASSETS / "Godot4_像素着色器与氛围特效库"
+        (tmp/shaders.name).symlink_to(shaders, target_is_directory=True)
+        result=call([sys.executable,"-B",str(project/"validate_project.py")])
     require("STATIC_SIX_ACT_PASS" in result,"Godot static verifier")
     print("PASS upstream static six-act project verifier\nLAUNCH_KIT_PASS")
 

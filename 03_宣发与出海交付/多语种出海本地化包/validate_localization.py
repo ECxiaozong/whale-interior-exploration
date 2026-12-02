@@ -290,7 +290,8 @@ def audit_width(rows, detailed, report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-root", type=Path, default=PACK.parent, help="repository containing the copy sources")
+    parser.add_argument("--source-root", type=Path, default=PACK.parents[1] / "99_历史归档与废弃原型",
+                        help="directory containing the original Godot, calibration and forge sources")
     parser.add_argument("--width-report", action="store_true", help="print every width measurement")
     args = parser.parse_args()
     report = sys.stdout

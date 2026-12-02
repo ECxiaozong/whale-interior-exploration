@@ -3,14 +3,18 @@ import argparse
 import hashlib
 import itertools
 import json
+import shutil
 import struct
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from PIL import Image, ImageChops, ImageStat
 
 PACK = Path(__file__).resolve().parent
+REPO = PACK.parents[1]
+ASSETS = REPO / "02_权威美术与音频资产"
 CONTACT = "00_Steam商店十图预览接触表.png"
 NAMES = (
     "01_mouth_first_contrast", "02_shrimp_recoil_hitstop", "03_stomach_2x2_material_puzzle",
@@ -104,7 +108,7 @@ def validate():
     check(manifest["hud_rectangles_native_xywh"]==HUD_BANDS, "manifest HUD geometry")
     entries=manifest["scenes"]
     check([x["filename"] for x in entries]==[name+".png" for name in NAMES],"manifest order")
-    ui=PACK.parent/"特效粒子与UI像素资产包/ui"
+    ui=ASSETS/"特效粒子与UI像素资产包/ui"
     spec=json.loads((ui/"hud_icons.json").read_text(encoding="utf-8"))
     with Image.open(ui/spec["image"]) as src:
         atlas=src.convert("RGBA")
@@ -154,6 +158,26 @@ def validate():
     print("Public 01-08; spoiler metadata confirmed on both 09-10 pairs and the review contact sheet.")
 
 
+def compare_rebuild():
+    # Both original builders resolve their inputs relative to their own scripts.
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        pack = root / PACK.name
+        pack.mkdir()
+        shutil.copy2(PACK / "build_screenshots.py", pack)
+        for name in (*VERSIONS, CONTACT, "screenshots_manifest.json"):
+            (pack / name).symlink_to(PACK / name)
+        trailer = PACK.parent / "宣传片与实机GIF素材包"
+        (root / trailer.name).mkdir()
+        shutil.copy2(trailer / "build_trailer_and_gifs.py", root / trailer.name)
+        for source in (ASSETS / "美术精灵动画帧包", ASSETS / "场景瓦片与视差背景包",
+                       ASSETS / "NPC与Boss精灵动画帧包", ASSETS / "特效粒子与UI像素资产包",
+                       ASSETS / "音频与原声带包", PACK.parent / "叙事壁画与宣发资产包",
+                       REPO / "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程"):
+            (root / source.name).symlink_to(source, target_is_directory=True)
+        subprocess.run([sys.executable, "-B", str(pack / "build_screenshots.py"), "--compare"], check=True)
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rebuild",action="store_true",help="Also compare an independent rebuild of all PNGs and JSON.")
@@ -161,4 +185,4 @@ if __name__=="__main__":
     validate()
     if args.rebuild:
         sys.stdout.flush()
-        subprocess.run([sys.executable,"-B",str(PACK/"build_screenshots.py"),"--compare"],check=True)
+        compare_rebuild()

@@ -9,9 +9,9 @@ import runpy
 import sys
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-TECH = ROOT / "技术验证_Godot与数值标定"
-AUDIO = ROOT / "音频与原声带包"
+ROOT = HERE.parents[1]
+TECH = ROOT / "99_历史归档与废弃原型/技术验证_Godot与数值标定"
+AUDIO = ROOT / "02_权威美术与音频资产/音频与原声带包"
 BOOK = HERE / "01_30房完整策划蓝图_飞书直贴版.md"
 ATLAS = HERE / "00_全图宏观拓扑与六幕节奏总表.md"
 FIELDS = ("purpose", "knowledge", "view", "safety", "mechanics", "reward", "connections")
