@@ -1,0 +1,3223 @@
+{
+  "title": "鲸魂曲 · 六幕36屏正式关卡设计蓝图",
+  "act_names": [
+    "口腔",
+    "胃袋",
+    "肺腔",
+    "心脏",
+    "鲸脑",
+    "逃亡与海面"
+  ],
+  "lock_names": {
+    "K01": "断崖留空中一枪",
+    "K02": "硬骨反冲与软肉吸能",
+    "K03": "硬地首炮接空枪",
+    "K04": "双硬壁交替蹬墙",
+    "K05": "一枪人箱双压板",
+    "K06": "河豚慢落叠虾横移",
+    "K07": "膨胀卡口借侧风",
+    "K08": "深浅清水起浮",
+    "K09": "盐溶接通酸筏",
+    "K10": "章鱼倒拉槽箱与骨栓",
+    "K11": "黏液双禁壁",
+    "K12": "贴身虾光点三烛",
+    "K13": "镜中多出的真支点",
+    "K14": "循微光穿假墙",
+    "K15": "河豚撑瓣托物",
+    "K16": "章鱼吸箱叠虾过沟",
+    "K17": "吸牢叠虾拔重锚"
+  },
+  "abilities": {
+    "shrimp": "A2_01",
+    "puffer": "A3_01",
+    "octopus": "A4_01"
+  },
+  "rooms": [
+    {
+      "id": "A1_01",
+      "act": 1,
+      "name": "齿下苏醒",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        0,
+        0
+      ],
+      "camera_mode": "lock",
+      "shader_id": 1,
+      "bgm_track": "act1_mouth",
+      "mirror_y": -1,
+      "open_ratio_target": "36%-39%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "2格双齿台，净沟2格。高龛另留7格硬骨起跳面，首访可绕。"
+      },
+      "core_decision": [
+        {
+          "screen": 1,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "看见低处漏光时，要绕上牙床还是贴壁钻入？",
+          "construction": "保留出生点(4,15)、祭坛(6,15)及三颗原橘。先看见海葵，贴墙才看清密道。高龛留待虾灵回访。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 1,
+          "site": "白骨祭坛前平地",
+          "feet_tile": [
+            6,
+            15
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K14",
+          "stage": "teach",
+          "screen": 1,
+          "action": "循海葵取果"
+        }
+      ],
+      "locks_tested": [],
+      "key_lock_distance": [],
+      "fake_wall_secret": {
+        "screen": 1,
+        "reward_type": "orange",
+        "reward": "a1_01_secret",
+        "placement": "保留原假墙 x17至19、y14。海葵后方贴墙，果在(24,16)。"
+      },
+      "connections": [
+        {
+          "edge": "M01",
+          "kind": "main",
+          "room": "A1_02",
+          "side": "right",
+          "slot": 7,
+          "peer_slot": 7,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m01",
+          "target_spawn": "in_m01",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            9.5
+          ]
+        }
+      ],
+      "playtest": "从 start 出发，不用能力可摸到主路橘子。贴近海葵才见暗袋，离开后假墙恢复。拿虾回访再试高龛。"
+    },
+    {
+      "id": "A1_02",
+      "act": 1,
+      "name": "唾液水囊",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        1,
+        0
+      ],
+      "camera_mode": "lock",
+      "shader_id": 1,
+      "bgm_track": "act1_mouth",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "水边2格台、3格沟，右岸给两格着陆面。"
+      },
+      "core_decision": [
+        {
+          "screen": 2,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "落入水囊后，从哪一侧上岸？",
+          "construction": "左岸陡直，右岸用两级齿根露出水面。浅水无刺，失足正好看见第一级。上方隔墙留一截白布给归途认路。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 2,
+          "site": "水线右侧浅滩",
+          "feet_tile": [
+            22,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [],
+      "key_lock_distance": [],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M01",
+          "kind": "main",
+          "room": "A1_01",
+          "side": "left",
+          "slot": 7,
+          "peer_slot": 7,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m01",
+          "target_spawn": "in_m01",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            9.5
+          ]
+        },
+        {
+          "edge": "M02",
+          "kind": "main",
+          "room": "A1_03",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m02",
+          "target_spawn": "in_m02",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        },
+        {
+          "edge": "H1",
+          "kind": "escape_high",
+          "room": "A6_04",
+          "side": "up",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": false,
+          "spawn_id": "in_h1",
+          "target_spawn": null,
+          "lane": "upper",
+          "spawn_feet_tile": [
+            16.5,
+            2.5
+          ]
+        },
+        {
+          "edge": "H2",
+          "kind": "escape_high",
+          "room": "A1_03",
+          "side": "right",
+          "slot": 3,
+          "peer_slot": 3,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_h2",
+          "target_spawn": "in_h2",
+          "lane": "upper",
+          "spawn_feet_tile": [
+            30,
+            5.5
+          ]
+        }
+      ],
+      "playtest": "从左岸故意落水，可以从右岸自己爬回。从任一去程着陆点都进不了上廊。"
+    },
+    {
+      "id": "A1_03",
+      "act": 1,
+      "name": "斜齿船骨",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        2,
+        0
+      ],
+      "camera_mode": "lock",
+      "shader_id": 1,
+      "bgm_track": "act1_mouth",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "箱脚到首齿2格、沟2格，梁下限高阻叠箱。"
+      },
+      "core_decision": [
+        {
+          "screen": 3,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "把船骨箱抵在哪枚矮齿下才能登岸？",
+          "construction": "箱后留两格推位，低梁挡住从箱顶直跳出口。斜照的船板尖端指向低齿。顶层另留隔开的回程廊。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 3,
+          "site": "箱槽尾端干台",
+          "feet_tile": [
+            9,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [],
+      "key_lock_distance": [],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M02",
+          "kind": "main",
+          "room": "A1_02",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m02",
+          "target_spawn": "in_m02",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        },
+        {
+          "edge": "M03",
+          "kind": "main",
+          "room": "A1_04",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m03",
+          "target_spawn": "in_m03",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        },
+        {
+          "edge": "H2",
+          "kind": "escape_high",
+          "room": "A1_02",
+          "side": "left",
+          "slot": 3,
+          "peer_slot": 3,
+          "span": 3,
+          "exit": false,
+          "spawn_id": "in_h2",
+          "target_spawn": null,
+          "lane": "upper",
+          "spawn_feet_tile": [
+            2,
+            5.5
+          ]
+        },
+        {
+          "edge": "H3",
+          "kind": "escape_high",
+          "room": "A6_05",
+          "side": "up",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_h3",
+          "target_spawn": "in_h3",
+          "lane": "upper",
+          "spawn_feet_tile": [
+            16.5,
+            2.5
+          ]
+        }
+      ],
+      "playtest": "把箱推到齿根能登台。箱推错可在本屏复位。去程举箱、跳箱均碰不到归途顶廊。"
+    },
+    {
+      "id": "A1_04",
+      "act": 1,
+      "name": "磨牙回廊",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        3,
+        0
+      ],
+      "camera_mode": "lock",
+      "shader_id": 1,
+      "bgm_track": "act1_mouth",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "齿背2格高、净沟4格，两侧硬骨不挂连续高壁。"
+      },
+      "core_decision": [
+        {
+          "screen": 4,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "哪一枚磨牙背风，能让人停下看准下一步？",
+          "construction": "高低齿交错，第一根侧刺朝向可见。贴齿背跳到第二枚宽台，误跳回已踩齿根。下方返流井口接入无刺齿根。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 4,
+          "site": "第一枚磨牙背面",
+          "feet_tile": [
+            11,
+            13
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [],
+      "key_lock_distance": [],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M03",
+          "kind": "main",
+          "room": "A1_03",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m03",
+          "target_spawn": "in_m03",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        },
+        {
+          "edge": "M04",
+          "kind": "main",
+          "room": "A1_05",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m04",
+          "target_spawn": "in_m04",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        },
+        {
+          "edge": "R1",
+          "kind": "return",
+          "room": "A2_02",
+          "side": "down",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": false,
+          "spawn_id": "in_r1",
+          "target_spawn": null,
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            16
+          ]
+        }
+      ],
+      "playtest": "在背面停两拍不受伤。从胃袋返流井出来可认出同一枚磨牙，去程沿地面走不会被吸进返流井。"
+    },
+    {
+      "id": "A1_05",
+      "act": 1,
+      "name": "吞咽口",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        4,
+        0
+      ],
+      "camera_mode": "lock",
+      "shader_id": 1,
+      "bgm_track": "act1_mouth",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "下行每段落差2格、水平错2格。回攀台同高。"
+      },
+      "core_decision": [
+        {
+          "screen": 5,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "顺着哪一层单向骨台下到咽口？",
+          "construction": "上层露出一圈胃酸反光，下层宽台错开。跳下后仍可沿两格短阶回到唇边。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 5,
+          "site": "咽口前的下层骨台",
+          "feet_tile": [
+            16,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [],
+      "key_lock_distance": [],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M04",
+          "kind": "main",
+          "room": "A1_04",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m04",
+          "target_spawn": "in_m04",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        },
+        {
+          "edge": "M05",
+          "kind": "main",
+          "room": "A2_01",
+          "side": "down",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m05",
+          "target_spawn": "in_m05",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            16
+          ]
+        }
+      ],
+      "playtest": "从最下层还能按两格台阶原路回爬。穿下门到胃龛时落在进门一侧，回头不连跳两房。"
+    },
+    {
+      "id": "A2_01",
+      "act": 2,
+      "name": "白骨虾龛",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        4,
+        1
+      ],
+      "camera_mode": "lock",
+      "shader_id": 2,
+      "bgm_track": "act2_stomach",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L1",
+        "construction": "硬骨回弹台4格，软肉对照面等高，近射处避开脆岩。"
+      },
+      "core_decision": [
+        {
+          "screen": 6,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "贴近哪一面开枪，能借反冲点亮身边的烛？",
+          "construction": "白龛先授虾。对称摆软肉与硬骨试射面，烛贴三处枪位。近闪使烛常亮，硬面另有强反冲。三烛全亮才开低门。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 6,
+          "site": "虾龛前的干骨台",
+          "feet_tile": [
+            7,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K02",
+          "stage": "teach",
+          "screen": 6,
+          "action": "对射骨肉"
+        },
+        {
+          "lock": "K12",
+          "stage": "teach",
+          "screen": 6,
+          "action": "贴身点三烛"
+        }
+      ],
+      "locks_tested": [],
+      "key_lock_distance": [
+        {
+          "key": "三盏贴壁紫烛",
+          "lock": "低位烛门",
+          "key_screen": 6,
+          "lock_screen": 6,
+          "distance": 0,
+          "channel": "a2_01_s6"
+        }
+      ],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M05",
+          "kind": "main",
+          "room": "A1_05",
+          "side": "up",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m05",
+          "target_spawn": "in_m05",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            2.5
+          ]
+        },
+        {
+          "edge": "M06",
+          "kind": "main",
+          "room": "A2_02",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m06",
+          "target_spawn": "in_m06",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        }
+      ],
+      "playtest": "远射烛台不点火。贴壁硬面有强反冲，软面无强反冲。两烛亮时门闭，第三烛亮才开。"
+    },
+    {
+      "id": "A2_02",
+      "act": 2,
+      "name": "两唇断阶",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        3,
+        1
+      ],
+      "camera_mode": "lock",
+      "shader_id": 2,
+      "bgm_track": "act2_stomach",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L1",
+        "construction": "起跳唇4格、水平沟6格、落口低2格。沟侧柔肉禁蹬。"
+      },
+      "core_decision": [
+        {
+          "screen": 7,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "何时补这一枪，才能从断唇滑进低一层的落口？",
+          "construction": "对岸比起点低两格。早开枪落到回坡。齐平再横射，漂进牙缝。裂缝尽头透出第一幕同色齿光。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 7,
+          "site": "断唇下方回坡",
+          "feet_tile": [
+            20,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K01",
+          "stage": "teach",
+          "screen": 7,
+          "action": "齐唇再横射"
+        }
+      ],
+      "locks_tested": [
+        {
+          "lock": "K14",
+          "stage": "variant",
+          "screen": 7,
+          "action": "循齿光返流"
+        }
+      ],
+      "key_lock_distance": [],
+      "fake_wall_secret": {
+        "screen": 7,
+        "reward_type": "shortcut",
+        "reward": "R1",
+        "placement": "低窗右上方漏入齿光，穿过三格薄皮再上返流井。"
+      },
+      "connections": [
+        {
+          "edge": "M06",
+          "kind": "main",
+          "room": "A2_01",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m06",
+          "target_spawn": "in_m06",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        },
+        {
+          "edge": "M07",
+          "kind": "main",
+          "room": "A2_03",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m07",
+          "target_spawn": "in_m07",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        },
+        {
+          "edge": "R1",
+          "kind": "return",
+          "room": "A1_04",
+          "side": "up",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_r1",
+          "target_spawn": "in_r1",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            2.5
+          ]
+        }
+      ],
+      "playtest": "先打空枪会落到回坡。对齐低唇再补枪能着陆。暗井上行只送回磨牙房，回来路仍可正常推进。"
+    },
+    {
+      "id": "A2_03",
+      "act": 2,
+      "name": "釉骨折井",
+      "size": "32x36",
+      "screens": 2,
+      "grid_origin": [
+        2,
+        1
+      ],
+      "camera_mode": "snap",
+      "shader_id": 2,
+      "bgm_track": "act2_stomach",
+      "mirror_y": -1,
+      "open_ratio_target": "50%-56%",
+      "height_tier": {
+        "tier": "L2",
+        "construction": "上段硬骨台7格。下段教学井净宽4格、连续硬壁，折返收口用柔肉。"
+      },
+      "core_decision": [
+        {
+          "screen": 8,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "要登孤台，脚下选肉垫还是白骨？",
+          "construction": "并排画软肉和硬骨起跳窝，只有硬骨向下首炮可接顶点空枪。两条抛物线都落回无刺井底。高台向下折入第二屏。 折井这组三烛的第一盏放在上屏末端的必经硬骨枪位。"
+        },
+        {
+          "screen": 9,
+          "cell": [
+            0,
+            1
+          ],
+          "decision": "沿哪条井脊折返，能一边升高一边点完暗烛？",
+          "construction": "四格净宽硬骨双壁供交替斜射，另两处折返点贴同组紫烛。同组全亮开侧门。旁设跌落回槽，出口接下半屏西壁。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 8,
+          "site": "孤台正下方的白骨窝",
+          "feet_tile": [
+            13,
+            15
+          ]
+        },
+        {
+          "screen": 9,
+          "site": "双壁底部凹台",
+          "feet_tile": [
+            14,
+            32
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K03",
+          "stage": "teach",
+          "screen": 8,
+          "action": "原地双炮"
+        },
+        {
+          "lock": "K04",
+          "stage": "teach",
+          "screen": 9,
+          "action": "双壁折返"
+        }
+      ],
+      "locks_tested": [
+        {
+          "lock": "K02",
+          "stage": "variant",
+          "screen": 8,
+          "action": "选硬骨首炮"
+        },
+        {
+          "lock": "K12",
+          "stage": "variant",
+          "screen": 9,
+          "action": "折返补余烛"
+        }
+      ],
+      "key_lock_distance": [
+        {
+          "key": "双壁三烛",
+          "lock": "井侧烛门",
+          "key_screen": 8,
+          "lock_screen": 9,
+          "distance": 1,
+          "channel": "a2_03_s9"
+        }
+      ],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M07",
+          "kind": "main",
+          "room": "A2_02",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m07",
+          "target_spawn": "in_m07",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        },
+        {
+          "edge": "M08",
+          "kind": "main",
+          "room": "A2_04",
+          "side": "left",
+          "slot": 27,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m08",
+          "target_spawn": "in_m08",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            29.5
+          ]
+        }
+      ],
+      "playtest": "软窝首炮上不去七格台，硬窝可达。落进下段能重新站稳试双壁。上段首烛熄灭时，下段两烛全亮也不开门。"
+    },
+    {
+      "id": "A2_04",
+      "act": 2,
+      "name": "双响牙床",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        1,
+        2
+      ],
+      "camera_mode": "lock",
+      "shader_id": 2,
+      "bgm_track": "act2_stomach",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "两板等高，门后2格台。骨箱后无可踩的替代高台。"
+      },
+      "core_decision": [
+        {
+          "screen": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "站在哪一侧开枪，才能让箱和自己各落一板？",
+          "construction": "把箱与箱板隔三格，另一板延伸到门前脚下。向箱开枪，箱滑向远板，人弹回门板。两板同亮时跨过门槛。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 10,
+          "site": "近板外的无刺试射台",
+          "feet_tile": [
+            20,
+            13
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K05",
+          "stage": "teach",
+          "screen": 10,
+          "action": "人箱分落"
+        }
+      ],
+      "locks_tested": [],
+      "key_lock_distance": [
+        {
+          "key": "人箱双板",
+          "lock": "牙床门",
+          "key_screen": 10,
+          "lock_screen": 10,
+          "distance": 0,
+          "channel": "a2_04_s10"
+        }
+      ],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M08",
+          "kind": "main",
+          "room": "A2_03",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 27,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m08",
+          "target_spawn": "in_m08",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        },
+        {
+          "edge": "M09",
+          "kind": "main",
+          "room": "A2_05",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m09",
+          "target_spawn": "in_m09",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        }
+      ],
+      "playtest": "单板亮时门仍闭。双板正解后人在门前仍压着长板，越过闸门才离开板区。"
+    },
+    {
+      "id": "A2_05",
+      "act": 2,
+      "name": "盐舟渡口",
+      "size": "64x18",
+      "screens": 2,
+      "grid_origin": [
+        -1,
+        2
+      ],
+      "camera_mode": "follow",
+      "shader_id": 2,
+      "bgm_track": "act2_stomach",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L2",
+        "construction": "筏端差2格，左舷7格，起跳地为硬骨。低舷沟6格，两侧柔肉。"
+      },
+      "core_decision": [
+        {
+          "screen": 11,
+          "cell": [
+            1,
+            0
+          ],
+          "decision": "哪一块白石该送入酸面，才能接上摆渡线？",
+          "construction": "盐块下方直接露酸。盐溶后同色筏靠近左岸，使渡线接通。盐不可落入酸池以外的死角。 酸袋贴分屏线右侧，筏在分屏线左侧，跟随镜头中两端同时可见。"
+        },
+        {
+          "screen": 12,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "从七格舷沿起跳后，在哪一刻打出横枪才能进低舷？",
+          "construction": "先以硬地首炮接顶点空枪登七格舷沿。在沿上落稳刷新空枪，再自然落向低舷，齐平时横射。早射落到干坞回坡。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 11,
+          "site": "盐槽外侧干岸",
+          "feet_tile": [
+            49,
+            13
+          ]
+        },
+        {
+          "screen": 12,
+          "site": "左屏干坞中央",
+          "feet_tile": [
+            14,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K09",
+          "stage": "teach",
+          "screen": 11,
+          "action": "盐入酸袋"
+        }
+      ],
+      "locks_tested": [
+        {
+          "lock": "K01",
+          "stage": "variant",
+          "screen": 12,
+          "action": "低舷迟发"
+        },
+        {
+          "lock": "K03",
+          "stage": "variant",
+          "screen": 12,
+          "action": "从干坞登舷"
+        }
+      ],
+      "key_lock_distance": [
+        {
+          "key": "干岸盐块",
+          "lock": "靠岸酸筏",
+          "key_screen": 11,
+          "lock_screen": 12,
+          "distance": 1,
+          "channel": "a2_05_s11"
+        }
+      ],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M09",
+          "kind": "main",
+          "room": "A2_04",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m09",
+          "target_spawn": "in_m09",
+          "lane": "main",
+          "spawn_feet_tile": [
+            62,
+            11.5
+          ]
+        },
+        {
+          "edge": "M10",
+          "kind": "main",
+          "room": "A3_01",
+          "side": "down",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m10",
+          "target_spawn": "in_m10",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            16
+          ]
+        }
+      ],
+      "playtest": "盐入酸前筏够不到目标岸。入酸后至少一轮贴岸。早用空枪落干坞，重新登舷后仍能渡过去。"
+    },
+    {
+      "id": "A3_01",
+      "act": 3,
+      "name": "肋环气囊",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        -1,
+        3
+      ],
+      "camera_mode": "lock",
+      "shader_id": 3,
+      "bgm_track": "act3_lung",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "入口台2格，肉瓣窄口净高1格，鼓起窝至少2格高。两侧黏液截攀。"
+      },
+      "core_decision": [
+        {
+          "screen": 13,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "要在哪里鼓起，才能从肉瓣下托起挡路的骨盖？",
+          "construction": "肺龛授河豚。先让本体穿薄口，再在宽窝鼓起。骨盖旁画明显导槽和上抬余量，旁边留平底观察位。 瓣尖用装饰，碰撞给宽窝留净空。骨盖托举作展厅灰盒试摆，侧口从宽窝可直接出。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 13,
+          "site": "肋环祭坛平底",
+          "feet_tile": [
+            7,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K15",
+          "stage": "teach",
+          "screen": 13,
+          "action": "宽窝试撑瓣"
+        }
+      ],
+      "locks_tested": [],
+      "key_lock_distance": [],
+      "fake_wall_secret": {
+        "screen": 13,
+        "reward_type": "orange",
+        "reward": "a3_01_secret",
+        "placement": "鼓起窝旁有两束逆光，收身钻进窝底侧袋取果。"
+      },
+      "connections": [
+        {
+          "edge": "M10",
+          "kind": "main",
+          "room": "A2_05",
+          "side": "up",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m10",
+          "target_spawn": "in_m10",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            2.5
+          ]
+        },
+        {
+          "edge": "M11",
+          "kind": "main",
+          "room": "A3_02",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m11",
+          "target_spawn": "in_m11",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        },
+        {
+          "edge": "R3",
+          "kind": "return",
+          "room": "A5_02",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": false,
+          "spawn_id": "in_r3",
+          "target_spawn": null,
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        }
+      ],
+      "playtest": "收身能进一格口，口内不会强行膨胀。进宽窝后可显出撑瓣姿态。实测骨盖托举失败时仍可从侧口出。"
+    },
+    {
+      "id": "A3_02",
+      "act": 3,
+      "name": "无风肋窗",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        0,
+        3
+      ],
+      "camera_mode": "lock",
+      "shader_id": 3,
+      "bgm_track": "act3_lung",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L3",
+        "construction": "落台设在沟底以上9格，净沟10格。无风、两面黏液。"
+      },
+      "core_decision": [
+        {
+          "screen": 14,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "跨无风肋窗时，是立即开枪还是等鼓起后再校正？",
+          "construction": "两端画成齐平肋骨，沟底留回坡。看见对岸丝带垂直后，鼓起慢落并反向射一枪漂过去。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 14,
+          "site": "肋窗出发宽台",
+          "feet_tile": [
+            8,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K06",
+          "stage": "teach",
+          "screen": 14,
+          "action": "无风展伞"
+        }
+      ],
+      "locks_tested": [],
+      "key_lock_distance": [],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M11",
+          "kind": "main",
+          "room": "A3_01",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m11",
+          "target_spawn": "in_m11",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        },
+        {
+          "edge": "M12",
+          "kind": "main",
+          "room": "A3_03",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m12",
+          "target_spawn": "in_m12",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        }
+      ],
+      "playtest": "只跳和只开虾枪都够不到远肋。鼓起再横射可达，故意早落能沿回坡重试。"
+    },
+    {
+      "id": "A3_03",
+      "act": 3,
+      "name": "潮肺竖井",
+      "size": "32x36",
+      "screens": 2,
+      "grid_origin": [
+        1,
+        3
+      ],
+      "camera_mode": "snap",
+      "shader_id": 3,
+      "bgm_track": "act3_lung",
+      "mirror_y": -1,
+      "open_ratio_target": "50%-56%",
+      "height_tier": {
+        "tier": "L3",
+        "construction": "水面到高唇9格，深井净宽7格、黏液壁。气喉另留1格收口。"
+      },
+      "core_decision": [
+        {
+          "screen": 15,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "卡在哪一支管颈，才能从正对侧风的位置出井？",
+          "construction": "上屏竖喉用体型差卡肩，风丝从侧口横穿。在安全托底上比较收身下落和鼓起悬停。收身可落入下屏水槽。"
+        },
+        {
+          "screen": 16,
+          "cell": [
+            0,
+            1
+          ],
+          "decision": "要沉进深槽还是浅槽，才能从水下浮到高唇？",
+          "construction": "同一水线分出三格浅槽和九格深槽。深槽底鼓起后被动直升，在越过高唇时收身落台。水面至目标九格，可向上借邻屏净空。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 15,
+          "site": "三通口下方干托盘",
+          "feet_tile": [
+            15,
+            14
+          ]
+        },
+        {
+          "screen": 16,
+          "site": "两槽间的分水鞍",
+          "feet_tile": [
+            12,
+            28
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K07",
+          "stage": "teach",
+          "screen": 15,
+          "action": "卡肩借风"
+        },
+        {
+          "lock": "K08",
+          "stage": "teach",
+          "screen": 16,
+          "action": "深浅对照"
+        }
+      ],
+      "locks_tested": [],
+      "key_lock_distance": [],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M12",
+          "kind": "main",
+          "room": "A3_02",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m12",
+          "target_spawn": "in_m12",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        },
+        {
+          "edge": "M13",
+          "kind": "main",
+          "room": "A3_04",
+          "side": "right",
+          "slot": 27,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m13",
+          "target_spawn": "in_m13",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            29.5
+          ]
+        }
+      ],
+      "playtest": "卡肩位有侧向风、其下有干托。浅槽浮出碰不到九格唇，深槽可接高唇再折向下屏右门。"
+    },
+    {
+      "id": "A3_04",
+      "act": 3,
+      "name": "侧吸三通",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        2,
+        4
+      ],
+      "camera_mode": "lock",
+      "shader_id": 3,
+      "bgm_track": "act3_lung",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L3",
+        "construction": "风口到高窗9格。管肩黏液，鼓起窝净宽高各2格。"
+      },
+      "core_decision": [
+        {
+          "screen": 17,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "在哪个膨胀窝托开骨盖，才会被侧风接住？",
+          "construction": "两支管同形，一支只有逆风。另一支先细后宽，骨盖上方留空，鼓起时正好卡住侧口。收身可退回。 瓣尖用装饰，碰撞给宽窝留净空。骨盖托举作展厅灰盒试摆，侧口从宽窝可直接出。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 17,
+          "site": "三通下方的背风袋",
+          "feet_tile": [
+            9,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [
+        {
+          "lock": "K07",
+          "stage": "variant",
+          "screen": 17,
+          "action": "从盲管找侧口"
+        },
+        {
+          "lock": "K15",
+          "stage": "variant",
+          "screen": 17,
+          "action": "托瓣借侧吹"
+        }
+      ],
+      "key_lock_distance": [],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M13",
+          "kind": "main",
+          "room": "A3_03",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 27,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m13",
+          "target_spawn": "in_m13",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        },
+        {
+          "edge": "M14",
+          "kind": "main",
+          "room": "A3_05",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m14",
+          "target_spawn": "in_m14",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        }
+      ],
+      "playtest": "逆风盲支会把鼓起的玩家送回窝。正确宽窝朝侧口敞开，收身后能退出。"
+    },
+    {
+      "id": "A3_05",
+      "act": 3,
+      "name": "双潮风廊",
+      "size": "64x18",
+      "screens": 2,
+      "grid_origin": [
+        3,
+        4
+      ],
+      "camera_mode": "follow",
+      "shader_id": 3,
+      "bgm_track": "act3_lung",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L3",
+        "construction": "左屏肋台离底9格、净沟10格。右屏深槽7格、出水台4格，水口低檐防岸上起跳。两屏侧壁用黏液。"
+      },
+      "core_decision": [
+        {
+          "screen": 18,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "下坠到哪条肋线再展伞横射，才能进对岸低窗？",
+          "construction": "撤掉前屏的侧风，落窗比起点低两格。早射撞窗楣落回下层。悬垂肋尖给出齐平时刻。"
+        },
+        {
+          "screen": 19,
+          "cell": [
+            1,
+            0
+          ],
+          "decision": "选哪条沉降线，才能从盐筏靠岸处直浮到高台？",
+          "construction": "由干岸把盐送入酸袋，筏横移到清水槽入口。浅槽两格、深槽七格，水面到出水台四格。低檐截住岸上直跳，深槽气泡正对高窗。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 18,
+          "site": "首窗下方折返坡",
+          "feet_tile": [
+            7,
+            14
+          ]
+        },
+        {
+          "screen": 19,
+          "site": "盐筏与清水间的干脊",
+          "feet_tile": [
+            45,
+            12
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [
+        {
+          "lock": "K06",
+          "stage": "variant",
+          "screen": 18,
+          "action": "低窗控落"
+        },
+        {
+          "lock": "K01",
+          "stage": "exam",
+          "screen": 18,
+          "action": "低窗齐平横射"
+        },
+        {
+          "lock": "K08",
+          "stage": "variant",
+          "screen": 19,
+          "action": "自筏入深槽"
+        },
+        {
+          "lock": "K09",
+          "stage": "variant",
+          "screen": 19,
+          "action": "借筏选水槽"
+        }
+      ],
+      "key_lock_distance": [
+        {
+          "key": "盐袋",
+          "lock": "深槽摆渡筏",
+          "key_screen": 19,
+          "lock_screen": 19,
+          "distance": 0,
+          "channel": "a3_05_s19"
+        }
+      ],
+      "fake_wall_secret": {
+        "screen": 19,
+        "reward_type": "orange",
+        "reward": "a3_05_secret",
+        "placement": "深槽旁气泡从干岸下穿过。在水线下侧入袋取果。"
+      },
+      "connections": [
+        {
+          "edge": "M14",
+          "kind": "main",
+          "room": "A3_04",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m14",
+          "target_spawn": "in_m14",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        },
+        {
+          "edge": "M15",
+          "kind": "main",
+          "room": "A4_01",
+          "side": "down",
+          "slot": 47,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m15",
+          "target_spawn": "in_m15",
+          "lane": "main",
+          "spawn_feet_tile": [
+            48.5,
+            16
+          ]
+        },
+        {
+          "edge": "R2",
+          "kind": "return",
+          "room": "A4_02",
+          "side": "down",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": false,
+          "spawn_id": "in_r2",
+          "target_spawn": null,
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            16
+          ]
+        }
+      ],
+      "playtest": "无风落窗前早射会撞窗楣。盐筏靠岸后从深槽浮入窗口，鼓起免酸也无法穿过低檐抄近路。"
+    },
+    {
+      "id": "A4_01",
+      "act": 4,
+      "name": "多腕白龛",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        4,
+        5
+      ],
+      "camera_mode": "lock",
+      "shader_id": 4,
+      "bgm_track": "act4_heart",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "箱槽深2格，板边2格台。抓面上方开两格净空，侧壁柔肉。"
+      },
+      "core_decision": [
+        {
+          "screen": 20,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "从凹槽的哪一侧抓箱，才能把它倒拖上板？",
+          "construction": "心龛授章鱼。箱背贴实墙、只留朝内的抓面。拉出后板纹从箱底延到门脚。弹性栓外观沿用槽箱，固定尖刺独立摆放。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 20,
+          "site": "多腕祭坛平底",
+          "feet_tile": [
+            7,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K10",
+          "stage": "teach",
+          "screen": 20,
+          "action": "背拉槽箱"
+        }
+      ],
+      "locks_tested": [],
+      "key_lock_distance": [
+        {
+          "key": "拉箱压板",
+          "lock": "白龛槽门",
+          "key_screen": 20,
+          "lock_screen": 20,
+          "distance": 0,
+          "channel": "a4_01_s20"
+        }
+      ],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M15",
+          "kind": "main",
+          "room": "A3_05",
+          "side": "up",
+          "slot": 15,
+          "peer_slot": 47,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m15",
+          "target_spawn": "in_m15",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            2.5
+          ]
+        },
+        {
+          "edge": "M16",
+          "kind": "main",
+          "room": "A4_02",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m16",
+          "target_spawn": "in_m16",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        }
+      ],
+      "playtest": "推箱方向被槽底挡住。吸住倒退能拉出并让箱留板。尖刺只作危险提示，不能被误当成可拔骨栓。"
+    },
+    {
+      "id": "A4_02",
+      "act": 4,
+      "name": "滑壁侧室",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        3,
+        5
+      ],
+      "camera_mode": "lock",
+      "shader_id": 4,
+      "bgm_track": "act4_heart",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L3",
+        "construction": "黏液墙9格，风井宽7格，顶部不留可蹭硬边。"
+      },
+      "core_decision": [
+        {
+          "screen": 21,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "看见吸盘滑脱，下一步沿墙爬还是进侧风？",
+          "construction": "中央九格黏液墙、左侧有流动风丝。虾不反弹、章鱼滑脱。收触手再鼓起，侧风柱把人送过墙。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 21,
+          "site": "风柱外的干凹面",
+          "feet_tile": [
+            9,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K11",
+          "stage": "teach",
+          "screen": 21,
+          "action": "滑脱换风路"
+        }
+      ],
+      "locks_tested": [],
+      "key_lock_distance": [],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M16",
+          "kind": "main",
+          "room": "A4_01",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m16",
+          "target_spawn": "in_m16",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        },
+        {
+          "edge": "M17",
+          "kind": "main",
+          "room": "A4_03",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m17",
+          "target_spawn": "in_m17",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        },
+        {
+          "edge": "R2",
+          "kind": "return",
+          "room": "A3_05",
+          "side": "up",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_r2",
+          "target_spawn": "in_r2",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            2.5
+          ]
+        }
+      ],
+      "playtest": "贴墙和向黏液斜射都到不了壁顶。进有风丝的支井才能到达高口，再选择回肺或继续。"
+    },
+    {
+      "id": "A4_03",
+      "act": 4,
+      "name": "脉搏运河",
+      "size": "64x18",
+      "screens": 2,
+      "grid_origin": [
+        1,
+        5
+      ],
+      "camera_mode": "follow",
+      "shader_id": 4,
+      "bgm_track": "act4_heart",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "压板与箱平齐，槽口2格台、运箱沟4格。软肉沟壁禁借力。"
+      },
+      "core_decision": [
+        {
+          "screen": 22,
+          "cell": [
+            1,
+            0
+          ],
+          "decision": "要朝哪边开枪，才能把吸住的箱带到对岸板上？",
+          "construction": "箱置宽起跳台，板隔四格沟，先按住吸附再反向射。单推会落进下层浅槽，可复位重试。"
+        },
+        {
+          "screen": 23,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "要从槽里倒拉多远，才有一枪双板的出手位？",
+          "construction": "箱被骨栓外形的槽口包住。先拉到地面白骨接缝，反冲时人落门边长板，箱滑三格到另一板。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 22,
+          "site": "运箱沟起跳踏面",
+          "feet_tile": [
+            51,
+            14
+          ]
+        },
+        {
+          "screen": 23,
+          "site": "槽口与门板间干地",
+          "feet_tile": [
+            15,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K16",
+          "stage": "teach",
+          "screen": 22,
+          "action": "抓箱横弹"
+        }
+      ],
+      "locks_tested": [
+        {
+          "lock": "K10",
+          "stage": "variant",
+          "screen": 23,
+          "action": "拉栓后对板"
+        },
+        {
+          "lock": "K05",
+          "stage": "variant",
+          "screen": 23,
+          "action": "拉到射击位"
+        }
+      ],
+      "key_lock_distance": [
+        {
+          "key": "运箱压板",
+          "lock": "沟尾板门",
+          "key_screen": 22,
+          "lock_screen": 22,
+          "distance": 0,
+          "channel": "a4_03_s22"
+        },
+        {
+          "key": "槽箱双板",
+          "lock": "回音双板门",
+          "key_screen": 23,
+          "lock_screen": 23,
+          "distance": 0,
+          "channel": "a4_03_s23"
+        }
+      ],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M17",
+          "kind": "main",
+          "room": "A4_02",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m17",
+          "target_spawn": "in_m17",
+          "lane": "main",
+          "spawn_feet_tile": [
+            62,
+            11.5
+          ]
+        },
+        {
+          "edge": "M18",
+          "kind": "main",
+          "room": "A4_04",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m18",
+          "target_spawn": "in_m18",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        }
+      ],
+      "playtest": "第一沟带箱落板后可过门。第二屏箱在槽内时无法直接对板，一次正确的倒拉与射击能同时点亮两板。"
+    },
+    {
+      "id": "A4_04",
+      "act": 4,
+      "name": "锈锚瓣门",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        0,
+        5
+      ],
+      "camera_mode": "lock",
+      "shader_id": 4,
+      "bgm_track": "act4_heart",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "锚座2格，背后留4格干地。门侧连续柔肉封顶。"
+      },
+      "core_decision": [
+        {
+          "screen": 24,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "单拉只让锈锚发颤，哪一次发力能扯开瓣门？",
+          "construction": "重锚与门框同色，锚背露出反冲空间。章鱼吸牢再向外借虾力拔出，门框亮起露出下室。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 24,
+          "site": "锚环前沉台",
+          "feet_tile": [
+            11,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K17",
+          "stage": "teach",
+          "screen": 24,
+          "action": "正面拔锚"
+        }
+      ],
+      "locks_tested": [],
+      "key_lock_distance": [
+        {
+          "key": "锈锚",
+          "lock": "瓣门",
+          "key_screen": 24,
+          "lock_screen": 24,
+          "distance": 0,
+          "channel": "a4_04_s24"
+        }
+      ],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M18",
+          "kind": "main",
+          "room": "A4_03",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m18",
+          "target_spawn": "in_m18",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        },
+        {
+          "edge": "M19",
+          "kind": "main",
+          "room": "A4_05",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m19",
+          "target_spawn": "in_m19",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        }
+      ],
+      "playtest": "仅吸附时锚留在槽里。维持抓取叠虾后锚出、门开，反方向操作可在同一平地重试。"
+    },
+    {
+      "id": "A4_05",
+      "act": 4,
+      "name": "分叉骨冠",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        -1,
+        5
+      ],
+      "camera_mode": "lock",
+      "shader_id": 4,
+      "bgm_track": "act4_heart",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L2",
+        "construction": "下台7格、起跳面硬骨，上段硬壁相距4格。旁路2格阶，奖龛可选。"
+      },
+      "core_decision": [
+        {
+          "screen": 25,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "该从井底哪条骨纹起步，才能一气登上骨冠？",
+          "construction": "低面全覆柔肉，只留一块硬骨向下借力登七格台。接四格宽硬骨双壁斜射，直井中段缺一面，须换边。回坡通主门，高路留果。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 25,
+          "site": "骨冠下方缓坡",
+          "feet_tile": [
+            12,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [
+        {
+          "lock": "K04",
+          "stage": "variant",
+          "screen": 25,
+          "action": "缺壁换边"
+        },
+        {
+          "lock": "K03",
+          "stage": "exam",
+          "screen": 25,
+          "action": "选骨登冠"
+        }
+      ],
+      "key_lock_distance": [],
+      "fake_wall_secret": {
+        "screen": 25,
+        "reward_type": "orange",
+        "reward": "a4_05_secret",
+        "placement": "骨冠顶端一根暗红血丝穿过白壁。横穿白壁入果龛。"
+      },
+      "connections": [
+        {
+          "edge": "M19",
+          "kind": "main",
+          "room": "A4_04",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m19",
+          "target_spawn": "in_m19",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        },
+        {
+          "edge": "M20",
+          "kind": "main",
+          "room": "A5_01",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m20",
+          "target_spawn": "in_m20",
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        }
+      ],
+      "playtest": "从软垫不能直上高龛。从硬骨借两枪可达七格肩，再沿相对硬面折返抵冠。探索失败可走低路入脑。"
+    },
+    {
+      "id": "A5_01",
+      "act": 5,
+      "name": "倒影浅滩",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        -2,
+        5
+      ],
+      "camera_mode": "lock",
+      "shader_id": 5,
+      "bgm_track": "act5_brain",
+      "mirror_y": 12,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "桥头落差2格、桥宽4格，下方浅水接失足。"
+      },
+      "core_decision": [
+        {
+          "screen": 26,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "水里多出的那节桥肋，能落脚在哪里？",
+          "construction": "入口先给无伤浅池，岸上缺一节，倒影多出一节。先到揭示点激活镜中桥，再照倒影踏过。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 26,
+          "site": "近岸石舌",
+          "feet_tile": [
+            8,
+            11
+          ]
+        }
+      ],
+      "locks_taught": [
+        {
+          "lock": "K13",
+          "stage": "teach",
+          "screen": 26,
+          "action": "踏实首节桥"
+        }
+      ],
+      "locks_tested": [],
+      "key_lock_distance": [],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M20",
+          "kind": "main",
+          "room": "A4_05",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m20",
+          "target_spawn": "in_m20",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        },
+        {
+          "edge": "M21",
+          "kind": "main",
+          "room": "A5_02",
+          "side": "up",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m21",
+          "target_spawn": "in_m21",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            2.5
+          ]
+        }
+      ],
+      "playtest": "站岸边先看到镜里多一段。玩家触发揭示后该段能承重。掉进浅池能爬回同一侧观察。"
+    },
+    {
+      "id": "A5_02",
+      "act": 5,
+      "name": "反照天井",
+      "size": "32x36",
+      "screens": 2,
+      "grid_origin": [
+        -2,
+        3
+      ],
+      "camera_mode": "snap",
+      "shader_id": 5,
+      "bgm_track": "act5_brain",
+      "mirror_y": 26,
+      "open_ratio_target": "50%-56%",
+      "height_tier": {
+        "tier": "L3",
+        "construction": "上段深槽出口9格、黏液封边。下段硬骨踏面4格，软肉对照面等高。"
+      },
+      "core_decision": [
+        {
+          "screen": 27,
+          "cell": [
+            0,
+            1
+          ],
+          "decision": "照着倒影选哪一块踏面，才能在真桥上借力？",
+          "construction": "下屏倒影给两道桥影，落点旁一处柔肉、一处白骨。无字反馈用硬面震动。沿真桥抵硬骨窝，再反冲进入上屏。"
+        },
+        {
+          "screen": 28,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "眼前全是滑壁，哪条水线能把自己送过壁顶？",
+          "construction": "并置浅槽和向下屏借深的九格清水袋。黏壁封住攀附，沿深槽被动起浮越过九格唇边。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 27,
+          "site": "下屏桥首干滩",
+          "feet_tile": [
+            11,
+            29
+          ]
+        },
+        {
+          "screen": 28,
+          "site": "上屏水线旁平台",
+          "feet_tile": [
+            10,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [
+        {
+          "lock": "K13",
+          "stage": "variant",
+          "screen": 27,
+          "action": "镜中挑骨面"
+        },
+        {
+          "lock": "K02",
+          "stage": "exam",
+          "screen": 27,
+          "action": "辨认桥侧骨窝"
+        },
+        {
+          "lock": "K11",
+          "stage": "variant",
+          "screen": 28,
+          "action": "深槽翻滑壁"
+        },
+        {
+          "lock": "K08",
+          "stage": "exam",
+          "screen": 28,
+          "action": "深浮越滑墙"
+        }
+      ],
+      "key_lock_distance": [],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M21",
+          "kind": "main",
+          "room": "A5_01",
+          "side": "down",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m21",
+          "target_spawn": "in_m21",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            34
+          ]
+        },
+        {
+          "edge": "M22",
+          "kind": "main",
+          "room": "A5_03",
+          "side": "up",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m22",
+          "target_spawn": "in_m22",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            2.5
+          ]
+        },
+        {
+          "edge": "R3",
+          "kind": "return",
+          "room": "A3_01",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_r3",
+          "target_spawn": "in_r3",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        }
+      ],
+      "playtest": "下屏硬骨窝可反冲、肉窝吸能。上屏同水线的浅槽够不到出口。回肺支路可从高唇单向出。"
+    },
+    {
+      "id": "A5_03",
+      "act": 5,
+      "name": "烛脊暗室",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        -2,
+        2
+      ],
+      "camera_mode": "lock",
+      "shader_id": 5,
+      "bgm_track": "act5_brain",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L2",
+        "construction": "起跳地硬骨，首肩7格。双壁净宽4格，井沿其余面柔肉封边。"
+      },
+      "core_decision": [
+        {
+          "screen": 29,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "暗井中该沿哪条折线攀升，才能让三簇紫火全亮？",
+          "construction": "四格宽硬壁错位成折井。每次蹬墙的贴壁枪位各藏一烛，点错位置只能照亮壁面。三烛同组开顶闸。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 29,
+          "site": "折井下侧平岩",
+          "feet_tile": [
+            12,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [
+        {
+          "lock": "K04",
+          "stage": "exam",
+          "screen": 29,
+          "action": "沿烛脊换边"
+        },
+        {
+          "lock": "K12",
+          "stage": "exam",
+          "screen": 29,
+          "action": "暗井连亮"
+        }
+      ],
+      "key_lock_distance": [
+        {
+          "key": "折井三烛",
+          "lock": "顶闸",
+          "key_screen": 29,
+          "lock_screen": 29,
+          "distance": 0,
+          "channel": "a5_03_s29"
+        }
+      ],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M22",
+          "kind": "main",
+          "room": "A5_02",
+          "side": "down",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m22",
+          "target_spawn": "in_m22",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            16
+          ]
+        },
+        {
+          "edge": "M23",
+          "kind": "main",
+          "room": "A5_04",
+          "side": "up",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m23",
+          "target_spawn": "in_m23",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            2.5
+          ]
+        }
+      ],
+      "playtest": "远离烛台开枪不计数，登顶少一烛应回头补点。第三盏亮时侧门可走，跌落仍回井底。"
+    },
+    {
+      "id": "A5_04",
+      "act": 5,
+      "name": "投梦桥心",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        -2,
+        1
+      ],
+      "camera_mode": "lock",
+      "shader_id": 5,
+      "bgm_track": "act5_brain",
+      "mirror_y": 12,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "桥与双板同高、运箱沟4格。两格回坡避开门后触发区。"
+      },
+      "core_decision": [
+        {
+          "screen": 30,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "镜里哪一节真桥给人箱留出了分压两板的射位？",
+          "construction": "镜桥揭示后，吸箱横弹到桥上白色射位。松吸朝箱开枪，箱滑三格到远板，人退回门边长板。两板同亮，穿门击碎有裂纹的脆岩核心。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 30,
+          "site": "桥头实骨岛",
+          "feet_tile": [
+            8,
+            11
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [
+        {
+          "lock": "K13",
+          "stage": "exam",
+          "screen": 30,
+          "action": "辨人箱落点"
+        },
+        {
+          "lock": "K16",
+          "stage": "variant",
+          "screen": 30,
+          "action": "照镜带箱"
+        },
+        {
+          "lock": "K05",
+          "stage": "exam",
+          "screen": 30,
+          "action": "桥上双落板"
+        }
+      ],
+      "key_lock_distance": [
+        {
+          "key": "镜桥双板",
+          "lock": "核心门",
+          "key_screen": 30,
+          "lock_screen": 30,
+          "distance": 0,
+          "channel": "a5_04_s30"
+        }
+      ],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M23",
+          "kind": "main",
+          "room": "A5_03",
+          "side": "down",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m23",
+          "target_spawn": "in_m23",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            16
+          ]
+        },
+        {
+          "edge": "M24",
+          "kind": "escape",
+          "room": "A6_01",
+          "side": "up",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m24",
+          "target_spawn": "in_m24",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            2.5
+          ]
+        }
+      ],
+      "playtest": "选中真桥能带箱到射位。不松吸不会人箱分压。箱落板后再穿门打脆岩，裂口通向上方醒鲸房。"
+    },
+    {
+      "id": "A6_01",
+      "act": 6,
+      "name": "醒鲸锚室",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        -2,
+        0
+      ],
+      "camera_mode": "lock",
+      "shader_id": 6,
+      "bgm_track": "act6_escape",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "锚侧踏差2格、凹口宽4格，外缘顶封柔肉。"
+      },
+      "core_decision": [
+        {
+          "screen": 31,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "要从哪边抓住锚耳，才能向追兵相反方向脱身？",
+          "construction": "先见骨架再见巨眼，触锚前留干台观察。正面被骨梁挡住，侧面吸住并向后反冲，瓣门才开。锚后布置章节首个鲸魂触发器。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 31,
+          "site": "锚门前的红坛",
+          "feet_tile": [
+            7,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [
+        {
+          "lock": "K17",
+          "stage": "variant",
+          "screen": 31,
+          "action": "侧向脱锚"
+        },
+        {
+          "lock": "K14",
+          "stage": "exam",
+          "screen": 31,
+          "action": "循旧白布取果"
+        }
+      ],
+      "key_lock_distance": [
+        {
+          "key": "侧耳重锚",
+          "lock": "醒鲸瓣门",
+          "key_screen": 31,
+          "lock_screen": 31,
+          "distance": 0,
+          "channel": "a6_01_s31"
+        }
+      ],
+      "fake_wall_secret": {
+        "screen": 31,
+        "reward_type": "orange",
+        "reward": "a6_01_secret",
+        "placement": "红坛背面白布伸入低墙。发起追逐前循布穿墙取果。"
+      },
+      "connections": [
+        {
+          "edge": "M24",
+          "kind": "escape",
+          "room": "A5_04",
+          "side": "down",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": false,
+          "spawn_id": "in_m24",
+          "target_spawn": null,
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            16
+          ]
+        },
+        {
+          "edge": "M25",
+          "kind": "escape",
+          "room": "A6_02",
+          "side": "up",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m25",
+          "target_spawn": "in_m25",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            2.5
+          ]
+        }
+      ],
+      "playtest": "第一次看见巨眼时仍有取果时间。仅拉不拔，吸牢叠虾后门开，越过锚后线才开始追逐。"
+    },
+    {
+      "id": "A6_02",
+      "act": 6,
+      "name": "红脉回槽",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        -2,
+        -1
+      ],
+      "camera_mode": "lock",
+      "shader_id": 6,
+      "bgm_track": "act6_escape",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "槽口2格、沟4格、落板等高，侧壁柔肉防单人越门。"
+      },
+      "core_decision": [
+        {
+          "screen": 32,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "用一次抓取，怎样把槽底箱带过断掉的血管？",
+          "construction": "箱后堵死，先倒退拉出再保持吸附横弹过沟压板。箱落板开门。门内章鱼分身断后，主角保留吸附。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 32,
+          "site": "槽口内侧宽台",
+          "feet_tile": [
+            9,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [
+        {
+          "lock": "K10",
+          "stage": "exam",
+          "screen": 32,
+          "action": "不断吸过断管"
+        },
+        {
+          "lock": "K16",
+          "stage": "exam",
+          "screen": 32,
+          "action": "拔出随身过沟"
+        }
+      ],
+      "key_lock_distance": [
+        {
+          "key": "带箱压板",
+          "lock": "血管门",
+          "key_screen": 32,
+          "lock_screen": 32,
+          "distance": 0,
+          "channel": "a6_02_s32"
+        }
+      ],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M25",
+          "kind": "escape",
+          "room": "A6_01",
+          "side": "down",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": false,
+          "spawn_id": "in_m25",
+          "target_spawn": null,
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            16
+          ]
+        },
+        {
+          "edge": "M26",
+          "kind": "escape",
+          "room": "A6_03",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m26",
+          "target_spawn": "in_m26",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        }
+      ],
+      "playtest": "吸箱过程中松手会把箱留在沟前，重试点在来岸。保持吸附到板后可过门，章鱼断后后仍可使用。"
+    },
+    {
+      "id": "A6_03",
+      "act": 6,
+      "name": "逆息长廊",
+      "size": "64x18",
+      "screens": 2,
+      "grid_origin": [
+        -1,
+        -1
+      ],
+      "camera_mode": "follow",
+      "shader_id": 6,
+      "bgm_track": "act6_escape",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L3",
+        "construction": "首屏风井高9格，次屏底托到唇9格、横沟10格。双壁全黏液。"
+      },
+      "core_decision": [
+        {
+          "screen": 33,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "看风丝翻向何处，才该鼓起托瓣堵管？",
+          "construction": "先收身穿逆风窄管，在侧吹宽窝鼓起撑瓣并卡住喉口。侧风送入回程通道，河豚分身在合流口断后。 瓣尖用装饰，碰撞给宽窝留净空。骨盖托举作展厅灰盒试摆，侧口从宽窝可直接出。"
+        },
+        {
+          "screen": 34,
+          "cell": [
+            1,
+            0
+          ],
+          "decision": "黏壁尽头没有上升风，哪一刻靠虾枪修正降落线？",
+          "construction": "排尽上升风，留一条向下倾的肋缘与十格净沟。鼓起慢落再横射越过双禁壁的缺口。落低有回坡。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 33,
+          "site": "上风口背风窝",
+          "feet_tile": [
+            9,
+            14
+          ]
+        },
+        {
+          "screen": 34,
+          "site": "末段断肋底托",
+          "feet_tile": [
+            40,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [
+        {
+          "lock": "K07",
+          "stage": "exam",
+          "screen": 33,
+          "action": "逆风收身再卡口"
+        },
+        {
+          "lock": "K15",
+          "stage": "exam",
+          "screen": 33,
+          "action": "逆风管选撑位"
+        },
+        {
+          "lock": "K06",
+          "stage": "exam",
+          "screen": 34,
+          "action": "滑过双禁壁"
+        },
+        {
+          "lock": "K11",
+          "stage": "exam",
+          "screen": 34,
+          "action": "断风改滑翔"
+        }
+      ],
+      "key_lock_distance": [],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M26",
+          "kind": "escape",
+          "room": "A6_02",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": false,
+          "spawn_id": "in_m26",
+          "target_spawn": null,
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        },
+        {
+          "edge": "M27",
+          "kind": "escape",
+          "room": "A6_04",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m27",
+          "target_spawn": "in_m27",
+          "lane": "main",
+          "spawn_feet_tile": [
+            62,
+            11.5
+          ]
+        }
+      ],
+      "playtest": "开头常驻膨胀会逆风退回。在宽窝展开可进侧风。后半段改为无风，必须靠慢落与横枪接住缺口。"
+    },
+    {
+      "id": "A6_04",
+      "act": 6,
+      "name": "旧胃分流",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        1,
+        -1
+      ],
+      "camera_mode": "lock",
+      "shader_id": 6,
+      "bgm_track": "act6_escape",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "筏与岸高差2格，干台2格。黏液顶隔开两条回廊。"
+      },
+      "core_decision": [
+        {
+          "screen": 35,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "哪一次靠岸，能让盐筏接到旧胃的回程门？",
+          "construction": "由干岸送盐入酸，让横移筏靠上共用干台。先经过虾分身断后，再选直达齿门或循白布下落。旧齿廊在同一终锚前合流。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 35,
+          "site": "酸槽前的红龛干台",
+          "feet_tile": [
+            8,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [
+        {
+          "lock": "K09",
+          "stage": "exam",
+          "screen": 35,
+          "action": "返向接旧岸"
+        }
+      ],
+      "key_lock_distance": [
+        {
+          "key": "回程盐块",
+          "lock": "旧胃摆渡筏",
+          "key_screen": 35,
+          "lock_screen": 35,
+          "distance": 0,
+          "channel": "a6_04_s35"
+        }
+      ],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M27",
+          "kind": "escape",
+          "room": "A6_03",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": false,
+          "spawn_id": "in_m27",
+          "target_spawn": null,
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        },
+        {
+          "edge": "M28",
+          "kind": "escape",
+          "room": "A6_05",
+          "side": "right",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_m28",
+          "target_spawn": "in_m28",
+          "lane": "main",
+          "spawn_feet_tile": [
+            30,
+            11.5
+          ]
+        },
+        {
+          "edge": "H1",
+          "kind": "escape_high",
+          "room": "A1_02",
+          "side": "down",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": true,
+          "spawn_id": "in_h1",
+          "target_spawn": "in_h1",
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            16
+          ]
+        }
+      ],
+      "playtest": "只泡胃酸够不到封顶的门台。盐溶后两条路线共用的虾断后位可达。两出口都能从干台看见。"
+    },
+    {
+      "id": "A6_05",
+      "act": 6,
+      "name": "裂齿海面",
+      "size": "32x18",
+      "screens": 1,
+      "grid_origin": [
+        2,
+        -1
+      ],
+      "camera_mode": "lock",
+      "shader_id": 8,
+      "bgm_track": "act6_escape",
+      "mirror_y": -1,
+      "open_ratio_target": "30%-38%",
+      "height_tier": {
+        "tier": "L0",
+        "construction": "终锚与白布台差2格，海岸缓阶2格。厚齿墙封到顶。"
+      },
+      "core_decision": [
+        {
+          "screen": 36,
+          "cell": [
+            0,
+            0
+          ],
+          "decision": "该对哪一侧的终锚发力，才能让最后一线天光贯通？",
+          "construction": "两路合入一座终锚，吸牢并反冲，门牙撤走，露出右侧海面浅滩。海岸落脚与结局镜头均在本屏。"
+        }
+      ],
+      "safe_anchor": [
+        {
+          "screen": 36,
+          "site": "终锚内侧白布台",
+          "feet_tile": [
+            10,
+            14
+          ]
+        }
+      ],
+      "locks_taught": [],
+      "locks_tested": [
+        {
+          "lock": "K17",
+          "stage": "exam",
+          "screen": 36,
+          "action": "合流拔终锚"
+        }
+      ],
+      "key_lock_distance": [
+        {
+          "key": "终锚",
+          "lock": "海面齿门",
+          "key_screen": 36,
+          "lock_screen": 36,
+          "distance": 0,
+          "channel": "a6_05_s36"
+        }
+      ],
+      "fake_wall_secret": null,
+      "connections": [
+        {
+          "edge": "M28",
+          "kind": "escape",
+          "room": "A6_04",
+          "side": "left",
+          "slot": 9,
+          "peer_slot": 9,
+          "span": 3,
+          "exit": false,
+          "spawn_id": "in_m28",
+          "target_spawn": null,
+          "lane": "main",
+          "spawn_feet_tile": [
+            2,
+            11.5
+          ]
+        },
+        {
+          "edge": "H3",
+          "kind": "escape_high",
+          "room": "A1_03",
+          "side": "down",
+          "slot": 15,
+          "peer_slot": 15,
+          "span": 3,
+          "exit": false,
+          "spawn_id": "in_h3",
+          "target_spawn": null,
+          "lane": "main",
+          "spawn_feet_tile": [
+            16.5,
+            16
+          ]
+        }
+      ],
+      "playtest": "从旧齿上廊和直路各进一次，均先遇锚。未拔时海滩被齿封住。拔出后齿消退，能亲自走到日光里。"
+    }
+  ],
+  "escape": {
+    "start": "A6_01",
+    "finish": "A6_05",
+    "direct": [
+      "M25",
+      "M26",
+      "M27",
+      "M28"
+    ],
+    "old_gallery": [
+      "H1",
+      "H2",
+      "H3"
+    ],
+    "holdouts": {
+      "A6_02": "octopus",
+      "A6_03": "puffer",
+      "A6_04": "shrimp"
+    }
+  }
+}
