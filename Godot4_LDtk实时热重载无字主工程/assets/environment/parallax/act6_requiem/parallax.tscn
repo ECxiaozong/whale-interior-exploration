@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+[ext_resource type="Texture2D" path="res://assets/environment/parallax/act6_requiem/bg_far.png" id="far"]
+[ext_resource type="Texture2D" path="res://assets/environment/parallax/act6_requiem/bg_mid.png" id="mid"]
+[ext_resource type="Texture2D" path="res://assets/environment/parallax/act6_requiem/bg_near.png" id="near"]
+[node name="WhaleInterior" type="Node2D"]
+texture_filter = 1
+[node name="Far" type="Parallax2D" parent="."]
+z_index = -30
+scroll_scale = Vector2(0.14, 0)
+repeat_size = Vector2(320, 0)
+repeat_times = 3
+[node name="Plate" type="Sprite2D" parent="Far"]
+texture = ExtResource("far")
+centered = false
+[node name="Mid" type="Parallax2D" parent="."]
+z_index = -29
+scroll_scale = Vector2(0.36, 0)
+repeat_size = Vector2(320, 0)
+repeat_times = 3
+[node name="Plate" type="Sprite2D" parent="Mid"]
+texture = ExtResource("mid")
+centered = false
+[node name="Near" type="Parallax2D" parent="."]
+z_index = -28
+scroll_scale = Vector2(0.7, 0)
+repeat_size = Vector2(320, 0)
+repeat_times = 3
+[node name="Plate" type="Sprite2D" parent="Near"]
+texture = ExtResource("near")
+centered = false

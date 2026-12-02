@@ -1,0 +1,186 @@
+extends Node2D
+const TILESET := preload("res://assets/environment/tilesets/wall_2x2_tileset.tres")
+const PATTERN := preload("res://assets/shaders/colorblind_pattern_overlay.gdshader")
+const FX := preload("res://scripts/pixel_fx.gd")
+const GROUPS := ["","hard_bone","brittle_rock","soft_flesh","mucus","one_way","exit_teeth"]
+const MATERIALS := ["","hard_rough","hard_smooth","soft_rough","soft_smooth","hard_rough","hard_rough"]
+const OFFSETS := [Vector2i.UP,Vector2i(1,-1),Vector2i.RIGHT,Vector2i(1,1),
+	Vector2i.DOWN,Vector2i(-1,1),Vector2i.LEFT,Vector2i(-1,-1)]
+const BITS := [TileSet.CELL_NEIGHBOR_TOP_SIDE,TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER,
+	TileSet.CELL_NEIGHBOR_RIGHT_SIDE,TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER,
+	TileSet.CELL_NEIGHBOR_BOTTOM_SIDE,TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER,
+	TileSet.CELL_NEIGHBOR_LEFT_SIDE,TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER]
+const PANEL := [0,0,2,1,3,0,0]
+static var atlas_masks := {}
+
+static func index_tiles() -> void:
+	if not atlas_masks.is_empty():
+		return
+	var atlas := TILESET.get_source(0) as TileSetAtlasSource
+	for i in atlas.get_tiles_count():
+		var coord := atlas.get_tile_id(i)
+		var data := atlas.get_tile_data(coord,0)
+		var mask := 0
+		for k in 8:
+			if data.get_terrain_peering_bit(BITS[k]) >= 0:
+				mask |= 1 << k
+		var panel := int(coord.x >= 10) + 2*int(coord.y >= 5)
+		atlas_masks[panel*256+mask] = coord
+
+static func wall_tile(grid: PackedInt32Array, width: int, cell: Vector2i, kind: int) -> Vector2i:
+	var mask := 0
+	for k in 8:
+		var near: Vector2i = cell + OFFSETS[k]
+		var i := near.x+width*near.y
+		if near.x >= 0 and near.x < width and i >= 0 and i < grid.size() and grid[i] == kind:
+			mask |= 1 << k
+	for k in [1,3,5,7]:
+		if (mask & (1 << (k-1))) == 0 or (mask & (1 << ((k+1)%8))) == 0:
+			mask &= ~(1 << k)
+	return atlas_masks[int(PANEL[kind])*256+mask]
+
+var terrain := TileMapLayer.new()
+var fluids := TileMapLayer.new()
+var patterns: Dictionary = {}
+var solids: Array[Rect2] = []
+var acid_bounds: Array[Rect2] = []
+
+static func collision(body: CollisionObject2D, size: Vector2, offset := Vector2.ZERO, one_way := false) -> void:
+	var shape := RectangleShape2D.new()
+	shape.size = size
+	var part := CollisionShape2D.new()
+	part.shape = shape
+	part.position = offset
+	part.one_way_collision = one_way
+	body.add_child(part)
+
+func configure(layer: Dictionary) -> void:
+	index_tiles()
+	var ground: bool = layer.__identifier == "Terrain"
+	var tiles := terrain if ground else fluids
+	tiles.name = "Terrain" if ground else "Fluids"
+	tiles.tile_set = TILESET
+	tiles.collision_enabled = false
+	tiles.z_index = 0 if ground else -1
+	tiles.position = Vector2(layer.get("__pxTotalOffsetX",0), layer.get("__pxTotalOffsetY",0))
+	add_child(tiles)
+	var width := int(layer.__cWid)
+	var grid := PackedInt32Array(layer.intGridCsv)
+	for i in grid.size():
+		var kind := grid[i]
+		if kind == 0:
+			continue
+		var at := Vector2i(i % width, floori(float(i)/width))
+		if ground:
+			tiles.set_cell(at,0,wall_tile(grid,width,at,kind))
+		elif kind in [1,2,6]:
+			tiles.set_cell(at,1,Vector2i(0,int(kind == 2)))
+		else:
+			var streak := FX.play(tiles,&"wind_streak",tiles.map_to_local(at))
+			streak.rotation = {3:-PI/2, 4:PI, 5:0.0}[kind]
+			streak.scale = Vector2(0.5,0.5)
+			streak.modulate.a = 0.55
+	# Merge exact rectangles without filling holes. Brittle cells stay independent.
+	for i in grid.size():
+		var kind := grid[i]
+		if kind == 0:
+			continue
+		var x := i % width
+		var w := 1
+		var h := 1
+		if not (ground and kind == 2):
+			while x+w < width and grid[i+w] == kind:
+				w += 1
+			while not (ground and kind == 5) and i+(h*width)+w <= grid.size():
+				var matches := true
+				for dx in w:
+					if grid[i+h*width+dx] != kind:
+						matches = false
+						break
+				if not matches:
+					break
+				h += 1
+		for dy in h:
+			for dx in w:
+				grid[i+dy*width+dx] = 0
+		var cell := Vector2i(x, floori(float(i)/width))
+		var rect := Rect2(tiles.position + Vector2(cell)*16, Vector2(w,h)*16)
+		if ground:
+			var body := StaticBody2D.new()
+			body.position = rect.get_center()
+			body.add_to_group(GROUPS[kind])
+			body.set_meta("surface",MATERIALS[kind])
+			body.set_meta("cell",cell)
+			body.set_meta("bounds",rect)
+			if kind != 2:
+				body.add_to_group("safe_floor")
+			collision(body,rect.size,Vector2.ZERO,kind == 5)
+			add_child(body)
+			solids.append(rect)
+		else:
+			var zone := Area2D.new()
+			zone.position = rect.get_center()
+			zone.collision_layer = 32
+			zone.collision_mask = 0
+			zone.monitoring = false
+			if kind in [1,2,6]:
+				zone.add_to_group("water")
+				zone.set_meta("surface_y",-rect.size.y/2)
+				if kind != 1:
+					zone.add_to_group("acid" if kind == 2 else "mirror_water")
+				if kind == 2:
+					acid_bounds.append(rect)
+			else:
+				zone.add_to_group("wind")
+				zone.set_meta("wind_velocity",{3:Vector2(0,-8),4:Vector2(-8,0),5:Vector2(8,0)}[kind])
+			collision(zone,rect.size)
+			add_child(zone)
+
+func shatter(body: StaticBody2D) -> void:
+	var cell: Vector2i = body.get_meta("cell")
+	terrain.erase_cell(cell)
+	if patterns.has(2):
+		patterns[2].erase_cell(cell)
+	solids.erase(body.get_meta("bounds"))
+	FX.play(self,&"rock_shatter",body.position)
+	body.collision_layer = 0
+	body.queue_free()
+
+func show_patterns(enabled: bool) -> void:
+	if enabled and patterns.is_empty():
+		for cell in terrain.get_used_cells():
+			var atlas := terrain.get_cell_atlas_coords(cell)
+			var kind := (2 if atlas.y >= 5 else 0) + (1 if atlas.x >= 10 else 0)
+			if not patterns.has(kind):
+				var layer := TileMapLayer.new()
+				layer.tile_set = TILESET
+				layer.collision_enabled = false
+				layer.position = terrain.position
+				var mat := ShaderMaterial.new()
+				mat.shader = PATTERN
+				mat.set_shader_parameter("material_kind",kind)
+				layer.material = mat
+				add_child(layer)
+				patterns[kind] = layer
+			patterns[kind].set_cell(cell,0,atlas)
+	for overlay in patterns.values():
+		overlay.visible = enabled
+
+func acid_at(point: Vector2) -> bool:
+	for rect in acid_bounds:
+		if rect.has_point(point):
+			return true
+	return false
+
+func remove_teeth(body: StaticBody2D) -> void:
+	var rect: Rect2 = body.get_meta("bounds")
+	var first: Vector2i = body.get_meta("cell")
+	for y in int(rect.size.y/16):
+		for x in int(rect.size.x/16):
+			var cell := first+Vector2i(x,y)
+			terrain.erase_cell(cell)
+			if patterns.has(0):
+				patterns[0].erase_cell(cell)
+	solids.erase(rect)
+	body.collision_layer = 0
+	body.queue_free()

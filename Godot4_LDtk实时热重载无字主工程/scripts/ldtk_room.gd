@@ -1,0 +1,334 @@
+extends Node2D
+signal travel(room_id: String, spawn_id: String)
+signal observed(event: String, data: Dictionary)
+const Loader := preload("res://scripts/ldtk_world_loader.gd")
+const Grid := preload("res://scripts/room_grid.gd")
+const FX := preload("res://scripts/pixel_fx.gd")
+const Ghost := preload("res://scripts/whale_ghost.gd")
+const EYE := preload("res://assets/environment/parallax/act5_brain/abyss_eye.tscn")
+const PROPS := preload("res://assets/environment/props/props_sheet.png")
+const BACKGROUNDS := [
+	preload("res://assets/environment/parallax/act6_requiem/parallax.tscn"),
+	preload("res://assets/environment/parallax/act1_mouth/parallax.tscn"),
+	preload("res://assets/environment/parallax/act2_stomach/parallax.tscn"),
+	preload("res://assets/environment/parallax/act3_lung/parallax.tscn"),
+	preload("res://assets/environment/parallax/act4_heart/parallax.tscn"),
+	preload("res://assets/environment/parallax/act5_brain/parallax.tscn"),
+	preload("res://assets/environment/parallax/act6_requiem/parallax.tscn")
+]
+const PROP_KIND := {"ExitDoor":"teeth_gate","Crate":"bone_crate","Plate":"bone_platform","Gate":"teeth_gate",
+	"Salt":"salt","AcidRaft":"bone_platform","Orange":"orange","Altar":"altar_white","Spike":"fishbone",
+	"HeavyAnchor":"rust_anchor","MirrorBridge":"bone_platform","PurpleCandle":"candle","HoldoutGate":"altar_blood"}
+const SPIRITS := {
+	"shrimp":preload("res://assets/npc/spirits_and_skeletons/shrimp_spirit.tres"),
+	"puffer":preload("res://assets/npc/spirits_and_skeletons/puffer_spirit.tres"),
+	"octopus":preload("res://assets/npc/spirits_and_skeletons/octopus_spirit.tres")
+}
+var grid := Grid.new()
+var level: Dictionary
+var settings: Dictionary
+var player
+var entities := {}
+var by_kind := {}
+var spawns := {}
+var channels := {}
+var prop_defs: Dictionary
+var ghost: Ghost
+var elapsed := 0.0
+var exiting := false
+var revealed := false
+var collected: Dictionary
+
+func clear_contents() -> void:
+	for child in get_children():
+		child.free()
+	grid = Grid.new()
+	ghost = null
+	entities.clear()
+	by_kind.clear()
+	spawns.clear()
+	channels.clear()
+	elapsed = 0.0
+	exiting = false
+	revealed = false
+
+func build(data: Dictionary, hero, oranges: Dictionary) -> void:
+	level = data
+	settings = Loader.fields(data.fieldInstances)
+	player = hero
+	collected = oranges
+	prop_defs = JSON.parse_string(FileAccess.get_file_as_string("res://assets/environment/props/props_sheet.json")).sprites
+	var background: Node2D = BACKGROUNDS[int(settings.act)].instantiate()
+	if background.has_node("Gaze"):
+		background.get_node("Gaze").free() # The editable Entities layer supplies this eye.
+	add_child(background)
+	add_child(grid)
+	for layer in data.layerInstances:
+		if layer.__identifier in ["Terrain","Fluids"]:
+			grid.configure(layer)
+		elif layer.__identifier == "Entities":
+			var offset := Vector2(layer.get("__pxTotalOffsetX",0),layer.get("__pxTotalOffsetY",0))
+			for ent in layer.entityInstances:
+				make_entity(ent,offset)
+
+func make_entity(e: Dictionary, offset: Vector2) -> void:
+	var kind := str(e.__identifier)
+	var f := Loader.fields(e.fieldInstances)
+	var size := Vector2(e.get("width",16), e.get("height",16))
+	var pivot: Array = e.get("__pivot",[0,0])
+	var pos := Vector2(e.px[0],e.px[1]) + offset + (Vector2(0.5,0.5)-Vector2(pivot[0],pivot[1]))*size
+	var node: Node2D
+	match kind:
+		"Spawn":
+			node = Marker2D.new()
+			pos = Vector2(e.px[0],e.px[1]) + offset
+			spawns[str(f.spawn_id)] = pos
+		"Crate","Salt":
+			node = CharacterBody2D.new()
+			node.add_to_group("bone_box")
+		"Gate","HeavyAnchor","MirrorBridge","PurpleCandle":
+			node = StaticBody2D.new()
+			if kind == "HeavyAnchor":
+				node.add_to_group("heavy_hatch")
+			if kind == "MirrorBridge":
+				size.x = maxi(1,int(f.width_tiles))*16
+				pos.x += (0.5-float(pivot[0]))*(size.x-float(e.get("width",16)))
+				size.y = minf(5,size.y)
+		"AcidRaft":
+			node = AnimatableBody2D.new()
+			size.x = maxf(32,size.x)
+			size.y = minf(6,size.y)
+		"AbyssalEye":
+			node = EYE.instantiate()
+		_:
+			node = Area2D.new()
+	node.name = kind + "_" + str(e.iid)
+	node.position = pos
+	node.set_meta("origin",pos)
+	node.set_meta("kind",kind)
+	node.set_meta("iid",e.iid)
+	node.set_meta("fields",f)
+	node.set_meta("size",size)
+	entities[e.iid] = node
+	if not by_kind.has(kind):
+		by_kind[kind] = []
+	by_kind[kind].append(node)
+	if node is CollisionObject2D:
+		Grid.collision(node,size,Vector2.ZERO,kind in ["MirrorBridge","AcidRaft"])
+		if node is Area2D:
+			node.collision_layer = 32
+			node.collision_mask = 17
+		else:
+			node.collision_layer = 1
+			node.collision_mask = 17
+	add_child(node)
+	if PROP_KIND.has(kind):
+		prop(node,PROP_KIND[kind],str(f.get("direction","")).to_lower() if kind == "Spike" else "",size)
+	match kind:
+		"Gate","HeavyAnchor","Crate":
+			node.set_meta("surface","hard_rough")
+		"Orange":
+			node.add_to_group("orange")
+			if collected.has(f.orange_id):
+				disable(node)
+		"Altar":
+			node.add_to_group("altar")
+			var marker := Marker2D.new()
+			marker.name = "Spawn"
+			marker.position.y = size.y/2
+			node.add_child(marker)
+		"Spike":
+			node.add_to_group("spike_side")
+		"Spirit":
+			var sprite := AnimatedSprite2D.new()
+			sprite.sprite_frames = SPIRITS.get(str(f.animal).to_lower(),SPIRITS.shrimp)
+			sprite.name = "Spirit"
+			node.add_child(sprite)
+			sprite.play(&"idle")
+		"MirrorBridge":
+			disable(node)
+		"ExitDoor":
+			node.get_node("Art").flip_h = str(f.direction).to_lower() == "left"
+		"Plate":
+			var art := node.get_node("Art") as Sprite2D
+			art.scale.y *= 0.35
+			art.position.y = size.y*0.32
+
+func prop(node: Node2D, id: String, state: String, size: Vector2) -> void:
+	var frames: Array = prop_defs[id].frames
+	var box: Array = frames[0].rect
+	for frame in frames:
+		if frame.state == state:
+			box = frame.rect
+	var art := Sprite2D.new()
+	art.name = "Art"
+	art.texture = PROPS
+	art.region_enabled = true
+	art.region_rect = Rect2(box[0],box[1],box[2],box[3])
+	art.scale = size / Vector2(box[2],box[3])
+	node.add_child(art)
+
+func disable(node: CollisionObject2D) -> void:
+	node.hide()
+	node.collision_layer = 0
+
+func on_shot(target: Object, _point: Vector2) -> void:
+	if not is_instance_valid(target):
+		return
+	if target.is_in_group("brittle_rock"):
+		grid.shatter(target)
+		player.sound("shrimp_break_rock")
+	elif target.get_meta("kind","") in ["Salt","PurpleCandle"]:
+		var f: Dictionary = target.get_meta("fields")
+		channels[str(f.channel)] = true
+		if target.get_meta("kind") == "Salt":
+			disable(target)
+			player.sound("salt_dissolve")
+		else:
+			target.get_node("Art").region_rect.position.x = 16
+			player.sound("shrimp_ignite_candle")
+
+func on_anchor(anchor: PhysicsBody2D, _dir: Vector2) -> void:
+	var f: Dictionary = anchor.get_meta("fields")
+	channels[str(f.channel)] = true
+	FX.play(self,&"k17_anchor_spark",anchor.position)
+	player.sound("octo_k17_heavy_yank")
+	if f.is_final:
+		for teeth in grid.get_children():
+			if teeth.is_in_group("exit_teeth"):
+				grid.remove_teeth(teeth)
+		reveal()
+
+func reveal() -> void:
+	if revealed:
+		return
+	revealed = true
+	for bridge in by_kind.get("MirrorBridge",[]):
+		bridge.show()
+		bridge.collision_layer = 1
+	for area in by_kind.get("Spirit",[]):
+		if area.get_meta("fields").is_mirror_reveal:
+			var sprite := area.get_node("Spirit") as AnimatedSprite2D
+			sprite.play(&"skeleton_reveal")
+			sprite.animation_finished.connect(sprite.play.bind(&"skeleton_idle"), CONNECT_ONE_SHOT)
+			FX.play(self,&"mirror_ripple",area.position)
+
+func start_chase(trigger: Area2D) -> void:
+	if is_instance_valid(ghost):
+		return
+	spawn_ghost(float(trigger.get_meta("fields").speed))
+	player.sound("whale_ghost_roar")
+
+func spawn_ghost(speed: float) -> void:
+	ghost = Ghost.new()
+	ghost.player = player
+	ghost.speed_px = maxf(1,speed)
+	var doors: Array = by_kind.get("ExitDoor",[])
+	if not doors.is_empty() and doors.all(func(door): return str(door.get_meta("fields").direction).to_lower() == "left"):
+		ghost.chase_sign = -1
+	add_child(ghost)
+
+func _physics_process(dt: float) -> void:
+	if not is_instance_valid(player) or exiting:
+		return
+	elapsed += dt
+	for door in by_kind.get("ExitDoor",[]):
+		if door.overlaps_body(player):
+			if door.get_meta("fields").target_room == "SEA" and final_anchor_closed():
+				continue
+			var f: Dictionary = door.get_meta("fields")
+			exiting = true
+			travel.emit(str(f.target_room),str(f.target_spawn))
+			return
+	for eye in by_kind.get("AbyssalEye",[]):
+		eye.target = player if eye.position.distance_to(player.position) <= float(eye.get_meta("fields").radius_px) else null
+	if not revealed and int(settings.mirror_y) >= 0 and player.position.y >= float(settings.mirror_y):
+		reveal()
+	for spirit in by_kind.get("Spirit",[]):
+		if spirit.overlaps_body(player) and spirit.get_meta("fields").is_mirror_reveal:
+			reveal()
+	for trigger in by_kind.get("WhaleGhostTrigger",[]):
+		if trigger.overlaps_body(player):
+			start_chase(trigger)
+	for hold in by_kind.get("HoldoutGate",[]):
+		if is_instance_valid(ghost) and hold.visible and hold.overlaps_body(player):
+			var animal := str(hold.get_meta("fields").animal).to_lower()
+			if animal in SPIRITS and player.get(animal+"_unlocked"):
+				ghost.hold_boss()
+				for spirit in by_kind.get("Spirit",[]):
+					if str(spirit.get_meta("fields").animal).to_lower() == animal:
+						spirit.get_node("Spirit").play(&"hold_boss")
+				disable(hold)
+	for raft in by_kind.get("AcidRaft",[]):
+		var f: Dictionary = raft.get_meta("fields")
+		if channels.has(str(f.channel)) or by_kind.get("Salt",[]).is_empty():
+			raft.position = Vector2(raft.get_meta("origin")) + Vector2.RIGHT*sin(elapsed)*float(f.range_px)
+	for salt in by_kind.get("Salt",[]):
+		if salt.visible and grid.acid_at(salt.position):
+			channels[str(salt.get_meta("fields").channel)] = true
+			disable(salt)
+			player.sound("salt_dissolve")
+	update_gates()
+	if player.position.y > float(level.pxHei)+24 or player.position.x < -16 or player.position.x > float(level.pxWid)+16:
+		player.reset_room()
+
+func update_gates() -> void:
+	var counts := {}
+	for plate in by_kind.get("Plate",[]):
+		var down := false
+		for body in plate.get_overlapping_bodies():
+			if body == player or body.is_in_group("bone_box"):
+				down = true
+				break
+		if down and not plate.get_meta("down",false):
+			player.sound("plate_press")
+		plate.set_meta("down",down)
+		plate.modulate = Color("#a5edc7") if down else Color.WHITE
+		if down:
+			var f: Dictionary = plate.get_meta("fields")
+			var key := "gate:"+str(f.linked_gate.entityIid) if f.linked_gate is Dictionary else "channel:"+str(f.channel)
+			counts[key] = int(counts.get(key,0))+1
+	for gate in by_kind.get("Gate",[]):
+		var f: Dictionary = gate.get_meta("fields")
+		var count := int(counts.get("gate:"+str(gate.get_meta("iid")),0))+int(counts.get("channel:"+str(f.channel),0))
+		var open := channels.has(str(f.channel)) or count >= int(f.requires_plates)
+		if open == gate.visible:
+			if open:
+				player.sound("gate_open")
+			gate.visible = not open
+			gate.collision_layer = 0 if open else 1
+
+func clear_at(feet: Vector2, size: Vector2) -> bool:
+	var hull := Rect2(feet-Vector2(size.x/2,size.y),size).grow(-0.035)
+	if not Rect2(0,0,level.pxWid,level.pxHei).encloses(hull):
+		return false
+	for rect in grid.solids:
+		if rect.intersects(hull):
+			return false
+	for kind in ["Crate","Gate","HeavyAnchor","MirrorBridge","Salt","PurpleCandle","AcidRaft"]:
+		for body in by_kind.get(kind,[]):
+			var box: Vector2 = body.get_meta("size")
+			if body.collision_layer and Rect2(body.position-box/2,box).intersects(hull):
+				return false
+	return true
+
+func safe_spawn(id: String) -> Vector2:
+	var origin: Vector2 = spawns.get(id,spawns.get("start",spawns.values().front() if not spawns.is_empty() else Vector2(8,16)))
+	if clear_at(origin,Vector2(16,16)):
+		return origin
+	var nearest := origin
+	var distance := INF
+	for y in range(16,int(level.pxHei)+1,16):
+		for x in range(8,int(level.pxWid),16):
+			var point := Vector2(x,y)
+			var cost := point.distance_squared_to(origin)
+			if cost < distance and clear_at(point,Vector2(16,16)):
+				nearest = point
+				distance = cost
+	return nearest
+
+func final_anchor_closed() -> bool:
+	for anchor in by_kind.get("HeavyAnchor",[]):
+		if anchor.visible and anchor.get_meta("fields").is_final:
+			return true
+	return false

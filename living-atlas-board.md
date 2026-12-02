@@ -219,6 +219,7 @@ flowchart TD
 
 # 12/2 夜间白金版量产与联动闭环成果总览 <!-- atlas:overnight-gold-1202 -->
 ## 四套实机工程、8 大像素着色器与全库 22 模块 CI 总览 <!-- atlas:overnight-builds -->
+- [核心][已验通] LDtk 大世界 + Godot 4.4.1 无字热重载主工作流（主力推荐）：非程序员用免费 LDtk 打开单张连续 30 房大世界 `LDtk_鲸魂曲大世界关卡工程/whale_requiem.ldtk`（57 出口 / 224 实体 / 6 条压板↔门金线引用，4,916 格 2×2 自动连墙通过 LDtk 1.5.3 原生 Schema 验通 `LDTK_WORLD_PASS`）；右侧双击启动 `Godot4_LDtk实时热重载无字主工程/双击直接试玩_鲸魂曲无字版.command`，LDtk 按 `⌘S` 后 **173 ms 原地热刷新**，100% 零文字《动物井》体验（零旁白/零数独，宿主机实测通过 `WORDLESS_HUD_PASS`、`LDTK_HOT_RELOAD_PASS` 与 `GODOT_LDTK_WORDLESS_PASS`）。 <!-- atlas:ov-ldtk-wordless -->
 - [核心][已验通] 六幕白金版 Godot Demo：完整六幕连通 + 鲸魂 Boss 头部判伤/躯干可穿追逐 + 三灵变三骸镜像反转，现已逐字挂载 8 大原生像素氛围着色器、接入盲测 JSONL/CSV 真实遥测记录仪（直连官方 Playtest 诊断分析器），并完整集成 8 语种、Steam Deck 手柄、无障碍辅助、色盲纹样与 16 项成就，宿主机真机通过 `GODOT_PLATINUM_PASS`（`Godot4_鲸魂曲原型工程/project.godot`）。 <!-- atlas:ov-godot-gold -->
 - [核心][已验通] 30 房实景连通工程与手感实验室：`R01`–`R30` + `SEA` 现已升级为完整实景探索工程（90 层六幕视差、90 只氛围生物、5 只追踪深渊巨眼、`R26` 三灵变三骸镜像反转、全套真实机关与第六幕鲸魂追逐 + 3 次断后阻挡，通过 `GODOT_30_ROOMS_PASS` 与 `GODOT_30_RICH_PASS`）；配套 F1–F4 手感调参沙盒一键导出 `physics_tuned.json`（`GODOT_TUNING_LAB_PASS`）。 <!-- atlas:ov-godot-30-lab -->
 - [核心][已验通] 51 房网页金版与互动官网：浏览器工坊接入 18 张真像素 PNG、39 条 Ogg Opus 音轨（含海岸结局第 7 曲）、8 语种、HTML5 手柄与色盲纹样，51/51 房回放 0 死亡通关；同步交付 24.87 MB 可直传 Itch.io 的互动官网包与最新队友绿色版 ZIP。 <!-- atlas:ov-web-gold -->
@@ -236,6 +237,8 @@ flowchart TD
 ![2×2 材质三大色盲（红/绿/蓝盲）与灰度可读性科学实测检视图（配高对比纹样 Shader）](/Users/zongyi/Workspace/鲸鱼体内探索/手柄无障碍与成就套件/colorblind_audit/00_2x2材质三大色盲与灰度可读性检视图.png)
 
 ![8 大原生像素氛围着色器 4×2 关/开效果对比总览图（海面光斑/胃酸荧光/气流/心跳/大脑倒影/鲸魂/顿帧/海岸破晓）](/Users/zongyi/Workspace/鲸鱼体内探索/Godot4_像素着色器与氛围特效库/00_八大像素着色器效果对比总览图.png)
+
+![LDtk v1.5.3 连续 30 房 + 海岸大世界总览图（57 出口 / 224 实体 / 压板连门金线 / 支持 ⌘S 热重载至 Godot）](/Users/zongyi/Workspace/鲸鱼体内探索/LDtk_鲸魂曲大世界关卡工程/00_LDtk_30房大世界总览图.png)
 
 ## 出海宣发、60s 预告片、7 曲原声专辑与双版 16:9 路演画册 <!-- atlas:overnight-launch -->
 - [已验通] 视听与宣发全套成品：38 条游戏内音频（-18 LUFS-I）+ 7 曲完整编曲数字原声带专辑（FLAC+320kbps MP3，-14.0 LUFS-I，含全新第 7 曲《海岸破晓尾声》）+ 60 秒 1080p MP4 首曝预告片（00:38–00:40 精确 2 秒死寂反转接鲸吼）+ 6 张 Steam 循环 GIF + 中英双版 12 页 16:9 路演 Pitch Deck & 美术设定画册 PDF（末页内嵌 51 房离线试玩包）。 <!-- atlas:ov-media-summary -->

@@ -1,0 +1,196 @@
+extends Node
+const Loader := preload("res://scripts/ldtk_world_loader.gd")
+const Room := preload("res://scripts/ldtk_room.gd")
+const HERO := preload("res://scenes/player.tscn")
+const SHADERS := [
+	preload("res://assets/shaders/01_deepsea_caustics_godrays.gdshader"),
+	preload("res://assets/shaders/02_gastric_acid_surface_glow.gdshader"),
+	preload("res://assets/shaders/03_lung_wind_stream_distort.gdshader"),
+	preload("res://assets/shaders/04_heart_organ_pulse_vignette.gdshader"),
+	preload("res://assets/shaders/05_brain_mirror_water_reflection.gdshader"),
+	preload("res://assets/shaders/06_whale_ghost_spectral_aura.gdshader"),
+	preload("res://assets/shaders/07_hitstop_flash_and_pixel_outline.gdshader"),
+	preload("res://assets/shaders/08_coast_sunrise_bloom_palette.gdshader")
+]
+var rooms := {}
+var room: Room
+var current := ""
+var entry := ""
+var player
+var collected := {}
+var patterns := false
+var source_path := ""
+var camera := Camera2D.new()
+var revision := 0
+var c_pressed := -1
+var closing := false
+@onready var source: SubViewport = $Source
+@onready var picture: TextureRect = $Picture
+@onready var hud = $HUD
+@onready var watcher = $Watcher
+
+func _ready() -> void:
+	get_tree().auto_accept_quit = false
+	# The scene has attached Source before _ready. The camera owns subsequent scrolling.
+	if source.is_inside_tree():
+		source.world_2d = World2D.new()
+		source.canvas_transform = Transform2D.IDENTITY
+	picture.texture = source.get_texture()
+	player = HERO.instantiate()
+	$Source/World.add_child(player)
+	player.add_child(camera)
+	player.set_physics_process(false)
+	player.shrimp_unlocked = false
+	player.altar_touched.connect(_altar)
+	player.orange_taken.connect(_orange)
+	player.room_reset_requested.connect(_reset_requested)
+	hud.player = player
+	watcher.world_ready.connect(_load_world)
+	watcher.watch(source_path if not source_path.is_empty() else Loader.path_for_session())
+
+func _load_world(snapshot: Dictionary) -> void:
+	var live := room != null
+	rooms = snapshot
+	var next := current if rooms.has(current) else ("R01" if rooms.has("R01") else str(rooms.keys()[0]))
+	enter(next, entry, live and next == current)
+	revision += 1
+	if live:
+		hud.flash_left = 0.14
+		get_node("/root/AudioManager").effect("altar_save_chime",-10.0)
+
+func enter(id: String, spawn_id := "", preserve := false) -> void:
+	if not rooms.has(id):
+		if room != null:
+			room.exiting = false
+		return
+	var feet: Vector2 = player.position
+	var puff: bool = player.inflated
+	var hull: Vector2 = player.body_rect().size
+	var chase_speed := 0.0
+	var previous_altar := ""
+	if room != null and is_instance_valid(room.ghost):
+		chase_speed = room.ghost.speed_px
+	if preserve and is_instance_valid(player._inside_altar):
+		previous_altar = str(player._inside_altar.get_meta("iid"))
+	var reuse := room != null and preserve and current == id
+	if room != null:
+		player.clear_room_contacts()
+		if reuse:
+			room.clear_contents()
+		else:
+			room.free()
+	current = id
+	entry = spawn_id
+	if not reuse:
+		room = Room.new()
+		$Source/World.add_child(room)
+		room.travel.connect(_request_travel)
+		player.shot_impact.connect(room.on_shot)
+		player.heavy_released.connect(room.on_anchor)
+	room.build(rooms[id],player,collected)
+	room.grid.show_patterns(patterns)
+	player.room_root = room
+	player.bind_crates(room.by_kind.get("Crate",[]) + room.by_kind.get("Salt",[]))
+	var spawn := room.safe_spawn(spawn_id)
+	var keep := preserve and room.clear_at(feet,hull)
+	player.room_spawn = spawn
+	player.altar_spawn = spawn
+	player.last_safe = spawn
+	player._respawn_at(feet if keep else spawn)
+	if keep and room.entities.has(previous_altar):
+		player._inside_altar = room.entities[previous_altar]
+	if keep and puff:
+		player._set_size(true)
+	if chase_speed > 0 and (reuse or int(room.settings.act) == 6):
+		room.spawn_ghost(chase_speed)
+	player.set_physics_process(true)
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = maxi(320,int(room.level.pxWid))
+	camera.limit_bottom = maxi(180,int(room.level.pxHei))
+	camera.reset_smoothing()
+	camera.force_update_scroll()
+	mount_shader(int(room.settings.shader_id))
+	get_node("/root/AudioManager").change_music(str(room.settings.bgm_track))
+
+func mount_shader(id: int) -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADERS[id-1]
+	picture.material = null
+	player.body_sprite.material = null
+	if id in [6,7]:
+		# These atlases use alpha-neighbour sampling around a silhouette.
+		player.body_sprite.material = mat
+	else:
+		picture.material = mat
+
+func _process(_dt: float) -> void:
+	if room == null or int(room.settings.shader_id) != 5 or not source.is_inside_tree():
+		return
+	if room.settings.mirror_y >= 0:
+		var y := (source.canvas_transform * Vector2(0,room.settings.mirror_y)).y
+		picture.material.set_shader_parameter("waterline",clampf(y/180.0,0,1))
+	picture.material.set_shader_parameter("reveal",float(room.revealed))
+
+func _request_travel(id: String, spawn_id: String) -> void:
+	_finish_travel.call_deferred(room.get_instance_id(),id,spawn_id)
+
+func _finish_travel(previous: int, id: String, spawn_id: String) -> void:
+	if is_instance_valid(room) and room.get_instance_id() == previous:
+		enter(id,spawn_id)
+
+func _reset_requested() -> void:
+	if room:
+		_request_travel(current,entry)
+
+func _altar(area: Area2D) -> void:
+	var f: Dictionary = area.get_meta("fields")
+	var ability := str(f.ability).to_lower()
+	if ability in Room.SPIRITS and not player.get(ability+"_unlocked"):
+		player.set(ability+"_unlocked",true)
+		Room.FX.play(room,&"altar_white_cleanse",area.position)
+		player.sound("altar_save_chime")
+	area.set_meta("attuned_act",int(f.act))
+
+func _orange(area: Area2D) -> void:
+	collected[area.get_meta("fields").orange_id] = true
+	hud.orange_lit = true
+	Room.FX.play(room,&"orange_heal_sparkle",area.position)
+
+func _input(event: InputEvent) -> void:
+	if closing or not is_instance_valid(player):
+		return
+	if event.is_action_pressed("pause_game"):
+		get_tree().paused = not get_tree().paused
+		c_pressed = -1
+	elif event.is_action_pressed("reload_room"):
+		watcher.refresh(true)
+	elif get_tree().paused or not is_instance_valid(room):
+		return
+	elif event.is_action_pressed("room_jump"):
+		var ids := rooms.keys()
+		ids.sort()
+		enter(str(ids[(ids.find(current)+1)%ids.size()]))
+	elif event.is_action_pressed("patterns"):
+		c_pressed = Time.get_ticks_msec()
+	elif event.is_action_released("patterns") and c_pressed >= 0:
+		if Time.get_ticks_msec()-c_pressed >= 350:
+			patterns = not patterns
+			room.grid.show_patterns(patterns)
+		else:
+			player._toggle_requested = true
+		c_pressed = -1
+	else:
+		player.handle_action(event)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and not closing and is_inside_tree():
+		shutdown()
+
+func shutdown(code := 0) -> void:
+	closing = true
+	get_tree().paused = true
+	watcher.set_process(false)
+	get_node("/root/AudioManager").stop_all()
+	await get_tree().create_timer(0.15,true,false,true).timeout
+	get_tree().quit(code)
