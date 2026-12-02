@@ -158,9 +158,6 @@ def prepare(source):
                     raise ValueError(f"批次内重复交付：{target}")
                 if target.is_relative_to(MIRRORS[0]):
                     key = target.relative_to(GODOT).as_posix()
-                    frozen = ARCHIVE / "Godot4_鲸魂曲原型工程" / key
-                    if frozen.is_file() and frozen.read_bytes() != data:
-                        raise ValueError(f"静态校验要求与冻结原型一致，当前规则阻止替换：{frozen}")
                     revised[key] = sha(data)
                 planned[target] = Change(target, target.read_bytes(), data)
                 print(f"  目标  {target.relative_to(ROOT)}")

@@ -83,18 +83,25 @@ class ArtImportTest(unittest.TestCase):
         return output
 
     def complete_assets(self):
-        # 真实校验还会核对八套 shader、38 个 WAV、物理标定及原型副本。
+        # 保留完整镜像和历史原型，并按真实目录提供全部已发布 PNG 的权威源。
         for relative in (GODOT / "assets", PROTOTYPE / "assets", PROTOTYPE / "scripts/addon", Path(ART.name) / ENV,
                          Path(ART.name) / "Godot4_像素着色器与氛围特效库/shaders"):
             shutil.copytree(REPO / relative, self.repo / relative, dirs_exist_ok=True)
+        for pack in ("美术精灵动画帧包", "NPC与Boss精灵动画帧包", "特效粒子与UI像素资产包"):
+            for path in (ART / pack).rglob("*.png"):
+                self.copy(path.relative_to(REPO))
         self.copy(Path("99_历史归档与废弃原型/技术验证_Godot与数值标定/physics_calibrated.json"))
 
-    def static_check(self):
+    def static_check(self, error=None):
         result = subprocess.run([sys.executable, "-B", "-c",
                                  "import validate_ldtk_godot as v; v.check_assets()"],
                                 cwd=self.game, capture_output=True, text=True, timeout=30)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("Assets verified", result.stdout)
+        if error is None:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("Assets verified", result.stdout)
+        else:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(error, result.stderr)
 
     def rejection(self, *args):
         before = snapshot(self.temp)
@@ -104,15 +111,38 @@ class ArtImportTest(unittest.TestCase):
 
     def test_real_assets_import_static_validation_and_exact_rollback(self):
         self.complete_assets()
+        self.check_round_trip(self.new, self.master, self.mirror, self.tiled)
+
+    def test_hippo_replacement_with_frozen_prototype(self):
+        self.complete_assets()
+        name = "hippo_base_sheet.png"
+        master = self.art / "美术精灵动画帧包" / name
+        mirror = self.game / "assets/sprites" / name
+        tiled = self.copy(TILED / "assets" / name)
+        frozen = self.repo / PROTOTYPE / mirror.relative_to(self.game)
+        original = frozen.read_bytes()
+        with Image.open(master) as source:
+            sheet = Image.new("RGBA", source.size)
+        for y in range(0, sheet.height, 32):
+            for x in range(0, sheet.width, 32):
+                sheet.paste((255, 128, 64, 255), (x + 8, y + 12, x + 24, y + 30))
+        delivery = self.delivery / name
+        sheet.save(delivery)
+        self.assertNotEqual(delivery.read_bytes(), original)
+        self.check_round_trip(delivery, master, mirror, tiled)
+        self.assertEqual(frozen.read_bytes(), original)
+
+    def check_round_trip(self, delivery, master, mirror, tiled):
         self.static_check()
-        paths = (self.master, self.mirror, self.tiled, self.catalogue)
+        paths = (master, mirror, tiled, self.catalogue)
         original = {p: p.read_bytes() for p in paths}
-        data = self.new.read_bytes()
-        self.assertIn("静态资产校验通过", self.cli(self.delivery))
+        data = delivery.read_bytes()
+        self.assertNotEqual(data, original[master])
+        self.assertIn("静态资产校验通过", self.cli(delivery))
         for path in paths[:3]:
             self.assertEqual(path.read_bytes(), data)
         expected = json.loads(original[self.catalogue])
-        expected[self.mirror.relative_to(self.game).as_posix()] = digest(data)
+        expected[mirror.relative_to(self.game).as_posix()] = digest(data)
         self.assertEqual(json.loads(self.catalogue.read_bytes()), expected)
         self.static_check()
 
@@ -188,11 +218,27 @@ class ArtImportTest(unittest.TestCase):
         self.assertIn(str(self.master.relative_to(self.repo)), output)
         self.assertNotIn(str(other.relative_to(self.repo)), output)
 
-    def test_frozen_prototype_is_read_only(self):
-        frozen = self.repo / PROTOTYPE / self.mirror.relative_to(self.game)
-        frozen.parent.mkdir(parents=True)
-        shutil.copy2(self.master, frozen)
-        self.assertIn("冻结原型", self.rejection(self.new))
+    def test_static_png_requires_authoritative_source_mirror_and_hash(self):
+        self.complete_assets()
+        key = "assets/sprites/hippo_base_sheet.png"
+        master = self.art / "美术精灵动画帧包/hippo_base_sheet.png"
+        mirror = self.game / key
+        master.unlink()
+        self.static_check("missing or linked PNG source")
+        master.symlink_to(mirror)
+        self.static_check("missing or linked PNG source")
+        master.unlink()
+        replacement = self.png(master, size=(192, 192)).read_bytes()
+        self.static_check("authoritative copy differs")
+        mirror.write_bytes(replacement)
+        self.static_check("damaged asset")
+        hashes = json.loads(self.catalogue.read_bytes())
+        hashes[key] = digest(replacement)
+        self.catalogue.write_text(json.dumps(hashes))
+        self.static_check()
+        del hashes[key]
+        self.catalogue.write_text(json.dumps(hashes))
+        self.static_check("untracked art")
 
     def test_static_check_failure_restores_every_written_file(self):
         # 小副本故意缺少完整 WAV 等静态依赖，写后真校验失败。

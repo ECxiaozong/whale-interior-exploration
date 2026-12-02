@@ -16,6 +16,15 @@ import wave
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent.parent
 ASSETS = ROOT / "assets"
+ART = REPO / "02_权威美术与音频资产"
+# Godot asset directory -> authoritative PNG directory, preserving subdirectories.
+PNG_PACKS = {
+    "sprites": ART / "美术精灵动画帧包",
+    "npc": ART / "NPC与Boss精灵动画帧包",
+    "environment": ART / "场景瓦片与视差背景包",
+    "vfx": ART / "特效粒子与UI像素资产包/vfx",
+    "ui": ART / "特效粒子与UI像素资产包/ui",
+}
 SAMPLE = ASSETS / "levels/whale_requiem.ldtk"
 FULL = REPO / "99_历史归档与废弃原型/LDtk_鲸魂曲大世界关卡工程/whale_requiem.ldtk"
 TILED_ROOT = ROOT.parent / "Tiled_鲸魂曲大世界关卡工程"
@@ -108,6 +117,14 @@ def check_assets():
     for name, expected in hashes.items():
         path = ROOT / name
         require(digest(path) == expected, f"damaged asset: {name}")
+        if path.suffix.lower() == ".png":
+            relative = path.relative_to(ASSETS)
+            pack = PNG_PACKS.get(relative.parts[0])
+            require(pack is not None and ".." not in relative.parts, f"unknown PNG source: {name}")
+            master = pack.joinpath(*relative.parts[1:])
+            require(master.resolve() == master and master.is_file(), f"missing or linked PNG source: {master}")
+            require(digest(master) == expected, f"authoritative copy differs: {master}")
+            continue
         master = original / name
         if path.suffix == ".gdshader":
             master = (original / "scripts/addon" if path.name.startswith("colorblind_") else shader_lib) / path.name
@@ -127,12 +144,12 @@ def check_assets():
             require(master.is_file() and digest(master) == expected, f"authoritative copy differs: {master}")
     for path in ASSETS.rglob("*"):
         require(not path.is_symlink(), f"symlink in assets: {path}")
-        if path.suffix in {".png", ".tres", ".gdshader"}:
-            require(str(path.relative_to(ROOT)) in hashes, f"untracked art: {path}")
+        if path.suffix.lower() in {".png", ".tres", ".gdshader"}:
+            require(path.relative_to(ROOT).as_posix() in hashes, f"untracked art: {path}")
     for folder in ("sprites", "npc", "vfx", "environment"):
         for src in (original / "assets" / folder).rglob("*"):
             if src.suffix in {".png", ".tres"}:
-                require(str(src.relative_to(original)) in hashes, f"missing source asset: {src}")
+                require(src.relative_to(original).as_posix() in hashes, f"missing source asset: {src}")
     shaders = sorted((ASSETS / "shaders").glob("[0-9][0-9]_*.gdshader"))
     require([p.name[:2] for p in shaders] == [f"{i:02}" for i in range(1, 9)], "eight room shaders")
     for shader in shaders[5:7]:
