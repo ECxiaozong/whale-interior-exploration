@@ -87,6 +87,22 @@ class App {
     this.notify('ready', { room: this.roomId, project: this.project.name });
     bridge?.send?.({ protocol: ATLAS_PROTOCOL, type: 'ready' });
   }
+  async loadSample(path, { openAdventure = false } = {}) {
+    const res = await fetch(path);
+    if (!res.ok) throw Error(`无法加载工程：${path}`);
+    const p = await res.json();
+    const errors = validateStructure(p);
+    if (errors.length) throw Error(errors.join('；'));
+    this.project = withWorldLayout(p);
+    this.history = new History();
+    this.overview = false;
+    this.roomId = this.project.rooms[0].id;
+    this.selected = null;
+    if (this.play.active) this.play.toggle();
+    this.fit();
+    this.updateUI();
+    if (openAdventure && isCampaign(this.project)) await this.openCampaign();
+  }
   async openCampaign(preview = false) {
     if (this.openingAdventure || this.adventure?.open) return;
     this.openingAdventure = true;
@@ -148,10 +164,15 @@ class App {
     if (progress === 1) this.camera = null;
     this.ui?.updateCanvasControls();
   }
+  panCanvas(dx, dy) {
+    this.camera = null;
+    this.view.x += dx;
+    this.view.y += dy;
+  }
   zoomCanvas(factor, x = this.canvas.clientWidth / 2, y = this.canvas.clientHeight / 2) {
     this.camera = null;
     const view = this.view;
-    const minimum = Math.min(0.25, this.overview ? view.zoom : 0.25);
+    const minimum = this.overview ? 0.05 : 0.25;
     const zoom = Math.max(minimum, Math.min(6, view.zoom * factor));
     view.x = x - ((x - view.x) * zoom) / view.zoom;
     view.y = y - ((y - view.y) * zoom) / view.zoom;

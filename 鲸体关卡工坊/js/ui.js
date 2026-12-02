@@ -136,7 +136,17 @@ export class UI {
     $('#campaignGo').onclick = () => {
       a.sfx.unlock();
       if (isCampaign(a.project)) a.openCampaign();
-      else window.open('?adventure=1', '_blank', 'noopener');
+      else
+        a.loadSample('samples/whale-requiem-full.whaleforge.json', { openAdventure: true }).catch(
+          (err) => a.toast(`无法切换完整版 · ${err.message}`),
+        );
+    };
+    $('#starterGo').onclick = (e) => {
+      if (!a.atlasActive) return;
+      e.preventDefault();
+      a.loadSample('samples/whale-starter.whaleforge.json').catch((err) =>
+        a.toast(`无法切换 5 房示范 · ${err.message}`),
+      );
     };
     $('#overview').onclick = () => a.setOverview(!a.overview);
     $('#sound').onclick = () => {
@@ -228,8 +238,7 @@ export class UI {
     };
     $('#grid').onchange = (e) => (a.grid = e.target.checked);
     $('#rulers').onchange = (e) => (a.rulers = e.target.checked);
-    $('#fit').onclick = () =>
-      a.play.active ? a.fit({ animate: true }) : a.setOverview(!a.overview);
+    $('#fit').onclick = () => a.fit({ animate: true });
     $('#zoomOut').onclick = () => a.zoomCanvas(1 / 1.25);
     $('#zoomIn').onclick = () => a.zoomCanvas(1.25);
     $('#assetsBtn').onclick = () => {
@@ -559,7 +568,7 @@ export class UI {
     const a = this.a;
     const zoom = a.view.zoom;
     const fit = $('#fit');
-    fit.title = a.overview || a.play.active ? '适应当前房间' : '适应全世界';
+    fit.title = a.overview ? '适应全图视野 (⌘0)' : '适应当前房间 (⌘0)';
     fit.setAttribute('aria-label', fit.title);
     const level = `${Math.round(zoom * 100)}%`;
     if (this.zoomLevel.textContent !== level) this.zoomLevel.textContent = level;

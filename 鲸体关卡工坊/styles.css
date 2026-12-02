@@ -401,6 +401,7 @@ main {
   position: relative;
   flex: 1;
   min-height: 0;
+  overscroll-behavior: none;
   background: radial-gradient(ellipse at center, #111827, #0b0f18);
 }
 canvas {
@@ -408,6 +409,7 @@ canvas {
   height: 100%;
   display: block;
   touch-action: none;
+  overscroll-behavior: none;
   image-rendering: pixelated;
 }
 .canvas-controls {

@@ -49,8 +49,8 @@
 
 ```atlas-widget
 plugin: whaleforge
-file: /Users/zongyi/Workspace/鲸鱼体内探索/鲸体关卡工坊/samples/whale-starter.whaleforge.json
-room: room_01_mouth
+file: /Users/zongyi/Workspace/鲸鱼体内探索/鲸体关卡工坊/samples/whale-requiem-full.whaleforge.json
+room: daybreak
 mode: edit
 ```
 

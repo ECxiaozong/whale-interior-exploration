@@ -277,6 +277,38 @@ test('Chromium · 启动、切换、八语、51 房绘制、39 音频解码、�
   }
   await page.keyboard.press('KeyC');
   assert.equal(await page.locator('#patterns').getAttribute('aria-pressed'), 'false');
+  // Verify MacBook trackpad two-finger pan, pinch-zoom (wheel+ctrlKey & WebKit gesture), and overview zoom-out.
+  const nav = await page.evaluate(() => {
+    const app = window.whaleForge;
+    const c = app.canvas;
+    const b = c.getBoundingClientRect();
+    const cx = b.left + b.width / 2;
+    const cy = b.top + b.height / 2;
+    app.fit();
+    const start = { ...app.view };
+    c.dispatchEvent(new WheelEvent('wheel', { deltaX: 48, deltaY: -32, clientX: cx, clientY: cy, bubbles: true, cancelable: true }));
+    const afterPan = { ...app.view };
+    c.dispatchEvent(new WheelEvent('wheel', { deltaY: -30, ctrlKey: true, clientX: cx, clientY: cy, bubbles: true, cancelable: true }));
+    const afterCtrlZoom = { ...app.view };
+    const gStart = new Event('gesturestart', { bubbles: true, cancelable: true });
+    Object.assign(gStart, { scale: 1, clientX: cx, clientY: cy });
+    c.dispatchEvent(gStart);
+    // Synthetic ctrl+wheel during an active WebKit gesture must not double-zoom.
+    c.dispatchEvent(new WheelEvent('wheel', { deltaY: -30, ctrlKey: true, clientX: cx, clientY: cy, bubbles: true, cancelable: true }));
+    const duringGestureWheel = { ...app.view };
+    const gChange = new Event('gesturechange', { bubbles: true, cancelable: true });
+    Object.assign(gChange, { scale: 1.5, clientX: cx, clientY: cy });
+    c.dispatchEvent(gChange);
+    const afterGesture = { ...app.view };
+    c.dispatchEvent(new Event('gestureend', { bubbles: true, cancelable: true }));
+    return { start, afterPan, afterCtrlZoom, duringGestureWheel, afterGesture };
+  });
+  assert.ok(Math.abs(nav.afterPan.x - (nav.start.x - 48)) < 1e-6);
+  assert.ok(Math.abs(nav.afterPan.y - (nav.start.y + 32)) < 1e-6);
+  assert.equal(nav.afterPan.zoom, nav.start.zoom);
+  assert.ok(nav.afterCtrlZoom.zoom > nav.afterPan.zoom * 1.2);
+  assert.equal(nav.duringGestureWheel.zoom, nav.afterCtrlZoom.zoom);
+  assert.ok(Math.abs(nav.afterGesture.zoom - Math.min(6, nav.afterCtrlZoom.zoom * 1.5)) < 1e-5);
   // A first update performed by the previous client skips the new asset path.
   // The local launcher must still boot and offer the same revision for repair.
   await page.route('**/assets/requiem/i18n_8lang.json', (r) => r.fulfill({ status: 404 }));

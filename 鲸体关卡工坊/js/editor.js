@@ -29,6 +29,9 @@ export class Editor {
     this.item = 'S';
     this.space = false;
     this.drag = null;
+    this.gesture = null;
+    this.pinch = null;
+    this.lastScreen = null;
     this.selection = null;
     this.clipboard = null;
     this.bind();
@@ -266,10 +269,22 @@ export class Editor {
     );
   }
   trackPointer(event) {
+    this.lastScreen = this.screenPoint(event);
     const point = this.point(event);
     this.a.renderer.pointer = { x: point.x * 16, y: point.y * 16, inside: true };
     this.a.ui?.updateCanvasControls();
     return point;
+  }
+  gestureAnchor(event) {
+    const { left, top } = this.canvas.getBoundingClientRect();
+    if (
+      Number.isFinite(event.clientX) &&
+      Number.isFinite(event.clientY) &&
+      (event.clientX !== 0 || event.clientY !== 0)
+    ) {
+      return { x: event.clientX - left, y: event.clientY - top };
+    }
+    return this.lastScreen || { x: this.canvas.clientWidth / 2, y: this.canvas.clientHeight / 2 };
   }
   bind() {
     const a = this.a,
@@ -281,7 +296,7 @@ export class Editor {
       if (a.play.active || ![0, 1, 2].includes(e.button) || this.drag) return;
       const label = e.button === 0 && a.renderer.labelAt(this.screenPoint(e));
       const target = label || this.roomAtPointer(e);
-      const pan = e.button === 1 || this.space || (a.overview && !target);
+      const pan = e.button === 1 || this.space || (e.button === 0 && !target);
       if (!pan && !target) return;
       a.camera = null;
       if (pan) {
@@ -459,13 +474,93 @@ export class Editor {
       'wheel',
       (e) => {
         e.preventDefault();
-        if (this.drag) return;
+        if (a.play.active || this.drag) return;
         const b = c.getBoundingClientRect();
-        a.zoomCanvas(Math.exp(-e.deltaY * 0.001), e.clientX - b.left, e.clientY - b.top);
+        const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? c.clientHeight : 1;
+        let dx = e.deltaX * scale;
+        let dy = e.deltaY * scale;
+        if (e.ctrlKey || e.metaKey) {
+          if (this.gesture) return;
+          const clamped = Math.max(-80, Math.min(80, dy));
+          a.zoomCanvas(Math.exp(-clamped * 0.01), e.clientX - b.left, e.clientY - b.top);
+        } else {
+          if (e.shiftKey && Math.abs(dx) < 0.01) {
+            dx = dy;
+            dy = 0;
+          }
+          a.panCanvas(-dx, -dy);
+        }
         this.trackPointer(e);
       },
       { passive: false },
     );
+    // Native macOS Safari / WKWebView trackpad pinch-to-zoom.
+    c.addEventListener(
+      'gesturestart',
+      (e) => {
+        e.preventDefault();
+        if (a.play.active || this.drag) return;
+        this.gesture = { scale: e.scale || 1 };
+      },
+      { passive: false },
+    );
+    c.addEventListener(
+      'gesturechange',
+      (e) => {
+        e.preventDefault();
+        if (a.play.active || this.drag || !this.gesture) return;
+        const scale = e.scale || 1;
+        const factor = scale / this.gesture.scale;
+        this.gesture.scale = scale;
+        if (!Number.isFinite(factor) || factor <= 0) return;
+        const anchor = this.gestureAnchor(e);
+        a.zoomCanvas(factor, anchor.x, anchor.y);
+      },
+      { passive: false },
+    );
+    const endGesture = (e) => {
+      e.preventDefault();
+      this.gesture = null;
+    };
+    c.addEventListener('gestureend', endGesture, { passive: false });
+    // Two-finger touch pinch + pan fallback for touchscreens / touch bridges.
+    const touchMetrics = (touches) => {
+      const [t0, t1] = touches;
+      const cx = (t0.clientX + t1.clientX) / 2;
+      const cy = (t0.clientY + t1.clientY) / 2;
+      const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+      return { cx, cy, dist };
+    };
+    c.addEventListener(
+      'touchstart',
+      (e) => {
+        if (a.play.active || e.touches.length !== 2) return;
+        e.preventDefault();
+        this.cancelDrag();
+        this.pinch = touchMetrics(e.touches);
+      },
+      { passive: false },
+    );
+    c.addEventListener(
+      'touchmove',
+      (e) => {
+        if (a.play.active || !this.pinch || e.touches.length !== 2) return;
+        e.preventDefault();
+        const next = touchMetrics(e.touches);
+        const b = c.getBoundingClientRect();
+        a.panCanvas(next.cx - this.pinch.cx, next.cy - this.pinch.cy);
+        if (this.pinch.dist > 8 && next.dist > 8) {
+          a.zoomCanvas(next.dist / this.pinch.dist, next.cx - b.left, next.cy - b.top);
+        }
+        this.pinch = next;
+      },
+      { passive: false },
+    );
+    const endPinch = (e) => {
+      if (e.touches.length < 2) this.pinch = null;
+    };
+    c.addEventListener('touchend', endPinch);
+    c.addEventListener('touchcancel', endPinch);
     window.addEventListener('keydown', (e) => {
       if (
         a.play.active ||
@@ -474,6 +569,21 @@ export class Editor {
         return;
       const key = e.key.toLowerCase();
       if (e.metaKey || e.ctrlKey) {
+        if (key === '=' || key === '+') {
+          e.preventDefault();
+          a.zoomCanvas(1.25);
+          return;
+        }
+        if (key === '-' || key === '_') {
+          e.preventDefault();
+          a.zoomCanvas(1 / 1.25);
+          return;
+        }
+        if (key === '0') {
+          e.preventDefault();
+          a.fit({ animate: true });
+          return;
+        }
         if (!a.overview && ((key === 'c' && this.copy()) || (key === 'v' && this.paste())))
           e.preventDefault();
         return;
