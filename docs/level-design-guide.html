@@ -97,7 +97,8 @@
   .table-wrap { overflow-x: auto; margin: 14px 0; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { background: var(--subtle); font-weight: 700; color: var(--text); font-size: 13px; }
+  th { background: var(--subtle); font-weight: 700; color: var(--text); font-size: 13px; white-space: nowrap; }
+  .print-only { display: none; }
   code {
     background: var(--subtle); color: #0f3d91; padding: 2px 6px; border-radius: 6px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
@@ -131,6 +132,46 @@
     .hero, section.card { padding: 18px 16px; }
     .topbar { padding: 8px 12px; }
   }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm 11mm 11mm 11mm; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { background: #ffffff; font-size: 12.2px; line-height: 1.52; }
+    .topbar, .lb, .screen-only { display: none !important; }
+    .print-only { display: inline !important; }
+    .container { max-width: none; padding: 0; }
+    .hero {
+      padding: 16px 18px; margin-bottom: 12px; box-shadow: none;
+      border: 1px solid #d5dfec; break-inside: avoid;
+    }
+    .hero h1 { font-size: 22px; margin-bottom: 6px; }
+    .hero p { font-size: 12.5px; }
+    .kpi-row { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .kpi { padding: 7px 10px; }
+    .kpi .k-num { font-size: 16px; }
+    .kpi .k-lbl { font-size: 11px; }
+    section.card {
+      padding: 13px 16px; margin-bottom: 11px; box-shadow: none;
+      border: 1px solid #d5dfec; break-inside: avoid; page-break-inside: avoid;
+    }
+    section.card h2 { font-size: 16px; margin-bottom: 7px; padding-bottom: 6px; }
+    .sec-num { width: 22px; height: 22px; font-size: 12px; }
+    .lead { font-size: 12.2px; margin: 5px 0 8px; }
+    .fig { margin: 8px 0; padding: 6px; break-inside: avoid; }
+    .fig img { max-height: 335px; width: auto; max-width: 100%; margin: 0 auto; }
+    #height .fig img, #density .fig img { max-height: 272px; }
+    .fig figcaption { font-size: 10.8px; margin-top: 4px; }
+    .ref-grid { grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .ref-grid .fig img { max-height: 170px; }
+    .table-wrap { overflow: visible; margin: 8px 0; }
+    table { min-width: 0; font-size: 11.6px; }
+    th, td { padding: 6px 8px; }
+    td:first-child, td:nth-child(3) { white-space: nowrap; }
+    .callout { padding: 8px 11px; margin: 8px 0; font-size: 11.8px; break-inside: avoid; }
+    .checklist { grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+    .checklist li { padding: 7px 10px; font-size: 11.6px; }
+    .chk-box { width: 14px; height: 14px; font-size: 10px; margin-top: 2px; color: transparent; }
+    #camera, #height, #workflow { break-before: page; page-break-before: always; }
+  }
 </style>
 </head>
 <body>
@@ -154,7 +195,7 @@
 
 <main class="container">
   <div class="hero">
-    <div class="hero-badge">全队统一地图语言 · 发群学习版（点击任意配图可放大）</div>
+    <div class="hero-badge">全队统一地图语言 · 发群学习版<span class="screen-only">（点击任意配图可放大）</span><span class="print-only"> · PDF 便携传阅版</span></div>
     <h1>《鲸魂曲》关卡设计与地图语言实战指南</h1>
     <p>融合 <strong>《Öoo》反编译实测数据</strong>、<strong>《Animal Well》信息设计原则</strong> 与当前 <strong>Godot 4.4.1 实机引擎规范</strong>，一页讲透怎么画出高级、耐玩、防偷鸡、零废图的鲸鱼体腔关卡。</p>
     <div class="kpi-row">
@@ -192,7 +233,7 @@
     <p class="lead">Godot 主工程当前采用 <strong><code>1024×576</code>（逻辑视野 <code>512×288</code>，2× 整数倍锐利像素）</strong>，1 屏 = <strong><code>32×18</code> 格</strong>。所有房间尺寸必须是 <code>32×18</code> 的整数倍，并配对 <code>camera_mode</code> 房间属性。</p>
     <figure class="fig">
       <img src="assets/guide/02_三种标准房型与镜头语言示意图.png" alt="三种标准房型与镜头语言示意图" />
-      <figcaption>三种标准房型与对应的 lock / follow / snap 镜头行为（点击放大查看细节）</figcaption>
+      <figcaption>三种标准房型与对应的 lock / follow / snap 镜头行为<span class="screen-only">（点击放大查看细节）</span></figcaption>
     </figure>
     <div class="table-wrap">
       <table>
@@ -248,8 +289,8 @@
   </section>
 
   <section class="card" id="checklist">
-    <h2><span class="sec-num">6</span>提审前 8 条房间自检清单（可点击打勾）</h2>
-    <p class="lead">每次画完一间新房准备 Git Push 前，点一遍下面 8 项，全绿即达标：</p>
+    <h2><span class="sec-num">6</span>提审前 8 条房间自检清单<span class="screen-only">（可点击打勾）</span></h2>
+    <p class="lead">每次画完一间新房准备 Git Push 前，<span class="screen-only">点一遍下面 8 项，全绿即达标：</span><span class="print-only">逐项核对以下 8 条，全部满足即达标：</span></p>
     <ul class="checklist" id="chkList">
       <li><span class="chk-box">✓</span><span><strong>拒绝 1 格薄框：</strong>外墙厚 3–5 格，标准谜题房开放面积控制在 25%–40%。</span></li>
       <li><span class="chk-box">✓</span><span><strong>房型尺寸规整：</strong>严格为 <code>32×18</code>、<code>64×18</code>/<code>96×18</code> 或 <code>32×36</code>/<code>64×36</code> 之一。</span></li>
