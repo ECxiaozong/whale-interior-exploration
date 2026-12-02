@@ -316,3 +316,49 @@ flowchart LR
 - [风险] 铁律 4·永远保留砍项缓冲带：小团队首作「如期交付 15 分钟高完成度精品 Demo」远胜「烂尾 5 小时大作」；进度紧张时优先砍房间数量，死保核心手感与结局反转高潮。 <!-- atlas:wf-rule-4 -->
 - [核心] 下一步落脚点·3 步跑起团队：① 开 30 分钟全员对齐会玩一遍六幕白金版或网页版统一预期；② 美术先出「口腔最小首屏定调包」替换进实机验收画风；③ 严格按「一幕（4–5 房）一盲测验收」节奏推进，绝不六幕同时铺开。 <!-- atlas:wf-next-steps -->
 
+# 视听实机展厅：预告片 · 互动官网 · 原声带 · 实机 GIF <!-- atlas:media-showcase-hall -->
+## 首曝预告片与 8 语种互动官网（点击直播 / 直览） <!-- atlas:hall-video-web -->
+![《鲸魂曲》60 秒 1080p 首曝预告片（含 00:38 镜中显骨反转与鲸吼）](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/01_WhaleRequiem_60s_Teaser_Trailer_1080p.mp4) <!-- atlas:media-trailer-mp4 -->
+
+```atlas-media
+kind: web
+file: /Users/zongyi/Workspace/鲸鱼体内探索/官网与宣发展示页/index.html
+poster: /Users/zongyi/Workspace/鲸鱼体内探索/叙事壁画与宣发资产包/store_capsules/steam_main_capsule_1232x706.png
+title: 《鲸魂曲》8 语种互动官网（内置视频 / 7 曲原声 / 51 房试玩）
+```
+
+```atlas-media
+kind: web
+file: /Users/zongyi/Workspace/鲸鱼体内探索/官网与宣发展示页/play.html
+poster: /Users/zongyi/Workspace/鲸鱼体内探索/Steam商店实机截图包/with_hud/01_mouth_first_contrast.png
+title: 《鲸魂曲》51 房网页版完整流程直接试玩（play.html）
+```
+
+## 《鲸魂曲》7 曲完整数字原声带试听台（点击即播） <!-- atlas:hall-ost-player -->
+![OST 01 · Daylight Through the Teeth（第一幕 口腔·齿间日光）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/01_Daylight_Through_the_Teeth.mp3) <!-- atlas:ost-track-01 -->
+
+![OST 02 · Acid Drip in the Belly（第二幕 胃袋·胃酸滴鸣）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/02_Acid_Drip_in_the_Belly.mp3) <!-- atlas:ost-track-02 -->
+
+![OST 03 · Wind Between the Ribs（第三幕 肺腔·肋间穿风）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/03_Wind_Between_the_Ribs.mp3) <!-- atlas:ost-track-03 -->
+
+![OST 04 · The Second Heartbeat（第四幕 心脏·第二重搏动）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/04_The_Second_Heartbeat.mp3) <!-- atlas:ost-track-04 -->
+
+![OST 05 · Dream Beneath the Mirror（第五幕 大脑·镜下之梦）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/05_Dream_Beneath_the_Mirror.mp3) <!-- atlas:ost-track-05 -->
+
+![OST 06 · Requiem Against the Tide（第六幕 鲸魂追逐·逆潮安魂曲）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/06_Requiem_Against_the_Tide.mp3) <!-- atlas:ost-track-06 -->
+
+![OST 07 · Morning Shore Epilogue（真结局 海岸破晓尾声）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/07_Morning_Shore_Epilogue.mp3) <!-- atlas:ost-track-07 -->
+
+## Steam 商店 6 段真像素实机循环 GIF（双击全分辨率灯箱） <!-- atlas:hall-gameplay-gifs -->
+![实机 GIF 01 · 口腔反差美学与手枪虾后坐力破障](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/gifs/01_mouth_contrast_and_shrimp_recoil.gif) <!-- atlas:gif-01 -->
+
+![实机 GIF 02 · 2×2 墙面材质矩阵（硬骨/脆石/柔肉/黏液）](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/gifs/02_wall_2x2_material_matrix_demo.gif) <!-- atlas:gif-02 -->
+
+![实机 GIF 03 · 河豚鼓气浮酸与破水跃升](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/gifs/03_puffer_acid_immunity_and_breach.gif) <!-- atlas:gif-03 -->
+
+![实机 GIF 04 · 章鱼吸附吊顶与 K17 重物锚定](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/gifs/04_octopus_ceiling_and_k17_anchor.gif) <!-- atlas:gif-04 -->
+
+![实机 GIF 05 · 第五幕大脑镜面反转（三动物灵显骨）](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/gifs/05_brain_mirror_spirits_to_skeletons.gif) <!-- atlas:gif-05 -->
+
+![实机 GIF 06 · 第六幕鲸魂 Boss 头部致命/躯干可穿追逐逃生](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/gifs/06_whale_ghost_boss_chase_escape.gif) <!-- atlas:gif-06 -->
+
