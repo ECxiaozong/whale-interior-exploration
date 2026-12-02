@@ -36,7 +36,29 @@ const SPIRITS := {
 	"puffer":preload("res://assets/npc/spirits_and_skeletons/puffer_spirit.tres"),
 	"octopus":preload("res://assets/npc/spirits_and_skeletons/octopus_spirit.tres")
 }
-var grid := Grid.new()
+# Tiled 压力板在运行时使用 Plate。颜色 alpha 是每种机关的峰值亮度。
+const GLOW_COLORS := {
+	"Altar": Color(0.74, 1.0, 0.96, 0.34),
+	"Orange": Color(1.0, 0.39, 0.15, 0.44),
+	"PurpleCandle": Color(0.50, 0.25, 0.69, 0.17),
+	"Plate": Color(0.30, 0.68, 0.57, 0.16),
+	"Salt": Color(1.0, 0.91, 0.71, 0.23),
+	"HeavyAnchor": Color(0.98, 0.75, 0.55, 0.21),
+}
+const UNLIT_CANDLE_SCALE := 0.32
+const LIT_CANDLE := Color(0.78, 0.45, 1.0, 0.76)
+const ACTIVE_PLATE := Color(0.40, 1.0, 0.77, 0.53)
+
+class PropGlow extends Sprite2D:
+	var phase := 0.0
+
+	func _process(dt: float) -> void:
+		phase = fmod(phase + dt * 2.2, TAU)
+		modulate.a = 0.88 + 0.12 * sin(phase)
+
+var glow_texture: ImageTexture
+var additive: CanvasItemMaterial
+var grid: Grid
 var backdrop: Node2D
 var level: Dictionary
 var settings: Dictionary
@@ -57,7 +79,10 @@ func clear_contents() -> void:
 	entry_shaft = null
 	for child in get_children():
 		child.free()
-	grid = Grid.new()
+	grid = null
+	glow_texture = null
+	additive = null
+	player = null
 	backdrop = null
 	ghost = null
 	entities.clear()
@@ -90,6 +115,7 @@ func build(data: Dictionary, hero, oranges: Dictionary) -> void:
 			child.scroll_scale.y = 1.0
 			child.repeat_times = repeats
 	add_child(backdrop)
+	grid = Grid.new()
 	add_child(grid)
 	for layer in data.layerInstances:
 		if layer.__identifier in ["Terrain","Fluids","FakeWall"]:
@@ -98,6 +124,11 @@ func build(data: Dictionary, hero, oranges: Dictionary) -> void:
 			var offset := Vector2(layer.get("__pxTotalOffsetX",0),layer.get("__pxTotalOffsetY",0))
 			for ent in layer.entityInstances:
 				make_entity(ent,offset)
+
+	# Grid preallocates both layers, including when a room omits an empty layer.
+	for tiles in [grid.terrain, grid.fluids]:
+		if tiles.get_parent() == null:
+			grid.add_child(tiles)
 
 func make_entity(e: Dictionary, offset: Vector2) -> void:
 	var kind := str(e.__identifier)
@@ -164,6 +195,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	add_child(node)
 	if PROP_KIND.has(kind):
 		prop(node,PROP_KIND[kind],str(f.get("direction","")).to_lower() if kind == "Spike" else "",size)
+	if GLOW_COLORS.has(kind):
+		attach_glow(node, kind, size)
 	match kind:
 		"Gate","HeavyAnchor","Crate":
 			node.set_meta("surface","hard_rough")
@@ -208,6 +241,60 @@ func prop(node: Node2D, id: String, state: String, size: Vector2) -> void:
 	art.scale = size / Vector2(box[2],box[3])
 	node.add_child(art)
 
+func additive_material() -> CanvasItemMaterial:
+	if additive == null:
+		additive = CanvasItemMaterial.new()
+		additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return additive
+
+func attach_glow(node: Node2D, kind: String, size: Vector2) -> void:
+	if glow_texture == null:
+		var img := Image.create(33, 33, false, Image.FORMAT_RGBA8)
+		for y in img.get_height():
+			for x in img.get_width():
+				var distance := Vector2(x - 16, y - 16).length() / 16.0
+				var falloff := maxf(0.0, 1.0 - distance)
+				img.set_pixel(x, y, Color(1, 1, 1, falloff * falloff))
+		glow_texture = ImageTexture.create_from_image(img)
+	var glow := PropGlow.new()
+	glow.name = "Glow"
+	glow.texture = glow_texture
+	glow.material = additive_material()
+	glow.self_modulate = GLOW_COLORS[kind]
+	glow.phase = fmod(node.position.x + node.position.y, TAU)
+	glow.scale = (size + Vector2(24, 24)) / glow_texture.get_size()
+	if kind == "PurpleCandle":
+		glow.position.y = -0.30 * size.y
+		glow.scale *= UNLIT_CANDLE_SCALE
+	elif kind == "Plate":
+		glow.position.y = 0.32 * size.y
+		glow.scale.y *= 0.44
+	# Draw the halo behind the prop art, on the same side of the terrain.
+	node.add_child(glow)
+	node.move_child(glow, 0)
+
+func pixel_burst(parent: Node2D, point: Vector2, tint: Color, lift: float) -> void:
+	var sparks := CPUParticles2D.new()
+	sparks.emitting = false
+	sparks.one_shot = true
+	sparks.amount = 8
+	sparks.lifetime = 0.38
+	sparks.explosiveness = 1.0
+	sparks.direction = Vector2.UP
+	sparks.spread = 72.0
+	sparks.initial_velocity_min = 12.0
+	sparks.initial_velocity_max = 32.0
+	sparks.gravity = Vector2(0, lift)
+	sparks.scale_amount_min = 1.0
+	sparks.scale_amount_max = 2.0
+	sparks.color = tint
+	sparks.material = additive_material()
+	sparks.position = point
+	sparks.z_index = 1
+	parent.add_child(sparks)
+	sparks.finished.connect(sparks.queue_free)
+	sparks.emitting = true
+
 func disable(node: CollisionObject2D) -> void:
 	node.hide()
 	node.collision_layer = 0
@@ -226,6 +313,12 @@ func on_shot(target: Object, _point: Vector2) -> void:
 	elif target.get_meta("kind","") == "PurpleCandle":
 		var f: Dictionary = target.get_meta("fields")
 		var ch := str(f.channel)
+		if target.get_meta("lit", false):
+			return
+		var glow := target.get_node("Glow") as Sprite2D
+		glow.scale /= UNLIT_CANDLE_SCALE
+		glow.self_modulate = LIT_CANDLE
+		pixel_burst(target, glow.position, LIT_CANDLE, -12.0)
 		target.set_meta("lit", true)
 		target.get_node("Art").region_rect.position.x = 16
 		player.sound("shrimp_ignite_candle")
@@ -278,8 +371,10 @@ func spawn_ghost(speed: float) -> void:
 	add_child(ghost)
 
 func _process(dt: float) -> void:
-	if is_instance_valid(player) and grid.fake_walls != null and not grid.fake_cells.is_empty():
-		var c := Vector2i(floori(player.position.x / 16.0), floori((player.position.y - 8.0) / 16.0))
+	if is_instance_valid(player) and grid != null and grid.fake_walls != null and not grid.fake_cells.is_empty():
+		var walls := grid.fake_walls
+		var center: Vector2 = player.body_rect().get_center()
+		var c := walls.local_to_map(walls.to_local(center))
 		var inside := false
 		for dx in [-1, 0, 1]:
 			for dy in [-1, 0, 1]:
@@ -288,7 +383,8 @@ func _process(dt: float) -> void:
 					break
 			if inside:
 				break
-		grid.fake_walls.modulate.a = move_toward(grid.fake_walls.modulate.a, 0.25 if inside else 1.0, dt * 4.5)
+		var target_alpha := 0.25 if inside else 1.0
+		walls.modulate.a = lerpf(walls.modulate.a, target_alpha, 1.0 - exp(-9.0 * dt))
 	if not is_instance_valid(backdrop) or not level.has("pxHei"):
 		return
 	var cam := get_viewport().get_camera_2d()
@@ -373,10 +469,12 @@ func update_gates() -> void:
 			if body == player or body.is_in_group("bone_box"):
 				down = true
 				break
-		if down and not plate.get_meta("down",false):
-			player.sound("plate_press")
-		plate.set_meta("down",down)
-		plate.modulate = Color("#a5edc7") if down else Color.WHITE
+		if down != bool(plate.get_meta("down", false)):
+			if down:
+				player.sound("plate_press")
+			plate.set_meta("down", down)
+			plate.get_node("Glow").self_modulate = ACTIVE_PLATE if down else GLOW_COLORS.Plate
+			plate.get_node("Art").modulate = Color("#a5edc7") if down else Color.WHITE
 		if down:
 			var f: Dictionary = plate.get_meta("fields")
 			var key := "gate:"+str(f.linked_gate.entityIid) if f.linked_gate is Dictionary else "channel:"+str(f.channel)
@@ -384,10 +482,12 @@ func update_gates() -> void:
 	for gate in by_kind.get("Gate",[]):
 		var f: Dictionary = gate.get_meta("fields")
 		var count := int(counts.get("gate:"+str(gate.get_meta("iid")),0))+int(counts.get("channel:"+str(f.channel),0))
-		var open := channels.has(str(f.channel)) or count >= int(f.requires_plates)
+		var required := int(f.requires_plates)
+		var open := channels.has(str(f.channel)) or (required > 0 and count >= required)
 		if open == gate.visible:
 			if open:
 				player.sound("gate_open")
+				pixel_burst(self, gate.position, Color(0.81, 0.93, 0.87, 0.65), 86.0)
 			gate.visible = not open
 			gate.collision_layer = 0 if open else 1
 
