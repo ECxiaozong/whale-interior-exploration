@@ -126,7 +126,8 @@ static func material_ids(doc: Dictionary) -> Dictionary:
 		for layer in kinds:
 			var key := "terrain_kind" if layer == "Terrain" else "fluid_kind"
 			if props.has(key):
-				if not integer(props[key]) or props[key] < 1 or props[key] > 6:
+				var max_kind := 7 if layer == "Terrain" else 6
+				if not integer(props[key]) or props[key] < 1 or props[key] > max_kind:
 					return {}
 				kinds[layer][int(tile.id)] = int(props[key])
 	return kinds

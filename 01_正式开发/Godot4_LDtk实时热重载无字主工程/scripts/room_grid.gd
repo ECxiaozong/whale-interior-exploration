@@ -2,15 +2,15 @@ extends Node2D
 const TILESET := preload("res://assets/environment/tilesets/wall_2x2_tileset.tres")
 const PATTERN := preload("res://assets/shaders/colorblind_pattern_overlay.gdshader")
 const FX := preload("res://scripts/pixel_fx.gd")
-const GROUPS := ["","hard_bone","brittle_rock","soft_flesh","mucus","one_way","exit_teeth"]
-const MATERIALS := ["","hard_rough","hard_smooth","soft_rough","soft_smooth","hard_rough","hard_rough"]
+const GROUPS := ["","hard_bone","brittle_rock","soft_flesh","mucus","one_way","exit_teeth","hard_smooth_wall"]
+const MATERIALS := ["","hard_rough","hard_smooth","soft_rough","soft_smooth","hard_rough","hard_rough","hard_smooth"]
 const OFFSETS := [Vector2i.UP,Vector2i(1,-1),Vector2i.RIGHT,Vector2i(1,1),
 	Vector2i.DOWN,Vector2i(-1,1),Vector2i.LEFT,Vector2i(-1,-1)]
 const BITS := [TileSet.CELL_NEIGHBOR_TOP_SIDE,TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER,
 	TileSet.CELL_NEIGHBOR_RIGHT_SIDE,TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER,
 	TileSet.CELL_NEIGHBOR_BOTTOM_SIDE,TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER,
 	TileSet.CELL_NEIGHBOR_LEFT_SIDE,TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER]
-const PANEL := [0,0,2,1,3,0,0]
+const PANEL := [0,0,2,1,3,0,0,2]
 static var atlas_masks := {}
 
 static func index_tiles() -> void:

@@ -4,7 +4,7 @@
   "width": 32,
   "infinite": false,
   "nextlayerid": 5,
-  "nextobjectid": 12,
+  "nextobjectid": 13,
   "orientation": "orthogonal",
   "renderorder": "right-down",
   "tileheight": 16,
@@ -1506,6 +1506,31 @@
             }
           ],
           "gid": 769
+        },
+        {
+          "id": 12,
+          "name": "沉船残板旁的旧锚",
+          "type": "HeavyAnchor",
+          "class": "重锚",
+          "x": 176,
+          "y": 256,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "a1_01_early_anchor"
+            },
+            {
+              "name": "is_final",
+              "type": "bool",
+              "value": false
+            }
+          ],
+          "gid": 905
         }
       ]
     },
