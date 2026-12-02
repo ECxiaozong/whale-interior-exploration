@@ -167,6 +167,7 @@
     <button class="nav-btn" data-sec="git">☁️ Git 4词 & 排错急救箱</button>
     <button class="nav-btn" data-sec="setup">📦 3软件下载 & 领地分工</button>
     <div class="side-foot">
+      <a href="level-design-guide.html" style="background:var(--primary-bg);">📖 关卡设计实战指南（发群必读）→</a>
       <a href="https://github.com/ECxiaozong/whale-interior-exploration" target="_blank">🔗 打开 GitHub 开源仓库 ↗</a>
       <a href="https://github.com/ECxiaozong/whale-interior-exploration/invitations" target="_blank">🔑 接受仓库协作者邀请 ↗</a>
     </div>
@@ -199,14 +200,25 @@
           <div><b>两条救命铁律：</b>① 点顶部 <span class="kbd">视图 → 吸附 → 吸附到网格</span>，拖任何东西都会「咔哒」精准卡进 16×16 格子！② <b>千万别从右下角「机关道具」刷机关</b>（那是纯死图），必须点右上角 <b>机关与实体</b> 层再从左侧 <b>常用预设模板/</b> 拖进来！</div>
         </div>
         <div class="card searchable" style="margin-bottom:14px;border-color:#c8defe;background:#f8fbff;">
-          <h3>📏 关卡高度分层标尺（对齐 32×18 整屏视野 · 1 格 = 16px） <span class="badge">搭关必看</span></h3>
+          <h3>🐋 地图设计黄金法则（Öoo × Animal Well 实测提炼 · 告别空方盒！） <span class="badge g">核心心法</span> <a href="level-design-guide.html" style="margin-left:auto;font-size:12.5px;color:var(--primary);text-decoration:none;font-weight:700;">📖 打开图文完整实战指南 →</a></h3>
+          <div style="margin:8px 0 12px;border:1px solid #dbe4f0;border-radius:10px;overflow:hidden;background:#f6f8fb;">
+            <img src="assets/carving_before_after.png" alt="薄框方盒 vs 实心雕洞 A1_01 实机对比" style="display:block;width:100%;height:auto;image-rendering:pixelated;" />
+          </div>
+          <ul>
+            <li><b>1. 实心岩体雕洞（减法，不是画 1 格薄框！）</b>：先铺 3–5 格厚岩壁再用橡皮「挖洞」，<b>标准谜题房开放面积压在 25%–40%</b>（参考样板 <code>A1_01.tmj</code> 为 37.5%，大厅/Boss 房 50%–60%）；厚岩体天然形成鲸鱼溶洞压迫感，也最适合藏 <code>伪装假墙</code> 密室！</li>
+            <li><b>2. 只用 3 种规整房型</b>（全是单屏 <code>32×18</code> 整数倍）：<b>标准房 <code>32×18</code></b>（占 75–80%，解谜/教学）、<b>横向长廊 <code>64×18 / 96×18</code></b>（赶路/风道/鲸魂追逐）、<b>竖井大厅 <code>32×36 / 64×36</code></b>（食道深井/肺风/奇观）。</li>
+            <li><b>3. 镜头即信息边界（<code>camera_mode</code> 房间属性）</b>：在 <span class="kbd">地图 → 地图属性</span> 设置 <code>camera_mode</code>：<b><code>lock</code></b>（单屏锁死，逼玩家扫遍全屏找秘密）、<b><code>snap</code></b>（Öoo 式屏格硬切，带 <code>y-1</code> 防抖，适合大溶洞）、<b><code>follow</code></b>（平滑跟随，适合长廊与追逐）、<b><code>auto</code></b>（默认自动）。</li>
+            <li><b>4. Öoo 黄金密度红线</b>：<b>1 屏 = 1 个核心决策点</b>（复习 2 个、高潮 ≤ 3 个）；存档/安全落脚点 <b>≤ 1 屏</b>；<b>75% 钥匙与锁同屏或相邻 1 屏</b>；每 <b>5–7 屏</b>必藏 1 处 K14 假墙（给橘子或捷径）；20 天冲刺目标 <b>30–48 个精品有效屏</b>（每幕 5–8 屏，零水房，环状拓扑留 ≥2 条回程捷径）。</li>
+          </ul>
+        </div>
+        <div class="card searchable" style="margin-bottom:14px;border-color:#c8defe;background:#f8fbff;">
+          <h3>📏 4 档跳跃高度分层标尺（对齐 32×18 整屏视野 · 1 格 = 16px） <span class="badge">搭关必看</span></h3>
           <ul>
             <li><b>L0 本体普通跳（极限 3.0 格）</b> → 建台高度 <b>2 格</b>（断崖 ≤ 4 格），基础通行无技能锁；</li>
             <li><b>L1 跳 + 空中打 1 枪虾（极限 6.0 格）</b> → 建台高度 <b>4–5 格</b>（断崖 6–7 格），强制手枪虾能力锁；</li>
-            <li><b>L2 打硬地(5格) + 打空气(3格)（极限 8.0 格）</b> → 建台高度 <b>7 格</b>，专考 <b>知识锁 K3</b> 隐藏高台；</li>
+            <li><b>L2 打硬地(5格) + 打空气(3格)（极限 8.0 格）</b> → 建台高度 <b>7 格</b>，专考 <b>知识锁 K3</b> 隐藏高台（如 <code>A1_01</code> 上层骨龛）；</li>
             <li><b>L3 河豚起浮/乘风 或 章鱼爬墙</b> → 建台高度 <b>9 格以上</b>（防虾炮 Z 字蹬偷鸡：章鱼专属墙请用<b>软肉墙</b>，或将井宽拉到 ≥ 7 格！）；</li>
             <li><b>⚠️ 避开临界高度</b>：不要建刚好 3 / 6 / 8 格的平台，留 1 格容错既不卡脚又绝不被低阶能力逃课！</li>
-            <li><b>🐋 打破死板小方盒！</b>：房间<b>绝不必</b>都是 32×18 矩形！随时用 <span class="kbd">地图 → 调整地图大小</span> 拉成 <b>64×18 长廊 / 32×36 深渊竖井 / 96×36 整幕大溶洞</b>，用厚实高低起伏的骨壁/肉壁雕出天然鲸鱼体腔，Godot 相机会自动丝滑跟随！</li>
           </ul>
         </div>
         <div class="grid-2">
@@ -355,7 +367,8 @@
               <li><b>三能力全开</b>：免跑图直接同时测试手枪虾 + 河豚 + 章鱼</li>
               <li><b>瞄准模式</b>：一键对比 <b>键盘 8 向（默认）</b> 与 <b>鼠标左键指向</b></li>
               <li><b>河豚平移</b>：一键对比 <b>可缓移</b> 与 <b>禁平移（12/2 新案）</b></li>
-              <li><b>视野比例</b>：一键切换 <b>整屏 32×18（新默认 · 对齐 Tiled 单屏房！）</b> / 适中 26×15 / 特写 20×11</li>
+              <li><b>视野比例</b>：一键切换 <b>整屏 32×18（新默认 · 2x 整数倍锐利像素）</b> / 适中 26×15 / 特写 20×11</li>
+              <li><b>镜头模式预览</b>：一键切 <b>房间默认(auto)</b> / <b>强锁(lock)</b> / <b>Öoo 屏格硬切(snap)</b> / <b>平滑跟随(follow)</b>，搭大房时当场对比手感！</li>
               <li><b>🎛️ 手感调参（边玩边调！）</b>：点击「手感调参」可实时微调 14 项跳跃/移速/重力/虾反冲/河豚慢落/章鱼爬速，满意后点 <b>「复制当前手感 JSON」</b> 发群即可全队锁死手感！</li>
               <li>点下方任意房间秒飞该关，再按 <span class="kbd">Tab / F1 / Esc</span> 关掉继续玩</li>
             </ul>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《鲸魂曲》关卡设计与地图语言实战指南</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --subtle: #f1f4f9;
+    --border: #e3e8f0;
+    --text: #182230;
+    --muted: #5b6b82;
+    --primary: #1a66e5;
+    --primary-bg: #edf4ff;
+    --green: #0f8a5f;
+    --green-bg: #e8f8f1;
+    --amber: #b8620a;
+    --amber-bg: #fff5e8;
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+    --red: #c93b3b;
+    --red-bg: #fff0f0;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 6px 18px rgba(16,24,40,.04);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+  }
+  .topbar-inner {
+    max-width: 1040px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 15px; }
+  .brand img { width: 30px; height: 30px; object-fit: cover; object-position: 0 0; image-rendering: pixelated; border-radius: 8px; border: 1px solid var(--border); background: var(--primary-bg); }
+  .toc-links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .toc-links a {
+    text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 5px 10px; border-radius: 999px; transition: .15s;
+  }
+  .toc-links a:hover { background: var(--subtle); color: var(--text); }
+  .toc-links a.back-btn { background: var(--primary-bg); color: var(--primary); }
+  .container { max-width: 1040px; margin: 0 auto; padding: 28px 18px 72px; }
+  .hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f6ff 100%);
+    border: 1px solid var(--border); border-radius: 20px; padding: 30px 28px;
+    box-shadow: var(--shadow); margin-bottom: 24px;
+  }
+  .hero-badge {
+    display: inline-block; background: var(--primary-bg); color: var(--primary);
+    font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
+  }
+  .hero h1 { margin: 0 0 10px; font-size: clamp(22px, 3.6vw, 32px); line-height: 1.28; letter-spacing: -.3px; }
+  .hero p { margin: 0; color: var(--muted); font-size: 15px; max-width: 780px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-top: 20px; }
+  .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .kpi .k-num { font-size: 20px; font-weight: 800; color: var(--primary); }
+  .kpi .k-lbl { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  section.card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 26px 26px; margin-bottom: 22px; box-shadow: var(--shadow);
+  }
+  section.card h2 {
+    margin: 0 0 10px; font-size: 21px; display: flex; align-items: center; gap: 10px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .sec-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 8px; background: var(--primary); color: #fff;
+    font-size: 14px; font-weight: 800; flex-shrink: 0;
+  }
+  .lead { color: var(--muted); font-size: 14.5px; margin: 10px 0 16px; }
+  .fig {
+    margin: 16px 0; background: var(--subtle); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px; text-align: center;
+  }
+  .fig img {
+    width: 100%; height: auto; display: block; border-radius: 10px; cursor: zoom-in;
+    border: 1px solid rgba(16,24,40,.06); background: #fff;
+  }
+  .fig figcaption { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
+  .table-wrap { overflow-x: auto; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--subtle); font-weight: 700; color: var(--text); font-size: 13px; }
+  code {
+    background: var(--subtle); color: #0f3d91; padding: 2px 6px; border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+  }
+  .callout {
+    border-radius: 12px; padding: 13px 16px; margin: 14px 0; font-size: 14px;
+    border-left: 4px solid var(--primary); background: var(--primary-bg); color: #163a70;
+  }
+  .callout.warn { border-left-color: var(--red); background: var(--red-bg); color: #7f1d1d; }
+  .callout.ok { border-left-color: var(--green); background: var(--green-bg); color: #0b533a; }
+  .checklist { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; }
+  .checklist li {
+    background: var(--subtle); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 14px; font-size: 13.8px; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .chk-box {
+    width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--primary);
+    flex-shrink: 0; margin-top: 3px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    background: #fff; font-size: 12px; font-weight: 900; color: #fff;
+  }
+  .checklist li.done .chk-box { background: var(--green); border-color: var(--green); }
+  .checklist li.done span { text-decoration: line-through; color: var(--muted); }
+  /* Lightbox */
+  .lb {
+    position: fixed; inset: 0; z-index: 100; background: rgba(15,23,42,.86);
+    display: none; align-items: center; justify-content: center; padding: 18px; cursor: zoom-out;
+  }
+  .lb.open { display: flex; }
+  .lb img { max-width: 96vw; max-height: 92vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.45); background: #fff; }
+  @media (max-width: 640px) {
+    .hero, section.card { padding: 18px 16px; }
+    .topbar { padding: 8px 12px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/hippo_base_sheet.png" alt="小河马" />
+      <span>《鲸魂曲》关卡设计实战指南</span>
+    </a>
+    <nav class="toc-links">
+      <a href="#carving">1. 雕洞心法</a>
+      <a href="#camera">2. 房型与镜头</a>
+      <a href="#height">3. 四档高度</a>
+      <a href="#density">4. 拓扑与密度</a>
+      <a href="#workflow">5. Tiled 落地</a>
+      <a href="#checklist">6. 提审自检</a>
+      <a class="back-btn" href="index.html">← 回到开发速查</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <div class="hero">
+    <div class="hero-badge">全队统一地图语言 · 发群学习版（点击任意配图可放大）</div>
+    <h1>《鲸魂曲》关卡设计与地图语言实战指南</h1>
+    <p>融合 <strong>《Öoo》反编译实测数据</strong>、<strong>《Animal Well》信息设计原则</strong> 与当前 <strong>Godot 4.4.1 实机引擎规范</strong>，一页讲透怎么画出高级、耐玩、防偷鸡、零废图的鲸鱼体腔关卡。</p>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k-num">25%–40%</div><div class="k-lbl">标准谜题房开放面积（实心雕洞）</div></div>
+      <div class="kpi"><div class="k-num">32 × 18 格</div><div class="k-lbl">单屏视野（1024×576 整数倍 2×）</div></div>
+      <div class="kpi"><div class="k-num">30–48 屏</div><div class="k-lbl">20 天正常结局冲刺精品体量</div></div>
+      <div class="kpi"><div class="k-num">4 档标尺</div><div class="k-lbl">L0=2 / L1=4-5 / L2=7 / L3=9+ 格</div></div>
+    </div>
+  </div>
+
+  <section class="card" id="carving">
+    <h2><span class="sec-num">1</span>从「1 格薄框方盒」转向「实心岩体雕洞」</h2>
+    <p class="lead">《Öoo》全图反编译实测：有墙的屏里<strong>开放面积中位数仅 25%</strong>、墙厚中位数 4 格、通道约 6 格。优秀的洞穴不是画四条 1 格边框「框出来的」，而是先刷满厚岩壁再用橡皮「雕出来的」。</p>
+    <figure class="fig">
+      <img src="assets/guide/01_薄框方盒_vs_实心雕洞实机对比.png" alt="A1_01 薄框方盒 vs 实心雕洞实机对比" />
+      <figcaption>左：旧版 1 格薄框方盒（空旷无包裹感）；右：重雕后的正式样板房 A1_01（37.5% 开放面积 + L2 骨龛 + K14 假墙密室）</figcaption>
+    </figure>
+    <div class="callout ok">
+      <strong>雕洞三条铁律：</strong>① 标准谜题房开放面积控制在 <strong>25%–40%</strong>（大厅 / Boss 房 50%–60%）；② 外墙与穹顶保留 <strong>3–5 格厚度</strong> 并雕出自然拱顶；③ 利用厚岩体在角落顺手挖 1–2 格暗道，盖上 <code>伪装假墙</code> 图层即可藏密室。
+    </div>
+    <div class="ref-grid">
+      <figure class="fig" style="margin:0;">
+        <img src="assets/guide/ref_ooo_outline.png" alt="Öoo 全图轮廓拆解" />
+        <figcaption>参考拆解：Öoo 横向根系轮廓（33×34 屏中仅约 1/3 有岩壁，全靠实心雕洞撑起节奏）</figcaption>
+      </figure>
+      <figure class="fig" style="margin:0;">
+        <img src="assets/guide/ref_aw_grid.png" alt="Animal Well 16x16 房间网格" />
+        <figcaption>参考拆解：Animal Well 16×16 满格环面棋盘（规则单屏降低空间记忆负担）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="card" id="camera">
+    <h2><span class="sec-num">2</span>只用 3 种规整房型 + 镜头即信息设计</h2>
+    <p class="lead">Godot 主工程当前采用 <strong><code>1024×576</code>（逻辑视野 <code>512×288</code>，2× 整数倍锐利像素）</strong>，1 屏 = <strong><code>32×18</code> 格</strong>。所有房间尺寸必须是 <code>32×18</code> 的整数倍，并配对 <code>camera_mode</code> 房间属性。</p>
+    <figure class="fig">
+      <img src="assets/guide/02_三种标准房型与镜头语言示意图.png" alt="三种标准房型与镜头语言示意图" />
+      <figcaption>三种标准房型与对应的 lock / follow / snap 镜头行为（点击放大查看细节）</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>标准房型</th><th>尺寸（格）</th><th>建议占比</th><th><code>camera_mode</code></th><th>设计意图与典型场景</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1. 标准单屏房</strong></td><td><code>32×18</code></td><td><strong>75%–80%</strong></td><td><code>"lock"</code></td><td>视野 = 谜题边界，进房 1 秒看全机关与可疑墙体。用于机制教学、知识锁谜题、隐藏密室。</td></tr>
+          <tr><td><strong>2. 横向长廊</strong></td><td><code>64×18</code> / <code>96×18</code></td><td><strong>10%–15%</strong></td><td><code>"follow"</code></td><td>平滑阻尼跟随（speed=9.0），保持高速连招流畅。用于风道冲刺、跨区过渡、第六幕逃亡追逐。</td></tr>
+          <tr><td><strong>3. 竖井 / 大厅</strong></td><td><code>32×36</code> / <code>64×36</code></td><td><strong>~10%</strong></td><td><code>"snap"</code></td><td>Öoo 式 32×18 整屏硬切（含 <code>y-1</code> 防抖偏置，踩边界不闪屏）。用于食道深井、肺部气流井、鲸脑奇观。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>实机试手感提示：</strong>打开 Godot 试玩时按 <code>Tab</code> 或 <code>F1</code>，点击调试面板里的「镜头」按钮即可在运行中实时切换 <code>默认 / lock / snap / follow</code> 对比效果！
+    </div>
+  </section>
+
+  <section class="card" id="height">
+    <h2><span class="sec-num">3</span>四档跳跃高度分层标尺（防擦边 &amp; 防偷鸡）</h2>
+    <p class="lead">每一档能力都对应不可越级的地形标尺。把平台建在「舒适余量高度」上，既让拥有该能力的玩家跳得干脆利落，又能彻底杜绝低阶能力偷鸡。</p>
+    <figure class="fig">
+      <img src="assets/guide/03_四档跳跃高度分层标尺与防偷鸡示意图.png" alt="四档跳跃高度分层标尺与防偷鸡示意图" />
+      <figcaption>按 16×16 格精确绘制的四档标尺：红色横线标记的 3 / 6 / 8 格为严禁建造的极限擦边高度</figcaption>
+    </figure>
+    <div class="callout warn">
+      <strong>防偷鸡三条底线：</strong>① 严禁建造刚好 <strong>3 / 6 / 8 格</strong> 的临界台；② L2（7 格高台）若不想被玩家用 K3 二段虾炮上去，把起跳地面从硬骨（1号砖）换成 <strong>柔肉（3号砖）</strong> 即可无反冲；③ L3（9+ 格）章鱼竖井画 <strong>柔肉墙（3号砖）</strong> 或保证 <strong>井宽 ≥ 7 格</strong>，河豚区配 <strong>黏液墙（4号砖）</strong>，彻底堵死虾炮 Z 字蹬逃课。
+    </div>
+  </section>
+
+  <section class="card" id="density">
+    <h2><span class="sec-num">4</span>六幕环状拓扑、20 天体量预算与 Öoo 密度红线</h2>
+    <p class="lead">对照 20 天冲刺正常结局的实际研发周期，我们拒绝画空旷水房，锁定 <strong>30–48 个高密度有效屏（每幕 5–8 屏精品）</strong>，并把六大鲸鱼器官连成至少带 2 条回程捷径的环状网。</p>
+    <figure class="fig">
+      <img src="assets/guide/04_六幕环状拓扑与黄金密度示范.png" alt="六幕环状拓扑与黄金密度示范" />
+      <figcaption>上：六幕环状拓扑与每幕屏数预算；下：Öoo 实测提炼的 4 条黄金密度红线</figcaption>
+    </figure>
+  </section>
+
+  <section class="card" id="workflow">
+    <h2><span class="sec-num">5</span>Tiled 3 分钟标准建房流程</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:90px;">步骤</th><th>操作要点</th></tr></thead>
+        <tbody>
+          <tr><td><strong>第 1 步</strong></td><td>直接复制同幕样板房（如 <code>01_第一幕_口腔/A1_01.tmj</code>）重命名为 <code>A1_02.tmj</code>，8 套瓦片集路径自动保持 <code>../../tilesets/*.tsj</code>。</td></tr>
+          <tr><td><strong>第 2 步</strong></td><td>点击 <code>地图 → 地图属性</code>，修改唯一 <code>id</code>、<code>act</code>、<code>bgm_track</code>、<code>shader_id</code>、<code>mirror_y</code>（常规 <code>-1</code>）与 <code>camera_mode</code>（<code>lock</code>/<code>snap</code>/<code>follow</code>）。</td></tr>
+          <tr><td><strong>第 3 步</strong></td><td>先铺 3–5 格厚实外墙，再用橡皮雕洞（25%–40% 开放面积），从 <code>常用预设模板/</code> 拖入机关，并在共墙处挖开 ≥3 格门洞 + 配对 <code>ExitDoor</code> / <code>Spawn</code>。</td></tr>
+          <tr><td><strong>第 4 步</strong></td><td>把新房间注册进 <code>正式关卡/正式大世界.world</code>（确保零重叠），在 Tiled 里按 <code>Cmd/Ctrl+S</code> 保存，Godot 0.15 秒实时热重载验收！</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="checklist">
+    <h2><span class="sec-num">6</span>提审前 8 条房间自检清单（可点击打勾）</h2>
+    <p class="lead">每次画完一间新房准备 Git Push 前，点一遍下面 8 项，全绿即达标：</p>
+    <ul class="checklist" id="chkList">
+      <li><span class="chk-box">✓</span><span><strong>拒绝 1 格薄框：</strong>外墙厚 3–5 格，标准谜题房开放面积控制在 25%–40%。</span></li>
+      <li><span class="chk-box">✓</span><span><strong>房型尺寸规整：</strong>严格为 <code>32×18</code>、<code>64×18</code>/<code>96×18</code> 或 <code>32×36</code>/<code>64×36</code> 之一。</span></li>
+      <li><span class="chk-box">✓</span><span><strong>镜头属性正确：</strong>单屏解谜 <code>lock</code>、竖井大厅 <code>snap</code>、长廊追逐 <code>follow</code>。</span></li>
+      <li><span class="chk-box">✓</span><span><strong>高度合规防偷鸡：</strong>无 3/6/8 格擦边台；L2 下方铺硬骨；L3 已防虾炮 Z 字蹬。</span></li>
+      <li><span class="chk-box">✓</span><span><strong>密度红线达标：</strong>1 屏 1 核心决策点，安全落脚 ≤ 1 屏，75% 钥匙锁同/邻屏。</span></li>
+      <li><span class="chk-box">✓</span><span><strong>假墙必有回报：</strong>用了 <code>伪装假墙</code> 就必须藏橘子或跨幕捷径，不画空假墙。</span></li>
+      <li><span class="chk-box">✓</span><span><strong>工程路径无误：</strong>瓦片集 <code>../../tilesets/*.tsj</code>，<code>id</code> 唯一，已写入 <code>正式大世界.world</code>。</span></li>
+      <li><span class="chk-box">✓</span><span><strong>校验与提交规范：</strong>本地热重载跑通、世界校验零报错，Commit 按「英文前缀 + 中文说明」。</span></li>
+    </ul>
+  </section>
+</main>
+
+<div class="lb" id="lightbox"><img id="lbImg" src="" alt="放大预览" /></div>
+<script>
+  const lb = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lbImg");
+  document.querySelectorAll(".fig img").forEach((img) => {
+    img.addEventListener("click", () => {
+      lbImg.src = img.src;
+      lb.classList.add("open");
+    });
+  });
+  lb.addEventListener("click", () => lb.classList.remove("open"));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") lb.classList.remove("open");
+  });
+  document.querySelectorAll("#chkList li").forEach((li) => {
+    li.addEventListener("click", () => li.classList.toggle("done"));
+  });
+</script>
+</body>
+</html>
