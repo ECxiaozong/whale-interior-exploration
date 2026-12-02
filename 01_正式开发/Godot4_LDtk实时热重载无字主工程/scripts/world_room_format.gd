@@ -22,6 +22,11 @@ static func fields(items: Variant) -> Dictionary:
 			result[f.__identifier] = f.__value
 	return result
 
+static func room_settings(items: Variant) -> Dictionary:
+	var settings := fields(items)
+	settings["dark_room"] = settings.get("dark_room") is bool and settings.dark_room
+	return settings
+
 # Read once so validation and fingerprinting use exactly the same bytes.
 static func read_file(path: String) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)

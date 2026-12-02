@@ -49,6 +49,9 @@ const GLOW_COLORS := {
 const CANDLE_RADIUS_TILES := 1.6
 const UNLIT_CANDLE_SCALE := 0.48
 const LIT_CANDLE := Color(0.78, 0.48, 1.0, 0.50)
+const DARK_AMBIENT := Color(0.10, 0.14, 0.21)
+const FLASH_AMBIENT := Color(0.82, 0.89, 0.94)
+const FLASH_SECONDS := 0.55
 const ACTIVE_PLATE := Color(0.40, 0.98, 0.77, 0.42)
 
 class PropGlow extends Sprite2D:
@@ -58,6 +61,39 @@ class PropGlow extends Sprite2D:
 		phase = fmod(phase + dt * 2.2, TAU)
 		modulate.a = 0.88 + 0.12 * sin(phase)
 
+# 鲸魂以 Node2D 自行前进。只在配有回落闸的房间约束头部，仍沿用原追逐和受击逻辑。
+class GateAwareGhost extends Ghost:
+	var gates: Array[StaticBody2D] = []
+	var head_bounds: Rect2
+
+	func _ready() -> void:
+		super._ready()
+		# 合并张口、闭口各帧的头部边界，动画换帧时也不会探过门缝。
+		var half := head.sprite_frames.get_frame_texture(head.animation, 0).get_size() * 0.5
+		for animation in frames.values():
+			for frame in animation.frames:
+				var r: Array = frame.hurtbox_rect
+				var box := Rect2(half.x - r[0] - r[2], r[1] - half.y, r[2], r[3])
+				head_bounds = head_bounds.merge(box) if head_bounds.has_area() else box
+
+	func _chase(feet: Vector2, dt: float) -> void:
+		var previous_x := global_position.x
+		super._chase(feet, dt)
+		for gate in gates:
+			if gate.collision_layer == 0:
+				continue
+			var size: Vector2 = gate.get_meta("size")
+			var barrier := Rect2(gate.global_position - size * 0.5, size)
+			var head_box := global_transform * head_bounds
+			if not barrier.intersects(head_box):
+				continue
+			if previous_x <= barrier.position.x:
+				global_position.x -= head_box.end.x - barrier.position.x
+			elif previous_x >= barrier.end.x:
+				global_position.x += barrier.end.x - head_box.position.x
+
+var dark_canvas: CanvasModulate
+var flash_left := 0.0
 var glow_texture: ImageTexture
 var additive: CanvasItemMaterial
 var grid: Grid
@@ -83,6 +119,8 @@ func clear_contents() -> void:
 	for child in get_children():
 		child.free()
 	grid = null
+	dark_canvas = null
+	flash_left = 0.0
 	glow_texture = null
 	additive = null
 	player = null
@@ -99,7 +137,11 @@ func clear_contents() -> void:
 
 func build(data: Dictionary, hero, oranges: Dictionary) -> void:
 	level = data
-	settings = Loader.fields(data.fieldInstances)
+	settings = Loader.room_settings(data.fieldInstances)
+	if settings.dark_room:
+		dark_canvas = CanvasModulate.new()
+		dark_canvas.color = DARK_AMBIENT
+		add_child(dark_canvas)
 	player = hero
 	collected = oranges
 	prop_defs = JSON.parse_string(FileAccess.get_file_as_string("res://assets/environment/props/props_sheet.json")).sprites
@@ -322,7 +364,7 @@ func restore_channels(room_id: String, unlocked: Dictionary) -> void:
 			if not fields.has("channel"):
 				continue
 			var ch := str(fields.channel)
-			if not unlocked.has(room_id + ":" + ch):
+			if (kind == "Gate" and fields.get("momentary", false)) or not unlocked.has(room_id + ":" + ch):
 				continue
 			channels[ch] = true
 			match kind:
@@ -352,6 +394,9 @@ func _dissolve_salt(salt: CharacterBody2D) -> void:
 
 func on_shot(target: Object, point: Vector2) -> void:
 	# 实际射线只碰实体。旧调用方可直接传紫烛和贴近它的闪光坐标。
+	if dark_canvas != null:
+		flash_left = FLASH_SECONDS
+		dark_canvas.color = FLASH_AMBIENT
 	var flash: Vector2 = player.body_rect().get_center()
 	if target is Area2D and target.get_meta("kind", "") == "PurpleCandle":
 		flash = point
@@ -369,6 +414,24 @@ func on_shot(target: Object, point: Vector2) -> void:
 		_dissolve_salt(target)
 
 func _set_candle_lit(candle: Area2D) -> void:
+	if candle.get_meta("lit", false):
+		return
+	if dark_canvas != null:
+		var gradient := Gradient.new()
+		gradient.colors = PackedColorArray([Color.WHITE, Color.BLACK])
+		gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+		var halo := GradientTexture2D.new()
+		halo.gradient = gradient
+		halo.fill = GradientTexture2D.FILL_RADIAL
+		halo.fill_from = Vector2(0.5, 0.5)
+		halo.fill_to = Vector2(1.0, 0.5)
+		halo.width = 144
+		halo.height = 144
+		var light := PointLight2D.new()
+		light.name = "CandleLight"
+		light.texture = halo
+		light.color = Color(0.90, 0.77, 1.0)
+		candle.add_child(light)
 	var glow := candle.get_node("Glow") as Sprite2D
 	glow.scale /= UNLIT_CANDLE_SCALE
 	glow.self_modulate = LIT_CANDLE
@@ -437,7 +500,16 @@ func start_chase(trigger: Area2D) -> void:
 	player.sound("whale_ghost_roar")
 
 func spawn_ghost(speed: float) -> void:
-	ghost = Ghost.new()
+	var barriers: Array[StaticBody2D] = []
+	for gate: StaticBody2D in by_kind.get("Gate", []):
+		if gate.get_meta("fields").get("momentary", false):
+			barriers.append(gate)
+	if barriers.is_empty():
+		ghost = Ghost.new()
+	else:
+		var pursuer := GateAwareGhost.new()
+		pursuer.gates = barriers
+		ghost = pursuer
 	ghost.player = player
 	ghost.speed_px = maxf(1,speed)
 	var doors: Array = by_kind.get("ExitDoor",[])
@@ -475,6 +547,9 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(player) or exiting:
 		return
 	elapsed += dt
+	if flash_left > 0.0:
+		flash_left = maxf(0.0, flash_left - dt)
+		dark_canvas.color = DARK_AMBIENT.lerp(FLASH_AMBIENT, smoothstep(0.0, FLASH_SECONDS, flash_left))
 	var hull: Rect2 = player.body_rect()
 	for door in by_kind.get("ExitDoor",[]):
 		var size: Vector2 = door.get_meta("size")
@@ -561,8 +636,16 @@ func update_gates() -> void:
 		var f: Dictionary = gate.get_meta("fields")
 		var count := int(counts.get("gate:"+str(gate.get_meta("iid")),0))+int(counts.get("channel:"+str(f.channel),0))
 		var required := int(f.requires_plates)
-		if gate.visible and (channels.has(str(f.channel)) or (required > 0 and count >= required)):
-			_unlock_channel(str(f.channel))
+		var enough_plates := required > 0 and count >= required
+		var momentary: bool = f.get("momentary", false)
+		if momentary and not enough_plates and not gate.visible:
+			gate.show()
+			gate.collision_layer = 1
+			player.sound("teeth_snap")
+			pixel_burst(self, gate.position + Vector2.DOWN * gate.get_meta("size").y * 0.5, Color.WHEAT, -36.0)
+		elif gate.visible and (enough_plates or (not momentary and channels.has(str(f.channel)))):
+			if not momentary:
+				_unlock_channel(str(f.channel))
 			disable(gate)
 			player.sound("gate_open")
 			pixel_burst(self, gate.position, Color(0.81, 0.93, 0.87, 0.65), 86.0)
