@@ -53,7 +53,7 @@ def check_project():
         "display": {f"window/{k}": v for k, v in {
             "size/viewport_width": "320", "size/viewport_height": "180",
             "size/window_width_override": "1280", "size/window_height_override": "720",
-            "stretch/mode": '"viewport"', "stretch/aspect": '"keep"', "stretch/scale_mode": '"integer"'
+            "stretch/mode": '"canvas_items"', "stretch/aspect": '"keep"', "stretch/scale_mode": '"integer"'
         }.items()},
         "physics": {"common/physics_ticks_per_second": "60"},
         "rendering": {"textures/canvas_textures/default_texture_filter": "0"},
