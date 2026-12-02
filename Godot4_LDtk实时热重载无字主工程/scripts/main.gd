@@ -103,6 +103,10 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	if direction != Vector2.ZERO:
 		# The same moving body crosses the seam. Only room contacts and checkpoints change.
 		player.position = room.doorway_spawn(spawn_id, previous_id, direction, offset, hull)
+		if direction == Vector2.UP:
+			player.velocity.y = minf(player.velocity.y, -240.0)
+		elif direction == Vector2.DOWN:
+			player.velocity.y = minf(player.velocity.y, 260.0)
 		player.reset_physics_interpolation()
 	else:
 		player._respawn_at(feet if keep else spawn)

@@ -372,8 +372,8 @@ func tiled_property(key: String, property_type: String, value: Variant) -> Dicti
 func write_json(path: String, doc: Dictionary) -> void:
 	write_bytes(JSON.stringify(doc).to_utf8_buffer(), path)
 
-func tiled_door(x: int, direction: String, target: String, spawn_id: String) -> Dictionary:
-	return {"id": 6, "type": "ExitDoor", "x": x, "y": 128, "width": 16, "height": 32,
+func tiled_door(rect: Rect2i, direction: String, target: String, spawn_id: String, id: int = 6) -> Dictionary:
+	return {"id": id, "type": "ExitDoor", "x": rect.position.x, "y": rect.position.y, "width": rect.size.x, "height": rect.size.y,
 		"properties": [tiled_property("direction", "string", direction), tiled_property("target_room", "string", target),
 		tiled_property("target_spawn", "string", spawn_id)]}
 
@@ -429,10 +429,20 @@ func tiled_hot_reload() -> void:
 	var first_objects: Array = first.layers[2].objects
 	first_objects[0].x = 248
 	first_objects[0].y = 152
-	first_objects.append(tiled_door(312, "right", "R02", "west"))
+	first_objects.append(tiled_door(Rect2i(312, 128, 16, 32), "right", "R02", "west"))
+	first_objects.append(tiled_door(Rect2i(176, 176, 48, 16), "down", "R02", "start", 8))
+	var upper_tiles: Array = first.layers[0].data
+	for x in 20:
+		var floor_tile: int = 0 if x in range(11, 14) else 15
+		upper_tiles[10*20+x] = floor_tile
+		upper_tiles[11*20+x] = floor_tile
 	write_json(r01, first)
 	rid.value = "R02"
-	objects.append(tiled_door(0, "left", "R01", "start"))
+	objects.append(tiled_door(Rect2i(0, 128, 16, 32), "left", "R01", "start"))
+	objects.append(tiled_door(Rect2i(224, 0, 48, 16), "up", "R01", "start", 8))
+	for x in range(12, 19):
+		terrain.data[x] = 0 if x in range(14, 17) else 15
+		terrain.data[4*20+x] = 15 # Landing and take-off platform below the ceiling shaft.
 	objects.append({"id": 7, "type": "Spawn", "x": 4, "y": 144, "width": 16, "height": 16,
 		"properties": [tiled_property("spawn_id", "string", "west")]})
 	write_json(r02, map)
@@ -501,6 +511,7 @@ func tiled_hot_reload() -> void:
 	freeze_edits = false
 	await seamless_doorway_walk()
 	await airborne_doorway()
+	await vertical_shaft()
 	await measure_full_tiled_world()
 	if failures.size() == before:
 		print("TILED_HOT_RELOAD_PASS")
@@ -546,6 +557,54 @@ func airborne_doorway() -> void:
 	check(game.current == "R02" and hero.inflated and hero.facing == -1, "airborne crossing keeps form and facing")
 	check(hero.velocity.x == 120.0 and hero.velocity.y < 0.0 and hero._pulse_vx == 120.0 and hero._pulse_left > 0,
 		"airborne crossing keeps vertical velocity and the unspent recoil pulse")
+
+func vertical_shaft() -> void:
+	var before: int = failures.size()
+	game.enter("R01", "start")
+	# Drop six pixels right of center. The lower mouth is shifted 48px to the right.
+	hero.position = Vector2(206, 150)
+	hero.velocity.y = 330.0
+	for tick in 20:
+		await physics_frame
+		if game.current != "R01":
+			break
+	check(game.current == "R02", "fall through the carved floor into R02")
+	if game.current != "R02":
+		return
+	var hull: Rect2 = hero.body_rect()
+	check(is_equal_approx(hero.velocity.y, 260.0), "fast drop enters moving down at the speed cap")
+	check(is_equal_approx(hero.position.x, 254.0) and hull.position.y > 0.0 and
+		hull.intersects(Rect2(224, 0, 48, 16)) and game.room.clear_at(hero.position, hull.size),
+		"drop arrives clear inside the ceiling mouth with the original offset")
+	var lower_room: int = game.room.get_instance_id()
+	await physics_ticks(30)
+	check(game.room.get_instance_id() == lower_room and hero.is_on_floor() and absf(hero.position.y - 64.0) < 0.1,
+		"drop stays in R02 and lands on the platform below the shaft")
+	if game.room.get_instance_id() != lower_room:
+		return
+
+	hero._jump_requested = true
+	for tick in 30:
+		await physics_frame
+		if game.current != "R02":
+			break
+	check(game.current == "R01", "jump from the platform through the carved ceiling into R01")
+	if game.current != "R01":
+		return
+	hull = hero.body_rect()
+	check(hero.velocity.y <= -240.0, "rising player receives the upward emergence boost")
+	check(is_equal_approx(hero.position.x, 206.0) and hull.end.y < 192.0 and
+		hull.intersects(Rect2(176, 176, 48, 16)) and game.room.clear_at(hero.position, hull.size),
+		"rise arrives clear inside the floor mouth with the original offset")
+	var upper_room: int = game.room.get_instance_id()
+	Input.action_press("wr_right")
+	await physics_ticks(44)
+	Input.action_release("wr_right")
+	check(game.room.get_instance_id() == upper_room and hero.is_on_floor() and
+		hero.body_rect().position.x >= 224.0 and absf(hero.position.y - 160.0) < 0.1,
+		"rise clears the lip and lands on the adjacent upper floor without bouncing back")
+	if failures.size() == before:
+		print("VERTICAL_SHAFT_PASS")
 
 # Measure the complete dependency set on disk without touching a designer's map.
 func measure_full_tiled_world() -> void:

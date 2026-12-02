@@ -8,6 +8,7 @@ const Ghost := preload("res://scripts/whale_ghost.gd")
 const EYE := preload("res://assets/environment/parallax/act5_brain/abyss_eye.tscn")
 const PROPS := preload("res://assets/environment/props/props_sheet.png")
 const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
+const SHAFT_ENTRY_GRACE := 0.18
 const ACT_BACKDROP_COLORS := [
 	Color("#0c1c2c"),
 	Color("#0b2030"),
@@ -47,10 +48,12 @@ var prop_defs: Dictionary
 var ghost: Ghost
 var elapsed := 0.0
 var exiting := false
+var entry_shaft: Area2D
 var revealed := false
 var collected: Dictionary
 
 func clear_contents() -> void:
+	entry_shaft = null
 	for child in get_children():
 		child.free()
 	grid = Grid.new()
@@ -276,6 +279,8 @@ func _physics_process(dt: float) -> void:
 		# Moving into the destination room cannot activate its return door.
 		if direction != Vector2.ZERO and direction.dot(player.velocity) <= 0.0:
 			continue
+		if door == entry_shaft and elapsed < SHAFT_ENTRY_GRACE:
+			continue
 		if f.target_room == "SEA" and final_anchor_closed():
 			continue
 		var offset := Vector2.ZERO
@@ -369,14 +374,36 @@ func doorway_spawn(id: String, from_room: String, direction: Vector2, offset: Ve
 	var marker: Vector2 = spawns[id] if spawns.has(id) else safe_spawn(id, size)
 	var reference := marker
 	var nearest := INF
+	var return_door: Area2D
 	for door: Area2D in by_kind.get("ExitDoor", []):
 		var fields: Dictionary = door.get_meta("fields")
 		if fields.target_room != from_room or DOOR_DIRECTIONS.get(str(fields.direction).to_lower()) != -direction:
 			continue
 		var distance := marker.distance_squared_to(door.position)
 		if distance < nearest:
+			return_door = door
 			reference = door.position
 			nearest = distance
+	if direction.y != 0.0:
+		# One-way shafts use their authored arrival marker as the mouth center.
+		var mouth_width: float = 48.0
+		var feet_y: float = marker.y
+		if return_door != null:
+			entry_shaft = return_door
+			var mouth_size: Vector2 = return_door.get_meta("size")
+			mouth_width = mouth_size.x
+			var mouth_top: float = reference.y - mouth_size.y * 0.5
+			# The player origin is at the feet. Leave the toes (up) or head (down) inside the opening.
+			feet_y = mouth_top + 2.0
+			if direction == Vector2.DOWN:
+				feet_y += size.y
+		feet_y = clampf(feet_y, size.y + 2.0, float(level.pxHei) - 2.0)
+		var margin: float = maxf(0.0, (mouth_width - size.x) * 0.5)
+		var shaft_feet: Vector2 = Vector2(reference.x + clampf(offset.x, -margin, margin), feet_y)
+		if clear_at(shaft_feet, size):
+			return shaft_feet
+		shaft_feet.x = reference.x
+		return shaft_feet if clear_at(shaft_feet, size) else safe_spawn(id, size)
 	# The spawn sets the entry depth. Paired openings define the transverse offset.
 	var feet := marker + (reference - marker).slide(direction) + offset
 	return feet if clear_at(feet, size) else safe_spawn(id, size)

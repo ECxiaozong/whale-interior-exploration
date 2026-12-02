@@ -26,7 +26,7 @@ def font(size, title=False):
 
 def render(out,maps,blueprint,boxes,sets):
     from build_tiled_world import OVERVIEW, FIRST
-    from layout import contact, ports
+    from layout import contact, properties
     bg = Image.new("RGB",(2560,1440),PAPER)
     draw = ImageDraw.Draw(bg)
 
@@ -75,54 +75,97 @@ def render(out,maps,blueprint,boxes,sets):
         x1=max(boxes[k][0]+boxes[k][2] for k in ids)
         y1=max(boxes[k][1]+boxes[k][3] for k in ids)
         scale=min((c-a)/(x1-x0),(d-b)/(y1-y0))
-        ox=a+(c-a-(x1-x0)*scale)/2-x0*scale
-        oy=b+(d-b-(y1-y0)*scale)/2-y0*scale
+        ox=(a+c-(x1+x0)*scale)/2
+        oy=(b+d-(y1+y0)*scale)/2
         spans={}
         for k in ids:
             x,y,w,h=boxes[k]
             x,y,u,v=round(ox+x*scale),round(oy+y*scale),round(ox+(x+w)*scale),round(oy+(y+h)*scale)
             bg.paste(rooms[k].resize((u-x,v-y),NEAREST),(x,y))
-            spans[k]=(x,u)
-            if not world:
-                draw.rectangle((x+3,y+3,x+44,y+24),fill="#0c1522",outline=ACCENTS[acts[k]],width=1)
-                text(x+7,y+5,k,15,INK)
+            draw.rectangle((x,y,u-1,v-1),outline=ACCENTS[acts[k]])
+            spans[k]=(x,y,u,v)
+        for k,(x,y,u,v) in spans.items():
+            draw.rectangle((x+3,y+3,x+44,y+24),fill="#0c1522",outline=ACCENTS[acts[k]],width=1)
+            text(x+7,y+5,k,15,INK)
         if world:
-            for act in range(1,6):
-                k=next(k for k in ids if acts[k]==act)
-                text(spans[k][0],b-24,ACTS[act]+"  →",20,ACCENTS[act])
-            for k,label in (("R27","←  归途"),("SEA","海岸")):
-                text(spans[k][0],d+7,label,20,ACCENTS[acts[k]])
-        return spans
+            for rid,dst in zip(ids,ids[1:]):
+                door=next(o for o in maps[rid]["layers"][2]["objects"] if o["type"]=="ExitDoor"
+                          and properties(o)["target_room"]==dst)
+                side=properties(door)["direction"]
+                dx,dy={"left":(-1,0),"right":(1,0),"up":(0,-1),"down":(0,1)}[side]
+                x=ox+(boxes[rid][0]+door["x"]+door["width"]*(dx+1)/2)*scale
+                y=oy+(boxes[rid][1]+door["y"]+door["height"]*(dy+1)/2)*scale
+                arrow(x,y,dx,dy)
 
-    links=ports(maps)
-    aligned_count=sum(contact(boxes[a],boxes[b]) for a,b in links)
-    text(60,36,"鲸魂曲",72,title=True)
-    text(325,63,"鲸体关卡总览",42)
-    text(2498,65,"30 间内室   /   1 处海岸",31,MUTED,anchor="rt")
-    draw.line((60,137,2500,137),fill="#47616c",width=2)
-    text(60,162,"世界全貌",31)
-    text(2498,169,f"主路 30 处共边   ·   {aligned_count} 个出口已凿通共墙   ·   每格 16 像素",23,MUTED,anchor="rt")
-    plan(list(maps),(60,243,2500,404),True)
-    text(60,447,"六幕分图",34)
-    text(2498,455,"分幕等比放大   ·   机关与生物按原画像素绘制",23,MUTED,anchor="rt")
+    def arrow(x,y,dx,dy):
+        color="#97f5ed" if dy else "#ffe4a3"
+        draw.ellipse((x-8,y-8,x+8,y+8),fill="#10212b",outline=color)
+        draw.polygon([(x+5*dx,y+5*dy),(x-3*dx-4*dy,y-3*dy+4*dx),
+                      (x-3*dx+4*dy,y-3*dy-4*dx)],fill=color)
+
+    def curve(start,segments):
+        points=[start]
+        for a,b,end in segments:
+            x,y=points[-1]
+            for i in range(1,33):
+                t=i/32
+                u=1-t
+                points.append((u**3*x+3*u*u*t*a[0]+3*u*t*t*b[0]+t**3*end[0],
+                               u**3*y+3*u*u*t*a[1]+3*u*t*t*b[1]+t**3*end[1]))
+        return points
+
+    # 外轮廓位于实际房框之后，尾鳍、胸鳍及腹褶均不参与地图坐标变换。
+    contour=curve((154,365),[
+        ((237,299),(613,251),(907,236)), ((1080,225),(1242,224),(1310,218)),
+        ((1363,214),(1424,178),(1468,179)), ((1458,203),(1475,219),(1520,220)),
+        ((1770,215),(2074,191),(2164,260)), ((2212,291),(2249,340),(2287,338)),
+        ((2320,296),(2380,242),(2490,222)), ((2455,272),(2424,341),(2342,378)),
+        ((2432,392),(2473,451),(2504,508)), ((2412,491),(2336,454),(2284,409)),
+        ((2232,421),(2201,528),(2107,587)), ((1944,709),(1564,716),(1332,700)),
+        ((1212,700),(1127,730),(1032,746)), ((1073,712),(1105,693),(1118,677)),
+        ((819,677),(467,626),(255,553)), ((173,526),(119,498),(110,456)),
+        ((100,418),(114,391),(154,365))])
+    draw.polygon(contour,fill="#172f39")
+    draw.line(contour,fill="#527782",width=3)
+    for offset in (0,13,26):
+        draw.line(curve((124+offset,467+offset),[
+            ((240,513+offset),(430,550+offset),(598,553+offset))]),fill="#345460",width=2)
+    draw.ellipse((160,381,172,393),fill="#8baeb2")
+    draw.ellipse((164,384,170,390),fill=PAPER)
+
+    text(60,30,"鲸魂曲",70,title=True)
+    text(328,56,"鲸体纵剖图",42)
+    text(2498,58,"30 间内室   /   1 处海岸",31,MUTED,anchor="rt")
+    draw.line((60,124,2500,124),fill="#47616c",width=2)
+    text(60,148,"四层主路",30)
+    links=[(rid,properties(o)["target_room"]) for rid,m in maps.items()
+           for o in m["layers"][2]["objects"] if o["type"]=="ExitDoor"]
+    carved=sum(contact(boxes[a],boxes[b]) for a,b in links)
+    shafts=sum(boxes[a][1]+boxes[a][3]==boxes[b][1] or boxes[b][1]+boxes[b][3]==boxes[a][1]
+               for a,b in zip(maps,list(maps)[1:]))
+    arrow(1853,165,0, -1)
+    text(1875,152,f"{shafts} 处竖井",23)
+    arrow(2070,165,1,0)
+    text(2092,152,f"{len(maps)-1-shafts} 处侧门",23)
+    text(2498,152,"1 格 / 16 px",23,MUTED,anchor="rt")
+    plan(list(maps),(189,243,2149,676),True)
+    draw.line((60,767,2500,767),fill="#47616c",width=2)
+    text(60,786,"六幕分图",33)
+    text(2498,795,f"{carved} 个出口穿过共墙   ·   {len(links)-carved} 个捷径出口跨房切换",23,MUTED,anchor="rt")
+
     for act in range(1,7):
-        col,row=(act-1)%2,(act-1)//2
-        left,top=60+col*1232,504+row*282
-        right=left+1208
-        draw.rectangle((left,top,right,top+263),fill=PANEL)
-        draw.rectangle((left,top,left+6,top+46),fill=ACCENTS[act])
-        text(left+21,top+12,"第"+"一二三四五六"[act-1]+"幕   "+ACTS[act],28,ACCENTS[act])
-        ids = [k for k in maps if acts[k]==act or (act==6 and k=="SEA")]
-        direction = "向左折返，抵达海岸" if act==6 else "自左向右"
-        text(right-18,top+18,direction,19,MUTED,anchor="rt")
-        spans = plan(ids,(left+18,top+58,right-18,top+196))
-        # 名录独立排版，避免细长的房间在缩略图上出现文字挤压。
-        ordered=sorted(ids,key=lambda k:boxes[k][0])
-        for k in ordered:
-            cx=round(sum(spans[k])/2)
-            text(cx,top+206,k,15,ACCENTS[acts[k]],anchor="mt")
-            text(cx,top+229,names[k],20,INK,anchor="mt")
-    draw.line((60,1356,2500,1356),fill="#47616c",width=2)
-    text(60,1380,"读图提示",23,ACCENTS[3])
-    text(190,1380,"共边门可沿地坪穿过，脑区折返处向下通行。六个高路出口跨房返回。",23,MUTED)
+        col,row=(act-1)%3,(act-1)//3
+        left,top=60+col*819,850+row*267
+        right=left+801
+        draw.rectangle((left,top,right,top+249),fill=PANEL)
+        draw.rectangle((left,top,left+6,top+44),fill=ACCENTS[act])
+        text(left+20,top+10,"第"+"一二三四五六"[act-1]+"幕   "+ACTS[act],27,ACCENTS[act])
+        ids=[k for k in maps if acts[k]==act or (act==6 and k=="SEA")]
+        plan(ids,(left+16,top+55,left+545,top+237))
+        draw.line((left+563,top+55,left+563,top+231),fill="#35505a")
+        for i,k in enumerate(ids):
+            y=top+56+i*30
+            text(left+579,y,k,17,ACCENTS[acts[k]])
+            text(left+631,y,names[k],19)
+    text(60,1394,"沿箭头从齿隙进入鲸体。归途从右向左，经断后门抵达海岸。",21,MUTED)
     bg.save(out/OVERVIEW,compress_level=9)

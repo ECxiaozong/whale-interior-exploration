@@ -258,7 +258,7 @@ def generate(out):
     boxes = solve(maps, blueprint)
     grids = {rid:next(l["intGridCsv"][:] for l in level["layerInstances"] if l["__identifier"]=="Terrain")
              for rid,level in levels.items()}
-    carve(maps,boxes,grids)
+    carve(maps,boxes,grids, FIRST[1]+ft[3,1])
     for rid,m in maps.items():
         m["layers"][0]["data"] = autotile(grids[rid],m["width"],m["height"],terrain["autoRuleGroups"],wt)
         write(out/"rooms"/(rid+".tmj"),m)

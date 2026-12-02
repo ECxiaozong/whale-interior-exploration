@@ -3,7 +3,9 @@
 import argparse
 import hashlib
 import re
-import shutil
+import math
+import os
+import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -161,46 +163,115 @@ def validate_terrain(rid, data, w, h, materials, stamps, rules):
     return grid
 
 
-def validate_seam(a,b,door,spawn,boxes,cells,originals,allowed):
+def validate_seam(a,b,door,spawn,boxes,cells,originals,allowed,winds,wells,entities):
     x,y,w,h=boxes[a]
     u,v,s,t=boxes[b]
     dx,dy,dw,dh=(door[k] for k in ("x","y","width","height"))
     side=props(door["properties"])["direction"][1]
     horizontal=x+w==u or u+s==x
-    side_expected=("right" if x+w==u else "left") if horizontal else ("down" if y+h==v else "up")
+    expected=("right" if x+w==u else "left") if horizontal else ("down" if y+h==v else "up")
     label=f"{a} → {b}"
-    check(side==side_expected and dx%16==dy%16==0,label+" 门向或网格有误")
+    check(side==expected and dx%16==dy%16==0,label+" 门向或网格有误")
     if horizontal:
         check((dw,dh)==(16,48) and dx==(w-16 if side=="right" else 0),label+" 水平门未贴边")
         cross=y+dy
-        expected_x=16 if side=="right" else s-16-spawn["width"]
+        expected_x=(0,16) if side=="right" else (s-spawn["width"],s-16-spawn["width"])
         expected_y=cross-v+dh
     else:
         check((dw,dh)==(48,16) and dy==(h-16 if side=="down" else 0),label+" 竖井未贴边")
         cross=x+dx
-        expected_x=cross-u+(dw-spawn["width"])/2
-        expected_y=16+spawn["height"] if side=="down" else t-16
-    check((spawn["x"],spawn["y"])==(expected_x,expected_y),label+" 目标出生点未落在门内")
+        expected_x=(cross-u+(dw-spawn["width"])/2,)
+        expected_y=spawn["height"]+2 if side=="down" else t-16
+    check(spawn["x"] in expected_x and spawn["y"]==expected_y,label+" 目标出生点未落在门内")
+    sx,sy,sw,sh=spawn["x"],spawn["y"],spawn["width"],spawn["height"]
+    for obj in entities[b]:
+        if obj["type"] in ("Gate","Crate","HeavyAnchor","MirrorBridge","PurpleCandle","Salt","AcidRaft"):
+            left,bottom=obj["x"],obj["y"]
+            check(sx+sw<=left or left+obj["width"]<=sx or sy<=bottom-obj["height"] or bottom<=sy-sh,
+                  label+" 目标出生点与机关相交")
+
     for rid,high in ((a,side in ("right","down")),(b,side in ("left","up"))):
         bx,by,bw,bh=boxes[rid]
         cols,rows=bw//16,bh//16
         start=int(cross-(by if horizontal else bx))//16
-        limit=cols if horizontal else rows
-        for depth in range(limit):
-            normal=limit-depth-1 if high else depth
-            strip=[]
-            for k in range(4 if horizontal else 3):
-                col,row=(normal,start+k) if horizontal else (start+k,normal)
-                check(0<=col<cols and 0<=row<rows,label+" 门口越界")
-                strip.append(row*cols+col)
-            check(all(cells[rid][j]==0 for j in strip[:3]),label+" 门内仍有墙体")
-            if depth>=3 and all(originals[rid][j]==0 for j in strip[:3]):
-                break
-            allowed[rid].update(strip)
-            if horizontal:
-                check(cells[rid][strip[3]] in (1,3),label+" 门槛缺少硬骨或柔肉地板")
+        grid=cells[rid]
+        orig=originals[rid]
+        changes=allowed[rid]
+        if horizontal:
+            check(1<=start<=rows-4,label+" 水平门框越界")
+            edge=cols-1 if high else 0
+            lintel=(start-1)*cols+edge
+            check(grid[lintel] in (1,3),label+" 缺少门楣")
+            changes.add(lintel)
+            for depth in range(cols):
+                col=cols-1-depth if high else depth
+                floor=min(rows-1,start+3+max(0,(depth-1)//2))
+                strip=[j*cols+col for j in range(floor-3,floor)]
+                check(all(grid[i]==0 for i in strip),label+" 水平门被堵")
+                if depth>=3 and rows-1-floor<=2 and all(orig[i]==0 for i in strip):
+                    break
+                check(grid[floor*cols+col] in (1,3),label+" 门内缺少连续地坪")
+                changes.update([*strip,floor*cols+col])
+            else:
+                raise ValueError(label+" 水平门没有接入房内")
+            continue
+
+        check(1<=start<=cols-4,label+" 井框越界")
+        frame_row=rows-1 if high else 0
+        for col in (start-1,start+3):
+            idx=frame_row*cols+col
+            check(grid[idx] in (1,3),label+" 井口缺少实体边框")
+            changes.add(idx)
+        if high:
+            for j in (rows-2,rows-3):
+                for col in (start-1,start+3):
+                    idx=j*cols+col
+                    check(grid[idx]==0,label+" 井唇上方无法站立")
+                    changes.add(idx)
+            for depth in range(rows):
+                strip=[(rows-1-depth)*cols+c for c in range(start,start+3)]
+                check(all(grid[i]==0 for i in strip),label+" 上层井口被堵")
+                if depth>=3 and all(orig[i]==0 for i in strip):
+                    break
+                changes.update(strip)
+            else:
+                raise ValueError(label+" 上层井口没有接入房内")
         else:
-            raise ValueError(label+" 门口未通向房内")
+            shaft={j*cols+i for j in range(rows-1) for i in range(start,start+3)}
+            check(all(grid[i]==0 for i in shaft) and shaft<=winds[rid],label+" 三格宽风井未贯通")
+            check(all(grid[(rows-1)*cols+i] in (1,2,3,4) for i in range(start,start+3)),label+" 井底无落脚处")
+            changes.update(shaft)
+            wells[rid].update(shaft)
+            # 从成品反查交错相位。每一级须有两格支承、两格站立净空，且与实体分离。
+            occupied=set()
+            for o in entities[rid]:
+                if "gid" in o:
+                    occupied.update(j*cols+i for j in range(floor_px(o["y"]-o["height"]),ceil_px(o["y"]))
+                                    for i in range(floor_px(o["x"]),ceil_px(o["x"]+o["width"])))
+            for phase in (0,1):
+                flight=set()
+                for n,row in enumerate(range(3,rows-1,3)):
+                    col=start-2 if (n+phase)%2==0 else start+3
+                    feet={row*cols+col,row*cols+col+1}
+                    head={i-d*cols for i in feet for d in (1,2)}
+                    if (not 0<=col<cols-1 or (feet|head)&occupied or any(grid[i] for i in head)
+                        or any(grid[i]!=(orig[i] or 1) or grid[i] not in (1,2,3,4) for i in feet)):
+                        break
+                    flight.update(feet|head)
+                else:
+                    changes.update(flight)
+                    break
+            else:
+                raise ValueError(label+" 井内缺少可站立的交错骨台")
+    return side
+
+
+def floor_px(v):
+    return math.floor(v/16)
+
+
+def ceil_px(v):
+    return math.ceil(v/16)
 
 
 def validate(path, strict_open=False):
@@ -216,14 +287,37 @@ def validate(path, strict_open=False):
           "世界索引必须恰好收录 31 个相对路径")
     check({p.stem for p in (path/"rooms").glob("*.tmj")}==set(ids),"房间文件清单有误")
     boxes={Path(e["fileName"]).stem:tuple(e[k] for k in ("x","y","width","height")) for e in world["maps"]}
-    from layout import contact
+    def intersection(a,b):
+        x,y,w,h=boxes[a]
+        u,v,s,t=boxes[b]
+        return min(x+w,u+s)-max(x,u),min(y+h,v+t)-max(y,v)
+    def touches(a,b):
+        dx,dy=intersection(a,b)
+        return min(dx,dy)==0 and max(dx,dy)>0
+    for a,b in combinations(ids,2):
+        dx,dy=intersection(a,b)
+        check(min(dx,dy)<=0, f"{a} 和 {b} 房框重叠")
+        if touches(a,b):
+            check(max(dx,dy)>=80,f"{a} 和 {b} 的共边不足五格")
+    for a,b in pairwise(ids):
+        check(touches(a,b),f"主路 {a} → {b} 缺少共边")
+    width=max(x+w for x,y,w,h in boxes.values())-min(x for x,y,w,h in boxes.values())
+    height=max(y+h for x,y,w,h in boxes.values())-min(y for x,y,w,h in boxes.values())
+    check(width<=10500 and height>=1400,"世界长宽不符合多层布局")
+    decks=max(sum(x<=cut<x+w for x,y,w,h in boxes.values()) for cut,_,_,_ in boxes.values())
+    check(4<=decks<=5,"鲸体纵剖面应有四到五层房间")
+
     moved_spawns={(e["to"],p["target_spawn"]) for rid,level in levels.items()
                   for obj in next(l["entityInstances"] for l in level["layerInstances"] if l["__identifier"]=="Entities")
                   if obj["__identifier"]=="ExitDoor" for p in [build.fields(obj)] for e in [{"to":p["target_room"]}]
-                  if contact(boxes[rid],boxes[e["to"]])}
+                  if touches(rid,e["to"])}
     original_grids={}
     allowed={rid:set() for rid in ids}
     cells={}
+    winds={rid:set() for rid in ids}
+    wells={rid:set() for rid in ids}
+    fluid_changes={rid:set() for rid in ids}
+    entities={}
     objects=Counter()
     spawns={}
     exits=[]
@@ -265,6 +359,12 @@ def validate(path, strict_open=False):
             for j,(raw,kind) in enumerate(zip(data,src["intGridCsv"])):
                 check(type(raw) is int and 0<=raw<=0xffffffff,rid+" 全局编号格式无效")
                 xy=(j%(w//16)*16,j//(w//16)*16)
+                if materials.get(raw)==3 and raw>=build.FIRST[1]:
+                    winds[rid].add(j)
+                    t=original.get(xy)
+                    if kind!=3 or not t or t["f"] or stamps[raw]!=t["t"]:
+                        fluid_changes[rid].add(j)
+                        continue
                 if not kind:
                     check(raw==0 and xy not in original,rid+" 空格被占用")
                     continue
@@ -276,6 +376,7 @@ def validate(path, strict_open=False):
                 check(t["src"]==[art%cols*16,art//cols*16] and art==t["t"], f"{rid} {xy} 原画裁切不符")
                 check(raw>>28==((t["f"]&1)*8+(t["f"]&2)*2),rid+" 原画翻转不符")
         group=m["layers"][2]["objects"]
+        entities[rid]=group
         srcs=originals["Entities"]["entityInstances"]
         check(len(group)==len(srcs),rid+" 实体数量不符")
         by_id={(ids.index(rid)+1)*1000+i:e for i,e in enumerate(srcs,1)}
@@ -294,7 +395,7 @@ def validate(path, strict_open=False):
             op=props(o["properties"])
             values=build.fields(original)
             expected_fields=typed_fields(original)
-            moved=(kind=="ExitDoor" and contact(boxes[rid],boxes[values["target_room"]]))
+            moved=(kind=="ExitDoor" and touches(rid,values["target_room"]))
             if moved:
                 expected_fields["direction"]=op["direction"]
             check({k:v for k,v in op.items() if k!="linked_gate_id"}==expected_fields,rid+" 实体字段不符")
@@ -327,25 +428,31 @@ def validate(path, strict_open=False):
             links+=1
     check(sum(objects.values())==224 and len(exits)==57 and links==6,"实体、出口或压力板统计不符")
     check(Counter((a,b) for a,b,*_ in exits)==Counter((k,e["to"]) for k,room in bp.items() for e in room["exits"]),"出口与策划蓝图不符")
-    def intersection(a,b):
-        x,y,w,h=boxes[a]
-        u,v,s,t=boxes[b]
-        return min(x+w,u+s)-max(x,u),min(y+h,v+t)-max(y,v)
-    def touches(a,b):
-        dx,dy=intersection(a,b)
-        return min(dx,dy)==0 and max(dx,dy)>0
-    for a,b in combinations(ids,2):
-        check(min(intersection(a,b))<=0, f"{a} 和 {b} 房框重叠")
-    for a,b in pairwise(ids):
-        check(touches(a,b),f"主路 {a} → {b} 缺少共边")
-    open_seams=set()
+    open_seams={}
+    physical={}
+
     for a,b,spawn,side,door in exits:
         check((b,spawn) in spawns,f"{a} → {b} 目标落点不存在")
         if touches(a,b):
-            validate_seam(a,b,door,spawns[b,spawn],boxes,cells,original_grids,allowed)
-            open_seams.add((a,b))
-    check(len(open_seams)>=51 and set(pairwise(ids))<=open_seams,"共边或主路未全部打通")
+            direction=validate_seam(a,b,door,spawns[b,spawn],boxes,cells,original_grids,allowed,winds,wells,entities)
+            open_seams[a,b]=direction
+            x,y,_,_=boxes[a]
+            axis="vertical" if direction in ("up","down") else "horizontal"
+            cross=(x+door["x"]) if axis=="vertical" else (y+door["y"])
+            check(physical.setdefault(tuple(sorted((a,b))), (axis,cross))==(axis,cross),f"{a} / {b} 往返门错位")
+        if a in ("R27","R28","R29","R30"):
+            check(side=="left",a+" 追逐出口必须全部朝左")
+    check(len(open_seams)>=51 and set(pairwise(ids))<=open_seams.keys(),"共边或主路未全部打通")
+    count=Counter(axis for axis,cross in physical.values())
+    check(count["vertical"]>=8 and count["horizontal"]>0,"独立竖井或侧门不足")
+    check(open_seams["R01","R02"]=="right","起点必须可向右穿门")
+    drops={4,7,15,16,24,25,26}
+    climbs={9,10,13,19,21}
+    for n,pair in enumerate(pairwise(ids),1):
+        expected="down" if n in drops else "up" if n in climbs else "left" if n>=27 else "right"
+        check(open_seams[pair]==expected,f"{pair} 主路方向错误")
     for rid,grid in cells.items():
+        check(fluid_changes[rid]<=wells[rid],rid+" 竖井以外的流体发生变化")
         check(all(before==after or j in allowed[rid] for j,(before,after) in
                   enumerate(zip(original_grids[rid],grid))),rid+" 门口以外的地形材质发生变化")
     with Image.open(path/build.OVERVIEW) as im:
@@ -354,7 +461,8 @@ def validate(path, strict_open=False):
     with Image.open(path/build.OVERVIEW) as im:
         im.load()
         check(len(im.getcolors(16777216))>200,"总览图画面异常")
-    return (f"31 个房间零重叠，主路 30/30，{len(open_seams)}/57 个有向出口已打通双侧共墙。\n"
+    return (f"{decks} 层鲸体 {width} × {height} px，{count['vertical']} 处独立竖井，{count['horizontal']} 处水平门。\n"
+            f"31 个房间零重叠，主路 30/30，{len(open_seams)}/57 个有向出口已打通双侧共墙。\n"
             f"167 个像素实体，57 个矩形出口，6 条压力板连线，17 个对象模板。")
 
 
@@ -368,7 +476,6 @@ def manifest(folder):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--要求可步行接缝",action="store_true",dest="open_only",help="额外要求主路径所有接缝的边界都已开洞")
-    parser.add_argument("--证明布局上限", action="store_true", dest="prove", help="用 Z3 排除所有能增加对向同高出口数的整格布局")
     args=parser.parse_args()
     stats=validate(ROOT,args.open_only)
     delivered=manifest(ROOT)
@@ -376,18 +483,14 @@ def main():
         for i in range(2):
             stage=Path(tmp)/str(i)
             stage.mkdir()
-            build.generate(stage)
+            subprocess.run([sys.executable,"-B","-c",
+                            "import sys; from pathlib import Path; from build_tiled_world import generate; "
+                            "generate(Path(sys.argv[1]))",str(stage)],
+                           cwd=ROOT,env={**os.environ,"PYTHONHASHSEED":str(i+1)},check=True)
             check(manifest(stage)==delivered,f"第 {i+1} 次独立重建与交付文件不一致")
     print(stats)
-    if args.prove:
-        from layout import certify_optimum
-        binary=shutil.which("z3")
-        check(binary, "证明布局上限需要安装 Z3")
-        entries=read(ROOT/"whale_requiem.world")["maps"]
-        boxes={Path(e["fileName"]).stem:tuple(e[k] for k in ("x","y","width","height")) for e in entries}
-        maps={rid:read(ROOT/"rooms"/(rid+".tmj")) for rid in build.IDS}
-        print(certify_optimum(maps,boxes,binary))
     print(f"{len(delivered)} 个生成文件经两次独立重建，逐字节一致。")
+    print("MULTI_DECK_WHALE_PASS")
     print("WALKABLE_SEAMS_PASS")
     print("TILED_WORLD_PASS")
 
@@ -395,5 +498,5 @@ def main():
 if __name__=="__main__":
     try:
         main()
-    except (ValueError,KeyError,OSError,TypeError) as err:
+    except (ValueError,KeyError,OSError,TypeError,subprocess.CalledProcessError) as err:
         sys.exit(f"校验失败：{err}")
