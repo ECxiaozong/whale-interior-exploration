@@ -429,6 +429,10 @@ def make_level(room, slot, content, defs, lookups, act_names, uid):
     return level
 
 
+def write_json(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def build(output):
     from render_world import render
     bp=json.loads(BLUEPRINT.read_text())
@@ -446,13 +450,19 @@ def build(output):
         identifierStyle="Free",worldLayout="Free",worldGridWidth=16,worldGridHeight=16,
         defaultLevelWidth=640,defaultLevelHeight=384,defaultPivotX=0.5,defaultPivotY=0.5,
         defaultGridSize=16,defaultEntityWidth=16,defaultEntityHeight=16,bgColor="#131C27",
-        defaultLevelBgColor=BACKS[1],minifyJson=False,externalLevels=False,exportTiled=False,
+        defaultLevelBgColor=BACKS[1],minifyJson=False,externalLevels=True,exportTiled=False,
         simplifiedExport=False,imageExportMode="None",exportLevelBg=True,pngFilePattern=None,
         backupOnSave=True,backupLimit=5,backupRelPath=None,levelNamePattern="Room_%idx",
-        tutorialDesc=None,customCommands=[],flags=[],defs=defs,levels=levels,worlds=[],
+        tutorialDesc=None,customCommands=[],flags=[],defs=defs,levels=[],worlds=[],
         dummyWorldIid=iid("world"),toc=[])
-    target=output/"whale_requiem.ldtk"
-    target.write_text(json.dumps(project,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+    level_dir = output / "whale_requiem"
+    level_dir.mkdir()
+    for level in levels:
+        path = level_dir / (level["identifier"] + ".ldtkl")
+        write_json(path, level)
+        project["levels"].append(dict(level, externalRelPath=path.relative_to(output).as_posix(),
+                                      layerInstances=None))
+    write_json(output / "whale_requiem.ldtk", project)
     render(project,bp,output)
 
 
@@ -461,11 +471,16 @@ def main():
     with tempfile.TemporaryDirectory(prefix=".build-",dir=HERE) as folder:
         output=Path(folder)
         build(output)
-        for path in [*sorted((output/"assets").glob("*.png")),*output.glob("*.png"),output/"whale_requiem.ldtk"]:
+        rooms = sorted((output / "whale_requiem").glob("*.ldtkl"))
+        for path in [*sorted((output/"assets").glob("*.png")), *rooms, *output.glob("*.png"), output/"whale_requiem.ldtk"]:
             dest=HERE/path.relative_to(output)
             dest.parent.mkdir(exist_ok=True)
             if not dest.exists() or dest.read_bytes()!=path.read_bytes():
                 path.replace(dest)
+        expected = {HERE / path.relative_to(output) for path in rooms}
+        for stale in (HERE / "whale_requiem").rglob("*.ldtkl"):
+            if stale.is_file() and stale not in expected:
+                stale.unlink()
     print(f"Built 31 levels from {BLUEPRINT.name} and {COMPILER.name}")
 
 

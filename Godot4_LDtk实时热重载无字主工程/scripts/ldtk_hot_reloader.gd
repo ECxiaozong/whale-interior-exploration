@@ -1,55 +1,55 @@
 extends Node
 signal world_ready(rooms: Dictionary)
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
-const INTERVAL := 0.25
-const SETTLE := 0.012
+const INTERVAL_MS := 70
 var path := ""
-var elapsed := 0.0
-var settle_left := -1.0
-var accepted := ""
-var pending := ""
-var accepted_bytes := PackedByteArray()
-var pending_bytes := PackedByteArray()
+var next_poll := 0
+var root_file := {}
+var index_doc := {}
+var pending := {}
+var tried := false
+var accepted_files := {}
+var accepted_rooms := {}
 
 func watch(file: String) -> void:
 	path = file
-	accepted = ""
-	pending = ""
-	elapsed = 0
+	root_file = {}
+	pending = {}
+	index_doc = {}
 	refresh(true)
 
-func _process(delta: float) -> void:
-	elapsed += delta
-	if settle_left >= 0.0:
-		settle_left -= delta
-		if settle_left <= 0.0:
-			settle_left = -1.0
-			refresh(false, true)
-	elif elapsed >= INTERVAL:
-		elapsed = fmod(elapsed, INTERVAL)
+func _process(_delta: float) -> void:
+	if Time.get_ticks_msec() >= next_poll:
 		refresh(false)
 
-func refresh(force: bool, settled := false) -> void:
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
+func refresh(force: bool) -> void:
+	next_poll = Time.get_ticks_msec() + INTERVAL_MS
+	var snapshot := Loader.read_file(path)
+	if snapshot.is_empty():
+		pending = {}
+		tried = false
 		return
-	var size := file.get_length()
-	var stamp := FileAccess.get_modified_time(path)
-	# LDtk can save twice in the same second with the same byte count.
-	var snapshot := file.get_buffer(size)
-	if snapshot.size() != size or file.get_length() != size:
+	var root_changed := snapshot != root_file
+	if root_changed:
+		accepted_rooms = {}
+		accepted_files = {}
+		root_file = snapshot
+		index_doc = Loader.parse_index(snapshot.bytes)
+	if index_doc.is_empty():
 		return
-	var fingerprint := "%s/%s" % [stamp, size]
-	if not force and fingerprint == accepted and snapshot == accepted_bytes:
+	# Compare mtime, size AND the entire buffer (collision-free even on coarse clocks).
+	# Only parse after two matching polls. Never publish a partly valid set of rooms.
+	var files := Loader.read_dependencies(index_doc, path)
+	if root_changed or files != pending:
+		pending = files
+		tried = false
+		if not force:
+			return
+	if tried and not force:
 		return
-	if not force and (not settled or pending != fingerprint or snapshot != pending_bytes):
-		pending_bytes = snapshot
-		pending = fingerprint
-		settle_left = SETTLE
-		return
-	var rooms := Loader.parse_world(snapshot)
-	if rooms.is_empty():
-		return
-	accepted_bytes = snapshot
-	accepted = fingerprint
-	world_ready.emit(rooms)
+	tried = true
+	var rooms := Loader.assemble_rooms(index_doc, files, accepted_files, accepted_rooms)
+	if not rooms.is_empty():
+		accepted_files = files
+		accepted_rooms = rooms
+		world_ready.emit(rooms)

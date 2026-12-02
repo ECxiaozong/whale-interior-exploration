@@ -1,4 +1,5 @@
 """Render the atlas from exported LDtk tiles, instances and directed doors."""
+import json
 import math
 from pathlib import Path
 
@@ -70,6 +71,9 @@ def arrow(draw,a,b,color,head=8,both=False):
 def render(project,bp,folder):
     sheets={s["uid"]:Image.open(folder/s["relPath"]).convert("RGBA") for s in project["defs"]["tilesets"]}
     levels=project["levels"]
+    if project["externalLevels"]:
+        levels = [json.loads((folder / level["externalRelPath"]).read_text(encoding="utf-8"))
+                  for level in levels]
     rooms={l["identifier"]:room_image(l,sheets) for l in levels}
     titles={r["id"]:r["name"] for r in bp["rooms"]}
     titles["SEA"]="海岸"

@@ -94,8 +94,10 @@ func enter(id: String, spawn_id := "", preserve := false) -> void:
 	var spawn := room.safe_spawn(spawn_id)
 	var keep := preserve and room.clear_at(feet,hull)
 	player.room_spawn = spawn
-	player.altar_spawn = spawn
-	player.last_safe = spawn
+	if not preserve or not room.clear_at(player.altar_spawn, hull):
+		player.altar_spawn = spawn
+	if not preserve or not room.clear_at(player.last_safe, hull):
+		player.last_safe = spawn
 	player._respawn_at(feet if keep else spawn)
 	if keep and room.entities.has(previous_altar):
 		player._inside_altar = room.entities[previous_altar]

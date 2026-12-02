@@ -1,0 +1,31 @@
+{
+  "roles": {
+    "code": {
+      "label": "程序脚本",
+      "paths": ["scripts/*", "*/scripts/*", "*.py", "*.gd", "*.gd.uid", "*/project.godot", "工程化CI与团队开发规范/*", "团队多人协作工具箱/*"]
+    },
+    "audio": {
+      "label": "音频",
+      "paths": ["音频与原声带包/*", "原声带数字专辑包/*", "*/assets/audio/*", "*.wav", "*.ogg", "*.opus"]
+    },
+    "art": {
+      "label": "美术素材",
+      "paths": ["美术精灵动画帧包/*", "NPC与Boss精灵动画帧包/*", "场景瓦片与视差背景包/*", "特效粒子与UI像素资产包/*", "Godot4_像素着色器与氛围特效库/shaders/*", "*/assets/environment/*", "*/assets/ui/*", "*/assets/sprites/*", "*/assets/vfx/*", "*/assets/npc/*", "*/assets/shaders/*", "*/assets/*.png", "*.png", "*.gdshader"]
+    },
+    "designer": {
+      "label": "关卡设计",
+      "paths": ["*.ldtk", "*.ldtkl", "LDtk_鲸魂曲大世界关卡工程/*", "完整关卡策划蓝图/*"]
+    }
+  },
+  "shared": ["*/assets/source_sha256.json"],
+  "acts": [
+    {"act": 1, "area": "口腔", "rooms": ["R01","R02","R03","R04"], "claim": "第一幕关卡设计"},
+    {"act": 2, "area": "胃", "rooms": ["R05","R06","R07","R08","R09","R10"], "claim": "第二幕关卡设计"},
+    {"act": 3, "area": "肺", "rooms": ["R11","R12","R13","R14","R15","R16"], "claim": "第三幕关卡设计"},
+    {"act": 4, "area": "心脏", "rooms": ["R17","R18","R19","R20","R21"], "claim": "第四幕关卡设计"},
+    {"act": 5, "area": "脑", "rooms": ["R22","R23","R24","R25","R26"], "claim": "第五幕关卡设计"},
+    {"act": 6, "area": "归途", "rooms": ["R27","R28","R29","R30"], "claim": "第六幕关卡设计"}
+  ],
+  "shared_level_files": ["whale_requiem.ldtk", "SEA.ldtkl"],
+  "claim_rule": "开工前在组内登记房号和姓名，每房同时一人。主索引、公共定义与 SEA 先约定一位整合人。"
+}

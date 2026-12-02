@@ -28,7 +28,7 @@ ENTITY_FIELDS = {
     "MirrorBridge": "width_tiles", "PurpleCandle": "channel",
 }
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
-MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "GODOT_LDTK_WORDLESS_PASS")
+MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "LDTK_EXTERNAL_HOT_RELOAD_PASS", "GODOT_LDTK_WORDLESS_PASS")
 
 
 def require(condition, message):
@@ -37,7 +37,10 @@ def require(condition, message):
 
 
 def read(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise ValueError(f"{path}: {exc}") from exc
 
 
 def check_project():
@@ -101,6 +104,16 @@ def check_assets():
             master = (original / "scripts/addon" if path.name.startswith("colorblind_") else shader_lib) / path.name
         if path.name == "physics_calibrated.json":
             master = ROOT.parent / "技术验证_Godot与数值标定" / path.name
+        # Newly distributed art can exist in its source pack before the prototype registers a copy.
+        if not master.exists():
+            for area, pack in (("assets/sprites", "美术精灵动画帧包"),
+                               ("assets/environment", "场景瓦片与视差背景包"),
+                               ("assets/audio", "音频与原声带包")):
+                if Path(name).is_relative_to(area):
+                    candidate = ROOT.parent / pack / Path(name).relative_to(area)
+                    if candidate.is_file():
+                        master = candidate
+                    break
         if master.parent.exists():
             require(master.is_file() and digest(master) == expected, f"authoritative copy differs: {master}")
     for path in ASSETS.rglob("*"):
@@ -129,8 +142,54 @@ def check_assets():
     print(f"Assets verified: {len(shaders)} room shaders, 38 WAVs, {len(list(ASSETS.rglob('*.png')))} PNGs")
 
 
+# Validation vocabulary used by the official LDtk 1.5.3 Draft 7 schema.
+JSON_TYPES = {"array": (list,), "object": (dict,), "string": (str,), "null": (type(None),),
+              "integer": (int,), "number": (int, float), "boolean": (bool,)}
+
+
+def schema_check(value, node, schema, location):
+    if "$ref" in node:
+        target = schema
+        for part in node["$ref"].split("/")[1:]:
+            target = target[part]
+        return schema_check(value, target, schema, location)
+    if "oneOf" in node:
+        matches = 0
+        for variant in node["oneOf"]:
+            try:
+                schema_check(value, variant, schema, location)
+                matches += 1
+            except ValueError:
+                pass
+        require(matches == 1, f"{location}: oneOf")
+    if "type" in node:
+        kinds = node["type"]
+        kinds = [kinds] if isinstance(kinds, str) else kinds
+        require(any(type(value) in JSON_TYPES[k] for k in kinds), f"{location}: expected {kinds}")
+    if "enum" in node:
+        require(value in node["enum"], f"{location}: invalid enum")
+    if isinstance(value, dict):
+        props = node.get("properties", {})
+        missing = set(node.get("required", [])) - value.keys()
+        require(not missing, f"{location}: missing {missing}")
+        if node.get("additionalProperties") is False:
+            require(value.keys() <= props.keys(), f"{location}: unknown property")
+        for key in value.keys() & props.keys():
+            schema_check(value[key], props[key], schema, f"{location}.{key}")
+    if isinstance(value, list) and "items" in node:
+        for i, item in enumerate(value):
+            schema_check(item, node["items"], schema, f"{location}[{i}]")
+
+
 def check_world(path, required_rooms=()):
     doc = read(path)
+    schema_path = path.parent / "schema/JSON_SCHEMA.json"
+    if path == SAMPLE and not schema_path.is_file():
+        schema_path = FULL.parent / "schema/JSON_SCHEMA.json"
+    schema = read(schema_path) if schema_path.is_file() else None
+    if schema is not None:
+        schema_check(doc, {"$ref": "#/LdtkJsonRoot"}, schema, str(path))
+    require(isinstance(doc, dict) and type(doc.get("externalLevels", False)) is bool, str(path))
     require(doc["jsonVersion"] == "1.5.3" and doc["levels"], str(path))
     defs = doc["defs"]
     layers = {d["identifier"]: d for d in defs["layers"]}
@@ -144,6 +203,20 @@ def check_world(path, required_rooms=()):
         require({v["value"]: v["identifier"] for v in layer["intGridValues"]} ==
                 dict(enumerate(materials, 1)), name + " material IDs")
     require({f["identifier"] for f in defs["levelFields"]} >= LEVEL_FIELDS, "level fields")
+    for level in doc["levels"]:
+        require(isinstance(level, dict), f"{path}: invalid level")
+        rel = level.get("externalRelPath")
+        if rel:
+            require(isinstance(rel, str) and not Path(rel).is_absolute(), f"{path}: externalRelPath")
+            external = read(path.parent / rel)
+            if schema is not None:
+                schema_check(external, {"$ref": "#/otherTypes/Level"}, schema, rel)
+            require(isinstance(external, dict) and isinstance(external.get("layerInstances"), list),
+                    f"{rel}: missing layerInstances")
+            if level.get("layerInstances") is None:
+                level.update((key, external[key]) for key in ("layerInstances", "pxWid", "pxHei", "fieldInstances")
+                             if key in external)
+        require(isinstance(level.get("layerInstances"), list), f"{level.get('identifier')}: missing layers")
     by_id = {l["identifier"]: l for l in doc["levels"]}
     require(len(by_id) == len(doc["levels"]) and set(required_rooms) <= by_id.keys(), "room index")
     spawns, exits, refs, iids, entity_ids = {}, [], [], set(), {}
@@ -237,5 +310,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, KeyError, OSError, StopIteration, subprocess.TimeoutExpired, wave.Error) as exc:
+    except (ValueError, KeyError, TypeError, IndexError, OSError, StopIteration, subprocess.TimeoutExpired, wave.Error) as exc:
         sys.exit(f"FAIL — {exc}")

@@ -4,6 +4,8 @@ const MAIN := preload("res://scenes/main.tscn")
 var game
 var failures: Array[String] = []
 var temp := ""
+var external_dir := ""
+var external_paths: Array[String] = []
 var hero
 var freeze_edits := false
 var commit_msec := 0
@@ -19,12 +21,19 @@ func check(ok: bool, message: String) -> void:
 func run() -> void:
 	var source := Loader.path_for_session()
 	var bytes := FileAccess.get_file_as_bytes(source)
-	var levels := Loader.parse_world(bytes)
+	var levels := Loader.parse_world(bytes, source)
 	check(not levels.is_empty(),"parse selected LDtk: "+source)
 	if levels.is_empty():
 		await finish()
 		return
 	temp = ProjectSettings.globalize_path("res://.godot/ldtk_probe_%d.ldtk" % OS.get_process_id())
+	# Make an independent inline copy even when the selected source is external.
+	var doc: Dictionary = JSON.parse_string(bytes.get_string_from_utf8())
+	doc.externalLevels = false
+	doc.levels = levels.values()
+	for level in doc.levels:
+		level.externalRelPath = null
+	bytes = JSON.stringify(doc).to_utf8_buffer()
 	write_bytes(bytes)
 	game = MAIN.instantiate()
 	game.source_path = temp
@@ -46,12 +55,14 @@ func run() -> void:
 		check(no_text(game), "visible text in "+str(id))
 	if failures.is_empty():
 		print("WORDLESS_HUD_PASS")
-	await hot_reload(bytes)
+	game.watcher.world_ready.connect(on_rebuild)
+	await hot_reload(bytes, false)
+	await hot_reload(bytes, true)
 	await mechanics()
 	await finish()
 
-func write_bytes(data: PackedByteArray) -> void:
-	var file := FileAccess.open(temp,FileAccess.WRITE)
+func write_bytes(data: PackedByteArray, path := "") -> void:
+	var file := FileAccess.open(temp if path.is_empty() else path,FileAccess.WRITE)
 	if file == null:
 		check(false,"create writable test copy")
 		return
@@ -88,12 +99,17 @@ func wait_for_revision(previous: int) -> bool:
 		await process_frame
 	return game.revision > previous
 
-func hot_reload(original: PackedByteArray) -> void:
+func hot_reload(original: PackedByteArray, external: bool) -> void:
 	var before := failures.size()
 	var doc: Dictionary = JSON.parse_string(original.get_string_from_utf8())
 	var fruit := {}
 	var level := {}
+	var candidates: Array = doc.levels.duplicate()
 	for candidate in doc.levels:
+		if candidate.identifier == "R02":
+			candidates.push_front(candidate)
+			break
+	for candidate in candidates:
 		for entity in layer_named(candidate,"Entities").entityInstances:
 			if entity.__identifier == "Orange":
 				fruit = entity
@@ -104,18 +120,58 @@ func hot_reload(original: PackedByteArray) -> void:
 	check(not fruit.is_empty(),"selected world has an Orange for the live edit")
 	if fruit.is_empty():
 		return
+	var target := temp
+	var edited_doc := doc
+	var root_bytes := PackedByteArray()
+	var root_stamp := 0
+	if external:
+		external_dir = temp.get_basename()
+		if DirAccess.make_dir_recursive_absolute(external_dir) != OK:
+			check(false, "create external room directory")
+			return
+		doc.externalLevels = true
+		var stubs := []
+		for full in doc.levels:
+			var filename := str(full.identifier).validate_filename() + ".ldtkl"
+			var path := external_dir.path_join(filename)
+			write_bytes(JSON.stringify(full).to_utf8_buffer(), path)
+			external_paths.append(path)
+			var stub: Dictionary = full.duplicate(false)
+			stub.externalRelPath = external_dir.get_file().path_join(filename)
+			stub.layerInstances = null
+			# Stale index metadata must give way to the room's saved values.
+			stub.pxWid = 1
+			stub.pxHei = 1
+			stub.fieldInstances = []
+			stubs.append(stub)
+			if full.identifier == level.identifier:
+				target = path
+		doc.levels = stubs
+		root_bytes = JSON.stringify(doc).to_utf8_buffer()
+		write_bytes(root_bytes)
+		root_stamp = FileAccess.get_modified_time(temp)
+		game.watcher.refresh(true)
+		edited_doc = level
 	game.enter(level.identifier)
 	freeze_edits = true
 	freeze_room()
-	game.watcher.world_ready.connect(on_rebuild)
 	var initial_player: int = hero.get_instance_id()
 	hero.half_hearts = 3
 	hero.octopus_unlocked = true
+	var spawn: Vector2 = hero.position
+	for displacement in [Vector2(16, 0), Vector2(-16, 0), Vector2(0, -16), Vector2(32, 0)]:
+		var checkpoint: Vector2 = spawn + displacement
+		if game.room.clear_at(checkpoint, hero.body_rect().size) and not game.room.grid.acid_at(checkpoint):
+			hero.position = checkpoint
+			hero.last_safe = checkpoint
+			break
+	check(hero.position != spawn, "exercise a safe position away from the spawn")
 	var feet: Vector2 = hero.position
+	var last_safe: Vector2 = hero.last_safe
 	var fruit_pos: Vector2 = game.room.entities[fruit.iid].position
 	var old: int = game.revision
 	var old_room: int = game.room.get_instance_id()
-	write_bytes('{"levels":['.to_utf8_buffer())
+	write_bytes('{"layerInstances":['.to_utf8_buffer(), target)
 	await create_timer(0.55).timeout
 	check(game.revision == old and game.room.get_instance_id() == old_room,"partial write keeps live room")
 	var ground := layer_named(level,"Terrain")
@@ -128,12 +184,16 @@ func hot_reload(original: PackedByteArray) -> void:
 		cell = Vector2i(index%width,floori(float(index)/width))
 	ground.intGridCsv[index] = 2
 	fruit.px[0] += 5
-	var edited := JSON.stringify(doc).to_utf8_buffer()
-	write_bytes(edited)
+	var edited := JSON.stringify(edited_doc).to_utf8_buffer()
+	# Leave enough of the filesystem second for both commits, then verify the timestamps.
+	while fmod(Time.get_unix_time_from_system(), 1.0) > 0.35:
+		await process_frame
+	write_bytes(edited, target)
+	var first_stamp := FileAccess.get_modified_time(target)
 	var saved := Time.get_ticks_msec()
 	check(await wait_for_revision(old),"automatic file watcher receives a valid save")
 	var latency := commit_msec-saved
-	print("Live save to committed room: %d ms" % latency)
+	print("%s live save to committed room: %d ms" % [target.get_file(), latency])
 	check(latency >= 0 and latency <= 300,"live edit reaches scene within 300 ms")
 	check(game.room.get_instance_id() == old_room,"room root remains in place")
 	check(game.room.grid.terrain.get_cell_source_id(cell) == 0,"new terrain cell appears")
@@ -144,23 +204,29 @@ func hot_reload(original: PackedByteArray) -> void:
 	check(brittle,"new brittle collider appears")
 	check(game.room.entities[fruit.iid].position == fruit_pos+Vector2(5,0),"orange moved in world")
 	check(hero.position.is_equal_approx(feet),"safe position survives live edit")
+	check(hero.last_safe == last_safe, "safe checkpoint survives live edit")
 	check(hero.get_instance_id() == initial_player and hero.half_hearts == 3 and hero.octopus_unlocked,"live player health and unlocks survive")
 	old = game.revision
 	# Same-length edits can share the filesystem's whole-second timestamp.
 	var previous_fruit: Vector2 = game.room.entities[fruit.iid].position
 	var offset := -1 if int(fruit.px[0]) % 10 == 9 else 1
 	fruit.px[0] += offset
-	var same_length := JSON.stringify(doc).to_utf8_buffer()
+	var same_length := JSON.stringify(edited_doc).to_utf8_buffer()
 	check(same_length.size() == edited.size(),"equal-length LDtk edit")
-	write_bytes(same_length)
+	write_bytes(same_length, target)
+	saved = Time.get_ticks_msec()
+	check(FileAccess.get_modified_time(target) == first_stamp, "same-second save")
 	check(await wait_for_revision(old),"watcher detects equal-length edit")
+	latency = commit_msec - saved
+	print("%s equal-length save to committed room: %d ms" % [target.get_file(), latency])
+	check(latency >= 0 and latency <= 300, "equal-length edit reaches scene within 300 ms")
 	check(game.room.entities[fruit.iid].position == previous_fruit+Vector2(offset,0),"second orange edit committed")
 	old = game.revision
 	var under_index := underfoot.x+underfoot.y*width
 	check(under_index >= 0 and under_index < ground.intGridCsv.size(),"player hull in level")
 	if under_index >= 0 and under_index < ground.intGridCsv.size():
 		ground.intGridCsv[under_index] = 1
-		write_bytes(JSON.stringify(doc).to_utf8_buffer())
+		write_bytes(JSON.stringify(edited_doc).to_utf8_buffer(), target)
 		# Drive the actual F2 input route, separately from the automatic save above.
 		var event := InputEventAction.new()
 		event.action = &"reload_room"
@@ -169,8 +235,12 @@ func hot_reload(original: PackedByteArray) -> void:
 		check(game.revision > old,"manual reload")
 		check(hero.position == game.room.safe_spawn(game.entry) and hero.position != feet,"new wall snaps player to clear spawn")
 		check(game.room.clear_at(hero.position,hero.body_rect().size),"post-edit hull clear")
+	if external:
+		check(FileAccess.get_modified_time(temp) == root_stamp, "root timestamp unchanged")
+		check(FileAccess.get_file_as_bytes(temp) == root_bytes, "root index unchanged across room saves")
+	check(no_text(game), "live edits keep the HUD wordless")
 	if failures.size() == before:
-		print("LDTK_HOT_RELOAD_PASS")
+		print("LDTK_EXTERNAL_HOT_RELOAD_PASS" if external else "LDTK_HOT_RELOAD_PASS")
 	freeze_edits = false
 
 # Use a deterministic LDtk copy for physics: designers may freely reshape all real rooms.
@@ -296,6 +366,10 @@ func finish() -> void:
 		game.free()
 	root.get_node("AudioManager").stop_all()
 	await create_timer(0.15,true,false,true).timeout
+	for path in external_paths:
+		DirAccess.remove_absolute(path)
+	if not external_dir.is_empty():
+		DirAccess.remove_absolute(external_dir)
 	if not temp.is_empty() and FileAccess.file_exists(temp):
 		DirAccess.remove_absolute(temp)
 	if failures.is_empty():

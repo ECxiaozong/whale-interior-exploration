@@ -2,7 +2,7 @@
 
 ### 1 · 左屏打开地图
 
-打开 LDtk 1.5.3，把同级目录 **LDtk_鲸魂曲大世界关卡工程** 里的 **whale_requiem.ldtk** 拖进去。这个文件包含 R01～R30 和 SEA。先选 R01，把 LDtk 窗口放在左边。
+打开 LDtk 1.5.3，把同级目录 **LDtk_鲸魂曲大世界关卡工程** 里的 **whale_requiem.ldtk** 拖进去。主索引列出 R01～R30 和 SEA。开启分房保存后，每个房间写入独立的 .ldtkl；游戏会自动监听这些文件。先选 R01，把 LDtk 窗口放在左边。
 
 如果拿到的是单独一个 Godot 文件夹，就打开本目录里的 **assets/levels/whale_requiem.ldtk**。它有 R01～R06 和 SEA。游戏启动时优先选择同级完整地图，只在它缺席时选择这份七房样例。
 
@@ -40,4 +40,4 @@ python3 validate_ldtk_godot.py
 python3 validate_ldtk_godot.py --godot /Users/zongyi/Applications/Godot-4.4.1.app/Contents/MacOS/Godot
 ```
 
-静态通过会打印 `STATIC_LDTK_GODOT_PASS`。宿主运行通过还会打印 `WORDLESS_HUD_PASS`、`LDTK_HOT_RELOAD_PASS` 和 `GODOT_LDTK_WORDLESS_PASS`。要单测七房样例，可在第二行末尾加 `--ldtk-path=assets/levels/whale_requiem.ldtk`。直接启动 Godot 时，地图参数放在 `--` 后，例如 `./双击直接试玩_鲸魂曲无字版.command -- --ldtk-path=/完整路径/地图.ldtk`。
+静态通过会打印 `STATIC_LDTK_GODOT_PASS`。宿主运行通过还会打印 `WORDLESS_HUD_PASS`、`LDTK_HOT_RELOAD_PASS`、`LDTK_EXTERNAL_HOT_RELOAD_PASS` 和 `GODOT_LDTK_WORDLESS_PASS`。要单测七房样例，可在第二行末尾加 `--ldtk-path=assets/levels/whale_requiem.ldtk`。直接启动 Godot 时，地图参数放在 `--` 后，例如 `./双击直接试玩_鲸魂曲无字版.command -- --ldtk-path=/完整路径/地图.ldtk`。

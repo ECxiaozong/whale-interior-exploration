@@ -1,0 +1,4910 @@
+{
+  "identifier": "R09",
+  "iid": "5a9cd718-6bda-4833-b5bf-e9e3c5247a78",
+  "uid": 367,
+  "worldX": 2496,
+  "worldY": 1280,
+  "worldDepth": 0,
+  "pxWid": 608,
+  "pxHei": 320,
+  "__bgColor": "#392C3D",
+  "bgColor": "#392C3D",
+  "useAutoIdentifier": false,
+  "bgRelPath": null,
+  "bgPos": null,
+  "bgPivotX": 0.5,
+  "bgPivotY": 0.5,
+  "__smartColor": "#392C3D",
+  "__bgPos": null,
+  "externalRelPath": null,
+  "__neighbours": [],
+  "layerInstances": [
+    {
+      "__identifier": "Entities",
+      "__type": "Entities",
+      "__cWid": 38,
+      "__cHei": 20,
+      "__gridSize": 16,
+      "__opacity": 1,
+      "__pxTotalOffsetX": 0,
+      "__pxTotalOffsetY": 0,
+      "__tilesetDefUid": null,
+      "__tilesetRelPath": null,
+      "iid": "10f5707c-fca5-47be-b9b5-552312351575",
+      "levelId": 367,
+      "layerDefUid": 46,
+      "pxOffsetX": 0,
+      "pxOffsetY": 0,
+      "visible": true,
+      "optionalRules": [],
+      "seed": 367,
+      "overrideTilesetUid": null,
+      "intGridCsv": [],
+      "autoLayerTiles": [],
+      "gridTiles": [],
+      "entityInstances": [
+        {
+          "__identifier": "Spawn",
+          "__grid": [
+            4,
+            18
+          ],
+          "__pivot": [
+            0.5,
+            0.5
+          ],
+          "__tags": [],
+          "__tile": null,
+          "__smartColor": "#84DFBF",
+          "iid": "1c40c2be-dcf8-4849-adee-ce234988f753",
+          "width": 16,
+          "height": 16,
+          "defUid": 4,
+          "px": [
+            72,
+            294
+          ],
+          "__worldX": 2568,
+          "__worldY": 1574,
+          "fieldInstances": [
+            {
+              "__identifier": "spawn_id",
+              "__type": "String",
+              "__value": "start",
+              "__tile": null,
+              "defUid": 21,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "start"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "__identifier": "Salt",
+          "__grid": [
+            3,
+            9
+          ],
+          "__pivot": [
+            0.5,
+            0.5
+          ],
+          "__tags": [],
+          "__tile": {
+            "tilesetUid": 3,
+            "x": 80,
+            "y": 0,
+            "w": 16,
+            "h": 16
+          },
+          "__smartColor": "#9FD7E6",
+          "iid": "b78347a0-a75b-4cfc-9c14-aa0ef95c8764",
+          "width": 16,
+          "height": 16,
+          "defUid": 9,
+          "px": [
+            56,
+            152
+          ],
+          "__worldX": 2552,
+          "__worldY": 1432,
+          "fieldInstances": [
+            {
+              "__identifier": "channel",
+              "__type": "String",
+              "__value": "R09_acid",
+              "__tile": null,
+              "defUid": 30,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "R09_acid"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "__identifier": "AcidRaft",
+          "__grid": [
+            6,
+            10
+          ],
+          "__pivot": [
+            0.5,
+            0.5
+          ],
+          "__tags": [],
+          "__tile": {
+            "tilesetUid": 3,
+            "x": 160,
+            "y": 0,
+            "w": 16,
+            "h": 16
+          },
+          "__smartColor": "#C2D58F",
+          "iid": "88678d92-3afd-4d21-8b6d-ed11d682062d",
+          "width": 16,
+          "height": 16,
+          "defUid": 10,
+          "px": [
+            104,
+            162
+          ],
+          "__worldX": 2600,
+          "__worldY": 1442,
+          "fieldInstances": [
+            {
+              "__identifier": "channel",
+              "__type": "String",
+              "__value": "R09_acid",
+              "__tile": null,
+              "defUid": 31,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "R09_acid"
+                  ]
+                }
+              ]
+            },
+            {
+              "__identifier": "range_px",
+              "__type": "Int",
+              "__value": 48,
+              "__tile": null,
+              "defUid": 32,
+              "realEditorValues": [
+                {
+                  "id": "V_Int",
+                  "params": [
+                    48
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "__identifier": "AcidRaft",
+          "__grid": [
+            9,
+            10
+          ],
+          "__pivot": [
+            0.5,
+            0.5
+          ],
+          "__tags": [],
+          "__tile": {
+            "tilesetUid": 3,
+            "x": 160,
+            "y": 0,
+            "w": 16,
+            "h": 16
+          },
+          "__smartColor": "#C2D58F",
+          "iid": "ed69691f-b4d0-4a57-9c72-d28c75a54092",
+          "width": 16,
+          "height": 16,
+          "defUid": 10,
+          "px": [
+            152,
+            162
+          ],
+          "__worldX": 2648,
+          "__worldY": 1442,
+          "fieldInstances": [
+            {
+              "__identifier": "channel",
+              "__type": "String",
+              "__value": "R09_acid",
+              "__tile": null,
+              "defUid": 31,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "R09_acid"
+                  ]
+                }
+              ]
+            },
+            {
+              "__identifier": "range_px",
+              "__type": "Int",
+              "__value": 48,
+              "__tile": null,
+              "defUid": 32,
+              "realEditorValues": [
+                {
+                  "id": "V_Int",
+                  "params": [
+                    48
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "__identifier": "AcidRaft",
+          "__grid": [
+            12,
+            10
+          ],
+          "__pivot": [
+            0.5,
+            0.5
+          ],
+          "__tags": [],
+          "__tile": {
+            "tilesetUid": 3,
+            "x": 160,
+            "y": 0,
+            "w": 16,
+            "h": 16
+          },
+          "__smartColor": "#C2D58F",
+          "iid": "83871451-87cd-42b0-81f6-15c75c1ced4e",
+          "width": 16,
+          "height": 16,
+          "defUid": 10,
+          "px": [
+            200,
+            162
+          ],
+          "__worldX": 2696,
+          "__worldY": 1442,
+          "fieldInstances": [
+            {
+              "__identifier": "channel",
+              "__type": "String",
+              "__value": "R09_acid",
+              "__tile": null,
+              "defUid": 31,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "R09_acid"
+                  ]
+                }
+              ]
+            },
+            {
+              "__identifier": "range_px",
+              "__type": "Int",
+              "__value": 48,
+              "__tile": null,
+              "defUid": 32,
+              "realEditorValues": [
+                {
+                  "id": "V_Int",
+                  "params": [
+                    48
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "__identifier": "ExitDoor",
+          "__grid": [
+            36,
+            18
+          ],
+          "__pivot": [
+            0.5,
+            0.5
+          ],
+          "__tags": [],
+          "__tile": {
+            "tilesetUid": 3,
+            "x": 64,
+            "y": 16,
+            "w": 16,
+            "h": 16
+          },
+          "__smartColor": "#FFCF87",
+          "iid": "9eda2e34-a568-4ce1-929c-486015cceeb4",
+          "width": 16,
+          "height": 16,
+          "defUid": 5,
+          "px": [
+            582,
+            294
+          ],
+          "__worldX": 3078,
+          "__worldY": 1574,
+          "fieldInstances": [
+            {
+              "__identifier": "target_room",
+              "__type": "String",
+              "__value": "R10",
+              "__tile": null,
+              "defUid": 22,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "R10"
+                  ]
+                }
+              ]
+            },
+            {
+              "__identifier": "target_spawn",
+              "__type": "String",
+              "__value": "from_r09",
+              "__tile": null,
+              "defUid": 23,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "from_r09"
+                  ]
+                }
+              ]
+            },
+            {
+              "__identifier": "direction",
+              "__type": "String",
+              "__value": "right",
+              "__tile": null,
+              "defUid": 24,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "right"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "__identifier": "ExitDoor",
+          "__grid": [
+            1,
+            18
+          ],
+          "__pivot": [
+            0.5,
+            0.5
+          ],
+          "__tags": [],
+          "__tile": {
+            "tilesetUid": 3,
+            "x": 64,
+            "y": 16,
+            "w": 16,
+            "h": 16
+          },
+          "__smartColor": "#FFCF87",
+          "iid": "bd58f254-4311-4a16-896c-16a3d30fc237",
+          "width": 16,
+          "height": 16,
+          "defUid": 5,
+          "px": [
+            26,
+            294
+          ],
+          "__worldX": 2522,
+          "__worldY": 1574,
+          "fieldInstances": [
+            {
+              "__identifier": "target_room",
+              "__type": "String",
+              "__value": "R08",
+              "__tile": null,
+              "defUid": 22,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "R08"
+                  ]
+                }
+              ]
+            },
+            {
+              "__identifier": "target_spawn",
+              "__type": "String",
+              "__value": "from_r09",
+              "__tile": null,
+              "defUid": 23,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "from_r09"
+                  ]
+                }
+              ]
+            },
+            {
+              "__identifier": "direction",
+              "__type": "String",
+              "__value": "left",
+              "__tile": null,
+              "defUid": 24,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "left"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "__identifier": "ExitDoor",
+          "__grid": [
+            1,
+            16
+          ],
+          "__pivot": [
+            0.5,
+            0.5
+          ],
+          "__tags": [],
+          "__tile": {
+            "tilesetUid": 3,
+            "x": 64,
+            "y": 16,
+            "w": 16,
+            "h": 16
+          },
+          "__smartColor": "#FFCF87",
+          "iid": "6625a340-47b3-4a29-83af-c0df51b9c76c",
+          "width": 16,
+          "height": 16,
+          "defUid": 5,
+          "px": [
+            26,
+            262
+          ],
+          "__worldX": 2522,
+          "__worldY": 1542,
+          "fieldInstances": [
+            {
+              "__identifier": "target_room",
+              "__type": "String",
+              "__value": "R30",
+              "__tile": null,
+              "defUid": 22,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "R30"
+                  ]
+                }
+              ]
+            },
+            {
+              "__identifier": "target_spawn",
+              "__type": "String",
+              "__value": "from_r09",
+              "__tile": null,
+              "defUid": 23,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "from_r09"
+                  ]
+                }
+              ]
+            },
+            {
+              "__identifier": "direction",
+              "__type": "String",
+              "__value": "left",
+              "__tile": null,
+              "defUid": 24,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "left"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "__identifier": "Spawn",
+          "__grid": [
+            4,
+            18
+          ],
+          "__pivot": [
+            0.5,
+            0.5
+          ],
+          "__tags": [],
+          "__tile": null,
+          "__smartColor": "#84DFBF",
+          "iid": "cb7d5fcc-39a4-4f3d-b31d-5e14b93f8cb1",
+          "width": 16,
+          "height": 16,
+          "defUid": 4,
+          "px": [
+            72,
+            294
+          ],
+          "__worldX": 2568,
+          "__worldY": 1574,
+          "fieldInstances": [
+            {
+              "__identifier": "spawn_id",
+              "__type": "String",
+              "__value": "from_r08",
+              "__tile": null,
+              "defUid": 21,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "from_r08"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "__identifier": "Spawn",
+          "__grid": [
+            33,
+            18
+          ],
+          "__pivot": [
+            0.5,
+            0.5
+          ],
+          "__tags": [],
+          "__tile": null,
+          "__smartColor": "#84DFBF",
+          "iid": "a8281011-d052-4c2f-aa04-585d4642119b",
+          "width": 16,
+          "height": 16,
+          "defUid": 4,
+          "px": [
+            536,
+            294
+          ],
+          "__worldX": 3032,
+          "__worldY": 1574,
+          "fieldInstances": [
+            {
+              "__identifier": "spawn_id",
+              "__type": "String",
+              "__value": "from_r10",
+              "__tile": null,
+              "defUid": 21,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "from_r10"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "__identifier": "Spawn",
+          "__grid": [
+            36,
+            15
+          ],
+          "__pivot": [
+            0.5,
+            0.5
+          ],
+          "__tags": [],
+          "__tile": null,
+          "__smartColor": "#84DFBF",
+          "iid": "6a07d4d5-41c1-4199-8b1f-e46116571d51",
+          "width": 16,
+          "height": 16,
+          "defUid": 4,
+          "px": [
+            576,
+            246
+          ],
+          "__worldX": 3072,
+          "__worldY": 1526,
+          "fieldInstances": [
+            {
+              "__identifier": "spawn_id",
+              "__type": "String",
+              "__value": "from_r29",
+              "__tile": null,
+              "defUid": 21,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "from_r29"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "__identifier": "Orange",
+          "__grid": [
+            9,
+            18
+          ],
+          "__pivot": [
+            0.5,
+            0.5
+          ],
+          "__tags": [],
+          "__tile": {
+            "tilesetUid": 3,
+            "x": 208,
+            "y": 0,
+            "w": 16,
+            "h": 16
+          },
+          "__smartColor": "#FF9A48",
+          "iid": "e9f37755-afa7-4b21-a1e7-5b8db54bab65",
+          "width": 16,
+          "height": 16,
+          "defUid": 11,
+          "px": [
+            152,
+            296
+          ],
+          "__worldX": 2648,
+          "__worldY": 1576,
+          "fieldInstances": [
+            {
+              "__identifier": "orange_id",
+              "__type": "String",
+              "__value": "R09_orange",
+              "__tile": null,
+              "defUid": 33,
+              "realEditorValues": [
+                {
+                  "id": "V_String",
+                  "params": [
+                    "R09_orange"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__identifier": "Fluids",
+      "__type": "IntGrid",
+      "__cWid": 38,
+      "__cHei": 20,
+      "__gridSize": 16,
+      "__opacity": 1,
+      "__pxTotalOffsetX": 0,
+      "__pxTotalOffsetY": 0,
+      "__tilesetDefUid": 2,
+      "__tilesetRelPath": "assets/fluid_water_acid_sheet.png",
+      "iid": "c22063c3-7cd0-47f7-bda4-f66545aa6338",
+      "levelId": 367,
+      "layerDefUid": 65,
+      "pxOffsetX": 0,
+      "pxOffsetY": 0,
+      "visible": true,
+      "optionalRules": [],
+      "seed": 367,
+      "overrideTilesetUid": null,
+      "intGridCsv": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "autoLayerTiles": [
+        {
+          "px": [
+            64,
+            160
+          ],
+          "src": [
+            0,
+            16
+          ],
+          "f": 0,
+          "t": 5,
+          "d": [
+            52,
+            384
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            80,
+            160
+          ],
+          "src": [
+            0,
+            16
+          ],
+          "f": 0,
+          "t": 5,
+          "d": [
+            52,
+            385
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            96,
+            160
+          ],
+          "src": [
+            0,
+            16
+          ],
+          "f": 0,
+          "t": 5,
+          "d": [
+            52,
+            386
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            112,
+            160
+          ],
+          "src": [
+            0,
+            16
+          ],
+          "f": 0,
+          "t": 5,
+          "d": [
+            52,
+            387
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            128,
+            160
+          ],
+          "src": [
+            0,
+            16
+          ],
+          "f": 0,
+          "t": 5,
+          "d": [
+            52,
+            388
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            144,
+            160
+          ],
+          "src": [
+            0,
+            16
+          ],
+          "f": 0,
+          "t": 5,
+          "d": [
+            52,
+            389
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            160,
+            160
+          ],
+          "src": [
+            0,
+            16
+          ],
+          "f": 0,
+          "t": 5,
+          "d": [
+            52,
+            390
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            176,
+            160
+          ],
+          "src": [
+            0,
+            16
+          ],
+          "f": 0,
+          "t": 5,
+          "d": [
+            52,
+            391
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            192,
+            160
+          ],
+          "src": [
+            0,
+            16
+          ],
+          "f": 0,
+          "t": 5,
+          "d": [
+            52,
+            392
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            64,
+            176
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            422
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            80,
+            176
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            423
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            96,
+            176
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            424
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            112,
+            176
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            425
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            128,
+            176
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            426
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            144,
+            176
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            427
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            160,
+            176
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            428
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            176,
+            176
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            429
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            192,
+            176
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            430
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            64,
+            192
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            460
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            80,
+            192
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            461
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            96,
+            192
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            462
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            112,
+            192
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            463
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            128,
+            192
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            464
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            144,
+            192
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            465
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            160,
+            192
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            466
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            176,
+            192
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            467
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            192,
+            192
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            468
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            64,
+            208
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            498
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            80,
+            208
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            499
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            96,
+            208
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            500
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            112,
+            208
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            501
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            128,
+            208
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            502
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            144,
+            208
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            503
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            160,
+            208
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            504
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            176,
+            208
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            505
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            192,
+            208
+          ],
+          "src": [
+            64,
+            16
+          ],
+          "f": 0,
+          "t": 9,
+          "d": [
+            51,
+            506
+          ],
+          "a": 1
+        }
+      ],
+      "gridTiles": [],
+      "entityInstances": []
+    },
+    {
+      "__identifier": "Terrain",
+      "__type": "IntGrid",
+      "__cWid": 38,
+      "__cHei": 20,
+      "__gridSize": 16,
+      "__opacity": 1,
+      "__pxTotalOffsetX": 0,
+      "__pxTotalOffsetY": 0,
+      "__tilesetDefUid": 1,
+      "__tilesetRelPath": "assets/wall_2x2_autotile_sheet.png",
+      "iid": "785347bf-8c0a-4d8c-8bf4-cd41685c429a",
+      "levelId": 367,
+      "layerDefUid": 354,
+      "pxOffsetX": 0,
+      "pxOffsetY": 0,
+      "visible": true,
+      "optionalRules": [],
+      "seed": 367,
+      "overrideTilesetUid": null,
+      "intGridCsv": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        3,
+        3,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "autoLayerTiles": [
+        {
+          "px": [
+            0,
+            0
+          ],
+          "src": [
+            272,
+            0
+          ],
+          "f": 0,
+          "t": 17,
+          "d": [
+            168,
+            0
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            0
+          ],
+          "src": [
+            272,
+            0
+          ],
+          "f": 0,
+          "t": 17,
+          "d": [
+            168,
+            37
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            16
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            38
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            16
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            75
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            32
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            76
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            32
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            113
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            48
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            114
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            48
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            151
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            64
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            152
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            64
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            189
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            80
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            190
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            80
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            227
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            96
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            228
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            96
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            265
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            112
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            266
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            112
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            303
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            128
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            304
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            128
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            341
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            144
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            342
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            144
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            379
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            160
+          ],
+          "src": [
+            208,
+            16
+          ],
+          "f": 0,
+          "t": 33,
+          "d": [
+            171,
+            380
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            16,
+            160
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            381
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            32,
+            160
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            382
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            48,
+            160
+          ],
+          "src": [
+            256,
+            16
+          ],
+          "f": 0,
+          "t": 36,
+          "d": [
+            176,
+            383
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            208,
+            160
+          ],
+          "src": [
+            208,
+            0
+          ],
+          "f": 0,
+          "t": 13,
+          "d": [
+            163,
+            393
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            160
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            417
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            176
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            418
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            176
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            455
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            192
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            456
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            192
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            493
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            208
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            494
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            320,
+            208
+          ],
+          "src": [
+            240,
+            0
+          ],
+          "f": 0,
+          "t": 15,
+          "d": [
+            165,
+            514
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            336,
+            208
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            515
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            352,
+            208
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            516
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            368,
+            208
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            517
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            384,
+            208
+          ],
+          "src": [
+            256,
+            16
+          ],
+          "f": 0,
+          "t": 36,
+          "d": [
+            176,
+            518
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            208
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            531
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            224
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            532
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            64,
+            224
+          ],
+          "src": [
+            240,
+            0
+          ],
+          "f": 0,
+          "t": 15,
+          "d": [
+            165,
+            536
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            80,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            537
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            96,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            538
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            112,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            539
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            128,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            540
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            144,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            541
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            160,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            542
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            176,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            543
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            192,
+            224
+          ],
+          "src": [
+            256,
+            16
+          ],
+          "f": 0,
+          "t": 36,
+          "d": [
+            176,
+            544
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            224,
+            224
+          ],
+          "src": [
+            240,
+            0
+          ],
+          "f": 0,
+          "t": 15,
+          "d": [
+            165,
+            546
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            240,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            547
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            256,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            548
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            272,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            549
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            288,
+            224
+          ],
+          "src": [
+            256,
+            16
+          ],
+          "f": 0,
+          "t": 36,
+          "d": [
+            176,
+            550
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            400,
+            224
+          ],
+          "src": [
+            240,
+            0
+          ],
+          "f": 0,
+          "t": 15,
+          "d": [
+            165,
+            557
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            416,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            558
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            432,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            559
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            448,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            560
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            464,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            561
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            480,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            562
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            496,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            563
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            512,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            564
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            528,
+            224
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            565
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            544,
+            224
+          ],
+          "src": [
+            256,
+            16
+          ],
+          "f": 0,
+          "t": 36,
+          "d": [
+            176,
+            566
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            224
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            569
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            240
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            570
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            240
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            607
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            256
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            608
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            560,
+            256
+          ],
+          "src": [
+            80,
+            0
+          ],
+          "f": 0,
+          "t": 5,
+          "d": [
+            69,
+            643
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            576,
+            256
+          ],
+          "src": [
+            96,
+            16
+          ],
+          "f": 0,
+          "t": 26,
+          "d": [
+            80,
+            644
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            256
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            645
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            272
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            646
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            16,
+            272
+          ],
+          "src": [
+            80,
+            0
+          ],
+          "f": 0,
+          "t": 5,
+          "d": [
+            261,
+            647
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            32,
+            272
+          ],
+          "src": [
+            128,
+            16
+          ],
+          "f": 0,
+          "t": 28,
+          "d": [
+            274,
+            648
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            48,
+            272
+          ],
+          "src": [
+            96,
+            16
+          ],
+          "f": 0,
+          "t": 26,
+          "d": [
+            272,
+            649
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            272
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            683
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            288
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            684
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            288
+          ],
+          "src": [
+            288,
+            0
+          ],
+          "f": 0,
+          "t": 18,
+          "d": [
+            169,
+            721
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            0,
+            304
+          ],
+          "src": [
+            256,
+            0
+          ],
+          "f": 0,
+          "t": 16,
+          "d": [
+            166,
+            722
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            16,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            723
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            32,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            724
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            48,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            725
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            64,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            726
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            80,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            727
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            96,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            728
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            112,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            729
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            128,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            730
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            144,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            731
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            160,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            732
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            176,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            733
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            192,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            734
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            208,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            735
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            224,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            736
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            240,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            737
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            256,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            738
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            272,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            739
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            288,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            740
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            304,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            741
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            320,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            742
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            336,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            743
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            352,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            744
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            368,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            745
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            384,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            746
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            400,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            747
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            416,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            748
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            432,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            749
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            448,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            750
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            464,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            751
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            480,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            752
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            496,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            753
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            512,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            754
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            528,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            755
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            544,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            756
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            560,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            757
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            576,
+            304
+          ],
+          "src": [
+            288,
+            16
+          ],
+          "f": 0,
+          "t": 38,
+          "d": [
+            178,
+            758
+          ],
+          "a": 1
+        },
+        {
+          "px": [
+            592,
+            304
+          ],
+          "src": [
+            272,
+            16
+          ],
+          "f": 0,
+          "t": 37,
+          "d": [
+            177,
+            759
+          ],
+          "a": 1
+        }
+      ],
+      "gridTiles": [],
+      "entityInstances": []
+    }
+  ],
+  "fieldInstances": [
+    {
+      "__identifier": "act",
+      "__type": "Int",
+      "__value": 2,
+      "__tile": null,
+      "defUid": 355,
+      "realEditorValues": [
+        {
+          "id": "V_Int",
+          "params": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "__identifier": "bgm_track",
+      "__type": "String",
+      "__value": "02_act2_stomach",
+      "__tile": null,
+      "defUid": 356,
+      "realEditorValues": [
+        {
+          "id": "V_String",
+          "params": [
+            "02_act2_stomach"
+          ]
+        }
+      ]
+    },
+    {
+      "__identifier": "shader_id",
+      "__type": "Int",
+      "__value": 2,
+      "__tile": null,
+      "defUid": 357,
+      "realEditorValues": [
+        {
+          "id": "V_Int",
+          "params": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "__identifier": "mirror_y",
+      "__type": "Int",
+      "__value": -1,
+      "__tile": null,
+      "defUid": 358,
+      "realEditorValues": [
+        {
+          "id": "V_Int",
+          "params": [
+            -1
+          ]
+        }
+      ]
+    }
+  ]
+}

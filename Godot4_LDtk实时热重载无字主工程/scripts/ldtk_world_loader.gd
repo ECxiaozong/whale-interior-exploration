@@ -31,18 +31,81 @@ static func fields(items: Variant) -> Dictionary:
 			result[f.__identifier] = f.__value
 	return result
 
-static func parse_world(bytes: PackedByteArray) -> Dictionary:
+# Read once so validation and fingerprinting use exactly the same bytes.
+static func read_file(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return {}
+	var size := file.get_length()
+	var bytes := file.get_buffer(size)
+	if bytes.size() != size or file.get_length() != size:
+		return {}
+	return {"mtime": FileAccess.get_modified_time(path), "size": size, "bytes": bytes}
+
+static func parse_object(bytes: PackedByteArray) -> Dictionary:
+	# A mid-save can end inside a UTF-8 character. Avoid decoding an unfinished object.
+	var end := bytes.size() - 1
+	while end >= 0 and bytes[end] in [9, 10, 13, 32]:
+		end -= 1
+	if end < 0 or bytes[end] != 125: # closing brace
+		return {}
 	var json := JSON.new()
 	if json.parse(bytes.get_string_from_utf8()) != OK or not json.data is Dictionary:
 		return {}
-	var doc: Dictionary = json.data
+	return json.data
+
+static func parse_index(bytes: PackedByteArray) -> Dictionary:
+	var doc := parse_object(bytes)
 	if doc.get("jsonVersion") != "1.5.3" or not doc.get("levels") is Array:
 		return {}
-	var rooms := {}
+	if not doc.get("externalLevels", false) is bool:
+		return {}
 	for level in doc.levels:
-		if not level is Dictionary or not valid_level(level):
+		if not level is Dictionary:
 			return {}
-		if rooms.has(level.identifier):
+		var rel: Variant = level.get("externalRelPath")
+		if rel != null and (not rel is String or rel.is_absolute_path()):
+			return {}
+		if level.get("layerInstances") == null and (rel == null or rel == ""):
+			return {}
+	return doc
+
+static func read_dependencies(doc: Dictionary, path: String) -> Dictionary:
+	var files := {}
+	for level in doc.levels:
+		var rel: Variant = level.get("externalRelPath")
+		if rel != null and rel != "" and not files.has(rel):
+			files[rel] = read_file(path.get_base_dir().path_join(rel).simplify_path())
+	return files
+
+static func parse_world(bytes: PackedByteArray, path := SAMPLE) -> Dictionary:
+	var doc := parse_index(bytes)
+	if doc.is_empty():
+		return {}
+	return assemble_rooms(doc, read_dependencies(doc, path))
+
+static func assemble_rooms(doc: Dictionary, files: Dictionary, previous_files := {}, previous_rooms := {}) -> Dictionary:
+	var rooms := {}
+	for stub in doc.levels:
+		var level: Dictionary = stub
+		var rel: Variant = stub.get("externalRelPath")
+		# Reuse validated rooms only when the root index is unchanged.
+		var id: Variant = stub.get("identifier")
+		if previous_rooms.has(id) and files.get(rel) == previous_files.get(rel):
+			rooms[id] = previous_rooms[id]
+			continue
+		if rel != null and rel != "":
+			if files[rel].is_empty():
+				return {}
+			var external := parse_object(files[rel].bytes)
+			if not external.get("layerInstances") is Array:
+				return {}
+			if stub.get("layerInstances") == null:
+				level = stub.duplicate(false)
+				for key in ["layerInstances", "pxWid", "pxHei", "fieldInstances"]:
+					if external.has(key):
+						level[key] = external[key]
+		if not valid_level(level) or rooms.has(level.identifier):
 			return {}
 		rooms[level.identifier] = level
 	return rooms

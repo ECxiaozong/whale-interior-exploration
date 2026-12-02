@@ -219,11 +219,11 @@ flowchart TD
 
 # 12/2 夜间白金版量产与联动闭环成果总览 <!-- atlas:overnight-gold-1202 -->
 ## 四套实机工程、8 大像素着色器与全库 22 模块 CI 总览 <!-- atlas:overnight-builds -->
-- [核心][已验通] LDtk 大世界 + Godot 4.4.1 无字热重载主工作流（主力推荐）：非程序员用免费 LDtk 打开单张连续 30 房大世界 `LDtk_鲸魂曲大世界关卡工程/whale_requiem.ldtk`（57 出口 / 224 实体 / 6 条压板↔门金线引用，4,916 格 2×2 自动连墙通过 LDtk 1.5.3 原生 Schema 验通 `LDTK_WORLD_PASS`）；右侧双击启动 `Godot4_LDtk实时热重载无字主工程/双击直接试玩_鲸魂曲无字版.command`，LDtk 按 `⌘S` 后 **173 ms 原地热刷新**，100% 零文字《动物井》体验（零旁白/零数独，宿主机实测通过 `WORDLESS_HUD_PASS`、`LDTK_HOT_RELOAD_PASS` 与 `GODOT_LDTK_WORDLESS_PASS`）。 <!-- atlas:ov-ldtk-wordless -->
+- [核心][已验通] LDtk 大世界 + Godot 4.4.1 无字热重载 + 多人零冲突工具箱（主力推荐）：非程序员用免费 LDtk 打开单张连续 30 房大世界 `LDtk_鲸魂曲大世界关卡工程/whale_requiem.ldtk`（已启用官方 `externalLevels: true`，31 间房自动分存为 `whale_requiem/R01.ldtkl`–`R30.ldtkl` + `SEA.ldtkl`，视觉仍为整张大地图、多人改不同房零 Git 冲突，`LDTK_EXTERNAL_LEVELS_PASS` + `LDTK_WORLD_PASS`）；右侧双击启动 `Godot4_LDtk实时热重载无字主工程/双击直接试玩_鲸魂曲无字版.command`，只保存单房 `.ldtkl` 后 **149 ms 原地热刷新**，100% 纯无字知识锁体验（`WORDLESS_HUD_PASS` + `LDTK_EXTERNAL_HOT_RELOAD_PASS` + `GODOT_LDTK_WORDLESS_PASS`）；配套 `团队多人协作工具箱/` 四个双击脚本与双人并发零冲突自测（`TEAM_SYNC_PASS`）。 <!-- atlas:ov-ldtk-wordless -->
 - [核心][已验通] 六幕白金版 Godot Demo：完整六幕连通 + 鲸魂 Boss 头部判伤/躯干可穿追逐 + 三灵变三骸镜像反转，现已逐字挂载 8 大原生像素氛围着色器、接入盲测 JSONL/CSV 真实遥测记录仪（直连官方 Playtest 诊断分析器），并完整集成 8 语种、Steam Deck 手柄、无障碍辅助、色盲纹样与 16 项成就，宿主机真机通过 `GODOT_PLATINUM_PASS`（`Godot4_鲸魂曲原型工程/project.godot`）。 <!-- atlas:ov-godot-gold -->
 - [核心][已验通] 30 房实景连通工程与手感实验室：`R01`–`R30` + `SEA` 现已升级为完整实景探索工程（90 层六幕视差、90 只氛围生物、5 只追踪深渊巨眼、`R26` 三灵变三骸镜像反转、全套真实机关与第六幕鲸魂追逐 + 3 次断后阻挡，通过 `GODOT_30_ROOMS_PASS` 与 `GODOT_30_RICH_PASS`）；配套 F1–F4 手感调参沙盒一键导出 `physics_tuned.json`（`GODOT_TUNING_LAB_PASS`）。 <!-- atlas:ov-godot-30-lab -->
 - [核心][已验通] 51 房网页金版与互动官网：浏览器工坊接入 18 张真像素 PNG、39 条 Ogg Opus 音轨（含海岸结局第 7 曲）、8 语种、HTML5 手柄与色盲纹样，51/51 房回放 0 死亡通关；同步交付 24.87 MB 可直传 Itch.io 的互动官网包与最新队友绿色版 ZIP。 <!-- atlas:ov-web-gold -->
-- [已验通] 全库 22 模块 CI 与单一真源联动引擎：宿主机全量实跑 **22/22 模块、29/29 项（含全部 9 个 Godot 4.4.1 真机探针）0 失败全绿**；新增 `sync_assets_to_builds.py`（133 源文件 → 312 条下游映射 0 漂移 `SSOT_SYNC_PASS`，支持 `--from-tuned` 一键下发调参手感）与独立 8 大像素着色器展厅（`GODOT_SHADERS_PASS`）。 <!-- atlas:ov-ci-all -->
+- [已验通] 全库 25 模块 CI 与单一真源联动引擎：宿主机全量实跑 **25/25 模块、32/32 项（含全部 10 个 Godot 4.4.1 真机探针 + LDtk 分房校验 + 并发多人协作测试）0 失败全绿**；配套 `sync_assets_to_builds.py`（133 源文件 → 312 条下游映射 0 漂移 `SSOT_SYNC_PASS`）与跨平台 `.gitattributes` 换行/二进制保护。 <!-- atlas:ov-ci-all -->
 
 ## 生产级像素精灵、瓦片、Boss、VFX、色盲与 8 大着色器检视图 <!-- atlas:overnight-visuals -->
 ![主角四形态像素精灵帧总览（4表 / 14动作 / 52帧 / Godot .tres 验通）](/Users/zongyi/Workspace/鲸鱼体内探索/美术精灵动画帧包/00_全套动画帧总览检视图.png)

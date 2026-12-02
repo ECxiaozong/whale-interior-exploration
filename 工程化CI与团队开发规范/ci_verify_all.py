@@ -33,11 +33,14 @@ SHOTS = 'Steam商店实机截图包/validate_screenshots.py'
 MURALS = '叙事壁画与宣发资产包/validate_murals_store.py'
 GOLD = 'Godot4_鲸魂曲原型工程/validate_project.py'
 SHADERS = 'Godot4_像素着色器与氛围特效库/validate_shaders.py'
+LDTK = 'LDtk_鲸魂曲大世界关卡工程/validate_ldtk_world.py'
+LDTK_GODOT = 'Godot4_LDtk实时热重载无字主工程/validate_ldtk_godot.py'
+TEAM_SYNC = '团队多人协作工具箱/test_team_sync.py'
 SYNC = HERE.name + '/sync_assets_to_builds.py'
-ENGINE = {TILES, NPC, A11Y, SHEETS, VFX, SHADERS,
+ENGINE = {TILES, NPC, A11Y, SHEETS, VFX, SHADERS, LDTK_GODOT,
           GOLD, 'Godot4_30房全图灰盒工程/validate_30_world.py',
           'Godot4_手感调参实验室/validate_tuning_lab.py'}
-BASELINE = ENGINE | {MEDIA, SHOWCASE, BROWSER, SYNC,
+BASELINE = ENGINE | {MEDIA, SHOWCASE, BROWSER, SYNC, LDTK, TEAM_SYNC,
     DECKS, ALBUM, SHOTS, AUDIO,
     '完整关卡策划蓝图/03_房间连通与数值标尺自动校验.py', MURALS,
     '出海宣发与Playtest套件/validate_launch_kit.py', '多语种出海本地化包/validate_localization.py',
@@ -146,7 +149,7 @@ def python_requirements(rel, full):
         return 'Pillow + numpy', 'from PIL import Image; import numpy'
     if rel == AUDIO:
         return 'numpy + scipy', 'import numpy; from scipy import signal'
-    if rel in {SHOTS, SHEETS, TILES, NPC, MEDIA, MURALS, WORKSHOP + 'check_project.py'}:
+    if rel in {SHOTS, SHEETS, TILES, NPC, MEDIA, MURALS, LDTK, WORKSHOP + 'check_project.py'}:
         return 'Pillow', 'from PIL import Image; Image.Resampling.NEAREST'
     return 'Python 3.9+', 'pass'
 

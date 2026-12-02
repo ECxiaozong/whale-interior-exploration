@@ -173,6 +173,27 @@ def grid_layer(layer,definition,atlas,where):
     check(seen==painted and seen,where+" missing auto tiles or empty IntGrid")
 
 
+def external_levels(index, root, schema):
+    room_ids = {f"R{i:02}" for i in range(1, 31)} | {"SEA"}
+    check(len(index) == len(room_ids) and {level["identifier"] for level in index} == room_ids,
+          "Expected R01 through R30 and SEA in the world index")
+    expected = set()
+    levels = []
+    for entry in index:
+        rid = entry["identifier"]
+        rel = f"whale_requiem/{rid}.ldtkl"
+        check(entry["externalRelPath"] == rel and entry["layerInstances"] is None, rid + " index storage")
+        expected.add(root / rel)
+        level = json.loads((root / rel).read_text(encoding="utf-8"))
+        schema_check(level, {"$ref": "#/otherTypes/Level"}, schema, rel)
+        check(level["externalRelPath"] is None and isinstance(level["layerInstances"], list), rel + " storage")
+        check(dict(level, externalRelPath=rel, layerInstances=None) == entry, rel + " metadata differs from index")
+        levels.append(level)
+    files = {path for path in (root / "whale_requiem").rglob("*.ldtkl") if path.is_file()}
+    check(files == expected, f"Orphan external levels: {sorted(files - expected)}")
+    return levels
+
+
 def validate(root=ROOT):
     p=json.loads((root/"whale_requiem.ldtk").read_text())
     schema=json.loads((root/"schema/JSON_SCHEMA.json").read_text())
@@ -180,9 +201,10 @@ def validate(root=ROOT):
     schema_check(p,{"$ref":"#/LdtkJsonRoot"},schema)
     check(not p.get("tutorialDesc") and set(p)<=schema["LdtkJsonRoot"]["properties"].keys()|{"__header__"},
           "Unexpected project text or extension")
-    for k,v in dict(jsonVersion="1.5.3",worldLayout="Free",defaultGridSize=16,externalLevels=False,
+    for k,v in dict(jsonVersion="1.5.3",worldLayout="Free",defaultGridSize=16,externalLevels=True,
                     simplifiedExport=False,worlds=[]).items():
         check(p[k]==v,k)
+    p["levels"] = external_levels(p["levels"], root, schema)
     nodes=list(walk(p))
     check(not any(obj.get("doc") for obj in nodes if obj is not p.get("__header__")), "Unexpected text in project data")
     check(not re.search(r"sudoku|nonogram|pipe.?puzzle|dialogue|数独|数织|管道谜题|对白",
@@ -237,8 +259,6 @@ def validate(root=ROOT):
           and link["allowedRefsEntityUid"]==entity_defs["Gate"]["uid"],"Plate picker must select local Gate")
     lf=field_defs(defs["levelFields"],LEVEL_FIELDS)
     levels={l["identifier"]:l for l in p["levels"]}
-    room_ids={f"R{i:02}" for i in range(1,31)}|{"SEA"}
-    check(len(p["levels"])==31 and levels.keys()==room_ids,"Room identifiers")
     for a,b in combinations(levels.values(),2):
         check(any(a[k]+a[size]<=b[k] or b[k]+b[size]<=a[k] for k,size in (("worldX","pxWid"),("worldY","pxHei"))),
               f"Overlap {a['identifier']} / {b['identifier']}")
@@ -247,6 +267,7 @@ def validate(root=ROOT):
     spawns=defaultdict(set)
     doors=[]
     counts=Counter()
+    tile_count = 0
     animals={"shrimp","puffer","octopus"}
     for rid,l in levels.items():
         w,h=l["pxWid"],l["pxHei"]
@@ -266,6 +287,7 @@ def validate(root=ROOT):
             if name!="Entities":
                 check(not layer["entityInstances"],rid+" entities outside Entities layer")
                 grid_layer(layer,d,sheets[name],rid+"/"+name)
+                tile_count += len(layer["autoLayerTiles"])
                 continue
             check(not layer["intGridCsv"] and not layer["autoLayerTiles"],rid+" Entities layer data")
             for e in layer["entityInstances"]:
@@ -309,8 +331,13 @@ def validate(root=ROOT):
                   ("R09","R30"),("R30","SEA")})
     check(short<=edges and not any(a=="SEA" for a,b in edges),f"Missing blueprint connections: {short-edges}")
     check(all(spawns[rid] for rid in levels),"Every room needs an arrival point")
+    entity_count = sum(counts.values())
+    for label, actual, expected in (("exits", len(doors), 57), ("entities", entity_count, 224),
+                                    ("linked plates", len(plates), 6), ("auto-layer tiles", tile_count, 4916)):
+        check(actual == expected, f"Expected {expected} {label}, found {actual}")
     png(root/"00_LDtk_30房大世界总览图.png",(2560,1440))
-    print(f"{len(levels)} levels | {len(doors)} exits | {sum(counts.values())} entities | {len(plates)} linked plates")
+    print(f"{len(levels)} levels | {len(doors)} exits | {entity_count} entities | {len(plates)} linked plates"
+          f" | {tile_count} auto-layer tiles | 0 room overlaps")
 
 
 if __name__=="__main__":
@@ -318,4 +345,5 @@ if __name__=="__main__":
         validate()
     except (OSError,ValueError,KeyError,IndexError,TypeError) as exc:
         sys.exit(f"LDTK_WORLD_FAIL {exc}")
+    print("LDTK_EXTERNAL_LEVELS_PASS")
     print("LDTK_WORLD_PASS")
