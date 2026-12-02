@@ -2,6 +2,7 @@ extends Node
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Room := preload("res://scripts/ldtk_room.gd")
 const Picker := preload("res://scripts/dev_level_picker.gd")
+const Minimap := preload("res://scripts/wordless_minimap.gd")
 const HERO := preload("res://scenes/player.tscn")
 const SHADERS := [
 	preload("res://assets/shaders/01_deepsea_caustics_godrays.gdshader"),
@@ -52,6 +53,7 @@ var revision := 0
 var c_pressed := -1
 var closing := false
 var picker: CanvasLayer
+var minimap: Minimap
 @onready var source: SubViewport = $Source
 @onready var picture: TextureRect = $Picture
 @onready var hud = $HUD
@@ -78,6 +80,11 @@ func _ready() -> void:
 	player.room_reset_requested.connect(_reset_requested)
 	hud.player = player
 	_setup_crt_post()
+	minimap = Minimap.new()
+	add_child(minimap)
+	minimap.setup(self)
+	# Main drives the map tick alongside the camera, including its open-map pulse.
+	minimap.set_process(false)
 	picker = Picker.new()
 	add_child(picker)
 	picker.setup(self)
@@ -85,7 +92,11 @@ func _ready() -> void:
 	watcher.watch(source_path if not source_path.is_empty() else Loader.path_for_session())
 
 func switch_world(world_file: String) -> void:
+	var previous_save := save_path
 	watcher.watch(world_file)
+	if save_path != previous_save:
+		minimap.reset_exploration()
+		minimap._sync()
 
 func mouse_aim_vector(origin_world: Vector2) -> Vector2:
 	if picture == null or source == null:
@@ -100,9 +111,17 @@ func mouse_aim_vector(origin_world: Vector2) -> Vector2:
 
 func _load_world(snapshot: Dictionary) -> void:
 	var live := room != null
-	rooms = snapshot
+	rooms = snapshot.duplicate()
 	var sorted_ids := rooms.keys()
 	sorted_ids.sort()
+	# Standalone room snapshots can omit world coordinates. Lay those rooms out in a row.
+	var next_x := 0
+	for id in sorted_ids:
+		var level: Dictionary = rooms[id]
+		if not level.has_all(["worldX", "worldY"]):
+			level = {"worldX": next_x, "worldY": 0}.merged(level, true)
+			rooms[id] = level
+		next_x = maxi(next_x, int(level.worldX) + int(level.pxWid))
 	var fallback := "R01" if rooms.has("R01") else str(sorted_ids[0])
 	var path := "user://altar_%s.cfg" % ProjectSettings.globalize_path(watcher.path).simplify_path().sha256_text()
 	var new_world := path != save_path
@@ -202,6 +221,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	camera.limit_top = 0
 	_apply_camera_bounds()
 	_update_camera(true)
+	minimap._sync()
 	mount_shader(int(room.settings.shader_id))
 	get_node("/root/AudioManager").change_music(str(room.settings.bgm_track))
 
@@ -319,6 +339,7 @@ func mount_shader(id: int) -> void:
 
 func _process(dt: float) -> void:
 	_update_camera(false)
+	minimap._process(dt)
 	if shake_left > 0.0:
 		shake_left = maxf(0.0, shake_left - dt)
 		var decay := shake_left / maxf(0.01, shake_duration)
@@ -434,6 +455,7 @@ func _altar(area: Area2D) -> void:
 	Room.FX.play(room,&"altar_white_cleanse",area.position)
 	player.sound("altar_save_chime")
 	area.set_meta("attuned_act",int(f.act))
+	minimap.mark_altar(current)
 
 func _orange(area: Area2D) -> void:
 	temp_collected[area.get_meta("fields").orange_id] = true
@@ -452,7 +474,15 @@ func _input(event: InputEvent) -> void:
 			picker.close_picker()
 			get_viewport().set_input_as_handled()
 		return
+	if event is InputEventKey and event.keycode == KEY_M and event.pressed and not event.echo and not get_tree().paused:
+		minimap.toggle()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("pause_game"):
+		if minimap.is_open():
+			minimap.set_open(false)
+			get_viewport().set_input_as_handled()
+			return
 		get_tree().paused = not get_tree().paused
 		c_pressed = -1
 	elif event.is_action_pressed("reload_room"):

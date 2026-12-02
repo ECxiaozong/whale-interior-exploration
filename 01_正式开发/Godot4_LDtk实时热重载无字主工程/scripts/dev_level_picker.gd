@@ -35,6 +35,7 @@ var puffer_btn: Button
 var zoom_btn: Button
 var cam_btn: Button
 var crt_btn: Button
+var minimap_btn: Button
 var tune_btn: Button
 var copy_btn: Button
 var default_cfg: Dictionary = {}
@@ -146,6 +147,13 @@ func _ensure_ui() -> void:
 		refresh()
 	)
 	tools.add_child(crt_btn)
+	minimap_btn = _make_btn("地图(M)", func():
+		close_picker()
+		main_ref.minimap.toggle()
+	)
+	minimap_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	minimap_btn.custom_minimum_size.x = 48
+	tools.add_child(minimap_btn)
 	tune_btn = _make_btn("手感调参", func():
 		tuning_mode = not tuning_mode
 		refresh()
