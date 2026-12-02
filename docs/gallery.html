@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《鲸魂曲》14 间正式房实机画廊与俯视蓝图</title>
+<style>
+  :root {
+    --bg: #f6f8fb; --card: #ffffff; --subtle: #f1f4f9; --border: #e3e8f0;
+    --text: #182230; --muted: #5b6b82; --primary: #1a66e5; --primary-bg: #edf4ff;
+    --radius: 16px; --shadow: 0 1px 2px rgba(16,24,40,.04), 0 6px 18px rgba(16,24,40,.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.65; -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.92);
+    backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 20px;
+  }
+  .topbar-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 15px; }
+  .brand img { width: 30px; height: 30px; object-fit: cover; object-position: 0 0; image-rendering: pixelated; border-radius: 8px; border: 1px solid var(--border); background: var(--primary-bg); }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
+  .nav-links a:hover { background: var(--subtle); color: var(--text); }
+  .nav-links a.primary { background: var(--primary-bg); color: var(--primary); }
+  .container { max-width: 1180px; margin: 0 auto; padding: 26px 18px 72px; }
+  .hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f6ff 100%);
+    border: 1px solid var(--border); border-radius: 20px; padding: 26px 26px; box-shadow: var(--shadow); margin-bottom: 22px;
+  }
+  .badge { display: inline-block; background: var(--primary-bg); color: var(--primary); font-size: 12px; font-weight: 700; padding: 3px 11px; border-radius: 999px; margin-bottom: 10px; }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3.4vw, 30px); }
+  .hero p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 22px; box-shadow: var(--shadow); }
+  .card h2 { margin: 0 0 8px; font-size: 19px; }
+  .sub { margin: 0 0 14px; font-size: 13.8px; color: var(--muted); }
+  .overview-wrap { background: #0b1220; border-radius: 12px; padding: 10px; overflow-x: auto; border: 1px solid var(--border); }
+  .overview-wrap img { display: block; width: 100%; min-width: 720px; height: auto; image-rendering: pixelated; cursor: zoom-in; border-radius: 8px; }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .f-btn {
+    border: 1px solid var(--border); background: #fff; color: var(--muted); font-weight: 700; font-size: 13px;
+    padding: 6px 13px; border-radius: 999px; cursor: pointer; transition: .15s;
+  }
+  .f-btn:hover { background: var(--subtle); color: var(--text); }
+  .f-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .shot { background: var(--subtle); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .shot.hidden { display: none; }
+  .shot img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; image-rendering: pixelated; cursor: zoom-in; background: #080d14; }
+  .shot-meta { padding: 11px 14px; background: #fff; border-top: 1px solid var(--border); }
+  .shot-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .shot-id { font-weight: 800; font-size: 14.5px; }
+  .shot-tag { font-size: 11.5px; font-weight: 700; color: var(--primary); background: var(--primary-bg); padding: 2px 8px; border-radius: 999px; }
+  .shot-desc { font-size: 12.8px; color: var(--muted); }
+  .crt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .lb { position: fixed; inset: 0; z-index: 100; background: rgba(10,16,28,.9); display: none; align-items: center; justify-content: center; padding: 18px; cursor: zoom-out; }
+  .lb.open { display: flex; }
+  .lb img { max-width: 96vw; max-height: 92vh; border-radius: 10px; image-rendering: pixelated; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><img src="assets/hippo_base_sheet.png" alt="小河马" /><span>《鲸魂曲》正式关卡实机画廊</span></a>
+    <nav class="nav-links">
+      <a href="level-design-guide.html">📖 关卡实战指南</a>
+      <a href="blueprint-36-screens.html">🗺️ 六幕36屏蓝图</a>
+      <a class="primary" href="index.html">← 回到开发速查</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <span class="badge">Godot 4.4.1 真机 1024×576 2× 锐利直出 · 9.5/10 视觉重铸版</span>
+    <h1>14 间正式房实机画廊 &amp; 深海暗蓝图总览</h1>
+    <p>全部 14 间正式房（16 有效屏）均通过 <code>validate_room_design --strict</code> 零警告验收：实心岩体 8×8 逐象限深渊暗芯 + 像素阶梯微光 + HUD 上置锐利 CRT 滤镜。点击任意截图可全屏放大查看像素细节。</p>
+  </section>
+
+  <section class="card">
+    <h2>1. 正式大世界 14 房深海暗蓝图俯视总览</h2>
+    <p class="sub">由 <code>render_formal_overview.py</code> 从 <code>正式大世界.world</code> 自动拼接渲染，青色连线标出已打通的无缝门洞，紫色斜纹标出 K14 假墙埋点。</p>
+    <div class="overview-wrap">
+      <img src="assets/gallery/formal_overview.png" alt="正式大世界14房俯视总览" />
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. 全 14 间正式房真机渲染画廊（柔和 CRT 0.35）</h2>
+    <p class="sub">第一幕（5 房 6 屏无缝直连第二幕）与第四幕（5 房 6 屏无缝闭环）已完整可玩，其余四幕均为 30%–36% 实心雕洞镇幕样板房。</p>
+    <div class="filter-bar" id="filterBar">
+      <button class="f-btn active" data-act="all">全部 14 房</button>
+      <button class="f-btn" data-act="1">第一幕·口腔 (5)</button>
+      <button class="f-btn" data-act="2">第二幕·胃袋 (1)</button>
+      <button class="f-btn" data-act="3">第三幕·肺腔 (1)</button>
+      <button class="f-btn" data-act="4">第四幕·心脏 (5)</button>
+      <button class="f-btn" data-act="5">第五幕·鲸脑 (1)</button>
+      <button class="f-btn" data-act="6">第六幕·海面 (1)</button>
+    </div>
+    <div class="grid" id="shotGrid">
+      <article class="shot" data-act="1"><img src="assets/gallery/A1_01.png" alt="A1_01" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A1_01 · 口腔苏醒堂</span><span class="shot-tag">32×18 · lock · 38.0%</span></div><div class="shot-desc">L0 二格跳 + L2 七格高龛 + K17 早期重锚伏笔 + K14 假墙密室</div></div></article>
+      <article class="shot" data-act="1"><img src="assets/gallery/A1_02.png" alt="A1_02" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A1_02 · 骨箱压板教学</span><span class="shot-tag">32×18 · lock · 35.2%</span></div><div class="shot-desc">同屏无字引导推骨箱压板开闸，东侧设回程单向骨台</div></div></article>
+      <article class="shot" data-act="1"><img src="assets/gallery/A1_03.png" alt="A1_03" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A1_03 · 虾灵神龛初试</span><span class="shot-tag">32×18 · lock · 35.8%</span></div><div class="shot-desc">解锁手枪虾 + L1 四格跃台 + 破脆岩 + 底部 K14 假墙藏果</div></div></article>
+      <article class="shot" data-act="1"><img src="assets/gallery/A1_04.png" alt="A1_04" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A1_04 · 硬骨与软肉对照</span><span class="shot-tag">32×18 · lock · 37.2%</span></div><div class="shot-desc">同屏 A/B 对照材质反冲差异 + K3 七格硬骨高台伏笔</div></div></article>
+      <article class="shot" data-act="1"><img src="assets/gallery/A1_05.png" alt="A1_05" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A1_05 · 食道下行深井</span><span class="shot-tag">32×36 · snap · 32.7%</span></div><div class="shot-desc">Öoo 双屏硬切竖井，击穿脆岩螺旋下行直通第二幕胃袋</div></div></article>
+      <article class="shot" data-act="2"><img src="assets/gallery/A2_01.png" alt="A2_01" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A2_01 · 胃袋酸池样板</span><span class="shot-tag">32×18 · lock · 36.1%</span></div><div class="shot-desc">K9 盐块落胃酸溶解 + 垂直升筏 4 格 + K14 地板假墙密室</div></div></article>
+      <article class="shot" data-act="3"><img src="assets/gallery/A3_01.png" alt="A3_01" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A3_01 · 肺腔风道样板</span><span class="shot-tag">32×18 · lock · 31.4%</span></div><div class="shot-desc">河豚神龛 + 上升风道 + 4 号黏液墙 + K14 东南假墙密室</div></div></article>
+      <article class="shot" data-act="4"><img src="assets/gallery/A4_01.png" alt="A4_01" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A4_01 · 心室宽柔肉井</span><span class="shot-tag">32×18 · lock · 36.8%</span></div><div class="shot-desc">宽 9 格柔肉井防 Z 字蹬偷鸡 + K17 拔重锚开门 + 柔肉假墙</div></div></article>
+      <article class="shot" data-act="4"><img src="assets/gallery/A4_02.png" alt="A4_02" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A4_02 · 弹性骨栓教学</span><span class="shot-tag">32×18 · lock · 34.7%</span></div><div class="shot-desc">章鱼攀柔肉壁单拔 LoosePlug 骨栓开门（为 K17 立前置习惯）</div></div></article>
+      <article class="shot" data-act="4"><img src="assets/gallery/A4_03.png" alt="A4_03" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A4_03 · 脉搏心房长廊</span><span class="shot-tag">64×18 · follow · 35.9%</span></div><div class="shot-desc">章鱼 4.4 格/s 顶棚倒吊越酸池 + 中岛存档 + 假墙暗室</div></div></article>
+      <article class="shot" data-act="4"><img src="assets/gallery/A4_04.png" alt="A4_04" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A4_04 · 重锚与骨箱双解</span><span class="shot-tag">32×18 · lock · 36.5%</span></div><div class="shot-desc">上路 K17 吸锚+虾炮拔飞开瓣门，下路推箱压板双线汇合</div></div></article>
+      <article class="shot" data-act="4"><img src="assets/gallery/A4_05.png" alt="A4_05" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A4_05 · 心脏主瓣膜神殿</span><span class="shot-tag">32×18 · lock · 30.7%</span></div><div class="shot-desc">K12 近距枪口闪光逐盏点亮双紫烛开主瓣 + 骨冠假墙藏果</div></div></article>
+      <article class="shot" data-act="5"><img src="assets/gallery/A5_01.png" alt="A5_01" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A5_01 · 鲸脑镜水神殿</span><span class="shot-tag">32×18 · lock · 30.6%</span></div><div class="shot-desc">对称拱顶 + 水平镜面水倒影 (mirror_y=192) + 双紫烛开门</div></div></article>
+      <article class="shot" data-act="6"><img src="assets/gallery/A6_01.png" alt="A6_01" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">A6_01 · 海岸日出礁洞</span><span class="shot-tag">32×18 · lock · 34.2%</span></div><div class="shot-desc">暗褐逆光礁岩剪影 + 日出晨光 + 压板开闸冲向封口门牙</div></div></article>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. 《动物井》风可选 CRT 三档实机对比（HUD 全程锐利零扫描线）</h2>
+    <p class="sub">游戏内按 <code>Tab / F1</code> 点击「CRT」即可随时切换；高阈值泛光绝不糊墙，色散仅留屏幕边角。</p>
+    <div class="crt-grid">
+      <article class="shot"><img src="assets/gallery/A1_01_crt0.png" alt="CRT 关闭" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">CRT 关闭 (0.00)</span><span class="shot-tag">纯粹锐利像素</span></div><div class="shot-desc">100% 原始整数倍像素输出</div></div></article>
+      <article class="shot"><img src="assets/gallery/A1_01_crt1.png" alt="CRT 柔和" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">CRT 柔和 (0.35 · 默认)</span><span class="shot-tag">推荐平衡</span></div><div class="shot-desc">2% 极轻扫描线 + 边角暗角 + 高光微晕</div></div></article>
+      <article class="shot"><img src="assets/gallery/A1_01_crt2.png" alt="CRT 复古" /><div class="shot-meta"><div class="shot-top"><span class="shot-id">CRT 复古 (0.65)</span><span class="shot-tag">浓郁显像管</span></div><div class="shot-desc">强化荧光氛围与四角暗角，依然护眼清晰</div></div></article>
+    </div>
+  </section>
+</main>
+
+<div class="lb" id="lb"><img id="lbImg" src="" alt="全屏预览" /></div>
+<script>
+  const lb = document.getElementById("lb"), lbImg = document.getElementById("lbImg");
+  document.querySelectorAll("img").forEach((el) => {
+    if (el.closest(".brand")) return;
+    el.addEventListener("click", () => { lbImg.src = el.src; lb.classList.add("open"); });
+  });
+  lb.addEventListener("click", () => lb.classList.remove("open"));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") lb.classList.remove("open"); });
+  document.querySelectorAll("#filterBar .f-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#filterBar .f-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const act = btn.dataset.act;
+      document.querySelectorAll("#shotGrid .shot").forEach((c) => c.classList.toggle("hidden", act !== "all" && c.dataset.act !== act));
+    });
+  });
+</script>
+</body>
+</html>
