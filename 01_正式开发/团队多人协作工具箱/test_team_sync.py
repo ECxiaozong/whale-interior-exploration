@@ -11,7 +11,7 @@ import unittest
 
 HERE = Path(__file__).resolve().parent
 TOOL = HERE / "team_sync.py"
-TILED_ROOMS = Path("01_正式开发/Tiled_鲸魂曲大世界关卡工程/rooms")
+TILED_ROOMS = Path("01_正式开发/Tiled_鲸魂曲大世界关卡工程/正式关卡")
 ROOMS = Path("99_历史归档与废弃原型/LDtk_鲸魂曲大世界关卡工程/whale_requiem")
 ENGINE = Path("01_正式开发/Godot4_LDtk实时热重载无字主工程")
 CI = Path("05_工程化CI与规范/工程化CI与团队开发规范")
@@ -117,7 +117,7 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(self.head(), tip)
 
     def test_broken_tiled_json(self):
-        for relative in ("rooms/01_第一幕_口腔/R02.tmj", "tilesets/地形.tsj", "whale_requiem.world"):
+        for relative in ("正式关卡/01_第一幕_口腔/R02.tmj", "tilesets/地形.tsj", "whale_requiem.world"):
             path = TILED_ROOMS.parent / relative
             self.write(self.alice, path, '{"unfinished":')
             self.assertIn("JSON 不完整", self.tool(self.alice, "push", "--role", "designer", "--skip-checks", ok=False))

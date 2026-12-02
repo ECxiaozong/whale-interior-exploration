@@ -1,0 +1,104 @@
+{
+  "type": "world",
+  "onlyShowAdjacentMaps": false,
+  "maps": [
+    {
+      "fileName": "01_基础_移动跳跃与推骨箱吃橘子.tmj",
+      "x": 0,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "02_墙面_2x2四种材质反差实验场.tmj",
+      "x": 576,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "03_技能锁_手枪虾破脆岩与8向后坐力.tmj",
+      "x": 1152,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "04_知识锁K5_一枪双响限时双压板.tmj",
+      "x": 1728,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "05_知识锁K9_盐块溶胃酸抬升浮台.tmj",
+      "x": 2304,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "06_技能锁_河豚膨胀与K6慢落滑翔.tmj",
+      "x": 2880,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "07_知识锁K7_河豚乘风道与卡窄口.tmj",
+      "x": 3456,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "08_知识锁K8_深浅清水槽起浮高跃.tmj",
+      "x": 0,
+      "y": 384,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "09_技能锁_章鱼扒墙倒吊与K10拉凹槽箱.tmj",
+      "x": 576,
+      "y": 384,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "10_知识锁K17_章鱼吸牢配虾炮拔重锚.tmj",
+      "x": 1152,
+      "y": 384,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "11_知识锁K12_虾光点紫烛开暗室门.tmj",
+      "x": 1728,
+      "y": 384,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "12_知识锁K13_大脑镜像隐形真支点.tmj",
+      "x": 2304,
+      "y": 384,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "13_终局机制_深渊巨眼与鲸魂追逐断后门.tmj",
+      "x": 2880,
+      "y": 384,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "14_空白标准房模板_复制即画.tmj",
+      "x": 3456,
+      "y": 384,
+      "width": 512,
+      "height": 288
+    }
+  ]
+}

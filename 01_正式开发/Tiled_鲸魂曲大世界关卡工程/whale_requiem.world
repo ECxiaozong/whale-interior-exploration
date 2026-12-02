@@ -3,217 +3,217 @@
   "onlyShowAdjacentMaps": false,
   "maps": [
     {
-      "fileName": "rooms/01_第一幕_口腔/R01.tmj",
+      "fileName": "示例/01_30房大世界参考/01_第一幕_口腔/R01.tmj",
       "x": 0,
       "y": 608,
       "width": 512,
       "height": 288
     },
     {
-      "fileName": "rooms/01_第一幕_口腔/R02.tmj",
+      "fileName": "示例/01_30房大世界参考/01_第一幕_口腔/R02.tmj",
       "x": 512,
       "y": 512,
       "width": 576,
       "height": 384
     },
     {
-      "fileName": "rooms/01_第一幕_口腔/R03.tmj",
+      "fileName": "示例/01_30房大世界参考/01_第一幕_口腔/R03.tmj",
       "x": 1088,
       "y": 640,
       "width": 480,
       "height": 256
     },
     {
-      "fileName": "rooms/01_第一幕_口腔/R04.tmj",
+      "fileName": "示例/01_30房大世界参考/01_第一幕_口腔/R04.tmj",
       "x": 1568,
       "y": 576,
       "width": 544,
       "height": 320
     },
     {
-      "fileName": "rooms/02_第二幕_胃袋/R05.tmj",
+      "fileName": "示例/01_30房大世界参考/02_第二幕_胃袋/R05.tmj",
       "x": 1328,
       "y": 896,
       "width": 576,
       "height": 320
     },
     {
-      "fileName": "rooms/02_第二幕_胃袋/R06.tmj",
+      "fileName": "示例/01_30房大世界参考/02_第二幕_胃袋/R06.tmj",
       "x": 1904,
       "y": 896,
       "width": 608,
       "height": 320
     },
     {
-      "fileName": "rooms/02_第二幕_胃袋/R07.tmj",
+      "fileName": "示例/01_30房大世界参考/02_第二幕_胃袋/R07.tmj",
       "x": 2512,
       "y": 832,
       "width": 576,
       "height": 384
     },
     {
-      "fileName": "rooms/02_第二幕_胃袋/R08.tmj",
+      "fileName": "示例/01_30房大世界参考/02_第二幕_胃袋/R08.tmj",
       "x": 2432,
       "y": 1216,
       "width": 640,
       "height": 352
     },
     {
-      "fileName": "rooms/02_第二幕_胃袋/R09.tmj",
+      "fileName": "示例/01_30房大世界参考/02_第二幕_胃袋/R09.tmj",
       "x": 3072,
       "y": 1248,
       "width": 608,
       "height": 320
     },
     {
-      "fileName": "rooms/02_第二幕_胃袋/R10.tmj",
+      "fileName": "示例/01_30房大世界参考/02_第二幕_胃袋/R10.tmj",
       "x": 3088,
       "y": 800,
       "width": 832,
       "height": 448
     },
     {
-      "fileName": "rooms/03_第三幕_肺腔/R11.tmj",
+      "fileName": "示例/01_30房大世界参考/03_第三幕_肺腔/R11.tmj",
       "x": 2992,
       "y": 416,
       "width": 608,
       "height": 384
     },
     {
-      "fileName": "rooms/03_第三幕_肺腔/R12.tmj",
+      "fileName": "示例/01_30房大世界参考/03_第三幕_肺腔/R12.tmj",
       "x": 3600,
       "y": 416,
       "width": 704,
       "height": 384
     },
     {
-      "fileName": "rooms/03_第三幕_肺腔/R13.tmj",
+      "fileName": "示例/01_30房大世界参考/03_第三幕_肺腔/R13.tmj",
       "x": 4304,
       "y": 416,
       "width": 576,
       "height": 384
     },
     {
-      "fileName": "rooms/03_第三幕_肺腔/R14.tmj",
+      "fileName": "示例/01_30房大世界参考/03_第三幕_肺腔/R14.tmj",
       "x": 3936,
       "y": 0,
       "width": 672,
       "height": 416
     },
     {
-      "fileName": "rooms/03_第三幕_肺腔/R15.tmj",
+      "fileName": "示例/01_30房大世界参考/03_第三幕_肺腔/R15.tmj",
       "x": 4608,
       "y": 48,
       "width": 640,
       "height": 368
     },
     {
-      "fileName": "rooms/03_第三幕_肺腔/R16.tmj",
+      "fileName": "示例/01_30房大世界参考/03_第三幕_肺腔/R16.tmj",
       "x": 4880,
       "y": 416,
       "width": 800,
       "height": 416
     },
     {
-      "fileName": "rooms/04_第四幕_心脏/R17.tmj",
+      "fileName": "示例/01_30房大世界参考/04_第四幕_心脏/R17.tmj",
       "x": 4640,
       "y": 832,
       "width": 608,
       "height": 352
     },
     {
-      "fileName": "rooms/04_第四幕_心脏/R18.tmj",
+      "fileName": "示例/01_30房大世界参考/04_第四幕_心脏/R18.tmj",
       "x": 5248,
       "y": 832,
       "width": 640,
       "height": 384
     },
     {
-      "fileName": "rooms/04_第四幕_心脏/R19.tmj",
+      "fileName": "示例/01_30房大世界参考/04_第四幕_心脏/R19.tmj",
       "x": 5888,
       "y": 864,
       "width": 672,
       "height": 352
     },
     {
-      "fileName": "rooms/04_第四幕_心脏/R20.tmj",
+      "fileName": "示例/01_30房大世界参考/04_第四幕_心脏/R20.tmj",
       "x": 5904,
       "y": 544,
       "width": 576,
       "height": 320
     },
     {
-      "fileName": "rooms/04_第四幕_心脏/R21.tmj",
+      "fileName": "示例/01_30房大世界参考/04_第四幕_心脏/R21.tmj",
       "x": 6480,
       "y": 448,
       "width": 768,
       "height": 416
     },
     {
-      "fileName": "rooms/05_第五幕_鲸脑/R22.tmj",
+      "fileName": "示例/01_30房大世界参考/05_第五幕_鲸脑/R22.tmj",
       "x": 6224,
       "y": 160,
       "width": 544,
       "height": 288
     },
     {
-      "fileName": "rooms/05_第五幕_鲸脑/R23.tmj",
+      "fileName": "示例/01_30房大世界参考/05_第五幕_鲸脑/R23.tmj",
       "x": 6768,
       "y": 96,
       "width": 608,
       "height": 352
     },
     {
-      "fileName": "rooms/05_第五幕_鲸脑/R24.tmj",
+      "fileName": "示例/01_30房大世界参考/05_第五幕_鲸脑/R24.tmj",
       "x": 7376,
       "y": 64,
       "width": 640,
       "height": 448
     },
     {
-      "fileName": "rooms/05_第五幕_鲸脑/R25.tmj",
+      "fileName": "示例/01_30房大世界参考/05_第五幕_鲸脑/R25.tmj",
       "x": 7344,
       "y": 512,
       "width": 672,
       "height": 352
     },
     {
-      "fileName": "rooms/05_第五幕_鲸脑/R26.tmj",
+      "fileName": "示例/01_30房大世界参考/05_第五幕_鲸脑/R26.tmj",
       "x": 6896,
       "y": 864,
       "width": 736,
       "height": 416
     },
     {
-      "fileName": "rooms/06_第六幕_逃亡与海面/R27.tmj",
+      "fileName": "示例/01_30房大世界参考/06_第六幕_逃亡与海面/R27.tmj",
       "x": 6400,
       "y": 1280,
       "width": 736,
       "height": 384
     },
     {
-      "fileName": "rooms/06_第六幕_逃亡与海面/R28.tmj",
+      "fileName": "示例/01_30房大世界参考/06_第六幕_逃亡与海面/R28.tmj",
       "x": 5600,
       "y": 1248,
       "width": 800,
       "height": 416
     },
     {
-      "fileName": "rooms/06_第六幕_逃亡与海面/R29.tmj",
+      "fileName": "示例/01_30房大世界参考/06_第六幕_逃亡与海面/R29.tmj",
       "x": 4704,
       "y": 1248,
       "width": 896,
       "height": 448
     },
     {
-      "fileName": "rooms/06_第六幕_逃亡与海面/R30.tmj",
+      "fileName": "示例/01_30房大世界参考/06_第六幕_逃亡与海面/R30.tmj",
       "x": 3968,
       "y": 1280,
       "width": 736,
       "height": 448
     },
     {
-      "fileName": "rooms/06_第六幕_逃亡与海面/SEA.tmj",
+      "fileName": "示例/01_30房大世界参考/06_第六幕_逃亡与海面/SEA.tmj",
       "x": 3648,
       "y": 1584,
       "width": 320,

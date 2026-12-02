@@ -105,7 +105,7 @@ def validate_sets(path, project):
 def validate_editor(path):
     from sprite_tiles import CREATURES, EFFECTS, HEROES
     project=read(path/build.PROJECT)
-    subset(project,dict(folders=["rooms","templates","tilesets","assets"],extensionsPath="",automappingRulesFile=""),"Tiled 项目")
+    subset(project,dict(folders=["正式关卡","示例","templates","tilesets","assets"],extensionsPath="",automappingRulesFile=""),"Tiled 项目")
     classes={t["name"]:t for t in project["propertyTypes"]}
     check(set(classes)==set(build.NAMES.values()),"项目自定义类不完整")
     for _,src,_ in (*HEROES,*CREATURES,*EFFECTS):
@@ -285,7 +285,7 @@ def validate(path, strict_open=False):
     ids=build.IDS
     check(len(world["maps"])==31 and {e["fileName"] for e in world["maps"]}=={build.room_rel(k) for k in ids},
           "世界索引必须恰好收录 31 个相对路径")
-    check({p.stem for p in (path/"rooms").rglob("*.tmj")}==set(ids),"房间文件清单有误")
+    check({p.stem for p in (path/"示例/01_30房大世界参考").rglob("*.tmj")}==set(ids),"房间文件清单有误")
     boxes={Path(e["fileName"]).stem:tuple(e[k] for k in ("x","y","width","height")) for e in world["maps"]}
     def intersection(a,b):
         x,y,w,h=boxes[a]
@@ -468,7 +468,7 @@ def validate(path, strict_open=False):
 
 def manifest(folder):
     files=[folder/"whale_requiem.world", folder/build.OVERVIEW, folder/build.PROJECT]
-    for sub in ("rooms","tilesets","assets","templates"):
+    for sub in ("示例/01_30房大世界参考","tilesets","assets","templates"):
         files.extend(p for p in (folder/sub).rglob("*") if p.is_file())
     return {p.relative_to(folder):hashlib.sha256(p.read_bytes()).digest() for p in files}
 

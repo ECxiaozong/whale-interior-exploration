@@ -613,7 +613,7 @@ func measure_full_tiled_world() -> void:
 		return
 	var dir := temp.get_basename() + "_world"
 	var dirs := []
-	for folder in ["rooms", "tilesets"]:
+	for folder in ["示例/01_30房大世界参考", "tilesets"]:
 		var stack := [[source.get_base_dir().path_join(folder), dir.path_join(folder)]]
 		while not stack.is_empty():
 			var pair: Array = stack.pop_back()
@@ -648,7 +648,7 @@ func measure_full_tiled_world() -> void:
 	game.enter("R02")
 	freeze_edits = true
 	freeze_room()
-	var target := dir.path_join("rooms/01_第一幕_口腔/R02.tmj")
+	var target := dir.path_join("示例/01_30房大世界参考/01_第一幕_口腔/R02.tmj")
 	var map := Loader.parse_object(FileAccess.get_file_as_bytes(target))
 	var mirror_y := int(game.room.settings.mirror_y) + 1
 	for prop in map.properties:

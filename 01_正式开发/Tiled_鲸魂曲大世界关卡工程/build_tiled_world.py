@@ -38,14 +38,14 @@ ROOM_DIR = {rid: folder for folder, rids in ACT_DIRS for rid in rids}
 
 
 def room_rel(rid):
-    return f"rooms/{ROOM_DIR[rid]}/{rid}.tmj"
+    return f"示例/01_30房大世界参考/{ROOM_DIR[rid]}/{rid}.tmj"
 
 
 OVERVIEW = "00_Tiled_30房无缝拼接大世界总览图.png"
 VERSION = dict(version="1.10", tiledversion="1.12.2")
 FIRST = (1, 257, 513, 769, 897, 1025, 1281, 1537)
 PROJECT = "whale_requiem.tiled-project"
-REFS = [dict(firstgid=n, source=f"../../tilesets/{s}.tsj") for n, s in zip(FIRST, SETS)]
+REFS = [dict(firstgid=n, source=f"../../../tilesets/{s}.tsj") for n, s in zip(FIRST, SETS)]
 OFFSETS = (1, 2, 5, 8, 7, 6, 3, 0)  # 王氏瓦片从上边起顺时针八个位置
 
 
@@ -242,7 +242,7 @@ def editor_files(out, definitions):
             obj["gid"] = gid-ref["firstgid"]+1
         filename = "房间出口" if kind=="ExitDoor" else label
         write(out/"templates"/(filename+".tj"),template)
-    write(out/PROJECT,dict(folders=["rooms","templates","tilesets","assets"],extensionsPath="",automappingRulesFile="",propertyTypes=classes))
+    write(out/PROJECT,dict(folders=["正式关卡","示例","templates","tilesets","assets"],extensionsPath="",automappingRulesFile="",propertyTypes=classes))
 
 
 def generate(out):
@@ -250,8 +250,8 @@ def generate(out):
     from layout import solve
     from overview import render
     project, levels, blueprint = source()
-    for name in ("assets","tilesets","rooms","templates"):
-        (out/name).mkdir()
+    for name in ("assets","tilesets","示例/01_30房大世界参考","templates"):
+        (out/name).mkdir(parents=True, exist_ok=True)
     for path in ATLAS:
         shutil.copyfile(ART/path, out/"assets"/Path(path).name)
     for _,path,_ in (*HEROES,*CREATURES,*EFFECTS):
@@ -358,7 +358,7 @@ if __name__ == "__main__":
             for src in sorted(stage.rglob("*"), key=lambda p:(p.suffix==".world",p)):
                 if src.is_file():
                     dest = HERE/src.relative_to(stage)
-                    dest.parent.mkdir(exist_ok=True)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
                     if not dest.exists() or src.read_bytes()!=dest.read_bytes():
                         src.replace(dest)
         print("已生成 Tiled 项目、31 个房间、8 套瓦片、17 个模板和世界总览图。")
