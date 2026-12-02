@@ -1,6 +1,7 @@
 extends Node2D
 signal travel(room_id: String, spawn_id: String, direction: Vector2, offset: Vector2)
 signal observed(event: String, data: Dictionary)
+signal channel_unlocked(channel: String)
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const FX := preload("res://scripts/pixel_fx.gd")
@@ -68,6 +69,7 @@ var entities := {}
 var by_kind := {}
 var spawns := {}
 var channels := {}
+var salt_activation_times := {}
 var prop_defs: Dictionary
 var ghost: Ghost
 var elapsed := 0.0
@@ -90,6 +92,7 @@ func clear_contents() -> void:
 	by_kind.clear()
 	spawns.clear()
 	channels.clear()
+	salt_activation_times.clear()
 	elapsed = 0.0
 	exiting = false
 	revealed = false
@@ -308,6 +311,41 @@ func disable(node: CollisionObject2D) -> void:
 	node.hide()
 	node.collision_layer = 0
 
+func restore_channels(room_id: String, unlocked: Dictionary) -> void:
+	for kind in ["Gate", "LoosePlug", "HeavyAnchor", "PurpleCandle"]:
+		for node in by_kind.get(kind, []):
+			var fields: Dictionary = node.get_meta("fields")
+			if not fields.has("channel"):
+				continue
+			var ch := str(fields.channel)
+			if not unlocked.has(room_id + ":" + ch):
+				continue
+			channels[ch] = true
+			match kind:
+				"Gate":
+					disable(node)
+				"LoosePlug":
+					_set_plug_pulled(node)
+				"HeavyAnchor":
+					disable(node)
+					node.collision_mask = 0
+					if fields.is_final:
+						_open_final_exit(true)
+				"PurpleCandle":
+					_set_candle_lit(node)
+
+func _unlock_channel(ch: String) -> void:
+	channels[ch] = true
+	channel_unlocked.emit(ch)
+
+func _dissolve_salt(salt: CharacterBody2D) -> void:
+	var ch := str(salt.get_meta("fields").channel)
+	if not salt_activation_times.has(ch):
+		salt_activation_times[ch] = elapsed
+	channels[ch] = true
+	disable(salt)
+	player.sound("salt_dissolve")
+
 func on_shot(target: Object, point: Vector2) -> void:
 	# 实际射线只碰实体。旧调用方可直接传紫烛和贴近它的闪光坐标。
 	var flash: Vector2 = player.body_rect().get_center()
@@ -324,48 +362,54 @@ func on_shot(target: Object, point: Vector2) -> void:
 		grid.shatter(target)
 		player.sound("shrimp_break_rock")
 	elif target.get_meta("kind","") == "Salt":
-		var f: Dictionary = target.get_meta("fields")
-		channels[str(f.channel)] = true
-		disable(target)
-		player.sound("salt_dissolve")
+		_dissolve_salt(target)
 
-func light_candle(candle: Area2D) -> void:
-	var ch := str(candle.get_meta("fields").channel)
+func _set_candle_lit(candle: Area2D) -> void:
 	var glow := candle.get_node("Glow") as Sprite2D
 	glow.scale /= UNLIT_CANDLE_SCALE
 	glow.self_modulate = LIT_CANDLE
-	pixel_burst(candle, glow.position, LIT_CANDLE, -12.0)
 	candle.set_meta("lit", true)
 	candle.get_node("Art").region_rect = prop_rect("candle", "flame_1")
+
+func light_candle(candle: Area2D) -> void:
+	var ch := str(candle.get_meta("fields").channel)
+	_set_candle_lit(candle)
+	pixel_burst(candle, candle.get_node("Glow").position, LIT_CANDLE, -12.0)
 	player.sound("shrimp_ignite_candle")
 	for other in by_kind.PurpleCandle:
 		if str(other.get_meta("fields").channel) == ch and not other.get_meta("lit", false):
 			return
-	channels[ch] = true
+	_unlock_channel(ch)
 
-func on_plug_pulled(plug: PhysicsBody2D) -> void:
+func _set_plug_pulled(plug: PhysicsBody2D) -> void:
 	plug.collision_layer = 0
 	plug.collision_mask = 0
 	plug.get_node("Art").region_rect = prop_rect("spring_plug", "pulled")
-	plug.position.y += 6
+	plug.position.y = Vector2(plug.get_meta("origin")).y + 6.0
+
+func on_plug_pulled(plug: PhysicsBody2D) -> void:
+	_set_plug_pulled(plug)
 	pixel_burst(self, plug.position, Color("#efdfbe"), 86.0)
 	player.sound("octo_pull_plug")
 	var fields: Dictionary = plug.get_meta("fields")
 	if fields.has("channel"):
-		channels[str(fields.channel)] = true
+		_unlock_channel(str(fields.channel))
 
 func on_anchor(anchor: PhysicsBody2D, _dir: Vector2) -> void:
 	var f: Dictionary = anchor.get_meta("fields")
-	channels[str(f.channel)] = true
+	_unlock_channel(str(f.channel))
 	FX.play(self,&"k17_anchor_spark",anchor.position)
 	player.sound("octo_k17_heavy_yank")
 	if f.is_final:
-		for teeth in grid.get_children():
-			if teeth.is_in_group("exit_teeth"):
-				grid.remove_teeth(teeth)
-		reveal()
+		_open_final_exit(false)
 
-func reveal() -> void:
+func _open_final_exit(restoring: bool) -> void:
+	for teeth in grid.get_children():
+		if teeth.is_in_group("exit_teeth"):
+			grid.remove_teeth(teeth)
+	reveal(restoring)
+
+func reveal(restoring := false) -> void:
 	if revealed:
 		return
 	revealed = true
@@ -375,6 +419,9 @@ func reveal() -> void:
 	for area in by_kind.get("Spirit",[]):
 		if area.get_meta("fields").is_mirror_reveal:
 			var sprite := area.get_node("Spirit") as AnimatedSprite2D
+			if restoring:
+				sprite.play(&"skeleton_idle")
+				continue
 			sprite.play(&"skeleton_reveal")
 			sprite.animation_finished.connect(sprite.play.bind(&"skeleton_idle"), CONNECT_ONE_SHOT)
 			FX.play(self,&"mirror_ripple",area.position)
@@ -465,13 +512,16 @@ func _physics_process(dt: float) -> void:
 				disable(hold)
 	for raft in by_kind.get("AcidRaft",[]):
 		var f: Dictionary = raft.get_meta("fields")
-		if channels.has(str(f.channel)) or by_kind.get("Salt",[]).is_empty():
+		if f.get("vertical", false):
+			var ch := str(f.channel)
+			if salt_activation_times.has(ch):
+				var rise := smoothstep(0.0, 1.5, elapsed - float(salt_activation_times[ch]))
+				raft.position = Vector2(raft.get_meta("origin")) + Vector2.UP * absf(f.range_px) * rise
+		elif channels.has(str(f.channel)) or by_kind.get("Salt",[]).is_empty():
 			raft.position = Vector2(raft.get_meta("origin")) + Vector2.RIGHT*sin(elapsed)*float(f.range_px)
 	for salt in by_kind.get("Salt",[]):
 		if salt.visible and grid.acid_at(salt.position):
-			channels[str(salt.get_meta("fields").channel)] = true
-			disable(salt)
-			player.sound("salt_dissolve")
+			_dissolve_salt(salt)
 	update_gates()
 	# Doors get first use of the post-movement hull before guarding unlinked edges.
 	var half_width := hull.size.x * 0.5
@@ -507,13 +557,11 @@ func update_gates() -> void:
 		var f: Dictionary = gate.get_meta("fields")
 		var count := int(counts.get("gate:"+str(gate.get_meta("iid")),0))+int(counts.get("channel:"+str(f.channel),0))
 		var required := int(f.requires_plates)
-		var open := channels.has(str(f.channel)) or (required > 0 and count >= required)
-		if open == gate.visible:
-			if open:
-				player.sound("gate_open")
-				pixel_burst(self, gate.position, Color(0.81, 0.93, 0.87, 0.65), 86.0)
-			gate.visible = not open
-			gate.collision_layer = 0 if open else 1
+		if gate.visible and (channels.has(str(f.channel)) or (required > 0 and count >= required)):
+			_unlock_channel(str(f.channel))
+			disable(gate)
+			player.sound("gate_open")
+			pixel_burst(self, gate.position, Color(0.81, 0.93, 0.87, 0.65), 86.0)
 
 func clear_at(feet: Vector2, size: Vector2) -> bool:
 	var hull := Rect2(feet-Vector2(size.x/2,size.y),size).grow(-0.035)

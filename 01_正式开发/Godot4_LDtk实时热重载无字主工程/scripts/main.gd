@@ -25,6 +25,8 @@ var checkpoint_room := ""
 var checkpoint_spawn := Vector2.ZERO
 var saved_collected := {}
 var temp_collected := {}
+var saved_unlocked_channels := {}
+var temp_unlocked_channels := {}
 var collected: Dictionary:
 	get:
 		return saved_collected.merged(temp_collected)
@@ -112,6 +114,8 @@ func _load_world(snapshot: Dictionary) -> void:
 		checkpoint_room = ""
 		temp_collected.clear()
 		saved_collected.clear()
+		temp_unlocked_channels.clear()
+		saved_unlocked_channels.clear()
 		_read_checkpoint()
 		hud.orange_lit = not saved_collected.is_empty()
 	var next := current if rooms.has(current) else fallback
@@ -153,10 +157,12 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		room = Room.new()
 		$Source/World.add_child(room)
 		room.travel.connect(_request_travel)
+		room.channel_unlocked.connect(_remember_channel)
 		player.shot_impact.connect(room.on_shot)
 		player.heavy_released.connect(room.on_anchor)
 		player.plug_pulled.connect(room.on_plug_pulled)
 	room.build(rooms[id],player,collected)
+	room.restore_channels(id, saved_unlocked_channels.merged(temp_unlocked_channels))
 	room.grid.show_patterns(patterns)
 	player.room_root = room
 	player.bind_crates(room.by_kind.get("Crate",[]) + room.by_kind.get("Salt",[]))
@@ -364,6 +370,7 @@ func _respawn() -> void:
 	if not death_pending:
 		return
 	temp_collected.clear()
+	temp_unlocked_channels.clear()
 	hud.orange_lit = not saved_collected.is_empty()
 	enter(checkpoint_room, "", false, Vector2.ZERO, Vector2.ZERO, true)
 	death_pending = false
@@ -380,14 +387,23 @@ func _read_checkpoint() -> void:
 	checkpoint_room = id
 	checkpoint_spawn = feet
 	saved_collected = oranges
+	var unlocked = save.get_value("altar", "unlocked_channels", {})
+	if unlocked is Dictionary:
+		saved_unlocked_channels = unlocked
 	for ability in Room.SPIRITS:
 		player.set(ability + "_unlocked", save.get_value("abilities", ability, false))
 
-func _write_checkpoint(feet: Vector2, oranges: Dictionary) -> bool:
+func _remember_channel(channel: String) -> void:
+	var key := current + ":" + channel
+	if not saved_unlocked_channels.has(key):
+		temp_unlocked_channels[key] = true
+
+func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary) -> bool:
 	var save := ConfigFile.new()
 	save.set_value("altar", "room", current)
 	save.set_value("altar", "spawn", feet)
 	save.set_value("altar", "oranges", oranges)
+	save.set_value("altar", "unlocked_channels", unlocked)
 	for ability in Room.SPIRITS:
 		save.set_value("abilities", ability, player.get(ability + "_unlocked"))
 	var pending := save_path + ".%d.tmp" % OS.get_process_id()
@@ -405,13 +421,16 @@ func _altar(area: Area2D) -> void:
 	if ability in Room.SPIRITS and not player.get(ability+"_unlocked"):
 		player.set(ability+"_unlocked",true)
 	var oranges := collected
-	if not _write_checkpoint(player.altar_spawn, oranges):
+	var unlocked := saved_unlocked_channels.merged(temp_unlocked_channels)
+	if not _write_checkpoint(player.altar_spawn, oranges, unlocked):
 		player.altar_spawn = checkpoint_spawn
 		return
 	checkpoint_room = current
 	checkpoint_spawn = player.altar_spawn
 	saved_collected = oranges
 	temp_collected.clear()
+	saved_unlocked_channels = unlocked
+	temp_unlocked_channels.clear()
 	Room.FX.play(room,&"altar_white_cleanse",area.position)
 	player.sound("altar_save_chime")
 	area.set_meta("attuned_act",int(f.act))
