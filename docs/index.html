@@ -168,6 +168,7 @@
     <button class="nav-btn" data-sec="setup">📦 3软件下载 & 领地分工</button>
     <div class="side-foot">
       <a href="level-design-guide.html" style="background:var(--primary-bg);">📖 关卡设计实战指南（发群必读）→</a>
+      <a href="blueprint-36-screens.html">🗺️ 六幕36屏正式蓝图（认领施工）→</a>
       <a href="https://github.com/ECxiaozong/whale-interior-exploration" target="_blank">🔗 打开 GitHub 开源仓库 ↗</a>
       <a href="https://github.com/ECxiaozong/whale-interior-exploration/invitations" target="_blank">🔑 接受仓库协作者邀请 ↗</a>
     </div>
@@ -208,7 +209,7 @@
             <li><b>1. 实心岩体雕洞（减法，不是画 1 格薄框！）</b>：先铺 3–5 格厚岩壁再用橡皮「挖洞」，<b>标准谜题房开放面积压在 25%–40%</b>（参考样板 <code>A1_01.tmj</code> 为 37.5%，大厅/Boss 房 50%–60%）；厚岩体天然形成鲸鱼溶洞压迫感，也最适合藏 <code>伪装假墙</code> 密室！</li>
             <li><b>2. 只用 3 种规整房型</b>（全是单屏 <code>32×18</code> 整数倍）：<b>标准房 <code>32×18</code></b>（占 75–80%，解谜/教学）、<b>横向长廊 <code>64×18 / 96×18</code></b>（赶路/风道/鲸魂追逐）、<b>竖井大厅 <code>32×36 / 64×36</code></b>（食道深井/肺风/奇观）。</li>
             <li><b>3. 镜头即信息边界（<code>camera_mode</code> 房间属性）</b>：在 <span class="kbd">地图 → 地图属性</span> 设置 <code>camera_mode</code>：<b><code>lock</code></b>（单屏锁死，逼玩家扫遍全屏找秘密）、<b><code>snap</code></b>（Öoo 式屏格硬切，带 <code>y-1</code> 防抖，适合大溶洞）、<b><code>follow</code></b>（平滑跟随，适合长廊与追逐）、<b><code>auto</code></b>（默认自动）。</li>
-            <li><b>4. Öoo 黄金密度红线</b>：<b>1 屏 = 1 个核心决策点</b>（复习 2 个、高潮 ≤ 3 个）；存档/安全落脚点 <b>≤ 1 屏</b>；<b>75% 钥匙与锁同屏或相邻 1 屏</b>；每 <b>5–7 屏</b>必藏 1 处 K14 假墙（给橘子或捷径）；20 天冲刺目标 <b>30–48 个精品有效屏</b>（每幕 5–8 屏，零水房，环状拓扑留 ≥2 条回程捷径）。</li>
+            <li><b>4. Öoo 黄金密度红线</b>：<b>1 屏 = 1 个核心决策点</b>（复习 2 个、高潮 ≤ 3 个）；存档/安全落脚点 <b>≤ 1 屏</b>；<b>75% 钥匙与锁同屏或相邻 1 屏</b>；每 <b>5–7 屏</b>必藏 1 处 K14 假墙（给橘子或捷径）；20 天冲刺目标 <b>30–48 个精品有效屏</b>（每幕 5–8 屏，零水房，环状拓扑留 ≥2 条回程捷径）。<a href="blueprint-36-screens.html">按幕查看 36 屏认领清单 →</a></li>
           </ul>
         </div>
         <div class="card searchable" style="margin-bottom:14px;border-color:#c8defe;background:#f8fbff;">
@@ -238,6 +239,7 @@
               <li>双击打开 → 顶部 <span class="kbd">地图 → 地图属性</span> → 把 <code>id</code> 改成 <b><code>A1_02</code></b></li>
               <li>想做长廊/竖井：顶部 <span class="kbd">地图 → 调整地图大小</span>（单屏标准 <b>32×18</b>）</li>
             </ol>
+            <p>画完后，在 Tiled 工程目录运行 <code>python3 validate_room_design.py --strict</code> 检查正式世界，也可在团队多人协作工具箱运行 <code>python3 doctor_all.py</code> 做整套工程体检。</p>
           </div>
           <div class="card searchable">
             <h3>3. 我想移动房间位置 & 加进大世界 <span class="badge">拼接</span></h3>
@@ -294,7 +296,7 @@
             <div class="px-box"><img src="assets/fluid_water_acid_sheet.png" style="width:240px;" alt="流体与风道" /></div>
             <p>画在 <b><code>流体与风道</code></b> 层：清水（河豚深潜高跃）、胃酸（扣血/配盐浮台）、上升/左右风道、镜面水。</p>
             <div class="px-box"><img src="assets/props_sheet.png" alt="机关道具预览" /></div>
-            <p style="color:var(--red);"><b>⚠️ 再次提醒</b>：上图道具<b>仅供预览</b>，请从左侧 <b><code>常用预设模板/</code></b> 拖 <code>.tj</code> 放进 <b><code>机关与实体</code></b> 层！</p>
+            <p><b>预设模板支持直接拖入热重载。</b>选中 <code>机关与实体</code> 层，从 <code>常用预设模板/</code> 拖入任意 <code>.tj</code>，保存房间即可在 Godot 看到结果。上图仅供辨认贴图。</p>
           </div>
         </div>
         <div class="grid-2">
@@ -302,7 +304,7 @@
             <h3>📁 01_灵体与能力祭坛（7 个） <span class="badge">免拼英文</span></h3>
             <ul>
               <li><b>灵体_手枪虾 / 河豚 / 章鱼</b>：碰一下即解锁对应能力</li>
-              <li><b>祭坛_普通存档点</b>：回满 3 心 + 设为复活点</li>
+              <li><b>祭坛_普通存档点</b>支持跨房存档。触坛回满 3 心，记录房间、脚点、能力与已收集橘子。异房死亡会回到最近祭坛，回滚存档后拾取的橘子。</li>
               <li><b>祭坛_给手枪虾 / 河豚 / 章鱼能力</b>：存档同时解锁能力</li>
             </ul>
           </div>
@@ -317,8 +319,8 @@
             <h3>📁 03_成套联动机关（10 个） <span class="badge g">拖一对即通</span></h3>
             <ul>
               <li><b>单板套装(ch1)</b> / <b>双板套装(ch2)</b>：压板 + 对应 1/2 板闸门</li>
-              <li><b>紫烛套装(candle1)</b>：放 N 盏紫烛 + 闸门（全部点亮自动开！）</li>
-              <li><b>胃酸套装(acid1)</b>：盐块 + 酸液浮台（推盐入酸升 4 格）</li>
+              <li><b>紫烛套装(candle1)</b>的烛台可直接穿过。贴近每盏紫烛，用虾炮的枪口闪光点亮，同通道全部点亮才开门。</li>
+              <li><b>胃酸套装(acid1)</b>：推盐入酸会启动同通道浮台，预留水平往复靠岸空间</li>
               <li><b>重锚套装(anchor1)</b>：巨锚 + 拔锚开门闸门（K17）</li>
             </ul>
           </div>
@@ -334,8 +336,8 @@
           <h3>📁 05_补充机关与叙事装饰（全新 17 个 · 拖进即显！） <span class="badge a">新补充</span></h3>
           <div class="px-box"><img src="assets/extra_props_decor_sheet.png" style="width:480px;" alt="补充机关与叙事装饰图集" /></div>
           <ul>
-            <li><b>可拔弹性骨栓（竖插/横插）</b>：圆润暖黄发光拉环，一眼区分于危险鱼骨刺，拖进地图即可联动同 <code>channel</code> 闸门！</li>
-            <li><b>补充动态机关占位（8 个）</b>：会碎临时骨平台、移动平台、可打碎橘子陶罐、滚石落石、酸雨滴口、气道喷口、三通分流阀、柔性肉瓣狭口(K15)</li>
+            <li><b>弹性骨栓（竖插 / 横插）</b>已升级为 <code>LoosePlug</code>。单用章鱼即可拔出，联动同 <code>channel</code> 闸门。K17 重锚仍需章鱼吸牢后叠加虾炮。</li>
+            <li><b>8 个纯贴图机关模板</b>统一改名为 <code>占位装饰_*</code>，拖入后仅显示贴图。包括会碎临时骨平台、移动平台、可打碎橘子陶罐、滚石落石、酸雨滴口、气道喷口、三通分流阀、柔性肉瓣狭口(K15)</li>
             <li><b>环境叙事装饰 & 3 幅像素小壁画（7 个）</b>：水位刻度标尺(K8)、发光指路海葵、沉船残骸、干枯小骷髅，以及 <b>3 幅 48×32 暗底叙事壁画</b>（邪教跪拜巨鲸 / 三灵护鲸生态 / 古神与河马预言），拖进 <code>机关与实体</code> 层进 Godot 立刻显示！</li>
           </ul>
         </div>
@@ -369,6 +371,7 @@
               <li><b>河豚平移</b>：一键对比 <b>可缓移</b> 与 <b>禁平移（12/2 新案）</b></li>
               <li><b>视野比例</b>：一键切换 <b>整屏 32×18（新默认 · 2x 整数倍锐利像素）</b> / 适中 26×15 / 特写 20×11</li>
               <li><b>镜头模式预览</b>：一键切 <b>房间默认(auto)</b> / <b>强锁(lock)</b> / <b>Öoo 屏格硬切(snap)</b> / <b>平滑跟随(follow)</b>，搭大房时当场对比手感！</li>
+              <li><b>CRT 滤镜（关闭/柔和/复古）</b>默认柔和。每点一次 CRT 按钮切换一档，可在同一房间对照扫描线和边缘暗角。</li>
               <li><b>🎛️ 手感调参（边玩边调！）</b>：点击「手感调参」可实时微调 14 项跳跃/移速/重力/虾反冲/河豚慢落/章鱼爬速，满意后点 <b>「复制当前手感 JSON」</b> 发群即可全队锁死手感！</li>
               <li>点下方任意房间秒飞该关，再按 <span class="kbd">Tab / F1 / Esc</span> 关掉继续玩</li>
             </ul>
@@ -500,7 +503,7 @@ const LOCKS = [
   ["K06","K","K06 河豚慢落叠虾跨深渊","极宽无风尖刺深渊，膨胀慢落+横射滑翔"],
   ["K07","K","K07 河豚卡窄口与堵风","1.5×1.5 体型卡住2格窄口悬停避刺+乘风"],
   ["K08","K","K08 深浅清水槽起浮高跃","水下越深变河豚起浮，跃出水面越高"],
-  ["K09","K","K09 盐块溶胃酸抬升浮台","推盐块进胃酸溶解，联动酸液浮台自动抬升"],
+  ["K09","K","K09 盐块溶胃酸启动浮台","推盐块进胃酸溶解，等同通道浮台水平靠岸"],
   ["K10","K","K10 章鱼拉凹槽箱","贴墙推不动的凹槽骨箱用章鱼倒退拉出压板"],
   ["K11","K","K11 黏液双禁壁破局","虾不弹+章鱼吸不住，改借上升气流切河豚越顶"],
   ["K12","K","K12 贴近虾光点亮3紫烛","贴近枪口闪光逐一点亮同 channel 全部紫烛开门"],

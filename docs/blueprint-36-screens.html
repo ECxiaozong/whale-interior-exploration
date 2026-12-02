@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>《鲸魂曲》六幕36屏正式关卡设计蓝图</title>
+  <style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --subtle: #f1f4f9;
+    --border: #e3e8f0;
+    --text: #182230;
+    --muted: #5b6b82;
+    --primary: #1a66e5;
+    --primary-bg: #edf4ff;
+    --green: #0f8a5f;
+    --green-bg: #e8f8f1;
+    --amber: #b8620a;
+    --amber-bg: #fff5e8;
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+    --red: #c93b3b;
+    --red-bg: #fff0f0;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 6px 18px rgba(16,24,40,.04);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+  }
+  .topbar-inner {
+    max-width: 1040px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 15px; }
+  .brand img { width: 30px; height: 30px; object-fit: none; object-position: 0 0; image-rendering: pixelated; border-radius: 8px; border: 1px solid var(--border); background: var(--primary-bg); }
+  .toc-links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .toc-links a {
+    text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 5px 10px; border-radius: 999px; transition: .15s;
+  }
+  .toc-links a:hover { background: var(--subtle); color: var(--text); }
+  .toc-links a.back-btn { background: var(--primary-bg); color: var(--primary); }
+  .container { max-width: 1040px; margin: 0 auto; padding: 28px 18px 72px; }
+  .hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f6ff 100%);
+    border: 1px solid var(--border); border-radius: 20px; padding: 30px 28px;
+    box-shadow: var(--shadow); margin-bottom: 24px;
+  }
+  .hero-badge {
+    display: inline-block; background: var(--primary-bg); color: var(--primary);
+    font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
+  }
+  .hero h1 { margin: 0 0 10px; font-size: clamp(22px, 3.6vw, 32px); line-height: 1.28; letter-spacing: -.3px; }
+  .hero p { margin: 0; color: var(--muted); font-size: 15px; max-width: 780px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-top: 20px; }
+  .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .kpi .k-num { font-size: 20px; font-weight: 800; color: var(--primary); }
+  .kpi .k-lbl { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  section.card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 26px 26px; margin-bottom: 22px; box-shadow: var(--shadow);
+  }
+  section.card h2 {
+    margin: 0 0 10px; font-size: 21px; display: flex; align-items: center; gap: 10px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .sec-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 8px; background: var(--primary); color: #fff;
+    font-size: 14px; font-weight: 800; flex-shrink: 0;
+  }
+  .lead { color: var(--muted); font-size: 14.5px; margin: 10px 0 16px; }
+  .fig {
+    margin: 16px 0; background: var(--subtle); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px; text-align: center;
+  }
+  .fig img {
+    width: 100%; height: auto; display: block; border-radius: 10px; cursor: zoom-in;
+    border: 1px solid rgba(16,24,40,.06); background: #fff;
+  }
+  .fig figcaption { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
+  .table-wrap { overflow-x: auto; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--subtle); font-weight: 700; color: var(--text); font-size: 13px; white-space: nowrap; }
+  .print-only { display: none; }
+  code {
+    background: var(--subtle); color: #0f3d91; padding: 2px 6px; border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+  }
+  [id] { scroll-margin-top: 84px; }
+  .actions, .filters, .room-title, .spec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .actions { margin-top: 18px; }
+  .button, .filters button, .zoom-controls button {
+    font: inherit; font-size: 13px; font-weight: 650; border-radius: 999px; padding: 7px 15px;
+    cursor: pointer; color: var(--text); background: var(--card); border: 1px solid var(--border); text-decoration: none;
+  }
+  .button.primary, .filters button[aria-pressed="true"] { background: var(--primary); color: white; border-color: var(--primary); }
+  .filters button:hover, .button:hover { border-color: var(--primary); }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+  .maps .fig + .fig { margin-top: 22px; }
+  .image-link { display: block; width: 100%; padding: 0; border: 0; background: transparent; }
+  .fig figcaption { text-align: left; }
+  .fig figcaption strong { color: var(--text); }
+  .filter-panel { margin: 32px 0 18px; }
+  .filter-panel h2 { font-size: 22px; margin: 0 0 12px; }
+  .act h2 { justify-content: space-between; flex-wrap: wrap; }
+  .act h2 small { color: var(--muted); font-size: 13px; font-weight: 500; }
+  .room { padding: 20px 0; border-top: 1px solid var(--border); }
+  .room:last-child { padding-bottom: 0; }
+  .room-title { justify-content: space-between; }
+  .room h3 { font-size: 18px; margin: 0; }
+  .room-id { font: 700 .86em ui-monospace, Menlo, monospace; color: var(--primary); margin-right: .65em; }
+  .spec { color: var(--muted); font-size: 13px; gap: 4px 13px; }
+  .spec b { color: var(--text); }
+  .screen { margin: 12px 0; background: var(--subtle); border-radius: 10px; padding: 10px 14px; }
+  .room p { margin: 4px 0; font-size: 14px; }
+  .room h4 { margin: 0 0 4px; font-size: 15px; }
+  .screen-no { color: var(--primary); white-space: nowrap; margin-right: .6em; }
+  .field { font-weight: 650; color: #40526a; margin-right: .55em; }
+  .secret .field { color: var(--green); }
+  details { margin-top: 12px; color: var(--muted); }
+  summary { cursor: pointer; color: var(--primary); font-size: 13px; font-weight: 650; }
+  .table-wrap { max-width: 100%; }
+  td code { white-space: nowrap; }
+  .zoom { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    border: 0; padding: 16px; background: rgba(15,23,42,.92); color: white; }
+  .zoom[open] { display: flex; flex-direction: column; gap: 12px; }
+  body:has(.zoom[open]) { overflow: hidden; }
+  .zoom::backdrop { background: rgba(15,23,42,.86); }
+  .zoom-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  .zoom-view { flex: 1; min-height: 0; overflow: auto; }
+  .zoom-view img { display: block; margin: auto; width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+  .zoom-view.actual img { width: auto; height: auto; cursor: zoom-out; }
+  @media (max-width: 640px) {
+    .topbar { padding: 8px 12px; }
+    .topbar-inner { gap: 4px; }
+    .toc-links { gap: 0; }
+    .toc-links a { padding: 3px 7px; }
+    .container { padding: 14px 10px 44px; }
+    .hero, section.card { padding: 18px 14px; }
+    .kpi-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .room-title { display: block; }
+    .screen { padding: 9px 10px; }
+    .filters { gap: 5px; }
+    .filters button { padding: 7px 11px; }
+  }
+  .appendix { display: none; }
+  @page { size: A4 portrait; margin: 10mm 11mm 12mm;
+    @bottom-left { content: "鲸魂曲  /  六幕36屏正式关卡蓝图"; font: 8pt "PingFang SC", sans-serif; color: #607087; }
+    @bottom-right { content: counter(page) " / " counter(pages); font: 8pt sans-serif; color: #607087; }
+  }
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: white; font-size: 12px; line-height: 1.45; overflow: visible !important; }
+    .container { margin: 0; padding: 0; max-width: none; }
+    .topbar, .screen-only, .filter-panel, .zoom, details { display: none !important; }
+    .hero, section.card { padding: 0; margin: 0; border: 0; box-shadow: none; background: white; }
+    .hero h1 { font-size: 22px; margin: 0 0 4px; }
+    .hero p { font-size: 12px; }
+    .kpi-row { grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+    .kpi { padding: 4px 9px; }
+    .kpi .k-num { font-size: 16px; }
+    .kpi .k-lbl, .fig figcaption { font-size: 10px; margin: 0; }
+    .image-link { display: contents; }
+    .maps h2 { display: none !important; }
+    .fig, .maps .fig + .fig { margin: 8px 0 0; padding: 4px 6px; break-inside: avoid; }
+    .fig img { width: auto; max-width: 100%; max-height: 390px; margin: auto; }
+    .act, .act[hidden] { display: block; break-before: page; }
+    section.act h2 { font-size: 23px; padding-bottom: 6px; margin: 0; }
+    .act .lead { margin: 6px 0 10px; font-size: 12px; }
+    .room, .screen, tr, figure, img { break-inside: avoid; page-break-inside: avoid; }
+    th { white-space: nowrap; }
+    .room { padding: 8px 0; }
+    .room h3 { font-size: 15px; }
+    .room-title { display: flex; }
+    .spec { font-size: 11px; }
+    .spec code, .room code { font-size: 10px; }
+    .screen { padding: 5px 9px; margin: 5px 0; }
+    .room p { margin: 3px 0; font-size: 11.5px; }
+    .room h4 { margin: 0; font-size: 12px; }
+    .screen { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); column-gap: 12px; align-content: start; }
+    .screen h4 { grid-area: 1 / 1; }
+    .screen > p:nth-child(2) { grid-area: 2 / 1; }
+    .screen > p:nth-child(3) { grid-area: 1 / 2; }
+    .screen > p:nth-child(4) { grid-area: 2 / 2; }
+    .screen > p:nth-child(n+3) { border-left: 1px solid #d7e1ef; padding-left: 10px; }
+    .screen p { margin: 1px 0; }
+    .room > p:has(+ .secret), .room > p:has(+ .no-secret), .room > .no-secret { display: inline; }
+    .room > .no-secret { margin-left: 10px; color: var(--muted); }
+    .room { padding: 6px 0; }
+    .fig img { max-height: 411px; }
+    .act[data-act="2"] .room, .act[data-act="3"] .room { padding: 4px 0; line-height: 1.36; }
+    .act[data-act="2"] .screen, .act[data-act="3"] .screen { margin: 4px 0; padding-block: 4px; }
+    .appendix { display: block; break-before: page; }
+    .appendix h2 { font-size: 22px; margin: 0 0 4px; }
+    .appendix h3 { font-size: 16px; margin: 14px 0 5px; color: #163a70; }
+    .appendix h3 small { margin-left: 12px; font-weight: 500; font-size: 11px; color: var(--muted); }
+    .appendix table { min-width: 0; font-size: 11px; }
+    .appendix th, .appendix td { font-size: inherit; padding: 5px; }
+    .appendix tbody { break-inside: avoid; }
+    .appendix tbody:nth-child(even) { background: #f8faff; }
+    .legend, .wire { font-size: 11.5px; margin: 5px 0; }
+    .legend { color: var(--muted); }
+  }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><img src="assets/hippo_base_sheet.png" alt=""><span>《鲸魂曲》团队手册</span></a>
+    <nav class="toc-links" aria-label="蓝图导航">
+      <a href="#maps">拓扑与教学</a><a href="#rooms">按幕认领</a>
+      <a href="level-design-guide.html">关卡设计指南</a><a class="back-btn" href="index.html">← 回到开发速查</a>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  <div class="hero">
+    <h1>六幕36屏正式关卡设计蓝图</h1>
+    <p>从口腔的白骨祭坛出发，在胃袋取虾、肺腔取河豚、心脏取章鱼。鲸脑揭幕后，直路和白布旧廊通向同一座终锚。</p>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k-num">29 房 / 36 屏</div><div class="k-lbl">22 间单屏 · 4 条长廊 · 3 座竖井</div></div>
+      <div class="kpi"><div class="k-num">17 项知识锁</div><div class="k-lbl">首见、变体、综合考共 51 处</div></div>
+      <div class="kpi"><div class="k-num">3 条跨幕回路</div><div class="k-lbl">34 组接缝 · 另有 1 条逃亡支路</div></div>
+      <div class="kpi"><div class="k-num">6 处假墙</div><div class="k-lbl">每 6 屏一处 · 5 颗橘子与 1 条捷径</div></div>
+    </div>
+    <div class="actions screen-only"><a href="#rooms" class="button primary">按幕查看施工卡 ↓</a><button class="button" type="button" id="print">打印全本</button></div>
+  </div>
+  <section class="card maps" id="maps">
+    <h2>拓扑与教学节奏</h2>
+        <figure class="fig">
+      <button class="image-link" type="button" aria-label="放大图 1　六幕36屏环状拓扑总图"><img src="assets/blueprint/图1_六幕36屏环状拓扑总图.png" alt="图 1　六幕36屏环状拓扑总图" width="1800" height="1080"></button>
+      <figcaption><strong>图 1　六幕36屏环状拓扑总图</strong>　按首访主路编号，回访沿用原屏号。R1 胃袋回口腔，R2 心脏回肺腔，R3 鲸脑回肺腔。</figcaption>
+    </figure>
+        <figure class="fig">
+      <button class="image-link" type="button" aria-label="放大图 2　K01–K17 知识锁三段教学节奏"><img src="assets/blueprint/图2_K01至K17知识锁三段教学节奏矩阵.png" alt="图 2　K01–K17 知识锁三段教学节奏" width="1800" height="1080"></button>
+      <figcaption><strong>图 2　K01–K17 知识锁三段教学节奏</strong>　横向读同一知识锁的三个落点。15 组机关中，13 组输入与输出同屏，2 组相邻。</figcaption>
+    </figure>
+  </section>
+  <div class="filter-panel" id="rooms">
+    <h2>按幕认领施工卡</h2>
+    <div class="filters" role="group" aria-label="按幕筛选"><button type="button" data-act="all" aria-pressed="true">全部</button> <button type="button" data-act="1" aria-pressed="false">第一幕</button> <button type="button" data-act="2" aria-pressed="false">第二幕</button> <button type="button" data-act="3" aria-pressed="false">第三幕</button> <button type="button" data-act="4" aria-pressed="false">第四幕</button> <button type="button" data-act="5" aria-pressed="false">第五幕</button> <button type="button" data-act="6" aria-pressed="false">第六幕</button></div>
+  </div>
+  <section class="card act" data-act="1" aria-labelledby="act-1">
+    <h2 id="act-1">第一幕 · 口腔<small>5 房 / 5 屏　·　第 01–05 屏</small></h2>
+    <p class="lead">从日光能照到的齿根向下走。第一幕只用本体，归途会回到其中两间房的上层。</p>
+      <article class="room" id="A1_01">
+        <div class="room-title">
+          <h3><span class="room-id">A1_01</span>齿下苏醒</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>36%–39%</b></span></div>
+        </div>
+        <div class="screen" data-screen="1">
+          <h4><span class="screen-no">第 01 屏</span>看见低处漏光时，要绕上牙床还是贴壁钻入？</h4>
+          <p>保留出生点(4,15)、祭坛(6,15)及三颗原橘。先看见海葵，贴墙才看清密道。高龛留待虾灵回访。</p>
+          <p class=""><span class="field">知识锁</span>K14 首见 · 循海葵取果</p>
+          <p class=""><span class="field">安全落脚</span>白骨祭坛前平地 · 脚点 (6, 15)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 2格双齿台，净沟2格。高龛另留7格硬骨起跳面，首访可绕。</p>
+        <p class="secret"><span class="field">K14 假墙回报</span>第 01 屏 · 橘子 <code>a1_01_secret</code>。保留原假墙 x17至19、y14。海葵后方贴墙，果在(24,16)。</p>
+        <p class=""><span class="field">走房验收</span>从 start 出发，不用能力可摸到主路橘子。贴近海葵才见暗袋，离开后假墙恢复。拿虾回访再试高龛。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (0, 0) · shader_id 1 · bgm_track <code>act1_mouth</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A1_01 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M01 · 去程</td><td>东墙 y7–9</td><td>A1_02 · 西墙 y7–9<br>出口 → in_m01</td><td>(30, 9.5)<br><code>in_m01</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A1_02">
+        <div class="room-title">
+          <h3><span class="room-id">A1_02</span>唾液水囊</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="2">
+          <h4><span class="screen-no">第 02 屏</span>落入水囊后，从哪一侧上岸？</h4>
+          <p>左岸陡直，右岸用两级齿根露出水面。浅水无刺，失足正好看见第一级。上方隔墙留一截白布给归途认路。</p>
+          <p class=""><span class="field">知识锁</span>本体通行</p>
+          <p class=""><span class="field">安全落脚</span>水线右侧浅滩 · 脚点 (22, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 水边2格台、3格沟，右岸给两格着陆面。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>从左岸故意落水，可以从右岸自己爬回。从任一去程着陆点都进不了上廊。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (1, 0) · shader_id 1 · bgm_track <code>act1_mouth</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A1_02 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M01 · 去程</td><td>西墙 y7–9</td><td>A1_01 · 东墙 y7–9<br>出口 → in_m01</td><td>(2, 9.5)<br><code>in_m01</code></td></tr>
+            <tr><td>M02 · 去程</td><td>东墙 y9–11</td><td>A1_03 · 西墙 y9–11<br>出口 → in_m02</td><td>(30, 11.5)<br><code>in_m02</code></td></tr>
+            <tr><td>H1 · 白布旧路</td><td>北墙 x15–17</td><td>A6_04 · 南墙 x15–17<br>仅接收</td><td>(16.5, 2.5)<br><code>in_h1</code></td></tr>
+            <tr><td>H2 · 白布旧路</td><td>东墙 y3–5</td><td>A1_03 · 西墙 y3–5<br>出口 → in_h2</td><td>(30, 5.5)<br><code>in_h2</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A1_03">
+        <div class="room-title">
+          <h3><span class="room-id">A1_03</span>斜齿船骨</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="3">
+          <h4><span class="screen-no">第 03 屏</span>把船骨箱抵在哪枚矮齿下才能登岸？</h4>
+          <p>箱后留两格推位，低梁挡住从箱顶直跳出口。斜照的船板尖端指向低齿。顶层另留隔开的回程廊。</p>
+          <p class=""><span class="field">知识锁</span>本体通行</p>
+          <p class=""><span class="field">安全落脚</span>箱槽尾端干台 · 脚点 (9, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 箱脚到首齿2格、沟2格，梁下限高阻叠箱。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>把箱推到齿根能登台。箱推错可在本屏复位。去程举箱、跳箱均碰不到归途顶廊。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (2, 0) · shader_id 1 · bgm_track <code>act1_mouth</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A1_03 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M02 · 去程</td><td>西墙 y9–11</td><td>A1_02 · 东墙 y9–11<br>出口 → in_m02</td><td>(2, 11.5)<br><code>in_m02</code></td></tr>
+            <tr><td>M03 · 去程</td><td>东墙 y9–11</td><td>A1_04 · 西墙 y9–11<br>出口 → in_m03</td><td>(30, 11.5)<br><code>in_m03</code></td></tr>
+            <tr><td>H2 · 白布旧路</td><td>西墙 y3–5</td><td>A1_02 · 东墙 y3–5<br>仅接收</td><td>(2, 5.5)<br><code>in_h2</code></td></tr>
+            <tr><td>H3 · 白布旧路</td><td>北墙 x15–17</td><td>A6_05 · 南墙 x15–17<br>出口 → in_h3</td><td>(16.5, 2.5)<br><code>in_h3</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A1_04">
+        <div class="room-title">
+          <h3><span class="room-id">A1_04</span>磨牙回廊</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="4">
+          <h4><span class="screen-no">第 04 屏</span>哪一枚磨牙背风，能让人停下看准下一步？</h4>
+          <p>高低齿交错，第一根侧刺朝向可见。贴齿背跳到第二枚宽台，误跳回已踩齿根。下方返流井口接入无刺齿根。</p>
+          <p class=""><span class="field">知识锁</span>本体通行</p>
+          <p class=""><span class="field">安全落脚</span>第一枚磨牙背面 · 脚点 (11, 13)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 齿背2格高、净沟4格，两侧硬骨不挂连续高壁。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>在背面停两拍不受伤。从胃袋返流井出来可认出同一枚磨牙，去程沿地面走不会被吸进返流井。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (3, 0) · shader_id 1 · bgm_track <code>act1_mouth</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A1_04 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M03 · 去程</td><td>西墙 y9–11</td><td>A1_03 · 东墙 y9–11<br>出口 → in_m03</td><td>(2, 11.5)<br><code>in_m03</code></td></tr>
+            <tr><td>M04 · 去程</td><td>东墙 y9–11</td><td>A1_05 · 西墙 y9–11<br>出口 → in_m04</td><td>(30, 11.5)<br><code>in_m04</code></td></tr>
+            <tr><td>R1 · 回程</td><td>南墙 x15–17</td><td>A2_02 · 北墙 x15–17<br>仅接收</td><td>(16.5, 16)<br><code>in_r1</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A1_05">
+        <div class="room-title">
+          <h3><span class="room-id">A1_05</span>吞咽口</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="5">
+          <h4><span class="screen-no">第 05 屏</span>顺着哪一层单向骨台下到咽口？</h4>
+          <p>上层露出一圈胃酸反光，下层宽台错开。跳下后仍可沿两格短阶回到唇边。</p>
+          <p class=""><span class="field">知识锁</span>本体通行</p>
+          <p class=""><span class="field">安全落脚</span>咽口前的下层骨台 · 脚点 (16, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 下行每段落差2格、水平错2格。回攀台同高。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>从最下层还能按两格台阶原路回爬。穿下门到胃龛时落在进门一侧，回头不连跳两房。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (4, 0) · shader_id 1 · bgm_track <code>act1_mouth</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A1_05 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M04 · 去程</td><td>西墙 y9–11</td><td>A1_04 · 东墙 y9–11<br>出口 → in_m04</td><td>(2, 11.5)<br><code>in_m04</code></td></tr>
+            <tr><td>M05 · 去程</td><td>南墙 x15–17</td><td>A2_01 · 北墙 x15–17<br>出口 → in_m05</td><td>(16.5, 16)<br><code>in_m05</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+  </section>
+  <section class="card act" data-act="2" aria-labelledby="act-2">
+    <h2 id="act-2">第二幕 · 胃袋<small>5 房 / 7 屏　·　第 06–12 屏</small></h2>
+    <p class="lead">先把虾的两种反馈放在同一镜头，再把单次枪位拉长为一口竖井和一段酸渡。</p>
+      <article class="room" id="A2_01">
+        <div class="room-title">
+          <h3><span class="room-id">A2_01</span>白骨虾龛</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="6">
+          <h4><span class="screen-no">第 06 屏</span>贴近哪一面开枪，能借反冲点亮身边的烛？</h4>
+          <p>白龛先授虾。对称摆软肉与硬骨试射面，烛贴三处枪位。近闪使烛常亮，硬面另有强反冲。三烛全亮才开低门。</p>
+          <p class=""><span class="field">知识锁</span>K02 首见 · 对射骨肉　/　K12 首见 · 贴身点三烛</p>
+          <p class=""><span class="field">安全落脚</span>虾龛前的干骨台 · 脚点 (7, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L1</b> · 硬骨回弹台4格，软肉对照面等高，近射处避开脆岩。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>远射烛台不点火。贴壁硬面有强反冲，软面无强反冲。两烛亮时门闭，第三烛亮才开。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (4, 1) · shader_id 2 · bgm_track <code>act2_stomach</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a2_01_s6</code> · 第 06 屏 三盏贴壁紫烛 → 第 06 屏 低位烛门（相距 0 屏）</p>
+          <div class="table-wrap"><table aria-label="A2_01 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M05 · 去程</td><td>北墙 x15–17</td><td>A1_05 · 南墙 x15–17<br>出口 → in_m05</td><td>(16.5, 2.5)<br><code>in_m05</code></td></tr>
+            <tr><td>M06 · 去程</td><td>西墙 y9–11</td><td>A2_02 · 东墙 y9–11<br>出口 → in_m06</td><td>(2, 11.5)<br><code>in_m06</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A2_02">
+        <div class="room-title">
+          <h3><span class="room-id">A2_02</span>两唇断阶</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="7">
+          <h4><span class="screen-no">第 07 屏</span>何时补这一枪，才能从断唇滑进低一层的落口？</h4>
+          <p>对岸比起点低两格。早开枪落到回坡。齐平再横射，漂进牙缝。裂缝尽头透出第一幕同色齿光。</p>
+          <p class=""><span class="field">知识锁</span>K01 首见 · 齐唇再横射　/　K14 变体 · 循齿光返流</p>
+          <p class=""><span class="field">安全落脚</span>断唇下方回坡 · 脚点 (20, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L1</b> · 起跳唇4格、水平沟6格、落口低2格。沟侧柔肉禁蹬。</p>
+        <p class="secret"><span class="field">K14 假墙回报</span>第 07 屏 · 回程捷径 <code>R1</code>。低窗右上方漏入齿光，穿过三格薄皮再上返流井。</p>
+        <p class=""><span class="field">走房验收</span>先打空枪会落到回坡。对齐低唇再补枪能着陆。暗井上行只送回磨牙房，回来路仍可正常推进。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (3, 1) · shader_id 2 · bgm_track <code>act2_stomach</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A2_02 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M06 · 去程</td><td>东墙 y9–11</td><td>A2_01 · 西墙 y9–11<br>出口 → in_m06</td><td>(30, 11.5)<br><code>in_m06</code></td></tr>
+            <tr><td>M07 · 去程</td><td>西墙 y9–11</td><td>A2_03 · 东墙 y9–11<br>出口 → in_m07</td><td>(2, 11.5)<br><code>in_m07</code></td></tr>
+            <tr><td>R1 · 回程</td><td>北墙 x15–17</td><td>A1_04 · 南墙 x15–17<br>出口 → in_r1</td><td>(16.5, 2.5)<br><code>in_r1</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A2_03">
+        <div class="room-title">
+          <h3><span class="room-id">A2_03</span>釉骨折井</h3>
+          <div class="spec"><span><b>32×36</b> 格</span><span>camera_mode <code>snap</code></span><span>开放率目标 <b>50%–56%</b></span></div>
+        </div>
+        <div class="screen" data-screen="8">
+          <h4><span class="screen-no">第 08 屏</span>要登孤台，脚下选肉垫还是白骨？</h4>
+          <p>并排画软肉和硬骨起跳窝，只有硬骨向下首炮可接顶点空枪。两条抛物线都落回无刺井底。高台向下折入第二屏。 折井这组三烛的第一盏放在上屏末端的必经硬骨枪位。</p>
+          <p class=""><span class="field">知识锁</span>K03 首见 · 原地双炮　/　K02 变体 · 选硬骨首炮</p>
+          <p class=""><span class="field">安全落脚</span>孤台正下方的白骨窝 · 脚点 (13, 15)</p>
+        </div>
+        <div class="screen" data-screen="9">
+          <h4><span class="screen-no">第 09 屏</span>沿哪条井脊折返，能一边升高一边点完暗烛？</h4>
+          <p>四格净宽硬骨双壁供交替斜射，另两处折返点贴同组紫烛。同组全亮开侧门。旁设跌落回槽，出口接下半屏西壁。</p>
+          <p class=""><span class="field">知识锁</span>K04 首见 · 双壁折返　/　K12 变体 · 折返补余烛</p>
+          <p class=""><span class="field">安全落脚</span>双壁底部凹台 · 脚点 (14, 32)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L2</b> · 上段硬骨台7格。下段教学井净宽4格、连续硬壁，折返收口用柔肉。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>软窝首炮上不去七格台，硬窝可达。落进下段能重新站稳试双壁。上段首烛熄灭时，下段两烛全亮也不开门。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (2, 1) · shader_id 2 · bgm_track <code>act2_stomach</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a2_03_s9</code> · 第 08 屏 双壁三烛 → 第 09 屏 井侧烛门（相距 1 屏）</p>
+          <div class="table-wrap"><table aria-label="A2_03 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M07 · 去程</td><td>东墙 y9–11</td><td>A2_02 · 西墙 y9–11<br>出口 → in_m07</td><td>(30, 11.5)<br><code>in_m07</code></td></tr>
+            <tr><td>M08 · 去程</td><td>西墙 y27–29</td><td>A2_04 · 东墙 y9–11<br>出口 → in_m08</td><td>(2, 29.5)<br><code>in_m08</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A2_04">
+        <div class="room-title">
+          <h3><span class="room-id">A2_04</span>双响牙床</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="10">
+          <h4><span class="screen-no">第 10 屏</span>站在哪一侧开枪，才能让箱和自己各落一板？</h4>
+          <p>把箱与箱板隔三格，另一板延伸到门前脚下。向箱开枪，箱滑向远板，人弹回门板。两板同亮时跨过门槛。</p>
+          <p class=""><span class="field">知识锁</span>K05 首见 · 人箱分落</p>
+          <p class=""><span class="field">安全落脚</span>近板外的无刺试射台 · 脚点 (20, 13)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 两板等高，门后2格台。骨箱后无可踩的替代高台。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>单板亮时门仍闭。双板正解后人在门前仍压着长板，越过闸门才离开板区。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (1, 2) · shader_id 2 · bgm_track <code>act2_stomach</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a2_04_s10</code> · 第 10 屏 人箱双板 → 第 10 屏 牙床门（相距 0 屏）</p>
+          <div class="table-wrap"><table aria-label="A2_04 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M08 · 去程</td><td>东墙 y9–11</td><td>A2_03 · 西墙 y27–29<br>出口 → in_m08</td><td>(30, 11.5)<br><code>in_m08</code></td></tr>
+            <tr><td>M09 · 去程</td><td>西墙 y9–11</td><td>A2_05 · 东墙 y9–11<br>出口 → in_m09</td><td>(2, 11.5)<br><code>in_m09</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A2_05">
+        <div class="room-title">
+          <h3><span class="room-id">A2_05</span>盐舟渡口</h3>
+          <div class="spec"><span><b>64×18</b> 格</span><span>camera_mode <code>follow</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="11">
+          <h4><span class="screen-no">第 11 屏</span>哪一块白石该送入酸面，才能接上摆渡线？</h4>
+          <p>盐块下方直接露酸。盐溶后同色筏靠近左岸，使渡线接通。盐不可落入酸池以外的死角。 酸袋贴分屏线右侧，筏在分屏线左侧，跟随镜头中两端同时可见。</p>
+          <p class=""><span class="field">知识锁</span>K09 首见 · 盐入酸袋</p>
+          <p class=""><span class="field">安全落脚</span>盐槽外侧干岸 · 脚点 (49, 13)</p>
+        </div>
+        <div class="screen" data-screen="12">
+          <h4><span class="screen-no">第 12 屏</span>从七格舷沿起跳后，在哪一刻打出横枪才能进低舷？</h4>
+          <p>先以硬地首炮接顶点空枪登七格舷沿。在沿上落稳刷新空枪，再自然落向低舷，齐平时横射。早射落到干坞回坡。</p>
+          <p class=""><span class="field">知识锁</span>K01 变体 · 低舷迟发　/　K03 变体 · 从干坞登舷</p>
+          <p class=""><span class="field">安全落脚</span>左屏干坞中央 · 脚点 (14, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L2</b> · 筏端差2格，左舷7格，起跳地为硬骨。低舷沟6格，两侧柔肉。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>盐入酸前筏够不到目标岸。入酸后至少一轮贴岸。早用空枪落干坞，重新登舷后仍能渡过去。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (-1, 2) · shader_id 2 · bgm_track <code>act2_stomach</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a2_05_s11</code> · 第 11 屏 干岸盐块 → 第 12 屏 靠岸酸筏（相距 1 屏）</p>
+          <div class="table-wrap"><table aria-label="A2_05 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M09 · 去程</td><td>东墙 y9–11</td><td>A2_04 · 西墙 y9–11<br>出口 → in_m09</td><td>(62, 11.5)<br><code>in_m09</code></td></tr>
+            <tr><td>M10 · 去程</td><td>南墙 x15–17</td><td>A3_01 · 北墙 x15–17<br>出口 → in_m10</td><td>(16.5, 16)<br><code>in_m10</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+  </section>
+  <section class="card act" data-act="3" aria-labelledby="act-3">
+    <h2 id="act-3">第三幕 · 肺腔<small>5 房 / 7 屏　·　第 13–19 屏</small></h2>
+    <p class="lead">膨胀窝、侧风线和水深刻度使用三种不同轮廓。每次进入危险介质前都让玩家先踩实干岸。</p>
+      <article class="room" id="A3_01">
+        <div class="room-title">
+          <h3><span class="room-id">A3_01</span>肋环气囊</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="13">
+          <h4><span class="screen-no">第 13 屏</span>要在哪里鼓起，才能从肉瓣下托起挡路的骨盖？</h4>
+          <p>肺龛授河豚。先让本体穿薄口，再在宽窝鼓起。骨盖旁画明显导槽和上抬余量，旁边留平底观察位。 瓣尖用装饰，碰撞给宽窝留净空。骨盖托举作展厅灰盒试摆，侧口从宽窝可直接出。</p>
+          <p class=""><span class="field">知识锁</span>K15 首见 · 宽窝试撑瓣</p>
+          <p class=""><span class="field">安全落脚</span>肋环祭坛平底 · 脚点 (7, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 入口台2格，肉瓣窄口净高1格，鼓起窝至少2格高。两侧黏液截攀。</p>
+        <p class="secret"><span class="field">K14 假墙回报</span>第 13 屏 · 橘子 <code>a3_01_secret</code>。鼓起窝旁有两束逆光，收身钻进窝底侧袋取果。</p>
+        <p class=""><span class="field">走房验收</span>收身能进一格口，口内不会强行膨胀。进宽窝后可显出撑瓣姿态。实测骨盖托举失败时仍可从侧口出。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (-1, 3) · shader_id 3 · bgm_track <code>act3_lung</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A3_01 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M10 · 去程</td><td>北墙 x15–17</td><td>A2_05 · 南墙 x15–17<br>出口 → in_m10</td><td>(16.5, 2.5)<br><code>in_m10</code></td></tr>
+            <tr><td>M11 · 去程</td><td>东墙 y9–11</td><td>A3_02 · 西墙 y9–11<br>出口 → in_m11</td><td>(30, 11.5)<br><code>in_m11</code></td></tr>
+            <tr><td>R3 · 回程</td><td>西墙 y9–11</td><td>A5_02 · 东墙 y9–11<br>仅接收</td><td>(2, 11.5)<br><code>in_r3</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A3_02">
+        <div class="room-title">
+          <h3><span class="room-id">A3_02</span>无风肋窗</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="14">
+          <h4><span class="screen-no">第 14 屏</span>跨无风肋窗时，是立即开枪还是等鼓起后再校正？</h4>
+          <p>两端画成齐平肋骨，沟底留回坡。看见对岸丝带垂直后，鼓起慢落并反向射一枪漂过去。</p>
+          <p class=""><span class="field">知识锁</span>K06 首见 · 无风展伞</p>
+          <p class=""><span class="field">安全落脚</span>肋窗出发宽台 · 脚点 (8, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L3</b> · 落台设在沟底以上9格，净沟10格。无风、两面黏液。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>只跳和只开虾枪都够不到远肋。鼓起再横射可达，故意早落能沿回坡重试。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (0, 3) · shader_id 3 · bgm_track <code>act3_lung</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A3_02 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M11 · 去程</td><td>西墙 y9–11</td><td>A3_01 · 东墙 y9–11<br>出口 → in_m11</td><td>(2, 11.5)<br><code>in_m11</code></td></tr>
+            <tr><td>M12 · 去程</td><td>东墙 y9–11</td><td>A3_03 · 西墙 y9–11<br>出口 → in_m12</td><td>(30, 11.5)<br><code>in_m12</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A3_03">
+        <div class="room-title">
+          <h3><span class="room-id">A3_03</span>潮肺竖井</h3>
+          <div class="spec"><span><b>32×36</b> 格</span><span>camera_mode <code>snap</code></span><span>开放率目标 <b>50%–56%</b></span></div>
+        </div>
+        <div class="screen" data-screen="15">
+          <h4><span class="screen-no">第 15 屏</span>卡在哪一支管颈，才能从正对侧风的位置出井？</h4>
+          <p>上屏竖喉用体型差卡肩，风丝从侧口横穿。在安全托底上比较收身下落和鼓起悬停。收身可落入下屏水槽。</p>
+          <p class=""><span class="field">知识锁</span>K07 首见 · 卡肩借风</p>
+          <p class=""><span class="field">安全落脚</span>三通口下方干托盘 · 脚点 (15, 14)</p>
+        </div>
+        <div class="screen" data-screen="16">
+          <h4><span class="screen-no">第 16 屏</span>要沉进深槽还是浅槽，才能从水下浮到高唇？</h4>
+          <p>同一水线分出三格浅槽和九格深槽。深槽底鼓起后被动直升，在越过高唇时收身落台。水面至目标九格，可向上借邻屏净空。</p>
+          <p class=""><span class="field">知识锁</span>K08 首见 · 深浅对照</p>
+          <p class=""><span class="field">安全落脚</span>两槽间的分水鞍 · 脚点 (12, 28)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L3</b> · 水面到高唇9格，深井净宽7格、黏液壁。气喉另留1格收口。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>卡肩位有侧向风、其下有干托。浅槽浮出碰不到九格唇，深槽可接高唇再折向下屏右门。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (1, 3) · shader_id 3 · bgm_track <code>act3_lung</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A3_03 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M12 · 去程</td><td>西墙 y9–11</td><td>A3_02 · 东墙 y9–11<br>出口 → in_m12</td><td>(2, 11.5)<br><code>in_m12</code></td></tr>
+            <tr><td>M13 · 去程</td><td>东墙 y27–29</td><td>A3_04 · 西墙 y9–11<br>出口 → in_m13</td><td>(30, 29.5)<br><code>in_m13</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A3_04">
+        <div class="room-title">
+          <h3><span class="room-id">A3_04</span>侧吸三通</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="17">
+          <h4><span class="screen-no">第 17 屏</span>在哪个膨胀窝托开骨盖，才会被侧风接住？</h4>
+          <p>两支管同形，一支只有逆风。另一支先细后宽，骨盖上方留空，鼓起时正好卡住侧口。收身可退回。 瓣尖用装饰，碰撞给宽窝留净空。骨盖托举作展厅灰盒试摆，侧口从宽窝可直接出。</p>
+          <p class=""><span class="field">知识锁</span>K07 变体 · 从盲管找侧口　/　K15 变体 · 托瓣借侧吹</p>
+          <p class=""><span class="field">安全落脚</span>三通下方的背风袋 · 脚点 (9, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L3</b> · 风口到高窗9格。管肩黏液，鼓起窝净宽高各2格。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>逆风盲支会把鼓起的玩家送回窝。正确宽窝朝侧口敞开，收身后能退出。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (2, 4) · shader_id 3 · bgm_track <code>act3_lung</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A3_04 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M13 · 去程</td><td>西墙 y9–11</td><td>A3_03 · 东墙 y27–29<br>出口 → in_m13</td><td>(2, 11.5)<br><code>in_m13</code></td></tr>
+            <tr><td>M14 · 去程</td><td>东墙 y9–11</td><td>A3_05 · 西墙 y9–11<br>出口 → in_m14</td><td>(30, 11.5)<br><code>in_m14</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A3_05">
+        <div class="room-title">
+          <h3><span class="room-id">A3_05</span>双潮风廊</h3>
+          <div class="spec"><span><b>64×18</b> 格</span><span>camera_mode <code>follow</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="18">
+          <h4><span class="screen-no">第 18 屏</span>下坠到哪条肋线再展伞横射，才能进对岸低窗？</h4>
+          <p>撤掉前屏的侧风，落窗比起点低两格。早射撞窗楣落回下层。悬垂肋尖给出齐平时刻。</p>
+          <p class=""><span class="field">知识锁</span>K06 变体 · 低窗控落　/　K01 综合考 · 低窗齐平横射</p>
+          <p class=""><span class="field">安全落脚</span>首窗下方折返坡 · 脚点 (7, 14)</p>
+        </div>
+        <div class="screen" data-screen="19">
+          <h4><span class="screen-no">第 19 屏</span>选哪条沉降线，才能从盐筏靠岸处直浮到高台？</h4>
+          <p>由干岸把盐送入酸袋，筏横移到清水槽入口。浅槽两格、深槽七格，水面到出水台四格。低檐截住岸上直跳，深槽气泡正对高窗。</p>
+          <p class=""><span class="field">知识锁</span>K08 变体 · 自筏入深槽　/　K09 变体 · 借筏选水槽</p>
+          <p class=""><span class="field">安全落脚</span>盐筏与清水间的干脊 · 脚点 (45, 12)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L3</b> · 左屏肋台离底9格、净沟10格。右屏深槽7格、出水台4格，水口低檐防岸上起跳。两屏侧壁用黏液。</p>
+        <p class="secret"><span class="field">K14 假墙回报</span>第 19 屏 · 橘子 <code>a3_05_secret</code>。深槽旁气泡从干岸下穿过。在水线下侧入袋取果。</p>
+        <p class=""><span class="field">走房验收</span>无风落窗前早射会撞窗楣。盐筏靠岸后从深槽浮入窗口，鼓起免酸也无法穿过低檐抄近路。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (3, 4) · shader_id 3 · bgm_track <code>act3_lung</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a3_05_s19</code> · 第 19 屏 盐袋 → 第 19 屏 深槽摆渡筏（相距 0 屏）</p>
+          <div class="table-wrap"><table aria-label="A3_05 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M14 · 去程</td><td>西墙 y9–11</td><td>A3_04 · 东墙 y9–11<br>出口 → in_m14</td><td>(2, 11.5)<br><code>in_m14</code></td></tr>
+            <tr><td>M15 · 去程</td><td>南墙 x47–49</td><td>A4_01 · 北墙 x15–17<br>出口 → in_m15</td><td>(48.5, 16)<br><code>in_m15</code></td></tr>
+            <tr><td>R2 · 回程</td><td>南墙 x15–17</td><td>A4_02 · 北墙 x15–17<br>仅接收</td><td>(16.5, 16)<br><code>in_r2</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+  </section>
+  <section class="card act" data-act="4" aria-labelledby="act-4">
+    <h2 id="act-4">第四幕 · 心脏<small>5 房 / 6 屏　·　第 20–25 屏</small></h2>
+    <p class="lead">用箱子的可抓面串起一组逐渐加重的物体。三灵齐备后用黏液封住捷径之外的翻顶路线。</p>
+      <article class="room" id="A4_01">
+        <div class="room-title">
+          <h3><span class="room-id">A4_01</span>多腕白龛</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="20">
+          <h4><span class="screen-no">第 20 屏</span>从凹槽的哪一侧抓箱，才能把它倒拖上板？</h4>
+          <p>心龛授章鱼。箱背贴实墙、只留朝内的抓面。拉出后板纹从箱底延到门脚。弹性栓外观沿用槽箱，固定尖刺独立摆放。</p>
+          <p class=""><span class="field">知识锁</span>K10 首见 · 背拉槽箱</p>
+          <p class=""><span class="field">安全落脚</span>多腕祭坛平底 · 脚点 (7, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 箱槽深2格，板边2格台。抓面上方开两格净空，侧壁柔肉。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>推箱方向被槽底挡住。吸住倒退能拉出并让箱留板。尖刺只作危险提示，不能被误当成可拔骨栓。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (4, 5) · shader_id 4 · bgm_track <code>act4_heart</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a4_01_s20</code> · 第 20 屏 拉箱压板 → 第 20 屏 白龛槽门（相距 0 屏）</p>
+          <div class="table-wrap"><table aria-label="A4_01 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M15 · 去程</td><td>北墙 x15–17</td><td>A3_05 · 南墙 x47–49<br>出口 → in_m15</td><td>(16.5, 2.5)<br><code>in_m15</code></td></tr>
+            <tr><td>M16 · 去程</td><td>西墙 y9–11</td><td>A4_02 · 东墙 y9–11<br>出口 → in_m16</td><td>(2, 11.5)<br><code>in_m16</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A4_02">
+        <div class="room-title">
+          <h3><span class="room-id">A4_02</span>滑壁侧室</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="21">
+          <h4><span class="screen-no">第 21 屏</span>看见吸盘滑脱，下一步沿墙爬还是进侧风？</h4>
+          <p>中央九格黏液墙、左侧有流动风丝。虾不反弹、章鱼滑脱。收触手再鼓起，侧风柱把人送过墙。</p>
+          <p class=""><span class="field">知识锁</span>K11 首见 · 滑脱换风路</p>
+          <p class=""><span class="field">安全落脚</span>风柱外的干凹面 · 脚点 (9, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L3</b> · 黏液墙9格，风井宽7格，顶部不留可蹭硬边。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>贴墙和向黏液斜射都到不了壁顶。进有风丝的支井才能到达高口，再选择回肺或继续。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (3, 5) · shader_id 4 · bgm_track <code>act4_heart</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A4_02 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M16 · 去程</td><td>东墙 y9–11</td><td>A4_01 · 西墙 y9–11<br>出口 → in_m16</td><td>(30, 11.5)<br><code>in_m16</code></td></tr>
+            <tr><td>M17 · 去程</td><td>西墙 y9–11</td><td>A4_03 · 东墙 y9–11<br>出口 → in_m17</td><td>(2, 11.5)<br><code>in_m17</code></td></tr>
+            <tr><td>R2 · 回程</td><td>北墙 x15–17</td><td>A3_05 · 南墙 x15–17<br>出口 → in_r2</td><td>(16.5, 2.5)<br><code>in_r2</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A4_03">
+        <div class="room-title">
+          <h3><span class="room-id">A4_03</span>脉搏运河</h3>
+          <div class="spec"><span><b>64×18</b> 格</span><span>camera_mode <code>follow</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="22">
+          <h4><span class="screen-no">第 22 屏</span>要朝哪边开枪，才能把吸住的箱带到对岸板上？</h4>
+          <p>箱置宽起跳台，板隔四格沟，先按住吸附再反向射。单推会落进下层浅槽，可复位重试。</p>
+          <p class=""><span class="field">知识锁</span>K16 首见 · 抓箱横弹</p>
+          <p class=""><span class="field">安全落脚</span>运箱沟起跳踏面 · 脚点 (51, 14)</p>
+        </div>
+        <div class="screen" data-screen="23">
+          <h4><span class="screen-no">第 23 屏</span>要从槽里倒拉多远，才有一枪双板的出手位？</h4>
+          <p>箱被骨栓外形的槽口包住。先拉到地面白骨接缝，反冲时人落门边长板，箱滑三格到另一板。</p>
+          <p class=""><span class="field">知识锁</span>K10 变体 · 拉栓后对板　/　K05 变体 · 拉到射击位</p>
+          <p class=""><span class="field">安全落脚</span>槽口与门板间干地 · 脚点 (15, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 压板与箱平齐，槽口2格台、运箱沟4格。软肉沟壁禁借力。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>第一沟带箱落板后可过门。第二屏箱在槽内时无法直接对板，一次正确的倒拉与射击能同时点亮两板。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (1, 5) · shader_id 4 · bgm_track <code>act4_heart</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a4_03_s22</code> · 第 22 屏 运箱压板 → 第 22 屏 沟尾板门（相距 0 屏）</p>
+          <p class=""><span class="field">机关通道</span><code>a4_03_s23</code> · 第 23 屏 槽箱双板 → 第 23 屏 回音双板门（相距 0 屏）</p>
+          <div class="table-wrap"><table aria-label="A4_03 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M17 · 去程</td><td>东墙 y9–11</td><td>A4_02 · 西墙 y9–11<br>出口 → in_m17</td><td>(62, 11.5)<br><code>in_m17</code></td></tr>
+            <tr><td>M18 · 去程</td><td>西墙 y9–11</td><td>A4_04 · 东墙 y9–11<br>出口 → in_m18</td><td>(2, 11.5)<br><code>in_m18</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A4_04">
+        <div class="room-title">
+          <h3><span class="room-id">A4_04</span>锈锚瓣门</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="24">
+          <h4><span class="screen-no">第 24 屏</span>单拉只让锈锚发颤，哪一次发力能扯开瓣门？</h4>
+          <p>重锚与门框同色，锚背露出反冲空间。章鱼吸牢再向外借虾力拔出，门框亮起露出下室。</p>
+          <p class=""><span class="field">知识锁</span>K17 首见 · 正面拔锚</p>
+          <p class=""><span class="field">安全落脚</span>锚环前沉台 · 脚点 (11, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 锚座2格，背后留4格干地。门侧连续柔肉封顶。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>仅吸附时锚留在槽里。维持抓取叠虾后锚出、门开，反方向操作可在同一平地重试。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (0, 5) · shader_id 4 · bgm_track <code>act4_heart</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a4_04_s24</code> · 第 24 屏 锈锚 → 第 24 屏 瓣门（相距 0 屏）</p>
+          <div class="table-wrap"><table aria-label="A4_04 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M18 · 去程</td><td>东墙 y9–11</td><td>A4_03 · 西墙 y9–11<br>出口 → in_m18</td><td>(30, 11.5)<br><code>in_m18</code></td></tr>
+            <tr><td>M19 · 去程</td><td>西墙 y9–11</td><td>A4_05 · 东墙 y9–11<br>出口 → in_m19</td><td>(2, 11.5)<br><code>in_m19</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A4_05">
+        <div class="room-title">
+          <h3><span class="room-id">A4_05</span>分叉骨冠</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="25">
+          <h4><span class="screen-no">第 25 屏</span>该从井底哪条骨纹起步，才能一气登上骨冠？</h4>
+          <p>低面全覆柔肉，只留一块硬骨向下借力登七格台。接四格宽硬骨双壁斜射，直井中段缺一面，须换边。回坡通主门，高路留果。</p>
+          <p class=""><span class="field">知识锁</span>K04 变体 · 缺壁换边　/　K03 综合考 · 选骨登冠</p>
+          <p class=""><span class="field">安全落脚</span>骨冠下方缓坡 · 脚点 (12, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L2</b> · 下台7格、起跳面硬骨，上段硬壁相距4格。旁路2格阶，奖龛可选。</p>
+        <p class="secret"><span class="field">K14 假墙回报</span>第 25 屏 · 橘子 <code>a4_05_secret</code>。骨冠顶端一根暗红血丝穿过白壁。横穿白壁入果龛。</p>
+        <p class=""><span class="field">走房验收</span>从软垫不能直上高龛。从硬骨借两枪可达七格肩，再沿相对硬面折返抵冠。探索失败可走低路入脑。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (-1, 5) · shader_id 4 · bgm_track <code>act4_heart</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A4_05 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M19 · 去程</td><td>东墙 y9–11</td><td>A4_04 · 西墙 y9–11<br>出口 → in_m19</td><td>(30, 11.5)<br><code>in_m19</code></td></tr>
+            <tr><td>M20 · 去程</td><td>西墙 y9–11</td><td>A5_01 · 东墙 y9–11<br>出口 → in_m20</td><td>(2, 11.5)<br><code>in_m20</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+  </section>
+  <section class="card act" data-act="5" aria-labelledby="act-5">
+    <h2 id="act-5">第五幕 · 鲸脑<small>4 房 / 5 屏　·　第 26–30 屏</small></h2>
+    <p class="lead">先让倒影多出一段可以验证的支点，再让玩家在镜里同时读出材质、箱位和开门位置。</p>
+      <article class="room" id="A5_01">
+        <div class="room-title">
+          <h3><span class="room-id">A5_01</span>倒影浅滩</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="26">
+          <h4><span class="screen-no">第 26 屏</span>水里多出的那节桥肋，能落脚在哪里？</h4>
+          <p>入口先给无伤浅池，岸上缺一节，倒影多出一节。先到揭示点激活镜中桥，再照倒影踏过。</p>
+          <p class=""><span class="field">知识锁</span>K13 首见 · 踏实首节桥</p>
+          <p class=""><span class="field">安全落脚</span>近岸石舌 · 脚点 (8, 11)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 桥头落差2格、桥宽4格，下方浅水接失足。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>站岸边先看到镜里多一段。玩家触发揭示后该段能承重。掉进浅池能爬回同一侧观察。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (-2, 5) · shader_id 5 · bgm_track <code>act5_brain</code> · mirror_y 12</p>
+          <div class="table-wrap"><table aria-label="A5_01 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M20 · 去程</td><td>东墙 y9–11</td><td>A4_05 · 西墙 y9–11<br>出口 → in_m20</td><td>(30, 11.5)<br><code>in_m20</code></td></tr>
+            <tr><td>M21 · 去程</td><td>北墙 x15–17</td><td>A5_02 · 南墙 x15–17<br>出口 → in_m21</td><td>(16.5, 2.5)<br><code>in_m21</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A5_02">
+        <div class="room-title">
+          <h3><span class="room-id">A5_02</span>反照天井</h3>
+          <div class="spec"><span><b>32×36</b> 格</span><span>camera_mode <code>snap</code></span><span>开放率目标 <b>50%–56%</b></span></div>
+        </div>
+        <div class="screen" data-screen="27">
+          <h4><span class="screen-no">第 27 屏</span>照着倒影选哪一块踏面，才能在真桥上借力？</h4>
+          <p>下屏倒影给两道桥影，落点旁一处柔肉、一处白骨。无字反馈用硬面震动。沿真桥抵硬骨窝，再反冲进入上屏。</p>
+          <p class=""><span class="field">知识锁</span>K13 变体 · 镜中挑骨面　/　K02 综合考 · 辨认桥侧骨窝</p>
+          <p class=""><span class="field">安全落脚</span>下屏桥首干滩 · 脚点 (11, 29)</p>
+        </div>
+        <div class="screen" data-screen="28">
+          <h4><span class="screen-no">第 28 屏</span>眼前全是滑壁，哪条水线能把自己送过壁顶？</h4>
+          <p>并置浅槽和向下屏借深的九格清水袋。黏壁封住攀附，沿深槽被动起浮越过九格唇边。</p>
+          <p class=""><span class="field">知识锁</span>K11 变体 · 深槽翻滑壁　/　K08 综合考 · 深浮越滑墙</p>
+          <p class=""><span class="field">安全落脚</span>上屏水线旁平台 · 脚点 (10, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L3</b> · 上段深槽出口9格、黏液封边。下段硬骨踏面4格，软肉对照面等高。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>下屏硬骨窝可反冲、肉窝吸能。上屏同水线的浅槽够不到出口。回肺支路可从高唇单向出。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (-2, 3) · shader_id 5 · bgm_track <code>act5_brain</code> · mirror_y 26</p>
+          <div class="table-wrap"><table aria-label="A5_02 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M21 · 去程</td><td>南墙 x15–17</td><td>A5_01 · 北墙 x15–17<br>出口 → in_m21</td><td>(16.5, 34)<br><code>in_m21</code></td></tr>
+            <tr><td>M22 · 去程</td><td>北墙 x15–17</td><td>A5_03 · 南墙 x15–17<br>出口 → in_m22</td><td>(16.5, 2.5)<br><code>in_m22</code></td></tr>
+            <tr><td>R3 · 回程</td><td>东墙 y9–11</td><td>A3_01 · 西墙 y9–11<br>出口 → in_r3</td><td>(30, 11.5)<br><code>in_r3</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A5_03">
+        <div class="room-title">
+          <h3><span class="room-id">A5_03</span>烛脊暗室</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="29">
+          <h4><span class="screen-no">第 29 屏</span>暗井中该沿哪条折线攀升，才能让三簇紫火全亮？</h4>
+          <p>四格宽硬壁错位成折井。每次蹬墙的贴壁枪位各藏一烛，点错位置只能照亮壁面。三烛同组开顶闸。</p>
+          <p class=""><span class="field">知识锁</span>K04 综合考 · 沿烛脊换边　/　K12 综合考 · 暗井连亮</p>
+          <p class=""><span class="field">安全落脚</span>折井下侧平岩 · 脚点 (12, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L2</b> · 起跳地硬骨，首肩7格。双壁净宽4格，井沿其余面柔肉封边。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>远离烛台开枪不计数，登顶少一烛应回头补点。第三盏亮时侧门可走，跌落仍回井底。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (-2, 2) · shader_id 5 · bgm_track <code>act5_brain</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a5_03_s29</code> · 第 29 屏 折井三烛 → 第 29 屏 顶闸（相距 0 屏）</p>
+          <div class="table-wrap"><table aria-label="A5_03 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M22 · 去程</td><td>南墙 x15–17</td><td>A5_02 · 北墙 x15–17<br>出口 → in_m22</td><td>(16.5, 16)<br><code>in_m22</code></td></tr>
+            <tr><td>M23 · 去程</td><td>北墙 x15–17</td><td>A5_04 · 南墙 x15–17<br>出口 → in_m23</td><td>(16.5, 2.5)<br><code>in_m23</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A5_04">
+        <div class="room-title">
+          <h3><span class="room-id">A5_04</span>投梦桥心</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="30">
+          <h4><span class="screen-no">第 30 屏</span>镜里哪一节真桥给人箱留出了分压两板的射位？</h4>
+          <p>镜桥揭示后，吸箱横弹到桥上白色射位。松吸朝箱开枪，箱滑三格到远板，人退回门边长板。两板同亮，穿门击碎有裂纹的脆岩核心。</p>
+          <p class=""><span class="field">知识锁</span>K13 综合考 · 辨人箱落点　/　K16 变体 · 照镜带箱　/　K05 综合考 · 桥上双落板</p>
+          <p class=""><span class="field">安全落脚</span>桥头实骨岛 · 脚点 (8, 11)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 桥与双板同高、运箱沟4格。两格回坡避开门后触发区。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>选中真桥能带箱到射位。不松吸不会人箱分压。箱落板后再穿门打脆岩，裂口通向上方醒鲸房。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (-2, 1) · shader_id 5 · bgm_track <code>act5_brain</code> · mirror_y 12</p>
+          <p class=""><span class="field">机关通道</span><code>a5_04_s30</code> · 第 30 屏 镜桥双板 → 第 30 屏 核心门（相距 0 屏）</p>
+          <div class="table-wrap"><table aria-label="A5_04 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M23 · 去程</td><td>南墙 x15–17</td><td>A5_03 · 北墙 x15–17<br>出口 → in_m23</td><td>(16.5, 16)<br><code>in_m23</code></td></tr>
+            <tr><td>M24 · 逃亡</td><td>北墙 x15–17</td><td>A6_01 · 南墙 x15–17<br>出口 → in_m24</td><td>(16.5, 2.5)<br><code>in_m24</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+  </section>
+  <section class="card act" data-act="6" aria-labelledby="act-6">
+    <h2 id="act-6">第六幕 · 逃亡与海面<small>5 房 / 6 屏　·　第 31–36 屏</small></h2>
+    <p class="lead">每次断后都发生在两条路线再次选择之前。玩家始终保有三灵能力，最后一枪和最后一次吸附仍由玩家自己完成。</p>
+      <article class="room" id="A6_01">
+        <div class="room-title">
+          <h3><span class="room-id">A6_01</span>醒鲸锚室</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="31">
+          <h4><span class="screen-no">第 31 屏</span>要从哪边抓住锚耳，才能向追兵相反方向脱身？</h4>
+          <p>先见骨架再见巨眼，触锚前留干台观察。正面被骨梁挡住，侧面吸住并向后反冲，瓣门才开。锚后布置章节首个鲸魂触发器。</p>
+          <p class=""><span class="field">知识锁</span>K17 变体 · 侧向脱锚　/　K14 综合考 · 循旧白布取果</p>
+          <p class=""><span class="field">安全落脚</span>锚门前的红坛 · 脚点 (7, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 锚侧踏差2格、凹口宽4格，外缘顶封柔肉。</p>
+        <p class="secret"><span class="field">K14 假墙回报</span>第 31 屏 · 橘子 <code>a6_01_secret</code>。红坛背面白布伸入低墙。发起追逐前循布穿墙取果。</p>
+        <p class=""><span class="field">走房验收</span>第一次看见巨眼时仍有取果时间。仅拉不拔，吸牢叠虾后门开，越过锚后线才开始追逐。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (-2, 0) · shader_id 6 · bgm_track <code>act6_escape</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a6_01_s31</code> · 第 31 屏 侧耳重锚 → 第 31 屏 醒鲸瓣门（相距 0 屏）</p>
+          <div class="table-wrap"><table aria-label="A6_01 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M24 · 逃亡</td><td>南墙 x15–17</td><td>A5_04 · 北墙 x15–17<br>仅接收</td><td>(16.5, 16)<br><code>in_m24</code></td></tr>
+            <tr><td>M25 · 逃亡</td><td>北墙 x15–17</td><td>A6_02 · 南墙 x15–17<br>出口 → in_m25</td><td>(16.5, 2.5)<br><code>in_m25</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A6_02">
+        <div class="room-title">
+          <h3><span class="room-id">A6_02</span>红脉回槽</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="32">
+          <h4><span class="screen-no">第 32 屏</span>用一次抓取，怎样把槽底箱带过断掉的血管？</h4>
+          <p>箱后堵死，先倒退拉出再保持吸附横弹过沟压板。箱落板开门。门内章鱼分身断后，主角保留吸附。</p>
+          <p class=""><span class="field">知识锁</span>K10 综合考 · 不断吸过断管　/　K16 综合考 · 拔出随身过沟</p>
+          <p class=""><span class="field">安全落脚</span>槽口内侧宽台 · 脚点 (9, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 槽口2格、沟4格、落板等高，侧壁柔肉防单人越门。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>吸箱过程中松手会把箱留在沟前，重试点在来岸。保持吸附到板后可过门，章鱼断后后仍可使用。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (-2, -1) · shader_id 6 · bgm_track <code>act6_escape</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a6_02_s32</code> · 第 32 屏 带箱压板 → 第 32 屏 血管门（相距 0 屏）</p>
+          <div class="table-wrap"><table aria-label="A6_02 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M25 · 逃亡</td><td>南墙 x15–17</td><td>A6_01 · 北墙 x15–17<br>仅接收</td><td>(16.5, 16)<br><code>in_m25</code></td></tr>
+            <tr><td>M26 · 逃亡</td><td>东墙 y9–11</td><td>A6_03 · 西墙 y9–11<br>出口 → in_m26</td><td>(30, 11.5)<br><code>in_m26</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A6_03">
+        <div class="room-title">
+          <h3><span class="room-id">A6_03</span>逆息长廊</h3>
+          <div class="spec"><span><b>64×18</b> 格</span><span>camera_mode <code>follow</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="33">
+          <h4><span class="screen-no">第 33 屏</span>看风丝翻向何处，才该鼓起托瓣堵管？</h4>
+          <p>先收身穿逆风窄管，在侧吹宽窝鼓起撑瓣并卡住喉口。侧风送入回程通道，河豚分身在合流口断后。 瓣尖用装饰，碰撞给宽窝留净空。骨盖托举作展厅灰盒试摆，侧口从宽窝可直接出。</p>
+          <p class=""><span class="field">知识锁</span>K07 综合考 · 逆风收身再卡口　/　K15 综合考 · 逆风管选撑位</p>
+          <p class=""><span class="field">安全落脚</span>上风口背风窝 · 脚点 (9, 14)</p>
+        </div>
+        <div class="screen" data-screen="34">
+          <h4><span class="screen-no">第 34 屏</span>黏壁尽头没有上升风，哪一刻靠虾枪修正降落线？</h4>
+          <p>排尽上升风，留一条向下倾的肋缘与十格净沟。鼓起慢落再横射越过双禁壁的缺口。落低有回坡。</p>
+          <p class=""><span class="field">知识锁</span>K06 综合考 · 滑过双禁壁　/　K11 综合考 · 断风改滑翔</p>
+          <p class=""><span class="field">安全落脚</span>末段断肋底托 · 脚点 (40, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L3</b> · 首屏风井高9格，次屏底托到唇9格、横沟10格。双壁全黏液。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>开头常驻膨胀会逆风退回。在宽窝展开可进侧风。后半段改为无风，必须靠慢落与横枪接住缺口。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (-1, -1) · shader_id 6 · bgm_track <code>act6_escape</code> · mirror_y -1</p>
+          <div class="table-wrap"><table aria-label="A6_03 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M26 · 逃亡</td><td>西墙 y9–11</td><td>A6_02 · 东墙 y9–11<br>仅接收</td><td>(2, 11.5)<br><code>in_m26</code></td></tr>
+            <tr><td>M27 · 逃亡</td><td>东墙 y9–11</td><td>A6_04 · 西墙 y9–11<br>出口 → in_m27</td><td>(62, 11.5)<br><code>in_m27</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A6_04">
+        <div class="room-title">
+          <h3><span class="room-id">A6_04</span>旧胃分流</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="35">
+          <h4><span class="screen-no">第 35 屏</span>哪一次靠岸，能让盐筏接到旧胃的回程门？</h4>
+          <p>由干岸送盐入酸，让横移筏靠上共用干台。先经过虾分身断后，再选直达齿门或循白布下落。旧齿廊在同一终锚前合流。</p>
+          <p class=""><span class="field">知识锁</span>K09 综合考 · 返向接旧岸</p>
+          <p class=""><span class="field">安全落脚</span>酸槽前的红龛干台 · 脚点 (8, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 筏与岸高差2格，干台2格。黏液顶隔开两条回廊。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>只泡胃酸够不到封顶的门台。盐溶后两条路线共用的虾断后位可达。两出口都能从干台看见。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (1, -1) · shader_id 6 · bgm_track <code>act6_escape</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a6_04_s35</code> · 第 35 屏 回程盐块 → 第 35 屏 旧胃摆渡筏（相距 0 屏）</p>
+          <div class="table-wrap"><table aria-label="A6_04 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M27 · 逃亡</td><td>西墙 y9–11</td><td>A6_03 · 东墙 y9–11<br>仅接收</td><td>(2, 11.5)<br><code>in_m27</code></td></tr>
+            <tr><td>M28 · 逃亡</td><td>东墙 y9–11</td><td>A6_05 · 西墙 y9–11<br>出口 → in_m28</td><td>(30, 11.5)<br><code>in_m28</code></td></tr>
+            <tr><td>H1 · 白布旧路</td><td>南墙 x15–17</td><td>A1_02 · 北墙 x15–17<br>出口 → in_h1</td><td>(16.5, 16)<br><code>in_h1</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+      <article class="room" id="A6_05">
+        <div class="room-title">
+          <h3><span class="room-id">A6_05</span>裂齿海面</h3>
+          <div class="spec"><span><b>32×18</b> 格</span><span>camera_mode <code>lock</code></span><span>开放率目标 <b>30%–38%</b></span></div>
+        </div>
+        <div class="screen" data-screen="36">
+          <h4><span class="screen-no">第 36 屏</span>该对哪一侧的终锚发力，才能让最后一线天光贯通？</h4>
+          <p>两路合入一座终锚，吸牢并反冲，门牙撤走，露出右侧海面浅滩。海岸落脚与结局镜头均在本屏。</p>
+          <p class=""><span class="field">知识锁</span>K17 综合考 · 合流拔终锚</p>
+          <p class=""><span class="field">安全落脚</span>终锚内侧白布台 · 脚点 (10, 14)</p>
+        </div>
+        <p class=""><span class="field">防偷鸡高度</span><b>L0</b> · 终锚与白布台差2格，海岸缓阶2格。厚齿墙封到顶。</p>
+        <p class="no-secret"><span class="field">K14 假墙回报</span>本房未设假墙</p>
+        <p class=""><span class="field">走房验收</span>从旧齿上廊和直路各进一次，均先遇锚。未拔时海滩被齿封住。拔出后齿消退，能亲自走到日光里。</p>
+        <details>
+          <summary>地图属性、机关通道与门洞坐标</summary>
+          <p class=""><span class="field">地图属性</span>世界屏格 (2, -1) · shader_id 8 · bgm_track <code>act6_escape</code> · mirror_y -1</p>
+          <p class=""><span class="field">机关通道</span><code>a6_05_s36</code> · 第 36 屏 终锚 → 第 36 屏 海面齿门（相距 0 屏）</p>
+          <div class="table-wrap"><table aria-label="A6_05 门洞坐标"><thead><tr><th scope="col">接缝</th><th scope="col">本侧门洞</th><th scope="col">邻房接面</th><th scope="col">本侧脚点 / Spawn</th></tr></thead><tbody>
+            <tr><td>M28 · 逃亡</td><td>西墙 y9–11</td><td>A6_04 · 东墙 y9–11<br>仅接收</td><td>(2, 11.5)<br><code>in_m28</code></td></tr>
+            <tr><td>H3 · 白布旧路</td><td>南墙 x15–17</td><td>A1_03 · 北墙 x15–17<br>仅接收</td><td>(16.5, 16)<br><code>in_h3</code></td></tr>
+          </tbody></table></div>
+        </details>
+      </article>
+  </section>
+<section class="appendix"><h2>施工附表 · 门洞与机关通道</h2><p class="legend">世界屏格给出房间左上角的位置。横门读 y，竖门读 x。两侧区间含端点。脚点为本房格坐标。</p>
+<h3>第一幕 · 口腔 <small>bgm_track　act1_mouth</small></h3>
+<table><thead><tr><th>房号 / 世界屏格</th><th>接缝 / 本侧</th><th>邻房 / 对侧</th><th>本侧脚点 / Spawn</th><th>通行</th></tr></thead>
+<tbody>
+<tr><td rowspan="1"><b>A1_01</b>　(0, 0)<br>shader 1 · mirror_y -1</td><td>M01 · 东墙 y7–9</td><td>A1_02 · 西墙 y7–9</td><td>(30, 9.5) · in_m01</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="4"><b>A1_02</b>　(1, 0)<br>shader 1 · mirror_y -1</td><td>M01 · 西墙 y7–9</td><td>A1_01 · 东墙 y7–9</td><td>(2, 9.5) · in_m01</td><td>可出</td></tr>
+<tr><td>M02 · 东墙 y9–11</td><td>A1_03 · 西墙 y9–11</td><td>(30, 11.5) · in_m02</td><td>可出</td></tr>
+<tr><td>H1 · 北墙 x15–17</td><td>A6_04 · 南墙 x15–17</td><td>(16.5, 2.5) · in_h1</td><td>仅接收</td></tr>
+<tr><td>H2 · 东墙 y3–5</td><td>A1_03 · 西墙 y3–5</td><td>(30, 5.5) · in_h2</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="4"><b>A1_03</b>　(2, 0)<br>shader 1 · mirror_y -1</td><td>M02 · 西墙 y9–11</td><td>A1_02 · 东墙 y9–11</td><td>(2, 11.5) · in_m02</td><td>可出</td></tr>
+<tr><td>M03 · 东墙 y9–11</td><td>A1_04 · 西墙 y9–11</td><td>(30, 11.5) · in_m03</td><td>可出</td></tr>
+<tr><td>H2 · 西墙 y3–5</td><td>A1_02 · 东墙 y3–5</td><td>(2, 5.5) · in_h2</td><td>仅接收</td></tr>
+<tr><td>H3 · 北墙 x15–17</td><td>A6_05 · 南墙 x15–17</td><td>(16.5, 2.5) · in_h3</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="3"><b>A1_04</b>　(3, 0)<br>shader 1 · mirror_y -1</td><td>M03 · 西墙 y9–11</td><td>A1_03 · 东墙 y9–11</td><td>(2, 11.5) · in_m03</td><td>可出</td></tr>
+<tr><td>M04 · 东墙 y9–11</td><td>A1_05 · 西墙 y9–11</td><td>(30, 11.5) · in_m04</td><td>可出</td></tr>
+<tr><td>R1 · 南墙 x15–17</td><td>A2_02 · 北墙 x15–17</td><td>(16.5, 16) · in_r1</td><td>仅接收</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A1_05</b>　(4, 0)<br>shader 1 · mirror_y -1</td><td>M04 · 西墙 y9–11</td><td>A1_04 · 东墙 y9–11</td><td>(2, 11.5) · in_m04</td><td>可出</td></tr>
+<tr><td>M05 · 南墙 x15–17</td><td>A2_01 · 北墙 x15–17</td><td>(16.5, 16) · in_m05</td><td>可出</td></tr>
+</tbody>
+</table>
+<h3>第二幕 · 胃袋 <small>bgm_track　act2_stomach</small></h3>
+<table><thead><tr><th>房号 / 世界屏格</th><th>接缝 / 本侧</th><th>邻房 / 对侧</th><th>本侧脚点 / Spawn</th><th>通行</th></tr></thead>
+<tbody>
+<tr><td rowspan="2"><b>A2_01</b>　(4, 1)<br>shader 2 · mirror_y -1</td><td>M05 · 北墙 x15–17</td><td>A1_05 · 南墙 x15–17</td><td>(16.5, 2.5) · in_m05</td><td>可出</td></tr>
+<tr><td>M06 · 西墙 y9–11</td><td>A2_02 · 东墙 y9–11</td><td>(2, 11.5) · in_m06</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="3"><b>A2_02</b>　(3, 1)<br>shader 2 · mirror_y -1</td><td>M06 · 东墙 y9–11</td><td>A2_01 · 西墙 y9–11</td><td>(30, 11.5) · in_m06</td><td>可出</td></tr>
+<tr><td>M07 · 西墙 y9–11</td><td>A2_03 · 东墙 y9–11</td><td>(2, 11.5) · in_m07</td><td>可出</td></tr>
+<tr><td>R1 · 北墙 x15–17</td><td>A1_04 · 南墙 x15–17</td><td>(16.5, 2.5) · in_r1</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A2_03</b>　(2, 1)<br>shader 2 · mirror_y -1</td><td>M07 · 东墙 y9–11</td><td>A2_02 · 西墙 y9–11</td><td>(30, 11.5) · in_m07</td><td>可出</td></tr>
+<tr><td>M08 · 西墙 y27–29</td><td>A2_04 · 东墙 y9–11</td><td>(2, 29.5) · in_m08</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A2_04</b>　(1, 2)<br>shader 2 · mirror_y -1</td><td>M08 · 东墙 y9–11</td><td>A2_03 · 西墙 y27–29</td><td>(30, 11.5) · in_m08</td><td>可出</td></tr>
+<tr><td>M09 · 西墙 y9–11</td><td>A2_05 · 东墙 y9–11</td><td>(2, 11.5) · in_m09</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A2_05</b>　(-1, 2)<br>shader 2 · mirror_y -1</td><td>M09 · 东墙 y9–11</td><td>A2_04 · 西墙 y9–11</td><td>(62, 11.5) · in_m09</td><td>可出</td></tr>
+<tr><td>M10 · 南墙 x15–17</td><td>A3_01 · 北墙 x15–17</td><td>(16.5, 16) · in_m10</td><td>可出</td></tr>
+</tbody>
+</table>
+<p class="wire"><b>A2_01</b>　a2_01_s6　·　第 06 屏 三盏贴壁紫烛 → 第 06 屏 低位烛门</p>
+<p class="wire"><b>A2_03</b>　a2_03_s9　·　第 08 屏 双壁三烛 → 第 09 屏 井侧烛门</p>
+<p class="wire"><b>A2_04</b>　a2_04_s10　·　第 10 屏 人箱双板 → 第 10 屏 牙床门</p>
+<p class="wire"><b>A2_05</b>　a2_05_s11　·　第 11 屏 干岸盐块 → 第 12 屏 靠岸酸筏</p>
+<p class="legend">可出端的 target_room 填邻房房号，target_spawn 与本缝的 Spawn 同名。仅接收端放置 Spawn。</p></section>
+<section class="appendix"><h2>施工附表 · 门洞与机关通道</h2><p class="legend">世界屏格给出房间左上角的位置。横门读 y，竖门读 x。两侧区间含端点。脚点为本房格坐标。</p>
+<h3>第三幕 · 肺腔 <small>bgm_track　act3_lung</small></h3>
+<table><thead><tr><th>房号 / 世界屏格</th><th>接缝 / 本侧</th><th>邻房 / 对侧</th><th>本侧脚点 / Spawn</th><th>通行</th></tr></thead>
+<tbody>
+<tr><td rowspan="3"><b>A3_01</b>　(-1, 3)<br>shader 3 · mirror_y -1</td><td>M10 · 北墙 x15–17</td><td>A2_05 · 南墙 x15–17</td><td>(16.5, 2.5) · in_m10</td><td>可出</td></tr>
+<tr><td>M11 · 东墙 y9–11</td><td>A3_02 · 西墙 y9–11</td><td>(30, 11.5) · in_m11</td><td>可出</td></tr>
+<tr><td>R3 · 西墙 y9–11</td><td>A5_02 · 东墙 y9–11</td><td>(2, 11.5) · in_r3</td><td>仅接收</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A3_02</b>　(0, 3)<br>shader 3 · mirror_y -1</td><td>M11 · 西墙 y9–11</td><td>A3_01 · 东墙 y9–11</td><td>(2, 11.5) · in_m11</td><td>可出</td></tr>
+<tr><td>M12 · 东墙 y9–11</td><td>A3_03 · 西墙 y9–11</td><td>(30, 11.5) · in_m12</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A3_03</b>　(1, 3)<br>shader 3 · mirror_y -1</td><td>M12 · 西墙 y9–11</td><td>A3_02 · 东墙 y9–11</td><td>(2, 11.5) · in_m12</td><td>可出</td></tr>
+<tr><td>M13 · 东墙 y27–29</td><td>A3_04 · 西墙 y9–11</td><td>(30, 29.5) · in_m13</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A3_04</b>　(2, 4)<br>shader 3 · mirror_y -1</td><td>M13 · 西墙 y9–11</td><td>A3_03 · 东墙 y27–29</td><td>(2, 11.5) · in_m13</td><td>可出</td></tr>
+<tr><td>M14 · 东墙 y9–11</td><td>A3_05 · 西墙 y9–11</td><td>(30, 11.5) · in_m14</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="3"><b>A3_05</b>　(3, 4)<br>shader 3 · mirror_y -1</td><td>M14 · 西墙 y9–11</td><td>A3_04 · 东墙 y9–11</td><td>(2, 11.5) · in_m14</td><td>可出</td></tr>
+<tr><td>M15 · 南墙 x47–49</td><td>A4_01 · 北墙 x15–17</td><td>(48.5, 16) · in_m15</td><td>可出</td></tr>
+<tr><td>R2 · 南墙 x15–17</td><td>A4_02 · 北墙 x15–17</td><td>(16.5, 16) · in_r2</td><td>仅接收</td></tr>
+</tbody>
+</table>
+<p class="wire"><b>A3_05</b>　a3_05_s19　·　第 19 屏 盐袋 → 第 19 屏 深槽摆渡筏</p>
+<h3>第四幕 · 心脏 <small>bgm_track　act4_heart</small></h3>
+<table><thead><tr><th>房号 / 世界屏格</th><th>接缝 / 本侧</th><th>邻房 / 对侧</th><th>本侧脚点 / Spawn</th><th>通行</th></tr></thead>
+<tbody>
+<tr><td rowspan="2"><b>A4_01</b>　(4, 5)<br>shader 4 · mirror_y -1</td><td>M15 · 北墙 x15–17</td><td>A3_05 · 南墙 x47–49</td><td>(16.5, 2.5) · in_m15</td><td>可出</td></tr>
+<tr><td>M16 · 西墙 y9–11</td><td>A4_02 · 东墙 y9–11</td><td>(2, 11.5) · in_m16</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="3"><b>A4_02</b>　(3, 5)<br>shader 4 · mirror_y -1</td><td>M16 · 东墙 y9–11</td><td>A4_01 · 西墙 y9–11</td><td>(30, 11.5) · in_m16</td><td>可出</td></tr>
+<tr><td>M17 · 西墙 y9–11</td><td>A4_03 · 东墙 y9–11</td><td>(2, 11.5) · in_m17</td><td>可出</td></tr>
+<tr><td>R2 · 北墙 x15–17</td><td>A3_05 · 南墙 x15–17</td><td>(16.5, 2.5) · in_r2</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A4_03</b>　(1, 5)<br>shader 4 · mirror_y -1</td><td>M17 · 东墙 y9–11</td><td>A4_02 · 西墙 y9–11</td><td>(62, 11.5) · in_m17</td><td>可出</td></tr>
+<tr><td>M18 · 西墙 y9–11</td><td>A4_04 · 东墙 y9–11</td><td>(2, 11.5) · in_m18</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A4_04</b>　(0, 5)<br>shader 4 · mirror_y -1</td><td>M18 · 东墙 y9–11</td><td>A4_03 · 西墙 y9–11</td><td>(30, 11.5) · in_m18</td><td>可出</td></tr>
+<tr><td>M19 · 西墙 y9–11</td><td>A4_05 · 东墙 y9–11</td><td>(2, 11.5) · in_m19</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A4_05</b>　(-1, 5)<br>shader 4 · mirror_y -1</td><td>M19 · 东墙 y9–11</td><td>A4_04 · 西墙 y9–11</td><td>(30, 11.5) · in_m19</td><td>可出</td></tr>
+<tr><td>M20 · 西墙 y9–11</td><td>A5_01 · 东墙 y9–11</td><td>(2, 11.5) · in_m20</td><td>可出</td></tr>
+</tbody>
+</table>
+<p class="wire"><b>A4_01</b>　a4_01_s20　·　第 20 屏 拉箱压板 → 第 20 屏 白龛槽门</p>
+<p class="wire"><b>A4_03</b>　a4_03_s22　·　第 22 屏 运箱压板 → 第 22 屏 沟尾板门</p>
+<p class="wire"><b>A4_03</b>　a4_03_s23　·　第 23 屏 槽箱双板 → 第 23 屏 回音双板门</p>
+<p class="wire"><b>A4_04</b>　a4_04_s24　·　第 24 屏 锈锚 → 第 24 屏 瓣门</p>
+<p class="legend">可出端的 target_room 填邻房房号，target_spawn 与本缝的 Spawn 同名。仅接收端放置 Spawn。</p></section>
+<section class="appendix"><h2>施工附表 · 门洞与机关通道</h2><p class="legend">世界屏格给出房间左上角的位置。横门读 y，竖门读 x。两侧区间含端点。脚点为本房格坐标。</p>
+<h3>第五幕 · 鲸脑 <small>bgm_track　act5_brain</small></h3>
+<table><thead><tr><th>房号 / 世界屏格</th><th>接缝 / 本侧</th><th>邻房 / 对侧</th><th>本侧脚点 / Spawn</th><th>通行</th></tr></thead>
+<tbody>
+<tr><td rowspan="2"><b>A5_01</b>　(-2, 5)<br>shader 5 · mirror_y 12</td><td>M20 · 东墙 y9–11</td><td>A4_05 · 西墙 y9–11</td><td>(30, 11.5) · in_m20</td><td>可出</td></tr>
+<tr><td>M21 · 北墙 x15–17</td><td>A5_02 · 南墙 x15–17</td><td>(16.5, 2.5) · in_m21</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="3"><b>A5_02</b>　(-2, 3)<br>shader 5 · mirror_y 26</td><td>M21 · 南墙 x15–17</td><td>A5_01 · 北墙 x15–17</td><td>(16.5, 34) · in_m21</td><td>可出</td></tr>
+<tr><td>M22 · 北墙 x15–17</td><td>A5_03 · 南墙 x15–17</td><td>(16.5, 2.5) · in_m22</td><td>可出</td></tr>
+<tr><td>R3 · 东墙 y9–11</td><td>A3_01 · 西墙 y9–11</td><td>(30, 11.5) · in_r3</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A5_03</b>　(-2, 2)<br>shader 5 · mirror_y -1</td><td>M22 · 南墙 x15–17</td><td>A5_02 · 北墙 x15–17</td><td>(16.5, 16) · in_m22</td><td>可出</td></tr>
+<tr><td>M23 · 北墙 x15–17</td><td>A5_04 · 南墙 x15–17</td><td>(16.5, 2.5) · in_m23</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A5_04</b>　(-2, 1)<br>shader 5 · mirror_y 12</td><td>M23 · 南墙 x15–17</td><td>A5_03 · 北墙 x15–17</td><td>(16.5, 16) · in_m23</td><td>可出</td></tr>
+<tr><td>M24 · 北墙 x15–17</td><td>A6_01 · 南墙 x15–17</td><td>(16.5, 2.5) · in_m24</td><td>可出</td></tr>
+</tbody>
+</table>
+<p class="wire"><b>A5_03</b>　a5_03_s29　·　第 29 屏 折井三烛 → 第 29 屏 顶闸</p>
+<p class="wire"><b>A5_04</b>　a5_04_s30　·　第 30 屏 镜桥双板 → 第 30 屏 核心门</p>
+<h3>第六幕 · 逃亡与海面 <small>bgm_track　act6_escape</small></h3>
+<table><thead><tr><th>房号 / 世界屏格</th><th>接缝 / 本侧</th><th>邻房 / 对侧</th><th>本侧脚点 / Spawn</th><th>通行</th></tr></thead>
+<tbody>
+<tr><td rowspan="2"><b>A6_01</b>　(-2, 0)<br>shader 6 · mirror_y -1</td><td>M24 · 南墙 x15–17</td><td>A5_04 · 北墙 x15–17</td><td>(16.5, 16) · in_m24</td><td>仅接收</td></tr>
+<tr><td>M25 · 北墙 x15–17</td><td>A6_02 · 南墙 x15–17</td><td>(16.5, 2.5) · in_m25</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A6_02</b>　(-2, -1)<br>shader 6 · mirror_y -1</td><td>M25 · 南墙 x15–17</td><td>A6_01 · 北墙 x15–17</td><td>(16.5, 16) · in_m25</td><td>仅接收</td></tr>
+<tr><td>M26 · 东墙 y9–11</td><td>A6_03 · 西墙 y9–11</td><td>(30, 11.5) · in_m26</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A6_03</b>　(-1, -1)<br>shader 6 · mirror_y -1</td><td>M26 · 西墙 y9–11</td><td>A6_02 · 东墙 y9–11</td><td>(2, 11.5) · in_m26</td><td>仅接收</td></tr>
+<tr><td>M27 · 东墙 y9–11</td><td>A6_04 · 西墙 y9–11</td><td>(62, 11.5) · in_m27</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="3"><b>A6_04</b>　(1, -1)<br>shader 6 · mirror_y -1</td><td>M27 · 西墙 y9–11</td><td>A6_03 · 东墙 y9–11</td><td>(2, 11.5) · in_m27</td><td>仅接收</td></tr>
+<tr><td>M28 · 东墙 y9–11</td><td>A6_05 · 西墙 y9–11</td><td>(30, 11.5) · in_m28</td><td>可出</td></tr>
+<tr><td>H1 · 南墙 x15–17</td><td>A1_02 · 北墙 x15–17</td><td>(16.5, 16) · in_h1</td><td>可出</td></tr>
+</tbody>
+<tbody>
+<tr><td rowspan="2"><b>A6_05</b>　(2, -1)<br>shader 8 · mirror_y -1</td><td>M28 · 西墙 y9–11</td><td>A6_04 · 东墙 y9–11</td><td>(2, 11.5) · in_m28</td><td>仅接收</td></tr>
+<tr><td>H3 · 南墙 x15–17</td><td>A1_03 · 北墙 x15–17</td><td>(16.5, 16) · in_h3</td><td>仅接收</td></tr>
+</tbody>
+</table>
+<p class="wire"><b>A6_01</b>　a6_01_s31　·　第 31 屏 侧耳重锚 → 第 31 屏 醒鲸瓣门</p>
+<p class="wire"><b>A6_02</b>　a6_02_s32　·　第 32 屏 带箱压板 → 第 32 屏 血管门</p>
+<p class="wire"><b>A6_04</b>　a6_04_s35　·　第 35 屏 回程盐块 → 第 35 屏 旧胃摆渡筏</p>
+<p class="wire"><b>A6_05</b>　a6_05_s36　·　第 36 屏 终锚 → 第 36 屏 海面齿门</p>
+<p class="legend">可出端的 target_room 填邻房房号，target_spawn 与本缝的 Spawn 同名。仅接收端放置 Spawn。</p></section>
+</main>
+<dialog class="zoom" aria-label="蓝图大图">
+  <div class="zoom-controls"><span id="zoom-title"></span><button type="button" id="zoom-toggle" aria-pressed="false">原图尺寸</button><button type="button" id="zoom-close">关闭 ×</button></div>
+  <div class="zoom-view"><img alt=""></div>
+</dialog>
+<script>
+const filters = document.querySelectorAll('.filters button');
+const acts = document.querySelectorAll('.act');
+filters.forEach(button => button.addEventListener('click', () => {
+  filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  acts.forEach(act => { act.hidden = button.dataset.act !== 'all' && act.dataset.act !== button.dataset.act; });
+}));
+document.getElementById('print').addEventListener('click', () => window.print());
+
+const dialog = document.querySelector('.zoom');
+const viewer = dialog.querySelector('.zoom-view');
+const fullImage = viewer.querySelector('img');
+const zoomToggle = document.getElementById('zoom-toggle');
+function setZoom(actual) {
+  viewer.classList.toggle('actual', actual);
+  zoomToggle.setAttribute('aria-pressed', String(actual));
+  viewer.scrollTo(0, 0);
+}
+document.querySelectorAll('.image-link').forEach(button => button.addEventListener('click', () => {
+  const image = button.querySelector('img');
+  fullImage.src = image.src;
+  fullImage.alt = image.alt;
+  document.getElementById('zoom-title').textContent = fullImage.alt;
+  setZoom(matchMedia("(max-width: 640px)").matches);
+  dialog.showModal();
+}));
+zoomToggle.addEventListener('click', () => setZoom(!viewer.classList.contains('actual')));
+fullImage.addEventListener('click', () => setZoom(!viewer.classList.contains('actual')));
+document.getElementById('zoom-close').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', event => {
+  if (event.target === dialog || event.target === viewer) dialog.close();
+});
+</script>
+</body>
+</html>
