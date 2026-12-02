@@ -38,6 +38,7 @@ func _ready() -> void:
 	picture.texture = source.get_texture()
 	player = HERO.instantiate()
 	$Source/World.add_child(player)
+	camera.zoom = Vector2(2, 2)
 	player.add_child(camera)
 	player.set_physics_process(false)
 	player.shrimp_unlocked = false
@@ -124,6 +125,9 @@ func mount_shader(id: int) -> void:
 		# These atlases use alpha-neighbour sampling around a silhouette.
 		player.body_sprite.material = mat
 	else:
+		if id == 1:
+			# Keep Act 1 caustics as a crisp, light underwater shimmer instead of hazy cyan fog.
+			mat.set_shader_parameter("strength", 0.16)
 		picture.material = mat
 
 func _process(_dt: float) -> void:
@@ -131,7 +135,7 @@ func _process(_dt: float) -> void:
 		return
 	if room.settings.mirror_y >= 0:
 		var y := (source.canvas_transform * Vector2(0,room.settings.mirror_y)).y
-		picture.material.set_shader_parameter("waterline",clampf(y/180.0,0,1))
+		picture.material.set_shader_parameter("waterline",clampf(y/360.0,0,1))
 	picture.material.set_shader_parameter("reveal",float(room.revealed))
 
 func _request_travel(id: String, spawn_id: String) -> void:

@@ -51,7 +51,7 @@ def check_project():
         "application": {"config/features": 'PackedStringArray("4.4", "GL Compatibility")',
                         "run/main_scene": '"res://scenes/main.tscn"'},
         "display": {f"window/{k}": v for k, v in {
-            "size/viewport_width": "320", "size/viewport_height": "180",
+            "size/viewport_width": "640", "size/viewport_height": "360",
             "size/window_width_override": "1280", "size/window_height_override": "720",
             "stretch/mode": '"canvas_items"', "stretch/aspect": '"keep"', "stretch/scale_mode": '"integer"'
         }.items()},
