@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《鲸魂曲》关卡策划 & Tiled / Godot 速查手册</title>
+<style>
+  :root {
+    --bg: #0b1320; --panel: #121e31; --panel2: #192942; --border: rgba(148,197,255,.18);
+    --text: #eaf2fc; --muted: #9bb1cc; --accent: #56c2ff; --mint: #5ce1b8; --warm: #ff9f68; --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .top { position: sticky; top: 0; z-index: 20; background: rgba(11,19,32,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 18px; }
+  .top-inner { max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .brand { font-weight: 800; font-size: 16px; }
+  .brand span { color: var(--accent); }
+  .search { flex: 1; min-width: 220px; max-width: 380px; background: var(--panel2); border: 1px solid var(--border); color: #fff; padding: 8px 13px; border-radius: 999px; font-size: 13.5px; outline: none; }
+  .search:focus { border-color: var(--accent); }
+  .tabs { max-width: 1080px; margin: 14px auto 0; padding: 0 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab { background: var(--panel); color: var(--muted); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tab.active, .tab:hover { background: var(--accent); color: #071525; border-color: transparent; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 18px 64px; }
+  .warn { background: rgba(255,159,104,.12); border-left: 4px solid var(--warm); padding: 12px 15px; border-radius: 10px; font-size: 13.5px; color: #ffe7d6; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  @media (max-width: 820px) { .grid, .grid-3 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 15px; }
+  .card h3 { margin: 0 0 6px; font-size: 15px; color: #fff; }
+  .card p, .card li { margin: 4px 0; font-size: 13.5px; color: var(--muted); }
+  .card ul { margin: 6px 0 0; padding-left: 18px; }
+  .kbd { display: inline-block; background: #0a1220; border: 1px solid var(--border); border-radius: 6px; padding: 1px 7px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--mint); }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(86,194,255,.16); color: var(--accent); margin-right: 6px; }
+  .pill.w { background: rgba(255,159,104,.16); color: var(--warm); }
+  .pill.m { background: rgba(92,225,184,.16); color: var(--mint); }
+  .section { display: none; }
+  .section.active { display: block; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; font-size: 13.5px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: var(--panel2); color: #fff; font-weight: 700; }
+  td { color: var(--muted); }
+  td b { color: #fff; }
+  .hidden { display: none !important; }
+  .empty { text-align: center; padding: 36px; color: var(--muted); display: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">🐋 《鲸魂曲》<span>关卡与工具实时速查卡</span></div>
+    <input class="search" id="q" placeholder="🔍 秒搜：紫烛 / 假墙 / 对齐格子 / 压板 / K17 / Push…" />
+  </div>
+</header>
+<div class="tabs" id="tabs">
+  <button class="tab active" data-tab="tiled">🗺️ Tiled 6步速查</button>
+  <button class="tab" data-tab="presets">🧩 28个零配置模板</button>
+  <button class="tab" data-tab="locks">🧠 32间机制与K01-K17</button>
+  <button class="tab" data-tab="godot">🎮 Godot试玩与调试</button>
+  <button class="tab" data-tab="git">☁️ Git 4词与提交规范</button>
+</div>
+<main class="wrap">
+  <div id="searchTip" class="warn hidden">🔎 当前处于全局搜索模式（清空搜索框恢复分类标签）</div>
+  <div id="emptyMsg" class="empty">没搜到相关词条，换个关键词试试（比如：假墙、紫烛、出口、河豚、Push）</div>
+
+  <section class="section active" data-sec="tiled">
+    <div class="warn">
+      <b>⚠️ 两条防踩坑铁律（画图前看一眼省 1 小时）：</b><br>
+      1）<b>先开自动对齐格子</b>：点顶部菜单 <span class="kbd">视图 → 吸附 → 吸附到网格</span>，拖放任何机关都会「咔哒」卡死 16×16 格子不偏半像素！<br>
+      2）<b>千万别从右下角「机关道具」刷机关</b>：那是纯贴图素材库！放机关请先点右上角 <b>机关与实体</b> 层，再从左侧 <b>常用预设模板/</b> 直接拖进画布！
+    </div>
+    <div class="grid">
+      <div class="card searchable"><h3>1. 看地图与切隔壁房间</h3><ul><li>平移画布：<span class="kbd">空格 + 左键拖动</span></li><li>缩放视图：双指捏合 / <span class="kbd">⌘/Ctrl + 滚轮</span></li><li>切隔壁房：直接<b>双击</b>旁边半透明的隔壁房间</li></ul></div>
+      <div class="card searchable"><h3>2. 先选右上角「图层」再画</h3><ul><li><b>地形墙体</b>：画 2×2 四种墙、单向骨台、封口门牙</li><li><b>流体与风道</b>：画清水、胃酸、上升/左右风、镜面水</li><li><b>机关与实体</b>：放所有模板对象（橘子/压板/门/刺…）</li><li><b>伪装假墙</b>（可选新建）：画 K14 无碰撞假墙，走近自动半透明！</li></ul></div>
+      <div class="card searchable"><h3>3. 最常用 4 个画笔快捷键</h3><ul><li><span class="kbd">B</span> 图章刷画砖（<b>右键点画布 = 吸管直接吸砖</b>）</li><li><span class="kbd">E</span> 橡皮擦　<span class="kbd">F</span> 油漆桶大片填充</li><li><span class="kbd">S</span> 选择对象移动/改属性　<span class="kbd">⌘Z / Ctrl+Z</span> 撤销</li></ul></div>
+      <div class="card searchable"><h3>4. 新建房间 & 改房间大小</h3><ul><li><b>新建第 2 间房</b>：直接复制同目录 <span class="kbd">A1_01.tmj</span> 改名 <span class="kbd">A1_02.tmj</span>（同层级永远 0 报错！）</li><li><b>必改房间 ID</b>：顶部 <span class="kbd">地图 → 地图属性</span> 把 <span class="kbd">id</span> 改成 <span class="kbd">A1_02</span></li><li><b>改尺寸</b>：<span class="kbd">地图 → 调整地图大小</span>（单屏标准 <b>32×18</b>）</li></ul></div>
+      <div class="card searchable"><h3>5. 拖动房间位置 & 拼进大世界</h3><ul><li>点顶部工具栏 <b>「世界工具」</b>（拼接小地图图标）</li><li>加新房进世界：右键空白处 → <b>添加当前地图到 正式大世界.world</b></li><li>挪房间位置：按住房间直接拖到隔壁边缘贴齐</li><li><b>别忘保存坐标</b>：顶部 <span class="kbd">世界 → 保存世界</span>！</li></ul></div>
+      <div class="card searchable"><h3>6. 连通两间房 & 0.15s 热重载</h3><ul><li>用 <span class="kbd">E</span> 擦开两房共墙（至少 <b>3 格高</b>门洞）</li><li>拖一个 <b>出口</b> 模板放门洞口，填好 <span class="kbd">target_room</span> 对面房 ID</li><li>按 <span class="kbd">⌘S / Ctrl+S</span>，旁边开着的 Godot <b>0.15 秒自动刷新</b>！</li></ul></div>
+    </div>
+  </section>
+
+  <section class="section" data-sec="presets">
+    <div class="warn">✨ 左侧展开 <b>常用预设模板/</b> 直接拖进 <b>机关与实体</b> 层就能玩，英文参数与方向图标已全部提前配好！</div>
+    <div class="grid">
+      <div class="card searchable"><h3>📁 01_灵体与能力祭坛（7 个）</h3><ul>
+        <li><b>灵体_手枪虾 / 河豚 / 章鱼</b>：碰一下即解锁对应能力，图标与英文已配好</li>
+        <li><b>祭坛_普通存档点</b>：回满 3 心 + 存档复活点</li>
+        <li><b>祭坛_给手枪虾 / 河豚 / 章鱼能力</b>：存档同时解锁对应能力</li>
+      </ul></div>
+      <div class="card searchable"><h3>📁 02_四向鱼骨刺与补给（6 个）</h3><ul>
+        <li><b>鱼骨刺_朝上(地刺) / 朝下(顶刺) / 朝左 / 朝右</b>：四方向自带对应朝向刺图，碰扣 1 心</li>
+        <li><b>回血红橘子</b>：吃 1 颗回 1 心（多颗建议把 <span class="kbd">orange_id</span> 改不同号）</li>
+        <li><b>可推硬骨箱</b>：可推垫脚、虾炮打滑 3 格、章鱼可吸</li>
+      </ul></div>
+      <div class="card searchable"><h3>📁 03_成套联动机关（拖一对即用 · 10 个）</h3><ul>
+        <li><b>单板套装 (ch1)</b>：压板 + 1板开闸门（选中压板点 <span class="kbd">linked_gate_id</span> 瞄准闸门可显连线）</li>
+        <li><b>双板套装 (ch2)</b>：压板 ×2 + 2板同亮开门闸门（K5）</li>
+        <li><b>紫烛套装 (candle1)</b>：任意数量紫烛 + 全亮开门闸门（K12，已设 <span class="kbd">requires_plates=0</span>）</li>
+        <li><b>胃酸套装 (acid1)</b>：盐块 + 酸液浮台（推盐入酸自动抬升 4 格，K9）</li>
+        <li><b>重锚套装 (anchor1)</b>：巨型重锚 + 拔锚开门闸门（K17 章鱼吸+虾炮拔出即开）</li>
+      </ul></div>
+      <div class="card searchable"><h3>📁 04_四向房间出口与出生点（5 个）</h3><ul>
+        <li><b>出生点(默认start)</b>：主角进房落脚点</li>
+        <li><b>出口_向右 / 向左 (3格高)</b> & <b>向上 / 向下 (3格宽)</b>：贴门洞口，把 <span class="kbd">target_room</span> 改成对面房 ID（如 <span class="kbd">A1_02</span>）即可</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="section" data-sec="locks">
+    <div class="warn">🏛️ 在 Tiled 左侧 <b>示例/02_机制与知识锁展厅/</b> 或在 Godot 按 <span class="kbd">Tab</span> 切「机制展厅(32关)」可逐一试玩下面全部 32 间！</div>
+    <div class="grid-3" id="lockList"></div>
+  </section>
+
+  <section class="section" data-sec="godot">
+    <div class="grid">
+      <div class="card searchable"><h3>🎯 按 <span class="kbd">Tab</span> 或 <span class="kbd">F1</span> 打开测试控制面板</h3><ul>
+        <li>顶部 3 按钮一键切换世界：<b>正式关卡</b> / <b>机制展厅(32关)</b> / <b>30房大世界参考</b>（切换后 Tiled 保存依然 0.15s 热刷新！）</li>
+        <li><b>三能力全开</b>：免跑图直接同时试虾/河豚/章鱼</li>
+        <li><b>瞄准模式</b>：一键对比 <b>键盘8向</b>（默认）与 <b>鼠标左键指向</b></li>
+        <li><b>河豚平移</b>：一键对比 <b>可缓移</b> 与 <b>禁平移（12/2新案）</b></li>
+        <li>下方点任意房间按钮秒飞该关，再按 <span class="kbd">Tab / F1 / Esc</span> 关闭继续玩</li>
+      </ul></div>
+      <div class="card searchable"><h3>🕹️ 试玩默认按键</h3><ul>
+        <li>移动 & 8 向瞄准：<span class="kbd">WASD</span> 或方向键</li>
+        <li>跳跃：<span class="kbd">Space</span>　重置当前房：<span class="kbd">R</span></li>
+        <li>手枪虾射击：攻击键（鼠标模式下为 <b>鼠标左键</b>）</li>
+        <li>河豚膨胀：<span class="kbd">E</span> / 能力键　章鱼吸附：长按 <span class="kbd">Shift</span></li>
+        <li>Godot 编辑器运行游戏：点右上角 <b>▶</b> 或 <span class="kbd">⌘B / F5</span></li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="section" data-sec="git">
+    <div class="grid">
+      <div class="card searchable"><h3>📖 30 秒听懂 Git 4 个英文词</h3><ul>
+        <li><span class="pill">Fetch</span><b>查信箱</b>：问云端队友有没有发新东西（不动本地文件）</li>
+        <li><span class="pill m">Pull</span><b>收快递</b>：把队友最新提交拉下来合并到你电脑</li>
+        <li><span class="pill w">Commit</span><b>打包封箱</b>：把你改好的文件打成带说明的本地包裹</li>
+        <li><span class="pill">Push</span><b>寄出去</b>：把包裹传上 GitHub，队友点 Pull 就能收到</li>
+      </ul></div>
+      <div class="card searchable"><h3>✍️ 团队统一 Commit 提交格式（英文前缀 + 全中文）</h3><ul>
+        <li><span class="kbd">level(act1): 调整 A1_01 跳跃间距与橘子位置</span>（改地图/机关）</li>
+        <li><span class="kbd">art(hero): 更新小河马待机像素图</span>（换美术/音频）</li>
+        <li><span class="kbd">feat(level): 新增第一幕口腔 A1_02 跳台房</span>（新增关卡/功能）</li>
+        <li><span class="kbd">fix(tiled): 修复出口门洞错位</span>（修 Bug/报错）</li>
+        <li><span class="kbd">docs: 补充第一幕谜题设计说明</span>（改文档）</li>
+      </ul></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const LOCKS = [
+  ["B01","基础移动跳跃与单向骨台","1×1 钻矮道、2-3 格跳、单向穿透骨台"],
+  ["B02","推骨箱垫脚与卡墙边界","推动骨箱贴墙停住垫脚翻高台"],
+  ["B03","祭坛存档与橘子回血","三心血量、踩刺回安全点、吃橘子回1心、祭坛满血"],
+  ["B04","2×2 四种墙面总览对比","硬骨(弹+吸) / 软肉(吸震+吸) / 脆岩 / 黏液(双禁)"],
+  ["B05","危险鱼骨刺三向布局","地刺 / 侧刺 / 顶刺布局与安全落脚点"],
+  ["S01","能力锁·手枪虾","8 向后坐力反冲 + 轰碎脆岩封墙"],
+  ["S02","能力锁·河豚","1.5×1.5 膨胀、慢落降落伞、清水上浮"],
+  ["S03","能力锁·章鱼","竖直扒硬骨/软肉墙 + 180° 倒吊天花板"],
+  ["S04","组合技·河豚+虾","气流中膨胀借 0.75 倍虾反冲精准横飘落台"],
+  ["S05","组合技·章鱼+虾弹射","贴墙定住再反手开虾脱吸定向弹射"],
+  ["K01","知识锁 K01：断崖留空中一枪","先自然下落到与对岸齐平再开唯一空中一枪"],
+  ["K02","知识锁 K02：硬骨反冲 vs 软肉吸能","左右对比硬骨震弹与软肉像打棉花"],
+  ["K03","知识锁 K03：打硬地+打空气=8格跳","贴硬地起跳(5格)+最高点补空中一枪(3格)"],
+  ["K04","知识锁 K04：硬骨双墙Z字蹬","两面硬骨窄井左右交替斜射连续攀升"],
+  ["K05","知识锁 K05：一枪双响双压板","射箱滑3格压B，同时后坐力把自己弹上A开门"],
+  ["K06","知识锁 K06：河豚慢落叠虾跨深渊","极宽无风尖刺深渊，膨胀慢落+横射滑翔"],
+  ["K07","知识锁 K07：河豚卡窄口与堵风","1.5×1.5 体型卡住2格窄口悬停避刺+乘风"],
+  ["K08","知识锁 K08：深浅清水槽起浮高跃","水下越深变河豚起浮，跃出水面越高"],
+  ["K09","知识锁 K09：盐块溶胃酸抬升浮台","推盐块进胃酸溶解，联动酸液浮台自动抬升"],
+  ["K10","知识锁 K10：章鱼拉凹槽箱","贴墙推不动的凹槽骨箱用章鱼倒退拉出压板"],
+  ["K11","知识锁 K11：黏液双禁壁破局","虾不弹+章鱼吸不住，改借上升气流切河豚越顶"],
+  ["K12","知识锁 K12：贴近虾光点亮3紫烛","贴近枪口闪光逐一点亮同 channel 全部紫烛开门"],
+  ["K13","知识锁 K13：大脑镜像隐形桥","mirror_y 镜面水：镜中发光桥即现实隐形真支点"],
+  ["K14","知识锁 K14：伪装假墙无碰撞","新建「伪装假墙」图层，走近自动半透明露密室"],
+  ["K15","知识锁 K15：河豚撑开柔性狭口","备选创意：钻入柔肉夹缝膨胀撑开障碍"],
+  ["K16","知识锁 K16：章鱼抓箱+虾带箱飞","吸牢骨箱反手开虾带箱横越刺坑压对岸板"],
+  ["K17","王牌高光 K17：章鱼吸+虾拔重锚","单拽晃不动，吸牢反手开虾爆发拔出重锚开门"],
+  ["P01","特色机关：1.5秒延时双压板","踩A有1.5秒余量，趁倒计时未灭冲去踩B"],
+  ["P02","12/2新点子：逆向呼吸风房","强逆风一膨胀就被吹回，逼玩家收形态贴地走"],
+  ["P03","12/2新点子：推箱入水抬水位","推重箱进水槽抬高水位/垫底再起浮上高台"],
+  ["P04","特色险情：口腔门牙与胃酸区","封口门牙造型与胃酸险区示范"],
+  ["P05","终局演出：巨眼·鲸魂·三灵断后","深渊巨眼追踪 + 鲸魂追逐触发 + 三灵断后门"]
+];
+const ll = document.getElementById('lockList');
+LOCKS.forEach(([id, title, desc]) => {
+  const d = document.createElement('div');
+  d.className = 'card searchable';
+  d.innerHTML = `<span class="pill ${id.startsWith('K')?'w':id.startsWith('P')?'m':''}">${id}</span><h3 style="display:inline;font-size:14px;">${title}</h3><p style="margin-top:6px;">${desc}</p>`;
+  ll.appendChild(d);
+});
+
+const tabs = document.querySelectorAll('.tab');
+const secs = document.querySelectorAll('.section');
+let activeTab = 'tiled';
+function showTab(name) {
+  activeTab = name;
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  secs.forEach(s => s.classList.toggle('active', s.dataset.sec === name));
+}
+tabs.forEach(t => t.onclick = () => { document.getElementById('q').value = ''; filter(''); showTab(t.dataset.tab); });
+
+const qEl = document.getElementById('q');
+function filter(kw) {
+  kw = kw.trim().toLowerCase();
+  const tip = document.getElementById('searchTip');
+  const empty = document.getElementById('emptyMsg');
+  if (!kw) {
+    tip.classList.add('hidden'); empty.style.display = 'none';
+    document.querySelectorAll('.searchable').forEach(el => el.classList.remove('hidden'));
+    showTab(activeTab); return;
+  }
+  tip.classList.remove('hidden');
+  let hits = 0;
+  secs.forEach(s => {
+    let secHits = 0;
+    s.querySelectorAll('.searchable').forEach(el => {
+      const ok = el.textContent.toLowerCase().includes(kw);
+      el.classList.toggle('hidden', !ok);
+      if (ok) { secHits++; hits++; }
+    });
+    s.classList.toggle('active', secHits > 0);
+  });
+  empty.style.display = hits ? 'none' : 'block';
+}
+qEl.oninput = e => filter(e.target.value);
+</script>
+</body>
+</html>
