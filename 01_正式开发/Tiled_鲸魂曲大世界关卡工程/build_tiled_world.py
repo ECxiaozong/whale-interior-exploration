@@ -26,11 +26,26 @@ NAMES = dict(Spawn="出生点", ExitDoor="出口", Crate="骨箱", Plate="压力
              AbyssalEye="深渊巨眼", WhaleGhostTrigger="鲸魂触发", HoldoutGate="断后门",
              MirrorBridge="镜中桥", PurpleCandle="紫烛", Salt="盐块", AcidRaft="酸液浮台")
 IDS = tuple(f"R{i:02}" for i in range(1, 31)) + ("SEA",)
+ACT_DIRS = (
+    ("01_第一幕_口腔", tuple(f"R{i:02}" for i in range(1, 5))),
+    ("02_第二幕_胃袋", tuple(f"R{i:02}" for i in range(5, 11))),
+    ("03_第三幕_肺腔", tuple(f"R{i:02}" for i in range(11, 17))),
+    ("04_第四幕_心脏", tuple(f"R{i:02}" for i in range(17, 22))),
+    ("05_第五幕_鲸脑", tuple(f"R{i:02}" for i in range(22, 27))),
+    ("06_第六幕_逃亡与海面", tuple(f"R{i:02}" for i in range(27, 31)) + ("SEA",)),
+)
+ROOM_DIR = {rid: folder for folder, rids in ACT_DIRS for rid in rids}
+
+
+def room_rel(rid):
+    return f"rooms/{ROOM_DIR[rid]}/{rid}.tmj"
+
+
 OVERVIEW = "00_Tiled_30房无缝拼接大世界总览图.png"
 VERSION = dict(version="1.10", tiledversion="1.12.2")
 FIRST = (1, 257, 513, 769, 897, 1025, 1281, 1537)
 PROJECT = "whale_requiem.tiled-project"
-REFS = [dict(firstgid=n, source=f"../tilesets/{s}.tsj") for n, s in zip(FIRST, SETS)]
+REFS = [dict(firstgid=n, source=f"../../tilesets/{s}.tsj") for n, s in zip(FIRST, SETS)]
 OFFSETS = (1, 2, 5, 8, 7, 6, 3, 0)  # 王氏瓦片从上边起顺时针八个位置
 
 
@@ -223,7 +238,7 @@ def editor_files(out, definitions):
         gid = object_gid(kind,{p["name"]:p["value"] for p in members})
         if gid:
             ref = next(ref for ref in reversed(REFS) if gid>=ref["firstgid"])
-            template["tileset"] = dict(firstgid=1,source=ref["source"])
+            template["tileset"] = dict(firstgid=1,source=f"../tilesets/{Path(ref['source']).name}")
             obj["gid"] = gid-ref["firstgid"]+1
         filename = "房间出口" if kind=="ExitDoor" else label
         write(out/"templates"/(filename+".tj"),template)
@@ -261,9 +276,11 @@ def generate(out):
     carve(maps,boxes,grids, FIRST[1]+ft[3,1])
     for rid,m in maps.items():
         m["layers"][0]["data"] = autotile(grids[rid],m["width"],m["height"],terrain["autoRuleGroups"],wt)
-        write(out/"rooms"/(rid+".tmj"),m)
+        target = out / room_rel(rid)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        write(target, m)
     world = dict(type="world", onlyShowAdjacentMaps=False, maps=[
-        dict(fileName=f"rooms/{rid}.tmj", x=x, y=y, width=w, height=h) for rid,(x,y,w,h) in boxes.items()])
+        dict(fileName=room_rel(rid), x=x, y=y, width=w, height=h) for rid,(x,y,w,h) in boxes.items()])
     write(out/"whale_requiem.world", world)
     render(out, maps, blueprint, boxes, sets)
 
@@ -305,7 +322,7 @@ def restore_types():
     reverse = {v:k for k,v in NAMES.items()}
     edits = {}
     for rid in IDS:
-        path = HERE/"rooms"/(rid+".tmj")
+        path = HERE / room_rel(rid)
         m = read(path)
         dirty = restore_firstgids(m)
         for layer in m["layers"]:

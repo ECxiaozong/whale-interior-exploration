@@ -307,7 +307,7 @@ def check_tiled_world(path, required_rooms=()):
         rid = props["id"]
         require(isinstance(rid, str) and rid and rid not in spawns, f"{rel}: duplicate or missing id")
         if required_rooms:
-            require(rel == Path("rooms") / (rid + ".tmj"), f"{rid}: room filename")
+            require(len(rel.parts) in (2, 3) and rel.parts[0] == "rooms" and rel.name == f"{rid}.tmj", f"{rid}: room filename")
         require(LEVEL_FIELDS <= props.keys() and isinstance(props["bgm_track"], str) and
                 type(props["mirror_y"]) is int and type(props["shader_id"]) is int and 1 <= props["shader_id"] <= 8 and
                 type(props["act"]) is int and 0 <= props["act"] <= 6, f"{rel}: room properties")

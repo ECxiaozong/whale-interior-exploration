@@ -117,7 +117,7 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(self.head(), tip)
 
     def test_broken_tiled_json(self):
-        for relative in ("rooms/R02.tmj", "tilesets/地形.tsj", "whale_requiem.world"):
+        for relative in ("rooms/01_第一幕_口腔/R02.tmj", "tilesets/地形.tsj", "whale_requiem.world"):
             path = TILED_ROOMS.parent / relative
             self.write(self.alice, path, '{"unfinished":')
             self.assertIn("JSON 不完整", self.tool(self.alice, "push", "--role", "designer", "--skip-checks", ok=False))

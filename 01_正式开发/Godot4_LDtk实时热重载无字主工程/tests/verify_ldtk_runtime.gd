@@ -612,19 +612,27 @@ func measure_full_tiled_world() -> void:
 	if not FileAccess.file_exists(source):
 		return
 	var dir := temp.get_basename() + "_world"
+	var dirs := []
 	for folder in ["rooms", "tilesets"]:
-		var dest := dir.path_join(folder)
-		if DirAccess.make_dir_recursive_absolute(dest) != OK:
-			check(false, "create full-world timing fixture")
-			return
-		var origin := source.get_base_dir().path_join(folder)
-		for name_ in DirAccess.get_files_at(origin):
-			if name_.get_extension() not in ["tmj", "tsj"]:
-				continue
-			var path := dest.path_join(name_)
-			write_bytes(FileAccess.get_file_as_bytes(origin.path_join(name_)), path)
-			external_paths.append(path)
-		external_paths.append(dest)
+		var stack := [[source.get_base_dir().path_join(folder), dir.path_join(folder)]]
+		while not stack.is_empty():
+			var pair: Array = stack.pop_back()
+			var src_dir: String = pair[0]
+			var dst_dir: String = pair[1]
+			if DirAccess.make_dir_recursive_absolute(dst_dir) != OK:
+				check(false, "create full-world timing fixture")
+				return
+			dirs.append(dst_dir)
+			for sub in DirAccess.get_directories_at(src_dir):
+				stack.append([src_dir.path_join(sub), dst_dir.path_join(sub)])
+			for name_ in DirAccess.get_files_at(src_dir):
+				if name_.get_extension() not in ["tmj", "tsj"]:
+					continue
+				var path := dst_dir.path_join(name_)
+				write_bytes(FileAccess.get_file_as_bytes(src_dir.path_join(name_)), path)
+				external_paths.append(path)
+	dirs.reverse()
+	external_paths.append_array(dirs)
 	var world := dir.path_join(source.get_file())
 	write_bytes(FileAccess.get_file_as_bytes(source), world)
 	external_paths.append_array([world, dir])
@@ -640,7 +648,7 @@ func measure_full_tiled_world() -> void:
 	game.enter("R02")
 	freeze_edits = true
 	freeze_room()
-	var target := dir.path_join("rooms/R02.tmj")
+	var target := dir.path_join("rooms/01_第一幕_口腔/R02.tmj")
 	var map := Loader.parse_object(FileAccess.get_file_as_bytes(target))
 	var mirror_y := int(game.room.settings.mirror_y) + 1
 	for prop in map.properties:

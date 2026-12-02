@@ -141,7 +141,7 @@ def validate_editor(path):
             check("gid" not in obj and "tileset" not in doc,"出口模板必须是矩形")
         else:
             ref=doc["tileset"]
-            base=next(r["firstgid"] for r in build.REFS if r["source"]==ref["source"])
+            base=next(r["firstgid"] for r in build.REFS if Path(r["source"]).name==Path(ref["source"]).name)
             gid=base+obj["gid"]-ref["firstgid"]
             values={p["name"]:p["value"] for p in obj["properties"]}
             check(gid in visual and gid==build.object_gid(kind,values),name+" 模板图块无效")
@@ -283,9 +283,9 @@ def validate(path, strict_open=False):
     world=read(path/"whale_requiem.world")
     subset(world,dict(type="world",onlyShowAdjacentMaps=False),"世界")
     ids=build.IDS
-    check(len(world["maps"])==31 and {e["fileName"] for e in world["maps"]}=={f"rooms/{k}.tmj" for k in ids},
+    check(len(world["maps"])==31 and {e["fileName"] for e in world["maps"]}=={build.room_rel(k) for k in ids},
           "世界索引必须恰好收录 31 个相对路径")
-    check({p.stem for p in (path/"rooms").glob("*.tmj")}==set(ids),"房间文件清单有误")
+    check({p.stem for p in (path/"rooms").rglob("*.tmj")}==set(ids),"房间文件清单有误")
     boxes={Path(e["fileName"]).stem:tuple(e[k] for k in ("x","y","width","height")) for e in world["maps"]}
     def intersection(a,b):
         x,y,w,h=boxes[a]
