@@ -8,6 +8,15 @@ const Ghost := preload("res://scripts/whale_ghost.gd")
 const EYE := preload("res://assets/environment/parallax/act5_brain/abyss_eye.tscn")
 const PROPS := preload("res://assets/environment/props/props_sheet.png")
 const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
+const ACT_BACKDROP_COLORS := [
+	Color("#0c1c2c"),
+	Color("#0b2030"),
+	Color("#121e1b"),
+	Color("#13202c"),
+	Color("#211119"),
+	Color("#0c1020"),
+	Color("#181d2b")
+]
 const BACKGROUNDS := [
 	preload("res://assets/environment/parallax/act6_requiem/parallax.tscn"),
 	preload("res://assets/environment/parallax/act1_mouth/parallax.tscn"),
@@ -26,6 +35,7 @@ const SPIRITS := {
 	"octopus":preload("res://assets/npc/spirits_and_skeletons/octopus_spirit.tres")
 }
 var grid := Grid.new()
+var backdrop: Node2D
 var level: Dictionary
 var settings: Dictionary
 var player
@@ -44,6 +54,7 @@ func clear_contents() -> void:
 	for child in get_children():
 		child.free()
 	grid = Grid.new()
+	backdrop = null
 	ghost = null
 	entities.clear()
 	by_kind.clear()
@@ -59,10 +70,22 @@ func build(data: Dictionary, hero, oranges: Dictionary) -> void:
 	player = hero
 	collected = oranges
 	prop_defs = JSON.parse_string(FileAccess.get_file_as_string("res://assets/environment/props/props_sheet.json")).sprites
-	var background: Node2D = BACKGROUNDS[int(settings.act)].instantiate()
-	if background.has_node("Gaze"):
-		background.get_node("Gaze").free() # The editable Entities layer supplies this eye.
-	add_child(background)
+	var act_idx := clampi(int(settings.act), 0, BACKGROUNDS.size() - 1)
+	var fill := ColorRect.new()
+	fill.z_index = -40
+	fill.color = ACT_BACKDROP_COLORS[act_idx]
+	fill.position = Vector2(-160, -160)
+	fill.size = Vector2(float(data.pxWid) + 320.0, float(data.pxHei) + 320.0)
+	add_child(fill)
+	backdrop = BACKGROUNDS[act_idx].instantiate()
+	if backdrop.has_node("Gaze"):
+		backdrop.get_node("Gaze").free() # The editable Entities layer supplies this eye.
+	var repeats := maxi(4, ceili(float(data.pxWid) / 320.0) + 2)
+	for child in backdrop.get_children():
+		if child is Parallax2D:
+			child.scroll_scale.y = 1.0
+			child.repeat_times = repeats
+	add_child(backdrop)
 	add_child(grid)
 	for layer in data.layerInstances:
 		if layer.__identifier in ["Terrain","Fluids"]:
@@ -228,6 +251,16 @@ func spawn_ghost(speed: float) -> void:
 	if not doors.is_empty() and doors.all(func(door): return str(door.get_meta("fields").direction).to_lower() == "left"):
 		ghost.chase_sign = -1
 	add_child(ghost)
+
+func _process(_dt: float) -> void:
+	if not is_instance_valid(backdrop) or not level.has("pxHei"):
+		return
+	var cam := get_viewport().get_camera_2d()
+	if cam == null:
+		return
+	var view_h := get_viewport_rect().size.y / maxf(0.01, cam.zoom.y)
+	var top_y := cam.get_screen_center_position().y - view_h * 0.5
+	backdrop.position.y = floorf(clampf(top_y, 0.0, maxf(0.0, float(level.pxHei) - 180.0)))
 
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(player) or exiting:
