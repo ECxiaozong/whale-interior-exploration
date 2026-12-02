@@ -251,25 +251,27 @@ func raft_motion() -> void:
 	var salts: Array = room.by_kind.get("Salt", [])
 	if not check(rafts.size() == 1 and salts.size() == 1, "A2_01 酸筏或盐块缺失"):
 		return
-	var horizontal: AnimatableBody2D = rafts[0]
+	var lift: AnimatableBody2D = rafts[0]
 	var salt: CharacterBody2D = salts[0]
-	var fields: Dictionary = horizontal.get_meta("fields").duplicate()
-	if not check(not fields.get("vertical", false), "A2_01 应提供默认横移酸筏"):
+	var fields: Dictionary = lift.get_meta("fields").duplicate()
+	if not check(fields.get("vertical", false), "A2_01 正式酸筏应启用垂直升降"):
 		return
 	var travel := float(fields.range_px)
-	var origin: Vector2 = horizontal.get_meta("origin")
-	fields["vertical"] = true
-	# 生成同通道升降台，仅用于本次运行，正式 Tiled 地图保持原样。
-	var start := origin + Vector2.RIGHT * 80
-	room.make_entity({"__identifier": "AcidRaft", "iid": "lift", "px": [start.x, start.y],
+	var start: Vector2 = lift.get_meta("origin")
+	fields["vertical"] = false
+	# 生成同通道默认水平往返酸筏，与 A2_01 正式垂直升降台对照验证。
+	var origin := start + Vector2.RIGHT * 80
+	room.make_entity({"__identifier": "AcidRaft", "iid": "horizontal", "px": [origin.x, origin.y],
 		"__pivot": [0.5, 0.5], "fieldInstances": Tiled.field_instances(fields)}, Vector2.ZERO)
-	var lift: AnimatableBody2D = room.entities.lift
+	var horizontal: AnimatableBody2D = room.entities.horizontal
 	await ticks(15)
 	if not check(salt.visible and horizontal.position == origin and lift.position == start, "盐块溶解前酸筏应静止"):
 		return
-	hero._respawn_at(salt.position + Vector2(-16, 8))
-	hero._fire(Vector2.RIGHT, false, DT)
-	if not check(not salt.visible, "虾炮未溶解同通道盐块"):
+	# 盐块必须落入胃酸池才会真正溶解并激活同通道酸筏。
+	var acid: Rect2 = room.grid.acid_bounds[0]
+	salt.position = Vector2(acid.get_center().x, acid.position.y + 8.0)
+	await ticks(6)
+	if not check(not salt.visible, "盐块落入胃酸池后未溶解"):
 		return
 	var left := 0.0
 	var right := 0.0
