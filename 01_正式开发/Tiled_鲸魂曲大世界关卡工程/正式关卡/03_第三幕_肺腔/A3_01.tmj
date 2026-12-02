@@ -47,6 +47,11 @@
       "name": "showcase_goal",
       "type": "string",
       "value": "第三幕·肺腔 初始房间（32×18 标准初始房，从这里开始搭建正式关卡）"
+    },
+    {
+      "name": "camera_mode",
+      "type": "string",
+      "value": "lock"
     }
   ],
   "tilesets": [

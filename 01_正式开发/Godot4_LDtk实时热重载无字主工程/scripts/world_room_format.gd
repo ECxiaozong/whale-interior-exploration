@@ -61,6 +61,9 @@ static func valid_level(level: Dictionary) -> bool:
 		return false
 	if not integer(f.get("shader_id")) or f.shader_id < 1 or f.shader_id > 8:
 		return false
+	if f.has("camera_mode"):
+		if not f.camera_mode is String or str(f.camera_mode).to_lower() not in ["auto", "lock", "snap", "follow"]:
+			return false
 	var found := {}
 	var entity_ids := {}
 	var has_spawn := false

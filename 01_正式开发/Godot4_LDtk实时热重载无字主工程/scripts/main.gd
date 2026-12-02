@@ -23,7 +23,10 @@ var patterns := false
 var source_path := ""
 const ZOOM_PRESETS := [2.0, 2.5, 3.2]
 const ZOOM_LABELS := ["视野:整屏32x18(2x锐利)", "视野:适中26x15", "视野:特写20x11"]
+const CAMERA_MODES := ["auto", "lock", "snap", "follow"]
+const CAMERA_OVERRIDE_LABELS := ["镜头:房间默认", "镜头:强锁(lock)", "镜头:屏切(snap)", "镜头:跟随(follow)"]
 var zoom_index := 0
+var camera_override_index := 0
 var camera := Camera2D.new()
 var revision := 0
 var c_pressed := -1
@@ -45,7 +48,8 @@ func _ready() -> void:
 	$Source/World.add_child(player)
 	var z: float = ZOOM_PRESETS[zoom_index]
 	camera.zoom = Vector2(z, z)
-	player.add_child(camera)
+	$Source/World.add_child(camera)
+	camera.make_current()
 	player.set_physics_process(false)
 	player.shrimp_unlocked = false
 	player.altar_touched.connect(_altar)
@@ -151,8 +155,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	camera.limit_left = 0
 	camera.limit_top = 0
 	_apply_camera_bounds()
-	camera.reset_smoothing()
-	camera.force_update_scroll()
+	_update_camera(true)
 	mount_shader(int(room.settings.shader_id))
 	get_node("/root/AudioManager").change_music(str(room.settings.bgm_track))
 
@@ -161,7 +164,27 @@ func cycle_zoom() -> void:
 	var z: float = ZOOM_PRESETS[zoom_index]
 	camera.zoom = Vector2(z, z)
 	_apply_camera_bounds()
-	camera.force_update_scroll()
+	_update_camera(true)
+
+func cycle_camera_mode() -> void:
+	camera_override_index = (camera_override_index + 1) % CAMERA_MODES.size()
+	_apply_camera_bounds()
+	_update_camera(true)
+
+func effective_camera_mode() -> String:
+	var mode := "auto"
+	if camera_override_index > 0:
+		mode = CAMERA_MODES[camera_override_index]
+	elif room != null:
+		mode = str(room.settings.get("camera_mode", "auto")).to_lower()
+	if mode not in ["auto", "lock", "snap", "follow"]:
+		mode = "auto"
+	if mode == "auto" and room != null and room.level.has("pxWid"):
+		var z: float = maxf(0.1, camera.zoom.x)
+		var vw := float(source.size.x) / z
+		var vh := float(source.size.y) / z
+		return "lock" if float(room.level.pxWid) <= vw + 0.5 and float(room.level.pxHei) <= vh + 0.5 else "follow"
+	return mode
 
 func _apply_camera_bounds() -> void:
 	if room == null or not room.level.has("pxWid"):
@@ -169,6 +192,36 @@ func _apply_camera_bounds() -> void:
 	var z: float = maxf(0.1, camera.zoom.x)
 	camera.limit_right = maxi(ceili(float(source.size.x) / z), int(room.level.pxWid))
 	camera.limit_bottom = maxi(ceili(float(source.size.y) / z), int(room.level.pxHei))
+
+func _update_camera(immediate := false) -> void:
+	if room == null or not is_instance_valid(player) or not room.level.has("pxWid"):
+		return
+	var z: float = maxf(0.1, camera.zoom.x)
+	var vw := float(source.size.x) / z
+	var vh := float(source.size.y) / z
+	var rw := float(room.level.pxWid)
+	var rh := float(room.level.pxHei)
+	var mode := effective_camera_mode()
+	if mode == "lock":
+		camera.position_smoothing_enabled = false
+		camera.position = Vector2(rw * 0.5, rh * 0.5)
+	elif mode == "snap":
+		# Öoo-style integer screen-grid hard cut with y-1 bias to avoid edge flicker.
+		camera.position_smoothing_enabled = false
+		var sw := maxi(16, int(round(vw)))
+		var sh := maxi(16, int(round(vh)))
+		var sx := clampi(floori(maxf(0.0, player.position.x) / float(sw)) * sw, 0, maxi(0, int(room.level.pxWid) - sw))
+		var sy := clampi(floori(maxf(0.0, player.position.y - 1.0) / float(sh)) * sh, 0, maxi(0, int(room.level.pxHei) - sh))
+		var cx := rw * 0.5 if rw <= float(sw) else float(sx) + float(sw) * 0.5
+		var cy := rh * 0.5 if rh <= float(sh) else float(sy) + float(sh) * 0.5
+		camera.position = Vector2(cx, cy)
+	else:
+		camera.position = player.position
+		camera.position_smoothing_enabled = not immediate
+		camera.position_smoothing_speed = 9.0
+	if immediate or mode != "follow":
+		camera.reset_smoothing()
+		camera.force_update_scroll()
 
 func mount_shader(id: int) -> void:
 	var mat := ShaderMaterial.new()
@@ -185,6 +238,7 @@ func mount_shader(id: int) -> void:
 		picture.material = mat
 
 func _process(_dt: float) -> void:
+	_update_camera(false)
 	if room == null or int(room.settings.shader_id) != 5 or not source.is_inside_tree():
 		return
 	if room.settings.mirror_y >= 0:

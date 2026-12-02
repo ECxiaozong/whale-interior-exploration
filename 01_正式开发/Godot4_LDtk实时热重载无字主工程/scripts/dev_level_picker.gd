@@ -33,6 +33,7 @@ var unlock_btn: Button
 var aim_btn: Button
 var puffer_btn: Button
 var zoom_btn: Button
+var cam_btn: Button
 var tune_btn: Button
 var copy_btn: Button
 var default_cfg: Dictionary = {}
@@ -134,6 +135,11 @@ func _ensure_ui() -> void:
 		refresh()
 	)
 	tools.add_child(zoom_btn)
+	cam_btn = _make_btn("镜头模式", func():
+		main_ref.cycle_camera_mode()
+		refresh()
+	)
+	tools.add_child(cam_btn)
 	tune_btn = _make_btn("手感调参", func():
 		tuning_mode = not tuning_mode
 		refresh()
@@ -217,6 +223,8 @@ func refresh() -> void:
 	aim_btn.text = "瞄准:鼠标左键" if p.mouse_aim else "瞄准:键盘8向"
 	puffer_btn.text = "河豚:可缓移" if p.puffer_can_walk else "河豚:禁平移"
 	zoom_btn.text = main_ref.ZOOM_LABELS[main_ref.zoom_index]
+	var eff_cam: String = main_ref.effective_camera_mode()
+	cam_btn.text = ("%s(%s)" % [main_ref.CAMERA_OVERRIDE_LABELS[main_ref.camera_override_index], eff_cam]) if main_ref.camera_override_index == 0 else main_ref.CAMERA_OVERRIDE_LABELS[main_ref.camera_override_index]
 	tune_btn.text = "返回选关" if tuning_mode else "手感调参"
 	tune_btn.modulate = Color(0.55, 0.92, 1.0) if tuning_mode else Color.WHITE
 
