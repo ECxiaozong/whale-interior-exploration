@@ -48,6 +48,8 @@ const EPS := 0.001
 @export var shrimp_unlocked := true
 @export var puffer_unlocked := false
 @export var octopus_unlocked := false
+var mouse_aim := false
+var puffer_can_walk := true
 
 var cfg: Dictionary
 var tile: float
@@ -138,6 +140,12 @@ func handle_action(event: InputEvent) -> void:
 		pad_trigger_down = true
 	elif event.is_action_released("wr_shoot"):
 		pad_trigger_down = false
+	elif mouse_aim and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var main_node := get_tree().current_scene
+		if main_node != null and main_node.has_method("mouse_aim_vector"):
+			var aim_dir: Vector2 = main_node.mouse_aim_vector(_center())
+			if aim_dir.length() > 0.05:
+				_shot_aim = aim_dir.normalized()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED:
@@ -405,7 +413,7 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 		if wet:
 			speed = 0.0 if inflated else float(cfg.water.walk_speed)
 		elif inflated:
-			speed = float(cfg.puffer.walk_speed)
+			speed = float(cfg.puffer.walk_speed) if puffer_can_walk else 0.0
 		velocity.x = x * speed * tile
 		if _pulse_left > 0:
 			velocity.x += _pulse_vx

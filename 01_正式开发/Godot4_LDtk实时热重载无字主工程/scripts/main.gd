@@ -60,6 +60,17 @@ func switch_world(world_file: String) -> void:
 	collected.clear()
 	watcher.watch(world_file)
 
+func mouse_aim_vector(origin_world: Vector2) -> Vector2:
+	if picture == null or source == null:
+		return Vector2.ZERO
+	var rect := picture.get_global_rect()
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return Vector2.ZERO
+	var uv := (picture.get_global_mouse_position() - rect.position) / rect.size
+	var vp_pos := uv * Vector2(source.size)
+	var world_mouse := source.get_canvas_transform().affine_inverse() * vp_pos
+	return world_mouse - origin_world
+
 func _load_world(snapshot: Dictionary) -> void:
 	var live := room != null
 	rooms = snapshot

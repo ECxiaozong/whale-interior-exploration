@@ -25,6 +25,7 @@ class Room:
         self.w, self.h = w, h
         self.wall = [0] * (w * h)
         self.fluid = [0] * (w * h)
+        self.fake = [0] * (w * h)
         self.objs = []
         self._oid = 1
         self.rect(0, 0, w, 1, 1); self.rect(0, h - 1, w, 1, 1)
@@ -39,6 +40,11 @@ class Room:
         for j in range(max(0, y), min(self.h, y + rh)):
             for i in range(max(0, x), min(self.w, x + rw)):
                 self.fluid[j * self.w + i] = val
+
+    def fakerect(self, x, y, rw, rh, val=1):
+        for j in range(max(0, y), min(self.h, y + rh)):
+            for i in range(max(0, x), min(self.w, x + rw)):
+                self.fake[j * self.w + i] = val
 
     def ent(self, kind, tx, ty, name="", w=16, h=16, **kwargs):
         oid = self._oid; self._oid += 1
@@ -69,13 +75,18 @@ class Room:
             dict(id=2, name="流体与风道", type="tilelayer", visible=True, opacity=0.78, x=0, y=0, width=self.w, height=self.h, data=fluid_data),
             dict(id=3, name="机关与实体", type="objectgroup", visible=True, opacity=1, x=0, y=0, draworder="topdown", objects=self.objs),
         ]
+        next_lid = 4
+        if any(self.fake):
+            fake_data = autotile(self.fake, self.w, self.h, groups, SafeSlots(wt))
+            layers.append(dict(id=4, name="伪装假墙", type="tilelayer", visible=True, opacity=1, x=0, y=0, width=self.w, height=self.h, data=fake_data))
+            next_lid = 5
         props = [
             build.prop("id", self.rid), build.prop("act", self.act), build.prop("bgm_track", self.bgm),
             build.prop("mirror_y", self.mirror_y), build.prop("shader_id", self.shader_id),
             build.prop("showcase_title", self.title), build.prop("showcase_goal", self.summary),
         ]
         return dict(compressionlevel=-1, height=self.h, width=self.w, infinite=False,
-                    nextlayerid=4, nextobjectid=self._oid, orientation="orthogonal", renderorder="right-down",
+                    nextlayerid=next_lid, nextobjectid=self._oid, orientation="orthogonal", renderorder="right-down",
                     tileheight=16, tilewidth=16, type="map", **build.VERSION, properties=props, tilesets=refs, layers=layers)
 
 
@@ -313,10 +324,10 @@ def group_knowledge_12_to_17_and_specials():
     out.append(r)
 
     # K14 隐藏无碰撞假墙与橘子微光线索
-    r = Room(c3, "K14", "K14_隐藏无碰撞假墙与橘子微光线索.tmj", "知识锁 K14：隐藏无碰撞假墙 + 橘子微光提示",
-             "右侧看似封死的墙面留有细微凹口与橘子微光线索，贴近穿入即可发现隐藏补给室/捷径（策划可用装饰层覆墙实现）。", act=1, shader_id=1)
-    r.rect(1, 14, 18, 3, 1); r.rect(19, 1, 2, 10, 1); r.rect(19, 14, 12, 3, 1)  # 19列11-13为假墙通道口
-    r.rect(21, 9, 10, 1, 1)
+    r = Room(c3, "K14", "K14_隐藏无碰撞假墙与橘子微光线索.tmj", "知识锁 K14：隐藏无碰撞假墙（伪装假墙层自动半透明！）",
+             "右侧墙口铺有「伪装假墙」图层：看起来像实墙但完全无碰撞，走过去自动半透明显露里面的隐藏橘子！", act=1, shader_id=1)
+    r.rect(1, 14, 18, 3, 1); r.rect(19, 1, 2, 10, 1); r.rect(19, 14, 12, 3, 1); r.rect(21, 9, 10, 1, 1)
+    r.fakerect(19, 10, 12, 4, 1)  # 无碰撞伪装假墙盖住右侧密室！
     r.ent("Spawn", 3, 13, "出生点", spawn_id="start")
     r.ent("Orange", 25, 13, "假墙内隐藏橘子1", orange_id="k14_1"); r.ent("Orange", 28, 13, "假墙内隐藏橘子2", orange_id="k14_2")
     out.append(r)

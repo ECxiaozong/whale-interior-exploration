@@ -41,6 +41,8 @@ static func wall_tile(grid: PackedInt32Array, width: int, cell: Vector2i, kind: 
 
 var terrain := TileMapLayer.new()
 var fluids := TileMapLayer.new()
+var fake_walls: TileMapLayer = null
+var fake_cells: Dictionary = {}
 var patterns: Dictionary = {}
 var solids: Array[Rect2] = []
 var acid_bounds: Array[Rect2] = []
@@ -56,6 +58,25 @@ static func collision(body: CollisionObject2D, size: Vector2, offset := Vector2.
 
 func configure(layer: Dictionary) -> void:
 	index_tiles()
+	if layer.__identifier == "FakeWall":
+		if fake_walls == null:
+			fake_walls = TileMapLayer.new()
+			fake_walls.name = "FakeWall"
+			fake_walls.tile_set = TILESET
+			fake_walls.collision_enabled = false
+			fake_walls.z_index = 2
+			add_child(fake_walls)
+		fake_walls.position = Vector2(layer.get("__pxTotalOffsetX",0), layer.get("__pxTotalOffsetY",0))
+		var fw := int(layer.__cWid)
+		var fgrid := PackedInt32Array(layer.intGridCsv)
+		for i in fgrid.size():
+			var k := fgrid[i]
+			if k == 0:
+				continue
+			var pos := Vector2i(i % fw, floori(float(i) / fw))
+			fake_walls.set_cell(pos, 0, wall_tile(fgrid, fw, pos, k))
+			fake_cells[pos] = true
+		return
 	var ground: bool = layer.__identifier == "Terrain"
 	var tiles := terrain if ground else fluids
 	tiles.name = "Terrain" if ground else "Fluids"

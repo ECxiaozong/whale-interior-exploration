@@ -12,6 +12,8 @@ var panel: PanelContainer
 var world_bar: HBoxContainer
 var room_grid: GridContainer
 var unlock_btn: Button
+var aim_btn: Button
+var puffer_btn: Button
 var active_world_path := ""
 var is_open := false
 
@@ -94,11 +96,21 @@ func _ensure_ui() -> void:
 		refresh()
 	)
 	tools.add_child(unlock_btn)
-	tools.add_child(_make_btn("重置本房 (R)", func():
+	aim_btn = _make_btn("瞄准模式", func():
+		main_ref.player.mouse_aim = not main_ref.player.mouse_aim
+		refresh()
+	)
+	tools.add_child(aim_btn)
+	puffer_btn = _make_btn("河豚平移", func():
+		main_ref.player.puffer_can_walk = not main_ref.player.puffer_can_walk
+		refresh()
+	)
+	tools.add_child(puffer_btn)
+	tools.add_child(_make_btn("重置(R)", func():
 		close_picker()
 		main_ref.enter(main_ref.current, main_ref.entry)
 	))
-	tools.add_child(_make_btn("关闭 (Tab / F1)", close_picker))
+	tools.add_child(_make_btn("关闭(Tab)", close_picker))
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -157,7 +169,9 @@ func refresh() -> void:
 
 	var p = main_ref.player
 	var all_on: bool = p.shrimp_unlocked and p.puffer_unlocked and p.octopus_unlocked
-	unlock_btn.text = "三能力: 已全开 (点击关闭)" if all_on else "三能力: 正常进度 (点我全开)"
+	unlock_btn.text = "三能力:全开" if all_on else "三能力:正常"
+	aim_btn.text = "瞄准:鼠标左键" if p.mouse_aim else "瞄准:键盘8向"
+	puffer_btn.text = "河豚:可缓移" if p.puffer_can_walk else "河豚:禁平移"
 
 	for c in room_grid.get_children():
 		c.queue_free()

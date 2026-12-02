@@ -91,7 +91,7 @@ func build(data: Dictionary, hero, oranges: Dictionary) -> void:
 	add_child(backdrop)
 	add_child(grid)
 	for layer in data.layerInstances:
-		if layer.__identifier in ["Terrain","Fluids"]:
+		if layer.__identifier in ["Terrain","Fluids","FakeWall"]:
 			grid.configure(layer)
 		elif layer.__identifier == "Entities":
 			var offset := Vector2(layer.get("__pxTotalOffsetX",0),layer.get("__pxTotalOffsetY",0))
@@ -205,15 +205,24 @@ func on_shot(target: Object, _point: Vector2) -> void:
 	if target.is_in_group("brittle_rock"):
 		grid.shatter(target)
 		player.sound("shrimp_break_rock")
-	elif target.get_meta("kind","") in ["Salt","PurpleCandle"]:
+	elif target.get_meta("kind","") == "Salt":
 		var f: Dictionary = target.get_meta("fields")
 		channels[str(f.channel)] = true
-		if target.get_meta("kind") == "Salt":
-			disable(target)
-			player.sound("salt_dissolve")
-		else:
-			target.get_node("Art").region_rect.position.x = 16
-			player.sound("shrimp_ignite_candle")
+		disable(target)
+		player.sound("salt_dissolve")
+	elif target.get_meta("kind","") == "PurpleCandle":
+		var f: Dictionary = target.get_meta("fields")
+		var ch := str(f.channel)
+		target.set_meta("lit", true)
+		target.get_node("Art").region_rect.position.x = 16
+		player.sound("shrimp_ignite_candle")
+		var all_lit := true
+		for candle in by_kind.get("PurpleCandle", []):
+			if str(candle.get_meta("fields").channel) == ch and not bool(candle.get_meta("lit", false)):
+				all_lit = false
+				break
+		if all_lit:
+			channels[ch] = true
 
 func on_anchor(anchor: PhysicsBody2D, _dir: Vector2) -> void:
 	var f: Dictionary = anchor.get_meta("fields")
@@ -255,7 +264,18 @@ func spawn_ghost(speed: float) -> void:
 		ghost.chase_sign = -1
 	add_child(ghost)
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	if is_instance_valid(player) and grid.fake_walls != null and not grid.fake_cells.is_empty():
+		var c := Vector2i(floori(player.position.x / 16.0), floori((player.position.y - 8.0) / 16.0))
+		var inside := false
+		for dx in [-1, 0, 1]:
+			for dy in [-1, 0, 1]:
+				if grid.fake_cells.has(c + Vector2i(dx, dy)):
+					inside = true
+					break
+			if inside:
+				break
+		grid.fake_walls.modulate.a = move_toward(grid.fake_walls.modulate.a, 0.25 if inside else 1.0, dt * 4.5)
 	if not is_instance_valid(backdrop) or not level.has("pxHei"):
 		return
 	var cam := get_viewport().get_camera_2d()

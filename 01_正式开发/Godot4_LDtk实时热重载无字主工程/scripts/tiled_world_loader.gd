@@ -1,6 +1,6 @@
 extends "res://scripts/world_room_format.gd"
 ## Convert Tiled's room-local rectangles and GIDs before the game sees a snapshot.
-const LAYER_NAMES := {"地形墙体": "Terrain", "流体与风道": "Fluids", "机关与实体": "Entities"}
+const LAYER_NAMES := {"地形墙体": "Terrain", "流体与风道": "Fluids", "机关与实体": "Entities", "伪装假墙": "FakeWall"}
 
 # A native Tiled save may retain only the displayed class on an object.
 const ENTITY_CLASSES := {
@@ -147,7 +147,7 @@ static func convert_room(entry: Dictionary, map: Dictionary, meta: Dictionary, g
 		if not src is Dictionary:
 			return {}
 		var name_: Variant = src.get("class")
-		if name_ not in ["Entities", "Terrain", "Fluids"]:
+		if name_ not in ["Entities", "Terrain", "Fluids", "FakeWall"]:
 			name_ = LAYER_NAMES.get(src.get("name"))
 		if name_ == null:
 			continue
@@ -162,14 +162,15 @@ static func convert_room(entry: Dictionary, map: Dictionary, meta: Dictionary, g
 			if src.get("type") != "tilelayer" or not src.get("data") is Array or src.data.size() != int(map.width)*int(map.height):
 				return {}
 			layer.__type = "IntGrid"
+			var gid_table: Dictionary = gids["Terrain"] if name_ == "FakeWall" else gids[name_]
 			var csv := []
 			for raw in src.data:
 				if not integer(raw) or raw < 0 or raw > 0xffffffff:
 					return {}
 				var gid := int(raw) & 0x1FFFFFFF
-				if not gids[name_].has(gid):
+				if not gid_table.has(gid):
 					return {}
-				csv.append(gids[name_][gid])
+				csv.append(gid_table[gid])
 			layer.intGridCsv = csv
 		room.layerInstances.append(layer)
 	return room if valid_level(room) else {}
