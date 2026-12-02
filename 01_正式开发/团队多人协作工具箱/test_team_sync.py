@@ -256,7 +256,9 @@ class TeamTests(unittest.TestCase):
 
     def test_launchers_claims_and_doctor(self):
         launchers = sorted(HERE.glob("*.command"))
-        self.assertEqual([p.name[:2] for p in launchers], ["01", "02", "03", "04"])
+        numbered = [p for p in launchers if p.name[:2].isdigit()]
+        self.assertEqual([p.name[:2] for p in numbered], ["01", "02", "03", "04"])
+        self.assertGreaterEqual(len(launchers), 7)
         for path in launchers:
             self.assertTrue(os.access(path, os.X_OK), path)
             self.invoke(self.base, "zsh", "-n", path)
