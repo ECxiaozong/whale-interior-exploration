@@ -24,21 +24,23 @@
    - `正式关卡/0x_第x幕/*.tmj` 距工程根为 **2 层** → 8 套瓦片集 `source` 必须是 **`../../tilesets/<图集名>.tsj`**；
    - 不要把 `.tmj` 放在 `正式关卡/` 根层或 3 层深目录，否则会报找不到 `.tsj`！
 3. **必备 3 图层 + 可选 1 图层（中文名精确匹配）**：
-   - `地形墙体`（`tilelayer`）：使用 `墙面2x2材质.tsj`（1=硬骨、2=脆岩、3=柔肉、4=黏液、5=单向骨台、6=封口门牙）；
+   - `地形墙体`（`tilelayer`）：使用 `墙面2x2材质.tsj`（1=硬骨、2=可碎脆岩、3=柔肉、4=黏液、5=单向骨台、6=封口门牙、7=不碎光滑硬壁（`hard_smooth`，虾炮强反冲，章鱼吸不住，永不碎裂））；
    - `流体与风道`（`tilelayer`）：使用 `流体与风道.tsj`（1=清水、2=胃酸、3=上升风、4=向左风、5=向右风、6=镜面水）；
    - `机关与实体`（`objectgroup`）：所有机关/道具对象须严格沿用 `templates/*.tj` 的中英文 `type`/`class` 与 `properties`；
    - **`伪装假墙`**（可选 `tilelayer`，K14 隐藏假墙）：使用 `墙面2x2材质.tsj` 绘制，进 Godot 后**无碰撞且主角靠近自动半透明露出内部密室**！
 4. **必备房间自定义属性（`map.properties`）**：
    - `id`（字符串，**全 `.world` 唯一**，如 `"A1_02"`）、`act`（1–6）、`bgm_track`（如 `"act1_mouth"`）、`shader_id`（1–8）、`mirror_y`（常规 `-1`，大脑镜像房填水平轴格数如 `12`）；
+   - **`dark_room`**（可选布尔，默认 `false`）：设为 `true` 开启暗室，每次开虾炮时枪口闪光照亮房间 0.55 秒。
    - **`camera_mode`**（可选字符串，默认 `"auto"`）：
      - `"lock"`：**单屏锁死**（`32×18` 谜题房标配，视野=谜题边界，鼓励扫屏找秘密）；
      - `"snap"`：**Öoo 式屏格硬切**（大溶洞按 `32×18` 整数倍瞬切，带 `y-1` 边界防抖偏置）；
      - `"follow"`：**平滑跟随**（长廊奔跑、风道冲刺、第六幕鲸魂追逐专用）；
      - `"auto"`：≤1 屏自动 `lock`，>1 屏自动 `follow`。
 5. **关键机关联动规范**：
-   - **压力板连闸门**：压力板 `channel` 与闸门 `channel` 保持一致，`linked_gate_id` 填闸门对象 `id`，闸门 `requires_plates` 填所需压板数（1 或 2）；
-   - **多盏紫烛开门（K12）**：同一 `channel` 的多盏 `PurpleCandle` **必须全部被虾光点亮**才会开启同 `channel` 的 `Gate`（`requires_plates=0`）；
-   - **盐块溶胃酸（K9）** / **拔重锚（K17）**：`Salt`↔`AcidRaft`、`HeavyAnchor`↔`Gate` 通过相同 `channel` 联动；
+   - **压力板连闸门**：压力板 `channel` 与闸门 `channel` 保持一致，`linked_gate_id` 填闸门对象 `id`，闸门 `requires_plates` 填所需压板数（1 或 2）。`PressurePlate` 可设 `hold_seconds`，指定松开后保持触发的秒数。
+   - **多盏紫烛开门（K12）**：`PurpleCandle` 无碰撞，在距烛 ≤1.6 格处开虾炮即可用枪口闪光点亮。同一 `channel` 的紫烛**全部点亮**后才开启同频道的 `Gate`（`requires_plates=0`）。
+   - **盐块溶胃酸（K9）**：`Salt` 必须推入胃酸池才会溶解并启动同 `channel` 的 `AcidRaft`，酸筏可设 `vertical=true` 垂直抬升。
+   - **弹性骨栓与拔重锚（K17）**：单章鱼即可拔出弹性骨栓 `LoosePlug`；`HeavyAnchor` 与 `Gate` 通过相同 `channel` 联动。
    - **两间房连通**：挖开相邻共墙（至少 3 格高）+ 放 `ExitDoor`（填 `target_room`、`target_spawn`、`direction`）+ 对面房放对应 `Spawn`。
 6. **地图设计黄金法则（Öoo × Animal Well 实测提炼，拒绝 1 格薄框方盒！）**：
    - **实心岩体雕洞（减法画图，而非 1 格薄框加法！）**：先刷厚实外墙（3–5 格厚、带自然拱顶与凹凸起伏）再用橡皮「挖洞」，**标准谜题房开放面积控制在 25%–40%**（大厅/Boss 房 50%–60%），参考样板 `正式关卡/01_第一幕_口腔/A1_01.tmj`（37.5% 开放）。厚岩体天然形成幽闭体腔，也是藏 K14 假墙的最佳载体。
@@ -57,6 +59,7 @@
      - 严禁建刚好 3 / 6 / 8 格的临界台。
    - 新建房间后将其条目（`fileName`、`x`、`y`、`width`、`height`）加入 `正式关卡/正式大世界.world`，确保零重叠。
 7. **改完必须自检**：
+   - 从仓库根目录运行房间设计体检 `python3 01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_room_design.py --strict`（设计警告也计为失败），工程总检运行 `python3 01_正式开发/团队多人协作工具箱/doctor_all.py`。
    - 校验正式大世界格式：运行 `python3 -c 'import sys; from pathlib import Path; sys.path.insert(0, "01_正式开发/Godot4_LDtk实时热重载无字主工程"); import validate_ldtk_godot as v; v.check_tiled_world(Path("01_正式开发/Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"), required_rooms=False)'`
    - 若改动了 Godot 代码或示例大世界，必须跑全套验收：
      - `python3 "01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_tiled_world.py" --要求可步行接缝`

@@ -280,8 +280,8 @@
         <thead><tr><th style="width:90px;">步骤</th><th>操作要点</th></tr></thead>
         <tbody>
           <tr><td><strong>第 1 步</strong></td><td>直接复制同幕样板房（如 <code>01_第一幕_口腔/A1_01.tmj</code>）重命名为 <code>A1_02.tmj</code>，8 套瓦片集路径自动保持 <code>../../tilesets/*.tsj</code>。</td></tr>
-          <tr><td><strong>第 2 步</strong></td><td>点击 <code>地图 → 地图属性</code>，修改唯一 <code>id</code>、<code>act</code>、<code>bgm_track</code>、<code>shader_id</code>、<code>mirror_y</code>（常规 <code>-1</code>）与 <code>camera_mode</code>（<code>lock</code>/<code>snap</code>/<code>follow</code>）。</td></tr>
-          <tr><td><strong>第 3 步</strong></td><td>先铺 3–5 格厚实外墙，再用橡皮雕洞（25%–40% 开放面积），从 <code>常用预设模板/</code> 拖入机关，并在共墙处挖开 ≥3 格门洞 + 配对 <code>ExitDoor</code> / <code>Spawn</code>。</td></tr>
+          <tr><td><strong>第 2 步</strong></td><td>点击 <code>地图 → 地图属性</code>，修改唯一 <code>id</code>、<code>act</code>、<code>bgm_track</code>、<code>shader_id</code>、<code>mirror_y</code>（常规 <code>-1</code>）与 <code>camera_mode</code>（<code>lock</code>/<code>snap</code>/<code>follow</code>），暗室设 <code>dark_room=true</code>，开虾炮可照亮房间 0.55 秒。</td></tr>
+          <tr><td><strong>第 3 步</strong></td><td>先铺 3–5 格厚实外墙，再用橡皮雕洞（25%–40% 开放面积），从 <code>常用预设模板/</code> 拖入机关，并在共墙处挖开 ≥3 格门洞 + 配对 <code>ExitDoor</code> / <code>Spawn</code>。7=不碎光滑硬壁，可供虾炮强反冲，章鱼吸不住。压板松开后的保持秒数用 <code>hold_seconds</code>，酸筏垂直抬升用 <code>vertical=true</code>。</td></tr>
           <tr><td><strong>第 4 步</strong></td><td>把新房间注册进 <code>正式关卡/正式大世界.world</code>（确保零重叠），在 Tiled 里按 <code>Cmd/Ctrl+S</code> 保存，Godot 0.15 秒实时热重载验收！</td></tr>
         </tbody>
       </table>
@@ -299,7 +299,7 @@
       <li><span class="chk-box">✓</span><span><strong>密度红线达标：</strong>1 屏 1 核心决策点，安全落脚 ≤ 1 屏，75% 钥匙锁同/邻屏。</span></li>
       <li><span class="chk-box">✓</span><span><strong>假墙必有回报：</strong>用了 <code>伪装假墙</code> 就必须藏橘子或跨幕捷径，不画空假墙。</span></li>
       <li><span class="chk-box">✓</span><span><strong>工程路径无误：</strong>瓦片集 <code>../../tilesets/*.tsj</code>，<code>id</code> 唯一，已写入 <code>正式大世界.world</code>。</span></li>
-      <li><span class="chk-box">✓</span><span><strong>校验与提交规范：</strong>本地热重载跑通、世界校验零报错，Commit 按「英文前缀 + 中文说明」。</span></li>
+      <li><span class="chk-box">✓</span><span><strong>校验与提交规范：</strong>热重载与世界校验通过，在 Tiled 工程目录运行 <code>python3 validate_room_design.py --strict</code> 通过后，按「英文前缀 + 中文说明」提交。</span></li>
     </ul>
   </section>
 </main>
