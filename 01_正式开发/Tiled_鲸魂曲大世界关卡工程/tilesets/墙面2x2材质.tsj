@@ -3452,18 +3452,24 @@
     },
     {
       "id": 199,
-      "type": "黏液",
-      "class": "黏液",
+      "type": "不碎光滑硬壁",
+      "class": "不碎光滑硬壁",
       "properties": [
         {
           "name": "terrain_kind",
           "type": "int",
-          "value": 4
+          "value": 7
         },
         {
           "name": "说明",
           "type": "string",
-          "value": "黏液的自动接边图块"
+          "value": "虾炮反冲五格，墙体不碎，章鱼无法吸附"
+        }
+      ],
+      "animation": [
+        {
+          "tileid": 120,
+          "duration": 1000
         }
       ]
     }
@@ -5986,19 +5992,6 @@
         },
         {
           "tileid": 198,
-          "wangid": [
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1
-          ]
-        },
-        {
-          "tileid": 199,
           "wangid": [
             1,
             1,

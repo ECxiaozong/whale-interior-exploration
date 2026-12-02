@@ -19,7 +19,8 @@ ART = ROOT / "02_权威美术与音频资产/场景瓦片与视差背景包"
 BLUEPRINT = ROOT / "04_策划文档与会议纪要/完整关卡策划蓝图/rooms_blueprint.json"
 ATLAS = ("tilesets/wall_2x2_autotile_sheet.png", "tilesets/fluid_water_acid_sheet.png", "props/props_sheet.png")
 SETS = ("墙面2x2材质", "流体与风道", "机关道具", "主角与形态参考", "NPC与Boss精灵", "主角像素帧", "NPC与Boss图集", "特效与UI图标")
-WALL = ("硬骨墙", "脆岩", "柔肉", "黏液", "单向骨台", "封口门牙")
+WALL = ("硬骨墙", "脆岩", "柔肉", "黏液", "单向骨台", "封口门牙", "不碎光滑硬壁")
+SMOOTH_WALL_SLOT = 199  # 手绘瓦片，固定 GID 200；不参加 LDtk 六套自动接边。
 FLUID = ("清水", "胃酸", "上升风", "向左风", "向右风", "镜面水")
 NAMES = dict(Spawn="出生点", ExitDoor="出口", Crate="骨箱", Plate="压力板", Gate="闸门",
              Orange="橘子", Altar="祭坛", Spike="尖刺", HeavyAnchor="重锚", Spirit="动物灵",
@@ -107,7 +108,7 @@ def wall_set(groups, levels):
     # 四套原画各有 47 种接边。剩余 12 个实存格可作为同图异义的单帧瓦片。
     lookup = {(k, a):a for k, a in masks if k <= 4}
     used = set(lookup.values())
-    free = iter(sorted(set(range(sheet["tilecount"])) - used))
+    free = iter(sorted(set(range(sheet["tilecount"])) - used - {SMOOTH_WALL_SLOT}))
     specials = set()
     for level in levels.values():
         layer = next(l for l in level["layerInstances"] if l["__identifier"] == "Terrain")
@@ -123,13 +124,13 @@ def wall_set(groups, levels):
             raise ValueError("图集备用格不足以保留新增的特殊材质图形") from None
     colors = ("#dfdcc0", "#89b9dc", "#d37987", "#8fa576", "#d1b788", "#f1baac")
     sheet["tiles"], sheet["wangsets"] = [], []
-    occupied = set(lookup.values())
+    occupied = set(lookup.values()) | {SMOOTH_WALL_SLOT}
     for slot in sorted(set(range(sheet["tilecount"])) - occupied):
         x, y = slot % 20, slot // 20
         kind = ((1, 3), (2, 4))[y//5][x//10]
         lookup[kind, slot] = slot
         masks[kind, slot] = [1]*8
-    for kind, name in enumerate(WALL, 1):
+    for kind, name in enumerate(WALL[:len(groups)], 1):
         tiles = []
         for (k, art), slot in sorted(lookup.items()):
             if k == kind:
@@ -138,6 +139,8 @@ def wall_set(groups, levels):
         icon = next((t["tileid"] for t in tiles if all(t["wangid"])), tiles[0]["tileid"])
         sheet["wangsets"].append(dict(name=name, type="mixed", tile=icon,
             colors=[dict(name=name, color=colors[kind-1], probability=1, tile=icon)], wangtiles=tiles))
+    sheet["tiles"].append(tile_meta(SMOOTH_WALL_SLOT, WALL[6], "terrain_kind", 7,
+                                    "虾炮反冲五格，墙体不碎，章鱼无法吸附", 120))
     sheet["tiles"].sort(key=lambda t:t["id"])
     return sheet, lookup
 
