@@ -25,9 +25,28 @@ def require(ok,msg):
     if not ok:raise ValueError(msg)
 def tile(im,x,y):
     return im.crop((16*x,16*y,16*x+16,16*y+16))
+
+def check_decor_slices(sheet):
+    meta = json.loads((ROOT / 'props/extra_props_decor_sheet.json').read_text(encoding='utf-8'))
+    require(meta['tile_px'] == 16 and meta['sheet_size'] == list(sheet.size), 'decor sheet metadata')
+    alpha = sheet.getchannel('A')
+    remaining = alpha.copy()
+    occupied = Image.new('1', sheet.size)
+    for name, (x, y, w, h) in meta['sprites'].items():
+        require(all(type(v) is int and v % 16 == 0 for v in (x, y, w, h)), name + ' grid')
+        require(w > 0 and h > 0 and 0 <= x <= sheet.width-w and 0 <= y <= sheet.height-h, name + ' rect')
+        box = (x, y, x+w, y+h)
+        require(not occupied.crop(box).getbbox(), name + ' overlap')
+        require(alpha.crop(box).getbbox(), name + ' blank')
+        occupied.paste(1, box)
+        remaining.paste(0, box)
+    require(not remaining.getbbox(), '装饰图集含未登记的可见像素')
+    return len(meta['sprites'])
+
 def static_checks(results):
     sizes={'tilesets/wall_2x2_autotile_sheet.png':(320,160),'tilesets/fluid_water_acid_sheet.png':(80,32),
-           'props/props_sheet.png':(256,64),'source/organ_relief.png':(480,192),
+           'props/props_sheet.png':(256,64),'props/extra_props_decor_sheet.png':(160,96),
+           'source/organ_relief.png':(480,192),
            '00_瓦片与视差总览检视图.png':(1920,1080)}
     for act in ACTS:
         for depth in ('far','mid','near'): sizes[f'parallax/{act}/bg_{depth}.png']=(320,180)
@@ -52,6 +71,8 @@ def static_checks(results):
                 hidden=im.getchannel('A').point(lambda a:255 if a==0 else 0)
                 require(Image.composite(rgb,Image.new('RGB',im.size),hidden).getbbox() is None,path+' hidden RGB')
     results.append(f'{len(sizes)} 张 PNG 全部通过签名、完整解码、RGBA、尺寸和透明底检查。')
+    decor_count = check_decor_slices(images['props/extra_props_decor_sheet.png'])
+    results.append(f'装饰图集的 {decor_count} 个切片均按 16 px 网格对齐，互不重叠，覆盖全部可见像素。')
     for act in ACTS:
         for layer in ('far','mid','near'):
             im=images[f'parallax/{act}/bg_{layer}.png']
