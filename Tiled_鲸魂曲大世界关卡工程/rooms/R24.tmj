@@ -971,7 +971,7 @@
         0,
         0,
         119,
-        119,
+        115,
         0,
         0,
         0,
@@ -1010,8 +1010,7 @@
         0,
         0,
         0,
-        119,
-        119,
+        115,
         0,
         0,
         0,
@@ -1050,8 +1049,6 @@
         0,
         0,
         0,
-        119,
-        119,
         0,
         0,
         0,
@@ -1090,8 +1087,6 @@
         0,
         0,
         0,
-        119,
-        119,
         0,
         0,
         0,
@@ -1130,8 +1125,16 @@
         0,
         0,
         0,
-        119,
-        117,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        29,
+        27,
+        116,
         139,
         139,
         139,
@@ -1164,13 +1167,10 @@
         139,
         139,
         139,
-        139,
-        139,
-        139,
-        139,
-        139,
-        139,
-        138
+        137,
+        6,
+        29,
+        27
       ]
     },
     {
@@ -2319,12 +2319,13 @@
       "draworder": "topdown",
       "objects": [
         {
+          "gid": 769,
           "id": 24001,
           "name": "出生点",
           "class": "出生点",
           "type": "Spawn",
           "x": 64.0,
-          "y": 414.0,
+          "y": 430.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2338,12 +2339,13 @@
           ]
         },
         {
+          "gid": 901,
           "id": 24002,
           "name": "深渊巨眼",
           "class": "深渊巨眼",
           "type": "AbyssalEye",
           "x": 200.0,
-          "y": 276.0,
+          "y": 292.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2361,10 +2363,10 @@
           "name": "出口→R25",
           "class": "出口",
           "type": "ExitDoor",
-          "x": 606.0,
-          "y": 414.0,
+          "x": 624,
+          "y": 384,
           "width": 16,
-          "height": 16,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -2390,10 +2392,10 @@
           "name": "出口→R23",
           "class": "出口",
           "type": "ExitDoor",
-          "x": 18.0,
-          "y": 414.0,
+          "x": 0,
+          "y": 384,
           "width": 16,
-          "height": 16,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -2415,12 +2417,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 24005,
           "name": "出生点（来自R23）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 64.0,
-          "y": 414.0,
+          "x": 16,
+          "y": 432,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2434,12 +2437,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 24006,
           "name": "出生点（来自R25）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 560.0,
-          "y": 414.0,
+          "x": 608,
+          "y": 432,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2467,6 +2471,26 @@
     {
       "firstgid": 513,
       "source": "../tilesets/机关道具.tsj"
+    },
+    {
+      "firstgid": 769,
+      "source": "../tilesets/主角与形态参考.tsj"
+    },
+    {
+      "firstgid": 897,
+      "source": "../tilesets/NPC与Boss精灵.tsj"
+    },
+    {
+      "firstgid": 1025,
+      "source": "../tilesets/主角像素帧.tsj"
+    },
+    {
+      "firstgid": 1281,
+      "source": "../tilesets/NPC与Boss图集.tsj"
+    },
+    {
+      "firstgid": 1537,
+      "source": "../tilesets/特效与UI图标.tsj"
     }
   ],
   "nextlayerid": 4,

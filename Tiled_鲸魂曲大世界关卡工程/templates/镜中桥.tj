@@ -1,0 +1,21 @@
+{
+  "type": "template",
+  "object": {
+    "name": "镜中桥",
+    "type": "镜中桥",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "width_tiles",
+        "type": "int",
+        "value": 6
+      }
+    ],
+    "gid": 11
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../tilesets/机关道具.tsj"
+  }
+}

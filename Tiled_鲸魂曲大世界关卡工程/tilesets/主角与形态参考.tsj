@@ -1,0 +1,72 @@
+{
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "type": "tileset",
+  "name": "主角与形态参考",
+  "columns": 0,
+  "objectalignment": "bottomleft",
+  "grid": {
+    "orientation": "orthogonal",
+    "width": 1,
+    "height": 1
+  },
+  "tiles": [
+    {
+      "id": 0,
+      "type": "河马",
+      "image": "../assets/tiled_entity_icons.png",
+      "imagewidth": 416,
+      "imageheight": 32,
+      "x": 320,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "河豚形态",
+      "image": "../assets/tiled_entity_icons.png",
+      "imagewidth": 416,
+      "imageheight": 32,
+      "x": 352,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚形态"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "章鱼帽",
+      "image": "../assets/tiled_entity_icons.png",
+      "imagewidth": 416,
+      "imageheight": 32,
+      "x": 384,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼帽"
+        }
+      ]
+    }
+  ],
+  "tilecount": 3,
+  "tilewidth": 32,
+  "tileheight": 32
+}

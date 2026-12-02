@@ -1,0 +1,1638 @@
+{
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "type": "tileset",
+  "name": "NPC与Boss图集",
+  "columns": 0,
+  "objectalignment": "bottomleft",
+  "grid": {
+    "orientation": "orthogonal",
+    "width": 1,
+    "height": 1
+  },
+  "tiles": [
+    {
+      "id": 0,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 64,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 96,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 64,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 96,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 64,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 96,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 64,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 96,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "虾灵",
+      "image": "../assets/shrimp_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾灵"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 64,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 96,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 64,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 96,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 64,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 96,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 64,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 96,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "type": "河豚灵",
+      "image": "../assets/puffer_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚灵"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 64,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 96,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 64,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 96,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 64,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 96,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 64,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 96,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 0,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "type": "章鱼灵",
+      "image": "../assets/octopus_spirit_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 160,
+      "x": 32,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼灵"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 0,
+      "y": 0,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 96,
+      "y": 0,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 192,
+      "y": 0,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 288,
+      "y": 0,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 384,
+      "y": 0,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 480,
+      "y": 0,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 0,
+      "y": 64,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 96,
+      "y": 64,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 192,
+      "y": 64,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 288,
+      "y": 64,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 0,
+      "y": 128,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 96,
+      "y": 128,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 192,
+      "y": 128,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 288,
+      "y": 128,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 0,
+      "y": 192,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 96,
+      "y": 192,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 192,
+      "y": 192,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 288,
+      "y": 192,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "type": "深渊眼窝",
+      "image": "../assets/abyss_eye_socket.png",
+      "imagewidth": 64,
+      "imageheight": 40,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 40,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "深渊眼窝"
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 16,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 32,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 48,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 0,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 16,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 32,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 48,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 0,
+      "y": 32,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 16,
+      "y": 32,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 32,
+      "y": 32,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 48,
+      "y": 32,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 0,
+      "y": 48,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 16,
+      "y": 48,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 32,
+      "y": 48,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 48,
+      "y": 48,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "type": "深渊瞳孔",
+      "image": "../assets/abyss_eye_pupil.png",
+      "imagewidth": 16,
+      "imageheight": 16,
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "深渊瞳孔"
+        }
+      ]
+    }
+  ],
+  "tilecount": 90,
+  "tilewidth": 96,
+  "tileheight": 64
+}

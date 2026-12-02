@@ -17,12 +17,17 @@ def contact(a,b):
     return (dx==0 and dy>0) or (dy==0 and dx>0)
 
 
+def center(obj):
+    middle = obj["height"]/2
+    return obj["x"]+obj["width"]/2, obj["y"]+(-middle if "gid" in obj else middle)
+
+
 def ports(maps):
     spawns, exits = {}, []
     for rid, room in maps.items():
         for obj in room["layers"][2]["objects"]:
             p = properties(obj)
-            xy = (obj["x"]+obj["width"]/2, obj["y"]+obj["height"]/2)
+            xy = center(obj)
             if obj["type"] == "Spawn":
                 spawns[rid,p["spawn_id"]] = xy
             elif obj["type"] == "ExitDoor":

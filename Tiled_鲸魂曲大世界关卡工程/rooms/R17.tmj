@@ -697,7 +697,7 @@
         0,
         0,
         19,
-        19,
+        15,
         0,
         0,
         0,
@@ -734,8 +734,7 @@
         0,
         0,
         0,
-        19,
-        19,
+        15,
         0,
         0,
         0,
@@ -772,8 +771,6 @@
         0,
         0,
         0,
-        19,
-        19,
         0,
         0,
         0,
@@ -810,8 +807,6 @@
         0,
         0,
         0,
-        19,
-        19,
         0,
         0,
         0,
@@ -848,8 +843,13 @@
         0,
         0,
         0,
-        19,
-        17,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        16,
         39,
         39,
         39,
@@ -886,7 +886,7 @@
         39,
         39,
         39,
-        38
+        37
       ]
     },
     {
@@ -1751,12 +1751,13 @@
       "draworder": "topdown",
       "objects": [
         {
+          "gid": 769,
           "id": 17001,
           "name": "出生点",
           "class": "出生点",
           "type": "Spawn",
           "x": 64.0,
-          "y": 318.0,
+          "y": 334.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1770,12 +1771,13 @@
           ]
         },
         {
+          "gid": 513,
           "id": 17002,
           "name": "尖刺",
           "class": "尖刺",
           "type": "Spike",
           "x": 392.0,
-          "y": 216.0,
+          "y": 232.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1789,12 +1791,13 @@
           ]
         },
         {
+          "gid": 513,
           "id": 17003,
           "name": "尖刺",
           "class": "尖刺",
           "type": "Spike",
           "x": 448.0,
-          "y": 216.0,
+          "y": 232.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1812,10 +1815,10 @@
           "name": "出口→R18",
           "class": "出口",
           "type": "ExitDoor",
-          "x": 574.0,
-          "y": 318.0,
+          "x": 592,
+          "y": 288,
           "width": 16,
-          "height": 16,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -1837,12 +1840,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 17005,
           "name": "出生点（来自R16）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 64.0,
-          "y": 318.0,
+          "x": 16,
+          "y": 336,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1856,12 +1860,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 17006,
           "name": "出生点（来自R18）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 528.0,
-          "y": 318.0,
+          "x": 576,
+          "y": 336,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1875,12 +1880,13 @@
           ]
         },
         {
+          "gid": 904,
           "id": 17007,
           "name": "祭坛",
           "class": "祭坛",
           "type": "Altar",
           "x": 186.0,
-          "y": 320.0,
+          "y": 336.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1899,12 +1905,13 @@
           ]
         },
         {
+          "gid": 899,
           "id": 17008,
           "name": "动物灵",
           "class": "动物灵",
           "type": "Spirit",
           "x": 259.0,
-          "y": 320.0,
+          "y": 336.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1937,6 +1944,26 @@
     {
       "firstgid": 513,
       "source": "../tilesets/机关道具.tsj"
+    },
+    {
+      "firstgid": 769,
+      "source": "../tilesets/主角与形态参考.tsj"
+    },
+    {
+      "firstgid": 897,
+      "source": "../tilesets/NPC与Boss精灵.tsj"
+    },
+    {
+      "firstgid": 1025,
+      "source": "../tilesets/主角像素帧.tsj"
+    },
+    {
+      "firstgid": 1281,
+      "source": "../tilesets/NPC与Boss图集.tsj"
+    },
+    {
+      "firstgid": 1537,
+      "source": "../tilesets/特效与UI图标.tsj"
     }
   ],
   "nextlayerid": 4,

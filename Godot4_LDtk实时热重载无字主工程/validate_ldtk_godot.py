@@ -30,7 +30,8 @@ ENTITY_FIELDS = {
 }
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
 MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "LDTK_EXTERNAL_HOT_RELOAD_PASS",
-           "TILED_HOT_RELOAD_PASS", "GODOT_LDTK_WORDLESS_PASS")
+           "TILED_HOT_RELOAD_PASS", "TILED_TILE_OBJECT_COORDS_PASS",
+           "SEAMLESS_DOORWAY_WALK_PASS", "GODOT_LDTK_WORDLESS_PASS")
 
 
 def require(condition, message):
@@ -320,12 +321,15 @@ def check_tiled_world(path, required_rooms=()):
             source = (room_path.parent / ref["source"]).resolve()
             if source not in materials:
                 kinds = {"Terrain": set(), "Fluids": set()}
-                for tile in read(source).get("tiles", []):
+                # Atlases can omit tiles entirely. Image collections can have sparse IDs.
+                tiles = read(source).get("tiles", [])
+                require(isinstance(tiles, list), f"{source}: tiles")
+                for tile in tiles:
+                    require(type(tile["id"]) is int and tile["id"] >= 0, f"{source}: tile id")
                     props = tiled_properties(tile)
                     for layer, key in (("Terrain", "terrain_kind"), ("Fluids", "fluid_kind")):
                         if key in props:
-                            require(type(tile["id"]) is int and tile["id"] >= 0 and
-                                    type(props[key]) is int and 1 <= props[key] <= 6, f"{source}: {key}")
+                            require(type(props[key]) is int and 1 <= props[key] <= 6, f"{source}: {key}")
                             kinds[layer].add(tile["id"])
                 materials[source] = kinds
             for layer in gids:
@@ -351,6 +355,10 @@ def check_tiled_world(path, required_rooms=()):
                 kind = obj.get("type") or obj.get("class")
                 kind = entity_classes.get(kind, kind)
                 oid = obj["id"]
+                if "gid" in obj:
+                    gid = obj["gid"]
+                    require(type(gid) in (int, float) and 0 <= gid <= 0xffffffff and gid == int(gid),
+                            f"{rel}: object {oid} GID")
                 require(type(oid) is int and oid not in objects and kind in ENTITY_FIELDS and
                         all(type(obj[k]) in (int, float) for k in ("x", "y")) and
                         all(type(obj[k]) in (int, float) and obj[k] > 0 and obj[k] == int(obj[k])

@@ -1,0 +1,338 @@
+{
+  "folders": [
+    "."
+  ],
+  "extensionsPath": "",
+  "automappingRulesFile": "",
+  "propertyTypes": [
+    {
+      "id": 1,
+      "name": "出生点",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "spawn_id",
+          "type": "string",
+          "value": "start"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "出口",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "target_room",
+          "type": "string",
+          "value": "R01"
+        },
+        {
+          "name": "target_spawn",
+          "type": "string",
+          "value": "start"
+        },
+        {
+          "name": "direction",
+          "type": "string",
+          "value": "right"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "骨箱",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "plates"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "压力板",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "plates"
+        },
+        {
+          "name": "linked_gate_id",
+          "type": "object",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "闸门",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "plates"
+        },
+        {
+          "name": "requires_plates",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "盐块",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "acid"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "酸液浮台",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "acid"
+        },
+        {
+          "name": "range_px",
+          "type": "int",
+          "value": 48
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "橘子",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "orange_id",
+          "type": "string",
+          "value": "orange"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "祭坛",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "ability",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "act",
+          "type": "int",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "尖刺",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "direction",
+          "type": "string",
+          "value": "up"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "重锚",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "anchor"
+        },
+        {
+          "name": "is_final",
+          "type": "bool",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "动物灵",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "animal",
+          "type": "string",
+          "value": "shrimp"
+        },
+        {
+          "name": "is_mirror_reveal",
+          "type": "bool",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "深渊巨眼",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "radius_px",
+          "type": "int",
+          "value": 64
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "鲸魂触发",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "speed",
+          "type": "float",
+          "value": 48.0
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "断后门",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "animal",
+          "type": "string",
+          "value": "octopus"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "镜中桥",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "width_tiles",
+          "type": "int",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "紫烛",
+      "type": "class",
+      "color": "#ff94cfc4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "candles"
+        }
+      ]
+    }
+  ]
+}

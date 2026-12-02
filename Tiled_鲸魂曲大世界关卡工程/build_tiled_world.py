@@ -10,13 +10,15 @@ from pathlib import Path
 from PIL import Image
 
 sys.dont_write_bytecode = True
+from sprite_tiles import HEROES, CREATURES, EFFECTS, PROP_SLOTS, object_gid, sprite_sets
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 LDTK = ROOT / "LDtk_鲸魂曲大世界关卡工程"
 ART = ROOT / "场景瓦片与视差背景包"
 BLUEPRINT = ROOT / "完整关卡策划蓝图/rooms_blueprint.json"
 ATLAS = ("tilesets/wall_2x2_autotile_sheet.png", "tilesets/fluid_water_acid_sheet.png", "props/props_sheet.png")
-SETS = ("墙面2x2材质", "流体与风道", "机关道具")
+SETS = ("墙面2x2材质", "流体与风道", "机关道具", "主角与形态参考", "NPC与Boss精灵", "主角像素帧", "NPC与Boss图集", "特效与UI图标")
 WALL = ("硬骨墙", "脆岩", "柔肉", "黏液", "单向骨台", "封口门牙")
 FLUID = ("清水", "胃酸", "上升风", "向左风", "向右风", "镜面水")
 NAMES = dict(Spawn="出生点", ExitDoor="出口", Crate="骨箱", Plate="压力板", Gate="闸门",
@@ -26,7 +28,8 @@ NAMES = dict(Spawn="出生点", ExitDoor="出口", Crate="骨箱", Plate="压力
 IDS = tuple(f"R{i:02}" for i in range(1, 31)) + ("SEA",)
 OVERVIEW = "00_Tiled_30房无缝拼接大世界总览图.png"
 VERSION = dict(version="1.10", tiledversion="1.12.2")
-FIRST = (1, 257, 513)
+FIRST = (1, 257, 513, 769, 897, 1025, 1281, 1537)
+PROJECT = "whale_requiem.tiled-project"
 REFS = [dict(firstgid=n, source=f"../tilesets/{s}.tsj") for n, s in zip(FIRST, SETS)]
 OFFSETS = (1, 2, 5, 8, 7, 6, 3, 0)  # 王氏瓦片从上边起顺时针八个位置
 
@@ -139,6 +142,9 @@ def props_set():
     for i in range(sheet["tilecount"]):
         name = labels.get(i, "空白格")
         sheet["tiles"].append({"id":i, "type":name, "class":name, "properties":[prop("说明", name)]})
+    sheet["objectalignment"] = "bottomleft"
+    for kind,slot in PROP_SLOTS.items():
+        sheet["tiles"][slot]["properties"].append(prop(NAMES[kind],True))
     return sheet
 
 
@@ -165,7 +171,8 @@ def convert_objects(instances, ids):
         w,h = e["width"], e["height"]
         x = e["px"][0] - w*e["__pivot"][0]
         y = e["px"][1] - h*e["__pivot"][1]
-        result.append({"id":ids[e["iid"]], "name":name, "class":label, "type":kind, "x":x,"y":y,
+        gid = object_gid(kind,values)
+        result.append({**({"gid":gid} if gid else {}), "id":ids[e["iid"]], "name":name, "class":label, "type":kind, "x":x,"y":y+h if gid else y,
                        "width":w,"height":h,"rotation":0,"visible":True,"properties":properties})
     return result
 
@@ -196,18 +203,50 @@ def make_map(level, lookups, ids):
         layers=exported, tilesets=REFS, nextlayerid=4, nextobjectid=1+max(ids.values()))
 
 
+def editor_files(out, definitions):
+    classes = []
+    for idx,e in enumerate(definitions,1):
+        kind = e["identifier"]
+        label = NAMES[kind]
+        members = []
+        for f in e["fieldDefs"]:
+            if f["__type"]=="EntityRef":
+                members.append(prop("linked_gate_id",0,"object"))
+            else:
+                value = f["defaultOverride"]["params"][0]
+                members.append(prop(f["identifier"], float(value) if f["__type"]=="Float" else value))
+        classes.append(dict(id=idx,name=label,type="class",color="#ff94cfc4",drawFill=False,
+                            useAs=["object"],members=members))
+        w,h = (16,48) if kind=="ExitDoor" else (14,4) if kind=="Plate" else (e["width"],e["height"])
+        obj = dict(name=label,type=label,width=w,height=h,properties=members)
+        template = dict(type="template",object=obj)
+        gid = object_gid(kind,{p["name"]:p["value"] for p in members})
+        if gid:
+            ref = next(ref for ref in reversed(REFS) if gid>=ref["firstgid"])
+            template["tileset"] = dict(firstgid=1,source=ref["source"])
+            obj["gid"] = gid-ref["firstgid"]+1
+        filename = "房间出口" if kind=="ExitDoor" else label
+        write(out/"templates"/(filename+".tj"),template)
+    write(out/PROJECT,dict(folders=["."],extensionsPath="",automappingRulesFile="",propertyTypes=classes))
+
+
 def generate(out):
+    from doorways import carve, autotile
     from layout import solve
     from overview import render
     project, levels, blueprint = source()
-    for name in ("assets","tilesets","rooms"):
+    for name in ("assets","tilesets","rooms","templates"):
         (out/name).mkdir()
     for path in ATLAS:
         shutil.copyfile(ART/path, out/"assets"/Path(path).name)
+    for _,path,_ in (*HEROES,*CREATURES,*EFFECTS):
+        shutil.copyfile(ROOT/path,out/"assets"/path.name)
+    editor_files(out,project["defs"]["entities"])
     terrain = next(l for l in project["defs"]["layers"] if l["identifier"] == "Terrain")
     walls, wt = wall_set(terrain["autoRuleGroups"], levels)
     fluids, ft = fluid_set()
     sets = [walls, fluids, props_set()]
+    sets.extend(sprite_sets(out/"assets",SETS[3:],VERSION,read(ART/"props/props_sheet.json")["sprites"]))
     for name, sheet in zip(SETS, sets):
         write(out/"tilesets"/(name+".tsj"),sheet)
     maps = {}
@@ -216,8 +255,13 @@ def generate(out):
         entities = next(l["entityInstances"] for l in level["layerInstances"] if l["__identifier"]=="Entities")
         ids = {e["iid"]:number*1000+i for i,e in enumerate(entities, 1)}
         maps[rid] = make_map(level, (wt, ft), ids)
-        write(out/"rooms"/(rid+".tmj"),maps[rid])
     boxes = solve(maps, blueprint)
+    grids = {rid:next(l["intGridCsv"][:] for l in level["layerInstances"] if l["__identifier"]=="Terrain")
+             for rid,level in levels.items()}
+    carve(maps,boxes,grids)
+    for rid,m in maps.items():
+        m["layers"][0]["data"] = autotile(grids[rid],m["width"],m["height"],terrain["autoRuleGroups"],wt)
+        write(out/"rooms"/(rid+".tmj"),m)
     world = dict(type="world", onlyShowAdjacentMaps=False, maps=[
         dict(fileName=f"rooms/{rid}.tmj", x=x, y=y, width=w, height=h) for rid,(x,y,w,h) in boxes.items()])
     write(out/"whale_requiem.world", world)
@@ -231,7 +275,7 @@ def restore_firstgids(m):
     expected = {ref["source"]:ref["firstgid"] for ref in REFS}
     refs = m["tilesets"]
     if len(refs)!=len(REFS) or {r.get("source") for r in refs}!=set(expected):
-        raise ValueError("地图的外部瓦片集已改变，请核对三套约定图集")
+        raise ValueError("地图的外部瓦片集已改变，请核对工程约定的图集")
     previous = sorted(((r["firstgid"],expected[r["source"]]) for r in refs),reverse=True)
     counts = {first:read(HERE/"tilesets"/(name+".tsj"))["tilecount"] for first,name in zip(FIRST,SETS)}
 
@@ -300,4 +344,4 @@ if __name__ == "__main__":
                     dest.parent.mkdir(exist_ok=True)
                     if not dest.exists() or src.read_bytes()!=dest.read_bytes():
                         src.replace(dest)
-        print("已生成 31 个房间、3 套瓦片和世界总览图。")
+        print("已生成 Tiled 项目、31 个房间、8 套瓦片、17 个模板和世界总览图。")

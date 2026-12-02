@@ -1,0 +1,26 @@
+{
+  "type": "template",
+  "object": {
+    "name": "重锚",
+    "type": "重锚",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "anchor"
+      },
+      {
+        "name": "is_final",
+        "type": "bool",
+        "value": false
+      }
+    ],
+    "gid": 9
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../tilesets/NPC与Boss精灵.tsj"
+  }
+}

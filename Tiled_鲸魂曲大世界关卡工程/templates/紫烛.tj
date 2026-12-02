@@ -1,0 +1,21 @@
+{
+  "type": "template",
+  "object": {
+    "name": "紫烛",
+    "type": "紫烛",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "candles"
+      }
+    ],
+    "gid": 18
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../tilesets/机关道具.tsj"
+  }
+}

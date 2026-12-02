@@ -26,7 +26,7 @@ def font(size, title=False):
 
 def render(out,maps,blueprint,boxes,sets):
     from build_tiled_world import OVERVIEW, FIRST
-    from layout import aligned, ports
+    from layout import contact, ports
     bg = Image.new("RGB",(2560,1440),PAPER)
     draw = ImageDraw.Draw(bg)
 
@@ -34,13 +34,20 @@ def render(out,maps,blueprint,boxes,sets):
         draw.text((x,y),s,font=font(size,title),fill=color,anchor=anchor)
 
     stamps = {}
-    for first,sheet in zip(FIRST,sets):
-        with Image.open(out/"tilesets"/sheet["image"]) as source:
-            rgba = source.convert("RGBA")
-        for t in sheet["tiles"]:
-            art = t["animation"][0]["tileid"] if "animation" in t else t["id"]
-            x,y = art%sheet["columns"]*16,art//sheet["columns"]*16
-            stamps[first+t["id"]] = rgba.crop((x,y,x+16,y+16))
+    for first,sheet in zip(FIRST,sets[:5]):
+        if sheet["columns"]:
+            with Image.open(out/"tilesets"/sheet["image"]) as source:
+                rgba = source.convert("RGBA")
+            w,h = sheet["tilewidth"],sheet["tileheight"]
+            for t in sheet["tiles"]:
+                art = t.get("animation",[{"tileid":t["id"]}])[0]["tileid"]
+                x,y = art%sheet["columns"]*w,art//sheet["columns"]*h
+                stamps[first+t["id"]] = rgba.crop((x,y,x+w,y+h))
+        else:
+            for t in sheet["tiles"]:
+                x,y = t["x"],t["y"]
+                with Image.open(out/"tilesets"/t["image"]) as source:
+                    stamps[first+t["id"]] = source.convert("RGBA").crop((x,y,x+t["width"],y+t["height"]))
     rooms = {}
     for rid,m in maps.items():
         img = Image.new("RGBA",(m["width"]*16,m["height"]*16),m["backgroundcolor"])
@@ -53,12 +60,10 @@ def render(out,maps,blueprint,boxes,sets):
                     if gid & 0x40000000:
                         stamp = stamp.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
                     img.alpha_composite(stamp,(i%m["width"]*16,i//m["width"]*16))
-        mark = ImageDraw.Draw(img)
-        for obj in m["layers"][2]["objects"]:
-            if obj["type"] in ("ExitDoor","Orange","Altar","HeavyAnchor"):
-                x,y=obj["x"],obj["y"]
-                mark.rectangle((x,y,x+obj["width"]-1,y+obj["height"]-1),
-                               fill={"ExitDoor":"#f7d685","Orange":"#ffa04c","Altar":"#e7d9ff","HeavyAnchor":"#ab9387"}[obj["type"]])
+        for obj in sorted(m["layers"][2]["objects"],key=lambda o:o["y"]):
+            if "gid" in obj:
+                stamp = stamps[obj["gid"]].resize((obj["width"],obj["height"]),NEAREST)
+                img.alpha_composite(stamp,(int(obj["x"]),int(obj["y"])-obj["height"]))
         rooms[rid] = img.convert("RGB")
     acts = {rid:blueprint[rid]["act"] if rid in blueprint else 0 for rid in maps}
     names = {rid:blueprint[rid]["name"] if rid in blueprint else "海岸" for rid in maps}
@@ -77,7 +82,6 @@ def render(out,maps,blueprint,boxes,sets):
             x,y,w,h=boxes[k]
             x,y,u,v=round(ox+x*scale),round(oy+y*scale),round(ox+(x+w)*scale),round(oy+(y+h)*scale)
             bg.paste(rooms[k].resize((u-x,v-y),NEAREST),(x,y))
-            draw.rectangle((x,y,u-1,v-1),outline=ACCENTS[acts[k]],width=1)
             spans[k]=(x,u)
             if not world:
                 draw.rectangle((x+3,y+3,x+44,y+24),fill="#0c1522",outline=ACCENTS[acts[k]],width=1)
@@ -91,16 +95,16 @@ def render(out,maps,blueprint,boxes,sets):
         return spans
 
     links=ports(maps)
-    aligned_count=sum(aligned(boxes[a],boxes[b],p) for (a,b),p in links.items())
+    aligned_count=sum(contact(boxes[a],boxes[b]) for a,b in links)
     text(60,36,"鲸魂曲",72,title=True)
     text(325,63,"鲸体关卡总览",42)
     text(2498,65,"30 间内室   /   1 处海岸",31,MUTED,anchor="rt")
     draw.line((60,137,2500,137),fill="#47616c",width=2)
     text(60,162,"世界全貌",31)
-    text(2498,169,f"主路 30 处共边   ·   {aligned_count} 个出口与对侧落点同高   ·   每格 16 像素",23,MUTED,anchor="rt")
+    text(2498,169,f"主路 30 处共边   ·   {aligned_count} 个出口已凿通共墙   ·   每格 16 像素",23,MUTED,anchor="rt")
     plan(list(maps),(60,243,2500,404),True)
     text(60,447,"六幕分图",34)
-    text(2498,455,"分幕等比放大   ·   金色方块标记出口触发区",23,MUTED,anchor="rt")
+    text(2498,455,"分幕等比放大   ·   机关与生物按原画像素绘制",23,MUTED,anchor="rt")
     for act in range(1,7):
         col,row=(act-1)%2,(act-1)//2
         left,top=60+col*1232,504+row*282
@@ -120,5 +124,5 @@ def render(out,maps,blueprint,boxes,sets):
             text(cx,top+229,names[k],20,INK,anchor="mt")
     draw.line((60,1356,2500,1356),fill="#47616c",width=2)
     text(60,1380,"读图提示",23,ACCENTS[3])
-    text(190,1380,"房框表示世界占地。门位于房内，跨房由出口触发；高路经心室、肺门和胃口折返。",23,MUTED)
+    text(190,1380,"共边门可沿地坪穿过，脑区折返处向下通行。六个高路出口跨房返回。",23,MUTED)
     bg.save(out/OVERVIEW,compress_level=9)

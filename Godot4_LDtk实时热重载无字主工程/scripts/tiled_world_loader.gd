@@ -87,6 +87,7 @@ static func material_ids(bytes: PackedByteArray) -> Dictionary:
 	var doc := parse_object(bytes)
 	if doc.is_empty() or not doc.get("tiles", []) is Array:
 		return {}
+	# A visual-only TSJ is valid and contributes two empty material maps.
 	var kinds := {"Terrain": {}, "Fluids": {}}
 	for tile in doc.get("tiles", []):
 		if not tile is Dictionary or not integer(tile.get("id")) or tile.id < 0:
@@ -116,8 +117,10 @@ static func convert_entities(objects: Variant) -> Array:
 		kind = ENTITY_CLASSES.get(kind, kind)
 		if not integer(obj.get("width")) or not integer(obj.get("height")):
 			return []
-		# Spawn consumes px directly and MirrorBridge resizes around the pivot.
-		var center := [obj.x + obj.width * 0.5, obj.y + obj.height * 0.5]
+		# Orthogonal tile objects are anchored bottom-left, rectangles top-left.
+		var tile_object: bool = obj.has("gid") and integer(obj.get("gid")) and int(obj.get("gid")) > 0
+		var half_height := float(obj.height) * 0.5
+		var center := [obj.x + obj.width * 0.5, obj.y - half_height if tile_object else obj.y + half_height]
 		var props := properties(obj.get("properties"))
 		if kind == "Plate" and props.has("linked_gate_id"):
 			var link: Variant = props.linked_gate_id

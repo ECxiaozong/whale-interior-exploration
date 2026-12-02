@@ -1,0 +1,1278 @@
+{
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "type": "tileset",
+  "name": "特效与UI图标",
+  "columns": 0,
+  "objectalignment": "bottomleft",
+  "grid": {
+    "orientation": "orthogonal",
+    "width": 1,
+    "height": 1
+  },
+  "tiles": [
+    {
+      "id": 0,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 16,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 32,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 48,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 64,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 80,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 0,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 16,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 32,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 48,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 64,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 80,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 0,
+      "y": 32,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 16,
+      "y": 32,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 32,
+      "y": 32,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 48,
+      "y": 32,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 64,
+      "y": 32,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 80,
+      "y": 32,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 0,
+      "y": 48,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 16,
+      "y": 48,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 32,
+      "y": 48,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 48,
+      "y": 48,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 64,
+      "y": 48,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "界面图标",
+      "image": "../assets/hud_icons_sheet.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "x": 80,
+      "y": 48,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "界面图标"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 32,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 64,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 96,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 128,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 160,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 0,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 32,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 64,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 96,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 128,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 160,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 0,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 32,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 64,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 96,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 128,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 160,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 0,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 32,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 64,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 96,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 128,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 160,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 0,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 32,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 64,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 96,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 128,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 160,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 0,
+      "y": 160,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 32,
+      "y": 160,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 64,
+      "y": 160,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 96,
+      "y": 160,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 128,
+      "y": 160,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 160,
+      "y": 160,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 0,
+      "y": 192,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 32,
+      "y": 192,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 64,
+      "y": 192,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 96,
+      "y": 192,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 0,
+      "y": 224,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 32,
+      "y": 224,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 64,
+      "y": 224,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 96,
+      "y": 224,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 128,
+      "y": 224,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "type": "世界魔法",
+      "image": "../assets/vfx_world_magic_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 256,
+      "x": 160,
+      "y": 224,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "世界魔法"
+        }
+      ]
+    }
+  ],
+  "tilecount": 70,
+  "tilewidth": 32,
+  "tileheight": 32
+}

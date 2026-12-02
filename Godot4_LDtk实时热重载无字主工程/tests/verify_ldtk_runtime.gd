@@ -372,6 +372,11 @@ func tiled_property(key: String, property_type: String, value: Variant) -> Dicti
 func write_json(path: String, doc: Dictionary) -> void:
 	write_bytes(JSON.stringify(doc).to_utf8_buffer(), path)
 
+func tiled_door(x: int, direction: String, target: String, spawn_id: String) -> Dictionary:
+	return {"id": 6, "type": "ExitDoor", "x": x, "y": 128, "width": 16, "height": 32,
+		"properties": [tiled_property("direction", "string", direction), tiled_property("target_room", "string", target),
+		tiled_property("target_spawn", "string", spawn_id)]}
+
 func tiled_hot_reload() -> void:
 	var before := failures.size()
 	var dir := temp.get_basename() + "_tiled"
@@ -385,16 +390,25 @@ func tiled_hot_reload() -> void:
 	var r02 := maps.path_join("R02.tmj")
 	var walls := sets.path_join("地形.tsj")
 	var water := sets.path_join("水流.tsj")
-	external_paths.append_array([world_path, r01, r02, walls, water, maps, sets, dir])
+	var icons := sets.path_join("icons.tsj")
+	var atlas := sets.path_join("atlas.tsj")
+	external_paths.append_array([world_path, r01, r02, walls, water, icons, atlas, maps, sets, dir])
 	var wall_kind := tiled_property("terrain_kind", "int", 2)
 	var wall_set := {"tiles": [{"id": 4, "properties": [wall_kind]}]}
 	write_json(walls, wall_set)
 	write_json(water, {"tiles": [{"id": 2, "properties": [tiled_property("fluid_kind", "int", 6)]}]})
+	write_json(icons, {"columns": 0, "tiles": [{"id": 3, "image": "orange.png", "imagewidth": 16, "imageheight": 16}]})
+	write_json(atlas, {"columns": 4, "tilecount": 4, "tilewidth": 16, "tileheight": 16, "image": "decor.png"})
 	var cells := []
 	cells.resize(20*12)
 	cells.fill(0)
 	var terrain := {"type": "tilelayer", "name": "地形墙体", "data": cells}
 	var fluid := {"type": "tilelayer", "class": "Fluids", "name": "流体与风道", "data": cells.duplicate()}
+	for x in 20:
+		terrain.data[10*20+x] = 15
+	for y in range(1, 8):
+		terrain.data[y*20] = 15
+		terrain.data[y*20+19] = 15
 	fluid.data[25] = 33
 	var orange := {"id": 2, "type": "Orange", "name": "橙子", "x": 96, "y": 80, "width": 16, "height": 16,
 		"properties": [tiled_property("orange_id", "string", "探针")]}
@@ -408,10 +422,19 @@ func tiled_hot_reload() -> void:
 	var map := {"width": 20, "height": 12, "tilewidth": 16, "tileheight": 16,
 		"properties": [rid, tiled_property("act", "int", 1), tiled_property("bgm_track", "string", "01_act1_mouth"),
 		tiled_property("shader_id", "int", 1), tiled_property("mirror_y", "int", -1)],
-		"tilesets": [{"firstgid": 11, "source": "../tilesets/地形.tsj"}, {"firstgid": 31, "source": "../tilesets/水流.tsj"}],
+		"tilesets": [{"firstgid": 11, "source": "../tilesets/地形.tsj"}, {"firstgid": 31, "source": "../tilesets/水流.tsj"},
+			{"firstgid": 51, "source": "../tilesets/icons.tsj"}, {"firstgid": 101, "source": "../tilesets/atlas.tsj"}],
 		"layers": [terrain, fluid, {"type": "objectgroup", "name": "机关与实体", "objects": objects}]}
-	write_json(r01, map)
+	var first := map.duplicate(true)
+	var first_objects: Array = first.layers[2].objects
+	first_objects[0].x = 248
+	first_objects[0].y = 152
+	first_objects.append(tiled_door(312, "right", "R02", "west"))
+	write_json(r01, first)
 	rid.value = "R02"
+	objects.append(tiled_door(0, "left", "R01", "start"))
+	objects.append({"id": 7, "type": "Spawn", "x": 4, "y": 144, "width": 16, "height": 16,
+		"properties": [tiled_property("spawn_id", "string", "west")]})
 	write_json(r02, map)
 	var world := {"maps": [{"fileName": "rooms/R01.tmj", "x": 0, "y": 0, "width": 320, "height": 192},
 		{"fileName": "rooms/R02.tmj", "x": 320, "y": -32, "width": 320, "height": 192}]}
@@ -437,6 +460,7 @@ func tiled_hot_reload() -> void:
 	terrain.data[0] = 0xe000000f # three flip flags, firstgid 11 + local tile 4
 	orange.erase("type")
 	orange["class"] = "橘子"
+	orange["gid"] = 54 # firstgid 51 + sparse image-collection tile 3
 	orange.x = 92
 	var edited := JSON.stringify(map).to_utf8_buffer()
 	while fmod(Time.get_unix_time_from_system(), 1.0) > 0.35:
@@ -451,7 +475,10 @@ func tiled_hot_reload() -> void:
 	check(game.room.get_instance_id() == instance_id and game.current == "R02", "same Tiled room in place")
 	check(layer_named(game.room.level, "Terrain").intGridCsv[0] == 2 and
 		game.room.grid.terrain.get_cell_source_id(Vector2i.ZERO) == 0, "flipped GID mapped and painted")
-	check(game.room.entities["2"].position == Vector2(100, 88), "Tiled Orange moved")
+	var tile_center_ok: bool = game.room.entities["2"].position == Vector2(100, 72)
+	check(tile_center_ok, "tile Orange at bottom-left (92, 80) has center (100, 72)")
+	if tile_center_ok:
+		print("TILED_TILE_OBJECT_COORDS_PASS")
 	old = game.revision
 	orange.x = 93
 	var equal_length := JSON.stringify(map).to_utf8_buffer()
@@ -462,19 +489,63 @@ func tiled_hot_reload() -> void:
 	check(await wait_for_revision(old), "equal-length TMJ committed")
 	latency = commit_msec - saved
 	print("Tiled R02 equal-length save to committed room: %d ms" % latency)
-	check(latency >= 0 and latency <= 300 and game.room.entities["2"].position == Vector2(101, 88), "second Orange move")
+	check(latency >= 0 and latency <= 300 and game.room.entities["2"].position == Vector2(101, 72), "second Orange move")
 	old = game.revision
 	wall_kind.value = 3
 	write_json(walls, wall_set)
 	check(await wait_for_revision(old) and layer_named(game.room.level, "Terrain").intGridCsv[0] == 3, "TSJ-only save")
 	old = game.revision
-	world.maps[1].x = -320
+	world.maps[1].y = 0
 	write_json(world_path, world)
-	check(await wait_for_revision(old) and game.room.level.worldX == -320, "world-only save")
+	check(await wait_for_revision(old) and game.room.level.worldY == 0, "world-only save")
 	freeze_edits = false
+	await seamless_doorway_walk()
+	await airborne_doorway()
 	await measure_full_tiled_world()
 	if failures.size() == before:
 		print("TILED_HOT_RELOAD_PASS")
+
+func seamless_doorway_walk() -> void:
+	var before := failures.size()
+	game.enter("R01", "start")
+	await physics_ticks(3)
+	check(hero.is_on_floor() and game.current == "R01", "walk starts on R01's floor")
+	Input.action_press("wr_right")
+	for tick in 90:
+		await physics_frame
+		if game.current != "R01":
+			break
+	check(game.current == "R02", "held right walks through the carved east wall")
+	if game.current == "R02":
+		# Inspect the first destination frame, before held input can restore a lost velocity.
+		check(hero.velocity.x > 0, "rightward velocity survives the doorway")
+		check(absf(hero.position.x - 12.0) < 0.1 and absf(hero.position.y - 160.0) < 0.1,
+			"arrive at west spawn X with the original 16px doorway offset")
+		check(hero.body_rect().intersects(Rect2(0,128,16,32)), "arrive inside the return door")
+		for tick in 18:
+			await physics_frame
+			check(game.current == "R02", "walking away from the return door stays in R02")
+		check(hero.position.x > 32 and hero.velocity.x > 0, "held right continues into R02")
+	Input.action_release("wr_right")
+	if failures.size() == before:
+		print("SEAMLESS_DOORWAY_WALK_PASS")
+
+func airborne_doorway() -> void:
+	game.enter("R01", "start")
+	# Recoil moves the airborne puffer right while it still faces left.
+	hero.position = Vector2(296, 156)
+	hero._set_size(true)
+	hero.facing = -1
+	hero.velocity.y = -60.0
+	hero._pulse_vx = 120.0
+	hero._pulse_left = 6
+	for tick in 8:
+		await physics_frame
+		if game.current == "R02":
+			break
+	check(game.current == "R02" and hero.inflated and hero.facing == -1, "airborne crossing keeps form and facing")
+	check(hero.velocity.x == 120.0 and hero.velocity.y < 0.0 and hero._pulse_vx == 120.0 and hero._pulse_left > 0,
+		"airborne crossing keeps vertical velocity and the unspent recoil pulse")
 
 # Measure the complete dependency set on disk without touching a designer's map.
 func measure_full_tiled_world() -> void:

@@ -188,9 +188,9 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
+        6,
+        29,
+        27,
         21,
         22,
         22,
@@ -559,12 +559,13 @@
       "draworder": "topdown",
       "objects": [
         {
+          "gid": 769,
           "id": 31001,
           "name": "出生点（来自R30）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 48.0,
-          "y": 80.0,
+          "x": 288,
+          "y": 96,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -578,12 +579,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 31002,
           "name": "出生点",
           "class": "出生点",
           "type": "Spawn",
           "x": 32.0,
-          "y": 80.0,
+          "y": 96.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -611,6 +613,26 @@
     {
       "firstgid": 513,
       "source": "../tilesets/机关道具.tsj"
+    },
+    {
+      "firstgid": 769,
+      "source": "../tilesets/主角与形态参考.tsj"
+    },
+    {
+      "firstgid": 897,
+      "source": "../tilesets/NPC与Boss精灵.tsj"
+    },
+    {
+      "firstgid": 1025,
+      "source": "../tilesets/主角像素帧.tsj"
+    },
+    {
+      "firstgid": 1281,
+      "source": "../tilesets/NPC与Boss图集.tsj"
+    },
+    {
+      "firstgid": 1537,
+      "source": "../tilesets/特效与UI图标.tsj"
     }
   ],
   "nextlayerid": 4,

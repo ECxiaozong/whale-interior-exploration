@@ -621,7 +621,7 @@
         0,
         0,
         19,
-        19,
+        15,
         0,
         0,
         0,
@@ -658,8 +658,7 @@
         0,
         0,
         0,
-        19,
-        19,
+        15,
         0,
         0,
         0,
@@ -694,13 +693,6 @@
         0,
         0,
         0,
-        6,
-        27,
-        19,
-        19,
-        89,
-        98,
-        90,
         0,
         0,
         0,
@@ -734,8 +726,6 @@
         0,
         0,
         0,
-        19,
-        19,
         0,
         0,
         0,
@@ -772,8 +762,18 @@
         0,
         0,
         0,
-        19,
-        17,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        16,
         39,
         39,
         39,
@@ -810,7 +810,7 @@
         39,
         39,
         39,
-        38
+        37
       ]
     },
     {
@@ -1599,12 +1599,13 @@
       "draworder": "topdown",
       "objects": [
         {
+          "gid": 769,
           "id": 9001,
           "name": "出生点",
           "class": "出生点",
           "type": "Spawn",
           "x": 64.0,
-          "y": 286.0,
+          "y": 302.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1618,12 +1619,13 @@
           ]
         },
         {
+          "gid": 518,
           "id": 9002,
           "name": "盐块",
           "class": "盐块",
           "type": "Salt",
           "x": 48.0,
-          "y": 144.0,
+          "y": 160.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1637,12 +1639,13 @@
           ]
         },
         {
+          "gid": 523,
           "id": 9003,
           "name": "酸液浮台",
           "class": "酸液浮台",
           "type": "AcidRaft",
           "x": 96.0,
-          "y": 154.0,
+          "y": 170.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1661,12 +1664,13 @@
           ]
         },
         {
+          "gid": 523,
           "id": 9004,
           "name": "酸液浮台",
           "class": "酸液浮台",
           "type": "AcidRaft",
           "x": 144.0,
-          "y": 154.0,
+          "y": 170.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1685,12 +1689,13 @@
           ]
         },
         {
+          "gid": 523,
           "id": 9005,
           "name": "酸液浮台",
           "class": "酸液浮台",
           "type": "AcidRaft",
           "x": 192.0,
-          "y": 154.0,
+          "y": 170.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1713,10 +1718,10 @@
           "name": "出口→R10",
           "class": "出口",
           "type": "ExitDoor",
-          "x": 574.0,
-          "y": 286.0,
+          "x": 592,
+          "y": 256,
           "width": 16,
-          "height": 16,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -1742,10 +1747,10 @@
           "name": "出口→R08",
           "class": "出口",
           "type": "ExitDoor",
-          "x": 18.0,
-          "y": 286.0,
+          "x": 0,
+          "y": 256,
           "width": 16,
-          "height": 16,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -1796,12 +1801,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 9009,
           "name": "出生点（来自R08）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 64.0,
-          "y": 286.0,
+          "x": 16,
+          "y": 304,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1815,12 +1821,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 9010,
           "name": "出生点（来自R10）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 528.0,
-          "y": 286.0,
+          "x": 576,
+          "y": 304,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1834,12 +1841,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 9011,
           "name": "出生点（来自R29）",
           "class": "出生点",
           "type": "Spawn",
           "x": 568.0,
-          "y": 238.0,
+          "y": 254.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1853,12 +1861,13 @@
           ]
         },
         {
+          "gid": 526,
           "id": 9012,
           "name": "橘子",
           "class": "橘子",
           "type": "Orange",
           "x": 144.0,
-          "y": 288.0,
+          "y": 304.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1886,6 +1895,26 @@
     {
       "firstgid": 513,
       "source": "../tilesets/机关道具.tsj"
+    },
+    {
+      "firstgid": 769,
+      "source": "../tilesets/主角与形态参考.tsj"
+    },
+    {
+      "firstgid": 897,
+      "source": "../tilesets/NPC与Boss精灵.tsj"
+    },
+    {
+      "firstgid": 1025,
+      "source": "../tilesets/主角像素帧.tsj"
+    },
+    {
+      "firstgid": 1281,
+      "source": "../tilesets/NPC与Boss图集.tsj"
+    },
+    {
+      "firstgid": 1537,
+      "source": "../tilesets/特效与UI图标.tsj"
     }
   ],
   "nextlayerid": 4,

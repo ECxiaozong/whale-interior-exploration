@@ -1,0 +1,21 @@
+{
+  "type": "template",
+  "object": {
+    "name": "橘子",
+    "type": "橘子",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "orange_id",
+        "type": "string",
+        "value": "orange"
+      }
+    ],
+    "gid": 14
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../tilesets/机关道具.tsj"
+  }
+}

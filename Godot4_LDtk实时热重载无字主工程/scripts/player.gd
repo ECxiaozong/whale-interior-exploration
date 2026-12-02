@@ -782,6 +782,12 @@ func clear_room_contacts() -> void:
 	_carry_box = null
 	_float_volume = null
 	_inside_altar = null
+	_inside_acid = false
+	_surface_dir = Vector2.ZERO
+	last_cling = Vector2.ZERO
+	in_wind = false
+	slip_contact = false
+	stable_frames = 0
 	_boxes.clear()
 	_box_fall.clear()
 	_box_slides.clear()

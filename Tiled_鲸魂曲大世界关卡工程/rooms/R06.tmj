@@ -621,7 +621,7 @@
         0,
         0,
         19,
-        19,
+        15,
         0,
         0,
         0,
@@ -658,8 +658,7 @@
         0,
         0,
         0,
-        19,
-        19,
+        15,
         0,
         0,
         0,
@@ -696,8 +695,6 @@
         0,
         0,
         0,
-        19,
-        19,
         0,
         0,
         0,
@@ -734,8 +731,6 @@
         0,
         0,
         0,
-        19,
-        19,
         0,
         0,
         0,
@@ -772,8 +767,13 @@
         0,
         0,
         0,
-        19,
-        17,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        16,
         39,
         39,
         39,
@@ -810,7 +810,7 @@
         39,
         39,
         39,
-        38
+        37
       ]
     },
     {
@@ -1599,12 +1599,13 @@
       "draworder": "topdown",
       "objects": [
         {
+          "gid": 769,
           "id": 6001,
           "name": "出生点",
           "class": "出生点",
           "type": "Spawn",
           "x": 64.0,
-          "y": 286.0,
+          "y": 302.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1622,10 +1623,10 @@
           "name": "出口→R07",
           "class": "出口",
           "type": "ExitDoor",
-          "x": 574.0,
-          "y": 286.0,
+          "x": 592,
+          "y": 256,
           "width": 16,
-          "height": 16,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -1651,10 +1652,10 @@
           "name": "出口→R05",
           "class": "出口",
           "type": "ExitDoor",
-          "x": 18.0,
-          "y": 286.0,
+          "x": 0,
+          "y": 256,
           "width": 16,
-          "height": 16,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -1676,12 +1677,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 6004,
           "name": "出生点（来自R05）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 64.0,
-          "y": 286.0,
+          "x": 16,
+          "y": 304,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1695,12 +1697,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 6005,
           "name": "出生点（来自R07）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 528.0,
-          "y": 286.0,
+          "x": 576,
+          "y": 304,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1728,6 +1731,26 @@
     {
       "firstgid": 513,
       "source": "../tilesets/机关道具.tsj"
+    },
+    {
+      "firstgid": 769,
+      "source": "../tilesets/主角与形态参考.tsj"
+    },
+    {
+      "firstgid": 897,
+      "source": "../tilesets/NPC与Boss精灵.tsj"
+    },
+    {
+      "firstgid": 1025,
+      "source": "../tilesets/主角像素帧.tsj"
+    },
+    {
+      "firstgid": 1281,
+      "source": "../tilesets/NPC与Boss图集.tsj"
+    },
+    {
+      "firstgid": 1537,
+      "source": "../tilesets/特效与UI图标.tsj"
     }
   ],
   "nextlayerid": 4,

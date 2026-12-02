@@ -1,0 +1,26 @@
+{
+  "type": "template",
+  "object": {
+    "name": "压力板",
+    "type": "压力板",
+    "width": 14,
+    "height": 4,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "plates"
+      },
+      {
+        "name": "linked_gate_id",
+        "type": "object",
+        "value": 0
+      }
+    ],
+    "gid": 11
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../tilesets/机关道具.tsj"
+  }
+}

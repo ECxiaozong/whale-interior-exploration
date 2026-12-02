@@ -100,16 +100,129 @@ def validate_sets(path, project):
     return materials,stamps
 
 
+def validate_editor(path):
+    from sprite_tiles import CREATURES, EFFECTS, HEROES
+    project=read(path/build.PROJECT)
+    subset(project,dict(folders=["."],extensionsPath="",automappingRulesFile=""),"Tiled 项目")
+    classes={t["name"]:t for t in project["propertyTypes"]}
+    check(set(classes)==set(build.NAMES.values()),"项目自定义类不完整")
+    for _,src,_ in (*HEROES,*CREATURES,*EFFECTS):
+        check((path/"assets"/src.name).read_bytes()==(build.ROOT/src).read_bytes(),f"{src} 与源文件不同")
+    visual=set()
+    for first,name in zip(build.FIRST[2:],build.SETS[2:]):
+        ts=read(path/"tilesets"/(name+".tsj"))
+        check(len(ts["tiles"])==ts["tilecount"] and ts["objectalignment"]=="bottomleft",name+" 锚点或数量有误")
+        for t in ts["tiles"]:
+            image=(path/"tilesets"/(ts["image"] if ts["columns"] else t["image"])).resolve()
+            check(image.parent==(path/"assets").resolve(),name+" 图片超出工程")
+            with Image.open(image) as im:
+                if ts["columns"]:
+                    w,h=ts["tilewidth"],ts["tileheight"]
+                    x,y=t["id"]%ts["columns"]*w,t["id"]//ts["columns"]*h
+                else:
+                    x,y,w,h=(t[k] for k in ("x","y","width","height"))
+                check(0<=x<x+w<=im.width and 0<=y<y+h<=im.height,name+" 图块裁切越界")
+                if im.convert("RGBA").crop((x,y,x+w,y+h)).getchannel("A").getbbox():
+                    gid=first+t["id"]
+                    check(gid not in visual,name+" 图块编号重叠")
+                    visual.add(gid)
+    templates=list((path/"templates").glob("*.tj"))
+    check(len(templates)==17,"应包含 17 个拖放模板")
+    for kind,label in build.NAMES.items():
+        name="房间出口" if kind=="ExitDoor" else label
+        doc=read(path/"templates"/(name+".tj"))
+        obj=doc["object"]
+        subset(doc,dict(type="template"),name)
+        subset(obj,dict(name=label,type=label),name)
+        check(props(obj["properties"])==props(classes[label]["members"]),name+" 模板字段有误")
+        if kind=="ExitDoor":
+            check("gid" not in obj and "tileset" not in doc,"出口模板必须是矩形")
+        else:
+            ref=doc["tileset"]
+            base=next(r["firstgid"] for r in build.REFS if r["source"]==ref["source"])
+            gid=base+obj["gid"]-ref["firstgid"]
+            values={p["name"]:p["value"] for p in obj["properties"]}
+            check(gid in visual and gid==build.object_gid(kind,values),name+" 模板图块无效")
+    return visual
+
+
+def validate_terrain(rid, data, w, h, materials, stamps, rules):
+    check(all(type(n) is int and (n==0 or 0<n<257 and n in materials) for n in data),rid+" 地形 GID 无效")
+    grid=[materials[n] if n else 0 for n in data]
+    for i,gid in enumerate(data):
+        if gid:
+            kind=grid[i]
+            x,y=i%w,i//w
+            pattern=rules[kind,stamps[gid]]
+            for j,value in enumerate(pattern):
+                nx,ny=x+j%3-1,y+j//3-1
+                same=0<=nx<w and 0<=ny<h and grid[ny*w+nx]==kind
+                check(not value or same==(value>0),f"{rid} ({x},{y}) 的接边原画与邻格不符")
+    return grid
+
+
+def validate_seam(a,b,door,spawn,boxes,cells,originals,allowed):
+    x,y,w,h=boxes[a]
+    u,v,s,t=boxes[b]
+    dx,dy,dw,dh=(door[k] for k in ("x","y","width","height"))
+    side=props(door["properties"])["direction"][1]
+    horizontal=x+w==u or u+s==x
+    side_expected=("right" if x+w==u else "left") if horizontal else ("down" if y+h==v else "up")
+    label=f"{a} → {b}"
+    check(side==side_expected and dx%16==dy%16==0,label+" 门向或网格有误")
+    if horizontal:
+        check((dw,dh)==(16,48) and dx==(w-16 if side=="right" else 0),label+" 水平门未贴边")
+        cross=y+dy
+        expected_x=16 if side=="right" else s-16-spawn["width"]
+        expected_y=cross-v+dh
+    else:
+        check((dw,dh)==(48,16) and dy==(h-16 if side=="down" else 0),label+" 竖井未贴边")
+        cross=x+dx
+        expected_x=cross-u+(dw-spawn["width"])/2
+        expected_y=16+spawn["height"] if side=="down" else t-16
+    check((spawn["x"],spawn["y"])==(expected_x,expected_y),label+" 目标出生点未落在门内")
+    for rid,high in ((a,side in ("right","down")),(b,side in ("left","up"))):
+        bx,by,bw,bh=boxes[rid]
+        cols,rows=bw//16,bh//16
+        start=int(cross-(by if horizontal else bx))//16
+        limit=cols if horizontal else rows
+        for depth in range(limit):
+            normal=limit-depth-1 if high else depth
+            strip=[]
+            for k in range(4 if horizontal else 3):
+                col,row=(normal,start+k) if horizontal else (start+k,normal)
+                check(0<=col<cols and 0<=row<rows,label+" 门口越界")
+                strip.append(row*cols+col)
+            check(all(cells[rid][j]==0 for j in strip[:3]),label+" 门内仍有墙体")
+            if depth>=3 and all(originals[rid][j]==0 for j in strip[:3]):
+                break
+            allowed[rid].update(strip)
+            if horizontal:
+                check(cells[rid][strip[3]] in (1,3),label+" 门槛缺少硬骨或柔肉地板")
+        else:
+            raise ValueError(label+" 门口未通向房内")
+
+
 def validate(path, strict_open=False):
     project, levels, bp = build.source()
     materials,stamps = validate_sets(path,project)
+    visual=validate_editor(path)
+    terrain=next(l for l in project["defs"]["layers"] if l["identifier"]=="Terrain")
+    rules={(k,r["tileRectsIds"][0][0]):r["pattern"] for k,g in enumerate(terrain["autoRuleGroups"],1) for r in g["rules"]}
     world=read(path/"whale_requiem.world")
     subset(world,dict(type="world",onlyShowAdjacentMaps=False),"世界")
     ids=build.IDS
     check(len(world["maps"])==31 and {e["fileName"] for e in world["maps"]}=={f"rooms/{k}.tmj" for k in ids},
           "世界索引必须恰好收录 31 个相对路径")
     check({p.stem for p in (path/"rooms").glob("*.tmj")}==set(ids),"房间文件清单有误")
-    boxes={}
+    boxes={Path(e["fileName"]).stem:tuple(e[k] for k in ("x","y","width","height")) for e in world["maps"]}
+    from layout import contact
+    moved_spawns={(e["to"],p["target_spawn"]) for rid,level in levels.items()
+                  for obj in next(l["entityInstances"] for l in level["layerInstances"] if l["__identifier"]=="Entities")
+                  if obj["__identifier"]=="ExitDoor" for p in [build.fields(obj)] for e in [{"to":p["target_room"]}]
+                  if contact(boxes[rid],boxes[e["to"]])}
+    original_grids={}
+    allowed={rid:set() for rid in ids}
     cells={}
     objects=Counter()
     spawns={}
@@ -144,6 +257,10 @@ def validate(path, strict_open=False):
             data=layer["data"]
             subset(layer,dict(width=w//16,height=h//16),rid)
             check(len(data)==len(src["intGridCsv"])==w*h//256,rid+" 格子数不符")
+            if key=="Terrain":
+                original_grids[rid]=src["intGridCsv"]
+                cells[rid]=validate_terrain(rid,data,w//16,h//16,materials,stamps,rules)
+                continue
             original={tuple(t["px"]):t for t in src["autoLayerTiles"]}
             for j,(raw,kind) in enumerate(zip(data,src["intGridCsv"])):
                 check(type(raw) is int and 0<=raw<=0xffffffff,rid+" 全局编号格式无效")
@@ -158,13 +275,10 @@ def validate(path, strict_open=False):
                 art=stamps[gid]
                 check(t["src"]==[art%cols*16,art//cols*16] and art==t["t"], f"{rid} {xy} 原画裁切不符")
                 check(raw>>28==((t["f"]&1)*8+(t["f"]&2)*2),rid+" 原画翻转不符")
-            if key=="Terrain":
-                cells[rid]=data
         group=m["layers"][2]["objects"]
         srcs=originals["Entities"]["entityInstances"]
         check(len(group)==len(srcs),rid+" 实体数量不符")
-        # 通过空间、类别及字段认领源对象，允许在对象层内调整顺序。
-        by_signature=default_entities(srcs)
+        by_id={(ids.index(rid)+1)*1000+i:e for i,e in enumerate(srcs,1)}
         by_iid={}
         references=[]
         for o in group:
@@ -174,24 +288,39 @@ def validate(path, strict_open=False):
             kind=o["type"]
             check(kind in build.NAMES and o.get("class")==build.NAMES[kind] and o["name"].startswith(build.NAMES[kind]),
                   rid+" 实体的中英文名有误")
-            check(o.get("rotation",0)==0 and o.get("visible",True) and "gid" not in o,rid+" 对象矩形有误")
-            op=props(o["properties"])
-            sig=(kind,o["x"],o["y"],o["width"],o["height"],tuple(sorted((k,v) for k,v in op.items() if k!="linked_gate_id")))
-            check(by_signature.get(sig),f"{rid} {o['name']} 的位置、边界或属性不符")
-            original=by_signature[sig].pop()
+            original=by_id[oid]
+            check(kind==original["__identifier"] and o["rotation"]==0 and o["visible"],rid+" 实体类型或显示状态异常")
             by_iid[original["iid"]]=o
-            xy=(o["x"]+o["width"]/2,o["y"]+o["height"]/2)
+            op=props(o["properties"])
+            values=build.fields(original)
+            expected_fields=typed_fields(original)
+            moved=(kind=="ExitDoor" and contact(boxes[rid],boxes[values["target_room"]]))
+            if moved:
+                expected_fields["direction"]=op["direction"]
+            check({k:v for k,v in op.items() if k!="linked_gate_id"}==expected_fields,rid+" 实体字段不符")
+            if kind=="ExitDoor":
+                check("gid" not in o,rid+" 出口必须是矩形")
+            else:
+                check(o.get("gid") in visual and o["gid"]==build.object_gid(kind,values),rid+" 实体图块不符")
+            if not moved:
+                ow,oh=original["width"],original["height"]
+                check((o["width"],o["height"])==(ow,oh),rid+" 对象尺寸有误")
+                if kind!="Spawn" or (rid,values["spawn_id"]) not in moved_spawns:
+                    px,py=original["px"]
+                    ax,ay=original["__pivot"]
+                    expected=(px-ax*ow,py-ay*oh+(oh if "gid" in o else 0))
+                    check((o["x"],o["y"])==expected,rid+" 对象锚点有误")
             if kind=="Plate":
                 check(op["linked_gate_id"][0]=="object",rid+" 压力板缺少对象线")
                 references.append((op["linked_gate_id"][1], build.fields(original)["linked_gate"]["entityIid"]))
             else:
                 check("linked_gate_id" not in op,"非压力板出现连线")
             if kind=="ExitDoor":
-                exits.append((rid,op["target_room"][1],op["target_spawn"][1],op["direction"][1],xy))
+                exits.append((rid,op["target_room"][1],op["target_spawn"][1],op["direction"][1],o))
             if kind=="Spawn":
                 key=(rid,op["spawn_id"][1])
                 check(key not in spawns,rid+" 出生点标识重复")
-                spawns[key]=xy
+                spawns[key]=o
             objects[kind]+=1
         for oid,iid in references:
             check(by_iid[iid]["type"]=="Gate" and by_iid[iid]["id"]==oid,rid+" 压力板所连闸门与原始引用不符")
@@ -209,53 +338,29 @@ def validate(path, strict_open=False):
         check(min(intersection(a,b))<=0, f"{a} 和 {b} 房框重叠")
     for a,b in pairwise(ids):
         check(touches(a,b),f"主路 {a} → {b} 缺少共边")
-    same_height=[]
-    open_seams=[]
-    contact_count=0
-    for a,b,spawn,side,src in exits:
+    open_seams=set()
+    for a,b,spawn,side,door in exits:
         check((b,spawn) in spawns,f"{a} → {b} 目标落点不存在")
-        contact_count+=touches(a,b)
-        x,y,w,h=boxes[a]
-        u,v,s,t=boxes[b]
-        tx,ty=spawns[b,spawn]
-        right=side=="right"
-        if (x+w==u if right else u+s==x) and (tx<s/2)==right and y+src[1]==v+ty:
-            same_height.append((a,b))
-            row_a=int(src[1]//16)
-            row_b=int(ty//16)
-            edge_a=(w//16-1) if right else 0
-            edge_b=0 if right else (s//16-1)
-            if cells[a][row_a*(w//16)+edge_a]==cells[b][row_b*(s//16)+edge_b]==0:
-                open_seams.append((a,b))
-    check(contact_count>=51 and len(same_height)>=48,"实测共边或对向同高出口不足")
-    if strict_open:
-        missed=set(pairwise(ids))-set(open_seams)
-        check(not missed, f"原墙体阻断或门向不符：{len(missed)} 处主路未打通")
+        if touches(a,b):
+            validate_seam(a,b,door,spawns[b,spawn],boxes,cells,original_grids,allowed)
+            open_seams.add((a,b))
+    check(len(open_seams)>=51 and set(pairwise(ids))<=open_seams,"共边或主路未全部打通")
+    for rid,grid in cells.items():
+        check(all(before==after or j in allowed[rid] for j,(before,after) in
+                  enumerate(zip(original_grids[rid],grid))),rid+" 门口以外的地形材质发生变化")
     with Image.open(path/build.OVERVIEW) as im:
         check(im.format=="PNG" and im.size==(2560,1440) and im.mode=="RGB","总览图格式有误")
         im.verify()
     with Image.open(path/build.OVERVIEW) as im:
         im.load()
         check(len(im.getcolors(16777216))>200,"总览图画面异常")
-    return (f"31 个房间，主路 30/30 共边，零重叠；{contact_count}/57 个有向出口连接共边房间，"
-            f"{len(same_height)} 个对向同高，{len(open_seams)} 个在该高度有双侧空格。\n"
-            f"224 个实体，57 个出口，6 条压力板连线。")
-
-
-def default_entities(srcs):
-    result={}
-    for e in srcs:
-        w,h=e["width"],e["height"]
-        x=e["px"][0]-e["__pivot"][0]*w
-        y=e["px"][1]-e["__pivot"][1]*h
-        sig=(e["__identifier"],x,y,w,h,tuple(sorted(typed_fields(e).items())))
-        result.setdefault(sig,[]).append(e)
-    return result
+    return (f"31 个房间零重叠，主路 30/30，{len(open_seams)}/57 个有向出口已打通双侧共墙。\n"
+            f"167 个像素实体，57 个矩形出口，6 条压力板连线，17 个对象模板。")
 
 
 def manifest(folder):
-    files=[folder/"whale_requiem.world", folder/build.OVERVIEW]
-    for sub in ("rooms","tilesets","assets"):
+    files=[folder/"whale_requiem.world", folder/build.OVERVIEW, folder/build.PROJECT]
+    for sub in ("rooms","tilesets","assets","templates"):
         files.extend(p for p in (folder/sub).rglob("*") if p.is_file())
     return {p.relative_to(folder):hashlib.sha256(p.read_bytes()).digest() for p in files}
 
@@ -283,6 +388,7 @@ def main():
         maps={rid:read(ROOT/"rooms"/(rid+".tmj")) for rid in build.IDS}
         print(certify_optimum(maps,boxes,binary))
     print(f"{len(delivered)} 个生成文件经两次独立重建，逐字节一致。")
+    print("WALKABLE_SEAMS_PASS")
     print("TILED_WORLD_PASS")
 
 

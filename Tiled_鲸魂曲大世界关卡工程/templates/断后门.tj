@@ -1,0 +1,21 @@
+{
+  "type": "template",
+  "object": {
+    "name": "断后门",
+    "type": "断后门",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "animal",
+        "type": "string",
+        "value": "octopus"
+      }
+    ],
+    "gid": 10
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../tilesets/NPC与Boss精灵.tsj"
+  }
+}

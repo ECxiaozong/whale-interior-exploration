@@ -1,0 +1,810 @@
+{
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "type": "tileset",
+  "name": "主角像素帧",
+  "columns": 0,
+  "objectalignment": "bottomleft",
+  "grid": {
+    "orientation": "orthogonal",
+    "width": 1,
+    "height": 1
+  },
+  "tiles": [
+    {
+      "id": 0,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 32,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 64,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 96,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 0,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 32,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 64,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 96,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 128,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 160,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 0,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 32,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 64,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 96,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 0,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 32,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 64,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 96,
+      "y": 96,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 0,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 32,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 64,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 96,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 0,
+      "y": 160,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "河马",
+      "image": "../assets/hippo_base_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 192,
+      "x": 32,
+      "y": 160,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河马"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "河豚形态",
+      "image": "../assets/hippo_puffer_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 144,
+      "x": 0,
+      "y": 0,
+      "width": 48,
+      "height": 48,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚形态"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "type": "河豚形态",
+      "image": "../assets/hippo_puffer_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 144,
+      "x": 48,
+      "y": 0,
+      "width": 48,
+      "height": 48,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚形态"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "河豚形态",
+      "image": "../assets/hippo_puffer_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 144,
+      "x": 96,
+      "y": 0,
+      "width": 48,
+      "height": 48,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚形态"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "type": "河豚形态",
+      "image": "../assets/hippo_puffer_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 144,
+      "x": 0,
+      "y": 48,
+      "width": 48,
+      "height": 48,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚形态"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "type": "河豚形态",
+      "image": "../assets/hippo_puffer_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 144,
+      "x": 48,
+      "y": 48,
+      "width": 48,
+      "height": 48,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚形态"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "type": "河豚形态",
+      "image": "../assets/hippo_puffer_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 144,
+      "x": 96,
+      "y": 48,
+      "width": 48,
+      "height": 48,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚形态"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "河豚形态",
+      "image": "../assets/hippo_puffer_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 144,
+      "x": 144,
+      "y": 48,
+      "width": 48,
+      "height": 48,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚形态"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "河豚形态",
+      "image": "../assets/hippo_puffer_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 144,
+      "x": 0,
+      "y": 96,
+      "width": 48,
+      "height": 48,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚形态"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "河豚形态",
+      "image": "../assets/hippo_puffer_sheet.png",
+      "imagewidth": 192,
+      "imageheight": 144,
+      "x": 48,
+      "y": 96,
+      "width": 48,
+      "height": 48,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "河豚形态"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "章鱼帽",
+      "image": "../assets/octopus_hat_cling_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 96,
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼帽"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "type": "章鱼帽",
+      "image": "../assets/octopus_hat_cling_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 96,
+      "x": 32,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼帽"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "type": "章鱼帽",
+      "image": "../assets/octopus_hat_cling_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 96,
+      "x": 64,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼帽"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "type": "章鱼帽",
+      "image": "../assets/octopus_hat_cling_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 96,
+      "x": 0,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼帽"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "type": "章鱼帽",
+      "image": "../assets/octopus_hat_cling_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 96,
+      "x": 32,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼帽"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "type": "章鱼帽",
+      "image": "../assets/octopus_hat_cling_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 96,
+      "x": 64,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼帽"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "type": "章鱼帽",
+      "image": "../assets/octopus_hat_cling_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 96,
+      "x": 96,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼帽"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "type": "章鱼帽",
+      "image": "../assets/octopus_hat_cling_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 96,
+      "x": 0,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼帽"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "type": "章鱼帽",
+      "image": "../assets/octopus_hat_cling_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 96,
+      "x": 32,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼帽"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "type": "章鱼帽",
+      "image": "../assets/octopus_hat_cling_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 96,
+      "x": 64,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼帽"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "type": "章鱼帽",
+      "image": "../assets/octopus_hat_cling_sheet.png",
+      "imagewidth": 128,
+      "imageheight": 96,
+      "x": 96,
+      "y": 64,
+      "width": 32,
+      "height": 32,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "章鱼帽"
+        }
+      ]
+    }
+  ],
+  "tilecount": 44,
+  "tilewidth": 48,
+  "tileheight": 48
+}

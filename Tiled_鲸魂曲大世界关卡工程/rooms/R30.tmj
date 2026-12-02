@@ -1109,7 +1109,7 @@
         0,
         0,
         9,
-        9,
+        5,
         0,
         0,
         0,
@@ -1154,8 +1154,7 @@
         0,
         0,
         0,
-        9,
-        9,
+        5,
         0,
         0,
         0,
@@ -1198,12 +1197,6 @@
         0,
         0,
         0,
-        6,
-        29,
-        46,
-        9,
-        99,
-        100,
         0,
         0,
         0,
@@ -1246,10 +1239,17 @@
         0,
         0,
         0,
-        9,
-        9,
-        189,
-        190,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         0,
         0,
         0,
@@ -1292,8 +1292,8 @@
         0,
         0,
         0,
-        9,
-        7,
+        0,
+        6,
         29,
         29,
         29,
@@ -1338,7 +1338,7 @@
         29,
         29,
         29,
-        28
+        27
       ]
     },
     {
@@ -2655,12 +2655,13 @@
       "draworder": "topdown",
       "objects": [
         {
+          "gid": 769,
           "id": 30001,
           "name": "出生点",
           "class": "出生点",
           "type": "Spawn",
           "x": 656.0,
-          "y": 414.0,
+          "y": 430.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2678,10 +2679,10 @@
           "name": "出口→SEA",
           "class": "出口",
           "type": "ExitDoor",
-          "x": 18.0,
-          "y": 414.0,
+          "x": 0,
+          "y": 384,
           "width": 16,
-          "height": 16,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -2703,12 +2704,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 30003,
           "name": "出生点（来自R09）",
           "class": "出生点",
           "type": "Spawn",
           "x": 696.0,
-          "y": 366.0,
+          "y": 382.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2722,12 +2724,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 30004,
           "name": "出生点（来自R29）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 656.0,
-          "y": 414.0,
+          "x": 704,
+          "y": 432,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2741,12 +2744,13 @@
           ]
         },
         {
+          "gid": 905,
           "id": 30005,
           "name": "重锚",
           "class": "重锚",
           "type": "HeavyAnchor",
           "x": 301.0,
-          "y": 414.0,
+          "y": 430.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2765,12 +2769,13 @@
           ]
         },
         {
+          "gid": 900,
           "id": 30006,
           "name": "鲸魂触发",
           "class": "鲸魂触发",
           "type": "WhaleGhostTrigger",
           "x": 656.0,
-          "y": 414.0,
+          "y": 430.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2784,12 +2789,13 @@
           ]
         },
         {
+          "gid": 900,
           "id": 30007,
           "name": "鲸魂触发",
           "class": "鲸魂触发",
           "type": "WhaleGhostTrigger",
           "x": 696.0,
-          "y": 366.0,
+          "y": 382.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2817,6 +2823,26 @@
     {
       "firstgid": 513,
       "source": "../tilesets/机关道具.tsj"
+    },
+    {
+      "firstgid": 769,
+      "source": "../tilesets/主角与形态参考.tsj"
+    },
+    {
+      "firstgid": 897,
+      "source": "../tilesets/NPC与Boss精灵.tsj"
+    },
+    {
+      "firstgid": 1025,
+      "source": "../tilesets/主角像素帧.tsj"
+    },
+    {
+      "firstgid": 1281,
+      "source": "../tilesets/NPC与Boss图集.tsj"
+    },
+    {
+      "firstgid": 1537,
+      "source": "../tilesets/特效与UI图标.tsj"
     }
   ],
   "nextlayerid": 4,

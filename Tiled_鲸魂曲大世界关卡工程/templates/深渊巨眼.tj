@@ -1,0 +1,21 @@
+{
+  "type": "template",
+  "object": {
+    "name": "深渊巨眼",
+    "type": "深渊巨眼",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "radius_px",
+        "type": "int",
+        "value": 64
+      }
+    ],
+    "gid": 5
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../tilesets/NPC与Boss精灵.tsj"
+  }
+}

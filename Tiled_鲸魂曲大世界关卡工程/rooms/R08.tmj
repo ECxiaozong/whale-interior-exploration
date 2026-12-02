@@ -731,7 +731,7 @@
         0,
         0,
         9,
-        9,
+        5,
         0,
         0,
         0,
@@ -770,8 +770,7 @@
         0,
         0,
         0,
-        9,
-        9,
+        5,
         0,
         0,
         0,
@@ -810,8 +809,6 @@
         0,
         0,
         0,
-        9,
-        9,
         0,
         0,
         0,
@@ -850,8 +847,6 @@
         0,
         0,
         0,
-        9,
-        9,
         0,
         0,
         0,
@@ -890,8 +885,13 @@
         0,
         0,
         0,
-        9,
-        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
         29,
         29,
         29,
@@ -930,7 +930,7 @@
         29,
         29,
         29,
-        28
+        27
       ]
     },
     {
@@ -1839,12 +1839,13 @@
       "draworder": "topdown",
       "objects": [
         {
+          "gid": 769,
           "id": 8001,
           "name": "出生点",
           "class": "出生点",
           "type": "Spawn",
           "x": 64.0,
-          "y": 318.0,
+          "y": 334.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1858,12 +1859,13 @@
           ]
         },
         {
+          "gid": 517,
           "id": 8002,
           "name": "骨箱",
           "class": "骨箱",
           "type": "Crate",
           "x": 144.0,
-          "y": 240.0,
+          "y": 256.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -1877,12 +1879,13 @@
           ]
         },
         {
+          "gid": 523,
           "id": 8003,
           "name": "压力板",
           "class": "压力板",
           "type": "Plate",
           "x": 57.0,
-          "y": 253.0,
+          "y": 257.0,
           "width": 46,
           "height": 4,
           "rotation": 0,
@@ -1901,12 +1904,13 @@
           ]
         },
         {
+          "gid": 523,
           "id": 8004,
           "name": "压力板",
           "class": "压力板",
           "type": "Plate",
           "x": 193.0,
-          "y": 253.0,
+          "y": 257.0,
           "width": 14,
           "height": 4,
           "rotation": 0,
@@ -1929,10 +1933,10 @@
           "name": "出口→R09",
           "class": "出口",
           "type": "ExitDoor",
-          "x": 606.0,
-          "y": 318.0,
+          "x": 624,
+          "y": 288,
           "width": 16,
-          "height": 16,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -1958,10 +1962,10 @@
           "name": "出口→R07",
           "class": "出口",
           "type": "ExitDoor",
-          "x": 18.0,
-          "y": 318.0,
+          "x": 0,
+          "y": 288,
           "width": 16,
-          "height": 16,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -1983,12 +1987,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 8007,
           "name": "出生点（来自R07）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 64.0,
-          "y": 318.0,
+          "x": 16,
+          "y": 336,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2002,12 +2007,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 8008,
           "name": "出生点（来自R09）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 560.0,
-          "y": 318.0,
+          "x": 608,
+          "y": 336,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2021,12 +2027,13 @@
           ]
         },
         {
+          "gid": 533,
           "id": 8009,
           "name": "闸门",
           "class": "闸门",
           "type": "Gate",
           "x": 600.0,
-          "y": 314.0,
+          "y": 338.0,
           "width": 24,
           "height": 24,
           "rotation": 0,
@@ -2059,6 +2066,26 @@
     {
       "firstgid": 513,
       "source": "../tilesets/机关道具.tsj"
+    },
+    {
+      "firstgid": 769,
+      "source": "../tilesets/主角与形态参考.tsj"
+    },
+    {
+      "firstgid": 897,
+      "source": "../tilesets/NPC与Boss精灵.tsj"
+    },
+    {
+      "firstgid": 1025,
+      "source": "../tilesets/主角像素帧.tsj"
+    },
+    {
+      "firstgid": 1281,
+      "source": "../tilesets/NPC与Boss图集.tsj"
+    },
+    {
+      "firstgid": 1537,
+      "source": "../tilesets/特效与UI图标.tsj"
     }
   ],
   "nextlayerid": 4,

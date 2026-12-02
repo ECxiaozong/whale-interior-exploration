@@ -59,7 +59,7 @@ func _load_world(snapshot: Dictionary) -> void:
 		hud.flash_left = 0.14
 		get_node("/root/AudioManager").effect("altar_save_chime",-10.0)
 
-func enter(id: String, spawn_id := "", preserve := false) -> void:
+func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.ZERO, offset := Vector2.ZERO) -> void:
 	if not rooms.has(id):
 		if room != null:
 			room.exiting = false
@@ -69,6 +69,7 @@ func enter(id: String, spawn_id := "", preserve := false) -> void:
 	var hull: Vector2 = player.body_rect().size
 	var chase_speed := 0.0
 	var previous_altar := ""
+	var previous_id := current
 	if room != null and is_instance_valid(room.ghost):
 		chase_speed = room.ghost.speed_px
 	if preserve and is_instance_valid(player._inside_altar):
@@ -99,7 +100,12 @@ func enter(id: String, spawn_id := "", preserve := false) -> void:
 		player.altar_spawn = spawn
 	if not preserve or not room.clear_at(player.last_safe, hull):
 		player.last_safe = spawn
-	player._respawn_at(feet if keep else spawn)
+	if direction != Vector2.ZERO:
+		# The same moving body crosses the seam. Only room contacts and checkpoints change.
+		player.position = room.doorway_spawn(spawn_id, previous_id, direction, offset, hull)
+		player.reset_physics_interpolation()
+	else:
+		player._respawn_at(feet if keep else spawn)
 	if keep and room.entities.has(previous_altar):
 		player._inside_altar = room.entities[previous_altar]
 	if keep and puff:
@@ -138,12 +144,12 @@ func _process(_dt: float) -> void:
 		picture.material.set_shader_parameter("waterline",clampf(y/360.0,0,1))
 	picture.material.set_shader_parameter("reveal",float(room.revealed))
 
-func _request_travel(id: String, spawn_id: String) -> void:
-	_finish_travel.call_deferred(room.get_instance_id(),id,spawn_id)
+func _request_travel(id: String, spawn_id: String, direction := Vector2.ZERO, offset := Vector2.ZERO) -> void:
+	_finish_travel.call_deferred(room.get_instance_id(),id,spawn_id,direction,offset)
 
-func _finish_travel(previous: int, id: String, spawn_id: String) -> void:
+func _finish_travel(previous: int, id: String, spawn_id: String, direction: Vector2, offset: Vector2) -> void:
 	if is_instance_valid(room) and room.get_instance_id() == previous:
-		enter(id,spawn_id)
+		enter(id,spawn_id,false,direction,offset)
 
 func _reset_requested() -> void:
 	if room:

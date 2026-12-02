@@ -933,7 +933,7 @@
         0,
         0,
         119,
-        119,
+        115,
         0,
         0,
         0,
@@ -974,8 +974,7 @@
         0,
         0,
         0,
-        119,
-        119,
+        115,
         0,
         0,
         0,
@@ -1016,8 +1015,9 @@
         0,
         0,
         0,
-        119,
-        119,
+        0,
+        0,
+        0,
         0,
         0,
         0,
@@ -1058,8 +1058,6 @@
         0,
         0,
         0,
-        119,
-        119,
         0,
         0,
         0,
@@ -1100,8 +1098,13 @@
         0,
         0,
         0,
-        119,
-        117,
+        0,
+        0,
+        0,
+        6,
+        29,
+        27,
+        116,
         139,
         139,
         139,
@@ -1136,13 +1139,10 @@
         139,
         139,
         139,
-        139,
-        139,
-        139,
-        139,
-        139,
-        139,
-        138
+        137,
+        6,
+        29,
+        27
       ]
     },
     {
@@ -2263,12 +2263,13 @@
       "draworder": "topdown",
       "objects": [
         {
+          "gid": 769,
           "id": 14001,
           "name": "出生点",
           "class": "出生点",
           "type": "Spawn",
           "x": 64.0,
-          "y": 382.0,
+          "y": 398.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2286,10 +2287,10 @@
           "name": "出口→R15",
           "class": "出口",
           "type": "ExitDoor",
-          "x": 638.0,
-          "y": 382.0,
+          "x": 656,
+          "y": 352,
           "width": 16,
-          "height": 16,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -2315,10 +2316,10 @@
           "name": "出口→R13",
           "class": "出口",
           "type": "ExitDoor",
-          "x": 18.0,
-          "y": 382.0,
+          "x": 0,
+          "y": 352,
           "width": 16,
-          "height": 16,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -2340,12 +2341,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 14004,
           "name": "出生点（来自R13）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 64.0,
-          "y": 382.0,
+          "x": 16,
+          "y": 400,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2359,12 +2361,13 @@
           ]
         },
         {
+          "gid": 769,
           "id": 14005,
           "name": "出生点（来自R15）",
           "class": "出生点",
           "type": "Spawn",
-          "x": 592.0,
-          "y": 382.0,
+          "x": 640,
+          "y": 400,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2378,12 +2381,13 @@
           ]
         },
         {
+          "gid": 526,
           "id": 14006,
           "name": "橘子",
           "class": "橘子",
           "type": "Orange",
           "x": 188.0,
-          "y": 384.0,
+          "y": 400.0,
           "width": 16,
           "height": 16,
           "rotation": 0,
@@ -2411,6 +2415,26 @@
     {
       "firstgid": 513,
       "source": "../tilesets/机关道具.tsj"
+    },
+    {
+      "firstgid": 769,
+      "source": "../tilesets/主角与形态参考.tsj"
+    },
+    {
+      "firstgid": 897,
+      "source": "../tilesets/NPC与Boss精灵.tsj"
+    },
+    {
+      "firstgid": 1025,
+      "source": "../tilesets/主角像素帧.tsj"
+    },
+    {
+      "firstgid": 1281,
+      "source": "../tilesets/NPC与Boss图集.tsj"
+    },
+    {
+      "firstgid": 1537,
+      "source": "../tilesets/特效与UI图标.tsj"
     }
   ],
   "nextlayerid": 4,

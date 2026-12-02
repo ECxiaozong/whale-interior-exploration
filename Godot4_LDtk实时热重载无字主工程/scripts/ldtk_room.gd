@@ -1,5 +1,5 @@
 extends Node2D
-signal travel(room_id: String, spawn_id: String)
+signal travel(room_id: String, spawn_id: String, direction: Vector2, offset: Vector2)
 signal observed(event: String, data: Dictionary)
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Grid := preload("res://scripts/room_grid.gd")
@@ -7,6 +7,7 @@ const FX := preload("res://scripts/pixel_fx.gd")
 const Ghost := preload("res://scripts/whale_ghost.gd")
 const EYE := preload("res://assets/environment/parallax/act5_brain/abyss_eye.tscn")
 const PROPS := preload("res://assets/environment/props/props_sheet.png")
+const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 const BACKGROUNDS := [
 	preload("res://assets/environment/parallax/act6_requiem/parallax.tscn"),
 	preload("res://assets/environment/parallax/act1_mouth/parallax.tscn"),
@@ -232,14 +233,24 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(player) or exiting:
 		return
 	elapsed += dt
+	var hull: Rect2 = player.body_rect()
 	for door in by_kind.get("ExitDoor",[]):
-		if door.overlaps_body(player):
-			if door.get_meta("fields").target_room == "SEA" and final_anchor_closed():
-				continue
-			var f: Dictionary = door.get_meta("fields")
-			exiting = true
-			travel.emit(str(f.target_room),str(f.target_spawn))
-			return
+		var size: Vector2 = door.get_meta("size")
+		if not hull.intersects(Rect2(door.position - size * 0.5, size)):
+			continue
+		var f: Dictionary = door.get_meta("fields")
+		var direction: Vector2 = DOOR_DIRECTIONS.get(str(f.direction).to_lower(), Vector2.ZERO)
+		# Moving into the destination room cannot activate its return door.
+		if direction != Vector2.ZERO and direction.dot(player.velocity) <= 0.0:
+			continue
+		if f.target_room == "SEA" and final_anchor_closed():
+			continue
+		var offset := Vector2.ZERO
+		if direction != Vector2.ZERO:
+			offset = (Vector2(player.position) - Vector2(door.position)).slide(direction)
+		exiting = true
+		travel.emit(str(f.target_room), str(f.target_spawn), direction, offset)
+		return
 	for eye in by_kind.get("AbyssalEye",[]):
 		eye.target = player if eye.position.distance_to(player.position) <= float(eye.get_meta("fields").radius_px) else null
 	if not revealed and int(settings.mirror_y) >= 0 and player.position.y >= float(settings.mirror_y):
@@ -269,7 +280,16 @@ func _physics_process(dt: float) -> void:
 			disable(salt)
 			player.sound("salt_dissolve")
 	update_gates()
-	if player.position.y > float(level.pxHei)+24 or player.position.x < -16 or player.position.x > float(level.pxWid)+16:
+	# Doors get first use of the post-movement hull before guarding unlinked edges.
+	var half_width := hull.size.x * 0.5
+	var x := clampf(player.position.x, half_width, float(level.pxWid) - half_width)
+	if x != player.position.x:
+		player.position.x = x
+		player.velocity.x = 0.0
+	if player.position.y < hull.size.y:
+		player.position.y = hull.size.y
+		player.velocity.y = maxf(player.velocity.y, 0.0)
+	if player.position.y > float(level.pxHei)+24:
 		player.reset_room()
 
 func update_gates() -> void:
@@ -312,9 +332,25 @@ func clear_at(feet: Vector2, size: Vector2) -> bool:
 				return false
 	return true
 
-func safe_spawn(id: String) -> Vector2:
+func doorway_spawn(id: String, from_room: String, direction: Vector2, offset: Vector2, size: Vector2) -> Vector2:
+	var marker: Vector2 = spawns[id] if spawns.has(id) else safe_spawn(id, size)
+	var reference := marker
+	var nearest := INF
+	for door: Area2D in by_kind.get("ExitDoor", []):
+		var fields: Dictionary = door.get_meta("fields")
+		if fields.target_room != from_room or DOOR_DIRECTIONS.get(str(fields.direction).to_lower()) != -direction:
+			continue
+		var distance := marker.distance_squared_to(door.position)
+		if distance < nearest:
+			reference = door.position
+			nearest = distance
+	# The spawn sets the entry depth. Paired openings define the transverse offset.
+	var feet := marker + (reference - marker).slide(direction) + offset
+	return feet if clear_at(feet, size) else safe_spawn(id, size)
+
+func safe_spawn(id: String, size := Vector2(16,16)) -> Vector2:
 	var origin: Vector2 = spawns.get(id,spawns.get("start",spawns.values().front() if not spawns.is_empty() else Vector2(8,16)))
-	if clear_at(origin,Vector2(16,16)):
+	if clear_at(origin,size):
 		return origin
 	var nearest := origin
 	var distance := INF
@@ -322,7 +358,7 @@ func safe_spawn(id: String) -> Vector2:
 		for x in range(8,int(level.pxWid),16):
 			var point := Vector2(x,y)
 			var cost := point.distance_squared_to(origin)
-			if cost < distance and clear_at(point,Vector2(16,16)):
+			if cost < distance and clear_at(point,size):
 				nearest = point
 				distance = cost
 	return nearest
