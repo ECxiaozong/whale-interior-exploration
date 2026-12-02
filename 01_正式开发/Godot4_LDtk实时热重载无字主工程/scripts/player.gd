@@ -73,6 +73,7 @@ var _boxes: Dictionary = {} # CharacterBody2D -> 起始 Transform2D
 var _box_slides: Dictionary = {} # CharacterBody2D -> 剩余位移（像素）
 var _box_fall: Dictionary = {} # CharacterBody2D -> 下落速度（像素/秒）
 var _carry_box: CharacterBody2D
+var _carry_shape_owner: int
 var _pulse_vx := 0.0
 var _pulse_left := 0
 var _cooldown := 0
@@ -115,6 +116,7 @@ func _ready() -> void:
 		add_child(_shape_node)
 	_shape = RectangleShape2D.new()
 	_shape_node.shape = _shape
+	_carry_shape_owner = create_shape_owner(self)
 	_visual = get_node_or_null("Visual") as Node2D
 
 	flash_layer = Sprite2D.new()
@@ -320,7 +322,7 @@ func _update_grip() -> void:
 		_carry_box = null
 		slip_contact = false
 		return
-	if _release_left > 0.0:
+	if _release_left > 0.0 or _carry_box != null:
 		return
 	for direction in GRIP_DIRECTIONS:
 		var hit := _ray(direction, float(cfg.octopus.contact_reach_tiles))
@@ -468,36 +470,21 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 		velocity.x += wind.x * tile
 		if not is_zero_approx(wind.y):
 			velocity.y = wind.y * tile
-	var carried := _carry_box
-	if carried != null:
-		add_collision_exception_with(carried)
-		carried.add_collision_exception_with(self)
-		# 并行身体共享同一段可走距离，先用箱形扫过前方，防止箱被带穿墙。
-		var box_hit := KinematicCollision2D.new()
-		if carried.test_move(carried.global_transform, velocity * dt, box_hit):
-			var normal := box_hit.get_normal()
-			if velocity.dot(normal) < 0.0:
-				var planned := velocity * dt
-				var allowed := box_hit.get_travel() + (planned - box_hit.get_travel()).slide(normal)
-				velocity = allowed / dt
-	move_and_slide()
-	if carried != null:
-		var blocked := carried.move_and_collide(global_position - before)
-		carried.remove_collision_exception_with(self)
-		remove_collision_exception_with(carried)
-		if blocked != null or (_pulse_left == 0 and (is_on_floor() or velocity.y >= 0.0)):
-			_carry_box = null
-	elif _grip != null and _grip.is_in_group("loose_plug"):
-		var pull_input := Vector2(x, -1 if jump else y)
-		var movement := global_position - before
-		if pull_input.dot(_grip_direction) < 0.0 and movement.dot(_grip_direction) < 0.0:
-			plug_pulled.emit(_grip)
-			_grip = null
-	elif _grip != null and _boxes.has(_grip) and is_on_floor():
-		var box := _grip as CharacterBody2D
-		var dx := global_position.x - before.x
-		if dx * (before.x - box.global_position.x) > 0.0 and not box.get_meta("seated", false):
-			box.move_and_collide(Vector2(dx, 0))
+	if _carry_box != null:
+		_move_with_box(_carry_box)
+	else:
+		move_and_slide()
+		if _grip != null and _grip.is_in_group("loose_plug"):
+			var pull_input := Vector2(x, -1 if jump else y)
+			var movement := global_position - before
+			if pull_input.dot(_grip_direction) < 0.0 and movement.dot(_grip_direction) < 0.0:
+				plug_pulled.emit(_grip)
+				_grip = null
+		elif _grip != null and _boxes.has(_grip) and is_on_floor():
+			var box := _grip as CharacterBody2D
+			var dx := global_position.x - before.x
+			if dx * (before.x - box.global_position.x) > 0.0 and not box.get_meta("seated", false):
+				box.move_and_collide(Vector2(dx, 0))
 	if wet and inflated and _float_volume == water:
 		var top := _waterline(water)
 		if before.y >= top - EPS and global_position.y <= top and velocity.y < 0.0:
@@ -509,6 +496,24 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			_float_volume = null
 	if is_on_floor():
 		air_shot_ready = true
+
+func _move_with_box(box: CharacterBody2D) -> void:
+	# 把箱子的矩形临时并入玩家碰撞体，每段滑动都由先碰壁的一方限制行程。
+	var owner_id := box.shape_find_owner(0)
+	var box_transform := box.global_transform * box.shape_owner_get_transform(owner_id)
+	shape_owner_set_transform(_carry_shape_owner, global_transform.affine_inverse() * box_transform)
+	shape_owner_add_shape(_carry_shape_owner, box.shape_owner_get_shape(owner_id, 0))
+	add_collision_exception_with(box)
+	var start := global_position
+	move_and_slide()
+	box.global_position += global_position - start
+	shape_owner_clear_shapes(_carry_shape_owner)
+	remove_collision_exception_with(box)
+	if is_on_wall() or is_on_ceiling():
+		_pulse_left = 0
+		_carry_box = null
+	elif _pulse_left == 0 and (is_on_floor() or velocity.y >= 0.0):
+		_carry_box = null
 
 func _push_box(direction: float, distance: float) -> void:
 	if is_zero_approx(direction) or distance <= 0.0:
@@ -559,14 +564,16 @@ func _waterline(area: Area2D) -> float:
 
 func _water_at_feet() -> Area2D:
 	var query := PhysicsPointQueryParameters2D.new()
-	query.position = global_position + Vector2.UP * EPS
 	query.collision_mask = collision_mask
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
-	for hit in get_world_2d().direct_space_state.intersect_point(query):
-		var area := hit.collider as Area2D
-		if area != null and area.is_in_group("water") and global_position.y > _waterline(area) + EPS:
-			return area
+	# 先查脚点以保留浅水破面时机；池底落定时脚点可能略低于碰撞体。
+	for inset: float in [EPS, 2.0]:
+		query.position = global_position + Vector2.UP * inset
+		for hit in get_world_2d().direct_space_state.intersect_point(query):
+			var area := hit.collider as Area2D
+			if area != null and area.is_in_group("water") and global_position.y > _waterline(area) + EPS:
+				return area
 	return null
 
 func _track_float(water: Area2D) -> void:
