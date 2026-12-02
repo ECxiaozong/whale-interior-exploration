@@ -411,12 +411,6 @@ def main():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True, exist_ok=True)
 
-    # 额外在「正式关卡/」放一份空白标准房模板（2层路径，复制到各幕子文件夹 0 修改即画！）
-    tpl = Room("", "TEMPLATE", "00_空白标准房模板_复制到各幕即画.tmj", "空白标准房模板（32×18）",
-               "复制到 正式关卡/01_第一幕_口腔/ 等任意幕文件夹下，改名即可直接开画！", act=1, shader_id=1)
-    tpl.ent("Spawn", 3, 16, "出生点", spawn_id="start")
-    build.write(HERE / "正式关卡/00_空白标准房模板_复制到各幕即画.tmj", tpl.export(terrain["autoRuleGroups"], wt, refs=REFS_2))
-
     all_rooms = group_basic_and_skills() + group_knowledge_1_to_11() + group_knowledge_12_to_17_and_specials()
     cats = ["01_基础机制与环境墙面", "02_三大能力锁与组合用法", "03_十七大知识锁_K01至K17", "04_特殊机关与会议新创意"]
     row_offsets = {cats[0]: 0, cats[1]: 1, cats[2]: 2, cats[3]: 4}  # K01-K17 占第 2、3 两行（每行最多 9 间）
