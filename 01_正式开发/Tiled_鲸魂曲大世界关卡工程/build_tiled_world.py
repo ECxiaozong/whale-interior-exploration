@@ -37,8 +37,15 @@ ACT_DIRS = (
 ROOM_DIR = {rid: folder for folder, rids in ACT_DIRS for rid in rids}
 
 
+WORLD_REL = "示例/01_30房大世界参考/30房大世界参考.world"
+
+
 def room_rel(rid):
     return f"示例/01_30房大世界参考/{ROOM_DIR[rid]}/{rid}.tmj"
+
+
+def world_room_rel(rid):
+    return f"{ROOM_DIR[rid]}/{rid}.tmj"
 
 
 OVERVIEW = "00_Tiled_30房无缝拼接大世界总览图.png"
@@ -280,8 +287,8 @@ def generate(out):
         target.parent.mkdir(parents=True, exist_ok=True)
         write(target, m)
     world = dict(type="world", onlyShowAdjacentMaps=False, maps=[
-        dict(fileName=room_rel(rid), x=x, y=y, width=w, height=h) for rid,(x,y,w,h) in boxes.items()])
-    write(out/"whale_requiem.world", world)
+        dict(fileName=world_room_rel(rid), x=x, y=y, width=w, height=h) for rid,(x,y,w,h) in boxes.items()])
+    write(out / WORLD_REL, world)
     render(out, maps, blueprint, boxes, sets)
 
 

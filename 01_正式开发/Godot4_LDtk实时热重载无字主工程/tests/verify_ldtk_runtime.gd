@@ -612,9 +612,10 @@ func measure_full_tiled_world() -> void:
 	if not FileAccess.file_exists(source):
 		return
 	var dir := temp.get_basename() + "_world"
+	var tiled_root := source.get_base_dir().path_join("../..").simplify_path()
 	var dirs := []
 	for folder in ["示例/01_30房大世界参考", "tilesets"]:
-		var stack := [[source.get_base_dir().path_join(folder), dir.path_join(folder)]]
+		var stack := [[tiled_root.path_join(folder), dir.path_join(folder)]]
 		while not stack.is_empty():
 			var pair: Array = stack.pop_back()
 			var src_dir: String = pair[0]
@@ -626,16 +627,15 @@ func measure_full_tiled_world() -> void:
 			for sub in DirAccess.get_directories_at(src_dir):
 				stack.append([src_dir.path_join(sub), dst_dir.path_join(sub)])
 			for name_ in DirAccess.get_files_at(src_dir):
-				if name_.get_extension() not in ["tmj", "tsj"]:
+				if name_.get_extension() not in ["tmj", "tsj", "world"]:
 					continue
 				var path := dst_dir.path_join(name_)
 				write_bytes(FileAccess.get_file_as_bytes(src_dir.path_join(name_)), path)
 				external_paths.append(path)
 	dirs.reverse()
 	external_paths.append_array(dirs)
-	var world := dir.path_join(source.get_file())
-	write_bytes(FileAccess.get_file_as_bytes(source), world)
-	external_paths.append_array([world, dir])
+	var world := dir.path_join("示例/01_30房大世界参考").path_join(source.get_file())
+	external_paths.append(dir)
 	var old: int = game.revision
 	var started := Time.get_ticks_msec()
 	game.watcher.watch(world)

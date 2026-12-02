@@ -2,7 +2,7 @@ extends "res://scripts/world_room_format.gd"
 ## Keep LDtk pixel coordinates room-local. World offsets describe the atlas only.
 const SAMPLE := "res://assets/levels/whale_requiem.ldtk"
 const SIBLING := "../../99_历史归档与废弃原型/LDtk_鲸魂曲大世界关卡工程/whale_requiem.ldtk"
-const TILED_SIBLING := "../Tiled_鲸魂曲大世界关卡工程/whale_requiem.world"
+const TILED_SIBLING := "../Tiled_鲸魂曲大世界关卡工程/示例/01_30房大世界参考/30房大世界参考.world"
 const TiledWorldLoader := preload("res://scripts/tiled_world_loader.gd")
 
 static func path_for_session() -> String:

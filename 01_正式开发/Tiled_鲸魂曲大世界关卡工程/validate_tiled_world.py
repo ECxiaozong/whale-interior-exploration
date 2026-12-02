@@ -280,10 +280,11 @@ def validate(path, strict_open=False):
     visual=validate_editor(path)
     terrain=next(l for l in project["defs"]["layers"] if l["identifier"]=="Terrain")
     rules={(k,r["tileRectsIds"][0][0]):r["pattern"] for k,g in enumerate(terrain["autoRuleGroups"],1) for r in g["rules"]}
-    world=read(path/"whale_requiem.world")
+    world_path = path / build.WORLD_REL
+    world = read(world_path)
     subset(world,dict(type="world",onlyShowAdjacentMaps=False),"世界")
     ids=build.IDS
-    check(len(world["maps"])==31 and {e["fileName"] for e in world["maps"]}=={build.room_rel(k) for k in ids},
+    check(len(world["maps"])==31 and {e["fileName"] for e in world["maps"]}=={build.world_room_rel(k) for k in ids},
           "世界索引必须恰好收录 31 个相对路径")
     check({p.stem for p in (path/"示例/01_30房大世界参考").rglob("*.tmj")}==set(ids),"房间文件清单有误")
     boxes={Path(e["fileName"]).stem:tuple(e[k] for k in ("x","y","width","height")) for e in world["maps"]}
@@ -326,7 +327,7 @@ def validate(path, strict_open=False):
     for entry in world["maps"]:
         rid=Path(entry["fileName"]).stem
         level=levels[rid]
-        m=read(path/entry["fileName"])
+        m=read(world_path.parent/entry["fileName"])
         x,y,w,h=(entry[k] for k in ("x","y","width","height"))
         check(all(type(n) is int and n%16==0 for n in (x,y,w,h)) and (w,h)==(level["pxWid"],level["pxHei"]),rid+" 世界坐标有误")
         boxes[rid]=(x,y,w,h)
@@ -467,9 +468,9 @@ def validate(path, strict_open=False):
 
 
 def manifest(folder):
-    files=[folder/"whale_requiem.world", folder/build.OVERVIEW, folder/build.PROJECT]
+    files=[folder/build.WORLD_REL, folder/build.OVERVIEW, folder/build.PROJECT]
     for sub in ("示例/01_30房大世界参考","tilesets","assets","templates"):
-        files.extend(p for p in (folder/sub).rglob("*") if p.is_file())
+        files.extend(p for p in (folder/sub).rglob("*") if p.is_file() and p != folder/build.WORLD_REL)
     return {p.relative_to(folder):hashlib.sha256(p.read_bytes()).digest() for p in files}
 
 

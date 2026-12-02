@@ -16,7 +16,7 @@ REPO = ROOT.parent.parent
 ASSETS = ROOT / "assets"
 SAMPLE = ASSETS / "levels/whale_requiem.ldtk"
 FULL = REPO / "99_历史归档与废弃原型/LDtk_鲸魂曲大世界关卡工程/whale_requiem.ldtk"
-TILED = ROOT.parent / "Tiled_鲸魂曲大世界关卡工程/whale_requiem.world"
+TILED = ROOT.parent / "Tiled_鲸魂曲大世界关卡工程/示例/01_30房大世界参考/30房大世界参考.world"
 LAYERS = {
     "Terrain": "HardBone BrittleRock SoftFlesh Mucus OneWayBone ExitTeeth".split(),
     "Fluids": "Water Acid WindUp WindLeft WindRight MirrorWater".split(),
@@ -307,7 +307,7 @@ def check_tiled_world(path, required_rooms=()):
         rid = props["id"]
         require(isinstance(rid, str) and rid and rid not in spawns, f"{rel}: duplicate or missing id")
         if required_rooms:
-            require(rel.name == f"{rid}.tmj" and rel.parts[0] in ("rooms", "示例", "正式关卡"), f"{rid}: room filename")
+            require(rel.name == f"{rid}.tmj", f"{rid}: room filename")
         require(LEVEL_FIELDS <= props.keys() and isinstance(props["bgm_track"], str) and
                 type(props["mirror_y"]) is int and type(props["shader_id"]) is int and 1 <= props["shader_id"] <= 8 and
                 type(props["act"]) is int and 0 <= props["act"] <= 6, f"{rel}: room properties")

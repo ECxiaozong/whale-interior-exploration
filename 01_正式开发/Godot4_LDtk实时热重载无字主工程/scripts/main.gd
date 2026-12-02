@@ -1,6 +1,7 @@
 extends Node
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Room := preload("res://scripts/ldtk_room.gd")
+const Picker := preload("res://scripts/dev_level_picker.gd")
 const HERO := preload("res://scenes/player.tscn")
 const SHADERS := [
 	preload("res://assets/shaders/01_deepsea_caustics_godrays.gdshader"),
@@ -24,6 +25,7 @@ var camera := Camera2D.new()
 var revision := 0
 var c_pressed := -1
 var closing := false
+var picker: CanvasLayer
 @onready var source: SubViewport = $Source
 @onready var picture: TextureRect = $Picture
 @onready var hud = $HUD
@@ -46,18 +48,32 @@ func _ready() -> void:
 	player.orange_taken.connect(_orange)
 	player.room_reset_requested.connect(_reset_requested)
 	hud.player = player
+	picker = Picker.new()
+	add_child(picker)
+	picker.setup(self)
 	watcher.world_ready.connect(_load_world)
 	watcher.watch(source_path if not source_path.is_empty() else Loader.path_for_session())
+
+func switch_world(world_file: String) -> void:
+	current = ""
+	entry = ""
+	collected.clear()
+	watcher.watch(world_file)
 
 func _load_world(snapshot: Dictionary) -> void:
 	var live := room != null
 	rooms = snapshot
-	var next := current if rooms.has(current) else ("R01" if rooms.has("R01") else str(rooms.keys()[0]))
+	var sorted_ids := rooms.keys()
+	sorted_ids.sort()
+	var fallback := "R01" if rooms.has("R01") else str(sorted_ids[0])
+	var next := current if rooms.has(current) else fallback
 	enter(next, entry, live and next == current)
 	revision += 1
 	if live:
 		hud.flash_left = 0.14
 		get_node("/root/AudioManager").effect("altar_save_chime",-10.0)
+	if picker != null and picker.is_open:
+		picker.refresh()
 
 func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.ZERO, offset := Vector2.ZERO) -> void:
 	if not rooms.has(id):
@@ -175,6 +191,15 @@ func _orange(area: Area2D) -> void:
 
 func _input(event: InputEvent) -> void:
 	if closing or not is_instance_valid(player):
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_TAB, KEY_F1]:
+		picker.toggle()
+		get_viewport().set_input_as_handled()
+		return
+	if picker != null and picker.is_open:
+		if event.is_action_pressed("pause_game"):
+			picker.close_picker()
+			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("pause_game"):
 		get_tree().paused = not get_tree().paused
