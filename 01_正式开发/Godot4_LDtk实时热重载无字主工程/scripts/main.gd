@@ -13,6 +13,9 @@ const SHADERS := [
 	preload("res://assets/shaders/07_hitstop_flash_and_pixel_outline.gdshader"),
 	preload("res://assets/shaders/08_coast_sunrise_bloom_palette.gdshader")
 ]
+const CRT_SHADER := preload("res://scripts/crt_post.gdshader")
+const CRT_PRESETS := [0.0, 0.45, 0.85]
+const CRT_LABELS := ["CRT:关闭", "CRT:柔和", "CRT:复古"]
 var rooms := {}
 var room: Room
 var current := ""
@@ -27,6 +30,13 @@ const CAMERA_MODES := ["auto", "lock", "snap", "follow"]
 const CAMERA_OVERRIDE_LABELS := ["镜头:房间默认", "镜头:强锁(lock)", "镜头:屏切(snap)", "镜头:跟随(follow)"]
 var zoom_index := 0
 var camera_override_index := 0
+var crt_index := 1
+var crt_mat: ShaderMaterial
+var crt_glitch_left := 0.0
+var shake_left := 0.0
+var shake_duration := 0.0
+var shake_strength := 0.0
+var _was_revealed := false
 var camera := Camera2D.new()
 var revision := 0
 var c_pressed := -1
@@ -56,6 +66,7 @@ func _ready() -> void:
 	player.orange_taken.connect(_orange)
 	player.room_reset_requested.connect(_reset_requested)
 	hud.player = player
+	_setup_crt_post()
 	picker = Picker.new()
 	add_child(picker)
 	picker.setup(self)
@@ -171,6 +182,40 @@ func cycle_camera_mode() -> void:
 	_apply_camera_bounds()
 	_update_camera(true)
 
+func _setup_crt_post() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "CRTPostLayer"
+	layer.layer = 30
+	add_child(layer)
+	var rect := ColorRect.new()
+	rect.name = "CRTRect"
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.color = Color(1, 1, 1, 1)
+	crt_mat = ShaderMaterial.new()
+	crt_mat.shader = CRT_SHADER
+	crt_mat.set_shader_parameter("intensity", CRT_PRESETS[crt_index])
+	crt_mat.set_shader_parameter("glitch", 0.0)
+	rect.material = crt_mat
+	layer.add_child(rect)
+
+func cycle_crt_mode() -> void:
+	set_crt_mode((crt_index + 1) % CRT_PRESETS.size())
+
+func set_crt_mode(idx: int) -> void:
+	crt_index = posmod(idx, CRT_PRESETS.size())
+	if crt_mat != null:
+		crt_mat.set_shader_parameter("intensity", CRT_PRESETS[crt_index])
+
+func trigger_crt_glitch(duration := 0.22) -> void:
+	crt_glitch_left = maxf(crt_glitch_left, duration)
+
+func shake_camera(strength := 2.4, duration := 0.12) -> void:
+	if strength >= shake_strength or shake_left <= 0.0:
+		shake_strength = strength
+		shake_duration = maxf(0.01, duration)
+		shake_left = duration
+
 func effective_camera_mode() -> String:
 	var mode := "auto"
 	if camera_override_index > 0:
@@ -237,8 +282,29 @@ func mount_shader(id: int) -> void:
 			mat.set_shader_parameter("strength", 0.16)
 		picture.material = mat
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	_update_camera(false)
+	if shake_left > 0.0:
+		shake_left = maxf(0.0, shake_left - dt)
+		var decay := shake_left / maxf(0.01, shake_duration)
+		var amp := shake_strength * decay
+		camera.offset = Vector2(randf_range(-amp, amp), randf_range(-amp, amp))
+	elif camera.offset != Vector2.ZERO:
+		camera.offset = Vector2.ZERO
+	if crt_mat != null:
+		var g := 0.0
+		if crt_glitch_left > 0.0:
+			crt_glitch_left = maxf(0.0, crt_glitch_left - dt)
+			g = minf(1.0, crt_glitch_left * 4.5)
+		elif room != null and is_instance_valid(room.ghost) and is_instance_valid(player):
+			var dist: float = (player.position as Vector2).distance_to(room.ghost.position)
+			if dist < 112.0:
+				g = clampf((112.0 - dist) / 112.0 * 0.45, 0.0, 0.45)
+		crt_mat.set_shader_parameter("glitch", g)
+	if room != null:
+		if room.revealed and not _was_revealed:
+			trigger_crt_glitch(0.28)
+		_was_revealed = room.revealed
 	if room == null or int(room.settings.shader_id) != 5 or not source.is_inside_tree():
 		return
 	if room.settings.mirror_y >= 0:

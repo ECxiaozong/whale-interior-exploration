@@ -85,6 +85,10 @@ var _toggle_requested := false
 var _reset_requested := false
 var _shot_aim := Vector2.ZERO
 var _hat := false
+var _squash := Vector2.ONE
+var _aura_sprite: Sprite2D
+var _aura_pulse := 0.0
+var _dust_tex: ImageTexture
 
 func _ready() -> void:
 	var path := CALIBRATION
@@ -118,6 +122,7 @@ func _ready() -> void:
 	flash_layer.material = impact
 	flash_layer.hide()
 	body_sprite.frame_changed.connect(_sync_flash)
+	_setup_juice_visuals()
 	_set_size(false)
 	# 矩形保留微小求解间隙，使本体可通过整 1 格白盒通道。
 	safe_margin = tile * 0.001
@@ -196,6 +201,8 @@ func _physics_process(dt: float) -> void:
 		facing = x
 	pose_time = maxf(0.0, pose_time - dt)
 	foot_clock = maxf(0.0, foot_clock - dt)
+	_squash = _squash.lerp(Vector2.ONE, minf(1.0, dt * 15.0))
+	_aura_pulse = maxf(0.0, _aura_pulse - dt * 3.5)
 	moving_crate = false
 	var water := _water_at_feet()
 	_track_float(water)
@@ -216,10 +223,13 @@ func _physics_process(dt: float) -> void:
 	if not grounded and is_on_floor():
 		sound("hippo_land")
 		_pose(&"landing", 0.08)
+		_squash = Vector2(1.24, 0.78)
+		_spawn_dust(global_position, 5, water != null)
 	if is_on_floor() and x != 0 and foot_clock <= 0.0:
 		var floor_hit := _ray(Vector2.DOWN, 0.15)
 		var steps := "hippo_step_bone" if _material(floor_hit)[0] else "hippo_step_flesh"
 		sound("hippo_push_box" if moving_crate else steps)
+		_spawn_dust(global_position + Vector2(-facing * 4.0, 0.0), 2, water != null)
 		foot_clock = 0.30
 	_move_boxes(dt)
 	if _process_areas():
@@ -377,8 +387,13 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	_pulse_left = int(cfg.shrimp.pulse_frames)
 	_pulse_vx = recoil.x * distance * tile / (_pulse_left * dt)
 	_hitstop = int(cfg.shrimp.hitstop_frames) if hard else 0
+	_aura_pulse = 1.0
+	_squash = Vector2(0.82, 1.24) if absf(aim.y) >= absf(aim.x) else Vector2(1.22, 0.82)
 	if hard:
 		_impact_flash(2, _hitstop)
+		_shake(2.6, 0.13)
+	else:
+		_shake(1.0, 0.07)
 	if _grip != null and _hat:
 		if _is_heavy(_grip):
 			# K17：只接受已获反冲的八向射击。单独长按仍保持重门/栓的碰撞。
@@ -423,6 +438,8 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			buffer = 0.0
 			sound("hippo_jump")
 			velocity.y = -float(cfg.water.jump_speed if wet else cfg.movement.jump_speed) * tile
+			_squash = Vector2(0.82, 1.22)
+			_spawn_dust(global_position, 3, wet)
 		var gravity := float(cfg.movement.gravity)
 		var limit := float(cfg.movement.fall_speed)
 		var damping := 1.0
@@ -744,7 +761,19 @@ func _update_visual() -> void:
 		return
 	var ceiling := _surface_dir == Vector2.UP
 	_visual.position = Vector2.UP * _shape.size.y if ceiling else Vector2.ZERO
-	_visual.scale.y = -1.0 if ceiling else 1.0
+	_visual.scale = Vector2(_squash.x, _squash.y * (-1.0 if ceiling else 1.0))
+	if _aura_sprite != null:
+		var breath := 0.94 + 0.06 * sin(float(Time.get_ticks_msec()) * 0.004)
+		var base_col := Color(0.62, 0.88, 1.0, 0.24)
+		if inflated:
+			base_col = Color(1.0, 0.86, 0.48, 0.30)
+		elif _hat:
+			base_col = Color(0.86, 0.56, 1.0, 0.28)
+		base_col.a = minf(0.55, base_col.a + _aura_pulse * 0.22)
+		_aura_sprite.modulate = base_col
+		_aura_sprite.position = Vector2(0.0, -22.0 if inflated else -12.0)
+		var sc := (1.35 if inflated else 1.0) * breath * (1.0 + _aura_pulse * 0.25)
+		_aura_sprite.scale = Vector2(sc, sc)
 	var sheet := BASE
 	var anim: StringName = &"idle"
 	var still_frame := -1
@@ -804,3 +833,53 @@ func bind_crates(crates: Array) -> void:
 	for crate in crates:
 		_boxes[crate] = crate.global_transform
 		_box_fall[crate] = 0.0
+
+func _setup_juice_visuals() -> void:
+	if _visual != null:
+		var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+		for py in range(64):
+			for px in range(64):
+				var d := Vector2(px - 31.5, py - 31.5).length() / 31.5
+				var a := pow(clampf(1.0 - d, 0.0, 1.0), 2.1)
+				img.set_pixel(px, py, Color(1.0, 1.0, 1.0, a))
+		_aura_sprite = Sprite2D.new()
+		_aura_sprite.name = "HeroGlowAura"
+		_aura_sprite.texture = ImageTexture.create_from_image(img)
+		_aura_sprite.z_index = -1
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_aura_sprite.material = mat
+		_visual.add_child(_aura_sprite)
+	var dimg := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+	dimg.fill(Color.WHITE)
+	_dust_tex = ImageTexture.create_from_image(dimg)
+
+func _shake(strength: float, duration: float) -> void:
+	var n: Node = get_parent()
+	while n != null:
+		if n.has_method("shake_camera"):
+			n.shake_camera(strength, duration)
+			return
+		n = n.get_parent()
+
+func _spawn_dust(world_pos: Vector2, count: int, wet: bool) -> void:
+	if room_root == null or _dust_tex == null or not room_root.is_inside_tree():
+		return
+	var p := CPUParticles2D.new()
+	p.texture = _dust_tex
+	p.position = room_root.to_local(world_pos)
+	p.emitting = true
+	p.one_shot = true
+	p.explosiveness = 0.92
+	p.amount = maxi(1, count)
+	p.lifetime = 0.26
+	p.direction = Vector2(0.0, -1.0)
+	p.spread = 78.0
+	p.initial_velocity_min = 16.0
+	p.initial_velocity_max = 42.0
+	p.gravity = Vector2(0.0, 120.0)
+	p.scale_amount_min = 0.8
+	p.scale_amount_max = 1.4
+	p.color = Color(0.58, 0.88, 1.0, 0.78) if wet else Color(0.86, 0.88, 0.92, 0.65)
+	room_root.add_child(p)
+	p.finished.connect(p.queue_free)

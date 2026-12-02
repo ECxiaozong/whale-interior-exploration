@@ -34,6 +34,7 @@ var aim_btn: Button
 var puffer_btn: Button
 var zoom_btn: Button
 var cam_btn: Button
+var crt_btn: Button
 var tune_btn: Button
 var copy_btn: Button
 var default_cfg: Dictionary = {}
@@ -140,6 +141,11 @@ func _ensure_ui() -> void:
 		refresh()
 	)
 	tools.add_child(cam_btn)
+	crt_btn = _make_btn("CRT滤镜", func():
+		main_ref.cycle_crt_mode()
+		refresh()
+	)
+	tools.add_child(crt_btn)
 	tune_btn = _make_btn("手感调参", func():
 		tuning_mode = not tuning_mode
 		refresh()
@@ -225,6 +231,8 @@ func refresh() -> void:
 	zoom_btn.text = main_ref.ZOOM_LABELS[main_ref.zoom_index]
 	var eff_cam: String = main_ref.effective_camera_mode()
 	cam_btn.text = ("%s(%s)" % [main_ref.CAMERA_OVERRIDE_LABELS[main_ref.camera_override_index], eff_cam]) if main_ref.camera_override_index == 0 else main_ref.CAMERA_OVERRIDE_LABELS[main_ref.camera_override_index]
+	crt_btn.text = main_ref.CRT_LABELS[main_ref.crt_index]
+	crt_btn.modulate = Color(0.68, 0.96, 0.85) if main_ref.crt_index > 0 else Color.WHITE
 	tune_btn.text = "返回选关" if tuning_mode else "手感调参"
 	tune_btn.modulate = Color(0.55, 0.92, 1.0) if tuning_mode else Color.WHITE
 
