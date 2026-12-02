@@ -15,27 +15,27 @@
 - [已定稿] 跳跃标尺与键鼠零打结键位（12/1 拍板）：普通跳 ~3 格配虾反冲；**键位定型为键鼠方案**——左手 `A/D`（`WASD`）+ `Space` 跳 + **`E` 河豚切换开关（Toggle）** + **`Shift` 章鱼长按吸附（Hold）** + **`R` 一键重置**，**右手鼠标专属控制手枪虾（解锁 8 向瞄准）**，彻底消除左手打结。 <!-- atlas:todo-jump -->
 - [已定稿] 水与胃酸区分（12/1 对齐定案）：明确拆分为**清水（常规水域，不碰即死，保留河豚深浅水起浮/深潜高跃）**与**胃酸（危险酸液，普通态 `-1` 心，河豚 `0` 伤害不怕毒）**；同步保留可溶盐块抬液面机关，且水上与水下物理阻力需区分。 <!-- atlas:todo-breath -->
 
-![主角小河马最终定型像素形象（唯一母版：浅蓝像素＋亮蓝发光描边＋红领巾）](/Users/zongyi/Workspace/鲸鱼体内探索/会议可视化图/15_主角小河马最终定型像素形象.jpg)
+![主角小河马最终定型像素形象（唯一母版：浅蓝像素＋亮蓝发光描边＋红领巾）](/Users/zongyi/Workspace/鲸鱼体内探索/04_策划文档与会议纪要/会议可视化图/15_主角小河马最终定型像素形象.jpg)
 
-![《鲸魂曲》主角四形态最终定稿总表（本体含橘子/超萌河豚/能量巨钳180°火箭跳/小章鱼帽×扒墙倒吊拉箱）](/Users/zongyi/Workspace/鲸鱼体内探索/会议可视化图/21_鲸魂曲_主角四形态最终定稿总表.png)
+![《鲸魂曲》主角四形态最终定稿总表（本体含橘子/超萌河豚/能量巨钳180°火箭跳/小章鱼帽×扒墙倒吊拉箱）](/Users/zongyi/Workspace/鲸鱼体内探索/04_策划文档与会议纪要/会议可视化图/21_鲸魂曲_主角四形态最终定稿总表.png)
 
-![《鲸魂曲》12/2 最小首屏样板房反差概念图（硬骨/软肉/鱼骨/神像/橘子/背景巨眼）](/Users/zongyi/Workspace/鲸鱼体内探索/会议可视化图/17_定型小河马_最小首屏样板房反差概念图.jpg)
+![《鲸魂曲》12/2 最小首屏样板房反差概念图（硬骨/软肉/鱼骨/神像/橘子/背景巨眼）](/Users/zongyi/Workspace/鲸鱼体内探索/04_策划文档与会议纪要/会议可视化图/17_定型小河马_最小首屏样板房反差概念图.jpg)
 
 # 12/2 像素美术参考资产包 <!-- atlas:art-pack-1202 -->
 ## 全套 6 张权威设定图与海外封面（供 16:00 美术对接） <!-- atlas:art-pack-sheets -->
-- [核心] 全部按唯一母版 `15` 与终极四形态表 `21` 同画风生成（1920×1080 整数硬像素 RGB PNG），含完整六幕取色值与玩法对照索引，详见 [美术参考资产包/README.md](file:///Users/zongyi/Workspace/鲸鱼体内探索/美术参考资产包/README.md)。 <!-- atlas:art-pack-index -->
+- [核心] 全部按唯一母版 `15` 与终极四形态表 `21` 同画风生成（1920×1080 整数硬像素 RGB PNG），含完整六幕取色值与玩法对照索引，详见 [02_权威美术与音频资产/美术参考资产包/README.md](file:///Users/zongyi/Workspace/鲸鱼体内探索/02_权威美术与音频资产/美术参考资产包/README.md)。 <!-- atlas:art-pack-index -->
 
-![01·2×2 墙面材质矩阵与七件机关道具设定表（含橘子🍊/活板门/巨型船锚）](/Users/zongyi/Workspace/鲸鱼体内探索/美术参考资产包/01_2x2墙面材质矩阵与机关道具设定表.png)
+![01·2×2 墙面材质矩阵与七件机关道具设定表（含橘子🍊/活板门/巨型船锚）](/Users/zongyi/Workspace/鲸鱼体内探索/02_权威美术与音频资产/美术参考资产包/01_2x2墙面材质矩阵与机关道具设定表.png)
 
-![02·三灵体（虾/河豚/章鱼）与三具干枯遗骨对照设定表](/Users/zongyi/Workspace/鲸鱼体内探索/美术参考资产包/02_三灵体与三具干枯骷髅设定表.png)
+![02·三灵体（虾/河豚/章鱼）与三具干枯遗骨对照设定表](/Users/zongyi/Workspace/鲸鱼体内探索/02_权威美术与音频资产/美术参考资产包/02_三灵体与三具干枯骷髅设定表.png)
 
-![03·双态神像存档点（无害白光 ↔ 血红邪神祭坛）与蜡烛设定表](/Users/zongyi/Workspace/鲸鱼体内探索/美术参考资产包/03_双态神像存档点与祭坛蜡烛设定表.png)
+![03·双态神像存档点（无害白光 ↔ 血红邪神祭坛）与蜡烛设定表](/Users/zongyi/Workspace/鲸鱼体内探索/02_权威美术与音频资产/美术参考资产包/03_双态神像存档点与祭坛蜡烛设定表.png)
 
-![04·六大器官场景氛围色板与背景元素表（巨眼/壁画/镜像桥）](/Users/zongyi/Workspace/鲸鱼体内探索/美术参考资产包/04_六大器官场景氛围色板与背景元素表.png)
+![04·六大器官场景氛围色板与背景元素表（巨眼/壁画/镜像桥）](/Users/zongyi/Workspace/鲸鱼体内探索/02_权威美术与音频资产/美术参考资产包/04_六大器官场景氛围色板与背景元素表.png)
 
-![05·终极追逐 Boss 鲸鱼鬼魂设定表（头部 -1 心 vs 身体可穿透）](/Users/zongyi/Workspace/鲸鱼体内探索/美术参考资产包/05_终极追逐Boss鲸鱼鬼魂设定表.png)
+![05·终极追逐 Boss 鲸鱼鬼魂设定表（头部 -1 心 vs 身体可穿透）](/Users/zongyi/Workspace/鲸鱼体内探索/02_权威美术与音频资产/美术参考资产包/05_终极追逐Boss鲸鱼鬼魂设定表.png)
 
-![06·WHALE REQUIEM 鲸魂曲 像素主视觉封面海报](/Users/zongyi/Workspace/鲸鱼体内探索/美术参考资产包/06_WhaleRequiem_鲸魂曲_像素主视觉封面海报.png)
+![06·WHALE REQUIEM 鲸魂曲 像素主视觉封面海报](/Users/zongyi/Workspace/鲸鱼体内探索/02_权威美术与音频资产/美术参考资产包/06_WhaleRequiem_鲸魂曲_像素主视觉封面海报.png)
 
 # 实机白盒与主线闭环 <!-- atlas:map-and-prototype -->
 ## 陆地优先验证房与难度守则 <!-- atlas:land-first-proto -->
@@ -45,29 +45,29 @@
 - [核心][已定稿] 关卡难度七条守则：难度来自观察与思考而非考手速——知道答案后无需反复练手、无像素级精准跳、无极短反应窗口、失败可快速重试、先跑通普通路线再叠隐藏关。 <!-- atlas:difficulty-guardrails -->
 
 ## 实机可试玩白盒卡片（WhaleForge 交互插件 · 支持原位试玩与坐标打标） <!-- atlas:playable-widgets -->
-![连续大世界 5 房无缝闭环全览（01口腔→02断崖→03双开关→04风道→05大脑镜像→回到01高台）](/Users/zongyi/Workspace/鲸鱼体内探索/会议可视化图/14_工坊实机_连续大世界全览.png)
+![连续大世界 5 房无缝闭环全览（01口腔→02断崖→03双开关→04风道→05大脑镜像→回到01高台）](/Users/zongyi/Workspace/鲸鱼体内探索/04_策划文档与会议纪要/会议可视化图/14_工坊实机_连续大世界全览.png)
 
 ```atlas-widget
 plugin: whaleforge
-file: /Users/zongyi/Workspace/鲸鱼体内探索/鲸体关卡工坊/samples/whale-requiem-full.whaleforge.json
+file: /Users/zongyi/Workspace/鲸鱼体内探索/99_历史归档与废弃原型/鲸体关卡工坊/samples/whale-requiem-full.whaleforge.json
 room: daybreak
 mode: edit
 ```
 
-![01 口腔牙齿入口（点击下方按钮直接试玩/编辑）](/Users/zongyi/Workspace/鲸鱼体内探索/会议可视化图/12_工坊实机_01口腔牙齿入口.png)
+![01 口腔牙齿入口（点击下方按钮直接试玩/编辑）](/Users/zongyi/Workspace/鲸鱼体内探索/04_策划文档与会议纪要/会议可视化图/12_工坊实机_01口腔牙齿入口.png)
 
 ```atlas-widget
 plugin: whaleforge
-file: /Users/zongyi/Workspace/鲸鱼体内探索/鲸体关卡工坊/samples/whale-starter.whaleforge.json
+file: /Users/zongyi/Workspace/鲸鱼体内探索/99_历史归档与废弃原型/鲸体关卡工坊/samples/whale-starter.whaleforge.json
 room: room_01_mouth
 mode: play
 ```
 
-![05 大脑镜像（点击下方按钮直接试玩/编辑）](/Users/zongyi/Workspace/鲸鱼体内探索/会议可视化图/13_工坊实机_05大脑镜像.png)
+![05 大脑镜像（点击下方按钮直接试玩/编辑）](/Users/zongyi/Workspace/鲸鱼体内探索/04_策划文档与会议纪要/会议可视化图/13_工坊实机_05大脑镜像.png)
 
 ```atlas-widget
 plugin: whaleforge
-file: /Users/zongyi/Workspace/鲸鱼体内探索/鲸体关卡工坊/samples/whale-starter.whaleforge.json
+file: /Users/zongyi/Workspace/鲸鱼体内探索/99_历史归档与废弃原型/鲸体关卡工坊/samples/whale-starter.whaleforge.json
 room: room_05_brain
 mode: play
 ```
@@ -88,7 +88,7 @@ flowchart LR
 ## 六幕分镜剧本与情绪弧（12/1 晚 V0.1🐳 收束） <!-- atlas:story-fused -->
 - [核心] 叙事主轴：**正常 → 异常 → 认知颠覆 → 直面恐惧**。首版聚焦单线高潮逃生（海底四石柱线已移至灵感库画板），以「温暖可爱小河马 × 诡异死鲸梦境 × 三灵体献身留骨」打出强烈情感反差。 <!-- atlas:story-arc-summary -->
 
-![《鲸魂曲》核心剧情高光双分镜（左：第五幕大脑上下镜像颠覆｜右：第六幕鲸魂追逐三灵断后）](/Users/zongyi/Workspace/鲸鱼体内探索/会议可视化图/22_鲸魂曲_大脑镜像颠覆与鲸魂追逐分镜.png)
+![《鲸魂曲》核心剧情高光双分镜（左：第五幕大脑上下镜像颠覆｜右：第六幕鲸魂追逐三灵断后）](/Users/zongyi/Workspace/鲸鱼体内探索/04_策划文档与会议纪要/会议可视化图/22_鲸魂曲_大脑镜像颠覆与鲸魂追逐分镜.png)
 
 **《鲸魂曲》六幕核心分镜与情绪节拍**
 | 幕次 / 舞台 | 关键视觉镜头（给美术与演出） | 情绪与诡异伏笔 | 对应玩法 / 能力 |
@@ -194,19 +194,19 @@ flowchart TD
 | L2｜隐藏知识锁 | 虾打硬地 + 空中打空气 | `~8` 格（`5 + 3`） | 水下打硬底阻力衰减值待测 | **专留隐藏岔路与早期捷径**，表线不强考 |
 | L3｜河豚气道 / 深潜高跃 | 河豚乘风道 或 清水深槽起浮 | 气道 `≥10` 格（配软肉壁防虾 Z 字蹬） | 水下起浮跃出高度按入水深度梯度标定（浅 `~4` / 深 `~9+`） | **严格高于 L2（8 格）**，杜绝手枪虾偷渡肺气道 |
 
-![表 4 讲解配图① · K1/K2/K3/K6 手枪虾四档反冲与河豚叠虾滑翔示意（对应 R04/R06/R12）](/Users/zongyi/Workspace/鲸鱼体内探索/会议可视化图/08_手枪虾四档反冲与河豚叠态图.png)
+![表 4 讲解配图① · K1/K2/K3/K6 手枪虾四档反冲与河豚叠虾滑翔示意（对应 R04/R06/R12）](/Users/zongyi/Workspace/鲸鱼体内探索/04_策划文档与会议纪要/会议可视化图/08_手枪虾四档反冲与河豚叠态图.png)
 
-![表 4 讲解配图② · K7/K8 河豚深浅水起浮高跃与刺池半心减伤示意（对应 R11/R13）](/Users/zongyi/Workspace/鲸鱼体内探索/会议可视化图/03_河豚深浅水起浮与刺池双能力_修正版.png)
+![表 4 讲解配图② · K7/K8 河豚深浅水起浮高跃与刺池半心减伤示意（对应 R11/R13）](/Users/zongyi/Workspace/鲸鱼体内探索/04_策划文档与会议纪要/会议可视化图/03_河豚深浅水起浮与刺池双能力_修正版.png)
 
-![表 4 讲解配图③ · K12 虾光点烛与 K17 章鱼吸牢配虾爆发拔巨锚示意（对应 R19/R20）](/Users/zongyi/Workspace/鲸鱼体内探索/会议可视化图/04_手枪虾虾光点燃与章鱼拔栓.png)
+![表 4 讲解配图③ · K12 虾光点烛与 K17 章鱼吸牢配虾爆发拔巨锚示意（对应 R19/R20）](/Users/zongyi/Workspace/鲸鱼体内探索/04_策划文档与会议纪要/会议可视化图/04_手枪虾虾光点燃与章鱼拔栓.png)
 
-![表 4 真实关卡实机示例 · 胃囊 2×2 材质墙与双压板机关（K2 / K5 对应 R08）](/Users/zongyi/Workspace/鲸鱼体内探索/Steam商店实机截图包/with_hud/03_stomach_2x2_material_puzzle.png)
+![表 4 真实关卡实机示例 · 胃囊 2×2 材质墙与双压板机关（K2 / K5 对应 R08）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/Steam商店实机截图包/with_hud/03_stomach_2x2_material_puzzle.png)
 
-![表 4 真实关卡实机示例 · K17 吸牢巨锚配虾枪爆发拔出（对应 R19 / R20）](/Users/zongyi/Workspace/鲸鱼体内探索/Steam商店实机截图包/with_hud/07_k17_heavy_anchor_yank.png)
+![表 4 真实关卡实机示例 · K17 吸牢巨锚配虾枪爆发拔出（对应 R19 / R20）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/Steam商店实机截图包/with_hud/07_k17_heavy_anchor_yank.png)
 
-![表 4/5 真实关卡实机示例 · K13 大脑镜像反转显骨与隐形支点（Phase 4 对应 R26）](/Users/zongyi/Workspace/鲸鱼体内探索/Steam商店实机截图包/with_hud/09_SPOILER_brain_mirror_truth.png)
+![表 4/5 真实关卡实机示例 · K13 大脑镜像反转显骨与隐形支点（Phase 4 对应 R26）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/Steam商店实机截图包/with_hud/09_SPOILER_brain_mirror_truth.png)
 
-![表 5 讲解配图 · Phase 0–4 四个核心教学原型房递进草图（断崖 → 双开关 → 风道 → 镜像）](/Users/zongyi/Workspace/鲸鱼体内探索/会议可视化图/11_会上讨论的四个具体关卡原型草图.png)
+![表 5 讲解配图 · Phase 0–4 四个核心教学原型房递进草图（断崖 → 双开关 → 风道 → 镜像）](/Users/zongyi/Workspace/鲸鱼体内探索/04_策划文档与会议纪要/会议可视化图/11_会上讨论的四个具体关卡原型草图.png)
 
 # 12/2 美术对接与推进排期 <!-- atlas:art-sync-clean -->
 ## 12/2 16:00 美术核对与待对齐项 <!-- atlas:art-sync-items -->
@@ -236,39 +236,39 @@ flowchart TD
 
 # 12/2 夜间白金版量产与联动闭环成果总览 <!-- atlas:overnight-gold-1202 -->
 ## 四套实机工程、8 大像素着色器与全库 22 模块 CI 总览 <!-- atlas:overnight-builds -->
-- [核心][已验通] 全中文 Tiled 无缝拼接大世界 + Godot 4.4.1 高清无字热重载 + 多人零冲突工具箱（主力推荐）：非程序员用 **100% 官方简体中文 Tiled 1.12.2** 打开 `Tiled_鲸魂曲大世界关卡工程/whale_requiem.world`（主路 **30/30 零间隙严丝合缝共边**、51/57 出口共边、224 实体与 6 条压板连线，31 间房分存独立 `rooms/R01.tmj`–`R30.tmj` 防多人冲突，`TILED_WORLD_PASS`）；右侧双击启动 `Godot4_LDtk实时热重载无字主工程/双击直接试玩_鲸魂曲无字版.command`，**640×360 2× 高清无损像素**（32×32 小河马 1:1 清晰还原、零文字《鲸魂曲》体验），Tiled 按 `⌘S` 后 **164 ms 原地热刷新**（`TILED_HOT_RELOAD_PASS` + `GODOT_LDTK_WORDLESS_PASS`）；配套 Mac/Windows 极简同步教程与 11/11 并发零冲突自测（`TEAM_SYNC_PASS`）。 <!-- atlas:ov-ldtk-wordless -->
-- [核心][已验通] 六幕白金版 Godot Demo：完整六幕连通 + 鲸魂 Boss 头部判伤/躯干可穿追逐 + 三灵变三骸镜像反转，现已逐字挂载 8 大原生像素氛围着色器、接入盲测 JSONL/CSV 真实遥测记录仪（直连官方 Playtest 诊断分析器），并完整集成 8 语种、Steam Deck 手柄、无障碍辅助、色盲纹样与 16 项成就，宿主机真机通过 `GODOT_PLATINUM_PASS`（`Godot4_鲸魂曲原型工程/project.godot`）。 <!-- atlas:ov-godot-gold -->
+- [核心][已验通] 全中文 Tiled 无缝拼接大世界 + Godot 4.4.1 高清无字热重载 + 多人零冲突工具箱（主力推荐）：非程序员用 **100% 官方简体中文 Tiled 1.12.2** 打开 `01_正式开发/Tiled_鲸魂曲大世界关卡工程/whale_requiem.world`（主路 **30/30 零间隙严丝合缝共边**、51/57 出口共边、224 实体与 6 条压板连线，31 间房分存独立 `rooms/R01.tmj`–`R30.tmj` 防多人冲突，`TILED_WORLD_PASS`）；右侧双击启动 `01_正式开发/Godot4_LDtk实时热重载无字主工程/双击直接试玩_鲸魂曲无字版.command`，**640×360 2× 高清无损像素**（32×32 小河马 1:1 清晰还原、零文字《鲸魂曲》体验），Tiled 按 `⌘S` 后 **164 ms 原地热刷新**（`TILED_HOT_RELOAD_PASS` + `GODOT_LDTK_WORDLESS_PASS`）；配套 Mac/Windows 极简同步教程与 11/11 并发零冲突自测（`TEAM_SYNC_PASS`）。 <!-- atlas:ov-ldtk-wordless -->
+- [核心][已验通] 六幕白金版 Godot Demo：完整六幕连通 + 鲸魂 Boss 头部判伤/躯干可穿追逐 + 三灵变三骸镜像反转，现已逐字挂载 8 大原生像素氛围着色器、接入盲测 JSONL/CSV 真实遥测记录仪（直连官方 Playtest 诊断分析器），并完整集成 8 语种、Steam Deck 手柄、无障碍辅助、色盲纹样与 16 项成就，宿主机真机通过 `GODOT_PLATINUM_PASS`（`99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/project.godot`）。 <!-- atlas:ov-godot-gold -->
 - [核心][已验通] 30 房实景连通工程与手感实验室：`R01`–`R30` + `SEA` 现已升级为完整实景探索工程（90 层六幕视差、90 只氛围生物、5 只追踪深渊巨眼、`R26` 三灵变三骸镜像反转、全套真实机关与第六幕鲸魂追逐 + 3 次断后阻挡，通过 `GODOT_30_ROOMS_PASS` 与 `GODOT_30_RICH_PASS`）；配套 F1–F4 手感调参沙盒一键导出 `physics_tuned.json`（`GODOT_TUNING_LAB_PASS`）。 <!-- atlas:ov-godot-30-lab -->
 - [核心][已验通] 51 房网页金版与互动官网：浏览器工坊接入 18 张真像素 PNG、39 条 Ogg Opus 音轨（含海岸结局第 7 曲）、8 语种、HTML5 手柄与色盲纹样，51/51 房回放 0 死亡通关；同步交付 24.87 MB 可直传 Itch.io 的互动官网包与最新队友绿色版 ZIP。 <!-- atlas:ov-web-gold -->
 - [已验通] 全库 25 模块 CI 与单一真源联动引擎：宿主机全量实跑 **25/25 模块、32/32 项（含全部 10 个 Godot 4.4.1 真机探针 + LDtk 分房校验 + 并发多人协作测试）0 失败全绿**；配套 `sync_assets_to_builds.py`（133 源文件 → 312 条下游映射 0 漂移 `SSOT_SYNC_PASS`）与跨平台 `.gitattributes` 换行/二进制保护。 <!-- atlas:ov-ci-all -->
 
 ## 生产级像素精灵、瓦片、Boss、VFX、色盲与 8 大着色器检视图 <!-- atlas:overnight-visuals -->
-![主角四形态像素精灵帧总览（4表 / 14动作 / 52帧 / Godot .tres 验通）](/Users/zongyi/Workspace/鲸鱼体内探索/美术精灵动画帧包/00_全套动画帧总览检视图.png)
+![主角四形态像素精灵帧总览（4表 / 14动作 / 52帧 / Godot .tres 验通）](/Users/zongyi/Workspace/鲸鱼体内探索/02_权威美术与音频资产/美术精灵动画帧包/00_全套动画帧总览检视图.png)
 
-![2×2 墙面 AutoTile（200格）+ 流体 + 机关道具 + 六幕 18 层无缝视差总览](/Users/zongyi/Workspace/鲸鱼体内探索/场景瓦片与视差背景包/00_瓦片与视差总览检视图.png)
+![2×2 墙面 AutoTile（200格）+ 流体 + 机关道具 + 六幕 18 层无缝视差总览](/Users/zongyi/Workspace/鲸鱼体内探索/02_权威美术与音频资产/场景瓦片与视差背景包/00_瓦片与视差总览检视图.png)
 
-![NPC 三动物灵 vs 三干枯骸骨 + 鲸魂 Boss（头部判伤/躯干可穿）104 帧总览](/Users/zongyi/Workspace/鲸鱼体内探索/NPC与Boss精灵动画帧包/00_NPC与Boss动画总览检视图.png)
+![NPC 三动物灵 vs 三干枯骸骨 + 鲸魂 Boss（头部判伤/躯干可穿）104 帧总览](/Users/zongyi/Workspace/鲸鱼体内探索/02_权威美术与音频资产/NPC与Boss精灵动画帧包/00_NPC与Boss动画总览检视图.png)
 
-![全套 12 段 68 帧像素 VFX + 3 血半心/护盾心 HUD + 320×96 标题像素 Logo 总览](/Users/zongyi/Workspace/鲸鱼体内探索/特效粒子与UI像素资产包/00_VFX与UI资产总览检视图.png)
+![全套 12 段 68 帧像素 VFX + 3 血半心/护盾心 HUD + 320×96 标题像素 Logo 总览](/Users/zongyi/Workspace/鲸鱼体内探索/02_权威美术与音频资产/特效粒子与UI像素资产包/00_VFX与UI资产总览检视图.png)
 
-![2×2 材质三大色盲（红/绿/蓝盲）与灰度可读性科学实测检视图（配高对比纹样 Shader）](/Users/zongyi/Workspace/鲸鱼体内探索/手柄无障碍与成就套件/colorblind_audit/00_2x2材质三大色盲与灰度可读性检视图.png)
+![2×2 材质三大色盲（红/绿/蓝盲）与灰度可读性科学实测检视图（配高对比纹样 Shader）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/手柄无障碍与成就套件/colorblind_audit/00_2x2材质三大色盲与灰度可读性检视图.png)
 
-![8 大原生像素氛围着色器 4×2 关/开效果对比总览图（海面光斑/胃酸荧光/气流/心跳/大脑倒影/鲸魂/顿帧/海岸破晓）](/Users/zongyi/Workspace/鲸鱼体内探索/Godot4_像素着色器与氛围特效库/00_八大像素着色器效果对比总览图.png)
+![8 大原生像素氛围着色器 4×2 关/开效果对比总览图（海面光斑/胃酸荧光/气流/心跳/大脑倒影/鲸魂/顿帧/海岸破晓）](/Users/zongyi/Workspace/鲸鱼体内探索/02_权威美术与音频资产/Godot4_像素着色器与氛围特效库/00_八大像素着色器效果对比总览图.png)
 
-![LDtk v1.5.3 连续 30 房 + 海岸大世界总览图（57 出口 / 224 实体 / 压板连门金线 / 支持 ⌘S 热重载至 Godot）](/Users/zongyi/Workspace/鲸鱼体内探索/LDtk_鲸魂曲大世界关卡工程/00_LDtk_30房大世界总览图.png)
+![LDtk v1.5.3 连续 30 房 + 海岸大世界总览图（57 出口 / 224 实体 / 压板连门金线 / 支持 ⌘S 热重载至 Godot）](/Users/zongyi/Workspace/鲸鱼体内探索/99_历史归档与废弃原型/LDtk_鲸魂曲大世界关卡工程/00_LDtk_30房大世界总览图.png)
 
-![全中文 Tiled 1.12.2 30 房 + 海岸 0 像素无缝拼接大世界总览图（主路 30/30 共边 / 分房 .tmj 防冲突 / ⌘S 164ms 热重载至 Godot）](/Users/zongyi/Workspace/鲸鱼体内探索/Tiled_鲸魂曲大世界关卡工程/00_Tiled_30房无缝拼接大世界总览图.png)
+![全中文 Tiled 1.12.2 30 房 + 海岸 0 像素无缝拼接大世界总览图（主路 30/30 共边 / 分房 .tmj 防冲突 / ⌘S 164ms 热重载至 Godot）](/Users/zongyi/Workspace/鲸鱼体内探索/01_正式开发/Tiled_鲸魂曲大世界关卡工程/00_Tiled_30房无缝拼接大世界总览图.png)
 
 ## 出海宣发、60s 预告片、7 曲原声专辑与双版 16:9 路演画册 <!-- atlas:overnight-launch -->
 - [已验通] 视听与宣发全套成品：38 条游戏内音频（-18 LUFS-I）+ 7 曲完整编曲数字原声带专辑（FLAC+320kbps MP3，-14.0 LUFS-I，含全新第 7 曲《海岸破晓尾声》）+ 60 秒 1080p MP4 首曝预告片（00:38–00:40 精确 2 秒死寂反转接鲸吼）+ 6 张 Steam 循环 GIF + 中英双版 12 页 16:9 路演 Pitch Deck & 美术设定画册 PDF（末页内嵌 51 房离线试玩包）。 <!-- atlas:ov-media-summary -->
 
-![六幕无字古代鲸族壁画 + Steam / Itch / OG 官方全尺寸商店头图总览画册](/Users/zongyi/Workspace/鲸鱼体内探索/叙事壁画与宣发资产包/00_壁画与宣发总览画册.png)
+![六幕无字古代鲸族壁画 + Steam / Itch / OG 官方全尺寸商店头图总览画册](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/叙事壁画与宣发资产包/00_壁画与宣发总览画册.png)
 
-![60 秒 1080p 首曝预告片 12 帧接触表（含 00:38 镜中显骨与 00:40 鲸魂追逐）](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/00_宣传片分帧预览接触表.png)
+![60 秒 1080p 首曝预告片 12 帧接触表（含 00:38 镜中显骨与 00:40 鲸魂追逐）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/宣传片与实机GIF素材包/00_宣传片分帧预览接触表.png)
 
-![Steam / Itch / IGF 官方 10×2 张 1920×1080 严格 6× 整数像素实机截图接触表](/Users/zongyi/Workspace/鲸鱼体内探索/Steam商店实机截图包/00_Steam商店十图预览接触表.png)
+![Steam / Itch / IGF 官方 10×2 张 1920×1080 严格 6× 整数像素实机截图接触表](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/Steam商店实机截图包/00_Steam商店十图预览接触表.png)
 
-![《鲸魂曲》7 曲数字原声带官方方形专辑封面（3000×3000 发行版预览）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/cover/cover_600x600.jpg)
+![《鲸魂曲》7 曲数字原声带官方方形专辑封面（3000×3000 发行版预览）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/原声带数字专辑包/cover/cover_600x600.jpg)
 
 # 独立游戏制作全流程与新人团队协作指南 <!-- atlas:game-dev-workflow -->
 ## 游戏制作 6 阶段全流程（先验证好玩，再铺内容） <!-- atlas:wf-six-stages -->
@@ -350,7 +350,7 @@ flowchart LR
 
 - [联动] 第二步 · 把团队仓库拉到自己电脑（一次性，1 分钟）：① 打开 **GitHub Desktop** → 点 `Sign in to GitHub.com` 登录账号（确保已加入私有库 `ECxiaozong/whale-interior-exploration`）；② 点 `Clone a repository from the Internet...` 选中仓库；③ 选择简洁英文路径——**Mac 建议** `/Users/你的名字/Workspace/whale-requiem`，**Windows 建议** `D:\whale-requiem`（避开桌面与中文路径编码坑）；④ 点蓝色 `Clone` 等进度条完成即可。 <!-- atlas:wf-sync-step2 -->
 - [联动] 第三步 · 每天开工与收工 3 句口诀：① **开工前（10 秒）**：打开 GitHub Desktop 点顶部 `Fetch origin`，若按钮变成 `Pull origin` 再点一次拉队友最新改动；② **干活时**：各自只改认领的抽屉，绝不撞车；③ **收工前（10 秒）**：切回 GitHub Desktop 确认左侧只勾选了自己改的文件 → 左下角 `Summary` 写一句大白话（如「改了 R02 酸池跳宽」或「更新小河马待机图」）→ 点 `Commit to main` → 点上方 `Push origin` 完成。 <!-- atlas:wf-sync-step3 -->
-- [联动] 各角色防撞车领地分工：① **策划/关卡**：全中文 Tiled 打开 `Tiled_鲸魂曲大世界关卡工程/whale_requiem.world`，**只改自己认领的 `.tmj` 房间**（如 R01–R05 与 R06–R10 各自独立文件，两人同改 0 冲突），旁开 Godot 4.4.1 按 `⌘S` / `Ctrl+S` 0.15 秒自动热刷新；② **美术**：只覆盖指定目录里的同名 PNG（对齐像素尺寸与透明底），无需碰引擎与代码；③ **音频**：只往 `音频与原声带包/` 放无缝 WAV/音效；④ **程序**：只改 Godot `scripts/` 与总配置。 <!-- atlas:wf-sync-roles -->
+- [联动] 各角色防撞车领地分工：① **策划/关卡**：全中文 Tiled 打开 `01_正式开发/Tiled_鲸魂曲大世界关卡工程/whale_requiem.world`，**只改自己认领的 `.tmj` 房间**（如 R01–R05 与 R06–R10 各自独立文件，两人同改 0 冲突），旁开 Godot 4.4.1 按 `⌘S` / `Ctrl+S` 0.15 秒自动热刷新；② **美术**：只覆盖指定目录里的同名 PNG（对齐像素尺寸与透明底），无需碰引擎与代码；③ **音频**：只往 `02_权威美术与音频资产/音频与原声带包/` 放无缝 WAV/音效；④ **程序**：只改 Godot `scripts/` 与总配置。 <!-- atlas:wf-sync-roles -->
 - [风险] 遇到意外 3 条保命指南（别慌）：① **Push 提示先 Pull**：说明刚有队友提交，先点 `Pull origin` 再点 `Push origin`（没改同一间房会自动秒合并）；② **改乱想反悔**：GitHub Desktop 左侧右键改乱的文件 → 点 `Discard Changes...` 立刻复原；③ **真弹出 Conflict（冲突）**：**千万别瞎点覆盖**，直接截图发群叫程序同学 1 分钟处理。 <!-- atlas:wf-sync-rescue -->
 
 ## 人机分工与「一整段」AI 万能总控提示词（队友直接复制发给 Codex / Agent） <!-- atlas:wf-ai-prompts -->
@@ -385,47 +385,47 @@ flowchart LR
 
 # 视听实机展厅：预告片 · 互动官网 · 原声带 · 实机 GIF <!-- atlas:media-showcase-hall -->
 ## 首曝预告片与 8 语种互动官网（点击直播 / 直览） <!-- atlas:hall-video-web -->
-![《鲸魂曲》60 秒 1080p 首曝预告片（含 00:38 镜中显骨反转与鲸吼）](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/01_WhaleRequiem_60s_Teaser_Trailer_1080p.mp4) <!-- atlas:media-trailer-mp4 -->
+![《鲸魂曲》60 秒 1080p 首曝预告片（含 00:38 镜中显骨反转与鲸吼）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/宣传片与实机GIF素材包/01_WhaleRequiem_60s_Teaser_Trailer_1080p.mp4) <!-- atlas:media-trailer-mp4 -->
 
 ```atlas-media
 kind: web
-file: /Users/zongyi/Workspace/鲸鱼体内探索/官网与宣发展示页/index.html
-poster: /Users/zongyi/Workspace/鲸鱼体内探索/叙事壁画与宣发资产包/store_capsules/steam_main_capsule_1232x706.png
+file: /Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/官网与宣发展示页/index.html
+poster: /Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/叙事壁画与宣发资产包/store_capsules/steam_main_capsule_1232x706.png
 title: 《鲸魂曲》8 语种互动官网（内置视频 / 7 曲原声 / 51 房试玩）
 ```
 
 ```atlas-media
 kind: web
-file: /Users/zongyi/Workspace/鲸鱼体内探索/官网与宣发展示页/play.html
-poster: /Users/zongyi/Workspace/鲸鱼体内探索/Steam商店实机截图包/with_hud/01_mouth_first_contrast.png
+file: /Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/官网与宣发展示页/play.html
+poster: /Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/Steam商店实机截图包/with_hud/01_mouth_first_contrast.png
 title: 《鲸魂曲》51 房网页版完整流程直接试玩（play.html）
 ```
 
 ## 《鲸魂曲》7 曲完整数字原声带试听台（点击即播） <!-- atlas:hall-ost-player -->
-![OST 01 · Daylight Through the Teeth（第一幕 口腔·齿间日光）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/01_Daylight_Through_the_Teeth.mp3) <!-- atlas:ost-track-01 -->
+![OST 01 · Daylight Through the Teeth（第一幕 口腔·齿间日光）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/原声带数字专辑包/mp3_320/01_Daylight_Through_the_Teeth.mp3) <!-- atlas:ost-track-01 -->
 
-![OST 02 · Acid Drip in the Belly（第二幕 胃袋·胃酸滴鸣）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/02_Acid_Drip_in_the_Belly.mp3) <!-- atlas:ost-track-02 -->
+![OST 02 · Acid Drip in the Belly（第二幕 胃袋·胃酸滴鸣）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/原声带数字专辑包/mp3_320/02_Acid_Drip_in_the_Belly.mp3) <!-- atlas:ost-track-02 -->
 
-![OST 03 · Wind Between the Ribs（第三幕 肺腔·肋间穿风）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/03_Wind_Between_the_Ribs.mp3) <!-- atlas:ost-track-03 -->
+![OST 03 · Wind Between the Ribs（第三幕 肺腔·肋间穿风）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/原声带数字专辑包/mp3_320/03_Wind_Between_the_Ribs.mp3) <!-- atlas:ost-track-03 -->
 
-![OST 04 · The Second Heartbeat（第四幕 心脏·第二重搏动）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/04_The_Second_Heartbeat.mp3) <!-- atlas:ost-track-04 -->
+![OST 04 · The Second Heartbeat（第四幕 心脏·第二重搏动）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/原声带数字专辑包/mp3_320/04_The_Second_Heartbeat.mp3) <!-- atlas:ost-track-04 -->
 
-![OST 05 · Dream Beneath the Mirror（第五幕 大脑·镜下之梦）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/05_Dream_Beneath_the_Mirror.mp3) <!-- atlas:ost-track-05 -->
+![OST 05 · Dream Beneath the Mirror（第五幕 大脑·镜下之梦）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/原声带数字专辑包/mp3_320/05_Dream_Beneath_the_Mirror.mp3) <!-- atlas:ost-track-05 -->
 
-![OST 06 · Requiem Against the Tide（第六幕 鲸魂追逐·逆潮安魂曲）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/06_Requiem_Against_the_Tide.mp3) <!-- atlas:ost-track-06 -->
+![OST 06 · Requiem Against the Tide（第六幕 鲸魂追逐·逆潮安魂曲）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/原声带数字专辑包/mp3_320/06_Requiem_Against_the_Tide.mp3) <!-- atlas:ost-track-06 -->
 
-![OST 07 · Morning Shore Epilogue（真结局 海岸破晓尾声）](/Users/zongyi/Workspace/鲸鱼体内探索/原声带数字专辑包/mp3_320/07_Morning_Shore_Epilogue.mp3) <!-- atlas:ost-track-07 -->
+![OST 07 · Morning Shore Epilogue（真结局 海岸破晓尾声）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/原声带数字专辑包/mp3_320/07_Morning_Shore_Epilogue.mp3) <!-- atlas:ost-track-07 -->
 
 ## Steam 商店 6 段真像素实机循环 GIF（双击全分辨率灯箱） <!-- atlas:hall-gameplay-gifs -->
-![实机 GIF 01 · 口腔反差美学与手枪虾后坐力破障](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/gifs/01_mouth_contrast_and_shrimp_recoil.gif) <!-- atlas:gif-01 -->
+![实机 GIF 01 · 口腔反差美学与手枪虾后坐力破障](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/宣传片与实机GIF素材包/gifs/01_mouth_contrast_and_shrimp_recoil.gif) <!-- atlas:gif-01 -->
 
-![实机 GIF 02 · 2×2 墙面材质矩阵（硬骨/脆石/柔肉/黏液）](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/gifs/02_wall_2x2_material_matrix_demo.gif) <!-- atlas:gif-02 -->
+![实机 GIF 02 · 2×2 墙面材质矩阵（硬骨/脆石/柔肉/黏液）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/宣传片与实机GIF素材包/gifs/02_wall_2x2_material_matrix_demo.gif) <!-- atlas:gif-02 -->
 
-![实机 GIF 03 · 河豚鼓气浮酸与破水跃升](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/gifs/03_puffer_acid_immunity_and_breach.gif) <!-- atlas:gif-03 -->
+![实机 GIF 03 · 河豚鼓气浮酸与破水跃升](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/宣传片与实机GIF素材包/gifs/03_puffer_acid_immunity_and_breach.gif) <!-- atlas:gif-03 -->
 
-![实机 GIF 04 · 章鱼吸附吊顶与 K17 重物锚定](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/gifs/04_octopus_ceiling_and_k17_anchor.gif) <!-- atlas:gif-04 -->
+![实机 GIF 04 · 章鱼吸附吊顶与 K17 重物锚定](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/宣传片与实机GIF素材包/gifs/04_octopus_ceiling_and_k17_anchor.gif) <!-- atlas:gif-04 -->
 
-![实机 GIF 05 · 第五幕大脑镜面反转（三动物灵显骨）](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/gifs/05_brain_mirror_spirits_to_skeletons.gif) <!-- atlas:gif-05 -->
+![实机 GIF 05 · 第五幕大脑镜面反转（三动物灵显骨）](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/宣传片与实机GIF素材包/gifs/05_brain_mirror_spirits_to_skeletons.gif) <!-- atlas:gif-05 -->
 
-![实机 GIF 06 · 第六幕鲸魂 Boss 头部致命/躯干可穿追逐逃生](/Users/zongyi/Workspace/鲸鱼体内探索/宣传片与实机GIF素材包/gifs/06_whale_ghost_boss_chase_escape.gif) <!-- atlas:gif-06 -->
+![实机 GIF 06 · 第六幕鲸魂 Boss 头部致命/躯干可穿追逐逃生](/Users/zongyi/Workspace/鲸鱼体内探索/03_宣发与出海交付/宣传片与实机GIF素材包/gifs/06_whale_ghost_boss_chase_escape.gif) <!-- atlas:gif-06 -->
 

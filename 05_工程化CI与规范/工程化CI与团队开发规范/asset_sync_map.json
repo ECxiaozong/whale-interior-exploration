@@ -1,0 +1,583 @@
+{
+  "version": 1,
+  "copies": {
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/00_NPC与Boss动画总览检视图.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/reference/00_NPC与Boss动画总览检视图.png"
+    ],
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/ambient_creatures/ambient_creatures.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/npc/ambient_creatures/ambient_creatures.json"
+    ],
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/ambient_creatures/ambient_creatures_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/npc/ambient_creatures/ambient_creatures_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/npc/ambient_creatures/ambient_creatures_sheet.png"
+    ],
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/source/overview_lettering.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/reference/overview_lettering.json"
+    ],
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/spirits_and_skeletons/octopus_spirit.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/npc/spirits_and_skeletons/octopus_spirit.json"
+    ],
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/spirits_and_skeletons/octopus_spirit_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/npc/spirits_and_skeletons/octopus_spirit_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/npc/spirits_and_skeletons/octopus_spirit_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/octopus_spirit_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/octopus_spirit_sheet.png"
+    ],
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/spirits_and_skeletons/puffer_spirit.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/npc/spirits_and_skeletons/puffer_spirit.json"
+    ],
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/spirits_and_skeletons/puffer_spirit_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/npc/spirits_and_skeletons/puffer_spirit_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/npc/spirits_and_skeletons/puffer_spirit_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/puffer_spirit_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/puffer_spirit_sheet.png"
+    ],
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/spirits_and_skeletons/shrimp_spirit.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/npc/spirits_and_skeletons/shrimp_spirit.json"
+    ],
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/spirits_and_skeletons/shrimp_spirit_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/npc/spirits_and_skeletons/shrimp_spirit_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/npc/spirits_and_skeletons/shrimp_spirit_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/shrimp_spirit_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/shrimp_spirit_sheet.png"
+    ],
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/whale_ghost_boss/whale_ghost_body.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/npc/whale_ghost_boss/whale_ghost_body.json",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/npc/whale_ghost_boss/whale_ghost_body.json",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/npc/whale_ghost_boss/whale_ghost_body.json"
+    ],
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/whale_ghost_boss/whale_ghost_body_segments.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/npc/whale_ghost_boss/whale_ghost_body_segments.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/npc/whale_ghost_boss/whale_ghost_body_segments.png",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/npc/whale_ghost_boss/whale_ghost_body_segments.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/whale_ghost_body_segments.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/whale_ghost_body_segments.png"
+    ],
+    "02_权威美术与音频资产/NPC与Boss精灵动画帧包/whale_ghost_boss/whale_ghost_head_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/npc/whale_ghost_boss/whale_ghost_head_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/npc/whale_ghost_boss/whale_ghost_head_sheet.png",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/npc/whale_ghost_boss/whale_ghost_head_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/whale_ghost_head_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/whale_ghost_head_sheet.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/clean_no_hud/01_mouth_first_contrast.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/clean_no_hud/01_mouth_first_contrast.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/clean_no_hud/02_shrimp_recoil_hitstop.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/clean_no_hud/02_shrimp_recoil_hitstop.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/clean_no_hud/03_stomach_2x2_material_puzzle.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/clean_no_hud/03_stomach_2x2_material_puzzle.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/clean_no_hud/04_puffer_acid_glide.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/clean_no_hud/04_puffer_acid_glide.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/clean_no_hud/05_lung_deep_water_breach.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/clean_no_hud/05_lung_deep_water_breach.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/clean_no_hud/06_heart_octopus_ceiling.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/clean_no_hud/06_heart_octopus_ceiling.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/clean_no_hud/07_k17_heavy_anchor_yank.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/clean_no_hud/07_k17_heavy_anchor_yank.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/clean_no_hud/08_ancient_mural_and_altar.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/clean_no_hud/08_ancient_mural_and_altar.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/clean_no_hud/09_SPOILER_brain_mirror_truth.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/clean_no_hud/09_SPOILER_brain_mirror_truth.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/clean_no_hud/10_SPOILER_whale_ghost_chase.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/clean_no_hud/10_SPOILER_whale_ghost_chase.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/with_hud/01_mouth_first_contrast.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/with_hud/01_mouth_first_contrast.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/with_hud/02_shrimp_recoil_hitstop.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/with_hud/02_shrimp_recoil_hitstop.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/with_hud/03_stomach_2x2_material_puzzle.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/with_hud/03_stomach_2x2_material_puzzle.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/with_hud/04_puffer_acid_glide.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/with_hud/04_puffer_acid_glide.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/with_hud/05_lung_deep_water_breach.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/with_hud/05_lung_deep_water_breach.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/with_hud/06_heart_octopus_ceiling.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/with_hud/06_heart_octopus_ceiling.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/with_hud/07_k17_heavy_anchor_yank.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/with_hud/07_k17_heavy_anchor_yank.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/with_hud/08_ancient_mural_and_altar.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/with_hud/08_ancient_mural_and_altar.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/with_hud/09_SPOILER_brain_mirror_truth.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/with_hud/09_SPOILER_brain_mirror_truth.png"
+    ],
+    "03_宣发与出海交付/Steam商店实机截图包/with_hud/10_SPOILER_whale_ghost_chase.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/screenshots/with_hud/10_SPOILER_whale_ghost_chase.png"
+    ],
+    "03_宣发与出海交付/叙事壁画与宣发资产包/store_capsules/itch_cover_630x500.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/press/itch_cover_630x500.png"
+    ],
+    "03_宣发与出海交付/叙事壁画与宣发资产包/store_capsules/social_og_card_1200x630.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/press/social_og_card_1200x630.png"
+    ],
+    "03_宣发与出海交付/叙事壁画与宣发资产包/store_capsules/steam_header_capsule_920x430.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/press/steam_header_capsule_920x430.png"
+    ],
+    "03_宣发与出海交付/叙事壁画与宣发资产包/store_capsules/steam_library_hero_3840x1240.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/press/steam_library_hero_3840x1240.png"
+    ],
+    "03_宣发与出海交付/叙事壁画与宣发资产包/store_capsules/steam_main_capsule_1232x706.png": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/press/steam_main_capsule_1232x706.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act1_mouth/bg_far.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act1_mouth/bg_far.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act1_mouth/bg_far.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/1-far.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act1_mouth/bg_mid.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act1_mouth/bg_mid.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act1_mouth/bg_mid.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/1-mid.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act1_mouth/bg_near.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act1_mouth/bg_near.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act1_mouth/bg_near.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/1-near.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act2_stomach/bg_far.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act2_stomach/bg_far.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act2_stomach/bg_far.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/2-far.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act2_stomach/bg_mid.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act2_stomach/bg_mid.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act2_stomach/bg_mid.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/2-mid.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act2_stomach/bg_near.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act2_stomach/bg_near.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act2_stomach/bg_near.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/2-near.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act3_lung/bg_far.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act3_lung/bg_far.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act3_lung/bg_far.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/3-far.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act3_lung/bg_mid.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act3_lung/bg_mid.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act3_lung/bg_mid.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/3-mid.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act3_lung/bg_near.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act3_lung/bg_near.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act3_lung/bg_near.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/3-near.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act4_heart/bg_far.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act4_heart/bg_far.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act4_heart/bg_far.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/4-far.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act4_heart/bg_mid.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act4_heart/bg_mid.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act4_heart/bg_mid.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/4-mid.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act4_heart/bg_near.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act4_heart/bg_near.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act4_heart/bg_near.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/4-near.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act5_brain/abyss_eye_pupil.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act5_brain/abyss_eye_pupil.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act5_brain/abyss_eye_pupil.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/abyss_eye_pupil.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/abyss_eye_pupil.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act5_brain/abyss_eye_socket.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act5_brain/abyss_eye_socket.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act5_brain/abyss_eye_socket.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/abyss_eye_socket.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/abyss_eye_socket.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act5_brain/bg_far.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act5_brain/bg_far.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act5_brain/bg_far.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/5-far.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act5_brain/bg_mid.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act5_brain/bg_mid.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act5_brain/bg_mid.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/5-mid.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act5_brain/bg_near.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act5_brain/bg_near.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act5_brain/bg_near.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/5-near.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act6_requiem/bg_far.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act6_requiem/bg_far.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act6_requiem/bg_far.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/6-far.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act6_requiem/bg_mid.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act6_requiem/bg_mid.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act6_requiem/bg_mid.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/6-mid.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/parallax/act6_requiem/bg_near.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/parallax/act6_requiem/bg_near.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/parallax/act6_requiem/bg_near.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/scenes/6-near.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/props/props_sheet.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/props/props_sheet.json",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/props/props_sheet.json"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/props/props_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/props/props_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/props/props_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/props_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/props_sheet.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/tilesets/fluid_water_acid_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/tilesets/fluid_water_acid_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/tilesets/fluid_water_acid_sheet.png",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/environment/tilesets/fluid_water_acid_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/fluid_water_acid_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/fluid_water_acid_sheet.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/tilesets/wall_2x2_autotile_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/environment/tilesets/wall_2x2_autotile_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/environment/tilesets/wall_2x2_autotile_sheet.png",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/environment/tilesets/wall_2x2_autotile_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/wall_2x2_autotile_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/wall_2x2_autotile_sheet.png"
+    ],
+    "03_宣发与出海交付/多语种出海本地化包/godot/whale_requiem_translations.csv": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/data/whale_requiem_translations.csv"
+    ],
+    "03_宣发与出海交付/多语种出海本地化包/web/i18n_8lang.json": [
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/i18n_8lang.json"
+    ],
+    "04_策划文档与会议纪要/完整关卡策划蓝图/rooms_blueprint.json": [
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/data/rooms_blueprint.json"
+    ],
+    "03_宣发与出海交付/宣传片与实机GIF素材包/gifs/01_mouth_contrast_and_shrimp_recoil.gif": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/gifs/01_mouth_contrast_and_shrimp_recoil.gif"
+    ],
+    "03_宣发与出海交付/宣传片与实机GIF素材包/gifs/02_wall_2x2_material_matrix_demo.gif": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/gifs/02_wall_2x2_material_matrix_demo.gif"
+    ],
+    "03_宣发与出海交付/宣传片与实机GIF素材包/gifs/03_puffer_acid_immunity_and_breach.gif": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/gifs/03_puffer_acid_immunity_and_breach.gif"
+    ],
+    "03_宣发与出海交付/宣传片与实机GIF素材包/gifs/04_octopus_ceiling_and_k17_anchor.gif": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/gifs/04_octopus_ceiling_and_k17_anchor.gif"
+    ],
+    "03_宣发与出海交付/宣传片与实机GIF素材包/gifs/05_brain_mirror_spirits_to_skeletons.gif": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/gifs/05_brain_mirror_spirits_to_skeletons.gif"
+    ],
+    "03_宣发与出海交付/宣传片与实机GIF素材包/gifs/06_whale_ghost_boss_chase_escape.gif": [
+      "03_宣发与出海交付/官网与宣发展示页/assets/gifs/06_whale_ghost_boss_chase_escape.gif"
+    ],
+    "03_宣发与出海交付/手柄无障碍与成就套件/community/achievement_icons.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/data/achievement_icons.png"
+    ],
+    "99_历史归档与废弃原型/技术验证_Godot与数值标定/physics_calibrated.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/data/physics_calibrated.json",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/data/physics_calibrated.json",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/data/physics_calibrated.json"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/00_VFX与UI资产总览检视图.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/reference/00_VFX与UI资产总览检视图.png"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/source/mouth_stage.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/reference/mouth_stage.png"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/ui/hud_icons.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/ui/hud_icons.json"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/ui/hud_icons_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/ui/hud_icons_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/hud_icons_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/hud_icons_sheet.png"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/ui/keycaps.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/ui/keycaps.json"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/ui/keycaps_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/ui/keycaps_sheet.png"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/ui/ui_panels.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/ui/ui_panels.json"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/ui/ui_panels_ninepatch.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/ui/ui_panels_ninepatch.png"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/ui/whale_requiem_title_logo.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/ui/whale_requiem_title_logo.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/whale_requiem_title_logo.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/whale_requiem_title_logo.png"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/vfx/vfx_combat_impact.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/vfx/vfx_combat_impact.json"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/vfx/vfx_combat_impact_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/vfx/vfx_combat_impact_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/vfx/vfx_combat_impact_sheet.png",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/vfx/vfx_combat_impact_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/vfx_combat_impact_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/vfx_combat_impact_sheet.png"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/vfx/vfx_world_magic.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/vfx/vfx_world_magic.json"
+    ],
+    "02_权威美术与音频资产/特效粒子与UI像素资产包/vfx/vfx_world_magic_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/vfx/vfx_world_magic_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/vfx/vfx_world_magic_sheet.png",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/vfx/vfx_world_magic_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/vfx_world_magic_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/vfx_world_magic_sheet.png"
+    ],
+    "02_权威美术与音频资产/美术精灵动画帧包/hippo_base_sheet.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/sprites/hippo_base_sheet.json",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/sprites/hippo_base_sheet.json"
+    ],
+    "02_权威美术与音频资产/美术精灵动画帧包/hippo_base_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/sprites/hippo_base_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/sprites/hippo_base_sheet.png",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/sprites/hippo_base_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/hippo_base_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/hippo_base_sheet.png"
+    ],
+    "02_权威美术与音频资产/美术精灵动画帧包/hippo_puffer_sheet.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/sprites/hippo_puffer_sheet.json",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/sprites/hippo_puffer_sheet.json"
+    ],
+    "02_权威美术与音频资产/美术精灵动画帧包/hippo_puffer_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/sprites/hippo_puffer_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/sprites/hippo_puffer_sheet.png",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/sprites/hippo_puffer_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/hippo_puffer_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/hippo_puffer_sheet.png"
+    ],
+    "02_权威美术与音频资产/美术精灵动画帧包/octopus_hat_cling_sheet.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/sprites/octopus_hat_cling_sheet.json",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/sprites/octopus_hat_cling_sheet.json"
+    ],
+    "02_权威美术与音频资产/美术精灵动画帧包/octopus_hat_cling_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/sprites/octopus_hat_cling_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/sprites/octopus_hat_cling_sheet.png",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/sprites/octopus_hat_cling_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/octopus_hat_cling_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/octopus_hat_cling_sheet.png"
+    ],
+    "02_权威美术与音频资产/美术精灵动画帧包/shrimp_claw_vfx_sheet.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/sprites/shrimp_claw_vfx_sheet.json",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/sprites/shrimp_claw_vfx_sheet.json"
+    ],
+    "02_权威美术与音频资产/美术精灵动画帧包/shrimp_claw_vfx_sheet.png": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/sprites/shrimp_claw_vfx_sheet.png",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/sprites/shrimp_claw_vfx_sheet.png",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/sprites/shrimp_claw_vfx_sheet.png",
+      "99_历史归档与废弃原型/鲸体关卡工坊/assets/requiem/pixel/shrimp_claw_vfx_sheet.png",
+      "03_宣发与出海交付/官网与宣发展示页/assets/requiem/pixel/shrimp_claw_vfx_sheet.png"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/audio_manifest.json": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/audio_manifest.json",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/audio_manifest.json"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/bgm/01_mouth_daylight.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/bgm/01_mouth_daylight.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/bgm/01_mouth_daylight.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/bgm/02_stomach_acid_drip.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/bgm/02_stomach_acid_drip.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/bgm/02_stomach_acid_drip.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/bgm/03_lung_wind_chime.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/bgm/03_lung_wind_chime.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/bgm/03_lung_wind_chime.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/bgm/04_heart_pulse_chamber.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/bgm/04_heart_pulse_chamber.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/bgm/04_heart_pulse_chamber.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/bgm/05_brain_mirror_dream.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/bgm/05_brain_mirror_dream.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/bgm/05_brain_mirror_dream.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/bgm/06_requiem_whale_chase.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/bgm/06_requiem_whale_chase.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/bgm/06_requiem_whale_chase.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/altar_save_chime.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/altar_save_chime.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/altar_save_chime.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/altar_save_chime.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/gate_open.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/gate_open.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/gate_open.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/gate_open.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/hippo_death.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/hippo_death.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/hippo_death.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/hippo_death.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/hippo_eat_orange.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/hippo_eat_orange.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/hippo_eat_orange.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/hippo_eat_orange.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/hippo_hurt.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/hippo_hurt.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/hippo_hurt.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/hippo_hurt.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/hippo_jump.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/hippo_jump.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/hippo_jump.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/hippo_jump.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/hippo_land.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/hippo_land.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/hippo_land.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/hippo_land.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/hippo_push_box.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/hippo_push_box.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/hippo_push_box.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/hippo_push_box.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/hippo_step_bone.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/hippo_step_bone.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/hippo_step_bone.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/hippo_step_bone.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/hippo_step_flesh.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/hippo_step_flesh.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/hippo_step_flesh.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/hippo_step_flesh.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/octo_hat_pop.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/octo_hat_pop.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/octo_hat_pop.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/octo_hat_pop.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/octo_k17_heavy_yank.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/octo_k17_heavy_yank.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/octo_k17_heavy_yank.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/octo_k17_heavy_yank.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/octo_pull_plug.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/octo_pull_plug.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/octo_pull_plug.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/octo_pull_plug.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/octo_slip_mucus.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/octo_slip_mucus.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/octo_slip_mucus.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/octo_slip_mucus.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/octo_suction_attach.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/octo_suction_attach.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/octo_suction_attach.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/octo_suction_attach.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/octo_suction_climb.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/octo_suction_climb.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/octo_suction_climb.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/octo_suction_climb.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/plate_press.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/plate_press.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/plate_press.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/plate_press.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/plate_timer_tick.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/plate_timer_tick.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/plate_timer_tick.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/plate_timer_tick.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/puffer_deflate.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/puffer_deflate.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/puffer_deflate.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/puffer_deflate.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/puffer_inflate.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/puffer_inflate.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/puffer_inflate.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/puffer_inflate.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/puffer_spike_poke.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/puffer_spike_poke.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/puffer_spike_poke.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/puffer_spike_poke.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/puffer_water_breach.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/puffer_water_breach.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/puffer_water_breach.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/puffer_water_breach.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/puffer_wind_float.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/puffer_wind_float.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/puffer_wind_float.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/puffer_wind_float.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/salt_dissolve.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/salt_dissolve.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/salt_dissolve.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/salt_dissolve.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/shrimp_break_rock.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/shrimp_break_rock.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/shrimp_break_rock.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/shrimp_break_rock.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/shrimp_ignite_candle.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/shrimp_ignite_candle.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/shrimp_ignite_candle.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/shrimp_ignite_candle.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/shrimp_shoot_air.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/shrimp_shoot_air.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/shrimp_shoot_air.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/shrimp_shoot_air.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/shrimp_shoot_hard.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/shrimp_shoot_hard.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/shrimp_shoot_hard.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/shrimp_shoot_hard.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/shrimp_shoot_soft_muffled.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/shrimp_shoot_soft_muffled.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/shrimp_shoot_soft_muffled.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/shrimp_shoot_soft_muffled.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/shrimp_shoot_water.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/shrimp_shoot_water.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/shrimp_shoot_water.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/shrimp_shoot_water.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/teeth_snap.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/teeth_snap.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/teeth_snap.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/teeth_snap.wav"
+    ],
+    "02_权威美术与音频资产/音频与原声带包/sfx/whale_ghost_roar.wav": [
+      "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/assets/audio/sfx/whale_ghost_roar.wav",
+      "99_历史归档与废弃原型/Godot4_30房全图灰盒工程/assets/audio/sfx/whale_ghost_roar.wav",
+      "99_历史归档与废弃原型/Godot4_手感调参实验室/assets/audio/sfx/whale_ghost_roar.wav"
+    ]
+  }
+}
