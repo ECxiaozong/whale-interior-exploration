@@ -21,8 +21,8 @@ var player
 var collected := {}
 var patterns := false
 var source_path := ""
-const ZOOM_PRESETS := [1.25, 1.5, 2.0]
-const ZOOM_LABELS := ["视野:整屏32x18", "视野:适中26x15", "视野:特写20x11"]
+const ZOOM_PRESETS := [2.0, 2.5, 3.2]
+const ZOOM_LABELS := ["视野:整屏32x18(2x锐利)", "视野:适中26x15", "视野:特写20x11"]
 var zoom_index := 0
 var camera := Camera2D.new()
 var revision := 0
@@ -167,8 +167,8 @@ func _apply_camera_bounds() -> void:
 	if room == null or not room.level.has("pxWid"):
 		return
 	var z: float = maxf(0.1, camera.zoom.x)
-	camera.limit_right = maxi(ceili(640.0 / z), int(room.level.pxWid))
-	camera.limit_bottom = maxi(ceili(360.0 / z), int(room.level.pxHei))
+	camera.limit_right = maxi(ceili(float(source.size.x) / z), int(room.level.pxWid))
+	camera.limit_bottom = maxi(ceili(float(source.size.y) / z), int(room.level.pxHei))
 
 func mount_shader(id: int) -> void:
 	var mat := ShaderMaterial.new()
@@ -189,7 +189,7 @@ func _process(_dt: float) -> void:
 		return
 	if room.settings.mirror_y >= 0:
 		var y := (source.canvas_transform * Vector2(0,room.settings.mirror_y)).y
-		picture.material.set_shader_parameter("waterline",clampf(y/360.0,0,1))
+		picture.material.set_shader_parameter("waterline",clampf(y/float(source.size.y),0,1))
 	picture.material.set_shader_parameter("reveal",float(room.revealed))
 
 func _request_travel(id: String, spawn_id: String, direction := Vector2.ZERO, offset := Vector2.ZERO) -> void:
