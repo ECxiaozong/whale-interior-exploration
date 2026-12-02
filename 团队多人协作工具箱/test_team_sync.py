@@ -11,6 +11,7 @@ import unittest
 
 HERE = Path(__file__).resolve().parent
 TOOL = HERE / "team_sync.py"
+TILED_ROOMS = Path("Tiled_鲸魂曲大世界关卡工程/rooms")
 ROOMS = Path("LDtk_鲸魂曲大世界关卡工程/whale_requiem")
 ENGINE = Path("Godot4_LDtk实时热重载无字主工程")
 CI = Path("工程化CI与团队开发规范")
@@ -31,6 +32,7 @@ class TeamTests(unittest.TestCase):
         self.git(self.base, "clone", self.remote, self.alice)
         self.identity(self.alice)
         for room in ("R01", "R02"):
+            self.write(self.alice, TILED_ROOMS / (room + ".tmj"), '{"floor":0}\n')
             self.write(self.alice, ROOMS / (room + ".ldtkl"), '{"floor":0}\n')
         self.write(self.alice, ENGINE / "scripts/play.gd", "# initial\n")
         self.write(self.alice, ENGINE / "scripts/old.gd", "# retired\n")
@@ -68,10 +70,16 @@ class TeamTests(unittest.TestCase):
     def head(self):
         return self.git(self.remote, "rev-parse", "main")
 
-    def test_concurrent_rooms(self):
+    def test_concurrent_ldtk_rooms(self):
+        self.concurrent_rooms(ROOMS, ".ldtkl")
+
+    def test_concurrent_tiled_rooms(self):
+        self.concurrent_rooms(TILED_ROOMS, ".tmj")
+
+    def concurrent_rooms(self, directory, suffix):
         original = self.head()
         for person, room, other in ((self.alice, "R01", self.bob), (self.bob, "R02", self.alice)):
-            self.write(person, ROOMS / (room + ".ldtkl"), json.dumps({"by": person.name}))
+            self.write(person, directory / (room + suffix), json.dumps({"by": person.name}))
             # Force both first pushes to reach the same remote tip before either publishes.
             hook = person / ".git/hooks/pre-push"
             hook.write_text(f'#!/bin/sh\ntouch "../ready-{person.name}"\n'
@@ -92,7 +100,7 @@ class TeamTests(unittest.TestCase):
             self.assertEqual(self.git(person, "status", "--porcelain"), "")
             self.assertEqual(self.git(person, "rev-parse", "HEAD"), self.head())
             for room, author in (("R01", "Alice"), ("R02", "Bob")):
-                self.assertEqual(json.loads((person / ROOMS / (room + ".ldtkl")).read_text()), {"by": author})
+                self.assertEqual(json.loads((person / directory / (room + suffix)).read_text()), {"by": author})
         self.assertEqual(self.git(self.remote, "rev-list", "--count", "main"), "3")
 
     def test_broken_room_and_staged_cache(self):
@@ -107,6 +115,13 @@ class TeamTests(unittest.TestCase):
         self.assertIn("缓存或临时", self.tool(self.alice, "push", ok=False))
         self.assertEqual(self.git(self.alice, "rev-parse", "HEAD"), tip)
         self.assertEqual(self.head(), tip)
+
+    def test_broken_tiled_json(self):
+        for relative in ("rooms/R02.tmj", "tilesets/地形.tsj", "whale_requiem.world"):
+            path = TILED_ROOMS.parent / relative
+            self.write(self.alice, path, '{"unfinished":')
+            self.assertIn("JSON 不完整", self.tool(self.alice, "push", "--role", "designer", "--skip-checks", ok=False))
+            self.write(self.alice, path, '{}')
 
     def test_role_guards_include_deletions(self):
         path = ENGINE / "scripts/play.gd"
@@ -148,7 +163,7 @@ class TeamTests(unittest.TestCase):
 
     def test_validators(self):
         tip = self.head()
-        scripts = [ROOMS.parent / "validate_ldtk_world.py", ENGINE / "validate_ldtk_godot.py",
+        scripts = [TILED_ROOMS.parent / "validate_tiled_world.py", ROOMS.parent / "validate_ldtk_world.py", ENGINE / "validate_ldtk_godot.py",
                    CI / "sync_assets_to_builds.py"]
         for script in scripts:
             self.write(self.alice, script, "import sys\nsys.exit('验收不通过')\n")
@@ -168,7 +183,7 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(self.git(self.alice, "rev-parse", "HEAD"), tip)
         self.assertEqual(self.head(), tip)
 
-    def test_sync_art_two_builds(self):
+    def test_sync_art(self):
         (self.alice / ENGINE / "assets").mkdir()
         (self.alice / ROOMS.parent / "assets").mkdir()
         records = [
@@ -188,6 +203,9 @@ class TeamTests(unittest.TestCase):
             for source, dest in records:
                 for engine in (ENGINE, ROOMS.parent):
                     self.assertEqual((self.alice / source).read_bytes(), (self.alice / engine / "assets" / dest).read_bytes())
+            for source, _ in records[:2]:
+                self.assertEqual((self.alice / TILED_ROOMS.parent / "assets" / Path(source).name).read_bytes(),
+                                 (self.alice / source).read_bytes())
             self.assertEqual((self.alice / ROOMS.parent / "assets/wall_2x2_autotile_sheet.png").read_text(), mode)
             self.assertIn("更新 0 份副本", self.tool(self.alice, "sync-art"))
 
@@ -204,6 +222,11 @@ class TeamTests(unittest.TestCase):
         report = self.tool(self.alice, "doctor")
         self.assertIn("🟢 团队远端 origin", report)
         self.assertIn("🟡 .gitattributes", report)
+        self.assertIn("Tiled.app", report)
+        self.write(self.alice, ".gitattributes", (HERE.parent / ".gitattributes").read_text())
+        report = self.tool(self.alice, "doctor")
+        for label in ("房间", "图块集", "世界"):
+            self.assertIn(f"🟢 Tiled {label}换行 LF", report)
 
 
 if __name__ == "__main__":

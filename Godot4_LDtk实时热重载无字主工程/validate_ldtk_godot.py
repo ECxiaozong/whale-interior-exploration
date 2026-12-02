@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
 SAMPLE = ASSETS / "levels/whale_requiem.ldtk"
 FULL = ROOT.parent / "LDtk_鲸魂曲大世界关卡工程/whale_requiem.ldtk"
+TILED = ROOT.parent / "Tiled_鲸魂曲大世界关卡工程/whale_requiem.world"
 LAYERS = {
     "Terrain": "HardBone BrittleRock SoftFlesh Mucus OneWayBone ExitTeeth".split(),
     "Fluids": "Water Acid WindUp WindLeft WindRight MirrorWater".split(),
@@ -28,7 +29,8 @@ ENTITY_FIELDS = {
     "MirrorBridge": "width_tiles", "PurpleCandle": "channel",
 }
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
-MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "LDTK_EXTERNAL_HOT_RELOAD_PASS", "GODOT_LDTK_WORDLESS_PASS")
+MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "LDTK_EXTERNAL_HOT_RELOAD_PASS",
+           "TILED_HOT_RELOAD_PASS", "GODOT_LDTK_WORDLESS_PASS")
 
 
 def require(condition, message):
@@ -209,6 +211,11 @@ def check_world(path, required_rooms=()):
         if rel:
             require(isinstance(rel, str) and not Path(rel).is_absolute(), f"{path}: externalRelPath")
             external = read(path.parent / rel)
+            # LDtk 1.5.3 can prepend its project header to a separately saved level.
+            if isinstance(external, dict) and "__header__" in external:
+                header = external.pop("__header__")
+                require(isinstance(header, dict) and header.get("app") == "LDtk" and
+                        header.get("appVersion") == doc["jsonVersion"], f"{rel}: invalid LDtk header")
             if schema is not None:
                 schema_check(external, {"$ref": "#/otherTypes/Level"}, schema, rel)
             require(isinstance(external, dict) and isinstance(external.get("layerInstances"), list),
@@ -269,6 +276,106 @@ def check_world(path, required_rooms=()):
     print(f"LDtk 1.5.3 verified: {len(by_id)} rooms, {len(entity_ids)} entities — {path}")
 
 
+def tiled_properties(obj):
+    items = obj.get("properties", [])
+    require(isinstance(items, list), "Tiled properties must be an array")
+    values = {p["name"]: p["value"] for p in items}
+    require(len(values) == len(items), "duplicate Tiled property")
+    return values
+
+
+def check_tiled_world(path, required_rooms=()):
+    world = read(path)
+    entries = world["maps"]
+    require(isinstance(entries, list) and entries, f"{path}: missing maps")
+    by_name = {"地形墙体": "Terrain", "流体与风道": "Fluids", "机关与实体": "Entities"}
+    entity_classes = {
+        "出生点": "Spawn", "出口": "ExitDoor", "骨箱": "Crate", "压力板": "Plate", "闸门": "Gate",
+        "盐块": "Salt", "酸液浮台": "AcidRaft", "橘子": "Orange", "祭坛": "Altar", "尖刺": "Spike",
+        "重锚": "HeavyAnchor", "动物灵": "Spirit", "深渊巨眼": "AbyssalEye", "鲸魂触发": "WhaleGhostTrigger",
+        "断后门": "HoldoutGate", "镜中桥": "MirrorBridge", "紫烛": "PurpleCandle",
+    }
+    materials, spawns, exits = {}, {}, []
+    for entry in entries:
+        rel = Path(entry["fileName"])
+        require(not rel.is_absolute() and rel.suffix == ".tmj", f"{path}: {rel}")
+        room_path = path.parent / rel
+        room = read(room_path)
+        props = tiled_properties(room)
+        rid = props["id"]
+        require(isinstance(rid, str) and rid and rid not in spawns, f"{rel}: duplicate or missing id")
+        if required_rooms:
+            require(rel == Path("rooms") / (rid + ".tmj"), f"{rid}: room filename")
+        require(LEVEL_FIELDS <= props.keys() and isinstance(props["bgm_track"], str) and
+                type(props["mirror_y"]) is int and type(props["shader_id"]) is int and 1 <= props["shader_id"] <= 8 and
+                type(props["act"]) is int and 0 <= props["act"] <= 6, f"{rel}: room properties")
+        w, h = room["width"], room["height"]
+        require(all(type(value) is int for value in (w, h, entry["x"], entry["y"])) and w > 0 and h > 0 and
+                room["tilewidth"] == room["tileheight"] == 16 and
+                (entry["width"], entry["height"]) == (w * 16, h * 16), f"{rel}: room dimensions")
+        gids = {"Terrain": {0}, "Fluids": {0}}
+        for ref in room["tilesets"]:
+            first = ref["firstgid"]
+            require(type(first) is int and first > 0 and not Path(ref["source"]).is_absolute(), f"{rel}: tileset")
+            source = (room_path.parent / ref["source"]).resolve()
+            if source not in materials:
+                kinds = {"Terrain": set(), "Fluids": set()}
+                for tile in read(source).get("tiles", []):
+                    props = tiled_properties(tile)
+                    for layer, key in (("Terrain", "terrain_kind"), ("Fluids", "fluid_kind")):
+                        if key in props:
+                            require(type(tile["id"]) is int and tile["id"] >= 0 and
+                                    type(props[key]) is int and 1 <= props[key] <= 6, f"{source}: {key}")
+                            kinds[layer].add(tile["id"])
+                materials[source] = kinds
+            for layer in gids:
+                gids[layer].update(first + i for i in materials[source][layer])
+        names, objects, links = set(), {}, []
+        spawns[rid] = set()
+        for layer in room["layers"]:
+            name = layer.get("class")
+            if name not in gids and name != "Entities":
+                name = by_name.get(layer.get("name"))
+            if name is None:
+                continue
+            require(name not in names, f"{rel}: duplicate {name}")
+            names.add(name)
+            if name in gids:
+                cells = layer["data"]
+                require(layer["type"] == "tilelayer" and isinstance(cells, list) and len(cells) == w*h and
+                        all(type(g) is int and 0 <= g <= 0xffffffff and (g & 0x1fffffff) in gids[name] for g in cells),
+                        f"{rel}: {name} dimensions or unmapped GID")
+                continue
+            require(layer["type"] == "objectgroup", f"{rel}: Entities")
+            for obj in layer["objects"]:
+                kind = obj.get("type") or obj.get("class")
+                kind = entity_classes.get(kind, kind)
+                oid = obj["id"]
+                require(type(oid) is int and oid not in objects and kind in ENTITY_FIELDS and
+                        all(type(obj[k]) in (int, float) for k in ("x", "y")) and
+                        all(type(obj[k]) in (int, float) and obj[k] > 0 and obj[k] == int(obj[k])
+                            for k in ("width", "height")), f"{rel}: invalid entity {oid}")
+                objects[oid] = kind
+                fields = tiled_properties(obj)
+                if kind == "Plate":
+                    link = fields.pop("linked_gate_id")
+                    require(type(link) is int, f"{rel}: linked_gate_id")
+                    if link:
+                        links.append(link)
+                    fields["linked_gate"] = link
+                require(set(ENTITY_FIELDS[kind].split()) <= fields.keys(), f"{rel}: {kind} properties")
+                if kind == "Spawn":
+                    spawns[rid].add(fields["spawn_id"])
+                elif kind == "ExitDoor":
+                    exits.append((fields["target_room"], fields["target_spawn"]))
+        require(names == {"Terrain", "Fluids", "Entities"} and spawns[rid], f"{rel}: layers/spawn")
+        require(all(objects.get(link) == "Gate" for link in links), f"{rel}: broken Plate link")
+    require(all(spawn in spawns.get(target, ()) for target, spawn in exits), f"{path}: broken ExitDoor")
+    if required_rooms:
+        require(set(spawns) == set(required_rooms), f"{path}: expected R01–R30 and SEA")
+    print(f"Tiled verified: {len(spawns)} rooms, {len(materials)} tilesets — {path}")
+
+
 def godot_probe(binary, source):
     def run(args, timeout):
         result = subprocess.run([str(binary), *args], cwd=ROOT, stdout=subprocess.PIPE,
@@ -286,7 +393,7 @@ def godot_probe(binary, source):
     if not cache.is_dir() or not any(cache.glob("*.ctex")):
         run([*base, "--import"], 240)
     output = run([*base, "--script", "res://tests/verify_ldtk_runtime.gd", "--",
-                  "--ldtk-path=" + str(source)], 120)
+                  "--world-path=" + str(source)], 120)
     for marker in MARKERS:
         require(marker in output.splitlines(), "missing runtime marker " + marker)
 
@@ -294,14 +401,23 @@ def godot_probe(binary, source):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", type=Path)
-    parser.add_argument("--ldtk-path", type=Path)
+    parser.add_argument("--world-path", "--ldtk-path", dest="world_path", type=Path)
     args = parser.parse_args()
-    source = (args.ldtk_path or (FULL if FULL.exists() else SAMPLE)).expanduser().resolve()
+    source = (args.world_path or next((p for p in (TILED, FULL) if p.exists()), SAMPLE)).expanduser().resolve()
     check_project()
     check_assets()
     check_world(SAMPLE, [*(f"R{i:02}" for i in range(1, 7)), "SEA"])
-    if source != SAMPLE:
-        check_world(source, [*(f"R{i:02}" for i in range(1, 31)), "SEA"] if source == FULL else ())
+    rooms = [*(f"R{i:02}" for i in range(1, 31)), "SEA"]
+    if source in (FULL, TILED) and FULL.is_file():
+        check_world(FULL, rooms)
+    if TILED.exists():
+        check_tiled_world(TILED, rooms)
+    require(source.is_file(), f"world file missing: {source}")
+    if source not in (SAMPLE, FULL, TILED):
+        if source.suffix.lower() == ".world":
+            check_tiled_world(source)
+        else:
+            check_world(source)
     print("STATIC_LDTK_GODOT_PASS", flush=True)
     if args.godot:
         godot_probe(args.godot.expanduser().resolve(), source)

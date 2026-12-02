@@ -1,4 +1,7 @@
 # 《鲸魂曲》跨平台团队协作换行与二进制保护规则（Mac / Windows 零无意义冲突）
+*.tmj text eol=lf
+*.tsj text eol=lf
+*.world text eol=lf
 *.ldtk text eol=lf
 *.ldtkl text eol=lf
 *.command text eol=lf

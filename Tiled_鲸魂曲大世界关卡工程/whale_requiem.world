@@ -1,0 +1,223 @@
+{
+  "type": "world",
+  "onlyShowAdjacentMaps": false,
+  "maps": [
+    {
+      "fileName": "rooms/R01.tmj",
+      "x": 0,
+      "y": 160,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "rooms/R02.tmj",
+      "x": 512,
+      "y": 64,
+      "width": 576,
+      "height": 384
+    },
+    {
+      "fileName": "rooms/R03.tmj",
+      "x": 1088,
+      "y": 192,
+      "width": 480,
+      "height": 256
+    },
+    {
+      "fileName": "rooms/R04.tmj",
+      "x": 1568,
+      "y": 128,
+      "width": 544,
+      "height": 320
+    },
+    {
+      "fileName": "rooms/R05.tmj",
+      "x": 2112,
+      "y": 128,
+      "width": 576,
+      "height": 320
+    },
+    {
+      "fileName": "rooms/R06.tmj",
+      "x": 2688,
+      "y": 128,
+      "width": 608,
+      "height": 320
+    },
+    {
+      "fileName": "rooms/R07.tmj",
+      "x": 3296,
+      "y": 64,
+      "width": 576,
+      "height": 384
+    },
+    {
+      "fileName": "rooms/R08.tmj",
+      "x": 3872,
+      "y": 96,
+      "width": 640,
+      "height": 352
+    },
+    {
+      "fileName": "rooms/R09.tmj",
+      "x": 4512,
+      "y": 128,
+      "width": 608,
+      "height": 320
+    },
+    {
+      "fileName": "rooms/R10.tmj",
+      "x": 5120,
+      "y": 0,
+      "width": 832,
+      "height": 448
+    },
+    {
+      "fileName": "rooms/R11.tmj",
+      "x": 5952,
+      "y": 64,
+      "width": 608,
+      "height": 384
+    },
+    {
+      "fileName": "rooms/R12.tmj",
+      "x": 6560,
+      "y": 64,
+      "width": 704,
+      "height": 384
+    },
+    {
+      "fileName": "rooms/R13.tmj",
+      "x": 7264,
+      "y": 64,
+      "width": 576,
+      "height": 384
+    },
+    {
+      "fileName": "rooms/R14.tmj",
+      "x": 7840,
+      "y": 32,
+      "width": 672,
+      "height": 416
+    },
+    {
+      "fileName": "rooms/R15.tmj",
+      "x": 8512,
+      "y": 80,
+      "width": 640,
+      "height": 368
+    },
+    {
+      "fileName": "rooms/R16.tmj",
+      "x": 9152,
+      "y": 32,
+      "width": 800,
+      "height": 416
+    },
+    {
+      "fileName": "rooms/R17.tmj",
+      "x": 9952,
+      "y": 96,
+      "width": 608,
+      "height": 352
+    },
+    {
+      "fileName": "rooms/R18.tmj",
+      "x": 10560,
+      "y": 64,
+      "width": 640,
+      "height": 384
+    },
+    {
+      "fileName": "rooms/R19.tmj",
+      "x": 11200,
+      "y": 96,
+      "width": 672,
+      "height": 352
+    },
+    {
+      "fileName": "rooms/R20.tmj",
+      "x": 11872,
+      "y": 128,
+      "width": 576,
+      "height": 320
+    },
+    {
+      "fileName": "rooms/R21.tmj",
+      "x": 12448,
+      "y": 32,
+      "width": 768,
+      "height": 416
+    },
+    {
+      "fileName": "rooms/R22.tmj",
+      "x": 13216,
+      "y": 160,
+      "width": 544,
+      "height": 288
+    },
+    {
+      "fileName": "rooms/R23.tmj",
+      "x": 13760,
+      "y": 96,
+      "width": 608,
+      "height": 352
+    },
+    {
+      "fileName": "rooms/R24.tmj",
+      "x": 14368,
+      "y": 0,
+      "width": 640,
+      "height": 448
+    },
+    {
+      "fileName": "rooms/R25.tmj",
+      "x": 15008,
+      "y": 96,
+      "width": 672,
+      "height": 352
+    },
+    {
+      "fileName": "rooms/R26.tmj",
+      "x": 15680,
+      "y": 32,
+      "width": 736,
+      "height": 416
+    },
+    {
+      "fileName": "rooms/R27.tmj",
+      "x": 15728,
+      "y": 448,
+      "width": 736,
+      "height": 384
+    },
+    {
+      "fileName": "rooms/R28.tmj",
+      "x": 14928,
+      "y": 480,
+      "width": 800,
+      "height": 416
+    },
+    {
+      "fileName": "rooms/R29.tmj",
+      "x": 14032,
+      "y": 448,
+      "width": 896,
+      "height": 448
+    },
+    {
+      "fileName": "rooms/R30.tmj",
+      "x": 13296,
+      "y": 448,
+      "width": 736,
+      "height": 448
+    },
+    {
+      "fileName": "rooms/SEA.tmj",
+      "x": 12976,
+      "y": 784,
+      "width": 320,
+      "height": 192
+    }
+  ]
+}

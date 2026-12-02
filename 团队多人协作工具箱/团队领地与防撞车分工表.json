@@ -14,7 +14,7 @@
     },
     "designer": {
       "label": "关卡设计",
-      "paths": ["*.ldtk", "*.ldtkl", "LDtk_鲸魂曲大世界关卡工程/*", "完整关卡策划蓝图/*"]
+      "paths": ["Tiled_鲸魂曲大世界关卡工程/rooms/*.tmj", "Tiled_鲸魂曲大世界关卡工程/tilesets/*.tsj", "Tiled_鲸魂曲大世界关卡工程/*.world", "*.ldtk", "*.ldtkl", "LDtk_鲸魂曲大世界关卡工程/*", "完整关卡策划蓝图/*"]
     }
   },
   "shared": ["*/assets/source_sha256.json"],
@@ -26,6 +26,6 @@
     {"act": 5, "area": "脑", "rooms": ["R22","R23","R24","R25","R26"], "claim": "第五幕关卡设计"},
     {"act": 6, "area": "归途", "rooms": ["R27","R28","R29","R30"], "claim": "第六幕关卡设计"}
   ],
-  "shared_level_files": ["whale_requiem.ldtk", "SEA.ldtkl"],
+  "shared_level_files": ["whale_requiem.world", "SEA.tmj", "whale_requiem.ldtk", "SEA.ldtkl"],
   "claim_rule": "开工前在组内登记房号和姓名，每房同时一人。主索引、公共定义与 SEA 先约定一位整合人。"
 }

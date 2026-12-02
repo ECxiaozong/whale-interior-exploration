@@ -1,0 +1,785 @@
+{
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "type": "tileset",
+  "name": "机关道具",
+  "tilewidth": 16,
+  "tileheight": 16,
+  "columns": 16,
+  "tilecount": 64,
+  "imagewidth": 256,
+  "imageheight": 64,
+  "image": "../assets/props_sheet.png",
+  "margin": 0,
+  "spacing": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "type": "鱼骨尖刺",
+      "class": "鱼骨尖刺",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鱼骨尖刺"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "鱼骨尖刺",
+      "class": "鱼骨尖刺",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鱼骨尖刺"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "鱼骨尖刺",
+      "class": "鱼骨尖刺",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鱼骨尖刺"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "鱼骨尖刺",
+      "class": "鱼骨尖刺",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鱼骨尖刺"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "硬骨箱",
+      "class": "硬骨箱",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨箱"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "溶盐块",
+      "class": "溶盐块",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "溶盐块"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "溶盐块",
+      "class": "溶盐块",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "溶盐块"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "溶盐块",
+      "class": "溶盐块",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "溶盐块"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "弹性堵口塞",
+      "class": "弹性堵口塞",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "弹性堵口塞"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "弹性堵口塞",
+      "class": "弹性堵口塞",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "弹性堵口塞"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "脆裂骨平台",
+      "class": "脆裂骨平台",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆裂骨平台"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "脆裂骨平台",
+      "class": "脆裂骨平台",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆裂骨平台"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "脆裂骨平台",
+      "class": "脆裂骨平台",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆裂骨平台"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "小橘子",
+      "class": "小橘子",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "小橘子"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "小橘子",
+      "class": "小橘子",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "小橘子"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "空白格",
+      "class": "空白格",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "空白格"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "烛台",
+      "class": "烛台",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "烛台"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "烛台",
+      "class": "烛台",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "烛台"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "烛台",
+      "class": "烛台",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "烛台"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "烛台",
+      "class": "烛台",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "烛台"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "鲸齿闸门",
+      "class": "鲸齿闸门",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸齿闸门"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "鲸齿闸门",
+      "class": "鲸齿闸门",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸齿闸门"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "空白格",
+      "class": "空白格",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "空白格"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "空白格",
+      "class": "空白格",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "空白格"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "空白格",
+      "class": "空白格",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "空白格"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "type": "空白格",
+      "class": "空白格",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "空白格"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "空白格",
+      "class": "空白格",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "空白格"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "type": "空白格",
+      "class": "空白格",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "空白格"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "type": "空白格",
+      "class": "空白格",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "空白格"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "type": "空白格",
+      "class": "空白格",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "空白格"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "空白格",
+      "class": "空白格",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "空白格"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "空白格",
+      "class": "空白格",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "空白格"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "重型活板门",
+      "class": "重型活板门",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "重型活板门"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "重型活板门",
+      "class": "重型活板门",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "重型活板门"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "type": "重型活板门",
+      "class": "重型活板门",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "重型活板门"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "type": "重型活板门",
+      "class": "重型活板门",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "重型活板门"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "type": "生锈船锚",
+      "class": "生锈船锚",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "生锈船锚"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "type": "生锈船锚",
+      "class": "生锈船锚",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "生锈船锚"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "type": "生锈船锚",
+      "class": "生锈船锚",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "生锈船锚"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "type": "生锈船锚",
+      "class": "生锈船锚",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "生锈船锚"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "type": "白光祭坛",
+      "class": "白光祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "白光祭坛"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "type": "白光祭坛",
+      "class": "白光祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "白光祭坛"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "type": "白光祭坛",
+      "class": "白光祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "白光祭坛"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "type": "白光祭坛",
+      "class": "白光祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "白光祭坛"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "type": "血蚀祭坛",
+      "class": "血蚀祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "血蚀祭坛"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "type": "血蚀祭坛",
+      "class": "血蚀祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "血蚀祭坛"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "type": "血蚀祭坛",
+      "class": "血蚀祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "血蚀祭坛"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "type": "血蚀祭坛",
+      "class": "血蚀祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "血蚀祭坛"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "type": "重型活板门",
+      "class": "重型活板门",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "重型活板门"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "type": "重型活板门",
+      "class": "重型活板门",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "重型活板门"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "type": "重型活板门",
+      "class": "重型活板门",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "重型活板门"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "type": "重型活板门",
+      "class": "重型活板门",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "重型活板门"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "type": "生锈船锚",
+      "class": "生锈船锚",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "生锈船锚"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "type": "生锈船锚",
+      "class": "生锈船锚",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "生锈船锚"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "type": "生锈船锚",
+      "class": "生锈船锚",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "生锈船锚"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "type": "生锈船锚",
+      "class": "生锈船锚",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "生锈船锚"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "type": "白光祭坛",
+      "class": "白光祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "白光祭坛"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "type": "白光祭坛",
+      "class": "白光祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "白光祭坛"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "type": "白光祭坛",
+      "class": "白光祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "白光祭坛"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "type": "白光祭坛",
+      "class": "白光祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "白光祭坛"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "type": "血蚀祭坛",
+      "class": "血蚀祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "血蚀祭坛"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "type": "血蚀祭坛",
+      "class": "血蚀祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "血蚀祭坛"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "type": "血蚀祭坛",
+      "class": "血蚀祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "血蚀祭坛"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "type": "血蚀祭坛",
+      "class": "血蚀祭坛",
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "血蚀祭坛"
+        }
+      ]
+    }
+  ]
+}

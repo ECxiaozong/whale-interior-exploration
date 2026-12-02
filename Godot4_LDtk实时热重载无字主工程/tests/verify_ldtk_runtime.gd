@@ -20,23 +20,14 @@ func check(ok: bool, message: String) -> void:
 
 func run() -> void:
 	var source := Loader.path_for_session()
-	var bytes := FileAccess.get_file_as_bytes(source)
-	var levels := Loader.parse_world(bytes, source)
-	check(not levels.is_empty(),"parse selected LDtk: "+source)
+	var levels := Loader.parse_world_from_path(source)
+	check(not levels.is_empty(),"parse selected world: "+source)
 	if levels.is_empty():
 		await finish()
 		return
 	temp = ProjectSettings.globalize_path("res://.godot/ldtk_probe_%d.ldtk" % OS.get_process_id())
-	# Make an independent inline copy even when the selected source is external.
-	var doc: Dictionary = JSON.parse_string(bytes.get_string_from_utf8())
-	doc.externalLevels = false
-	doc.levels = levels.values()
-	for level in doc.levels:
-		level.externalRelPath = null
-	bytes = JSON.stringify(doc).to_utf8_buffer()
-	write_bytes(bytes)
 	game = MAIN.instantiate()
-	game.source_path = temp
+	game.source_path = source
 	root.add_child(game)
 	current_scene = game
 	hero = game.player
@@ -56,9 +47,24 @@ func run() -> void:
 	if failures.is_empty():
 		print("WORDLESS_HUD_PASS")
 	game.watcher.world_ready.connect(on_rebuild)
+	# Exercise the LDtk save formats even when the selected world is Tiled.
+	var ldtk_source := source
+	if source.get_extension().to_lower() == "world":
+		ldtk_source = ProjectSettings.globalize_path("res://").path_join(Loader.SIBLING).simplify_path()
+		if not FileAccess.file_exists(ldtk_source):
+			ldtk_source = Loader.SAMPLE
+	var doc := Loader.parse_object(FileAccess.get_file_as_bytes(ldtk_source))
+	doc.levels = Loader.parse_world_from_path(ldtk_source).values()
+	doc.externalLevels = false
+	for level in doc.levels:
+		level.externalRelPath = null
+	var bytes := JSON.stringify(doc).to_utf8_buffer()
+	write_bytes(bytes)
+	game.watcher.watch(temp)
 	await hot_reload(bytes, false)
 	await hot_reload(bytes, true)
 	await mechanics()
+	await tiled_hot_reload()
 	await finish()
 
 func write_bytes(data: PackedByteArray, path := "") -> void:
@@ -359,6 +365,168 @@ func mechanics() -> void:
 	hero.position = ghost.head_rect().get_center()+Vector2(0,8)
 	ghost._physics_process(0.0)
 	check(hero.half_hearts == 4 and ghost.touching_head,"only ghost head damages")
+
+func tiled_property(key: String, property_type: String, value: Variant) -> Dictionary:
+	return {"name": key, "type": property_type, "value": value}
+
+func write_json(path: String, doc: Dictionary) -> void:
+	write_bytes(JSON.stringify(doc).to_utf8_buffer(), path)
+
+func tiled_hot_reload() -> void:
+	var before := failures.size()
+	var dir := temp.get_basename() + "_tiled"
+	var maps := dir.path_join("rooms")
+	var sets := dir.path_join("tilesets")
+	if DirAccess.make_dir_recursive_absolute(maps) != OK or DirAccess.make_dir_recursive_absolute(sets) != OK:
+		check(false, "create Tiled fixture directories")
+		return
+	var world_path := dir.path_join("鲸魂曲.world")
+	var r01 := maps.path_join("R01.tmj")
+	var r02 := maps.path_join("R02.tmj")
+	var walls := sets.path_join("地形.tsj")
+	var water := sets.path_join("水流.tsj")
+	external_paths.append_array([world_path, r01, r02, walls, water, maps, sets, dir])
+	var wall_kind := tiled_property("terrain_kind", "int", 2)
+	var wall_set := {"tiles": [{"id": 4, "properties": [wall_kind]}]}
+	write_json(walls, wall_set)
+	write_json(water, {"tiles": [{"id": 2, "properties": [tiled_property("fluid_kind", "int", 6)]}]})
+	var cells := []
+	cells.resize(20*12)
+	cells.fill(0)
+	var terrain := {"type": "tilelayer", "name": "地形墙体", "data": cells}
+	var fluid := {"type": "tilelayer", "class": "Fluids", "name": "流体与风道", "data": cells.duplicate()}
+	fluid.data[25] = 33
+	var orange := {"id": 2, "type": "Orange", "name": "橙子", "x": 96, "y": 80, "width": 16, "height": 16,
+		"properties": [tiled_property("orange_id", "string", "探针")]}
+	var objects := [{"id": 1, "type": "Spawn", "x": 48, "y": 112, "width": 16, "height": 16,
+		"properties": [tiled_property("spawn_id", "string", "start")]}, orange,
+		{"id": 3, "type": "Plate", "x": 128, "y": 128, "width": 16, "height": 8,
+		"properties": [tiled_property("channel", "int", 1), tiled_property("linked_gate_id", "object", 4)]},
+		{"id": 4, "type": "Gate", "x": 160, "y": 112, "width": 16, "height": 32,
+		"properties": [tiled_property("channel", "int", 1), tiled_property("requires_plates", "int", 1)]}]
+	var rid := tiled_property("id", "string", "R01")
+	var map := {"width": 20, "height": 12, "tilewidth": 16, "tileheight": 16,
+		"properties": [rid, tiled_property("act", "int", 1), tiled_property("bgm_track", "string", "01_act1_mouth"),
+		tiled_property("shader_id", "int", 1), tiled_property("mirror_y", "int", -1)],
+		"tilesets": [{"firstgid": 11, "source": "../tilesets/地形.tsj"}, {"firstgid": 31, "source": "../tilesets/水流.tsj"}],
+		"layers": [terrain, fluid, {"type": "objectgroup", "name": "机关与实体", "objects": objects}]}
+	write_json(r01, map)
+	rid.value = "R02"
+	write_json(r02, map)
+	var world := {"maps": [{"fileName": "rooms/R01.tmj", "x": 0, "y": 0, "width": 320, "height": 192},
+		{"fileName": "rooms/R02.tmj", "x": 320, "y": -32, "width": 320, "height": 192}]}
+	write_json(world_path, world)
+	var old: int = game.revision
+	game.watcher.watch(world_path)
+	check(game.revision > old and game.rooms.size() == 2, "load Tiled fixture through watcher")
+	if game.revision == old:
+		return
+	game.enter("R02")
+	freeze_edits = true
+	freeze_room()
+	var instance_id: int = game.room.get_instance_id()
+	check(game.room.spawns.start == Vector2(56, 120), "spawn uses original room-local pivot")
+	check(game.room.entities["2"].position == Vector2(104, 88), "top-left Orange rectangle stays room-local")
+	check(game.room.entities["3"].get_meta("fields").linked_gate == {"entityIid": "4"}, "Plate targets local Gate iid")
+	check(game.room.level.worldX == 320 and game.room.level.worldY == -32, "world placement")
+	check(layer_named(game.room.level, "Fluids").intGridCsv[25] == 6, "TSJ fluid kind")
+	old = game.revision
+	write_bytes('{"layers":['.to_utf8_buffer(), r02)
+	await create_timer(0.32).timeout
+	check(game.revision == old and game.room.get_instance_id() == instance_id, "truncated TMJ keeps last good scene")
+	terrain.data[0] = 0xe000000f # three flip flags, firstgid 11 + local tile 4
+	orange.erase("type")
+	orange["class"] = "橘子"
+	orange.x = 92
+	var edited := JSON.stringify(map).to_utf8_buffer()
+	while fmod(Time.get_unix_time_from_system(), 1.0) > 0.35:
+		await process_frame
+	write_bytes(edited, r02)
+	var stamp := FileAccess.get_modified_time(r02)
+	var saved := Time.get_ticks_msec()
+	check(await wait_for_revision(old), "R02-only edit reached scene")
+	var latency := commit_msec - saved
+	print("Tiled R02 save to committed room: %d ms" % latency)
+	check(latency >= 0 and latency <= 300, "Tiled room commits within 300 ms")
+	check(game.room.get_instance_id() == instance_id and game.current == "R02", "same Tiled room in place")
+	check(layer_named(game.room.level, "Terrain").intGridCsv[0] == 2 and
+		game.room.grid.terrain.get_cell_source_id(Vector2i.ZERO) == 0, "flipped GID mapped and painted")
+	check(game.room.entities["2"].position == Vector2(100, 88), "Tiled Orange moved")
+	old = game.revision
+	orange.x = 93
+	var equal_length := JSON.stringify(map).to_utf8_buffer()
+	check(equal_length.size() == edited.size(), "equal-length Tiled edit")
+	write_bytes(equal_length, r02)
+	saved = Time.get_ticks_msec()
+	check(FileAccess.get_modified_time(r02) == stamp, "equal mtime on second TMJ save")
+	check(await wait_for_revision(old), "equal-length TMJ committed")
+	latency = commit_msec - saved
+	print("Tiled R02 equal-length save to committed room: %d ms" % latency)
+	check(latency >= 0 and latency <= 300 and game.room.entities["2"].position == Vector2(101, 88), "second Orange move")
+	old = game.revision
+	wall_kind.value = 3
+	write_json(walls, wall_set)
+	check(await wait_for_revision(old) and layer_named(game.room.level, "Terrain").intGridCsv[0] == 3, "TSJ-only save")
+	old = game.revision
+	world.maps[1].x = -320
+	write_json(world_path, world)
+	check(await wait_for_revision(old) and game.room.level.worldX == -320, "world-only save")
+	freeze_edits = false
+	await measure_full_tiled_world()
+	if failures.size() == before:
+		print("TILED_HOT_RELOAD_PASS")
+
+# Measure the complete dependency set on disk without touching a designer's map.
+func measure_full_tiled_world() -> void:
+	var source := ProjectSettings.globalize_path("res://").path_join(Loader.TILED_SIBLING).simplify_path()
+	if not FileAccess.file_exists(source):
+		return
+	var dir := temp.get_basename() + "_world"
+	for folder in ["rooms", "tilesets"]:
+		var dest := dir.path_join(folder)
+		if DirAccess.make_dir_recursive_absolute(dest) != OK:
+			check(false, "create full-world timing fixture")
+			return
+		var origin := source.get_base_dir().path_join(folder)
+		for name_ in DirAccess.get_files_at(origin):
+			if name_.get_extension() not in ["tmj", "tsj"]:
+				continue
+			var path := dest.path_join(name_)
+			write_bytes(FileAccess.get_file_as_bytes(origin.path_join(name_)), path)
+			external_paths.append(path)
+		external_paths.append(dest)
+	var world := dir.path_join(source.get_file())
+	write_bytes(FileAccess.get_file_as_bytes(source), world)
+	external_paths.append_array([world, dir])
+	var old: int = game.revision
+	var started := Time.get_ticks_msec()
+	game.watcher.watch(world)
+	var elapsed := Time.get_ticks_msec() - started
+	check(game.revision > old and game.rooms.size() == 31, "load complete 31-room Tiled world")
+	print("Tiled 31-room world load and scene commit: %d ms" % elapsed)
+	check(elapsed <= 200, "complete Tiled world loads within 200 ms")
+	if game.revision == old:
+		return
+	game.enter("R02")
+	freeze_edits = true
+	freeze_room()
+	var target := dir.path_join("rooms/R02.tmj")
+	var map := Loader.parse_object(FileAccess.get_file_as_bytes(target))
+	var mirror_y := int(game.room.settings.mirror_y) + 1
+	for prop in map.properties:
+		if prop.name == "mirror_y":
+			prop.value = mirror_y
+	# Save immediately after a clean poll to include the whole polling interval.
+	game.watcher.refresh(false)
+	old = game.revision
+	write_json(target, map)
+	started = Time.get_ticks_msec()
+	check(await wait_for_revision(old), "full-world R02-only save")
+	elapsed = commit_msec - started
+	print("Tiled 31-room world R02 save to committed scene: %d ms" % elapsed)
+	check(elapsed >= 0 and elapsed <= 200 and game.room.settings.mirror_y == mirror_y,
+		"full-world R02 edit commits within 200 ms")
+	freeze_edits = false
 
 func finish() -> void:
 	if is_instance_valid(game):

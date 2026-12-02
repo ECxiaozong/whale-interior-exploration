@@ -16,6 +16,7 @@ from collections import defaultdict
 HERE = Path(__file__).resolve().parent
 MANIFEST = HERE / "团队领地与防撞车分工表.json"
 GODOT = "Godot4_LDtk实时热重载无字主工程"
+TILED = "Tiled_鲸魂曲大世界关卡工程"
 LDTK = "LDtk_鲸魂曲大世界关卡工程"
 CI = "工程化CI与团队开发规范"
 ROLES = ("designer", "art", "audio", "code", "all")
@@ -76,7 +77,7 @@ def describe(paths, manifest, role):
         groups[area].append(path)
         if role not in ("all", area) and area != "shared":
             conflicts.append(path)
-    rooms = sorted({Path(p).stem for p in paths if p.endswith(".ldtkl")})
+    rooms = sorted({Path(p).stem for p in paths if p.endswith((".tmj", ".ldtkl"))})
     if rooms:
         print("关卡房间：" + "、".join(rooms))
         for act in manifest["acts"]:
@@ -100,7 +101,7 @@ def describe(paths, manifest, role):
 
 def commit_message(paths, manifest):
     areas = {owner(p, manifest) for p in paths} - {"shared"}
-    rooms = sorted({Path(p).stem for p in paths if p.endswith(".ldtkl")})
+    rooms = sorted({Path(p).stem for p in paths if p.endswith((".tmj", ".ldtkl"))})
     if areas == {"designer"}:
         return "level(" + (",".join(rooms) or "world") + "): 更新关卡地形与机关"
     scope = ",".join(sorted({Path(p).parts[0] for p in paths})[:3])
@@ -166,18 +167,19 @@ def guard_files(root, paths):
         if any(part in (".godot", "__pycache__", ".pytest_cache") for part in Path(path).parts) or matches(
                 p.name, [".DS_Store", "*.tmp", "*.temp", "*.sw?", "*~", "*.bak", "*.pyc", ".#*", "~$*"]):
             raise Stop("请将缓存或临时文件移出提交：" + path)
-        if p.suffix.lower() in (".ldtk", ".ldtkl"):
+        if p.suffix.lower() in (".tmj", ".tsj", ".world", ".ldtk", ".ldtkl"):
             try:
                 with p.open(encoding="utf-8") as stream:
                     doc = json.load(stream, parse_constant=reject_constant)
                 if not isinstance(doc, dict):
                     raise ValueError("关卡文件应是 JSON 对象")
             except (ValueError, OSError) as exc:
-                raise Stop(f"关卡 JSON 不完整：{path}\n请回到 LDtk 保存完成后重试。{exc}")
+                raise Stop(f"关卡 JSON 不完整：{path}\n请等待地图编辑器保存完成后重试。{exc}")
 
 
 def project_checks(root, skip):
     if not skip:
+        validator(root, Path(TILED) / "validate_tiled_world.py")
         validator(root, Path(LDTK) / "validate_ldtk_world.py")
         validator(root, Path(GODOT) / "validate_ldtk_godot.py")
         validator(root, Path(CI) / "sync_assets_to_builds.py", "--check")
@@ -270,6 +272,8 @@ def asset_pairs(root):
             for engine in (GODOT, LDTK):
                 dest = root / engine / relative
                 pairs[dest] = file
+            if (root / TILED).is_dir() and area in ("environment/tilesets", "environment/props") and file.suffix == ".png":
+                pairs[root / TILED / "assets" / file.name] = file
             if file.name in FLAT_ATLASES:
                 pairs[root / LDTK / "assets" / file.name] = file
     overlay = root / "Godot4_鲸魂曲原型工程/scripts/addon/colorblind_pattern_overlay.gdshader"
@@ -336,7 +340,7 @@ def sync_art(root):
                 revised[dest.relative_to(root / GODOT).as_posix()] = hashes[src]
         if revised != existing:
             replace_bytes(catalogue, (json.dumps(revised, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode())
-    print(f"🟢 LDtk 与 Godot 已同步。更新 {updated} 份副本，逐份校验 {len(pairs)} 份，0 处漂移。")
+    print(f"🟢 工程素材已同步。更新 {updated} 份副本，逐份校验 {len(pairs)} 份，0 处漂移。")
 
 
 def doctor(root):
@@ -357,7 +361,7 @@ def doctor(root):
         except Stop:
             pass
     line(online, "团队远端 " + (remote or "未设置"), "在 GitHub Desktop 登录，确认网络和仓库权限")
-    for name in ("LDtk.app", "Godot-4.4.1.app"):
+    for name in ("Tiled.app", "LDtk.app", "Godot-4.4.1.app"):
         options = [base / name for base in (Path.home() / "Applications", Path("/Applications"))]
         app = next((p for p in options if p.is_dir()), None)
         line(app is not None, str(app or name), "请安装到“应用程序”或个人 Applications 文件夹")
@@ -365,6 +369,9 @@ def doctor(root):
     line(attrs, ".gitattributes", "请程序同学补充团队仓库的属性规则")
     for filetype, attribute, expected, label in (("png", "diff", "unset", "美术二进制保护"),
                                                  ("wav", "diff", "unset", "音频二进制保护"),
+                                                 ("tmj", "eol", "lf", "Tiled 房间换行 LF"),
+                                                 ("tsj", "eol", "lf", "Tiled 图块集换行 LF"),
+                                                 ("world", "eol", "lf", "Tiled 世界换行 LF"),
                                                  ("ldtkl", "eol", "lf", "房间换行 LF"),
                                                  ("ldtk", "eol", "lf", "主索引换行 LF"),
                                                  ("command", "eol", "lf", "启动器换行 LF")):
@@ -381,7 +388,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="command", required=True)
     for name, help_text in (("status", "查看改动与分工"), ("pull", "拉取团队进度"), ("push", "自检、提交并推送"),
-                            ("sync-art", "同步两套引擎素材"), ("doctor", "新人体检")):
+                            ("sync-art", "同步关卡编辑器与引擎素材"), ("doctor", "新人体检")):
         sub = commands.add_parser(name, help=help_text)
         if name in ("status", "push"):
             sub.add_argument("--role", choices=ROLES, help="本次分工")
