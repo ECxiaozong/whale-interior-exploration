@@ -1363,6 +1363,11 @@
               "name": "range_px",
               "type": "int",
               "value": 64
+            },
+            {
+              "name": "vertical",
+              "type": "bool",
+              "value": true
             }
           ],
           "gid": 523

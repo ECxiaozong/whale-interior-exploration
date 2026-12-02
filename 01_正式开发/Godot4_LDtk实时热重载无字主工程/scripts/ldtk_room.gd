@@ -106,6 +106,7 @@ var by_kind := {}
 var spawns := {}
 var channels := {}
 var salt_activation_times := {}
+var timed_plate_targets := {}
 var prop_defs: Dictionary
 var ghost: Ghost
 var elapsed := 0.0
@@ -131,6 +132,7 @@ func clear_contents() -> void:
 	spawns.clear()
 	channels.clear()
 	salt_activation_times.clear()
+	timed_plate_targets.clear()
 	elapsed = 0.0
 	exiting = false
 	revealed = false
@@ -274,6 +276,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"ExitDoor":
 			node.get_node("Art").flip_h = str(f.direction).to_lower() == "left"
 		"Plate":
+			if float(f.get("hold_seconds", 0.0)) > 0.0:
+				timed_plate_targets[_plate_target(f)] = true
 			var art := node.get_node("Art") as Sprite2D
 			art.scale.y *= 0.35
 			art.position.y = size.y*0.32
@@ -364,7 +368,7 @@ func restore_channels(room_id: String, unlocked: Dictionary) -> void:
 			if not fields.has("channel"):
 				continue
 			var ch := str(fields.channel)
-			if (kind == "Gate" and fields.get("momentary", false)) or not unlocked.has(room_id + ":" + ch):
+			if (kind == "Gate" and _momentary_gate(node)) or not unlocked.has(room_id + ":" + ch):
 				continue
 			channels[ch] = true
 			match kind:
@@ -390,6 +394,7 @@ func _dissolve_salt(salt: CharacterBody2D) -> void:
 		salt_activation_times[ch] = elapsed
 	channels[ch] = true
 	disable(salt)
+	FX.play(self, &"acid_splash_bubble", salt.position)
 	player.sound("salt_dissolve")
 
 func on_shot(target: Object, point: Vector2) -> void:
@@ -410,8 +415,6 @@ func on_shot(target: Object, point: Vector2) -> void:
 	if target.is_in_group("brittle_rock"):
 		grid.shatter(target)
 		player.sound("shrimp_break_rock")
-	elif target.get_meta("kind","") == "Salt":
-		_dissolve_salt(target)
 
 func _set_candle_lit(candle: Area2D) -> void:
 	if candle.get_meta("lit", false):
@@ -502,7 +505,7 @@ func start_chase(trigger: Area2D) -> void:
 func spawn_ghost(speed: float) -> void:
 	var barriers: Array[StaticBody2D] = []
 	for gate: StaticBody2D in by_kind.get("Gate", []):
-		if gate.get_meta("fields").get("momentary", false):
+		if _momentary_gate(gate):
 			barriers.append(gate)
 	if barriers.is_empty():
 		ghost = Ghost.new()
@@ -589,6 +592,14 @@ func _physics_process(dt: float) -> void:
 					if str(spirit.get_meta("fields").animal).to_lower() == animal:
 						spirit.get_node("Spirit").play(&"hold_boss")
 				disable(hold)
+	for salt: CharacterBody2D in by_kind.get("Salt", []):
+		if salt.visible:
+			var size: Vector2 = salt.get_meta("size")
+			var bounds := Rect2(salt.position - size * 0.5, size)
+			for acid in grid.acid_bounds:
+				if bounds.intersects(acid, true):
+					_dissolve_salt(salt)
+					break
 	for raft in by_kind.get("AcidRaft",[]):
 		var f: Dictionary = raft.get_meta("fields")
 		if f.get("vertical", false):
@@ -596,12 +607,9 @@ func _physics_process(dt: float) -> void:
 			if salt_activation_times.has(ch):
 				var rise := smoothstep(0.0, 1.5, elapsed - float(salt_activation_times[ch]))
 				raft.position = Vector2(raft.get_meta("origin")) + Vector2.UP * absf(f.range_px) * rise
-		elif channels.has(str(f.channel)) or by_kind.get("Salt",[]).is_empty():
+		elif salt_activation_times.has(str(f.channel)) or by_kind.get("Salt",[]).is_empty():
 			raft.position = Vector2(raft.get_meta("origin")) + Vector2.RIGHT*sin(elapsed)*float(f.range_px)
-	for salt in by_kind.get("Salt",[]):
-		if salt.visible and grid.acid_at(salt.position):
-			_dissolve_salt(salt)
-	update_gates()
+	update_gates(dt)
 	# Doors get first use of the post-movement hull before guarding unlinked edges.
 	var half_width := hull.size.x * 0.5
 	var x := clampf(player.position.x, half_width, float(level.pxWid) - half_width)
@@ -614,14 +622,36 @@ func _physics_process(dt: float) -> void:
 	if player.position.y > float(level.pxHei)+24:
 		player.reset_room()
 
-func update_gates() -> void:
+func _plate_target(fields: Dictionary) -> String:
+	if fields.linked_gate is Dictionary:
+		return "gate:" + str(fields.linked_gate.entityIid)
+	return "channel:" + str(fields.channel)
+
+func _momentary_gate(gate: StaticBody2D) -> bool:
+	var fields: Dictionary = gate.get_meta("fields")
+	if fields.get("momentary", false):
+		return true
+	return int(fields.requires_plates) > 0 and (timed_plate_targets.has("gate:" + str(gate.get_meta("iid")))
+		or timed_plate_targets.has("channel:" + str(fields.channel)))
+
+func update_gates(dt := 0.0) -> void:
 	var counts := {}
 	for plate in by_kind.get("Plate",[]):
-		var down := false
+		var pressed := false
 		for body in plate.get_overlapping_bodies():
 			if body == player or body.is_in_group("bone_box"):
-				down = true
+				pressed = true
 				break
+		var f: Dictionary = plate.get_meta("fields")
+		var hold_seconds := float(f.get("hold_seconds", 0.0))
+		var hold_left := 0.0
+		if hold_seconds > 0.0:
+			hold_left = hold_seconds if pressed else maxf(0.0, float(plate.get_meta("hold_left", 0.0)) - dt)
+			plate.set_meta("hold_left", hold_left)
+		var down := pressed or hold_left > 0.0
+		if hold_seconds > 0.0 and down:
+			var pulse := 0.5 + 0.5 * cos((hold_seconds - hold_left) * TAU * 2.0)
+			plate.get_node("Glow").self_modulate = GLOW_COLORS.Plate.lerp(ACTIVE_PLATE, 0.3 + 0.7 * pulse)
 		if down != bool(plate.get_meta("down", false)):
 			if down:
 				player.sound("plate_press")
@@ -629,15 +659,14 @@ func update_gates() -> void:
 			plate.get_node("Glow").self_modulate = ACTIVE_PLATE if down else GLOW_COLORS.Plate
 			plate.get_node("Art").modulate = Color("#a5edc7") if down else Color.WHITE
 		if down:
-			var f: Dictionary = plate.get_meta("fields")
-			var key := "gate:"+str(f.linked_gate.entityIid) if f.linked_gate is Dictionary else "channel:"+str(f.channel)
+			var key := _plate_target(f)
 			counts[key] = int(counts.get(key,0))+1
 	for gate in by_kind.get("Gate",[]):
 		var f: Dictionary = gate.get_meta("fields")
 		var count := int(counts.get("gate:"+str(gate.get_meta("iid")),0))+int(counts.get("channel:"+str(f.channel),0))
 		var required := int(f.requires_plates)
 		var enough_plates := required > 0 and count >= required
-		var momentary: bool = f.get("momentary", false)
+		var momentary := _momentary_gate(gate)
 		if momentary and not enough_plates and not gate.visible:
 			gate.show()
 			gate.collision_layer = 1
