@@ -5,8 +5,8 @@
     "source": "../补充机关与叙事装饰.tsj"
   },
   "object": {
-    "gid": 13,
-    "name": "补充机关_气道喷口(朝上)",
+    "gid": 16,
+    "name": "占位装饰_柔性肉瓣狭口(K15)",
     "type": "DecorProp",
     "class": "装饰与补充物",
     "width": 16,
@@ -15,7 +15,7 @@
       {
         "name": "sprite",
         "type": "string",
-        "value": "vent_up"
+        "value": "flesh_pinch"
       }
     ]
   }

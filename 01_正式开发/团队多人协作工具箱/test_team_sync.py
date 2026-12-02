@@ -12,6 +12,8 @@ import unittest
 HERE = Path(__file__).resolve().parent
 TOOL = HERE / "team_sync.py"
 TILED_ROOMS = Path("01_正式开发/Tiled_鲸魂曲大世界关卡工程/正式关卡")
+FIRST_ACT = TILED_ROOMS / "01_第一幕_口腔"
+FORMAL_WORLD = TILED_ROOMS / "正式大世界.world"
 ROOMS = Path("99_历史归档与废弃原型/LDtk_鲸魂曲大世界关卡工程/whale_requiem")
 ENGINE = Path("01_正式开发/Godot4_LDtk实时热重载无字主工程")
 CI = Path("05_工程化CI与规范/工程化CI与团队开发规范")
@@ -32,8 +34,25 @@ class TeamTests(unittest.TestCase):
         self.git(self.base, "clone", self.remote, self.alice)
         self.identity(self.alice)
         for room in ("R01", "R02"):
-            self.write(self.alice, TILED_ROOMS / (room + ".tmj"), '{"floor":0}\n')
             self.write(self.alice, ROOMS / (room + ".ldtkl"), '{"floor":0}\n')
+        entries = []
+        for x, room in enumerate(("A1_01", "A1_02")):
+            path = FIRST_ACT / (room + ".tmj")
+            props = dict(id=room, act=1, bgm_track="act1_mouth", shader_id=1, mirror_y=-1)
+            layers = [dict(name=name, type="tilelayer", data=[0]) for name in ("地形墙体", "流体与风道")]
+            spawn = dict(id=1, type="Spawn", x=0, y=0, width=16, height=16,
+                         properties=[dict(name="spawn_id", value="start")])
+            layers.append(dict(name="机关与实体", type="objectgroup", objects=[spawn]))
+            self.write(self.alice, path, json.dumps(dict(width=1, height=1, tilewidth=16, tileheight=16,
+                       tilesets=[], layers=layers, properties=[dict(name=k, value=v) for k, v in props.items()])))
+            entries.append(dict(fileName=path.relative_to(TILED_ROOMS).as_posix(), x=x*16, y=0, width=16, height=16))
+        self.write(self.alice, FORMAL_WORLD, json.dumps(dict(maps=entries)))
+        # Use the real world checker without requiring the complete game's assets in each clone.
+        checker = HERE.parent.parent / ENGINE / "validate_ldtk_godot.py"
+        self.world_checker = (f"import runpy\ncheck = runpy.run_path({str(checker)!r})['check_tiled_world']\n"
+                              "def check_tiled_world(path, *, required_rooms):\n"
+                              "    assert required_rooms is False\n    check(path, required_rooms=required_rooms)\n")
+        self.write(self.alice, ENGINE / "validate_ldtk_godot.py", self.world_checker)
         self.write(self.alice, ENGINE / "scripts/play.gd", "# initial\n")
         self.write(self.alice, ENGINE / "scripts/old.gd", "# retired\n")
         self.git(self.alice, "add", ".")
@@ -71,15 +90,18 @@ class TeamTests(unittest.TestCase):
         return self.git(self.remote, "rev-parse", "main")
 
     def test_concurrent_ldtk_rooms(self):
-        self.concurrent_rooms(ROOMS, ".ldtkl")
+        self.concurrent_rooms(ROOMS, ".ldtkl", ("R01", "R02"))
 
     def test_concurrent_tiled_rooms(self):
-        self.concurrent_rooms(TILED_ROOMS, ".tmj")
+        self.concurrent_rooms(FIRST_ACT, ".tmj", ("A1_01", "A1_02"))
 
-    def concurrent_rooms(self, directory, suffix):
+    def concurrent_rooms(self, directory, suffix, rooms):
         original = self.head()
-        for person, room, other in ((self.alice, "R01", self.bob), (self.bob, "R02", self.alice)):
-            self.write(person, directory / (room + suffix), json.dumps({"by": person.name}))
+        for person, room, other in ((self.alice, rooms[0], self.bob), (self.bob, rooms[1], self.alice)):
+            path = directory / (room + suffix)
+            data = json.loads((person / path).read_text())
+            data["by"] = person.name
+            self.write(person, path, json.dumps(data))
             # Force both first pushes to reach the same remote tip before either publishes.
             hook = person / ".git/hooks/pre-push"
             hook.write_text(f'#!/bin/sh\ntouch "../ready-{person.name}"\n'
@@ -99,8 +121,8 @@ class TeamTests(unittest.TestCase):
             self.tool(person, "pull")
             self.assertEqual(self.git(person, "status", "--porcelain"), "")
             self.assertEqual(self.git(person, "rev-parse", "HEAD"), self.head())
-            for room, author in (("R01", "Alice"), ("R02", "Bob")):
-                self.assertEqual(json.loads((person / directory / (room + suffix)).read_text()), {"by": author})
+            for room, author in zip(rooms, ("Alice", "Bob")):
+                self.assertEqual(json.loads((person / directory / (room + suffix)).read_text())["by"], author)
         self.assertEqual(self.git(self.remote, "rev-list", "--count", "main"), "3")
 
     def test_broken_room_and_staged_cache(self):
@@ -117,11 +139,32 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(self.head(), tip)
 
     def test_broken_tiled_json(self):
-        for relative in ("正式关卡/01_第一幕_口腔/R02.tmj", "tilesets/地形.tsj", "whale_requiem.world"):
+        for relative in ("正式关卡/01_第一幕_口腔/A1_03.tmj", "tilesets/地形.tsj", "正式关卡/正式大世界.world"):
             path = TILED_ROOMS.parent / relative
             self.write(self.alice, path, '{"unfinished":')
             self.assertIn("JSON 不完整", self.tool(self.alice, "push", "--role", "designer", "--skip-checks", ok=False))
             self.write(self.alice, path, '{}')
+
+    def test_formal_world_guard(self):
+        tip = self.head()
+        world = json.loads((self.alice / FORMAL_WORLD).read_text())
+        world["maps"][0]["width"] += 16
+        self.write(self.alice, FORMAL_WORLD, json.dumps(world))
+        for args in (("--dry-run",), ("--skip-checks", "--force")):
+            report = self.tool(self.alice, "push", *args, ok=False)
+            self.assertIn("正式大世界.world 检查未通过", report)
+            self.assertIn("room dimensions", report)
+        (self.alice / FORMAL_WORLD).unlink()
+        self.assertIn("正式大世界.world 检查未通过", self.tool(self.alice, "push", "--dry-run", ok=False))
+        self.assertEqual(self.git(self.alice, "rev-parse", "HEAD"), tip)
+        self.assertEqual(self.head(), tip)
+
+    def test_audio_commit_message(self):
+        self.write(self.alice, "02_权威美术与音频资产/音频与原声带包/sfx/swim.wav", "sample")
+        preview = self.tool(self.alice, "push", "--role", "audio", "--dry-run")
+        self.assertIn("提交说明：art(02_权威美术与音频资产): 更新音频", preview)
+        for message in ("audio(sfx): 更新音频", "art(音频): update sounds", "更新音频"):
+            self.assertIn("中文说明", self.tool(self.alice, "push", "-m", message, "--dry-run", ok=False))
 
     def test_role_guards_include_deletions(self):
         path = ENGINE / "scripts/play.gd"
@@ -166,10 +209,11 @@ class TeamTests(unittest.TestCase):
         scripts = [TILED_ROOMS.parent / "validate_tiled_world.py", ROOMS.parent / "validate_ldtk_world.py", ENGINE / "validate_ldtk_godot.py",
                    CI / "sync_assets_to_builds.py"]
         for script in scripts:
-            self.write(self.alice, script, "import sys\nsys.exit('验收不通过')\n")
+            content = self.world_checker if script.parent == ENGINE else ""
+            self.write(self.alice, script, content + "if __name__ == '__main__': raise SystemExit('验收不通过')\n")
         for script in scripts:
             self.assertIn(script.name + " 检查未通过", self.tool(self.alice, "push", ok=False))
-            self.write(self.alice, script, "pass\n")
+            self.write(self.alice, script, self.world_checker if script.parent == ENGINE else "pass\n")
         self.assertEqual(self.head(), tip)
         self.tool(self.alice, "push", "--dry-run")
 
@@ -178,7 +222,8 @@ class TeamTests(unittest.TestCase):
         room = ROOMS / "R01.ldtkl"
         self.write(self.alice, room, '{"floor":1}')
         self.write(self.alice, ENGINE / "validate_ldtk_godot.py",
-                   f"from pathlib import Path\nPath({room.as_posix()!r}).write_text('{{')\n")
+                   self.world_checker + f"from pathlib import Path\nif __name__ == '__main__':\n"
+                   f"    Path({room.as_posix()!r}).write_text('{{')\n")
         self.assertIn("检查期间文件又有改动", self.tool(self.alice, "push", ok=False))
         self.assertEqual(self.git(self.alice, "rev-parse", "HEAD"), tip)
         self.assertEqual(self.head(), tip)
@@ -217,8 +262,19 @@ class TeamTests(unittest.TestCase):
             self.invoke(self.base, "zsh", "-n", path)
         manifest = json.loads((HERE / "团队领地与防撞车分工表.json").read_text())
         self.assertEqual([act["act"] for act in manifest["acts"]], list(range(1, 7)))
-        self.assertEqual([room for act in manifest["acts"] for room in act["rooms"]],
-                         [f"R{i:02}" for i in range(1, 31)])
+        for act, folder in zip(manifest["acts"], ("01_第一幕_口腔", "02_第二幕_胃袋", "03_第三幕_肺腔",
+                                                "04_第四幕_心脏", "05_第五幕_鲸脑", "06_第六幕_逃亡与海面")):
+            room = f"A{act['act']}_99"
+            self.write(self.alice, TILED_ROOMS / folder / (room + ".tmj"), "{}")
+            self.assertIn(act["claim"] + "（" + act["area"] + "）：" + room, self.tool(self.alice, "status"))
+        sample = TILED_ROOMS.parent / "示例/01_30房大世界参考/01_第一幕_口腔"
+        self.write(self.bob, sample / "R01.tmj", "{}")
+        self.write(self.bob, sample / "A1_99.tmj", "{}")
+        report = self.tool(self.bob, "status", "--role", "designer")
+        self.assertIn("关卡设计（2）", report)
+        self.assertNotIn("第一幕关卡设计", report)
+        self.write(self.bob, FORMAL_WORLD, "{}")
+        self.assertIn("公共关卡文件有改动", self.tool(self.bob, "status"))
         report = self.tool(self.alice, "doctor")
         self.assertIn("🟢 团队远端 origin", report)
         self.assertIn("🟡 .gitattributes", report)

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""生成《鲸魂曲》零配置开箱即用「常用预设模板/」（25 个全中文预配属性 .tj 模板）。"""
-import shutil
+"""生成《鲸魂曲》常用预设模板，保留配套图集和贴图。"""
 import sys
 from pathlib import Path
 
@@ -33,10 +32,47 @@ def make_preset(folder, filename, kind, label, w, h, props_dict, custom_gid=None
     build.write(dest, tpl)
 
 
+def make_extra_presets():
+    folder = OUT / "05_补充机关与叙事装饰"
+    folder.mkdir(parents=True, exist_ok=True)
+    tileset = OUT / "补充机关与叙事装饰.tsj"
+    tiles = {Path(tile["image"]).stem: tile for tile in build.read(tileset)["tiles"]}
+    names = {
+        "elastic_plug_v": "弹性骨栓_竖插(章鱼可拔)",
+        "elastic_plug_h": "弹性骨栓_横插墙面(章鱼可拔)",
+        "crumble_platform": "占位装饰_会碎临时骨平台",
+        "moving_platform_m": "占位装饰_可移动平台",
+        "clay_pot": "占位装饰_可打碎橘子陶罐",
+        "falling_boulder": "占位装饰_滚石落石",
+        "acid_dripper": "占位装饰_天花板酸雨滴口",
+        "vent_up": "占位装饰_气道喷口(朝上)",
+        "vent_tee": "占位装饰_三通气口分流阀",
+        "flesh_pinch": "占位装饰_柔性肉瓣狭口(K15)",
+        "glow_anemone": "叙事装饰_发光指路海葵",
+        "depth_ruler": "叙事装饰_水位刻度标尺(K8)",
+        "human_skeleton": "叙事装饰_干枯小骷髅",
+        "mural_cult": "叙事壁画01_邪教跪拜巨鲸",
+        "mural_spirits": "叙事壁画02_三灵护鲸生态",
+        "mural_prophecy": "叙事壁画03_古神与河马预言",
+        "shipwreck_planks": "叙事装饰_沉船残骸与木板",
+    }
+    for sprite, name in names.items():
+        tile = tiles[sprite]
+        if sprite in ("elastic_plug_v", "elastic_plug_h"):
+            kind, label = "LoosePlug", "弹性骨栓"
+            props = [build.prop("channel", "plug1"), build.prop("is_final", False)]
+        else:
+            kind, label = "DecorProp", "装饰与补充物"
+            props = [build.prop("sprite", sprite)]
+        obj = {"gid": tile["id"] + 1, "name": name, "type": kind, "class": label,
+               "width": tile["imagewidth"], "height": tile["imageheight"], "properties": props}
+        build.write(folder / f"{name}.tj", {"type": "template",
+                    "tileset": {"firstgid": 1, "source": f"../{tileset.name}"}, "object": obj})
+        if name.startswith("占位装饰_"):
+            (folder / f"补充机关_{name.removeprefix('占位装饰_')}.tj").unlink(missing_ok=True)
+
+
 def main():
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir(parents=True, exist_ok=True)
 
     c1 = "01_灵体与能力祭坛"
     make_preset(c1, "灵体_手枪虾(解锁虾炮)", "Spirit", "手枪虾灵", 16, 16, {"animal": "shrimp", "is_mirror_reveal": False})
@@ -74,6 +110,7 @@ def main():
     make_preset(c4, "出口_向上爬竖井(3格宽)", "ExitDoor", "上出口", 48, 16, {"target_room": "A1_02", "target_spawn": "start", "direction": "up"})
     make_preset(c4, "出口_向下跳竖井(3格宽)", "ExitDoor", "下出口", 48, 16, {"target_room": "A1_01", "target_spawn": "start", "direction": "down"})
 
+    make_extra_presets()
     print(f"PRESETS_OK: {len(list(OUT.rglob('*.tj')))} ready-to-drop Chinese preset templates generated!")
 
 

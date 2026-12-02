@@ -5,8 +5,8 @@
     "source": "../补充机关与叙事装饰.tsj"
   },
   "object": {
-    "gid": 6,
-    "name": "补充机关_可移动平台",
+    "gid": 11,
+    "name": "占位装饰_天花板酸雨滴口",
     "type": "DecorProp",
     "class": "装饰与补充物",
     "width": 16,
@@ -15,7 +15,7 @@
       {
         "name": "sprite",
         "type": "string",
-        "value": "moving_platform_m"
+        "value": "acid_dripper"
       }
     ]
   }

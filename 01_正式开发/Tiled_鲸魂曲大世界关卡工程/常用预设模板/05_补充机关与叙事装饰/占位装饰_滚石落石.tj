@@ -5,8 +5,8 @@
     "source": "../补充机关与叙事装饰.tsj"
   },
   "object": {
-    "gid": 8,
-    "name": "补充机关_可打碎橘子陶罐",
+    "gid": 10,
+    "name": "占位装饰_滚石落石",
     "type": "DecorProp",
     "class": "装饰与补充物",
     "width": 16,
@@ -15,7 +15,7 @@
       {
         "name": "sprite",
         "type": "string",
-        "value": "clay_pot"
+        "value": "falling_boulder"
       }
     ]
   }

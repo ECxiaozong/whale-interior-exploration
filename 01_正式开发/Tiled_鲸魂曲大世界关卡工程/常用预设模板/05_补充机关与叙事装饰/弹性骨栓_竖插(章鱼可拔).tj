@@ -7,8 +7,8 @@
   "object": {
     "gid": 1,
     "name": "弹性骨栓_竖插(章鱼可拔)",
-    "type": "HeavyAnchor",
-    "class": "重锚",
+    "type": "LoosePlug",
+    "class": "弹性骨栓",
     "width": 16,
     "height": 16,
     "properties": [

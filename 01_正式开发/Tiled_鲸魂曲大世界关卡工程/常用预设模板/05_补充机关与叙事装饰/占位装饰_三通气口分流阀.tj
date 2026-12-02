@@ -5,8 +5,8 @@
     "source": "../补充机关与叙事装饰.tsj"
   },
   "object": {
-    "gid": 10,
-    "name": "补充机关_滚石落石",
+    "gid": 15,
+    "name": "占位装饰_三通气口分流阀",
     "type": "DecorProp",
     "class": "装饰与补充物",
     "width": 16,
@@ -15,7 +15,7 @@
       {
         "name": "sprite",
         "type": "string",
-        "value": "falling_boulder"
+        "value": "vent_tee"
       }
     ]
   }

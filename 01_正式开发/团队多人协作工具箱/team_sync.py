@@ -17,6 +17,8 @@ HERE = Path(__file__).resolve().parent
 MANIFEST = HERE / "团队领地与防撞车分工表.json"
 GODOT = "01_正式开发/Godot4_LDtk实时热重载无字主工程"
 TILED = "01_正式开发/Tiled_鲸魂曲大世界关卡工程"
+FORMAL_LEVELS = Path(TILED) / "正式关卡"
+FORMAL_WORLD = FORMAL_LEVELS / "正式大世界.world"
 LDTK = "99_历史归档与废弃原型/LDtk_鲸魂曲大世界关卡工程"
 CI = "05_工程化CI与规范/工程化CI与团队开发规范"
 ROLES = ("designer", "art", "audio", "code", "all")
@@ -80,11 +82,12 @@ def describe(paths, manifest, role):
     rooms = sorted({Path(p).stem for p in paths if p.endswith((".tmj", ".ldtkl"))})
     if rooms:
         print("关卡房间：" + "、".join(rooms))
+        formal_rooms = [Path(p) for p in paths if Path(p).parent.parent == FORMAL_LEVELS]
         for act in manifest["acts"]:
-            claimed = sorted(set(rooms) & set(act["rooms"]))
+            claimed = sorted(p.stem for p in formal_rooms if p.match(act["room_pattern"]))
             if claimed:
                 print(f"  {act['claim']}（{act['area']}）：{'、'.join(claimed)}")
-    if any(Path(path).name in manifest["shared_level_files"] for path in paths):
+    if any(matches(path, manifest["shared_level_files"]) for path in paths):
         print("公共关卡文件有改动，请和本次整合人核对。")
     for area, files in groups.items():
         print(f"{manifest['roles'].get(area, {}).get('label', '公共文件')}（{len(files)}）")
@@ -106,7 +109,7 @@ def commit_message(paths, manifest):
         return "level(" + (",".join(rooms) or "world") + "): 更新关卡地形与机关"
     scope = ",".join(sorted({Path(p).parts[0] for p in paths})[:3])
     prefix, summary = {frozenset(["art"]): ("art", "更新美术素材"),
-                       frozenset(["audio"]): ("audio", "更新音频"),
+                       frozenset(["audio"]): ("art", "更新音频"),
                        frozenset(["code"]): ("feat", "更新程序脚本")}.get(
                            frozenset(areas), ("chore", "同步团队修改"))
     return f"{prefix}({scope}): {summary}"
@@ -178,6 +181,10 @@ def guard_files(root, paths):
 
 
 def project_checks(root, skip):
+    result = run(root / GODOT, [sys.executable, "-c",
+                 "from pathlib import Path; import sys; from validate_ldtk_godot import check_tiled_world; "
+                 "check_tiled_world(Path(sys.argv[1]), required_rooms=False)", str(root / FORMAL_WORLD)])
+    checked(result, f"{FORMAL_WORLD} 检查未通过。")
     if not skip:
         validator(root, Path(TILED) / "validate_tiled_world.py")
         validator(root, Path(LDTK) / "validate_ldtk_world.py")
@@ -203,8 +210,12 @@ def push(root, args, manifest):
     if describe(paths, manifest, args.role) and not args.force:
         raise RoleConflict("提交已暂停。请核对误改的文件，或与负责人确认后使用 --force 放行跨角色改动。")
     guard_files(root, paths)
-    message = args.message or commit_message(local, manifest)
     if local:
+        message = args.message if args.message is not None else commit_message(local, manifest)
+        header = message.partition("\n")[0]
+        match = re.fullmatch(r"(?:feat|fix|level|art|docs|refactor|chore)(?:\([^()\n]+\))?: (\S.*)", header)
+        if not match or not re.search(r"[\u3400-\u9fff]", match[1]):
+            raise Stop("提交说明须使用项目规定的英文前缀和中文说明，例如 art(audio): 更新音频。")
         print("提交说明：" + message)
     if args.dry_run:
         project_checks(root, args.skip_checks)
@@ -395,7 +406,7 @@ def main():
         if name == "push":
             sub.add_argument("-m", "--message", help="提交说明，默认自动生成")
             sub.add_argument("--dry-run", action="store_true", help="只看提交预演")
-            sub.add_argument("--skip-checks", action="store_true", help="跳过工程验证器，保留文件与分工检查")
+            sub.add_argument("--skip-checks", action="store_true", help="跳过其余工程验证，保留正式大世界、文件与分工检查")
             sub.add_argument("--force", action="store_true", help="仅放行已确认的跨角色改动")
     args = cli.parse_args()
     if not shutil.which("git"):

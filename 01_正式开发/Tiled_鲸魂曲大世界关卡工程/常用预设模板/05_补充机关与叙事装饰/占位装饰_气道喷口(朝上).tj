@@ -5,8 +5,8 @@
     "source": "../补充机关与叙事装饰.tsj"
   },
   "object": {
-    "gid": 3,
-    "name": "补充机关_会碎临时骨平台",
+    "gid": 13,
+    "name": "占位装饰_气道喷口(朝上)",
     "type": "DecorProp",
     "class": "装饰与补充物",
     "width": 16,
@@ -15,7 +15,7 @@
       {
         "name": "sprite",
         "type": "string",
-        "value": "crumble_platform"
+        "value": "vent_up"
       }
     ]
   }
