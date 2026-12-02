@@ -21,6 +21,9 @@ var player
 var collected := {}
 var patterns := false
 var source_path := ""
+const ZOOM_PRESETS := [1.25, 1.5, 2.0]
+const ZOOM_LABELS := ["视野:整屏32x18", "视野:适中26x15", "视野:特写20x11"]
+var zoom_index := 0
 var camera := Camera2D.new()
 var revision := 0
 var c_pressed := -1
@@ -40,7 +43,8 @@ func _ready() -> void:
 	picture.texture = source.get_texture()
 	player = HERO.instantiate()
 	$Source/World.add_child(player)
-	camera.zoom = Vector2(2, 2)
+	var z: float = ZOOM_PRESETS[zoom_index]
+	camera.zoom = Vector2(z, z)
 	player.add_child(camera)
 	player.set_physics_process(false)
 	player.shrimp_unlocked = false
@@ -146,12 +150,25 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	player.set_physics_process(true)
 	camera.limit_left = 0
 	camera.limit_top = 0
-	camera.limit_right = maxi(320,int(room.level.pxWid))
-	camera.limit_bottom = maxi(180,int(room.level.pxHei))
+	_apply_camera_bounds()
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 	mount_shader(int(room.settings.shader_id))
 	get_node("/root/AudioManager").change_music(str(room.settings.bgm_track))
+
+func cycle_zoom() -> void:
+	zoom_index = (zoom_index + 1) % ZOOM_PRESETS.size()
+	var z: float = ZOOM_PRESETS[zoom_index]
+	camera.zoom = Vector2(z, z)
+	_apply_camera_bounds()
+	camera.force_update_scroll()
+
+func _apply_camera_bounds() -> void:
+	if room == null or not room.level.has("pxWid"):
+		return
+	var z: float = maxf(0.1, camera.zoom.x)
+	camera.limit_right = maxi(ceili(640.0 / z), int(room.level.pxWid))
+	camera.limit_bottom = maxi(ceili(360.0 / z), int(room.level.pxHei))
 
 func mount_shader(id: int) -> void:
 	var mat := ShaderMaterial.new()

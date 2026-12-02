@@ -32,6 +32,7 @@ var tune_box: VBoxContainer
 var unlock_btn: Button
 var aim_btn: Button
 var puffer_btn: Button
+var zoom_btn: Button
 var tune_btn: Button
 var copy_btn: Button
 var default_cfg: Dictionary = {}
@@ -128,6 +129,11 @@ func _ensure_ui() -> void:
 		refresh()
 	)
 	tools.add_child(puffer_btn)
+	zoom_btn = _make_btn("视野比例", func():
+		main_ref.cycle_zoom()
+		refresh()
+	)
+	tools.add_child(zoom_btn)
 	tune_btn = _make_btn("手感调参", func():
 		tuning_mode = not tuning_mode
 		refresh()
@@ -210,6 +216,7 @@ func refresh() -> void:
 	unlock_btn.text = "三能力:全开" if all_on else "三能力:正常"
 	aim_btn.text = "瞄准:鼠标左键" if p.mouse_aim else "瞄准:键盘8向"
 	puffer_btn.text = "河豚:可缓移" if p.puffer_can_walk else "河豚:禁平移"
+	zoom_btn.text = main_ref.ZOOM_LABELS[main_ref.zoom_index]
 	tune_btn.text = "返回选关" if tuning_mode else "手感调参"
 	tune_btn.modulate = Color(0.55, 0.92, 1.0) if tuning_mode else Color.WHITE
 

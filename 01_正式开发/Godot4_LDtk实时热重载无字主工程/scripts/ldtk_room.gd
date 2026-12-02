@@ -295,8 +295,10 @@ func _process(dt: float) -> void:
 	if cam == null:
 		return
 	var view_h := get_viewport_rect().size.y / maxf(0.01, cam.zoom.y)
+	var bg_scale := maxf(1.0, view_h / 180.0)
+	backdrop.scale = Vector2(bg_scale, bg_scale)
 	var top_y := cam.get_screen_center_position().y - view_h * 0.5
-	backdrop.position.y = floorf(clampf(top_y, 0.0, maxf(0.0, float(level.pxHei) - 180.0)))
+	backdrop.position.y = floorf(clampf(top_y, 0.0, maxf(0.0, float(level.pxHei) - 180.0 * bg_scale)))
 
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(player) or exiting:
