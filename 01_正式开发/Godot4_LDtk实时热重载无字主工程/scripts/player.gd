@@ -5,6 +5,7 @@ signal orange_taken(area: Area2D)
 signal altar_touched(area: Area2D)
 signal shot_impact(target: Object, contact: Vector2)
 signal slipped
+signal died
 signal respawned_at_altar
 const FX := preload("res://scripts/pixel_fx.gd")
 const BASE := preload("res://assets/sprites/hippo_base_sheet.tres")
@@ -30,6 +31,7 @@ var facing := 1
 
 signal health_changed(half_hearts: int)
 signal room_reset_requested
+signal plug_pulled(target: PhysicsBody2D)
 signal heavy_released(target: PhysicsBody2D, recoil_direction: Vector2)
 signal tugged(target: PhysicsBody2D)
 signal shot_fired(direction: Vector2, hit: Object, granted_recoil: bool)
@@ -65,6 +67,7 @@ var _shape: RectangleShape2D
 var _shape_node: CollisionShape2D
 var _visual: Node2D
 var _surface_dir := Vector2.ZERO
+var _grip_direction := Vector2.ZERO
 var _grip: PhysicsBody2D
 var _boxes: Dictionary = {} # CharacterBody2D -> 起始 Transform2D
 var _box_slides: Dictionary = {} # CharacterBody2D -> 剩余位移（像素）
@@ -329,6 +332,7 @@ func _update_grip() -> void:
 			continue
 		if body is PhysicsBody2D and (_is_heavy(body) or _boxes.has(body) or body.is_in_group("loose_plug")):
 			_grip = body
+			_grip_direction = direction
 			_surface_dir = Vector2.ZERO
 			if previous != body:
 				sound("octo_suction_attach")
@@ -484,11 +488,10 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 		if blocked != null or (_pulse_left == 0 and (is_on_floor() or velocity.y >= 0.0)):
 			_carry_box = null
 	elif _grip != null and _grip.is_in_group("loose_plug"):
-		if (global_position.x - before.x) * (before.x - _grip.position.x) > 0:
-			_grip.collision_layer = 0
-			_grip.get_node("Art").set_frame_index(1)
-			_grip.position.y += 6
-			sound("octo_pull_plug")
+		var pull_input := Vector2(x, -1 if jump else y)
+		var movement := global_position - before
+		if pull_input.dot(_grip_direction) < 0.0 and movement.dot(_grip_direction) < 0.0:
+			plug_pulled.emit(_grip)
 			_grip = null
 	elif _grip != null and _boxes.has(_grip) and is_on_floor():
 		var box := _grip as CharacterBody2D
@@ -621,11 +624,12 @@ func _process_areas() -> bool:
 			orange_taken.emit(area)
 		if area.is_in_group("altar"):
 			altar = area
-			if altar != _inside_altar:
-				var marker := altar.get_node_or_null("Spawn") as Marker2D
-				altar_spawn = marker.global_position if marker != null else last_safe
-				_change_health(health_limit, "altar")
-				altar_touched.emit(altar)
+	# 先结算同一帧接触的所有橘子，再统一提交祭坛存档。
+	if altar != null and altar != _inside_altar:
+		var marker := altar.get_node_or_null("Spawn") as Marker2D
+		altar_spawn = marker.global_position if marker != null else last_safe
+		_change_health(health_limit, "altar")
+		altar_touched.emit(altar)
 	_inside_altar = altar
 	# 复位后是本体。免酸河豚站过的酸池底也不能作为本体的安全点。
 	_inside_acid = touching_acid
@@ -691,10 +695,16 @@ func _set_health(value: int) -> void:
 
 func _die() -> void:
 	sound("hippo_death")
+	if died.has_connections():
+		died.emit()
+		return
 	_reset_objects()
+	revive_at(altar_spawn)
+
+func revive_at(feet: Vector2) -> void:
 	_change_health(health_limit, "respawn")
-	last_safe = altar_spawn
-	_respawn_at(altar_spawn)
+	last_safe = feet
+	_respawn_at(feet)
 	respawned_at_altar.emit()
 
 func reset_room() -> void:
@@ -702,6 +712,7 @@ func reset_room() -> void:
 	_reset_objects()
 	last_safe = room_spawn
 	_respawn_at(room_spawn)
+	room_reset_requested.emit()
 
 func _reset_objects() -> void:
 	_box_slides.clear()
@@ -710,7 +721,6 @@ func _reset_objects() -> void:
 		if is_instance_valid(box):
 			box.global_transform = _boxes[box]
 			_box_fall[box] = 0.0
-	room_reset_requested.emit()
 
 func _respawn_at(feet: Vector2) -> void:
 	_clear_input()

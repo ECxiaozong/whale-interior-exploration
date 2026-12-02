@@ -30,7 +30,7 @@ const BACKGROUNDS := [
 ]
 const PROP_KIND := {"ExitDoor":"teeth_gate","Crate":"bone_crate","Plate":"bone_platform","Gate":"teeth_gate",
 	"Salt":"salt","AcidRaft":"bone_platform","Orange":"orange","Altar":"altar_white","Spike":"fishbone",
-	"HeavyAnchor":"rust_anchor","MirrorBridge":"bone_platform","PurpleCandle":"candle","HoldoutGate":"altar_blood"}
+	"LoosePlug":"spring_plug","HeavyAnchor":"rust_anchor","MirrorBridge":"bone_platform","PurpleCandle":"candle","HoldoutGate":"altar_blood"}
 const SPIRITS := {
 	"shrimp":preload("res://assets/npc/spirits_and_skeletons/shrimp_spirit.tres"),
 	"puffer":preload("res://assets/npc/spirits_and_skeletons/puffer_spirit.tres"),
@@ -45,6 +45,7 @@ const GLOW_COLORS := {
 	"Salt": Color(1.0, 0.91, 0.71, 0.23),
 	"HeavyAnchor": Color(0.98, 0.75, 0.55, 0.21),
 }
+const CANDLE_RADIUS_TILES := 1.6
 const UNLIT_CANDLE_SCALE := 0.32
 const LIT_CANDLE := Color(0.78, 0.45, 1.0, 0.76)
 const ACTIVE_PLATE := Color(0.40, 1.0, 0.77, 0.53)
@@ -145,8 +146,11 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"Crate","Salt":
 			node = CharacterBody2D.new()
 			node.add_to_group("bone_box")
-		"Gate","HeavyAnchor","MirrorBridge","PurpleCandle":
+		"Gate","HeavyAnchor","MirrorBridge","LoosePlug":
 			node = StaticBody2D.new()
+			if kind == "LoosePlug":
+				node.add_to_group("loose_plug")
+				node.set_meta("surface", "soft_rough")
 			if kind == "HeavyAnchor":
 				node.add_to_group("heavy_hatch")
 			if kind == "MirrorBridge":
@@ -228,18 +232,23 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			art.position.y = size.y*0.32
 
 func prop(node: Node2D, id: String, state: String, size: Vector2) -> void:
+	var rect := prop_rect(id, state)
+	var art := Sprite2D.new()
+	art.name = "Art"
+	art.texture = PROPS
+	art.region_enabled = true
+	art.region_rect = rect
+	art.scale = size / rect.size
+	node.add_child(art)
+
+func prop_rect(id: String, state: String) -> Rect2:
 	var frames: Array = prop_defs[id].frames
 	var box: Array = frames[0].rect
 	for frame in frames:
 		if frame.state == state:
 			box = frame.rect
-	var art := Sprite2D.new()
-	art.name = "Art"
-	art.texture = PROPS
-	art.region_enabled = true
-	art.region_rect = Rect2(box[0],box[1],box[2],box[3])
-	art.scale = size / Vector2(box[2],box[3])
-	node.add_child(art)
+			break
+	return Rect2(box[0], box[1], box[2], box[3])
 
 func additive_material() -> CanvasItemMaterial:
 	if additive == null:
@@ -299,7 +308,16 @@ func disable(node: CollisionObject2D) -> void:
 	node.hide()
 	node.collision_layer = 0
 
-func on_shot(target: Object, _point: Vector2) -> void:
+func on_shot(target: Object, point: Vector2) -> void:
+	# 实际射线只碰实体。旧调用方可直接传紫烛和贴近它的闪光坐标。
+	var flash: Vector2 = player.body_rect().get_center()
+	if target is Area2D and target.get_meta("kind", "") == "PurpleCandle":
+		flash = point
+	for candle: Area2D in by_kind.get("PurpleCandle", []):
+		var distance := flash.distance_to(candle.global_position)
+		var radius: float = player.tile * CANDLE_RADIUS_TILES
+		if not candle.get_meta("lit", false) and (distance <= radius or is_equal_approx(distance, radius)):
+			light_candle(candle)
 	if not is_instance_valid(target):
 		return
 	if target.is_in_group("brittle_rock"):
@@ -310,25 +328,31 @@ func on_shot(target: Object, _point: Vector2) -> void:
 		channels[str(f.channel)] = true
 		disable(target)
 		player.sound("salt_dissolve")
-	elif target.get_meta("kind","") == "PurpleCandle":
-		var f: Dictionary = target.get_meta("fields")
-		var ch := str(f.channel)
-		if target.get_meta("lit", false):
+
+func light_candle(candle: Area2D) -> void:
+	var ch := str(candle.get_meta("fields").channel)
+	var glow := candle.get_node("Glow") as Sprite2D
+	glow.scale /= UNLIT_CANDLE_SCALE
+	glow.self_modulate = LIT_CANDLE
+	pixel_burst(candle, glow.position, LIT_CANDLE, -12.0)
+	candle.set_meta("lit", true)
+	candle.get_node("Art").region_rect = prop_rect("candle", "flame_1")
+	player.sound("shrimp_ignite_candle")
+	for other in by_kind.PurpleCandle:
+		if str(other.get_meta("fields").channel) == ch and not other.get_meta("lit", false):
 			return
-		var glow := target.get_node("Glow") as Sprite2D
-		glow.scale /= UNLIT_CANDLE_SCALE
-		glow.self_modulate = LIT_CANDLE
-		pixel_burst(target, glow.position, LIT_CANDLE, -12.0)
-		target.set_meta("lit", true)
-		target.get_node("Art").region_rect.position.x = 16
-		player.sound("shrimp_ignite_candle")
-		var all_lit := true
-		for candle in by_kind.get("PurpleCandle", []):
-			if str(candle.get_meta("fields").channel) == ch and not bool(candle.get_meta("lit", false)):
-				all_lit = false
-				break
-		if all_lit:
-			channels[ch] = true
+	channels[ch] = true
+
+func on_plug_pulled(plug: PhysicsBody2D) -> void:
+	plug.collision_layer = 0
+	plug.collision_mask = 0
+	plug.get_node("Art").region_rect = prop_rect("spring_plug", "pulled")
+	plug.position.y += 6
+	pixel_burst(self, plug.position, Color("#efdfbe"), 86.0)
+	player.sound("octo_pull_plug")
+	var fields: Dictionary = plug.get_meta("fields")
+	if fields.has("channel"):
+		channels[str(fields.channel)] = true
 
 func on_anchor(anchor: PhysicsBody2D, _dir: Vector2) -> void:
 	var f: Dictionary = anchor.get_meta("fields")
@@ -498,7 +522,7 @@ func clear_at(feet: Vector2, size: Vector2) -> bool:
 	for rect in grid.solids:
 		if rect.intersects(hull):
 			return false
-	for kind in ["Crate","Gate","HeavyAnchor","MirrorBridge","Salt","PurpleCandle","AcidRaft"]:
+	for kind in ["Crate","Gate","HeavyAnchor","MirrorBridge","Salt","LoosePlug","AcidRaft"]:
 		for body in by_kind.get(kind,[]):
 			var box: Vector2 = body.get_meta("size")
 			if body.collision_layer and Rect2(body.position-box/2,box).intersects(hull):

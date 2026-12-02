@@ -21,7 +21,15 @@ var room: Room
 var current := ""
 var entry := ""
 var player
-var collected := {}
+var checkpoint_room := ""
+var checkpoint_spawn := Vector2.ZERO
+var saved_collected := {}
+var temp_collected := {}
+var collected: Dictionary:
+	get:
+		return saved_collected.merged(temp_collected)
+var save_path := ""
+var death_pending := false
 var patterns := false
 var source_path := ""
 const ZOOM_PRESETS := [2.0, 2.5, 3.2]
@@ -64,6 +72,7 @@ func _ready() -> void:
 	player.shrimp_unlocked = false
 	player.altar_touched.connect(_altar)
 	player.orange_taken.connect(_orange)
+	player.died.connect(_request_respawn)
 	player.room_reset_requested.connect(_reset_requested)
 	hud.player = player
 	_setup_crt_post()
@@ -74,9 +83,6 @@ func _ready() -> void:
 	watcher.watch(source_path if not source_path.is_empty() else Loader.path_for_session())
 
 func switch_world(world_file: String) -> void:
-	current = ""
-	entry = ""
-	collected.clear()
 	watcher.watch(world_file)
 
 func mouse_aim_vector(origin_world: Vector2) -> Vector2:
@@ -96,8 +102,22 @@ func _load_world(snapshot: Dictionary) -> void:
 	var sorted_ids := rooms.keys()
 	sorted_ids.sort()
 	var fallback := "R01" if rooms.has("R01") else str(sorted_ids[0])
+	var path := "user://altar_%s.cfg" % ProjectSettings.globalize_path(watcher.path).simplify_path().sha256_text()
+	var new_world := path != save_path
+	if new_world:
+		save_path = path
+		current = ""
+		entry = ""
+		death_pending = false
+		checkpoint_room = ""
+		temp_collected.clear()
+		saved_collected.clear()
+		_read_checkpoint()
+		hud.orange_lit = not saved_collected.is_empty()
 	var next := current if rooms.has(current) else fallback
-	enter(next, entry, live and next == current)
+	var resume := new_world and rooms.has(checkpoint_room)
+	enter(checkpoint_room if resume else next, entry, live and next == current,
+		Vector2.ZERO, Vector2.ZERO, resume)
 	revision += 1
 	if live:
 		hud.flash_left = 0.14
@@ -105,7 +125,7 @@ func _load_world(snapshot: Dictionary) -> void:
 	if picker != null and picker.is_open:
 		picker.refresh()
 
-func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.ZERO, offset := Vector2.ZERO) -> void:
+func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.ZERO, offset := Vector2.ZERO, at_checkpoint := false) -> void:
 	if not rooms.has(id):
 		if room != null:
 			room.exiting = false
@@ -116,7 +136,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	var chase_speed := 0.0
 	var previous_altar := ""
 	var previous_id := current
-	if room != null and is_instance_valid(room.ghost):
+	if room != null and not at_checkpoint and not current.is_empty() and is_instance_valid(room.ghost):
 		chase_speed = room.ghost.speed_px
 	if preserve and is_instance_valid(player._inside_altar):
 		previous_altar = str(player._inside_altar.get_meta("iid"))
@@ -135,6 +155,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		room.travel.connect(_request_travel)
 		player.shot_impact.connect(room.on_shot)
 		player.heavy_released.connect(room.on_anchor)
+		player.plug_pulled.connect(room.on_plug_pulled)
 	room.build(rooms[id],player,collected)
 	room.grid.show_patterns(patterns)
 	player.room_root = room
@@ -142,18 +163,26 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	var spawn := room.safe_spawn(spawn_id)
 	var keep := preserve and room.clear_at(feet,hull)
 	player.room_spawn = spawn
-	if not preserve or not room.clear_at(player.altar_spawn, hull):
-		player.altar_spawn = spawn
+	if not rooms.has(checkpoint_room):
+		checkpoint_room = current
+		checkpoint_spawn = spawn
+	player.altar_spawn = checkpoint_spawn
 	if not preserve or not room.clear_at(player.last_safe, hull):
 		player.last_safe = spawn
 	if direction != Vector2.ZERO:
-		# The same moving body crosses the seam. Only room contacts and checkpoints change.
+		# The same moving body crosses the seam. Room contacts and the local safe floor change.
 		player.position = room.doorway_spawn(spawn_id, previous_id, direction, offset, hull)
 		if direction == Vector2.UP:
 			player.velocity.y = minf(player.velocity.y, -240.0)
 		elif direction == Vector2.DOWN:
 			player.velocity.y = minf(player.velocity.y, 260.0)
 		player.reset_physics_interpolation()
+	elif at_checkpoint:
+		# 热编辑可能已用岩体填住旧祭坛。此时退回本房安全出生点。
+		if not room.clear_at(checkpoint_spawn, Vector2.ONE * float(player.tile)):
+			checkpoint_spawn = spawn
+			player.altar_spawn = spawn
+		player.revive_at(checkpoint_spawn)
 	else:
 		player._respawn_at(feet if keep else spawn)
 	if keep and room.entities.has(previous_altar):
@@ -316,24 +345,79 @@ func _request_travel(id: String, spawn_id: String, direction := Vector2.ZERO, of
 	_finish_travel.call_deferred(room.get_instance_id(),id,spawn_id,direction,offset)
 
 func _finish_travel(previous: int, id: String, spawn_id: String, direction: Vector2, offset: Vector2) -> void:
-	if is_instance_valid(room) and room.get_instance_id() == previous:
+	if not death_pending and is_instance_valid(room) and room.get_instance_id() == previous:
 		enter(id,spawn_id,false,direction,offset)
 
 func _reset_requested() -> void:
 	if room:
 		_request_travel(current,entry)
 
+func _request_respawn() -> void:
+	if death_pending:
+		return
+	death_pending = true
+	room.exiting = true
+	player.set_physics_process(false)
+	_respawn.call_deferred()
+
+func _respawn() -> void:
+	if not death_pending:
+		return
+	temp_collected.clear()
+	hud.orange_lit = not saved_collected.is_empty()
+	enter(checkpoint_room, "", false, Vector2.ZERO, Vector2.ZERO, true)
+	death_pending = false
+
+func _read_checkpoint() -> void:
+	var save := ConfigFile.new()
+	if not FileAccess.file_exists(save_path) or save.load(save_path) != OK:
+		return
+	var id = save.get_value("altar", "room", "")
+	var feet = save.get_value("altar", "spawn", Vector2.INF)
+	var oranges = save.get_value("altar", "oranges", {})
+	if not rooms.has(id) or not feet is Vector2 or not feet.is_finite() or not oranges is Dictionary:
+		return
+	checkpoint_room = id
+	checkpoint_spawn = feet
+	saved_collected = oranges
+	for ability in Room.SPIRITS:
+		player.set(ability + "_unlocked", save.get_value("abilities", ability, false))
+
+func _write_checkpoint(feet: Vector2, oranges: Dictionary) -> bool:
+	var save := ConfigFile.new()
+	save.set_value("altar", "room", current)
+	save.set_value("altar", "spawn", feet)
+	save.set_value("altar", "oranges", oranges)
+	for ability in Room.SPIRITS:
+		save.set_value("abilities", ability, player.get(ability + "_unlocked"))
+	var pending := save_path + ".%d.tmp" % OS.get_process_id()
+	var error := save.save(pending)
+	if error == OK:
+		error = DirAccess.rename_absolute(pending, save_path)
+	if error != OK:
+		DirAccess.remove_absolute(pending)
+		push_error("祭坛存档写入失败：" + error_string(error))
+	return error == OK
+
 func _altar(area: Area2D) -> void:
 	var f: Dictionary = area.get_meta("fields")
 	var ability := str(f.ability).to_lower()
 	if ability in Room.SPIRITS and not player.get(ability+"_unlocked"):
 		player.set(ability+"_unlocked",true)
-		Room.FX.play(room,&"altar_white_cleanse",area.position)
-		player.sound("altar_save_chime")
+	var oranges := collected
+	if not _write_checkpoint(player.altar_spawn, oranges):
+		player.altar_spawn = checkpoint_spawn
+		return
+	checkpoint_room = current
+	checkpoint_spawn = player.altar_spawn
+	saved_collected = oranges
+	temp_collected.clear()
+	Room.FX.play(room,&"altar_white_cleanse",area.position)
+	player.sound("altar_save_chime")
 	area.set_meta("attuned_act",int(f.act))
 
 func _orange(area: Area2D) -> void:
-	collected[area.get_meta("fields").orange_id] = true
+	temp_collected[area.get_meta("fields").orange_id] = true
 	hud.orange_lit = true
 	Room.FX.play(room,&"orange_heal_sparkle",area.position)
 
