@@ -54,6 +54,8 @@ const EPS := 0.001
 @export var puffer_unlocked := false
 @export var octopus_unlocked := false
 var mouse_aim := false
+var twin_stick_arrows := true
+var reverse_dash_aim := false
 var puffer_can_walk := false
 
 var cfg: Dictionary
@@ -98,6 +100,35 @@ var _squash := Vector2.ONE
 var _aura_sprite: Sprite2D
 var _aura_pulse := 0.0
 var _dust_tex: ImageTexture
+var _recoil_protect_left := 0.0
+var _recoil_protect_dir := 0
+var _arrow_prev := Vector2i.ZERO
+var _arrow_chord_timer := 0.0
+var _arrow_armed := false
+var _aim_lock := false
+var _aim_indicator_dir := Vector2.ZERO
+var _aim_indicator_left := 0.0
+var _aim_reticle: AimReticle
+
+class AimReticle extends Node2D:
+	var dir := Vector2.ZERO
+	var alpha := 0.0
+	var reverse_mode := false
+
+	func _draw() -> void:
+		if alpha <= 0.02 or dir.length() < 0.1:
+			return
+		var u := dir.normalized()
+		var perp := Vector2(-u.y, u.x)
+		var tip := u * 16.0
+		var col := Color(0.98, 0.84, 0.36, alpha) if reverse_mode else Color(0.32, 0.96, 1.0, alpha)
+		var core := Color(1.0, 1.0, 1.0, alpha * 0.92)
+		# 无字极简像素准星：发光箭头 + 方向微点
+		draw_colored_polygon(PackedVector2Array([tip + u * 3.0, tip - u * 2.0 + perp * 3.0, tip - u * 2.0 - perp * 3.0]), col)
+		draw_rect(Rect2(tip - Vector2(1.0, 1.0), Vector2(2.0, 2.0)), core)
+		if reverse_mode:
+			var blast := -u * 12.0
+			draw_rect(Rect2(blast - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), Color(0.32, 0.96, 1.0, alpha * 0.7))
 
 func _ready() -> void:
 	var path := CALIBRATION
@@ -151,8 +182,14 @@ func handle_action(event: InputEvent) -> void:
 	elif event.is_action_pressed("wr_reset"):
 		_reset_requested = true
 	elif event.is_action_pressed("wr_shoot") and not pad_trigger_down:
-		var aim := Input.get_vector("wr_left", "wr_right", "wr_up", "wr_down")
-		_shot_aim = aim.snapped(Vector2.ONE).normalized() if aim.length() > 0.3 else Vector2(facing, 0)
+		var arrow_v := _physical_arrow_vec() if twin_stick_arrows else Vector2i.ZERO
+		var aim := Vector2(arrow_v) if arrow_v != Vector2i.ZERO else _read_move_vec()
+		var resolved := aim.snapped(Vector2.ONE).normalized() if aim.length() > 0.3 else Vector2(facing, 0)
+		if reverse_dash_aim and arrow_v == Vector2i.ZERO:
+			resolved = -resolved
+		_shot_aim = resolved
+		_aim_indicator_dir = -resolved if (reverse_dash_aim and arrow_v == Vector2i.ZERO) else resolved
+		_aim_indicator_left = 0.24
 		pad_trigger_down = true
 	elif event.is_action_released("wr_shoot"):
 		pad_trigger_down = false
@@ -201,8 +238,14 @@ func _physics_process(dt: float) -> void:
 	_invulnerable = maxf(0.0, _invulnerable - dt)
 	if _toggle_requested and puffer_unlocked:
 		_try_toggle()
-	var x := int(Input.is_action_pressed("wr_right") or Input.is_action_pressed("ui_right")) - int(Input.is_action_pressed("wr_left") or Input.is_action_pressed("ui_left"))
-	var y := int(Input.is_action_pressed("wr_down") or Input.is_action_pressed("ui_down")) - int(Input.is_action_pressed("wr_up") or Input.is_action_pressed("ui_up"))
+	var move_v := _read_move_vec()
+	var x := int(signf(move_v.x))
+	var y := int(signf(move_v.y))
+	_aim_lock = Input.is_physical_key_pressed(KEY_SHIFT)
+	_poll_arrow_fire(dt)
+	_recoil_protect_left = maxf(0.0, _recoil_protect_left - dt)
+	if x != _recoil_protect_dir:
+		_recoil_protect_left = 0.0
 	var wearing := octopus_unlocked and not inflated and Input.is_action_pressed("wr_cling")
 	if wearing and not _hat:
 		sound("octo_hat_pop")
@@ -214,6 +257,7 @@ func _physics_process(dt: float) -> void:
 	foot_clock = maxf(0.0, foot_clock - dt)
 	_squash = _squash.lerp(Vector2.ONE, minf(1.0, dt * 15.0))
 	_aura_pulse = maxf(0.0, _aura_pulse - dt * 3.5)
+	_aim_indicator_left = maxf(0.0, _aim_indicator_left - dt)
 	moving_crate = false
 	var water := _water_at_feet()
 	_track_float(water)
@@ -225,12 +269,14 @@ func _physics_process(dt: float) -> void:
 	buffer = 0.12 if _jump_requested else maxf(0.0, buffer - dt)
 	var jump := buffer > 0.0 and not fired
 	_clear_input()
+	_update_aim_reticle(x, y)
 	_update_visual()
 	if _hitstop > 0:
 		_hitstop -= 1 # 开火这帧算第一帧顿帧。
 		return
 	var grounded := is_on_floor()
-	_move_player(x, y, jump, water, dt)
+	var eff_x := 0 if (_aim_lock and grounded) or (_recoil_protect_left > 0.0 and x == _recoil_protect_dir) else x
+	_move_player(eff_x, y, jump, water, dt)
 	if not grounded and is_on_floor():
 		sound("hippo_land")
 		_pose(&"landing", 0.08)
@@ -398,6 +444,9 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 		velocity.y = recoil.y * _launch_speed(distance, dt) * tile
 	_pulse_left = int(cfg.shrimp.pulse_frames)
 	_pulse_vx = recoil.x * distance * tile / (_pulse_left * dt)
+	if not is_zero_approx(_pulse_vx):
+		_recoil_protect_dir = -int(signf(_pulse_vx))
+		_recoil_protect_left = 0.16
 	_hitstop = int(cfg.shrimp.hitstop_frames) if hard else 0
 	_aura_pulse = 1.0
 	_squash = Vector2(0.82, 1.24) if absf(aim.y) >= absf(aim.x) else Vector2(1.22, 0.82)
@@ -937,9 +986,84 @@ func _setup_juice_visuals() -> void:
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		_aura_sprite.material = mat
 		_visual.add_child(_aura_sprite)
+	_aim_reticle = AimReticle.new()
+	_aim_reticle.name = "AimReticle"
+	_aim_reticle.z_index = 12
+	add_child(_aim_reticle)
 	var dimg := Image.create(2, 2, false, Image.FORMAT_RGBA8)
 	dimg.fill(Color.WHITE)
 	_dust_tex = ImageTexture.create_from_image(dimg)
+
+func _physical_arrow_vec() -> Vector2i:
+	return Vector2i(
+		int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT)),
+		int(Input.is_physical_key_pressed(KEY_DOWN)) - int(Input.is_physical_key_pressed(KEY_UP))
+	)
+
+func _read_move_vec() -> Vector2:
+	var arrow := _physical_arrow_vec() if twin_stick_arrows else Vector2i.ZERO
+	var x := 0
+	var y := 0
+	if arrow.x != 0:
+		# 右手按方向键开炮时，水平移动仅听 WASD，彻底解耦不两头堵。
+		x = int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A))
+	else:
+		x = int(Input.is_action_pressed("wr_right") or (not twin_stick_arrows and Input.is_action_pressed("ui_right"))) - int(Input.is_action_pressed("wr_left") or (not twin_stick_arrows and Input.is_action_pressed("ui_left")))
+	if arrow.y != 0:
+		y = int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
+	else:
+		y = int(Input.is_action_pressed("wr_down") or (not twin_stick_arrows and Input.is_action_pressed("ui_down"))) - int(Input.is_action_pressed("wr_up") or (not twin_stick_arrows and Input.is_action_pressed("ui_up")))
+	return Vector2(x, y)
+
+func _poll_arrow_fire(dt: float) -> void:
+	if not twin_stick_arrows or not shrimp_unlocked:
+		_arrow_prev = Vector2i.ZERO
+		_arrow_armed = false
+		return
+	var cur := _physical_arrow_vec()
+	if cur == Vector2i.ZERO:
+		_arrow_prev = Vector2i.ZERO
+		_arrow_armed = false
+		_arrow_chord_timer = 0.0
+		return
+	if _arrow_prev == Vector2i.ZERO:
+		_arrow_armed = true
+		_arrow_chord_timer = 0.045 # 45ms 斜向双键宽容窗，轻松按出 ↙/↘
+	elif not _arrow_armed and cur != _arrow_prev and (cur.x != 0 and cur.y != 0):
+		# 单键刚按完又迅速补了第二轴，允许切斜向重新触发
+		_arrow_armed = true
+		_arrow_chord_timer = 0.0
+	_arrow_prev = cur
+	if not _arrow_armed:
+		return
+	_arrow_chord_timer = maxf(0.0, _arrow_chord_timer - dt)
+	if (cur.x != 0 and cur.y != 0) or _arrow_chord_timer <= 0.0:
+		_shot_aim = Vector2(cur).normalized()
+		_aim_indicator_dir = _shot_aim
+		_aim_indicator_left = 0.24
+		_arrow_armed = false
+
+func _update_aim_reticle(x: int, y: int) -> void:
+	if _aim_reticle == null:
+		return
+	_aim_reticle.position = _shape_node.position
+	var arrow := _physical_arrow_vec() if twin_stick_arrows else Vector2i.ZERO
+	if _aim_lock:
+		var v := Vector2(x, y)
+		_aim_reticle.dir = v.normalized() if v.length() > 0.1 else Vector2(facing, 0)
+		_aim_reticle.alpha = 0.92
+		_aim_reticle.reverse_mode = reverse_dash_aim
+	elif arrow != Vector2i.ZERO:
+		_aim_reticle.dir = Vector2(arrow).normalized()
+		_aim_reticle.alpha = 0.85
+		_aim_reticle.reverse_mode = false
+	elif _aim_indicator_left > 0.0:
+		_aim_reticle.dir = _aim_indicator_dir
+		_aim_reticle.alpha = clampf(_aim_indicator_left / 0.24, 0.0, 1.0) * 0.85
+		_aim_reticle.reverse_mode = reverse_dash_aim
+	else:
+		_aim_reticle.alpha = 0.0
+	_aim_reticle.queue_redraw()
 
 func _shake(strength: float, duration: float) -> void:
 	var n: Node = get_parent()

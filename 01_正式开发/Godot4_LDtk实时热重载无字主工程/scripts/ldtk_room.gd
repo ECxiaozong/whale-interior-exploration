@@ -7,6 +7,7 @@ const Grid := preload("res://scripts/room_grid.gd")
 const FX := preload("res://scripts/pixel_fx.gd")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const BiolumArt := preload("res://scripts/biolum_art.gd")
+const CavernDecor := preload("res://scripts/cavern_decor.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const WaterFX := preload("res://scripts/interactive_water.gd")
 const Ghost := preload("res://scripts/whale_ghost.gd")
@@ -154,6 +155,7 @@ class GateAwareGhost extends Ghost:
 				global_position.x += barrier.end.x - head_box.position.x
 
 var dark_canvas: CanvasModulate
+var cavern_decor: CavernDecor = null
 var atmosphere: Atmosphere = null
 var water_fx: WaterFX = null
 var flash_left := 0.0
@@ -185,6 +187,7 @@ func clear_contents() -> void:
 		child.free()
 	grid = null
 	dark_canvas = null
+	cavern_decor = null
 	atmosphere = null
 	water_fx = null
 	flash_left = 0.0
@@ -244,6 +247,9 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	for tiles in [grid.terrain, grid.fluids]:
 		if tiles.get_parent() == null:
 			grid.add_child(tiles)
+	cavern_decor = CavernDecor.new()
+	cavern_decor.setup(grid, player, int(settings.act), Vector2(float(data.pxWid), float(data.pxHei)))
+	add_child(cavern_decor)
 	if not grid.water_pools.is_empty():
 		grid.fluids.modulate.a = 0.20
 		water_fx = WaterFX.new()

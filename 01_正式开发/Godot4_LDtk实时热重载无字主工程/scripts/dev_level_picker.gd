@@ -123,7 +123,19 @@ func _ensure_ui() -> void:
 	)
 	tools.add_child(unlock_btn)
 	aim_btn = _make_btn("瞄准模式", func():
-		main_ref.player.mouse_aim = not main_ref.player.mouse_aim
+		var p = main_ref.player
+		if p.twin_stick_arrows and not p.reverse_dash_aim and not p.mouse_aim:
+			p.reverse_dash_aim = true
+		elif p.reverse_dash_aim:
+			p.reverse_dash_aim = false
+			p.mouse_aim = true
+		elif p.mouse_aim:
+			p.mouse_aim = false
+			p.twin_stick_arrows = false
+		else:
+			p.twin_stick_arrows = true
+			p.reverse_dash_aim = false
+			p.mouse_aim = false
 		refresh()
 	)
 	tools.add_child(aim_btn)
@@ -241,7 +253,14 @@ func refresh() -> void:
 		default_cfg = p.cfg.duplicate(true)
 	var all_on: bool = p.shrimp_unlocked and p.puffer_unlocked and p.octopus_unlocked
 	unlock_btn.text = "三能力:全开" if all_on else "三能力:正常"
-	aim_btn.text = "瞄准:鼠标左键" if p.mouse_aim else "瞄准:键盘8向"
+	if p.mouse_aim:
+		aim_btn.text = "瞄准:鼠标360°"
+	elif p.reverse_dash_aim:
+		aim_btn.text = "瞄准:蔚蓝反向冲"
+	elif p.twin_stick_arrows:
+		aim_btn.text = "瞄准:WASD+方向键射"
+	else:
+		aim_btn.text = "瞄准:单手键盘8向"
 	puffer_btn.text = "河豚:可缓移" if p.puffer_can_walk else "河豚:禁平移"
 	zoom_btn.text = main_ref.ZOOM_LABELS[main_ref.zoom_index]
 	var eff_cam: String = main_ref.effective_camera_mode()

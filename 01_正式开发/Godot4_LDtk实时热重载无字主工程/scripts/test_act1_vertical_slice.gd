@@ -280,10 +280,10 @@ func lethal_hit() -> void:
 		and hero.half_hearts == hero.health_limit and hero.shrimp_unlocked, "A1_04 致死应在 A1_03 祭坛满血复活")
 
 func shaft_drop() -> void:
-	# 食道上屏底部的脆岩带。站在单格中央向下射击，打开与本体等宽的洞。
-	hero.position = Vector2(10.5 * 16, SCREEN.y)
+	# 食道上屏底行（第 17 行，清晰可见）的暖裂纹脆岩带。站在单格中央向下射击，打开与本体等宽的洞落入下屏。
+	hero.position = Vector2(10.5 * 16, SCREEN.y - 16)
 	game._update_camera()
-	check(game.camera.position == SCREEN / 2, "A1_05 脚底恰好压线时仍应显示上屏")
+	check(game.camera.position == SCREEN / 2, "A1_05 站立在上屏底行脆岩时应显示上屏")
 	hero.velocity = Vector2.ZERO
 	for tick in 3:
 		await physics_frame
