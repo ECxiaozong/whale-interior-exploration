@@ -1,5 +1,7 @@
 extends Node2D
-## 多层嵌套深海洞腔装饰系统：背墙骨柱拱券（z=-3）+ 顶刺/摇曳海草/转角骨肋/交互荧光苔藓（z=1）+ 前景深暗剪影（z=4）。
+## 多层嵌套深海洞腔装饰系统：背墙骨柱拱券（z=-3）+ 程序化水帘/酸液垂瀑（z=-2）+ 物理交互海草/顶刺/转角骨肋/荧光苔藓（z=1）+ 前景深暗剪影（z=4）。
+
+const WATERFALL_SHADER := preload("res://scripts/cavern_waterfall.gdshader")
 
 const ACT_PALETTES := {
 	1: { # 口腔：深海冷蓝 + 珊瑚青荧光苔
@@ -49,6 +51,7 @@ const ACT_PALETTES := {
 var _back_layer: BackWallLayer
 var _edge_layer: EdgeDecorLayer
 var _fg_layer: FgSilhouetteLayer
+var _waterfall_count := 0
 
 func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2) -> void:
 	name = "CavernDecor"
@@ -66,6 +69,8 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2) -> void:
 	_back_layer.configure(w, h, raw, offset, pal)
 	add_child(_back_layer)
 
+	_setup_waterfalls(w, h, raw, offset, grid.water_pools, act)
+
 	_edge_layer = EdgeDecorLayer.new()
 	_edge_layer.name = "EdgeFloraAndTrim"
 	_edge_layer.z_index = 1
@@ -77,6 +82,63 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2) -> void:
 	_fg_layer.z_index = 4
 	_fg_layer.configure(bounds, pal)
 	add_child(_fg_layer)
+
+func on_shot(world_pos: Vector2) -> void:
+	if _edge_layer != null:
+		_edge_layer.disturb_kelp(world_pos, 42.0, 58.0)
+
+func waterfall_count() -> int:
+	return _waterfall_count
+
+func _setup_waterfalls(w: int, h: int, raw: PackedInt32Array, offset: Vector2, pools: Array, act: int) -> void:
+	_waterfall_count = 0
+	if pools.is_empty() or act == 5:
+		return # 第五幕大脑保留静谧镜面水，不加落水帘
+	for p in pools:
+		var kind: int = int(p.kind)
+		if kind != 1 and kind != 2:
+			continue
+		var rect: Rect2 = p.rect
+		var col0 := clampi(int(floorf((rect.position.x - offset.x) / 16.0)) + 1, 1, w - 2)
+		var col1 := clampi(int(floorf((rect.end.x - offset.x) / 16.0)) - 1, col0, w - 2)
+		var surf_row := clampi(int(floorf((rect.position.y - offset.y) / 16.0)), 2, h - 1)
+		var candidates: Array[Dictionary] = []
+		for cx in range(col0, col1 + 1):
+			var top_row := surf_row - 1
+			while top_row > 0 and raw[top_row * w + cx] == 0:
+				top_row -= 1
+			var span := surf_row - (top_row + 1)
+			if span >= 4:
+				candidates.append({"x": cx, "top": top_row + 1, "span": span})
+		if candidates.is_empty():
+			continue
+		var picked: Dictionary = candidates[candidates.size() / 2]
+		var wf := ColorRect.new()
+		wf.name = "CavernWaterfall_%d" % _waterfall_count
+		wf.z_index = -2
+		wf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var wf_w := 12.0 if kind == 1 else 10.0
+		var wx := offset.x + float(picked.x) * 16.0 + (16.0 - wf_w) * 0.5
+		var wy := offset.y + float(picked.top) * 16.0 - 2.0
+		var wh := maxf(24.0, rect.position.y - wy + 4.0)
+		wf.position = Vector2(wx, wy)
+		wf.size = Vector2(wf_w, wh)
+		var mat := ShaderMaterial.new()
+		mat.shader = WATERFALL_SHADER
+		if kind == 2:
+			mat.set_shader_parameter("core_color", Color(0.28, 0.72, 0.24, 0.44))
+			mat.set_shader_parameter("foam_color", Color(0.84, 1.0, 0.52, 0.80))
+			mat.set_shader_parameter("flow_speed", 3.6)
+		else:
+			mat.set_shader_parameter("core_color", Color(0.16, 0.58, 0.78, 0.36))
+			mat.set_shader_parameter("foam_color", Color(0.68, 0.96, 1.0, 0.74))
+			mat.set_shader_parameter("flow_speed", 4.8)
+		mat.set_shader_parameter("seed_phase", float(picked.x) * 1.73)
+		wf.material = mat
+		add_child(wf)
+		_waterfall_count += 1
+		if _waterfall_count >= 2:
+			break
 
 class BackWallLayer extends Node2D:
 	var _pillars: Array[Rect2] = []
@@ -172,7 +234,12 @@ class EdgeDecorLayer extends Node2D:
 					if m < 3:
 						_stalactites.append({"x": wx + 2.0 + float(hash_v % 9), "y": wy, "len": 4.0 + float((hash_v >> 3) % 7), "w": 3.0 + float((hash_v >> 6) % 3)})
 					elif m == 3 and _cell(w, h, raw, x, y + 2) == 0:
-						_kelps.append({"x": wx + 4.0 + float(hash_v % 8), "y": wy, "len": 16.0 + float((hash_v >> 4) % 18), "phase": float(hash_v % 628) * 0.01})
+						_kelps.append({
+							"x": wx + 4.0 + float(hash_v % 8), "y": wy,
+							"len": 16.0 + float((hash_v >> 4) % 18),
+							"phase": fmod(wx * 17.5 + wy * 105.6, TAU),
+							"bend": 0.0, "bend_vel": 0.0, "glow": 0.0
+						})
 
 				# 3. 地面荧光苔藓/珊瑚丛（小河马踩过会触发蓝眼泪式微光余韵！）
 				if down == 1 and up == 0:
@@ -185,12 +252,40 @@ class EdgeDecorLayer extends Node2D:
 						})
 		queue_redraw()
 
+	func disturb_kelp(world_pos: Vector2, strength: float, radius_px: float) -> void:
+		for k in _kelps:
+			var mid := Vector2(float(k.x), float(k.y) + float(k.len) * 0.5)
+			var dist := mid.distance_to(world_pos)
+			if dist < radius_px:
+				var sign_dir := 1.0 if mid.x >= world_pos.x else -1.0
+				var falloff := 1.0 - dist / maxf(1.0, radius_px)
+				k.bend_vel = clampf(float(k.bend_vel) + sign_dir * strength * falloff, -56.0, 56.0)
+				k.glow = minf(1.0, float(k.glow) + 0.85 * falloff)
+
 	func _process(dt: float) -> void:
 		var hx := -9999.0
 		var hy := -9999.0
+		var hvx := 0.0
 		if is_instance_valid(_hero):
 			hx = _hero.position.x
 			hy = _hero.position.y
+			if _hero is CharacterBody2D:
+				hvx = (_hero as CharacterBody2D).velocity.x
+		for k in _kelps:
+			var mid_x: float = float(k.x) + float(k.bend) * 0.5
+			var mid_y: float = float(k.y) + float(k.len) * 0.5
+			var dk := Vector2(mid_x - hx, mid_y - hy).length()
+			if dk < 22.0 and absf(hvx) > 6.0:
+				k.bend_vel = clampf(float(k.bend_vel) + hvx * 0.16 * dt * 20.0, -48.0, 48.0)
+				k.glow = minf(1.0, float(k.glow) + dt * 5.0)
+			# 阻尼弹簧回弹：海草被小河马拨动或虾炮冲击后自然甩动回摆
+			var bend: float = float(k.bend)
+			var bvel: float = float(k.bend_vel)
+			bvel += (-22.0 * bend - 3.6 * bvel) * dt
+			bend = clampf(bend + bvel * dt, -11.0, 11.0)
+			k.bend = bend
+			k.bend_vel = bvel
+			k.glow = maxf(0.0, float(k.glow) - dt * 1.4)
 		for tuft in _tufts:
 			var d := Vector2(tuft.x - hx, tuft.y - hy).length()
 			if d < 18.0:
@@ -223,14 +318,17 @@ class EdgeDecorLayer extends Node2D:
 				if i < total - 1:
 					draw_rect(Rect2(roundf(s.x - cw * 0.5), s.y + float(i), 1.0, 1.0), _pal.stal_hi)
 
-		# 3. 随深海水流轻柔摆动的海草丝带
+		# 3. 物理交互深海海草丝带（哈希相位自然摆动 + 主角/虾炮拨动回弹 + 末梢微光）
 		for k in _kelps:
 			var segs := int(k.len / 2.0)
+			var phys_bend: float = float(k.bend)
+			var kglow: float = float(k.glow)
 			for i in segs:
 				var u := float(i) / maxf(1.0, float(segs))
-				var sway := roundf(sin(t * 1.55 + k.phase - u * 2.2) * (1.2 + u * 3.0))
-				var col: Color = _pal.kelp.lerp(_pal.kelp_tip, u * 0.75)
-				draw_rect(Rect2(k.x + sway, k.y + float(i) * 2.0, 2.0 if u < 0.55 else 1.0, 2.0), col)
+				var ambient := sin(t * 1.55 + float(k.phase) - u * 2.2) * (1.2 + u * 2.8)
+				var sway := roundf(ambient + phys_bend * u * u)
+				var col: Color = _pal.kelp.lerp(_pal.kelp_tip, u * 0.75).lerp(_pal.moss_glow, kglow * u * 0.65)
+				draw_rect(Rect2(float(k.x) + sway, float(k.y) + float(i) * 2.0, 2.0 if u < 0.55 else 1.0, 2.0), col)
 
 		# 4. 地面微光苔藓 / 珊瑚枝 / 贝壳碎石
 		for tuft in _tufts:

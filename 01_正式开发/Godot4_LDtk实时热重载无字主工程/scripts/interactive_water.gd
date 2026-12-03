@@ -2,6 +2,7 @@ extends Node2D
 ## 实时物理交互流体水 + 蓝眼泪夜光藻（静止幽深暗海蓝，入水/游动/河豚/虾炮搅动瞬间爆发明亮海滩蓝荧光与局部水光）。
 
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
+const REFRACT_SHADER := preload("res://scripts/water_refract.gdshader")
 const COL_W := 4.0
 const SPRING_K := 0.048
 const DAMPING := 0.935
@@ -73,13 +74,35 @@ func setup(pool_defs: Array[Dictionary], hero: Node2D) -> void:
 		h.fill(0.0)
 		v.fill(0.0)
 		d.fill(0.0)
+		var eff_kind := kind if PALETTES.has(kind) else 1
+		var refract_mat: ShaderMaterial = null
+		# 为清水池与胃酸池挂载屏幕空间正弦折射 + 深海衰减层（镜面水 kind=6 保持专属倒影着色器）
+		if eff_kind == 1 or eff_kind == 2:
+			var rrect := ColorRect.new()
+			rrect.name = "WaterRefract"
+			rrect.z_index = -1
+			rrect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			rrect.position = Vector2(rect.position.x, rect.position.y + 1.0)
+			rrect.size = Vector2(rect.size.x, maxf(4.0, rect.size.y - 1.0))
+			refract_mat = ShaderMaterial.new()
+			refract_mat.shader = REFRACT_SHADER
+			refract_mat.set_shader_parameter("pool_height_px", maxf(8.0, rect.size.y))
+			refract_mat.set_shader_parameter("biolum_energy", 0.0)
+			refract_mat.set_shader_parameter("is_acid", 1.0 if eff_kind == 2 else 0.0)
+			var p_pal: Dictionary = PALETTES[eff_kind]
+			refract_mat.set_shader_parameter("tint_top", p_pal.top)
+			refract_mat.set_shader_parameter("tint_deep", p_pal.deep)
+			refract_mat.set_shader_parameter("tear_color", p_pal.tear_glow)
+			rrect.material = refract_mat
+			add_child(rrect)
 		_pools.append({
 			"rect": rect,
-			"kind": kind if PALETTES.has(kind) else 1,
+			"kind": eff_kind,
 			"count": count,
 			"h": h,
 			"v": v,
 			"dye": d,
+			"refract_mat": refract_mat,
 			"phase": fmod(rect.position.x * 0.07 + rect.position.y * 0.03, TAU)
 		})
 	# 蓝眼泪扰动动态点光源：清水受搅动时照亮水池与水底暗物，静止时回落幽暗微蓝。
@@ -210,6 +233,12 @@ func _physics_process(dt: float) -> void:
 		p.h = h
 		p.v = v
 		p.dye = dye
+		var rmat: ShaderMaterial = p.get("refract_mat", null)
+		if rmat != null:
+			var peak_dye := 0.0
+			for dv: float in dye:
+				peak_dye = maxf(peak_dye, dv)
+			rmat.set_shader_parameter("biolum_energy", peak_dye)
 
 	_was_inflated = hero_inflated
 	if _tear_light != null and is_instance_valid(_tear_light):
@@ -258,11 +287,15 @@ func _draw() -> void:
 			var top_band := minf(7.0, total_h * 0.45)
 			var agitation := clampf(dye[i] + absf(wave) * 0.16, 0.0, 1.0)
 
-			# 1. 上层透光水体 + 深层压暗水体（蓝眼泪扰动处瞬间泛起电光海滩蓝！）
+			# 1. 上层透光水体 + 深层压暗水体（已挂折射层的池体减淡平涂，让水下折射清晰透出）
+			var has_refract: bool = p.get("refract_mat", null) != null
+			var body_alpha_scale := 0.42 if has_refract else 1.0
 			var top_col: Color = pal.top.lerp(pal.tear_glow, agitation * (0.68 if p.kind == 1 else 0.42))
+			top_col.a *= body_alpha_scale
 			draw_rect(Rect2(x, surf_y, col_w, top_band), top_col)
 			if total_h > top_band:
 				var deep_col: Color = pal.deep.lerp(pal.caustic, agitation * (0.28 if p.kind == 1 else 0.14))
+				deep_col.a *= body_alpha_scale
 				draw_rect(Rect2(x, surf_y + top_band, col_w, total_h - top_band), deep_col)
 
 			# 2. 水下蓝眼泪微尘星点 + 动态焦散条

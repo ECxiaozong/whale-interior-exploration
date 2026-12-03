@@ -1169,8 +1169,8 @@
       "image": "../assets/whale_ghost_head_sheet.png",
       "imagewidth": 576,
       "imageheight": 256,
-      "x": 0,
-      "y": 128,
+      "x": 384,
+      "y": 64,
       "width": 96,
       "height": 64,
       "properties": [
@@ -1187,8 +1187,8 @@
       "image": "../assets/whale_ghost_head_sheet.png",
       "imagewidth": 576,
       "imageheight": 256,
-      "x": 96,
-      "y": 128,
+      "x": 480,
+      "y": 64,
       "width": 96,
       "height": 64,
       "properties": [
@@ -1205,7 +1205,7 @@
       "image": "../assets/whale_ghost_head_sheet.png",
       "imagewidth": 576,
       "imageheight": 256,
-      "x": 192,
+      "x": 0,
       "y": 128,
       "width": 96,
       "height": 64,
@@ -1223,7 +1223,7 @@
       "image": "../assets/whale_ghost_head_sheet.png",
       "imagewidth": 576,
       "imageheight": 256,
-      "x": 288,
+      "x": 96,
       "y": 128,
       "width": 96,
       "height": 64,
@@ -1241,6 +1241,78 @@
       "image": "../assets/whale_ghost_head_sheet.png",
       "imagewidth": 576,
       "imageheight": 256,
+      "x": 192,
+      "y": 128,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 288,
+      "y": 128,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 384,
+      "y": 128,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 480,
+      "y": 128,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
       "x": 0,
       "y": 192,
       "width": 96,
@@ -1254,7 +1326,7 @@
       ]
     },
     {
-      "id": 69,
+      "id": 73,
       "type": "鲸魂",
       "image": "../assets/whale_ghost_head_sheet.png",
       "imagewidth": 576,
@@ -1272,7 +1344,7 @@
       ]
     },
     {
-      "id": 70,
+      "id": 74,
       "type": "鲸魂",
       "image": "../assets/whale_ghost_head_sheet.png",
       "imagewidth": 576,
@@ -1290,7 +1362,7 @@
       ]
     },
     {
-      "id": 71,
+      "id": 75,
       "type": "鲸魂",
       "image": "../assets/whale_ghost_head_sheet.png",
       "imagewidth": 576,
@@ -1308,7 +1380,43 @@
       ]
     },
     {
-      "id": 72,
+      "id": 76,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 384,
+      "y": 192,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "type": "鲸魂",
+      "image": "../assets/whale_ghost_head_sheet.png",
+      "imagewidth": 576,
+      "imageheight": 256,
+      "x": 480,
+      "y": 192,
+      "width": 96,
+      "height": 64,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸魂"
+        }
+      ]
+    },
+    {
+      "id": 78,
       "type": "深渊眼窝",
       "image": "../assets/abyss_eye_socket.png",
       "imagewidth": 64,
@@ -1326,121 +1434,13 @@
       ]
     },
     {
-      "id": 73,
-      "type": "环境生物",
-      "image": "../assets/ambient_creatures_sheet.png",
-      "imagewidth": 64,
-      "imageheight": 64,
-      "x": 0,
-      "y": 0,
-      "width": 16,
-      "height": 16,
-      "properties": [
-        {
-          "name": "说明",
-          "type": "string",
-          "value": "环境生物"
-        }
-      ]
-    },
-    {
-      "id": 74,
-      "type": "环境生物",
-      "image": "../assets/ambient_creatures_sheet.png",
-      "imagewidth": 64,
-      "imageheight": 64,
-      "x": 16,
-      "y": 0,
-      "width": 16,
-      "height": 16,
-      "properties": [
-        {
-          "name": "说明",
-          "type": "string",
-          "value": "环境生物"
-        }
-      ]
-    },
-    {
-      "id": 75,
-      "type": "环境生物",
-      "image": "../assets/ambient_creatures_sheet.png",
-      "imagewidth": 64,
-      "imageheight": 64,
-      "x": 32,
-      "y": 0,
-      "width": 16,
-      "height": 16,
-      "properties": [
-        {
-          "name": "说明",
-          "type": "string",
-          "value": "环境生物"
-        }
-      ]
-    },
-    {
-      "id": 76,
-      "type": "环境生物",
-      "image": "../assets/ambient_creatures_sheet.png",
-      "imagewidth": 64,
-      "imageheight": 64,
-      "x": 48,
-      "y": 0,
-      "width": 16,
-      "height": 16,
-      "properties": [
-        {
-          "name": "说明",
-          "type": "string",
-          "value": "环境生物"
-        }
-      ]
-    },
-    {
-      "id": 77,
-      "type": "环境生物",
-      "image": "../assets/ambient_creatures_sheet.png",
-      "imagewidth": 64,
-      "imageheight": 64,
-      "x": 0,
-      "y": 16,
-      "width": 16,
-      "height": 16,
-      "properties": [
-        {
-          "name": "说明",
-          "type": "string",
-          "value": "环境生物"
-        }
-      ]
-    },
-    {
-      "id": 78,
-      "type": "环境生物",
-      "image": "../assets/ambient_creatures_sheet.png",
-      "imagewidth": 64,
-      "imageheight": 64,
-      "x": 16,
-      "y": 16,
-      "width": 16,
-      "height": 16,
-      "properties": [
-        {
-          "name": "说明",
-          "type": "string",
-          "value": "环境生物"
-        }
-      ]
-    },
-    {
       "id": 79,
       "type": "环境生物",
       "image": "../assets/ambient_creatures_sheet.png",
       "imagewidth": 64,
       "imageheight": 64,
-      "x": 32,
-      "y": 16,
+      "x": 0,
+      "y": 0,
       "width": 16,
       "height": 16,
       "properties": [
@@ -1457,8 +1457,8 @@
       "image": "../assets/ambient_creatures_sheet.png",
       "imagewidth": 64,
       "imageheight": 64,
-      "x": 48,
-      "y": 16,
+      "x": 16,
+      "y": 0,
       "width": 16,
       "height": 16,
       "properties": [
@@ -1475,8 +1475,8 @@
       "image": "../assets/ambient_creatures_sheet.png",
       "imagewidth": 64,
       "imageheight": 64,
-      "x": 0,
-      "y": 32,
+      "x": 32,
+      "y": 0,
       "width": 16,
       "height": 16,
       "properties": [
@@ -1493,6 +1493,114 @@
       "image": "../assets/ambient_creatures_sheet.png",
       "imagewidth": 64,
       "imageheight": 64,
+      "x": 48,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 0,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 16,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 32,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 48,
+      "y": 16,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "x": 0,
+      "y": 32,
+      "width": 16,
+      "height": 16,
+      "properties": [
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "环境生物"
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "type": "环境生物",
+      "image": "../assets/ambient_creatures_sheet.png",
+      "imagewidth": 64,
+      "imageheight": 64,
       "x": 16,
       "y": 32,
       "width": 16,
@@ -1506,7 +1614,7 @@
       ]
     },
     {
-      "id": 83,
+      "id": 89,
       "type": "环境生物",
       "image": "../assets/ambient_creatures_sheet.png",
       "imagewidth": 64,
@@ -1524,7 +1632,7 @@
       ]
     },
     {
-      "id": 84,
+      "id": 90,
       "type": "环境生物",
       "image": "../assets/ambient_creatures_sheet.png",
       "imagewidth": 64,
@@ -1542,7 +1650,7 @@
       ]
     },
     {
-      "id": 85,
+      "id": 91,
       "type": "环境生物",
       "image": "../assets/ambient_creatures_sheet.png",
       "imagewidth": 64,
@@ -1560,7 +1668,7 @@
       ]
     },
     {
-      "id": 86,
+      "id": 92,
       "type": "环境生物",
       "image": "../assets/ambient_creatures_sheet.png",
       "imagewidth": 64,
@@ -1578,7 +1686,7 @@
       ]
     },
     {
-      "id": 87,
+      "id": 93,
       "type": "环境生物",
       "image": "../assets/ambient_creatures_sheet.png",
       "imagewidth": 64,
@@ -1596,7 +1704,7 @@
       ]
     },
     {
-      "id": 88,
+      "id": 94,
       "type": "环境生物",
       "image": "../assets/ambient_creatures_sheet.png",
       "imagewidth": 64,
@@ -1614,7 +1722,7 @@
       ]
     },
     {
-      "id": 89,
+      "id": 95,
       "type": "深渊瞳孔",
       "image": "../assets/abyss_eye_pupil.png",
       "imagewidth": 16,
@@ -1632,7 +1740,7 @@
       ]
     }
   ],
-  "tilecount": 90,
+  "tilecount": 96,
   "tilewidth": 96,
   "tileheight": 64
 }

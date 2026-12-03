@@ -533,6 +533,8 @@ func on_shot(target: Object, point: Vector2) -> void:
 		atmosphere.pulse_muzzle(point)
 	if water_fx != null:
 		water_fx.disturb_at(point, 2.8, 28.0, 1.0)
+	if cavern_decor != null:
+		cavern_decor.on_shot(point)
 	for lure in by_kind.get("AnglerLure", []):
 		if is_instance_valid(lure):
 			var dist_l := (lure as AnglerLureNode).bulb_world_pos().distance_to(point)
