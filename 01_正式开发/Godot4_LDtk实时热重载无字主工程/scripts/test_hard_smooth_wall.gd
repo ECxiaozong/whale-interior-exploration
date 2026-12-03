@@ -69,6 +69,9 @@ func check_anchor() -> void:
 		check(absf(hero.position.x - goal.x) < 4 and absf(hero.position.y - top.y) < 1
 			and hero.is_on_floor() and game.room.clear_at(hero.position, hero.body_rect().size),
 			"锚顶与岸边应可步行往返，当前脚底 %s" % hero.position)
+	var linked_gates: Array = (game.room.by_kind.get("Gate", []) as Array).filter(func(g):
+		return str(g.get_meta("fields").channel) == "a1_01_early_anchor")
+	check(linked_gates.size() == 1 and linked_gates[0].visible, "A1_01 水底重锚应联动沉底暗闸")
 
 func enter_test_room() -> bool:
 	var tile := {"id": 42, "properties": [{"name": "terrain_kind", "value": 7}]}
@@ -117,6 +120,8 @@ func check_walls() -> void:
 			return
 		var target_id := target.get_instance_id()
 		if cell == SMOOTH:
+			check(target.get_node_or_null("SmoothGlaze") != null and target.get_node_or_null("BrittleCrack") == null,
+				"7号光滑硬壁应挂载冷釉光泽层且无裂纹")
 			check(target.is_in_group("hard_smooth_wall") and target.is_in_group("safe_floor")
 				and not target.is_in_group("brittle_rock"), "光滑硬壁分组错误")
 		if cell != BRITTLE:

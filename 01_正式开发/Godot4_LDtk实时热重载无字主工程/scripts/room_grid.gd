@@ -12,6 +12,146 @@ const BITS := [TileSet.CELL_NEIGHBOR_TOP_SIDE,TileSet.CELL_NEIGHBOR_TOP_RIGHT_CO
 	TileSet.CELL_NEIGHBOR_LEFT_SIDE,TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER]
 const PANEL := [0,0,2,1,3,0,0,2]
 static var atlas_masks := {}
+static var _brittle_tex: Array[ImageTexture] = []
+static var _smooth_tex: ImageTexture = null
+
+static func brittle_overlay_texture(variant := 0) -> ImageTexture:
+	if _brittle_tex.is_empty():
+		var crack := Color(0.12, 0.06, 0.04, 0.94)
+		var chip := Color(1.0, 0.90, 0.72, 0.78)
+		var pebble := Color(0.76, 0.50, 0.28, 0.46)
+		var variants := [
+			[
+				"......c.........",
+				".....ch.........",
+				"....ch....pp....",
+				"....c....pp.....",
+				"...chc..........",
+				"..ch..c.........",
+				"..c....ch.......",
+				"........ch..c...",
+				".........cch....",
+				"........ch......",
+				"..pp...ch.......",
+				"..pp...c........",
+				"......chc.......",
+				".....ch..c......",
+				".....c....ch....",
+				"................"
+			],
+			[
+				"..........c.....",
+				".........ch.....",
+				"..pp....ch......",
+				"........c.......",
+				".......ch.......",
+				"......chc.......",
+				"....cch..c......",
+				"...ch.....ch....",
+				"..ch.......c....",
+				"..c.......ch....",
+				".........ch..pp.",
+				"........ch......",
+				".......ch.......",
+				"......chc.......",
+				"......c..c......",
+				"................"
+			],
+			[
+				"...c............",
+				"...ch...........",
+				"....ch....pp....",
+				".....c..........",
+				".....ch.........",
+				"....chc.........",
+				"...ch..ch.......",
+				"..ch....ch......",
+				".........c..c...",
+				"........chch....",
+				".pp....ch.......",
+				"......ch........",
+				"......c.........",
+				".....ch.........",
+				"....ch..........",
+				"................"
+			],
+			[
+				"........c.......",
+				".......ch.......",
+				".......c...pp...",
+				"......ch........",
+				"....cch.........",
+				"...ch..c........",
+				"..ch....ch......",
+				".........ch.....",
+				"..pp......c.....",
+				".........ch.....",
+				"........chc.....",
+				".......ch..c....",
+				"......ch....c...",
+				"......c.........",
+				".....ch.........",
+				"................"
+			]
+		]
+		for rows in variants:
+			var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+			# 明显暖砂岩陶土色层，彻底压过冷青底色，与冷调光滑硬壁一眼分离。
+			img.fill(Color(0.68, 0.44, 0.24, 0.48))
+			for y in 16:
+				var row: String = rows[y]
+				for x in 16:
+					var ch := row[x]
+					if ch == "c":
+						img.set_pixel(x, y, crack)
+					elif ch == "h":
+						img.set_pixel(x, y, chip)
+					elif ch == "p":
+						img.set_pixel(x, y, pebble)
+			_brittle_tex.append(ImageTexture.create_from_image(img))
+	return _brittle_tex[posmod(variant, _brittle_tex.size())]
+
+static func smooth_enamel_texture() -> ImageTexture:
+	if _smooth_tex != null:
+		return _smooth_tex
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	# 冰青瓷釉冷调，零裂纹 + 斜向高光釉条，一眼识别为不碎光滑硬壁。
+	img.fill(Color(0.30, 0.82, 0.95, 0.16))
+	var rim := Color(0.07, 0.17, 0.24, 0.42)
+	var sheen := Color(0.88, 0.99, 1.0, 0.46)
+	var soft := Color(0.68, 0.94, 1.0, 0.26)
+	for i in 16:
+		img.set_pixel(i, 0, rim)
+		img.set_pixel(i, 15, rim)
+		img.set_pixel(0, i, rim)
+		img.set_pixel(15, i, rim)
+	var rows := [
+		"................",
+		"................",
+		"...ss...........",
+		"..ssg...........",
+		".ssg............",
+		".sg.............",
+		"................",
+		".......sg.......",
+		"......ssg.......",
+		".....ssg........",
+		"....ssg.........",
+		"............sg..",
+		"...........ssg..",
+		"..........ssg...",
+		"................",
+		"................"
+	]
+	for y in 16:
+		var row: String = rows[y]
+		for x in 16:
+			if row[x] == "s":
+				img.set_pixel(x, y, sheen)
+			elif row[x] == "g":
+				img.set_pixel(x, y, soft)
+	_smooth_tex = ImageTexture.create_from_image(img)
+	return _smooth_tex
 
 static func index_tiles() -> void:
 	if not atlas_masks.is_empty():
@@ -161,6 +301,24 @@ func configure(layer: Dictionary) -> void:
 			body.set_meta("bounds",rect)
 			if kind != 2:
 				body.add_to_group("safe_floor")
+			if kind == 2:
+				var crack := Sprite2D.new()
+				crack.name = "BrittleCrack"
+				crack.texture = brittle_overlay_texture(cell.x * 3 + cell.y * 5)
+				crack.flip_h = ((cell.x + cell.y) & 1) == 1
+				crack.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				crack.z_index = 1
+				body.add_child(crack)
+			elif kind == 7:
+				var glaze := Sprite2D.new()
+				glaze.name = "SmoothGlaze"
+				glaze.texture = smooth_enamel_texture()
+				glaze.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				glaze.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+				glaze.region_enabled = true
+				glaze.region_rect = Rect2(Vector2.ZERO, rect.size)
+				glaze.z_index = 1
+				body.add_child(glaze)
 			collision(body,rect.size,Vector2.ZERO,kind == 5)
 			add_child(body)
 			solids.append(rect)

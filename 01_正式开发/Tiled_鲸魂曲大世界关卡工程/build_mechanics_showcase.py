@@ -415,6 +415,17 @@ def group_knowledge_12_to_17_and_specials():
 
 
 def main():
+    import sys
+    protected = [OUT / "04_特殊机关与会议新创意" / name for name in (
+        "M10_枪口闪光探暗刺短廊.tmj",
+        "M11_轰飞压板骨箱关门挡鲸魂.tmj",
+        "M12_不碎光滑硬壁正交矩阵对比关.tmj",
+    )]
+    if any(p.exists() for p in protected) and "--force-overwrite-custom" not in sys.argv:
+        raise SystemExit(
+            "安全中止：检测到手工新增/精修的展厅关卡（M10/M11/M12 等）。"
+            "直接重建会清空该目录！如确需强制覆盖，请显式传入 --force-overwrite-custom。"
+        )
     project, levels, _ = build.source()
     terrain = next(l for l in project["defs"]["layers"] if l["identifier"] == "Terrain")
     _, wt = build.wall_set(terrain["autoRuleGroups"], levels)

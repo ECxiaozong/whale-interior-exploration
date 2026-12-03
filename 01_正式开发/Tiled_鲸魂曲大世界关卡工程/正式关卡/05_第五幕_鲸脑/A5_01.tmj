@@ -1312,7 +1312,7 @@
             {
               "name": "ability",
               "type": "string",
-              "value": "shrimp"
+              "value": ""
             },
             {
               "name": "act",

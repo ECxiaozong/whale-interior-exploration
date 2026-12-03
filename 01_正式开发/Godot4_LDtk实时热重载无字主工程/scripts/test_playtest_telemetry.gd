@@ -174,7 +174,7 @@ func verify() -> void:
 		check(row.ts_ms >= last, "毫秒时间戳单调")
 		last = int(row.ts_ms)
 	check(rows[0].event == "room_enter" and rows[0].room_id == "A1_01" and rows[0].from_room == "", "首房")
-	check(rows[0].oranges.size() == 3 and rows[0].fake_walls.size() > 0, "房内真实发现率分母")
+	check(rows[0].oranges.size() >= 3 and rows[0].fake_walls.size() > 0, "房内真实发现率分母")
 	check(matching("room_enter", {"room_id": "A4_01", "from_room": "A4_05"}).size() == 1, "跨房复活来源")
 	check(matching("death").size() == 1 and matching("death", {"cause": "ghost", "room_id": "A4_05",
 		"x": 83, "y": 101}).size() == 1, "仅致死伤害计数，保留复活前坐标")

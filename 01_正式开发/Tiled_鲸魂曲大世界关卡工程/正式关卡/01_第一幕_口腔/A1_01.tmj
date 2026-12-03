@@ -4,7 +4,7 @@
   "width": 32,
   "infinite": false,
   "nextlayerid": 5,
-  "nextobjectid": 13,
+  "nextobjectid": 16,
   "orientation": "orthogonal",
   "renderorder": "right-down",
   "tileheight": 16,
@@ -592,8 +592,8 @@
         0,
         0,
         0,
-        1,
-        2,
+        0,
+        0,
         2,
         2,
         2,
@@ -624,10 +624,10 @@
         2,
         2,
         2,
-        68,
-        22,
-        22,
-        22,
+        0,
+        0,
+        0,
+        0,
         22,
         22,
         22,
@@ -1445,25 +1445,6 @@
           ]
         },
         {
-          "id": 9,
-          "name": "三灵壁画",
-          "type": "DecorProp",
-          "class": "装饰与补充物",
-          "x": 192,
-          "y": 80,
-          "width": 48,
-          "height": 32,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sprite",
-              "type": "string",
-              "value": "mural_spirits"
-            }
-          ]
-        },
-        {
           "id": 10,
           "name": "出口→A1_02",
           "type": "ExitDoor",
@@ -1536,6 +1517,70 @@
             }
           ],
           "gid": 905
+        },
+        {
+          "id": 13,
+          "name": "沉底锚井暗闸",
+          "type": "Gate",
+          "class": "闸门",
+          "x": 192,
+          "y": 256,
+          "width": 32,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "gid": 533,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "a1_01_early_anchor"
+            },
+            {
+              "name": "requires_plates",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "沉底锚井红橘",
+          "type": "Orange",
+          "class": "橘子",
+          "x": 224,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "gid": 526,
+          "properties": [
+            {
+              "name": "orange_id",
+              "type": "string",
+              "value": "a1_01_anchor_vault"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "沉底发光海葵",
+          "type": "DecorProp",
+          "class": "装饰与补充物",
+          "x": 208,
+          "y": 256,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "glow_anemone"
+            }
+          ]
         }
       ]
     },

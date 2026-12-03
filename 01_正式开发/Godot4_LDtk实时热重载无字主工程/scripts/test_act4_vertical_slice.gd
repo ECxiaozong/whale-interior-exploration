@@ -193,7 +193,13 @@ func open_anchor_and_plate() -> bool:
 		var on_plate_channel: bool = gate.get_meta("fields").channel == plate.get_meta("fields").channel
 		if not check(gate.visible != on_plate_channel, "踩板应只打开压板通道"):
 			return false
+	# 离板后 momentary 压板闸必须回落关闭，杜绝空脚逃课绕过骨箱。
 	hero._respawn_at(anchor.position + Vector2(-16, 8))
+	await ticks(3)
+	for gate in props.Gate:
+		if gate.get_meta("fields").channel == plate.get_meta("fields").channel:
+			if not check(gate.visible and gate.collision_layer != 0, "A4_04 离板后压板闸应自动回落"):
+				return false
 	Input.action_press("wr_cling")
 	await ticks(3)
 	check(hero._grip == anchor, "章鱼未吸附重锚")
@@ -205,12 +211,18 @@ func open_anchor_and_plate() -> bool:
 func check_revisited_anchor_and_plate() -> bool:
 	var props: Dictionary = game.room.by_kind
 	var anchor: PhysicsBody2D = props.HeavyAnchor[0]
+	var plate_ch: String = props.Plate[0].get_meta("fields").channel
 	if not check(not anchor.visible and anchor.collision_layer == 0 and not props.Plate[0].get_meta("down", false),
 			"A4_04 重锚应保持拔出，压力板应已松开"):
 		return false
 	for gate in props.Gate:
-		if not check(not gate.visible and gate.collision_layer == 0, "A4_04 闸门应保持开启"):
-			return false
+		var is_plate_gate: bool = gate.get_meta("fields").channel == plate_ch
+		if is_plate_gate:
+			if not check(gate.visible and gate.collision_layer != 0, "A4_04 压板闸在无箱压住时应保持闭合"):
+				return false
+		else:
+			if not check(not gate.visible and gate.collision_layer == 0, "A4_04 重锚闸门应永久保持开启"):
+				return false
 	return true
 
 func valve_state(lit_count: int) -> bool:

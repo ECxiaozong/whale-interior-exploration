@@ -1349,6 +1349,11 @@
               "name": "requires_plates",
               "type": "int",
               "value": 1
+            },
+            {
+              "name": "momentary",
+              "type": "bool",
+              "value": true
             }
           ]
         },
