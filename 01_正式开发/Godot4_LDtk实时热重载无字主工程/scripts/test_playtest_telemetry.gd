@@ -127,6 +127,7 @@ func exercise() -> void:
 	check(wall.modulate.a < 1.0, "假墙已在画面中淡出")
 	hero.set_physics_process(true)
 	var fruit = game.room.by_kind.Orange[0]
+	hero._set_health(2)
 	hero.position = fruit.position + Vector2.DOWN * hero.body_rect().size.y / 2
 	await ticks()
 	game.enter("A1_03")

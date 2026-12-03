@@ -87,6 +87,12 @@ static func _valid(data: Variant) -> bool:
 		for id in data[field]:
 			if not id is String:
 				return false
+	if data.has("saved_special_oranges"):
+		if not data.saved_special_oranges is Array:
+			return false
+		for id in data.saved_special_oranges:
+			if not id is String:
+				return false
 	for id in data.visited_cells:
 		if not id is String or not data.visited_cells[id] is Array:
 			return false

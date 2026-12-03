@@ -2,6 +2,7 @@ extends CharacterBody2D
 ## Feet are the simulation origin. Velocities in the calibration file are in tiles/second.
 signal observed(event: String, data: Dictionary)
 signal orange_taken(area: Area2D)
+signal special_orange_taken(area: Area2D)
 signal altar_touched(area: Area2D)
 signal shot_impact(target: Object, contact: Vector2)
 signal slipped
@@ -43,7 +44,9 @@ const SURFACES := {
 	"soft_smooth": [false, false] # 粘液软肉：双禁
 }
 const GRIP_DIRECTIONS: Array[Vector2] = [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]
-const FULL_HEALTH := 6
+const BASE_HEALTH_LIMIT := 4
+const MAX_HEALTH_LIMIT := 10
+const FULL_HEALTH := BASE_HEALTH_LIMIT
 const EPS := 0.001
 
 @export var room_root: Node2D
@@ -651,13 +654,19 @@ func _process_areas() -> bool:
 	var altar: Area2D
 	for hit in contacts:
 		var area := hit.collider as Area2D
-		if area.is_in_group("orange") and area.visible:
+		if area.is_in_group("orange") and area.visible and half_hearts < health_limit:
 			area.hide()
 			area.collision_layer = 0
-			_change_health(half_hearts + 2, "orange")
+			_change_health(half_hearts + 1, "orange")
 			sound("hippo_eat_orange")
 			_pose(&"eat_orange", 0.55)
 			orange_taken.emit(area)
+		if area.is_in_group("special_orange") and area.visible and area.collision_layer != 0:
+			area.collision_layer = 0
+			_change_health(health_limit, "special_orange")
+			sound("hippo_eat_orange")
+			_pose(&"eat_orange", 0.55)
+			special_orange_taken.emit(area)
 		if area.is_in_group("altar"):
 			altar = area
 	# 先结算同一帧接触的所有橘子，再统一提交祭坛存档。
@@ -724,6 +733,13 @@ func _change_health(value: int, cause: String) -> void:
 	if cause in ["head","spike","acid","crush"]:
 		observed.emit("player_damage", data)
 	observed.emit("health_change", data)
+
+func set_health_limit(new_limit: int, refill := false) -> void:
+	health_limit = clampi(new_limit, BASE_HEALTH_LIMIT, MAX_HEALTH_LIMIT)
+	if refill:
+		_change_health(health_limit, "special_orange")
+	else:
+		_set_health(half_hearts)
 
 func _set_health(value: int) -> void:
 	half_hearts = clampi(value, 0, health_limit)

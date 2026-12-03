@@ -1374,9 +1374,9 @@
         },
         {
           "id": 5,
-          "name": "密室橘子",
-          "type": "Orange",
-          "class": "橘子",
+          "name": "奇异橘子07_紫烛幽灵橘",
+          "type": "SpecialOrange",
+          "class": "奇异橘子",
           "x": 432,
           "y": 96,
           "width": 16,
@@ -1387,7 +1387,12 @@
             {
               "name": "orange_id",
               "type": "string",
-              "value": "a4_01_secret"
+              "value": "special_07_candle"
+            },
+            {
+              "name": "variant",
+              "type": "int",
+              "value": 7
             }
           ],
           "gid": 526

@@ -88,13 +88,14 @@ func checkpoint_rules() -> void:
 	hero._set_health(1)
 	hero.position = Vector2(64, FLOOR_Y)
 	await ticks(2)
-	check(game.temp_collected.has("saved") and hero.half_hearts == 3, "吃橘子暂存且回一心")
+	check(game.temp_collected.has("saved") and hero.half_hearts == 2, "吃红橘子暂存且回半心")
 	hero.position = Vector2(104, FLOOR_Y)
 	await ticks(2)
 	var altar: Vector2 = game.room.entities.altar.get_node("Spawn").global_position
 	check(game.checkpoint_room == "A" and game.checkpoint_spawn == altar and hero.half_hearts == hero.health_limit
 		and game.saved_collected.has("saved") and game.temp_collected.is_empty(), "触坛提交橘子并回满血")
 	game.enter("B", "start", false, Vector2.RIGHT)
+	hero._set_health(2)
 	hero.position = Vector2(64, FLOOR_Y)
 	await ticks(2)
 	check(not game.room.entities.b_fruit.visible and game.temp_collected.has("trail"), "异房橘子进入临时集合")

@@ -5,7 +5,7 @@ const LAYER_NAMES := {"地形墙体": "Terrain", "流体与风道": "Fluids", "�
 # A native Tiled save may retain only the displayed class on an object.
 const ENTITY_CLASSES := {
 	"出生点": "Spawn", "出口": "ExitDoor", "骨箱": "Crate", "压力板": "Plate", "闸门": "Gate",
-	"盐块": "Salt", "酸液浮台": "AcidRaft", "橘子": "Orange", "祭坛": "Altar", "尖刺": "Spike",
+	"盐块": "Salt", "酸液浮台": "AcidRaft", "橘子": "Orange", "奇异橘子": "SpecialOrange", "祭坛": "Altar", "尖刺": "Spike",
 	"重锚": "HeavyAnchor", "动物灵": "Spirit", "深渊巨眼": "AbyssalEye", "鲸魂触发": "WhaleGhostTrigger",
 	"断后门": "HoldoutGate", "镜中桥": "MirrorBridge", "紫烛": "PurpleCandle",
 	"装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug"

@@ -1278,31 +1278,6 @@
       "draworder": "topdown",
       "objects": [
         {
-          "id": 1,
-          "name": "主瓣膜祭坛",
-          "type": "Altar",
-          "class": "祭坛",
-          "x": 128,
-          "y": 224,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "gid": 904,
-          "properties": [
-            {
-              "name": "ability",
-              "type": "string",
-              "value": ""
-            },
-            {
-              "name": "act",
-              "type": "int",
-              "value": 4
-            }
-          ]
-        },
-        {
           "id": 2,
           "name": "紫烛",
           "type": "PurpleCandle",
@@ -1369,9 +1344,9 @@
         },
         {
           "id": 5,
-          "name": "骨冠橘子",
-          "type": "Orange",
-          "class": "橘子",
+          "name": "奇异橘子08_沉船锚印橘",
+          "type": "SpecialOrange",
+          "class": "奇异橘子",
           "x": 160,
           "y": 112,
           "width": 16,
@@ -1383,7 +1358,12 @@
             {
               "name": "orange_id",
               "type": "string",
-              "value": "a4_05_secret"
+              "value": "special_08_anchor"
+            },
+            {
+              "name": "variant",
+              "type": "int",
+              "value": 8
             }
           ]
         },

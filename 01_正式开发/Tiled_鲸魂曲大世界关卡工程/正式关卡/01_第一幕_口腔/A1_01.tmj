@@ -1364,9 +1364,9 @@
         },
         {
           "id": 5,
-          "name": "假墙密室橘子(K14贴墙探索)",
-          "type": "Orange",
-          "class": "橘子",
+          "name": "奇异橘子01_潮汐珍珠橘",
+          "type": "SpecialOrange",
+          "class": "奇异橘子",
           "x": 384,
           "y": 256,
           "width": 16,
@@ -1377,7 +1377,12 @@
             {
               "name": "orange_id",
               "type": "string",
-              "value": "a1_01_secret"
+              "value": "special_01_pearl"
+            },
+            {
+              "name": "variant",
+              "type": "int",
+              "value": 1
             }
           ],
           "gid": 526

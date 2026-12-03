@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "04_晶盐方橘",
+    "type": "SpecialOrange",
+    "class": "奇异橘子",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "orange_id",
+        "type": "string",
+        "value": "special_04_salt"
+      },
+      {
+        "name": "variant",
+        "type": "int",
+        "value": 4
+      }
+    ],
+    "gid": 14
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/机关道具.tsj"
+  }
+}

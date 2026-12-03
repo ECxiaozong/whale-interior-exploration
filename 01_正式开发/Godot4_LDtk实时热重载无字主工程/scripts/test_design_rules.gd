@@ -98,6 +98,7 @@ func formal_props() -> bool:
 	var before := altar_glow.modulate.a
 	await create_timer(0.12).timeout
 	check(not is_equal_approx(before, altar_glow.modulate.a), "祭坛光晕呼吸")
+	hero._set_health(2)
 	hero.position = fruit.position + Vector2.DOWN * tile / 2
 	for i in 3:
 		await physics_frame

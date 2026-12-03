@@ -25,8 +25,10 @@ var entry := ""
 var player
 var checkpoint_room := ""
 var checkpoint_spawn := Vector2.ZERO
+const SPECIAL_ORANGES_PER_HEART := 4
 var saved_collected := {}
 var temp_collected := {}
+var saved_special_oranges := {}
 var saved_unlocked_channels := {}
 var temp_unlocked_channels := {}
 var collected: Dictionary:
@@ -82,6 +84,7 @@ func _ready() -> void:
 	player.shrimp_unlocked = false
 	player.altar_touched.connect(_altar)
 	player.orange_taken.connect(_orange)
+	player.special_orange_taken.connect(_special_orange)
 	player.died.connect(_request_respawn)
 	player.room_reset_requested.connect(_reset_requested)
 	hud.player = player
@@ -199,7 +202,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		player.shot_impact.connect(room.on_shot)
 		player.heavy_released.connect(room.on_anchor)
 		player.plug_pulled.connect(room.on_plug_pulled)
-	room.build(rooms[id],player,collected)
+	room.build(rooms[id],player,collected,saved_special_oranges)
 	room.restore_channels(id, saved_unlocked_channels.merged(temp_unlocked_channels))
 	room.grid.apply_act_cavern_palette(int(room.settings.act))
 	room.grid.show_patterns(patterns)
@@ -436,7 +439,7 @@ func _respawn() -> void:
 		return
 	temp_collected.clear()
 	temp_unlocked_channels.clear()
-	hud.orange_lit = not saved_collected.is_empty()
+	hud.orange_lit = not saved_collected.is_empty() or not saved_special_oranges.is_empty()
 	enter(checkpoint_room, "", false, Vector2.ZERO, Vector2.ZERO, true)
 	death_pending = false
 
@@ -448,17 +451,19 @@ func _reset_progress() -> void:
 	checkpoint_spawn = Vector2.ZERO
 	temp_collected.clear()
 	saved_collected.clear()
+	saved_special_oranges.clear()
 	temp_unlocked_channels.clear()
 	saved_unlocked_channels.clear()
 	for ability in Room.SPIRITS:
 		player.set(ability + "_unlocked", false)
-	player._set_health(player.health_limit)
+	player.set_health_limit(player.BASE_HEALTH_LIMIT, true)
 	player._invulnerable = 0.0
 	_was_revealed = false
 	crt_glitch_left = 0.0
 	shake_left = 0.0
 	camera.offset = Vector2.ZERO
 	hud.orange_lit = false
+	hud.special_count = 0
 	minimap.reset_exploration()
 	_apply_crt_mode(1)
 
@@ -481,11 +486,15 @@ func _restore_checkpoint(state: Dictionary) -> void:
 	checkpoint_spawn = Vector2(state.checkpoint_spawn[0], state.checkpoint_spawn[1])
 	for id in state.saved_collected:
 		saved_collected[id] = true
+	for id in state.get("saved_special_oranges", []):
+		saved_special_oranges[str(id)] = true
 	for id in state.saved_unlocked_channels:
 		saved_unlocked_channels[id] = true
 	for ability in Room.SPIRITS:
 		player.set(ability + "_unlocked", state.abilities[ability])
-	hud.orange_lit = not saved_collected.is_empty()
+	_sync_special_health_limit(true)
+	hud.special_count = saved_special_oranges.size()
+	hud.orange_lit = not saved_collected.is_empty() or not saved_special_oranges.is_empty()
 	_apply_crt_mode(int(state.crt_index))
 	# Build the new world's index before importing cells. The map prunes missing rooms and cells.
 	minimap._sync()
@@ -522,6 +531,7 @@ func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary,
 		altars.append(current)
 	return _persist({"checkpoint_room": current, "checkpoint_spawn": [feet.x, feet.y],
 		"abilities": abilities, "saved_collected": oranges.keys(),
+		"saved_special_oranges": saved_special_oranges.keys(),
 		"saved_unlocked_channels": unlocked.keys(), "visited_cells": cells,
 		"altar_rooms": altars, "crt_index": crt_index})
 
@@ -545,6 +555,37 @@ func _altar(area: Area2D) -> void:
 	player.sound("altar_save_chime")
 	area.set_meta("attuned_act",int(f.act))
 	minimap.mark_altar(current)
+
+func _sync_special_health_limit(refill := false) -> void:
+	var bonus_hearts := int(saved_special_oranges.size() / SPECIAL_ORANGES_PER_HEART)
+	player.set_health_limit(player.BASE_HEALTH_LIMIT + bonus_hearts * 2, refill)
+
+func _special_orange(area: Area2D) -> void:
+	var f: Dictionary = area.get_meta("fields")
+	var variant := Room.SpecialArt.clamp_variant(int(f.get("variant", 1)))
+	var key := str(variant)
+	var before_bonus := int(saved_special_oranges.size() / SPECIAL_ORANGES_PER_HEART)
+	saved_special_oranges[key] = true
+	var after_bonus := int(saved_special_oranges.size() / SPECIAL_ORANGES_PER_HEART)
+	room.mark_special_collected(area)
+	_sync_special_health_limit(true)
+	hud.special_count = saved_special_oranges.size()
+	hud.orange_lit = true
+	if after_bonus > before_bonus:
+		hud.flash_left = 0.55
+		player.sound("altar_save_chime")
+		shake_camera(2.2, 0.14)
+	else:
+		hud.flash_left = 0.22
+	Room.FX.play(room, &"orange_heal_sparkle", area.position)
+	room.pixel_burst(room, area.position, Room.SpecialArt.glow_color(variant), -18.0)
+	if save_enabled and not _world_path.is_empty():
+		var committed := SaveStore.read_save(_world_path, override_path)
+		if rooms.has(committed.get("checkpoint_room", "")):
+			committed["saved_special_oranges"] = saved_special_oranges.keys()
+			_persist(committed)
+	if minimap != null:
+		minimap._redraw()
 
 func _orange(area: Area2D) -> void:
 	temp_collected[area.get_meta("fields").orange_id] = true

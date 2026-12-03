@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const Format := preload("res://scripts/world_room_format.gd")
+const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const SCREEN := Vector2i(512, 288)
 const INK := [Color("#51c1ae"), Color("#acd56b"), Color("#72c6ee"),
 	Color("#db6a83"), Color("#ab87df"), Color("#e4b865")]
@@ -26,6 +27,7 @@ func _init() -> void:
 func _ready() -> void:
 	_canvas = MapCanvas.new()
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_canvas)
 	_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -213,6 +215,7 @@ class MapCanvas extends Control:
 				draw_rect(Rect2(pt - Vector2(2, 2), Vector2(5, 5)), Color("#8ce3ce", 0.4 + 0.5 * pulse))
 				draw_rect(Rect2(pt - Vector2.ONE, Vector2(3, 3)), Color("#fff7df"))
 		draw_progress(frame, map._rooms, cells_by_room)
+		draw_special_shelf(frame, map._main)
 
 	func cell_rect(bounds: Rect2i, cell: Vector2i) -> Rect2:
 		return project(bounds.intersection(Rect2i(bounds.position + cell * SCREEN, SCREEN)))
@@ -283,3 +286,67 @@ class MapCanvas extends Control:
 			if seen[act] > 0:
 				bar.size.x = maxf(1, roundf(width * seen[act] / totals[act]))
 				draw_rect(bar, INK[act])
+
+	func draw_special_shelf(frame: Rect2, main_node: Node) -> void:
+		var collected_specials: Dictionary = main_node.saved_special_oranges if is_instance_valid(main_node) else {}
+		var count := collected_specials.size()
+		var shelf_h := clampf(floorf(size.y * 0.16), 28.0, 52.0)
+		var shelf_y := frame.end.y + 6.0
+		if shelf_y + shelf_h > size.y - 4.0:
+			return
+		var shelf := Rect2(frame.position.x, shelf_y, frame.size.x, shelf_h)
+		draw_rect(shelf, Color("#05101bf2"))
+		outline(shelf, Color("#549caa"))
+		outline(shelf.grow(-3), Color("#2a5366"))
+		var heart_scale := 2.0 if shelf_h >= 38.0 else 1.0
+		var heart_w := 7.0 * heart_scale
+		var gap := 3.0
+		var before_heart := 5.0
+		var after_heart := 11.0
+		var slot := clampf(floorf(minf((shelf.size.x - 36.0 - 9.0 * gap - 3.0 * (before_heart + heart_w) - 2.0 * after_heart) / 12.0, shelf.size.y - 10.0)), 16.0, 32.0)
+		var total_w := 12.0 * slot + 9.0 * gap + 3.0 * (before_heart + heart_w) + 2.0 * after_heart
+		var cursor_x := floorf(shelf.get_center().x - total_w * 0.5)
+		var slot_y := floorf(shelf.get_center().y - slot * 0.5)
+		var icon_size := 24.0 if slot >= 28.0 else (16.0 if slot >= 18.0 else maxf(12.0, slot - 2.0))
+		for idx in range(1, SpecialArt.COUNT + 1):
+			var box := Rect2(cursor_x, slot_y, slot, slot)
+			var got := collected_specials.has(str(idx))
+			draw_rect(box, Color("#102c40") if got else Color("#081724"))
+			outline(box, Color("#7fdccb") if got else Color("#285166"))
+			if got:
+				var icon_pos := (box.get_center() - Vector2(icon_size, icon_size) * 0.5).floor()
+				draw_texture_rect(SpecialArt.texture_for(idx), Rect2(icon_pos, Vector2(icon_size, icon_size)), false)
+			else:
+				var dot := box.get_center().floor()
+				draw_rect(Rect2(dot - Vector2(2, 2), Vector2(4, 4)), Color("#1d3e52"))
+			cursor_x += slot
+			if idx % 4 == 0:
+				var heart_center := Vector2(cursor_x + before_heart + heart_w * 0.5, shelf.get_center().y).floor()
+				draw_mini_heart(heart_center, count >= idx, heart_scale)
+				cursor_x += before_heart + heart_w + (after_heart if idx < SpecialArt.COUNT else 0.0)
+			else:
+				cursor_x += gap
+
+	func draw_mini_heart(center: Vector2, lit: bool, px_scale := 1.0) -> void:
+		var rim := Color("#6b162a") if lit else Color("#3e6e85")
+		var fill := Color("#ff617b") if lit else Color("#163142")
+		# 7x6 清晰描边像素心，暗态与亮态都一目了然。
+		var pattern := [
+			".rr.rr.",
+			"rffrffr",
+			"rfffffr",
+			".rfffr.",
+			"..rfr..",
+			"...r..."
+		]
+		var top_left := (center - Vector2(3.5, 3.0) * px_scale).floor()
+		for y in pattern.size():
+			var row: String = pattern[y]
+			for x in row.length():
+				var ch := row[x]
+				if ch == ".":
+					continue
+				var col := rim if ch == "r" else fill
+				draw_rect(Rect2(top_left + Vector2(x, y) * px_scale, Vector2(px_scale, px_scale)), col)
+		if lit:
+			draw_rect(Rect2(top_left + Vector2(2, 1) * px_scale, Vector2(px_scale, px_scale)), Color("#ffe0e6"))

@@ -60,6 +60,7 @@ func _bind_game() -> void:
 	_hero.died.connect(_death)
 	_hero.altar_touched.connect(_altar)
 	_hero.orange_taken.connect(_orange)
+	_hero.special_orange_taken.connect(_orange)
 	_game.get_node("Source/World").child_entered_tree.connect(_room_added)
 	if is_instance_valid(_game.room):
 		_room_added(_game.room)
@@ -104,7 +105,7 @@ func _room_added(node: Node) -> void:
 	for layer in _game.rooms[_room_id].layerInstances:
 		if layer.__identifier == "Entities":
 			for entity in layer.entityInstances:
-				if entity.__identifier == "Orange":
+				if entity.__identifier in ["Orange", "SpecialOrange"]:
 					oranges.append(Format.fields(entity.fieldInstances).orange_id)
 		elif layer.__identifier == "FakeWall":
 			walls = _index_walls(layer)

@@ -86,6 +86,7 @@ func run() -> void:
 	check(game.temp_unlocked_channels.has(CHANNEL) and not game.room.by_kind.Gate[0].visible, "章鱼拔栓开门")
 	game.enter("A4_03")
 	var orange: Area2D = game.room.by_kind.Orange[0]
+	game.player._set_health(2)
 	game.player._respawn_at(orange.position + Vector2.DOWN * game.player.body_rect().size.y / 2)
 	await ticks()
 	check(game.temp_collected.has(FRUIT) and not orange.visible, "实际拾取橘子")

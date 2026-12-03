@@ -1429,9 +1429,9 @@
         },
         {
           "id": 8,
-          "name": "东龛橘子",
-          "type": "Orange",
-          "class": "橘子",
+          "name": "奇异橘子07_紫烛幽灵橘",
+          "type": "SpecialOrange",
+          "class": "奇异橘子",
           "x": 432,
           "y": 192,
           "width": 16,
@@ -1443,6 +1443,11 @@
               "name": "orange_id",
               "type": "string",
               "value": "m10_orange"
+            },
+            {
+              "name": "variant",
+              "type": "int",
+              "value": 7
             }
           ],
           "gid": 526

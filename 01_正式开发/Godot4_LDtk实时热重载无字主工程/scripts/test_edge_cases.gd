@@ -259,15 +259,17 @@ func acid_cycles(id: String) -> void:
 			return
 		var pool: Rect2 = pools[0]
 		var safe: Vector2 = hero.last_safe
-		for hit in 3:
+		var lethal_hits := int(ceil(float(hero.health_limit) / 2.0))
+		for hit in lethal_hits:
 			var previous := acid_hits
 			hero.position = pool.get_center()
 			hero.velocity = Vector2.ZERO
 			await ticks(2)
-			var hp: int = hero.health_limit if hit == 2 else hero.health_limit - 2 * (hit + 1)
+			var is_lethal := hit == lethal_hits - 1
+			var hp: int = hero.health_limit if is_lethal else hero.health_limit - 2 * (hit + 1)
 			check(acid_hits == previous + 1 and hero.half_hearts == hp,
 				"%s 死亡轮%d 第%d次触酸：血量%d，扣血次数%d" % [id, cycle + 1, hit + 1, hero.half_hearts, acid_hits - previous])
-			if hit < 2:
+			if not is_lethal:
 				check(game.current == id and hero.position.distance_to(safe) < 2, "%s 触酸回滚点错误 %s 期望 %s" % [id, hero.position, safe])
 			else:
 				check(game.current == game.checkpoint_room and revival_feet == game.checkpoint_spawn
@@ -275,7 +277,8 @@ func acid_cycles(id: String) -> void:
 			var grace_ticks := ceili(float(hero.cfg.health.invulnerability_seconds) / DT) + 6
 			await ticks(grace_ticks)
 			check(hero.half_hearts == hp and acid_hits == previous + 1 and finite_player(), id + " 无输入仍重复扣血")
-	check(acid_hits - before_hits == 6 and revivals - before_revivals == 2, id + " 连环回滚计数错误")
+	var expected_hits := 2 * int(ceil(float(hero.health_limit) / 2.0))
+	check(acid_hits - before_hits == expected_hits and revivals - before_revivals == 2, id + " 连环回滚计数错误")
 	print("EDGE_ACID ", id, " damage_events=", acid_hits - before_hits, " revivals=", revivals - before_revivals)
 
 func shoot(direction: String, repeats := 1) -> void:

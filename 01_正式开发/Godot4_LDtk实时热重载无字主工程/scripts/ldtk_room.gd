@@ -5,6 +5,7 @@ signal channel_unlocked(channel: String)
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const FX := preload("res://scripts/pixel_fx.gd")
+const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const Ghost := preload("res://scripts/whale_ghost.gd")
 const EYE := preload("res://assets/environment/parallax/act5_brain/abyss_eye.tscn")
 const PROPS := preload("res://assets/environment/props/props_sheet.png")
@@ -114,6 +115,7 @@ var exiting := false
 var entry_shaft: Area2D
 var revealed := false
 var collected: Dictionary
+var special_collected := {}
 
 func clear_contents() -> void:
 	entry_shaft = null
@@ -137,7 +139,7 @@ func clear_contents() -> void:
 	exiting = false
 	revealed = false
 
-func build(data: Dictionary, hero, oranges: Dictionary) -> void:
+func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {}) -> void:
 	level = data
 	settings = Loader.room_settings(data.fieldInstances)
 	if settings.dark_room:
@@ -146,6 +148,7 @@ func build(data: Dictionary, hero, oranges: Dictionary) -> void:
 		add_child(dark_canvas)
 	player = hero
 	collected = oranges
+	special_collected = specials
 	prop_defs = JSON.parse_string(FileAccess.get_file_as_string("res://assets/environment/props/props_sheet.json")).sprites
 	var act_idx := clampi(int(settings.act), 0, BACKGROUNDS.size() - 1)
 	var fill := ColorRect.new()
@@ -257,6 +260,19 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node.add_to_group("orange")
 			if collected.has(f.orange_id):
 				disable(node)
+		"SpecialOrange":
+			var variant := SpecialArt.clamp_variant(int(f.get("variant", 1)))
+			var art := Sprite2D.new()
+			art.name = "Art"
+			art.texture = SpecialArt.texture_for(variant)
+			art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			node.add_child(art)
+			attach_glow(node, "SpecialOrange", size, SpecialArt.glow_color(variant))
+			node.add_to_group("special_orange")
+			node.set_meta("variant", variant)
+			var key := str(variant)
+			if special_collected.has(key) or special_collected.has(str(f.get("orange_id", ""))):
+				mark_special_collected(node)
 		"Altar":
 			node.add_to_group("altar")
 			var marker := Marker2D.new()
@@ -307,7 +323,7 @@ func additive_material() -> CanvasItemMaterial:
 		additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	return additive
 
-func attach_glow(node: Node2D, kind: String, size: Vector2) -> void:
+func attach_glow(node: Node2D, kind: String, size: Vector2, custom_color: Variant = null) -> void:
 	if glow_texture == null:
 		var img := Image.create(24, 24, false, Image.FORMAT_RGBA8)
 		for y in img.get_height():
@@ -322,10 +338,12 @@ func attach_glow(node: Node2D, kind: String, size: Vector2) -> void:
 	glow.texture = glow_texture
 	glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	glow.material = additive_material()
-	glow.self_modulate = GLOW_COLORS[kind]
+	glow.self_modulate = custom_color if custom_color is Color else GLOW_COLORS[kind]
 	glow.phase = fmod(node.position.x + node.position.y, TAU)
 	glow.scale = (size + Vector2(14, 14)) / glow_texture.get_size()
-	if kind == "PurpleCandle":
+	if kind == "SpecialOrange":
+		glow.scale = (size + Vector2(30, 30)) / glow_texture.get_size()
+	elif kind == "PurpleCandle":
 		glow.position.y = -0.30 * size.y
 		glow.scale *= UNLIT_CANDLE_SCALE
 	elif kind == "Plate":
@@ -334,6 +352,16 @@ func attach_glow(node: Node2D, kind: String, size: Vector2) -> void:
 	# Draw the halo behind the prop art, on the same side of the terrain.
 	node.add_child(glow)
 	node.move_child(glow, 0)
+
+func mark_special_collected(node: Area2D) -> void:
+	node.collision_layer = 0
+	var art := node.get_node_or_null("Art") as Sprite2D
+	if art != null:
+		art.modulate = Color(0.72, 0.88, 0.96, 0.24)
+		art.position.y = 0.0
+	var glow := node.get_node_or_null("Glow") as Sprite2D
+	if glow != null:
+		glow.hide()
 
 func pixel_burst(parent: Node2D, point: Vector2, tint: Color, lift: float) -> void:
 	var sparks := CPUParticles2D.new()
@@ -521,6 +549,12 @@ func spawn_ghost(speed: float) -> void:
 	add_child(ghost)
 
 func _process(dt: float) -> void:
+	var bob_t := Time.get_ticks_msec() * 0.0036
+	for fruit in by_kind.get("SpecialOrange", []):
+		if is_instance_valid(fruit) and fruit.collision_layer != 0:
+			var art := fruit.get_node_or_null("Art") as Sprite2D
+			if art != null:
+				art.position.y = roundf(sin(bob_t + float(fruit.get_meta("variant", 1)) * 0.7) * 1.4)
 	if is_instance_valid(player) and grid != null and grid.fake_walls != null and not grid.fake_cells.is_empty():
 		var walls := grid.fake_walls
 		var center: Vector2 = player.body_rect().get_center()

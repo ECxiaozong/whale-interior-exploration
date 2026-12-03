@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "07_紫烛幽灵橘",
+    "type": "SpecialOrange",
+    "class": "奇异橘子",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "orange_id",
+        "type": "string",
+        "value": "special_07_candle"
+      },
+      {
+        "name": "variant",
+        "type": "int",
+        "value": 7
+      }
+    ],
+    "gid": 14
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/机关道具.tsj"
+  }
+}

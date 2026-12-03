@@ -1,0 +1,152 @@
+extends SceneTree
+## 验收：2 整心起步、红橘子满血保留且受伤回 0.5 心、12 枚奇异橘子满血+每4枚+1心+永久虚影+落盘恢复+无字12槽像素唯一性。
+
+const MAIN := preload("res://scenes/main.tscn")
+const SpecialArt := preload("res://scripts/special_orange_art.gd")
+const SaveStore := preload("res://scripts/save_store.gd")
+const FLOOR_Y := 144.0
+
+var game
+var hero
+var failures := 0
+var slot := ""
+
+func _initialize() -> void:
+	slot = "user://special_oranges_test_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	run.call_deferred()
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		failures += 1
+		printerr("SPECIAL_ORANGES_FAIL ", message)
+
+func entity(kind: String, iid: String, x: int, y: int, fields: Dictionary) -> Dictionary:
+	var items := []
+	for key in fields:
+		items.append({"__identifier": key, "__value": fields[key]})
+	return {"__identifier": kind, "iid": iid, "px": [x, y], "width": 16, "height": 16, "fieldInstances": items}
+
+func level(entities: Array) -> Dictionary:
+	var grid := []
+	grid.resize(32 * 18)
+	grid.fill(0)
+	for x in 32:
+		grid[9 * 32 + x] = 1
+	return {
+		"pxWid": 512, "pxHei": 288, "worldX": 0, "worldY": 0,
+		"fieldInstances": [
+			{"__identifier": "act", "__value": 1},
+			{"__identifier": "bgm_track", "__value": "act1_mouth"},
+			{"__identifier": "shader_id", "__value": 1},
+			{"__identifier": "mirror_y", "__value": -1},
+			{"__identifier": "camera_mode", "__value": "lock"}
+		],
+		"layerInstances": [
+			{"__identifier": "Terrain", "__cWid": 32, "__cHei": 18, "intGridCsv": grid},
+			{"__identifier": "Fluids", "__cWid": 32, "__cHei": 18, "intGridCsv": []},
+			{"__identifier": "Entities", "entityInstances": entities}
+		]
+	}
+
+func make_world() -> Dictionary:
+	var ents := [
+		entity("Spawn", "sp", 32, 128, {"spawn_id": "start"}),
+		entity("Altar", "altar", 64, 128, {"ability": "", "act": 1}),
+		entity("Orange", "red_1", 96, 128, {"orange_id": "red_1"})
+	]
+	for i in range(1, 13):
+		ents.append(entity("SpecialOrange", "sp_%02d" % i, 128 + (i - 1) * 28, 128, {
+			"orange_id": "special_%02d" % i,
+			"variant": i
+		}))
+	return {"S01": level(ents)}
+
+func start_game() -> void:
+	game = MAIN.instantiate()
+	game.override_path = slot
+	game.save_enabled = true
+	root.add_child(game)
+	current_scene = game
+	game.watcher.set_process(false)
+	game.watcher.path = "user://special_oranges_world.world"
+	game._load_world(make_world())
+	hero = game.player
+
+func ticks(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+func verify_art() -> void:
+	var sigs := {}
+	for v in range(1, 13):
+		var tex := SpecialArt.texture_for(v)
+		var img := tex.get_image()
+		check(img.get_width() == 16 and img.get_height() == 16, "奇异橘子 #%d 尺寸须为 16x16" % v)
+		var digest := img.get_data().hex_encode()
+		check(not sigs.has(digest), "奇异橘子 #%d 像素造型与其他重复" % v)
+		sigs[digest] = true
+
+func run() -> void:
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	verify_art()
+	start_game()
+	# 1. 初始 2 整心（4 半心）
+	check(hero.health_limit == 4 and hero.half_hearts == 4, "初始应为 2 整心（4 半心）实际 %d/%d" % [hero.half_hearts, hero.health_limit])
+	# 2. 满血触碰普通红橘子不浪费
+	var red: Area2D = game.room.entities["red_1"]
+	hero._respawn_at(red.position + Vector2.DOWN * 8)
+	await ticks(3)
+	check(red.visible and not game.temp_collected.has("red_1") and hero.half_hearts == 4, "满血不应消耗普通红橘子")
+	# 3. 受伤后吃普通红橘子仅回 0.5 心（+1 半心）
+	hero._set_health(2)
+	hero._respawn_at(red.position + Vector2.DOWN * 8)
+	await ticks(3)
+	check(not red.visible and game.temp_collected.has("red_1") and hero.half_hearts == 3, "受伤吃红橘子应恰好回半心 2->3，实际 %d" % hero.half_hearts)
+	# 4. 触碰祭坛建档
+	var altar: Area2D = game.room.entities["altar"]
+	hero._respawn_at(altar.position + Vector2.DOWN * 8)
+	await ticks(3)
+	check(hero.half_hearts == 4, "祭坛回满血")
+	# 5. 收集 1..12 枚奇异橘子：残血立满 + 每 4 枚永久 +1 心 + 虚影残留 + 死亡不丢失
+	for i in range(1, 13):
+		hero._set_health(1)
+		var sp: Area2D = game.room.entities["sp_%02d" % i]
+		hero._respawn_at(sp.position + Vector2.DOWN * 8)
+		await ticks(3)
+		var expected_limit := 4 + int(i / 4) * 2
+		var art := sp.get_node_or_null("Art") as Sprite2D
+		var glow := sp.get_node_or_null("Glow") as Sprite2D
+		check(hero.health_limit == expected_limit and hero.half_hearts == expected_limit,
+			"第 %d 枚奇异橘子后血量应满 %d/%d，实际 %d/%d" % [i, expected_limit, expected_limit, hero.half_hearts, hero.health_limit])
+		check(game.hud.special_count == i and sp.collision_layer == 0
+			and art != null and art.modulate.a < 0.35 and (glow == null or not glow.visible),
+			"第 %d 枚奇异橘子虚影与 HUD 计数同步异常" % i)
+		if i == 5:
+			# 致死复活后已拿奇异橘子永久保留（血上限仍为 3 心）
+			hero._invulnerable = 0.0
+			hero._hurt(hero.health_limit, "spike")
+			await ticks(3)
+			check(game.saved_special_oranges.size() == 5 and hero.health_limit == 6 and hero.half_hearts == 6,
+				"致死复活应保留已收集奇异橘子与 3 心上限")
+	# 6. 打开 M 键无字小地图（渲染 12 槽陈列架零报错）
+	game.minimap.set_open(true)
+	await ticks(2)
+	game.minimap.set_open(false)
+	game.free()
+	# 7. 重启读档完整恢复 12 枚奇异橘子与 5 整心上限
+	start_game()
+	check(game.saved_special_oranges.size() == 12 and hero.health_limit == 10
+		and hero.half_hearts == 10 and game.hud.special_count == 12,
+		"重启读档应恢复 12 枚奇异橘子与 5 心上限，实际 count=%d limit=%d" % [game.saved_special_oranges.size(), hero.health_limit])
+	for i in range(1, 13):
+		var sp: Area2D = game.room.entities["sp_%02d" % i]
+		check(sp.collision_layer == 0, "读档后奇异橘子 #%d 应保持已收集虚影状态" % i)
+	game.free()
+	if FileAccess.file_exists(slot):
+		check(DirAccess.remove_absolute(slot) == OK, "清理测试存档")
+	root.get_node("AudioManager").stop_all()
+	await create_timer(0.2, true, false, true).timeout
+	check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphans, "孤儿节点数恢复基线")
+	if failures == 0:
+		print("SPECIAL_ORANGES_ALL_PASS")
+	quit(0 if failures == 0 else 1)

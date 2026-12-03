@@ -10,7 +10,7 @@ from pathlib import Path
 
 DEFAULT_WORLD = Path(__file__).resolve().parent / "正式关卡/正式大世界.world"
 SIZES = {(32, 18), (64, 18), (96, 18), (32, 36), (64, 36)}
-REWARDS = {"Orange", "ExitDoor", "Altar", "DecorProp", "橘子", "出口", "祭坛", "装饰与补充物"}
+REWARDS = {"Orange", "SpecialOrange", "ExitDoor", "Altar", "DecorProp", "橘子", "奇异橘子", "出口", "祭坛", "装饰与补充物"}
 DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 

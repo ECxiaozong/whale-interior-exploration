@@ -1419,9 +1419,9 @@
         },
         {
           "id": 7,
-          "name": "避难腔橘子",
-          "type": "Orange",
-          "class": "橘子",
+          "name": "奇异橘子11_鲸骨化石橘",
+          "type": "SpecialOrange",
+          "class": "奇异橘子",
           "x": 432,
           "y": 224,
           "width": 16,
@@ -1433,6 +1433,11 @@
               "name": "orange_id",
               "type": "string",
               "value": "m11_orange"
+            },
+            {
+              "name": "variant",
+              "type": "int",
+              "value": 11
             }
           ],
           "gid": 526

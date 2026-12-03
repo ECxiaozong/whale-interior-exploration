@@ -4,6 +4,7 @@ const FIELDS := {
 	"Spawn":["spawn_id"], "ExitDoor":["target_room","target_spawn","direction"],
 	"Crate":["channel"], "Plate":["channel","linked_gate"], "Gate":["channel","requires_plates"],
 	"Salt":["channel"], "AcidRaft":["channel","range_px"], "Orange":["orange_id"],
+	"SpecialOrange":["orange_id","variant"],
 	"Altar":["ability","act"], "Spike":["direction"], "HeavyAnchor":["channel","is_final"],
 	"Spirit":["animal","is_mirror_reveal"], "AbyssalEye":["radius_px"],
 	"WhaleGhostTrigger":["speed"], "HoldoutGate":["animal"], "MirrorBridge":["width_tiles"],
@@ -126,7 +127,7 @@ static func valid_entity(e: Dictionary) -> bool:
 		if key == "linked_gate":
 			if value != null and (not value is Dictionary or not value.get("entityIid") is String):
 				return false
-		elif key in ["requires_plates","act","range_px","width_tiles","radius_px","speed"]:
+		elif key in ["requires_plates","act","range_px","width_tiles","radius_px","speed","variant"]:
 			if not (value is int or value is float):
 				return false
 		elif key in ["is_final","is_mirror_reveal"]:

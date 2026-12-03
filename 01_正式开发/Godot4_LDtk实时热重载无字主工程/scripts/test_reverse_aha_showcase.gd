@@ -119,7 +119,7 @@ func dark_corridor() -> void:
 	if not await walk_to(434):
 		return
 	await ticks(2)
-	check(hero.half_hearts == health and game.collected.has("m10_orange"), "两次跨刺沟后应无伤取得东龛橘子")
+	check(hero.half_hearts == health and game.saved_special_oranges.has("7"), "两次跨刺沟后应无伤取得东龛紫烛幽灵橘")
 	game.enter("M10")
 	candle = game.room.by_kind.PurpleCandle[0]
 	if check(candle.get_meta("lit", false) and candle.has_node("CandleLight"), "重进房间未恢复烛光"):
@@ -204,4 +204,4 @@ func refuge() -> void:
 	check(reached and hero.half_hearts == health and gate.visible, "鲸魂须追到闸前并被持续挡住")
 	if await walk_to(434):
 		await ticks(2)
-		check(game.collected.has("m11_orange"), "应能取得避难腔橘子")
+		check(game.saved_special_oranges.has("11"), "应能取得避难腔鲸骨化石橘")

@@ -2480,9 +2480,9 @@
         },
         {
           "id": 3,
-          "name": "食道壁囊",
-          "type": "Orange",
-          "class": "橘子",
+          "name": "奇异橘子02_珊瑚礁橘",
+          "type": "SpecialOrange",
+          "class": "奇异橘子",
           "x": 416,
           "y": 416,
           "width": 16,
@@ -2493,7 +2493,12 @@
             {
               "name": "orange_id",
               "type": "string",
-              "value": "a1_05_secret"
+              "value": "special_02_coral"
+            },
+            {
+              "name": "variant",
+              "type": "int",
+              "value": 2
             }
           ],
           "gid": 526

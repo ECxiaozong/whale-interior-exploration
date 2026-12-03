@@ -7,8 +7,8 @@ const WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大�
 const ROUTE := ["A1_01", "A1_02", "A1_03", "A1_04", "A1_05", "A2_01"]
 const SCREEN := Vector2(512, 288) # 32 × 18 格
 const ROOM_PROPS := {
-	"A1_01": ["Altar", "Orange"], "A1_02": ["Crate", "Plate", "Gate"], "A1_03": ["Altar", "Orange"],
-	"A1_04": ["Orange"], "A1_05": ["Orange"], "A2_01": ["Altar", "Salt", "AcidRaft", "Orange"],
+	"A1_01": ["Altar", "Orange", "SpecialOrange"], "A1_02": ["Crate", "Plate", "Gate"], "A1_03": ["Altar", "Orange"],
+	"A1_04": ["Orange"], "A1_05": ["SpecialOrange"], "A2_01": ["Altar", "Salt", "AcidRaft", "Orange"],
 }
 var game
 var hero
@@ -223,11 +223,27 @@ func secret() -> void:
 	var before := walls.modulate.a
 	await create_timer(0.12).timeout
 	check(walls.modulate.a < before - 0.05, game.current + " 靠近假墙未淡出")
+	var specials: Array = room.by_kind.get("SpecialOrange", [])
+	if not specials.is_empty():
+		var fruit: Area2D = specials[0]
+		var variant_key := str(fruit.get_meta("variant"))
+		check(fruit.visible and fruit.collision_layer != 0 and not game.saved_special_oranges.has(variant_key), variant_key + " 初始状态异常")
+		hero.position = fruit.position + Vector2.DOWN * hero.body_rect().size.y / 2
+		hero.velocity = Vector2.ZERO
+		for tick in 3:
+			await physics_frame
+		var art := fruit.get_node_or_null("Art") as Sprite2D
+		var glow := fruit.get_node_or_null("Glow") as Sprite2D
+		check(game.saved_special_oranges.has(variant_key) and fruit.collision_layer == 0
+			and art != null and art.modulate.a < 0.35 and (glow == null or not glow.visible),
+			variant_key + " 奇异橘子拾取或虚影状态异常")
+		return
 	for fruit: Area2D in room.by_kind.get("Orange", []):
 		var key: String = fruit.get_meta("fields").orange_id
 		if key != game.current.to_lower() + "_secret":
 			continue
 		check(fruit.visible and not game.collected.has(key), key + " 初始状态异常")
+		hero._set_health(2)
 		hero.position = fruit.position + Vector2.DOWN * hero.body_rect().size.y / 2
 		hero.velocity = Vector2.ZERO
 		for tick in 3:
