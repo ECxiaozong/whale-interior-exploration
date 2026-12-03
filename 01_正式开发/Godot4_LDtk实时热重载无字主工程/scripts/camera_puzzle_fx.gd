@@ -1,0 +1,199 @@
+extends Node
+## K18 摄像机谜题三件套：GazeEye（移镜凝视深渊眼）、ShyGate（离屏害羞门）、EchoMimic（屏外镜像替身生物）。
+
+const EYE_SOCKET := preload("res://assets/environment/parallax/act5_brain/abyss_eye_socket.png")
+const EYE_PUPIL := preload("res://assets/environment/parallax/act5_brain/abyss_eye_pupil.png")
+const HIPPO_SHEET := preload("res://assets/sprites/hippo_base_sheet.png")
+const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
+
+class GazeEyeNode extends Node2D:
+	signal gaze_activated(channel: String)
+	var channel := ""
+	var gaze_seconds := 0.50
+	var charge := 0.0
+	var activated := false
+	var _socket: Sprite2D
+	var _pupil: Sprite2D
+	var _light: PointLight2D
+
+	func configure(ch: String, hold_s := 0.50) -> void:
+		channel = ch
+		gaze_seconds = maxf(0.15, hold_s)
+		z_index = 2
+		_socket = Sprite2D.new()
+		_socket.texture = EYE_SOCKET
+		_socket.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_socket.scale = Vector2(0.45, 0.45)
+		add_child(_socket)
+		_pupil = Sprite2D.new()
+		_pupil.texture = EYE_PUPIL
+		_pupil.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_pupil.scale = Vector2(0.45, 0.45)
+		add_child(_pupil)
+		_light = PointLight2D.new()
+		_light.texture = Atmosphere.light_texture()
+		_light.texture_scale = 0.85
+		_light.color = Color("#5ae8ff")
+		_light.energy = 0.35
+		_light.blend_mode = Light2D.BLEND_MODE_ADD
+		add_child(_light)
+
+	func tick_gaze(cam_rect: Rect2, cam_panned: bool, dt: float) -> void:
+		var center := cam_rect.get_center()
+		var delta := center - global_position
+		var offset := delta.normalized() * minf(3.0, delta.length() * 0.03) if delta.length() > 1.0 else Vector2.ZERO
+		if _pupil != null:
+			_pupil.position = offset
+		var focused := cam_rect.grow(-20.0).has_point(global_position) and delta.length() < 120.0 and (cam_panned or charge > 0.0)
+		if not activated:
+			if focused:
+				charge = minf(1.0, charge + dt / gaze_seconds)
+				if charge >= 1.0:
+					activated = true
+					gaze_activated.emit(channel)
+			else:
+				charge = maxf(0.0, charge - dt * 1.4)
+		var glow := 1.0 if activated else charge
+		if _pupil != null:
+			_pupil.modulate = Color(0.75, 0.82, 1.0).lerp(Color(0.38, 1.0, 1.0), glow)
+		if _light != null:
+			_light.energy = 0.30 + glow * 0.85
+		queue_redraw()
+
+	func _draw() -> void:
+		var g := 1.0 if activated else charge
+		if g > 0.05:
+			draw_arc(Vector2.ZERO, 13.0, -PI * 0.5, -PI * 0.5 + TAU * g, 20, Color(0.32, 0.96, 1.0, 0.85), 1.5)
+
+class ShyGateNode extends StaticBody2D:
+	var box_size := Vector2(16, 48)
+	var is_open := false
+	var _shape: CollisionShape2D
+
+	func configure(sz: Vector2) -> void:
+		box_size = sz
+		collision_layer = 1
+		collision_mask = 0
+		z_index = 2
+		_shape = CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = sz
+		_shape.shape = rect
+		add_child(_shape)
+
+	func tick_visibility(cam_rect: Rect2, player: Node2D) -> void:
+		# 只要还在镜头画面内就紧闭；移开镜头把门推出视野外，它才悄悄开启！
+		var seen := cam_rect.grow(4.0).has_point(global_position)
+		var should_open := not seen
+		if should_open != is_open:
+			is_open = should_open
+			collision_layer = 0 if is_open else 1
+			if is_open and is_instance_valid(player) and player.has_method("sound"):
+				player.sound("gate_open")
+			queue_redraw()
+
+	func _draw() -> void:
+		var half := box_size * 0.5
+		if is_open:
+			draw_rect(Rect2(-half, box_size), Color(0.35, 0.88, 1.0, 0.16), false, 1.0)
+			return
+		draw_rect(Rect2(-half, box_size), Color(0.16, 0.12, 0.28, 0.95), true)
+		draw_rect(Rect2(-half, box_size), Color(0.68, 0.56, 0.96, 0.92), false, 1.0)
+		# 门身刻着警惕睁开的暗紫眼睛，暗示“正被你盯着”
+		draw_circle(Vector2.ZERO, 4.0, Color(0.92, 0.72, 1.0, 0.95))
+		draw_circle(Vector2.ZERO, 1.8, Color(0.12, 0.06, 0.22, 1.0))
+
+class EchoMimicNode extends CharacterBody2D:
+	var invert_x := false
+	var _player: Node2D
+	var _room: Node2D
+	var _sprite: Sprite2D
+	var _light: PointLight2D
+	var _last_jump_seq := 0
+	var _last_shot_seq := 0
+	var _pulse := 0.0
+	var _facing := 1
+
+	func configure(hero: Node2D, owner_room: Node2D, mirror_x := false) -> void:
+		_player = hero
+		_room = owner_room
+		invert_x = mirror_x
+		add_to_group("echo_mimic")
+		collision_layer = 16
+		collision_mask = 1
+		z_index = 2
+		var col := CollisionShape2D.new()
+		var shape := RectangleShape2D.new()
+		shape.size = Vector2(12, 14)
+		col.shape = shape
+		col.position = Vector2(0, -7)
+		add_child(col)
+		_sprite = Sprite2D.new()
+		_sprite.texture = HIPPO_SHEET
+		_sprite.region_enabled = true
+		_sprite.region_rect = Rect2(0, 0, 32, 32)
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_sprite.position = Vector2(0, -14)
+		_sprite.modulate = Color(0.45, 0.96, 1.0, 0.88)
+		add_child(_sprite)
+		_light = PointLight2D.new()
+		_light.texture = Atmosphere.light_texture()
+		_light.texture_scale = 0.75
+		_light.color = Color("#46f0ff")
+		_light.energy = 0.52
+		_light.blend_mode = Light2D.BLEND_MODE_ADD
+		_light.position = Vector2(0, -8)
+		add_child(_light)
+		if is_instance_valid(_player):
+			_last_jump_seq = int(_player.mimic_jump_seq)
+			_last_shot_seq = int(_player.mimic_shot_seq)
+
+	func _physics_process(dt: float) -> void:
+		if not is_instance_valid(_player):
+			return
+		var mx: int = int(_player.mimic_move_x)
+		if invert_x:
+			mx = -mx
+		var walk_spd := 4.8 * 16.0
+		if _player.cfg is Dictionary and _player.cfg.has("movement"):
+			walk_spd = float(_player.cfg.movement.walk_speed) * float(_player.tile)
+		velocity.x = float(mx) * walk_spd
+		if mx != 0:
+			_facing = mx
+			_sprite.flip_h = _facing < 0
+		# 实时模仿主角跳跃
+		var jseq: int = int(_player.mimic_jump_seq)
+		if jseq != _last_jump_seq:
+			_last_jump_seq = jseq
+			if is_on_floor():
+				var jspd := 13.8 * 16.0
+				if _player.cfg is Dictionary and _player.cfg.has("movement"):
+					jspd = float(_player.cfg.movement.jump_speed) * float(_player.tile)
+				velocity.y = -jspd
+				_pulse = 1.0
+		# 实时模仿主角虾炮共鸣（可在另一个房间点亮紫烛或震动水池！）
+		var sseq: int = int(_player.mimic_shot_seq)
+		if sseq != _last_shot_seq:
+			_last_shot_seq = sseq
+			var sdir: Vector2 = _player.mimic_shot_dir
+			if invert_x:
+				sdir.x = -sdir.x
+			_pulse = 1.0
+			if is_instance_valid(_room) and _room.has_method("on_shot"):
+				_room.on_shot(null, global_position + Vector2(0, -7) + sdir * 20.0)
+		var grav := 40.0 * 16.0
+		var max_fall := 16.0 * 16.0
+		if _player.cfg is Dictionary and _player.cfg.has("movement"):
+			grav = float(_player.cfg.movement.gravity) * float(_player.tile)
+			max_fall = float(_player.cfg.movement.fall_speed) * float(_player.tile)
+		velocity.y = minf(max_fall, velocity.y + grav * dt)
+		move_and_slide()
+		_pulse = maxf(0.0, _pulse - dt * 3.0)
+		if _light != null:
+			_light.energy = 0.48 + _pulse * 0.55
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := Time.get_ticks_msec() * 0.001
+		var r := 8.0 + sin(t * 4.0) * 1.2 + _pulse * 7.0
+		draw_arc(Vector2(0, -7), r, 0.0, TAU, 18, Color(0.45, 0.96, 1.0, 0.35 + _pulse * 0.45), 1.0)

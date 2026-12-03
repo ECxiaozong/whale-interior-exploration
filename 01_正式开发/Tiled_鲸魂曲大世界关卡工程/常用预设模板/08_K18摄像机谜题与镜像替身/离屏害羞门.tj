@@ -1,0 +1,16 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "离屏害羞门",
+    "type": "ShyGate",
+    "class": "ShyGate",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 48,
+    "rotation": 0,
+    "visible": true,
+    "properties": []
+  }
+}

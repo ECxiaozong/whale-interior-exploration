@@ -9,7 +9,8 @@ const FIELDS := {
 	"Spirit":["animal","is_mirror_reveal"], "AbyssalEye":["radius_px"],
 	"WhaleGhostTrigger":["speed"], "HoldoutGate":["animal"], "MirrorBridge":["width_tiles"],
 	"PurpleCandle":["channel"], "DecorProp":["sprite"],
-	"ElectricJelly":["axis","range_px","speed"], "AnglerLure":["stalk_px"]
+	"ElectricJelly":["axis","range_px","speed"], "AnglerLure":["stalk_px"],
+	"GazeEye":["channel"], "ShyGate":[], "EchoMimic":[]
 }
 
 static func integer(v: Variant) -> bool:

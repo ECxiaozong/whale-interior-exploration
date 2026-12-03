@@ -54,8 +54,39 @@ var crt_glitch_left := 0.0
 var shake_left := 0.0
 var shake_duration := 0.0
 var shake_strength := 0.0
+var kick_offset := Vector2.ZERO
 var _was_revealed := false
 var camera := Camera2D.new()
+var camera_pan_offset := Vector2.ZERO
+var camera_pan_pinned := false
+var _pan_target := Vector2.ZERO
+var _pan_peek_hold := 0.0
+var _pan_peeking := false
+var _pan_rmb_drag := false
+var _pan_viewfinder: PanViewfinder
+
+class PanViewfinder extends Node2D:
+	var strength := 0.0
+	var pinned := false
+	var view_size := Vector2(1024, 576)
+
+	func _draw() -> void:
+		if strength <= 0.02:
+			return
+		var col := Color(0.98, 0.84, 0.36, strength * 0.72) if pinned else Color(0.32, 0.94, 1.0, strength * 0.62)
+		var m := 10.0
+		var arm := 18.0
+		var w := view_size.x
+		var h := view_size.y
+		for c in [
+			[Vector2(m, m), Vector2(1, 0), Vector2(0, 1)],
+			[Vector2(w - m, m), Vector2(-1, 0), Vector2(0, 1)],
+			[Vector2(m, h - m), Vector2(1, 0), Vector2(0, -1)],
+			[Vector2(w - m, h - m), Vector2(-1, 0), Vector2(0, -1)],
+		]:
+			var p: Vector2 = c[0]
+			draw_line(p, p + (c[1] as Vector2) * arm, col, 2.0)
+			draw_line(p, p + (c[2] as Vector2) * arm, col, 2.0)
 var revision := 0
 var c_pressed := -1
 var closing := false
@@ -89,6 +120,9 @@ func _ready() -> void:
 	player.room_reset_requested.connect(_reset_requested)
 	hud.player = player
 	_setup_crt_post()
+	_pan_viewfinder = PanViewfinder.new()
+	_pan_viewfinder.name = "CameraPanViewfinder"
+	hud.add_child(_pan_viewfinder)
 	minimap = Minimap.new()
 	add_child(minimap)
 	minimap.setup(self)
@@ -242,6 +276,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	player.set_physics_process(true)
 	camera.limit_left = 0
 	camera.limit_top = 0
+	reset_camera_pan()
 	_apply_camera_bounds()
 	_update_camera(true)
 	minimap._sync()
@@ -301,6 +336,10 @@ func shake_camera(strength := 2.4, duration := 0.12) -> void:
 		shake_duration = maxf(0.01, duration)
 		shake_left = duration
 
+func kick_camera(dir: Vector2, px := 3.2) -> void:
+	if dir.length() > 0.05:
+		kick_offset = (kick_offset + dir.normalized() * px).limit_length(6.5)
+
 func effective_camera_mode() -> String:
 	var mode := "auto"
 	if camera_override_index > 0:
@@ -323,6 +362,93 @@ func _apply_camera_bounds() -> void:
 	camera.limit_right = maxi(ceili(float(source.size.x) / z), int(room.level.pxWid))
 	camera.limit_bottom = maxi(ceili(float(source.size.y) / z), int(room.level.pxHei))
 
+func reset_camera_pan() -> void:
+	camera_pan_offset = Vector2.ZERO
+	_pan_target = Vector2.ZERO
+	camera_pan_pinned = false
+	_pan_peek_hold = 0.0
+	_pan_peeking = false
+	_pan_rmb_drag = false
+	if is_instance_valid(player):
+		player.camera_pan_locked = false
+
+func set_camera_pan_target(offset: Vector2, pin := false) -> void:
+	_pan_target = offset
+	camera_pan_pinned = pin
+	if pin:
+		_pan_peeking = false
+		if is_instance_valid(player):
+			player.camera_pan_locked = false
+
+func camera_world_rect() -> Rect2:
+	if room == null or not room.level.has("pxWid"):
+		return Rect2(0, 0, 512, 288)
+	var z: float = maxf(0.1, camera.zoom.x)
+	var vw := float(source.size.x) / z
+	var vh := float(source.size.y) / z
+	var rw := maxf(vw, float(room.level.pxWid))
+	var rh := maxf(vh, float(room.level.pxHei))
+	var cx := clampf(camera.position.x, vw * 0.5, rw - vw * 0.5)
+	var cy := clampf(camera.position.y, vh * 0.5, rh - vh * 0.5)
+	return Rect2(cx - vw * 0.5, cy - vh * 0.5, vw, vh)
+
+func _update_camera_pan(dt: float) -> void:
+	if room == null or not is_instance_valid(player) or not room.level.has("pxWid"):
+		return
+	var z: float = maxf(0.1, camera.zoom.x)
+	var vw := float(source.size.x) / z
+	var vh := float(source.size.y) / z
+	var rw := float(room.level.pxWid)
+	var rh := float(room.level.pxHei)
+	var can_pan_x := rw > vw + 1.0
+	var can_pan_y := rh > vh + 1.0
+	if not can_pan_x and not can_pan_y:
+		if camera_pan_offset != Vector2.ZERO:
+			reset_camera_pan()
+		return
+	# 1. 手柄右摇杆随时平滑移镜（不打断左摇杆控制角色/替身）
+	var rx := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	var ry := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	var stick_active := absf(rx) > 0.25 or absf(ry) > 0.25
+	if stick_active:
+		_pan_target += Vector2(rx if absf(rx) > 0.25 else 0.0, ry if absf(ry) > 0.25 else 0.0) * 260.0 * dt
+	# 2. 纯键盘不明说二段探头：静止站定按住 W/S 0.32s 进入移镜态，按 WASD 自由滑出视野；按 Q 钉住镜头即可控替身！
+	var held_w := Input.is_physical_key_pressed(KEY_W)
+	var held_s := Input.is_physical_key_pressed(KEY_S)
+	var held_a := Input.is_physical_key_pressed(KEY_A)
+	var held_d := Input.is_physical_key_pressed(KEY_D)
+	if not camera_pan_pinned and not _pan_rmb_drag:
+		var still_ground: bool = player.is_on_floor() and absf(player.velocity.x) < 8.0 and not player._hat
+		if not _pan_peeking:
+			if still_ground and (held_w or held_s) and not held_a and not held_d:
+				_pan_peek_hold += dt
+				if _pan_peek_hold >= 0.32:
+					_pan_peeking = true
+					player.camera_pan_locked = true
+			else:
+				_pan_peek_hold = 0.0
+		else:
+			var kx := float(int(held_d) - int(held_a))
+			var ky := float(int(held_s) - int(held_w))
+			if kx == 0.0 and ky == 0.0:
+				_pan_peeking = false
+				_pan_peek_hold = 0.0
+				player.camera_pan_locked = false
+			else:
+				_pan_target += Vector2(kx, ky).normalized() * 250.0 * dt
+	if not _pan_peeking and not _pan_rmb_drag and not stick_active and not camera_pan_pinned:
+		_pan_target = _pan_target.lerp(Vector2.ZERO, minf(1.0, dt * 10.0))
+		if _pan_target.length() < 0.8:
+			_pan_target = Vector2.ZERO
+	_pan_target.x = clampf(_pan_target.x, -rw, rw) if can_pan_x else 0.0
+	_pan_target.y = clampf(_pan_target.y, -rh, rh) if can_pan_y else 0.0
+	camera_pan_offset = camera_pan_offset.lerp(_pan_target, minf(1.0, dt * 12.0))
+	if _pan_viewfinder != null:
+		_pan_viewfinder.view_size = Vector2(get_viewport().get_visible_rect().size)
+		_pan_viewfinder.pinned = camera_pan_pinned
+		_pan_viewfinder.strength = clampf((camera_pan_offset.length() - 6.0) / 36.0, 0.0, 1.0)
+		_pan_viewfinder.queue_redraw()
+
 func _update_camera(immediate := false) -> void:
 	if room == null or not is_instance_valid(player) or not room.level.has("pxWid"):
 		return
@@ -332,9 +458,10 @@ func _update_camera(immediate := false) -> void:
 	var rw := float(room.level.pxWid)
 	var rh := float(room.level.pxHei)
 	var mode := effective_camera_mode()
+	var base_pos := Vector2.ZERO
 	if mode == "lock":
 		camera.position_smoothing_enabled = false
-		camera.position = Vector2(rw * 0.5, rh * 0.5)
+		base_pos = Vector2(rw * 0.5, rh * 0.5)
 	elif mode == "snap":
 		# Öoo-style integer screen-grid hard cut with y-1 bias to avoid edge flicker.
 		camera.position_smoothing_enabled = false
@@ -344,14 +471,23 @@ func _update_camera(immediate := false) -> void:
 		var sy := clampi(floori(maxf(0.0, player.position.y - 1.0) / float(sh)) * sh, 0, maxi(0, int(room.level.pxHei) - sh))
 		var cx := rw * 0.5 if rw <= float(sw) else float(sx) + float(sw) * 0.5
 		var cy := rh * 0.5 if rh <= float(sh) else float(sy) + float(sh) * 0.5
-		camera.position = Vector2(cx, cy)
+		base_pos = Vector2(cx, cy)
 	else:
-		camera.position = player.position
-		camera.position_smoothing_enabled = not immediate
+		base_pos = player.position
+		camera.position_smoothing_enabled = not immediate and camera_pan_offset.length() < 1.0
 		camera.position_smoothing_speed = 9.0
-	if immediate or mode != "follow":
+	if camera_pan_offset.length() >= 0.5:
+		var max_cx := maxf(vw * 0.5, rw - vw * 0.5)
+		var max_cy := maxf(vh * 0.5, rh - vh * 0.5)
+		var raw_pos := base_pos + camera_pan_offset
+		camera.position = Vector2(clampf(raw_pos.x, vw * 0.5, max_cx), clampf(raw_pos.y, vh * 0.5, max_cy))
 		camera.reset_smoothing()
 		camera.force_update_scroll()
+	else:
+		camera.position = base_pos
+		if immediate or mode != "follow":
+			camera.reset_smoothing()
+			camera.force_update_scroll()
 
 func mount_shader(id: int) -> void:
 	var mat := ShaderMaterial.new()
@@ -385,15 +521,22 @@ func mount_shader(id: int) -> void:
 		picture.material = mat
 
 func _process(dt: float) -> void:
+	_update_camera_pan(dt)
 	_update_camera(false)
 	minimap._process(dt)
+	var cam_ofs := Vector2.ZERO
+	if kick_offset.length_squared() > 0.04:
+		cam_ofs += kick_offset.round()
+		kick_offset = kick_offset.lerp(Vector2.ZERO, minf(1.0, dt * 20.0))
+	else:
+		kick_offset = Vector2.ZERO
 	if shake_left > 0.0:
 		shake_left = maxf(0.0, shake_left - dt)
 		var decay := shake_left / maxf(0.01, shake_duration)
 		var amp := shake_strength * decay
-		camera.offset = Vector2(randf_range(-amp, amp), randf_range(-amp, amp))
-	elif camera.offset != Vector2.ZERO:
-		camera.offset = Vector2.ZERO
+		cam_ofs += Vector2(randf_range(-amp, amp), randf_range(-amp, amp))
+	if camera.offset != cam_ofs:
+		camera.offset = cam_ofs
 	if crt_mat != null:
 		var g := 0.0
 		if crt_glitch_left > 0.0:
@@ -461,6 +604,7 @@ func _reset_progress() -> void:
 	_was_revealed = false
 	crt_glitch_left = 0.0
 	shake_left = 0.0
+	kick_offset = Vector2.ZERO
 	camera.offset = Vector2.ZERO
 	hud.orange_lit = false
 	hud.special_count = 0
@@ -603,6 +747,24 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("pause_game"):
 			picker.close_picker()
 			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.keycode == KEY_Q and event.pressed and not event.echo and not get_tree().paused:
+		if camera_pan_pinned:
+			reset_camera_pan()
+		elif camera_pan_offset.length() > 8.0 or _pan_peeking:
+			camera_pan_pinned = true
+			_pan_peeking = false
+			player.camera_pan_locked = false
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not get_tree().paused:
+		_pan_rmb_drag = event.pressed
+		if event.pressed:
+			camera_pan_pinned = false
+		return
+	if event is InputEventMouseMotion and _pan_rmb_drag and not get_tree().paused:
+		var z_drag: float = maxf(0.1, camera.zoom.x)
+		_pan_target += event.relative * (1.15 / z_drag)
 		return
 	if event is InputEventKey and event.keycode == KEY_M and event.pressed and not event.echo and not get_tree().paused:
 		minimap.toggle()

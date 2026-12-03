@@ -9,6 +9,7 @@ signal slipped
 signal died
 signal respawned_at_altar
 const FX := preload("res://scripts/pixel_fx.gd")
+const ShrimpFX := preload("res://scripts/shrimp_recoil_fx.gd")
 const BASE := preload("res://assets/sprites/hippo_base_sheet.tres")
 const PUFFER := preload("res://assets/sprites/hippo_puffer_sheet.tres")
 const OCTO := preload("res://assets/sprites/octopus_hat_cling_sheet.tres")
@@ -57,6 +58,11 @@ var mouse_aim := false
 var twin_stick_arrows := true
 var reverse_dash_aim := false
 var puffer_can_walk := false
+var camera_pan_locked := false
+var mimic_move_x := 0
+var mimic_jump_seq := 0
+var mimic_shot_seq := 0
+var mimic_shot_dir := Vector2.ZERO
 
 var cfg: Dictionary
 var tile: float
@@ -109,6 +115,16 @@ var _aim_lock := false
 var _aim_indicator_dir := Vector2.ZERO
 var _aim_indicator_left := 0.0
 var _aim_reticle: AimReticle
+var _recoil_total_px := 0.0
+var _pulse_total := 0
+var _shrimp_rising := false
+var _air_hang_left := 0.0
+var _jump_held_phys := false
+var _normal_jump_rising := false
+var _shot_buffer := 0.0
+var _buffered_aim := Vector2.ZERO
+var _peak_fall_vy := 0.0
+var _prev_walk_x := 0
 
 class AimReticle extends Node2D:
 	var dir := Vector2.ZERO
@@ -139,6 +155,14 @@ func _ready() -> void:
 		return
 	cfg = parsed
 	cfg.octopus.cling_speed = 4.4
+	cfg.movement.fall_gravity_mult = 1.38
+	cfg.movement.apex_hang_mult = 0.82
+	cfg.movement.jump_cut_mult = 2.4
+	cfg.shrimp.hitstop_frames = 4
+	cfg.shrimp.air_hitstop_frames = 2
+	cfg.shrimp.recoil_gravity_mult = 1.58
+	cfg.shrimp.recoil_decay = 0.72
+	cfg.shrimp.air_hang_seconds = 0.11
 	tile = float(cfg.tile_px)
 	if Engine.physics_ticks_per_second != int(cfg.simulation_hz):
 		push_warning("请将项目 Physics Ticks per Second 设为 %d" % int(cfg.simulation_hz))
@@ -177,6 +201,11 @@ func _ready() -> void:
 func handle_action(event: InputEvent) -> void:
 	if event.is_action_pressed("wr_jump"):
 		_jump_requested = true
+		if event is InputEventKey or event is InputEventJoypadButton:
+			_jump_held_phys = true
+	elif event.is_action_released("wr_jump"):
+		if event is InputEventKey or event is InputEventJoypadButton:
+			_jump_held_phys = false
 	elif event.is_action_pressed("wr_inflate") and not (event is InputEventKey and event.physical_keycode == KEY_C):
 		_toggle_requested = true
 	elif event.is_action_pressed("wr_reset"):
@@ -231,11 +260,23 @@ func _physics_process(dt: float) -> void:
 		reset_room()
 		return
 	if _hitstop > 0:
+		if _carry_box != null and not Input.is_action_pressed("wr_cling"):
+			_hat = false
+			_carry_box = null
+		_poll_arrow_fire(dt)
+		if _shot_aim != Vector2.ZERO:
+			_buffered_aim = _shot_aim
+			_shot_buffer = 0.11
+			_shot_aim = Vector2.ZERO
+		if not Input.is_action_pressed("wr_cling"):
+			_hat = false
+			_carry_box = null
 		_hitstop -= 1
 		return
 	_cooldown = maxi(0, _cooldown - 1)
 	_release_left = maxf(0.0, _release_left - dt)
 	_invulnerable = maxf(0.0, _invulnerable - dt)
+	_air_hang_left = maxf(0.0, _air_hang_left - dt)
 	if _toggle_requested and puffer_unlocked:
 		_try_toggle()
 	var move_v := _read_move_vec()
@@ -243,6 +284,12 @@ func _physics_process(dt: float) -> void:
 	var y := int(signf(move_v.y))
 	_aim_lock = Input.is_physical_key_pressed(KEY_SHIFT)
 	_poll_arrow_fire(dt)
+	if _shot_aim != Vector2.ZERO:
+		_buffered_aim = _shot_aim
+		_shot_buffer = 0.11
+		_shot_aim = Vector2.ZERO
+	else:
+		_shot_buffer = maxf(0.0, _shot_buffer - dt)
 	_recoil_protect_left = maxf(0.0, _recoil_protect_left - dt)
 	if x != _recoil_protect_dir:
 		_recoil_protect_left = 0.0
@@ -255,7 +302,7 @@ func _physics_process(dt: float) -> void:
 		facing = x
 	pose_time = maxf(0.0, pose_time - dt)
 	foot_clock = maxf(0.0, foot_clock - dt)
-	_squash = _squash.lerp(Vector2.ONE, minf(1.0, dt * 15.0))
+	_squash = _squash.lerp(Vector2.ONE, minf(1.0, dt * 16.0))
 	_aura_pulse = maxf(0.0, _aura_pulse - dt * 3.5)
 	_aim_indicator_left = maxf(0.0, _aim_indicator_left - dt)
 	moving_crate = false
@@ -263,25 +310,42 @@ func _physics_process(dt: float) -> void:
 	_track_float(water)
 	_update_grip()
 	var fired := false
-	if _shot_aim != Vector2.ZERO and shrimp_unlocked and _cooldown == 0:
-		fired = _fire(_shot_aim, water != null, dt)
-	coyote = 0.09 if is_on_floor() and velocity.y >= 0.0 else maxf(0.0, coyote - dt)
-	buffer = 0.12 if _jump_requested else maxf(0.0, buffer - dt)
-	var jump := buffer > 0.0 and not fired
+	if _shot_buffer > 0.0 and _buffered_aim != Vector2.ZERO and shrimp_unlocked and _cooldown == 0 and not camera_pan_locked:
+		var shot_vec := _buffered_aim
+		_shot_buffer = 0.0
+		_buffered_aim = Vector2.ZERO
+		fired = _fire(shot_vec, water != null, dt)
+		if fired:
+			mimic_shot_seq += 1
+			mimic_shot_dir = shot_vec
+	coyote = 0.11 if is_on_floor() and velocity.y >= 0.0 else maxf(0.0, coyote - dt)
+	buffer = 0.14 if (_jump_requested and not camera_pan_locked) else maxf(0.0, buffer - dt)
+	var jump := buffer > 0.0 and not fired and not camera_pan_locked
+	if jump and coyote > 0.0 and not (water != null and inflated):
+		mimic_jump_seq += 1
 	_clear_input()
 	_update_aim_reticle(x, y)
 	_update_visual()
-	if _hitstop > 0:
-		_hitstop -= 1 # 开火这帧算第一帧顿帧。
-		return
 	var grounded := is_on_floor()
-	var eff_x := 0 if (_aim_lock and grounded) or (_recoil_protect_left > 0.0 and x == _recoil_protect_dir) else x
-	_move_player(eff_x, y, jump, water, dt)
+	if not grounded:
+		_peak_fall_vy = maxf(_peak_fall_vy, velocity.y)
+	else:
+		_peak_fall_vy = 0.0
+	var eff_x := 0 if camera_pan_locked or (_aim_lock and grounded) or (_recoil_protect_left > 0.0 and x == _recoil_protect_dir) else x
+	if grounded and eff_x != 0 and eff_x != _prev_walk_x and _squash.distance_to(Vector2.ONE) < 0.06:
+		_squash = Vector2(1.09, 0.93)
+	_prev_walk_x = eff_x
+	mimic_move_x = eff_x
+	_move_player(eff_x, 0 if camera_pan_locked else y, jump, water, dt)
 	if not grounded and is_on_floor():
-		sound("hippo_land")
-		_pose(&"landing", 0.08)
-		_squash = Vector2(1.24, 0.78)
-		_spawn_dust(global_position, 5, water != null)
+		var heavy_land := _peak_fall_vy > 14.5 * tile
+		sound("hippo_land", 2.0 if heavy_land else 0.0)
+		_pose(&"landing", 0.11 if heavy_land else 0.08)
+		_squash = Vector2(1.34, 0.70) if heavy_land else Vector2(1.20, 0.82)
+		_spawn_dust(global_position, 8 if heavy_land else 4, water != null)
+		if heavy_land:
+			_kick_cam(Vector2.DOWN, 1.8)
+		_peak_fall_vy = 0.0
 	if is_on_floor() and x != 0 and foot_clock <= 0.0:
 		var floor_hit := _ray(Vector2.DOWN, 0.15)
 		var steps := "hippo_step_bone" if _material(floor_hit)[0] else "hippo_step_flesh"
@@ -405,9 +469,19 @@ func _update_grip() -> void:
 var last_cling := Vector2.ZERO
 
 func _launch_speed(height: float, dt: float) -> float:
-	var g := float(cfg.movement.gravity)
+	return _launch_speed_g(height, float(cfg.movement.gravity), dt)
+
+func _launch_speed_g(height: float, g: float, dt: float) -> float:
 	var correction := g * dt * 0.5
 	return correction + sqrt(2.0 * g * height + correction * correction)
+
+func _recoil_step_vx(total_px: float, step_idx: int, total_steps: int, decay: float, dt: float) -> float:
+	if total_steps <= 1 or decay >= 0.995:
+		return total_px / (float(maxi(1, total_steps)) * dt)
+	var d := clampf(decay, 0.45, 0.995)
+	var weight_sum := (1.0 - pow(d, float(total_steps))) / (1.0 - d)
+	var weight := pow(d, float(step_idx)) / weight_sum
+	return (total_px * weight) / dt
 
 func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	var hit := _ray(aim, float(cfg.shrimp.reach_tiles))
@@ -420,16 +494,25 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	observed.emit("shrimp_shot", {"surface":surface, "wet":wet, "recoil":hard or (target == null and air_shot_ready)})
 	var impact: Vector2 = hit.get("position", _center() + aim * tile * 2.5)
 	var cue := "shrimp_shoot_water" if wet else "shrimp_shoot_air"
+	var trim_db := 0.0 if wet else 3.5
 	if target != null:
 		cue = "shrimp_shoot_hard" if hard else "shrimp_shoot_soft_muffled"
-	sound(cue)
-	_flash(&"claw_flash", _center() + aim * tile * 0.5, aim)
+		trim_db = 1.5 if hard else 1.0
+	sound(cue, trim_db)
+	var muzzle := _center() + aim * tile * 0.5
+	_flash(&"claw_flash", muzzle, aim)
 	_flash(&"ring_solid" if hard else &"ring_air", impact, aim)
 	if target != null:
 		FX.play(room_root, &"shrimp_hard_hitstop" if hard else &"shrimp_soft_muffle", impact).modulate.a = 1.0
+		ShrimpFX.spawn(room_root, muzzle, impact, aim, ShrimpFX.Mode.HARD if hard else ShrimpFX.Mode.SOFT)
+	elif air_shot_ready:
+		ShrimpFX.spawn(room_root, muzzle, impact, aim, ShrimpFX.Mode.AIR)
 	shot_impact.emit(target, impact)
 	_cooldown = int(cfg.shrimp.cooldown_frames)
 	if (target != null and not hard) or (target == null and not air_shot_ready):
+		if target != null:
+			_squash = Vector2(0.90, 1.10) if absf(aim.y) >= absf(aim.x) else Vector2(1.10, 0.90)
+			_shake(1.1, 0.05)
 		shot_fired.emit(aim, target, false)
 		return false
 	if not hard:
@@ -440,21 +523,39 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	if wet:
 		distance *= float(cfg.water.recoil_scale)
 	var recoil := -aim
+	_normal_jump_rising = false
 	if not is_zero_approx(recoil.y):
-		velocity.y = recoil.y * _launch_speed(distance, dt) * tile
-	_pulse_left = int(cfg.shrimp.pulse_frames)
-	_pulse_vx = recoil.x * distance * tile / (_pulse_left * dt)
+		if recoil.y < 0.0 and not wet and not inflated:
+			var g_boost := float(cfg.movement.gravity) * float(cfg.shrimp.get("recoil_gravity_mult", 1.58))
+			velocity.y = recoil.y * _launch_speed_g(distance, g_boost, dt) * tile
+			_shrimp_rising = true
+		else:
+			velocity.y = recoil.y * _launch_speed(distance, dt) * tile
+			_shrimp_rising = false
+	elif not inflated and not wet:
+		# 水平虾炮：刹住下坠并给短暂滞空托举窗，打出干脆利落的水平空化横冲（贴地滑出悬崖边缘同样不塌腰）
+		velocity.y = minf(velocity.y * 0.18, 12.0)
+		_air_hang_left = float(cfg.shrimp.get("air_hang_seconds", 0.11))
+		_shrimp_rising = false
+	_pulse_total = maxi(1, int(cfg.shrimp.pulse_frames))
+	_pulse_left = _pulse_total
+	_recoil_total_px = recoil.x * distance * tile
+	_pulse_vx = _recoil_total_px / (float(_pulse_total) * dt)
 	if not is_zero_approx(_pulse_vx):
 		_recoil_protect_dir = -int(signf(_pulse_vx))
 		_recoil_protect_left = 0.16
-	_hitstop = int(cfg.shrimp.hitstop_frames) if hard else 0
+	var carrying_crate := _grip != null and _hat and _boxes.has(_grip)
+	_hitstop = 0 if carrying_crate else (int(cfg.shrimp.hitstop_frames) if hard else int(cfg.shrimp.get("air_hitstop_frames", 2)))
 	_aura_pulse = 1.0
-	_squash = Vector2(0.82, 1.24) if absf(aim.y) >= absf(aim.x) else Vector2(1.22, 0.82)
+	_squash = Vector2(0.72, 1.34) if absf(aim.y) >= absf(aim.x) else Vector2(1.34, 0.72)
 	if hard:
-		_impact_flash(2, _hitstop)
-		_shake(2.6, 0.13)
+		_impact_flash(2, maxi(2, _hitstop))
+		_kick_cam(aim, 4.6)
+		_shake(2.8, 0.14)
 	else:
-		_shake(1.0, 0.07)
+		_impact_flash(1, 2)
+		_kick_cam(aim, 3.0)
+		_shake(1.6, 0.09)
 	if _grip != null and _hat:
 		if _is_heavy(_grip):
 			# K17：只接受已获反冲的八向射击。单独长按仍保持重门/栓的碰撞。
@@ -510,18 +611,25 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			velocity.x = x * speed * tile
 		_transport_vx = 0.0
 		if _pulse_left > 0:
-			velocity.x += _pulse_vx
+			var step_idx := maxi(0, _pulse_total - _pulse_left)
+			var cur_pulse_vx := _pulse_vx if (inflated or _carry_box != null) else _recoil_step_vx(_recoil_total_px, step_idx, _pulse_total, float(cfg.shrimp.get("recoil_decay", 0.72)), dt)
+			velocity.x += cur_pulse_vx
 			_pulse_left -= 1
 			# 最后一拍将反冲交给空中惯性，下一拍从当前速度自然衰减。
 			if not gliding or _pulse_left > 0:
-				_transport_vx = _pulse_vx
+				_transport_vx = cur_pulse_vx
 		if jump and coyote > 0.0 and not (wet and inflated):
 			coyote = 0.0
 			buffer = 0.0
-			sound("hippo_jump")
+			sound("hippo_jump", 1.0)
 			velocity.y = -float(cfg.water.jump_speed if wet else cfg.movement.jump_speed) * tile
-			_squash = Vector2(0.82, 1.22)
-			_spawn_dust(global_position, 3, wet)
+			_normal_jump_rising = _jump_held_phys and not wet
+			_shrimp_rising = false
+			_squash = Vector2(0.76, 1.28)
+			_spawn_dust(global_position, 4, wet)
+		if velocity.y >= 0.0 or wet or inflated:
+			_normal_jump_rising = false
+			_shrimp_rising = false
 		var gravity := float(cfg.movement.gravity)
 		var limit := float(cfg.movement.fall_speed)
 		var damping := 1.0
@@ -532,6 +640,20 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 		elif inflated and velocity.y >= 0.0:
 			gravity = float(cfg.puffer.fall_gravity)
 			limit = float(cfg.puffer.fall_speed)
+		elif not inflated:
+			if _air_hang_left > 0.0:
+				gravity *= 0.30
+			elif _shrimp_rising and velocity.y < 0.0:
+				gravity *= float(cfg.shrimp.get("recoil_gravity_mult", 1.58))
+				if absf(velocity.y) < 2.2 * tile:
+					gravity *= float(cfg.movement.get("apex_hang_mult", 0.82))
+			elif velocity.y < 0.0:
+				if _normal_jump_rising and not _jump_held_phys and velocity.y < -5.5 * tile:
+					gravity *= float(cfg.movement.get("jump_cut_mult", 2.4))
+				elif absf(velocity.y) < 2.2 * tile:
+					gravity *= float(cfg.movement.get("apex_hang_mult", 0.82))
+			elif velocity.y > 0.0:
+				gravity *= float(cfg.movement.get("fall_gravity_mult", 1.38))
 		velocity.y = minf(limit * tile, (velocity.y + gravity * tile * dt) * damping)
 		if x != 0 and not inflated and _pulse_left == 0 and is_on_floor() and _carry_box == null:
 			_push_box(signf(velocity.x), absf(velocity.x) * dt)
@@ -847,7 +969,16 @@ func _respawn_at(feet: Vector2) -> void:
 	_inside_altar = null
 	_inside_acid = false
 	_pulse_left = 0
+	_pulse_total = 0
+	_recoil_total_px = 0.0
 	_transport_vx = 0.0
+	_shrimp_rising = false
+	_normal_jump_rising = false
+	_jump_held_phys = false
+	_air_hang_left = 0.0
+	_shot_buffer = 0.0
+	_buffered_aim = Vector2.ZERO
+	_peak_fall_vy = 0.0
 	_hitstop = 0
 	_cooldown = 0
 	_release_left = 0.0
@@ -859,14 +990,14 @@ func _respawn_at(feet: Vector2) -> void:
 	if has_method("reset_physics_interpolation"):
 		call("reset_physics_interpolation")
 
-func sound(id: String) -> void:
-	get_node("/root/AudioManager").effect(id)
+func sound(id: String, trim_db := 0.0) -> void:
+	get_node("/root/AudioManager").effect(id, trim_db)
 
 func _flash(anim: StringName, where: Vector2, aim: Vector2) -> void:
 	var flash := AnimatedSprite2D.new()
 	flash.modulate.a = 1.0
 	flash.sprite_frames = CLAW
-	flash.scale = Vector2.ONE * 0.5
+	flash.scale = Vector2.ONE * (0.72 if anim == &"claw_flash" else 0.62)
 	flash.z_index = 8
 	room_root.add_child(flash)
 	flash.global_position = where
@@ -1070,6 +1201,14 @@ func _shake(strength: float, duration: float) -> void:
 	while n != null:
 		if n.has_method("shake_camera"):
 			n.shake_camera(strength, duration)
+			return
+		n = n.get_parent()
+
+func _kick_cam(dir: Vector2, px: float) -> void:
+	var n: Node = get_parent()
+	while n != null:
+		if n.has_method("kick_camera"):
+			n.kick_camera(dir, px)
 			return
 		n = n.get_parent()
 

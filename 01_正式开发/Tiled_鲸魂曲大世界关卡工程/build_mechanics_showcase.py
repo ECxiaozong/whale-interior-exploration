@@ -421,6 +421,7 @@ def main():
         "M11_轰飞压板骨箱关门挡鲸魂.tmj",
         "M12_不碎光滑硬壁正交矩阵对比关.tmj",
         "M13_蓝眼泪与电水母深海生态展厅.tmj",
+        "M14_移镜窥隙与镜像替身展厅.tmj",
     )]
     if any(p.exists() for p in protected) and "--force-overwrite-custom" not in sys.argv:
         raise SystemExit(

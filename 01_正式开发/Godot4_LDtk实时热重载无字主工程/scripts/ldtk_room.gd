@@ -7,6 +7,7 @@ const Grid := preload("res://scripts/room_grid.gd")
 const FX := preload("res://scripts/pixel_fx.gd")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const BiolumArt := preload("res://scripts/biolum_art.gd")
+const CamPuzzle := preload("res://scripts/camera_puzzle_fx.gd")
 const CavernDecor := preload("res://scripts/cavern_decor.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const WaterFX := preload("res://scripts/interactive_water.gd")
@@ -247,14 +248,14 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	for tiles in [grid.terrain, grid.fluids]:
 		if tiles.get_parent() == null:
 			grid.add_child(tiles)
-	cavern_decor = CavernDecor.new()
-	cavern_decor.setup(grid, player, int(settings.act), Vector2(float(data.pxWid), float(data.pxHei)))
-	add_child(cavern_decor)
 	if not grid.water_pools.is_empty():
 		grid.fluids.modulate.a = 0.20
 		water_fx = WaterFX.new()
 		water_fx.setup(grid.water_pools, player)
 		add_child(water_fx)
+	cavern_decor = CavernDecor.new()
+	cavern_decor.setup(grid, player, int(settings.act), Vector2(float(data.pxWid), float(data.pxHei)), self)
+	add_child(cavern_decor)
 	atmosphere = Atmosphere.new()
 	atmosphere.setup(self, player, int(settings.act), bool(settings.dark_room), Vector2(float(data.pxWid), float(data.pxHei)))
 	add_child(atmosphere)
@@ -308,6 +309,19 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 				node.add_child(art)
 		"AnglerLure":
 			node = AnglerLureNode.new()
+		"GazeEye":
+			var eye_node := CamPuzzle.GazeEyeNode.new()
+			eye_node.configure(str(f.get("channel", "")), float(f.get("gaze_seconds", 0.50)))
+			eye_node.gaze_activated.connect(_on_gaze_activated)
+			node = eye_node
+		"ShyGate":
+			var sgate := CamPuzzle.ShyGateNode.new()
+			sgate.configure(size)
+			node = sgate
+		"EchoMimic":
+			var mimic := CamPuzzle.EchoMimicNode.new()
+			mimic.configure(player, self, bool(f.get("invert_x", false)))
+			node = mimic
 		_:
 			node = Area2D.new()
 	node.name = kind + "_" + str(e.iid)
@@ -758,6 +772,16 @@ func _physics_process(dt: float) -> void:
 			var tip: Vector2 = (lure as AnglerLureNode).bulb_world_pos()
 			if tip.distance_to(hull.get_center()) < 16.0 and absf(player.velocity.x) > 10.0:
 				(lure as AnglerLureNode).kick(clampf(player.velocity.x * 0.015, -2.2, 2.2))
+	var main_scene := get_tree().current_scene
+	if main_scene != null and main_scene.has_method("camera_world_rect"):
+		var cam_rect: Rect2 = main_scene.camera_world_rect()
+		var cam_panned: bool = (main_scene.camera_pan_offset as Vector2).length() > 16.0
+		for eye in by_kind.get("GazeEye", []):
+			if is_instance_valid(eye):
+				(eye as CamPuzzle.GazeEyeNode).tick_gaze(cam_rect, cam_panned, dt)
+		for sgate in by_kind.get("ShyGate", []):
+			if is_instance_valid(sgate):
+				(sgate as CamPuzzle.ShyGateNode).tick_visibility(cam_rect, player)
 	if not revealed and int(settings.mirror_y) >= 0 and player.position.y >= float(settings.mirror_y):
 		reveal()
 	for spirit in by_kind.get("Spirit",[]):
@@ -817,12 +841,19 @@ func _momentary_gate(gate: StaticBody2D) -> bool:
 	return int(fields.requires_plates) > 0 and (timed_plate_targets.has("gate:" + str(gate.get_meta("iid")))
 		or timed_plate_targets.has("channel:" + str(fields.channel)))
 
+func _on_gaze_activated(ch: String) -> void:
+	if ch.is_empty():
+		return
+	channels[ch] = true
+	_unlock_channel(ch)
+	player.sound("altar_save_chime")
+
 func update_gates(dt := 0.0) -> void:
 	var counts := {}
 	for plate in by_kind.get("Plate",[]):
 		var pressed := false
 		for body in plate.get_overlapping_bodies():
-			if body == player or body.is_in_group("bone_box"):
+			if body == player or body.is_in_group("bone_box") or body.is_in_group("echo_mimic"):
 				pressed = true
 				break
 		var f: Dictionary = plate.get_meta("fields")
