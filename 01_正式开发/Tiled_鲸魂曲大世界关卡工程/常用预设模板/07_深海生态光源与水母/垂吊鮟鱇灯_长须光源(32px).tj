@@ -1,0 +1,21 @@
+{
+  "type": "template",
+  "object": {
+    "name": "垂吊鮟鱇灯(长须)",
+    "type": "AnglerLure",
+    "class": "垂吊鮟鱇灯",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "stalk_px",
+        "type": "float",
+        "value": 32.0
+      }
+    ]
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/机关道具.tsj"
+  }
+}

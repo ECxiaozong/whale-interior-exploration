@@ -42,7 +42,8 @@ ENTITY_FIELDS = {
     "AbyssalEye": "radius_px", "WhaleGhostTrigger": "speed", "HoldoutGate": "animal",
     "MirrorBridge": "width_tiles", "PurpleCandle": "channel",
 }
-TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "DecorProp": "sprite", "LoosePlug": "", "SpecialOrange": "orange_id variant"}
+TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "DecorProp": "sprite", "LoosePlug": "", "SpecialOrange": "orange_id variant",
+                       "ElectricJelly": "axis range_px speed", "AnglerLure": "stalk_px"}
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
 MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "LDTK_EXTERNAL_HOT_RELOAD_PASS",
            "TILED_HOT_RELOAD_PASS", "TILED_TILE_OBJECT_COORDS_PASS",
@@ -374,6 +375,7 @@ def check_tiled_world(path, required_rooms=()):
         "重锚": "HeavyAnchor", "动物灵": "Spirit", "深渊巨眼": "AbyssalEye", "鲸魂触发": "WhaleGhostTrigger",
         "断后门": "HoldoutGate", "镜中桥": "MirrorBridge", "紫烛": "PurpleCandle",
         "装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
+        "发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
     }
     materials, spawns, exits = {}, {}, []
     cache = {}

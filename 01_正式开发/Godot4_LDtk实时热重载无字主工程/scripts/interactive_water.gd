@@ -1,6 +1,7 @@
 extends Node2D
-## 实时物理交互流体水（1D 浅水弹簧波浪 + 像素折射焦散 + 河马/河豚/虾炮/箱子入水扰动染雾与气泡）。
+## 实时物理交互流体水 + 蓝眼泪夜光藻（静止幽深暗海蓝，入水/游动/河豚/虾炮搅动瞬间爆发明亮海滩蓝荧光与局部水光）。
 
+const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const COL_W := 4.0
 const SPRING_K := 0.048
 const DAMPING := 0.935
@@ -8,13 +9,14 @@ const SPREAD := 0.26
 const MAX_WAVE := 6.5
 
 const PALETTES := {
-	1: { # 清水（深海冷青透亮，保留水下重锚/道具高辨识度）
-		"top": Color(0.14, 0.54, 0.68, 0.36),
-		"deep": Color(0.05, 0.22, 0.34, 0.56),
-		"crest": Color(0.74, 0.97, 1.0, 0.92),
-		"foam": Color(0.92, 1.0, 1.0, 0.96),
-		"caustic": Color(0.48, 0.92, 0.96, 0.34),
-		"bubble": Color(0.78, 0.98, 1.0, 0.75)
+	1: { # 清水（蓝眼泪夜光藻模式：静止幽蓝，扰动爆发梦幻电光海滩蓝！）
+		"top": Color(0.06, 0.28, 0.48, 0.36),
+		"deep": Color(0.03, 0.12, 0.24, 0.56),
+		"crest": Color(0.38, 0.78, 0.96, 0.86),
+		"foam": Color(0.32, 0.96, 1.0, 0.98),
+		"caustic": Color(0.20, 0.82, 1.0, 0.44),
+		"tear_glow": Color(0.18, 0.92, 1.0, 0.88),
+		"bubble": Color(0.45, 0.96, 1.0, 0.88)
 	},
 	2: { # 胃酸（毒绿冒泡荧光）
 		"top": Color(0.36, 0.76, 0.20, 0.62),
@@ -22,6 +24,7 @@ const PALETTES := {
 		"crest": Color(0.84, 1.0, 0.42, 0.96),
 		"foam": Color(0.95, 1.0, 0.72, 0.98),
 		"caustic": Color(0.68, 1.0, 0.34, 0.38),
+		"tear_glow": Color(0.76, 1.0, 0.36, 0.80),
 		"bubble": Color(0.85, 1.0, 0.50, 0.85)
 	},
 	6: { # 镜面水（鲸脑幽紫微光）
@@ -30,6 +33,7 @@ const PALETTES := {
 		"crest": Color(0.84, 0.78, 1.0, 0.94),
 		"foam": Color(0.96, 0.92, 1.0, 0.98),
 		"caustic": Color(0.66, 0.64, 1.0, 0.34),
+		"tear_glow": Color(0.72, 0.70, 1.0, 0.84),
 		"bubble": Color(0.86, 0.82, 1.0, 0.78)
 	}
 }
@@ -40,6 +44,8 @@ var _was_in_pool: Dictionary = {}
 var _was_inflated := false
 var _bubbles: Array[Dictionary] = []
 var _acid_bubble_cd := 0.0
+var _tear_light: PointLight2D = null
+var _tear_energy := 0.0
 
 func setup(pool_defs: Array[Dictionary], hero: Node2D) -> void:
 	name = "InteractiveWater"
@@ -51,9 +57,12 @@ func setup(pool_defs: Array[Dictionary], hero: Node2D) -> void:
 	var mat := CanvasItemMaterial.new()
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_NORMAL
 	material = mat
+	var has_clear := false
 	for def in pool_defs:
 		var rect: Rect2 = def.rect
 		var kind: int = int(def.kind)
+		if kind == 1:
+			has_clear = true
 		var count := maxi(3, int(ceilf(rect.size.x / COL_W)) + 1)
 		var h := PackedFloat32Array()
 		var v := PackedFloat32Array()
@@ -73,6 +82,17 @@ func setup(pool_defs: Array[Dictionary], hero: Node2D) -> void:
 			"dye": d,
 			"phase": fmod(rect.position.x * 0.07 + rect.position.y * 0.03, TAU)
 		})
+	# 蓝眼泪扰动动态点光源：清水受搅动时照亮水池与水底暗物，静止时回落幽暗微蓝。
+	if has_clear:
+		_tear_light = PointLight2D.new()
+		_tear_light.name = "BlueTearsLight"
+		_tear_light.texture = Atmosphere.light_texture()
+		_tear_light.texture_scale = 1.45
+		_tear_light.color = Color("#34e8ff")
+		_tear_light.energy = 0.0
+		_tear_light.blend_mode = Light2D.BLEND_MODE_ADD
+		_tear_light.enabled = false
+		add_child(_tear_light)
 
 func pool_count() -> int:
 	return _pools.size()
@@ -84,7 +104,14 @@ func max_wave_displacement() -> float:
 			best = maxf(best, absf(val))
 	return best
 
-func disturb_at(world_pos: Vector2, impulse: float, radius_px := 18.0, dye_boost := 0.75) -> void:
+func max_biolum_glow() -> float:
+	var best := 0.0
+	for p in _pools:
+		for val: float in p.dye:
+			best = maxf(best, val)
+	return best
+
+func disturb_at(world_pos: Vector2, impulse: float, radius_px := 18.0, dye_boost := 0.85) -> void:
 	for p in _pools:
 		var rect: Rect2 = p.rect
 		if world_pos.x < rect.position.x - radius_px or world_pos.x > rect.end.x + radius_px:
@@ -107,13 +134,17 @@ func _inject_pool(p: Dictionary, world_x: float, impulse: float, radius_px: floa
 			dye[i] = minf(1.0, dye[i] + dye_boost * falloff)
 	p.v = v
 	p.dye = dye
-	if absf(impulse) >= 0.9 and _bubbles.size() < 48:
-		for b in mini(4, int(ceilf(absf(impulse) * 1.4))):
-			var bx := clampf(world_x + randf_range(-8.0, 8.0), rect.position.x + 2.0, rect.end.x - 2.0)
-			var by := minf(rect.end.y - 2.0, rect.position.y + randf_range(4.0, maxf(6.0, rect.size.y * 0.7)))
+	if p.kind == 1 and _tear_light != null and is_instance_valid(_tear_light):
+		_tear_light.position = Vector2(clampf(world_x, rect.position.x + 4.0, rect.end.x - 4.0), rect.position.y + 6.0)
+		_tear_energy = minf(0.95, maxf(_tear_energy, 0.42 + absf(impulse) * 0.22))
+		_tear_light.enabled = true
+	if absf(impulse) >= 0.8 and _bubbles.size() < 56:
+		for b in mini(5, int(ceilf(absf(impulse) * 1.6))):
+			var bx := clampf(world_x + randf_range(-10.0, 10.0), rect.position.x + 2.0, rect.end.x - 2.0)
+			var by := minf(rect.end.y - 2.0, rect.position.y + randf_range(3.0, maxf(6.0, rect.size.y * 0.75)))
 			_bubbles.append({
-				"x": bx, "y": by, "top": rect.position.y + 1.0,
-				"vy": randf_range(-18.0, -32.0), "kind": p.kind, "size": 2.0 if b == 0 else 1.0
+				"x": bx, "y": by, "top": rect.position.y - 1.0,
+				"vy": randf_range(-16.0, -30.0), "kind": p.kind, "size": 2.0 if b == 0 else 1.0
 			})
 
 func _physics_process(dt: float) -> void:
@@ -137,42 +168,43 @@ func _physics_process(dt: float) -> void:
 			var prev: bool = _was_in_pool.get(idx, false)
 			var hx := hero_rect.get_center().x
 			if inside and not prev:
-				# 入水真实激浪！
-				var splash := clampf(hero_vel.y * 0.018, 0.9, 3.8)
-				_inject_pool(p, hx, splash, 18.0, 0.9)
+				var splash := clampf(hero_vel.y * 0.018, 0.95, 3.8)
+				_inject_pool(p, hx, splash, 20.0, 1.0)
 			elif not inside and prev:
-				# 出水拉扯水花
-				_inject_pool(p, hx, -clampf(absf(hero_vel.y) * 0.012, 0.6, 2.4), 14.0, 0.65)
+				_inject_pool(p, hx, -clampf(absf(hero_vel.y) * 0.012, 0.65, 2.4), 16.0, 0.78)
 			elif inside:
-				# 水中游动持续尾流 + 河豚膨胀浮力冲击波
-				if absf(hero_vel.x) > 12.0:
-					_inject_pool(p, hx, clampf(sin(t * 14.0) * absf(hero_vel.x) * 0.0055, -1.2, 1.2), 12.0, 0.22)
+				if absf(hero_vel.x) > 10.0:
+					_inject_pool(p, hx, clampf(sin(t * 14.0) * absf(hero_vel.x) * 0.0055, -1.2, 1.2), 14.0, 0.34)
 				if hero_inflated and not _was_inflated:
-					_inject_pool(p, hx, -3.2, 26.0, 1.0)
+					_inject_pool(p, hx, -3.2, 28.0, 1.0)
 			_was_in_pool[idx] = inside
 
-		# 1D 弹簧波浪 + 邻居传播 + 染雾耗散
 		var count: int = p.count
 		var h: PackedFloat32Array = p.h
 		var v: PackedFloat32Array = p.v
 		var dye: PackedFloat32Array = p.dye
+		var decay := 0.36 if p.kind == 1 else 0.55 # 蓝眼泪荧光余韵更悠长（~2.5s 温柔熄灭）
 		for i in count:
 			var ambient := sin(t * 2.0 + p.phase + float(i) * 0.42) * 0.014
 			v[i] += -SPRING_K * h[i] + ambient
 			v[i] *= DAMPING
 			h[i] = clampf(h[i] + v[i], -MAX_WAVE, MAX_WAVE)
-			dye[i] = maxf(0.0, dye[i] - dt * 0.55)
+			dye[i] = maxf(0.0, dye[i] - dt * decay)
 		for _pass in 3:
 			for i in count:
 				if i > 0:
 					var dl := SPREAD * (h[i] - h[i - 1])
 					v[i - 1] += dl
 					h[i - 1] = clampf(h[i - 1] + dl * 0.22, -MAX_WAVE, MAX_WAVE)
+					# 蓝眼泪荧光随水波向邻格缓慢扩散
+					if p.kind == 1 and dye[i] > dye[i - 1]:
+						dye[i - 1] = lerpf(dye[i - 1], dye[i], 0.04)
 				if i < count - 1:
 					var dr := SPREAD * (h[i] - h[i + 1])
 					v[i + 1] += dr
 					h[i + 1] = clampf(h[i + 1] + dr * 0.22, -MAX_WAVE, MAX_WAVE)
-		# 池壁微阻尼，保持真实反射感又不发散
+					if p.kind == 1 and dye[i] > dye[i + 1]:
+						dye[i + 1] = lerpf(dye[i + 1], dye[i], 0.04)
 		h[0] *= 0.82
 		h[count - 1] *= 0.82
 		p.h = h
@@ -180,12 +212,16 @@ func _physics_process(dt: float) -> void:
 		p.dye = dye
 
 	_was_inflated = hero_inflated
-	# 胃酸池周期自发冒气泡
+	if _tear_light != null and is_instance_valid(_tear_light):
+		_tear_energy = maxf(0.0, _tear_energy - dt * 0.48)
+		_tear_light.energy = _tear_energy
+		_tear_light.enabled = _tear_energy > 0.02
+
 	_acid_bubble_cd -= dt
 	if _acid_bubble_cd <= 0.0:
 		_acid_bubble_cd = 0.28
 		for p in _pools:
-			if p.kind == 2 and _bubbles.size() < 48:
+			if p.kind == 2 and _bubbles.size() < 56:
 				var rect: Rect2 = p.rect
 				_bubbles.append({
 					"x": randf_range(rect.position.x + 3.0, rect.end.x - 3.0),
@@ -222,26 +258,31 @@ func _draw() -> void:
 			var top_band := minf(7.0, total_h * 0.45)
 			var agitation := clampf(dye[i] + absf(wave) * 0.16, 0.0, 1.0)
 
-			# 1. 上层透光水体 + 深层压暗水体（像素分阶，立体感十足）
-			var top_col: Color = pal.top.lerp(pal.caustic, agitation * 0.42)
+			# 1. 上层透光水体 + 深层压暗水体（蓝眼泪扰动处瞬间泛起电光海滩蓝！）
+			var top_col: Color = pal.top.lerp(pal.tear_glow, agitation * (0.68 if p.kind == 1 else 0.42))
 			draw_rect(Rect2(x, surf_y, col_w, top_band), top_col)
 			if total_h > top_band:
-				draw_rect(Rect2(x, surf_y + top_band, col_w, total_h - top_band), pal.deep)
+				var deep_col: Color = pal.deep.lerp(pal.caustic, agitation * (0.28 if p.kind == 1 else 0.14))
+				draw_rect(Rect2(x, surf_y + top_band, col_w, total_h - top_band), deep_col)
 
-			# 2. 水下动态焦散与扰动染雾条（像素级水平折射带）
+			# 2. 水下蓝眼泪微尘星点 + 动态焦散条
 			var shim := sin(t * 2.6 + float(i) * 0.65 + p.phase) * 0.5 + 0.5
-			if total_h >= 8.0 and (shim > 0.52 or agitation > 0.25):
+			if total_h >= 7.0 and (shim > 0.50 or agitation > 0.20):
 				var caust_y := surf_y + 3.0 + floorf(shim * minf(6.0, total_h - 6.0))
-				var caust_col: Color = pal.caustic
-				caust_col.a = clampf(caust_col.a * (0.55 + agitation * 1.1), 0.14, 0.72)
+				var caust_col: Color = pal.tear_glow if (p.kind == 1 and agitation > 0.25) else pal.caustic
+				caust_col.a = clampf(caust_col.a * (0.50 + agitation * 1.25), 0.14, 0.85)
 				draw_rect(Rect2(x, caust_y, col_w, 1.0), caust_col)
+			if p.kind == 1 and (agitation > 0.18 or shim > 0.88):
+				# 梦幻海滩蓝眼泪 1px 荧光细菌星点
+				var speck_y := surf_y + 2.0 + floorf(fmod(float(i) * 3.7 + t * 1.4, maxf(2.0, total_h - 4.0)))
+				draw_rect(Rect2(x + float(i % 3), speck_y, 1.0, 1.0), Color(0.55, 0.98, 1.0, clampf(0.45 + agitation * 0.55, 0.0, 1.0)))
 
-			# 3. 锐利 1-2px 亮泡沫波峰线（受激浪处自动变白发亮）
+			# 3. 锐利 1-2px 亮泡沫波峰线（蓝眼泪波峰如电光蓝丝带）
 			var crest_col: Color = pal.crest.lerp(pal.foam, agitation)
 			draw_rect(Rect2(x, surf_y, col_w, 1.0), crest_col)
-			if agitation > 0.28:
-				var under_foam := crest_col
-				under_foam.a *= 0.55
+			if agitation > 0.22:
+				var under_foam: Color = pal.tear_glow
+				under_foam.a = clampf(0.35 + agitation * 0.55, 0.0, 0.90)
 				draw_rect(Rect2(x, surf_y + 1.0, col_w, 1.0), under_foam)
 
 	for b in _bubbles:

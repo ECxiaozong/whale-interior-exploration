@@ -4,7 +4,7 @@
   "width": 32,
   "infinite": false,
   "nextlayerid": 5,
-  "nextobjectid": 8,
+  "nextobjectid": 9,
   "orientation": "orthogonal",
   "renderorder": "right-down",
   "tileheight": 16,
@@ -1443,6 +1443,25 @@
               "name": "direction",
               "type": "string",
               "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "垂吊鮟鱇灯",
+          "type": "AnglerLure",
+          "class": "垂吊鮟鱇灯",
+          "x": 240,
+          "y": 40,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "stalk_px",
+              "type": "float",
+              "value": 26.0
             }
           ]
         }

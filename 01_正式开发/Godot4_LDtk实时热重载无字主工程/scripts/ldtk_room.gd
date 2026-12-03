@@ -6,6 +6,7 @@ const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const FX := preload("res://scripts/pixel_fx.gd")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
+const BiolumArt := preload("res://scripts/biolum_art.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const WaterFX := preload("res://scripts/interactive_water.gd")
 const Ghost := preload("res://scripts/whale_ghost.gd")
@@ -63,6 +64,63 @@ class PropGlow extends Sprite2D:
 	func _process(dt: float) -> void:
 		phase = fmod(phase + dt * 2.2, TAU)
 		modulate.a = 0.88 + 0.12 * sin(phase)
+
+class AnglerLureNode extends Node2D:
+	var stalk_px := 28.0
+	var angle := 0.0
+	var ang_vel := 0.0
+	var phase := 0.0
+	var bulb: Sprite2D
+
+	func configure(length_px: float, glow_tex: ImageTexture, add_mat: CanvasItemMaterial) -> void:
+		stalk_px = clampf(length_px, 12.0, 72.0)
+		phase = fmod(position.x * 0.07 + position.y * 0.03, TAU)
+		z_index = 2
+		var glow := PropGlow.new()
+		glow.name = "Glow"
+		glow.texture = glow_tex
+		glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		glow.material = add_mat
+		glow.self_modulate = Color(0.45, 1.0, 0.90, 0.62)
+		glow.scale = Vector2(36.0, 36.0) / glow_tex.get_size()
+		add_child(glow)
+		bulb = Sprite2D.new()
+		bulb.name = "Art"
+		bulb.texture = BiolumArt.lure_texture()
+		bulb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(bulb)
+		_sync_bulb()
+
+	func kick(impulse: float) -> void:
+		ang_vel = clampf(ang_vel + impulse, -3.5, 3.5)
+
+	func bulb_world_pos() -> Vector2:
+		return position + Vector2(sin(angle) * stalk_px, cos(angle) * stalk_px)
+
+	func _sync_bulb() -> void:
+		var tip := Vector2(roundf(sin(angle) * stalk_px), roundf(cos(angle) * stalk_px))
+		if bulb != null:
+			bulb.position = tip
+		var glow := get_node_or_null("Glow") as Sprite2D
+		if glow != null:
+			glow.position = tip
+
+	func _process(dt: float) -> void:
+		var t := Time.get_ticks_msec() * 0.001
+		var sway := sin(t * 1.35 + phase) * 0.08
+		ang_vel += (-11.0 * (angle - sway) - 2.6 * ang_vel) * dt
+		angle = clampf(angle + ang_vel * dt, -0.75, 0.75)
+		_sync_bulb()
+		queue_redraw()
+
+	func _draw() -> void:
+		var tip := Vector2(sin(angle) * stalk_px, cos(angle) * stalk_px)
+		var steps := maxi(4, int(ceilf(stalk_px / 2.0)))
+		for i in steps:
+			var u := float(i) / float(steps)
+			var bend := sin(u * PI) * angle * stalk_px * 0.22
+			var pt := Vector2(roundf(tip.x * u + bend), roundf(tip.y * u))
+			draw_rect(Rect2(pt, Vector2(1, 2)), Color("#1e4e59") if i < steps - 3 else Color("#4ec9bd"))
 
 # 鲸魂以 Node2D 自行前进。只在配有回落闸的房间约束头部，仍沿用原追逐和受击逻辑。
 class GateAwareGhost extends Ghost:
@@ -242,6 +300,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 				if str(f.sprite).begins_with("mural_"):
 					art.modulate = Color(0.50, 0.62, 0.76, 0.70)
 				node.add_child(art)
+		"AnglerLure":
+			node = AnglerLureNode.new()
 		_:
 			node = Area2D.new()
 	node.name = kind + "_" + str(e.iid)
@@ -288,6 +348,25 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var key := str(variant)
 			if special_collected.has(key) or special_collected.has(str(f.get("orange_id", ""))):
 				mark_special_collected(node)
+		"ElectricJelly":
+			var art := Sprite2D.new()
+			art.name = "Art"
+			art.texture = BiolumArt.jelly_texture(0)
+			art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			node.add_child(art)
+			node.z_index = 2
+			attach_glow(node, "ElectricJelly", size, Color(0.32, 0.88, 1.0, 0.56))
+			node.add_to_group("electric_jelly")
+			node.set_meta("phase", fmod(pos.x * 0.05 + pos.y * 0.03, TAU))
+			node.set_meta("zap_left", 0.0)
+			node.set_meta("knock", Vector2.ZERO)
+		"AnglerLure":
+			if glow_texture == null:
+				attach_glow(node, "AnglerLure", size, Color(0.45, 1.0, 0.90, 0.0))
+				var tmp := node.get_node_or_null("Glow")
+				if tmp != null:
+					tmp.free()
+			(node as AnglerLureNode).configure(float(f.get("stalk_px", 28.0)), glow_texture, additive_material())
 		"Altar":
 			node.add_to_group("altar")
 			var marker := Marker2D.new()
@@ -448,6 +527,19 @@ func on_shot(target: Object, point: Vector2) -> void:
 		atmosphere.pulse_muzzle(point)
 	if water_fx != null:
 		water_fx.disturb_at(point, 2.8, 28.0, 1.0)
+	for lure in by_kind.get("AnglerLure", []):
+		if is_instance_valid(lure):
+			var dist_l := (lure as AnglerLureNode).bulb_world_pos().distance_to(point)
+			if dist_l < 64.0:
+				var sign_dir := 1.0 if (lure as AnglerLureNode).bulb_world_pos().x >= point.x else -1.0
+				(lure as AnglerLureNode).kick(sign_dir * (1.8 - dist_l / 40.0))
+	for jelly in by_kind.get("ElectricJelly", []):
+		if is_instance_valid(jelly) and jelly.position.distance_to(point) < 42.0:
+			var push_dir: Vector2 = ((jelly.position as Vector2) - point).normalized()
+			if push_dir.length() < 0.1:
+				push_dir = Vector2.RIGHT
+			jelly.set_meta("knock", push_dir * 18.0)
+			jelly.set_meta("zap_left", 0.25)
 	if dark_canvas != null:
 		flash_left = FLASH_SECONDS
 		dark_canvas.color = FLASH_AMBIENT
@@ -630,6 +722,34 @@ func _physics_process(dt: float) -> void:
 		return
 	for eye in by_kind.get("AbyssalEye",[]):
 		eye.target = player if eye.position.distance_to(player.position) <= float(eye.get_meta("fields").radius_px) else null
+	for jelly in by_kind.get("ElectricJelly", []):
+		if not is_instance_valid(jelly):
+			continue
+		var jf: Dictionary = jelly.get_meta("fields")
+		var origin: Vector2 = jelly.get_meta("origin")
+		var axis_dir := Vector2.RIGHT if str(jf.get("axis", "y")).to_lower() == "x" else Vector2.UP
+		var span := float(jf.get("range_px", 28.0)) * 0.5
+		var spd := float(jf.get("speed", 1.3))
+		var ph := float(jelly.get_meta("phase", 0.0))
+		var knock: Vector2 = jelly.get_meta("knock", Vector2.ZERO)
+		knock = knock.lerp(Vector2.ZERO, 1.0 - exp(-5.0 * dt))
+		jelly.set_meta("knock", knock)
+		var wave_s := sin(elapsed * spd + ph)
+		jelly.position = origin + axis_dir * (wave_s * span) + knock
+		var zap := maxf(0.0, float(jelly.get_meta("zap_left", 0.0)) - dt)
+		jelly.set_meta("zap_left", zap)
+		var art := jelly.get_node_or_null("Art") as Sprite2D
+		if art != null:
+			var periodic_arc := fmod(elapsed * spd + ph, TAU) > TAU - 0.35
+			if zap > 0.0 or periodic_arc:
+				art.texture = BiolumArt.jelly_texture(2)
+			else:
+				art.texture = BiolumArt.jelly_texture(1 if cos(elapsed * spd + ph) > 0.2 else 0)
+	for lure in by_kind.get("AnglerLure", []):
+		if is_instance_valid(lure):
+			var tip: Vector2 = (lure as AnglerLureNode).bulb_world_pos()
+			if tip.distance_to(hull.get_center()) < 16.0 and absf(player.velocity.x) > 10.0:
+				(lure as AnglerLureNode).kick(clampf(player.velocity.x * 0.015, -2.2, 2.2))
 	if not revealed and int(settings.mirror_y) >= 0 and player.position.y >= float(settings.mirror_y):
 		reveal()
 	for spirit in by_kind.get("Spirit",[]):

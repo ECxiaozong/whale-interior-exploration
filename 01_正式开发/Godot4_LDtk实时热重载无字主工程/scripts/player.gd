@@ -651,6 +651,16 @@ func _process_areas() -> bool:
 		if area.is_in_group("spike_side"):
 			_spike_hit()
 			return true
+		if area.is_in_group("electric_jelly") and area.visible:
+			if _invulnerable <= 0.0:
+				var away := (_center() - area.global_position).normalized()
+				if away.length() < 0.1:
+					away = Vector2(-facing, -0.5).normalized()
+				velocity = away * (tile * 9.5) + Vector2(0.0, -tile * 5.0)
+				area.set_meta("zap_left", 0.30)
+				# 发光电水母无视河豚膨胀减伤，统一扣 1 整心（2 半心）以制约水下河豚。
+				_hurt(2, "electric_jelly", false)
+			return true
 	var altar: Area2D
 	for hit in contacts:
 		var area := hit.collider as Area2D

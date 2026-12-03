@@ -177,6 +177,17 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 			var lt := _spawn_light(decor.position, Color("#73f5e4"), 0.72, 1.35)
 			if lt != null:
 				_prop_lights.append({"node": decor, "light": lt, "base": 0.72, "phase": decor.position.x * 0.04})
+	for lure in by_kind.get("AnglerLure", []):
+		if is_instance_valid(lure):
+			var tip: Vector2 = lure.bulb_world_pos() if lure.has_method("bulb_world_pos") else lure.position
+			var lt := _spawn_light(tip, Color("#9effeb"), 0.78, 1.65)
+			if lt != null:
+				_prop_lights.append({"node": lure, "light": lt, "base": 0.78, "phase": lure.position.x * 0.05, "lure": true})
+	for jelly in by_kind.get("ElectricJelly", []):
+		if is_instance_valid(jelly):
+			var lt := _spawn_light(jelly.position, Color("#5ce6ff"), 0.76, 1.50)
+			if lt != null:
+				_prop_lights.append({"node": jelly, "light": lt, "base": 0.76, "phase": jelly.position.x * 0.05, "jelly": true})
 	for orange in by_kind.get("Orange", []):
 		if is_instance_valid(orange) and orange.visible:
 			var lt := _spawn_light(orange.position, Color("#ffaa66"), 0.45, 0.92)
@@ -270,6 +281,14 @@ func _process(dt: float) -> void:
 			var lit: bool = node.get_meta("lit", false)
 			lt.texture_scale = 1.85 if lit else 0.85
 			lt.energy = (0.92 if lit else 0.26) * (0.92 + 0.08 * sin(t * 4.5 + item.phase))
+		elif item.get("lure", false):
+			lt.position = node.bulb_world_pos() if node.has_method("bulb_world_pos") else node.position
+			lt.energy = item.base * (0.90 + 0.10 * sin(t * 2.4 + item.phase))
+		elif item.get("jelly", false):
+			lt.position = node.position
+			var zapping := float(node.get_meta("zap_left", 0.0)) > 0.0
+			lt.color = Color("#fff399") if zapping else Color("#5ce6ff")
+			lt.energy = (1.05 if zapping else item.base) * (0.88 + 0.12 * sin(t * 3.2 + item.phase))
 		elif item.get("hide_with_node", false):
 			lt.enabled = node.visible
 		else:
