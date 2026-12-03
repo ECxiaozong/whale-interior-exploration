@@ -186,6 +186,7 @@ var fake_cells: Dictionary = {}
 var patterns: Dictionary = {}
 var solids: Array[Rect2] = []
 var acid_bounds: Array[Rect2] = []
+var water_pools: Array[Dictionary] = []
 var _terrain_raw: PackedInt32Array = PackedInt32Array()
 var _terrain_w := 0
 var _terrain_h := 0
@@ -331,6 +332,7 @@ func configure(layer: Dictionary) -> void:
 			if kind in [1,2,6]:
 				zone.add_to_group("water")
 				zone.set_meta("surface_y",-rect.size.y/2)
+				water_pools.append({"rect": rect, "kind": kind})
 				if kind != 1:
 					zone.add_to_group("acid" if kind == 2 else "mirror_water")
 				if kind == 2:

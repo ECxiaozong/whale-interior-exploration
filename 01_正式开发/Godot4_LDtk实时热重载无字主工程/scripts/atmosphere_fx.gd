@@ -1,0 +1,341 @@
+extends Node2D
+## 《动物井》式深海光影与三层雾气：幽深环境光 + ≤16 盏点光源 + 1px 竖条纹光柱 + 微光尘埃 + 双噪声薄雾。
+
+const MIST_SHADER := preload("res://scripts/atmos_mist.gdshader")
+const SpecialArt := preload("res://scripts/special_orange_art.gd")
+const MAX_LIGHTS := 16
+
+const ACT_AMBIENT := {
+	1: Color(0.50, 0.62, 0.74, 1.0),
+	2: Color(0.51, 0.54, 0.52, 1.0),
+	3: Color(0.52, 0.62, 0.72, 1.0),
+	4: Color(0.58, 0.42, 0.48, 1.0),
+	5: Color(0.44, 0.46, 0.68, 1.0),
+	6: Color(0.62, 0.54, 0.52, 1.0),
+}
+
+const ACT_FOG := {
+	1: Color("#2a758c"),
+	2: Color("#46874a"),
+	3: Color("#4a7c99"),
+	4: Color("#7d2e47"),
+	5: Color("#4b3c8a"),
+	6: Color("#7a5a52"),
+}
+
+const ACT_SHAFT := {
+	1: Color("#7be8eb"),
+	2: Color("#9cf062"),
+	3: Color("#8fd8f5"),
+	4: Color("#eb738f"),
+	5: Color("#a38cf2"),
+	6: Color("#ffd085"),
+}
+
+const ACT_HERO_LIGHT := {
+	1: Color("#c2f5ff"),
+	2: Color("#d6ffba"),
+	3: Color("#d1f0ff"),
+	4: Color("#ffd4de"),
+	5: Color("#d9ccff"),
+	6: Color("#ffe8c2"),
+}
+
+static var _light_tex: ImageTexture = null
+static var _shaft_tex: ImageTexture = null
+
+var _room: Node2D
+var _hero: Node2D
+var _act := 1
+var _dark_room := false
+var _ambient: CanvasModulate = null
+var _hero_light: PointLight2D = null
+var _muzzle_light: PointLight2D = null
+var _muzzle_left := 0.0
+var _light_count := 0
+var _shafts: Array[Dictionary] = []
+var _prop_lights: Array[Dictionary] = []
+var _motes: MoteField = null
+var _unshaded_add: CanvasItemMaterial = null
+
+static func light_texture() -> ImageTexture:
+	if _light_tex != null:
+		return _light_tex
+	var sz := 128
+	var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	var half := (sz - 1) * 0.5
+	for y in sz:
+		for x in sz:
+			var d := Vector2(x - half, y - half).length() / half
+			var raw := pow(maxf(0.0, 1.0 - d), 1.85)
+			# 12 级细腻像素阶梯衰减，兼具复古颗粒感与柔和光晕。
+			var stepped := floorf(raw * 12.0 + 0.35) / 12.0
+			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, clampf(stepped, 0.0, 1.0)))
+	_light_tex = ImageTexture.create_from_image(img)
+	return _light_tex
+
+static func shaft_texture() -> ImageTexture:
+	if _shaft_tex != null:
+		return _shaft_tex
+	# 对标 Animal Well：离散 1px 竖条纹光柱，非高斯平滑，自带复古体积光质感。
+	var w := 48
+	var h := 144
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for x in w:
+		var nx := absf((float(x) - (w - 1) * 0.5) / ((w - 1) * 0.5))
+		var horiz := pow(maxf(0.0, 1.0 - nx), 1.45)
+		# 离散 1px 亮暗交替竖纹，偶有细微明暗节拍
+		var stripe := 1.0 if (x % 2 == 0) else 0.24
+		if x % 5 == 0:
+			stripe *= 1.15
+		for y in h:
+			var ny := float(y) / float(h - 1)
+			var vert := smoothstep(0.0, 0.14, ny) * pow(maxf(0.0, 1.0 - ny), 1.35)
+			var a := clampf(horiz * vert * stripe, 0.0, 1.0)
+			if a > 0.02:
+				img.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
+	_shaft_tex = ImageTexture.create_from_image(img)
+	return _shaft_tex
+
+func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector2) -> void:
+	name = "AtmosphereFX"
+	_room = room
+	_hero = hero
+	_act = clampi(act, 1, 6)
+	_dark_room = dark_room
+	_unshaded_add = CanvasItemMaterial.new()
+	_unshaded_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_unshaded_add.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+
+	# 1. 微光浮游尘埃（严格只在洞腔开放格内绘制，绝不漂进外侧黑岩体）
+	_motes = MoteField.new()
+	_motes.name = "BioluminescentMotes"
+	_motes.z_index = 3
+	_motes.material = _unshaded_add
+	_motes.configure(bounds, ACT_SHAFT[_act], 22 if dark_room else 42, room.grid)
+	add_child(_motes)
+
+	if dark_room:
+		# 暗室完全保留 ldtk_room 既有的极暗 dark_canvas 和 0.55s 枪口照明逻辑。
+		return
+
+	# 2. 幽深环境压暗（告别 100% 日光灯）
+	_ambient = CanvasModulate.new()
+	_ambient.name = "AmbientModulate"
+	_ambient.color = ACT_AMBIENT[_act]
+	add_child(_ambient)
+
+	# 3. 轻度双噪声空气薄雾（置于地形与岩芯阴影之后 z=-1，外侧纯黑岩壁零透雾）
+	var mist := ColorRect.new()
+	mist.name = "AtmosphericMist"
+	mist.position = Vector2.ZERO
+	mist.size = bounds
+	mist.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mist.z_index = -1
+	var mat := ShaderMaterial.new()
+	mat.shader = MIST_SHADER
+	mat.set_shader_parameter("fog_color", ACT_FOG[_act])
+	mat.set_shader_parameter("strength", 0.12 if _act in [1, 2, 3] else 0.09)
+	mat.set_shader_parameter("speed", 0.85)
+	mist.material = mat
+	add_child(mist)
+
+	# 4. 主角随身柔光灯 + 瞬态开火枪口补光（能量克制，与祭坛叠光不过曝地面）
+	_hero_light = _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.62, 1.65)
+	_muzzle_light = _spawn_light(Vector2.ZERO, Color("#c8fbff"), 0.0, 2.2)
+	_muzzle_light.enabled = false
+
+	# 5. 房间内核心发光体自动配点光源（总量 ≤ 16 盏）+ 严格裁切至天花板的 1px 竖条纹光柱
+	var by_kind: Dictionary = room.by_kind
+	var shaft_spans: Array[Dictionary] = []
+	for altar in by_kind.get("Altar", []):
+		if is_instance_valid(altar):
+			var lt := _spawn_light(altar.position, Color("#a8fff2"), 0.72, 1.85)
+			if lt != null:
+				_prop_lights.append({"node": altar, "light": lt, "base": 0.72, "phase": altar.position.x * 0.03})
+			var ceil_y := _ceiling_above(room.grid, altar.position)
+			var clear_h: float = altar.position.y - ceil_y
+			if clear_h >= 44.0:
+				shaft_spans.append({"x": altar.position.x, "top": ceil_y, "h": minf(clear_h + 6.0, 144.0)})
+	for special in by_kind.get("SpecialOrange", []):
+		if is_instance_valid(special):
+			var v := int(special.get_meta("variant", 1))
+			var col := SpecialArt.glow_color(v)
+			col.a = 1.0
+			var lt := _spawn_light(special.position, col, 0.82, 1.35)
+			if lt != null:
+				_prop_lights.append({"node": special, "light": lt, "base": 0.82, "phase": float(v) * 0.9, "special": true})
+	for candle in by_kind.get("PurpleCandle", []):
+		if is_instance_valid(candle):
+			var lit: bool = candle.get_meta("lit", false)
+			var lt := _spawn_light(candle.position + Vector2(0, -6), Color("#d49eff"), 0.92 if lit else 0.26, 1.85 if lit else 0.85)
+			if lt != null:
+				_prop_lights.append({"node": candle, "light": lt, "base": 0.92, "phase": candle.position.x * 0.05, "candle": true})
+	for decor in by_kind.get("DecorProp", []):
+		if is_instance_valid(decor) and str(decor.get_meta("fields", {}).get("sprite", "")) == "glow_anemone":
+			var lt := _spawn_light(decor.position, Color("#73f5e4"), 0.72, 1.35)
+			if lt != null:
+				_prop_lights.append({"node": decor, "light": lt, "base": 0.72, "phase": decor.position.x * 0.04})
+	for orange in by_kind.get("Orange", []):
+		if is_instance_valid(orange) and orange.visible:
+			var lt := _spawn_light(orange.position, Color("#ffaa66"), 0.45, 0.92)
+			if lt != null:
+				_prop_lights.append({"node": orange, "light": lt, "base": 0.45, "phase": orange.position.x * 0.07, "hide_with_node": true})
+
+	# 若该幕是海洋/肺/海岸且祭坛没有足够净高，尝试在开放腔体补 1 束克制的天光竖纹光柱。
+	if shaft_spans.is_empty() and _act in [1, 3, 6]:
+		var probe := Vector2(bounds.x * 0.36, bounds.y * 0.65)
+		var ceil_y := _ceiling_above(room.grid, probe)
+		if probe.y - ceil_y >= 64.0:
+			shaft_spans.append({"x": probe.x, "top": ceil_y, "h": minf(probe.y - ceil_y, 136.0)})
+	for i in mini(2, shaft_spans.size()):
+		var span: Dictionary = shaft_spans[i]
+		_spawn_shaft(Vector2(span.x, span.top), float(span.h), ACT_SHAFT[_act], 0.19 if _act in [1, 3, 6] else 0.14, float(i) * 1.9)
+
+func _ceiling_above(grid: Node, pos: Vector2) -> float:
+	if grid == null or grid._terrain_w <= 0 or grid._terrain_raw.is_empty():
+		return maxf(0.0, pos.y - 96.0)
+	var col := clampi(int(floorf((pos.x - grid.terrain.position.x) / 16.0)), 0, grid._terrain_w - 1)
+	var start_row := clampi(int(floorf((pos.y - grid.terrain.position.y) / 16.0)), 0, grid._terrain_h - 1)
+	var top_open := start_row
+	for r in range(start_row, -1, -1):
+		var k: int = int(grid._terrain_raw[r * grid._terrain_w + col])
+		if k != 0 and k != 5:
+			return grid.terrain.position.y + float(r + 1) * 16.0
+		top_open = r
+	return grid.terrain.position.y + float(top_open) * 16.0
+
+func _spawn_light(pos: Vector2, color: Color, energy: float, scale_factor: float) -> PointLight2D:
+	if _light_count >= MAX_LIGHTS:
+		return null
+	_light_count += 1
+	var light := PointLight2D.new()
+	light.position = pos
+	light.texture = light_texture()
+	light.texture_scale = scale_factor
+	light.color = color
+	light.energy = energy
+	light.blend_mode = Light2D.BLEND_MODE_ADD
+	add_child(light)
+	return light
+
+func _spawn_shaft(top_center: Vector2, height_px: float, color: Color, alpha: float, phase: float) -> void:
+	var sp := Sprite2D.new()
+	sp.name = "LightShaft"
+	sp.texture = shaft_texture()
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp.material = _unshaded_add
+	sp.centered = false
+	sp.position = Vector2(roundf(top_center.x - 24.0), roundf(top_center.y))
+	sp.scale.y = clampf(height_px / 144.0, 0.25, 1.0)
+	sp.z_index = 2
+	sp.self_modulate = Color(color.r, color.g, color.b, alpha)
+	add_child(sp)
+	_shafts.append({"node": sp, "base_alpha": alpha, "phase": phase})
+
+func pulse_muzzle(world_pos: Vector2) -> void:
+	if _dark_room or _muzzle_light == null or not is_instance_valid(_muzzle_light):
+		return
+	_muzzle_light.position = to_local(world_pos)
+	_muzzle_light.enabled = true
+	_muzzle_light.energy = 1.35
+	_muzzle_left = 0.15
+
+func _process(dt: float) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	if _hero_light != null and is_instance_valid(_hero_light) and is_instance_valid(_hero):
+		var center: Vector2 = _hero.body_rect().get_center() if _hero.has_method("body_rect") else _hero.position + Vector2(0, -8)
+		_hero_light.position = center
+		_hero_light.energy = 0.60 + 0.04 * sin(t * 2.1)
+	if _muzzle_left > 0.0 and _muzzle_light != null:
+		_muzzle_left = maxf(0.0, _muzzle_left - dt)
+		_muzzle_light.energy = 1.35 * (_muzzle_left / 0.15)
+		if _muzzle_left <= 0.0:
+			_muzzle_light.enabled = false
+	for entry in _shafts:
+		var sp: Sprite2D = entry.node
+		if is_instance_valid(sp):
+			sp.self_modulate.a = entry.base_alpha * (0.76 + 0.24 * sin(t * 0.85 + entry.phase))
+	for item in _prop_lights:
+		var node: Node2D = item.node
+		var lt: PointLight2D = item.light
+		if not is_instance_valid(node) or not is_instance_valid(lt):
+			continue
+		if item.get("special", false):
+			lt.enabled = node.visible and node.collision_layer != 0
+			if lt.enabled:
+				lt.energy = item.base * (0.90 + 0.10 * sin(t * 2.6 + item.phase))
+		elif item.get("candle", false):
+			var lit: bool = node.get_meta("lit", false)
+			lt.texture_scale = 1.85 if lit else 0.85
+			lt.energy = (0.92 if lit else 0.26) * (0.92 + 0.08 * sin(t * 4.5 + item.phase))
+		elif item.get("hide_with_node", false):
+			lt.enabled = node.visible
+		else:
+			lt.energy = item.base * (0.92 + 0.08 * sin(t * 2.2 + item.phase))
+
+class MoteField extends Node2D:
+	var _bounds := Vector2(512, 288)
+	var _tint := Color("#8ef2ec")
+	var _motes: Array[Dictionary] = []
+	var _grid: Node = null
+
+	func configure(bounds: Vector2, tint: Color, count: int, grid: Node = null) -> void:
+		_bounds = bounds
+		_tint = tint
+		_grid = grid
+		_motes.clear()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(bounds.x) * 31 + int(bounds.y) * 17 + count * 13
+		for i in count:
+			_motes.append({
+				"x": rng.randf_range(8.0, maxf(16.0, bounds.x - 8.0)),
+				"y": rng.randf_range(8.0, maxf(16.0, bounds.y - 8.0)),
+				"vx": rng.randf_range(-4.5, 4.5),
+				"vy": rng.randf_range(-5.5, -1.6),
+				"phase": rng.randf_range(0.0, TAU),
+				"cross": (i % 4 == 0),
+				"alpha": rng.randf_range(0.24, 0.56)
+			})
+
+	func _in_open_air(x: float, y: float) -> bool:
+		if _grid == null or _grid._terrain_w <= 0 or _grid._terrain_raw.is_empty():
+			return true
+		var cx := int(floorf((x - _grid.terrain.position.x) / 16.0))
+		var cy := int(floorf((y - _grid.terrain.position.y) / 16.0))
+		if cx < 0 or cx >= _grid._terrain_w or cy < 0 or cy >= _grid._terrain_h:
+			return false
+		var k: int = _grid._terrain_raw[cy * _grid._terrain_w + cx]
+		return k == 0 or k == 5
+
+	func _process(dt: float) -> void:
+		var t := Time.get_ticks_msec() * 0.001
+		for m in _motes:
+			m.x += (m.vx + sin(t * 0.7 + m.phase) * 2.2) * dt
+			m.y += m.vy * dt
+			if m.x < 4.0:
+				m.x = _bounds.x - 4.0
+			elif m.x > _bounds.x - 4.0:
+				m.x = 4.0
+			if m.y < 4.0:
+				m.y = _bounds.y - 4.0
+			elif m.y > _bounds.y - 4.0:
+				m.y = 4.0
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := Time.get_ticks_msec() * 0.001
+		for m in _motes:
+			if not _in_open_air(m.x, m.y):
+				continue
+			var a: float = m.alpha * (0.65 + 0.35 * sin(t * 1.8 + m.phase))
+			var col := Color(_tint.r, _tint.g, _tint.b, a)
+			var pt := Vector2(roundf(m.x), roundf(m.y))
+			draw_rect(Rect2(pt, Vector2.ONE), col)
+			if m.cross:
+				var soft := Color(_tint.r, _tint.g, _tint.b, a * 0.52)
+				draw_rect(Rect2(pt + Vector2.LEFT, Vector2.ONE), soft)
+				draw_rect(Rect2(pt + Vector2.RIGHT, Vector2.ONE), soft)
+				draw_rect(Rect2(pt + Vector2.UP, Vector2.ONE), soft)
+				draw_rect(Rect2(pt + Vector2.DOWN, Vector2.ONE), soft)

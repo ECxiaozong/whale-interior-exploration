@@ -31,7 +31,8 @@ void fragment() {
 		src.r = texelFetch(TEXTURE, ivec2(max(q.x - spread, 0), q.y), 0).r;
 		src.b = texelFetch(TEXTURE, ivec2(min(q.x + spread, int(dims.x) - 1), q.y), 0).b;
 		src.rgb = src.rgb * vec3(0.70, 0.78, 0.93) + vec3(0.027, 0.046, 0.10);
-		src.rgb += reveal * vec3(0.12, 0.016, 0.16) + float(row == 0.0) * vec3(0.19, 0.31, 0.38);
+		float wall_fade = smoothstep(0.055, 0.14, dot(src.rgb, vec3(0.299, 0.587, 0.114)));
+		src.rgb += reveal * vec3(0.12, 0.016, 0.16) + float(row == 0.0) * wall_fade * vec3(0.19, 0.31, 0.38);
 	}
 	COLOR = src * item_tint;
 }

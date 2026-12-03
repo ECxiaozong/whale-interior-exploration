@@ -6,6 +6,8 @@ const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const FX := preload("res://scripts/pixel_fx.gd")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
+const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
+const WaterFX := preload("res://scripts/interactive_water.gd")
 const Ghost := preload("res://scripts/whale_ghost.gd")
 const EYE := preload("res://assets/environment/parallax/act5_brain/abyss_eye.tscn")
 const PROPS := preload("res://assets/environment/props/props_sheet.png")
@@ -94,6 +96,8 @@ class GateAwareGhost extends Ghost:
 				global_position.x += barrier.end.x - head_box.position.x
 
 var dark_canvas: CanvasModulate
+var atmosphere: Atmosphere = null
+var water_fx: WaterFX = null
 var flash_left := 0.0
 var glow_texture: ImageTexture
 var additive: CanvasItemMaterial
@@ -123,6 +127,8 @@ func clear_contents() -> void:
 		child.free()
 	grid = null
 	dark_canvas = null
+	atmosphere = null
+	water_fx = null
 	flash_left = 0.0
 	glow_texture = null
 	additive = null
@@ -180,6 +186,14 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	for tiles in [grid.terrain, grid.fluids]:
 		if tiles.get_parent() == null:
 			grid.add_child(tiles)
+	if not grid.water_pools.is_empty():
+		grid.fluids.modulate.a = 0.20
+		water_fx = WaterFX.new()
+		water_fx.setup(grid.water_pools, player)
+		add_child(water_fx)
+	atmosphere = Atmosphere.new()
+	atmosphere.setup(self, player, int(settings.act), bool(settings.dark_room), Vector2(float(data.pxWid), float(data.pxHei)))
+	add_child(atmosphere)
 
 func make_entity(e: Dictionary, offset: Vector2) -> void:
 	var kind := str(e.__identifier)
@@ -203,6 +217,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 				node.set_meta("surface", "soft_rough")
 			if kind == "HeavyAnchor":
 				node.add_to_group("heavy_hatch")
+				node.z_index = 2
 			if kind == "MirrorBridge":
 				size.x = maxi(1,int(f.width_tiles))*16
 				pos.x += (0.5-float(pivot[0]))*(size.x-float(e.get("width",16)))
@@ -422,11 +437,17 @@ func _dissolve_salt(salt: CharacterBody2D) -> void:
 		salt_activation_times[ch] = elapsed
 	channels[ch] = true
 	disable(salt)
+	if water_fx != null:
+		water_fx.disturb_at(salt.position, 2.4, 24.0, 1.0)
 	FX.play(self, &"acid_splash_bubble", salt.position)
 	player.sound("salt_dissolve")
 
 func on_shot(target: Object, point: Vector2) -> void:
 	# 实际射线只碰实体。旧调用方可直接传紫烛和贴近它的闪光坐标。
+	if atmosphere != null:
+		atmosphere.pulse_muzzle(point)
+	if water_fx != null:
+		water_fx.disturb_at(point, 2.8, 28.0, 1.0)
 	if dark_canvas != null:
 		flash_left = FLASH_SECONDS
 		dark_canvas.color = FLASH_AMBIENT
