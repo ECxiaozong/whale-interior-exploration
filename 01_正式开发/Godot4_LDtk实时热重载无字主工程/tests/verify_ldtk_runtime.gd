@@ -614,7 +614,7 @@ func measure_full_tiled_world() -> void:
 	var dir := temp.get_basename() + "_world"
 	var tiled_root := source.get_base_dir().path_join("../..").simplify_path()
 	var dirs := []
-	for folder in ["示例/01_30房大世界参考", "tilesets"]:
+	for folder in ["示例/01_14房精选示范大世界", "tilesets", "常用预设模板"]:
 		var stack := [[tiled_root.path_join(folder), dir.path_join(folder)]]
 		while not stack.is_empty():
 			var pair: Array = stack.pop_back()
@@ -627,28 +627,28 @@ func measure_full_tiled_world() -> void:
 			for sub in DirAccess.get_directories_at(src_dir):
 				stack.append([src_dir.path_join(sub), dst_dir.path_join(sub)])
 			for name_ in DirAccess.get_files_at(src_dir):
-				if name_.get_extension() not in ["tmj", "tsj", "world"]:
+				if name_.get_extension() not in ["tmj", "tsj", "tj", "world"]:
 					continue
 				var path := dst_dir.path_join(name_)
 				write_bytes(FileAccess.get_file_as_bytes(src_dir.path_join(name_)), path)
 				external_paths.append(path)
 	dirs.reverse()
 	external_paths.append_array(dirs)
-	var world := dir.path_join("示例/01_30房大世界参考").path_join(source.get_file())
+	var world := dir.path_join("示例/01_14房精选示范大世界").path_join(source.get_file())
 	external_paths.append(dir)
 	var old: int = game.revision
 	var started := Time.get_ticks_msec()
 	game.watcher.watch(world)
 	var elapsed := Time.get_ticks_msec() - started
-	check(game.revision > old and game.rooms.size() == 31, "load complete 31-room Tiled world")
-	print("Tiled 31-room world load and scene commit: %d ms" % elapsed)
+	check(game.revision > old and game.rooms.size() == 14, "load complete 14-room showcase Tiled world")
+	print("Tiled 14-room world load and scene commit: %d ms" % elapsed)
 	check(elapsed <= 200, "complete Tiled world loads within 200 ms")
 	if game.revision == old:
 		return
-	game.enter("R02")
+	game.enter("A1_02")
 	freeze_edits = true
 	freeze_room()
-	var target := dir.path_join("示例/01_30房大世界参考/01_第一幕_口腔/R02.tmj")
+	var target := dir.path_join("示例/01_14房精选示范大世界/01_第一幕_口腔/A1_02.tmj")
 	var map := Loader.parse_object(FileAccess.get_file_as_bytes(target))
 	var mirror_y := int(game.room.settings.mirror_y) + 1
 	for prop in map.properties:
@@ -659,11 +659,11 @@ func measure_full_tiled_world() -> void:
 	old = game.revision
 	write_json(target, map)
 	started = Time.get_ticks_msec()
-	check(await wait_for_revision(old), "full-world R02-only save")
+	check(await wait_for_revision(old), "full-world A1_02-only save")
 	elapsed = commit_msec - started
-	print("Tiled 31-room world R02 save to committed scene: %d ms" % elapsed)
+	print("Tiled 14-room world A1_02 save to committed scene: %d ms" % elapsed)
 	check(elapsed >= 0 and elapsed <= 200 and game.room.settings.mirror_y == mirror_y,
-		"full-world R02 edit commits within 200 ms")
+		"full-world A1_02 edit commits within 200 ms")
 	freeze_edits = false
 
 func finish() -> void:

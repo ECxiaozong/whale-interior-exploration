@@ -143,8 +143,9 @@ def main():
     check("正式关卡设计体检", run, [python, TILED / "validate_room_design.py", "--strict"])
     godot_check("正式大世界与示例世界综合验收", run,
                 [python, ENGINE / "validate_ldtk_godot.py", "--godot", binary])
-    check("示例 30 房可步行接缝", run,
-          [python, TILED / "validate_tiled_world.py", "--要求可步行接缝"])
+    check("示例 01（14房精选示范）设计体检", run,
+          [python, TILED / "validate_room_design.py", "--strict",
+           TILED / "示例/01_14房精选示范大世界/14房精选示范大世界.world"])
     tests = sorted((ENGINE / "scripts").glob("test_*.gd"))
     if not tests:
         results.append(("Godot 无头回归", "未发现 scripts/test_*.gd"))

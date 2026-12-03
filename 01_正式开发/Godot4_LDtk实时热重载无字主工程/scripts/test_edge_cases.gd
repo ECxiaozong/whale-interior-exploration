@@ -1,7 +1,7 @@
 extends SceneTree
 ## 正式大世界边界回归。父进程读到子进程真正退出，才能检查 ObjectDB 的末尾诊断。
 const MAIN := preload("res://scenes/main.tscn")
-const WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
+const WORLD := "../Tiled_鲸魂曲大世界关卡工程/示例/01_14房精选示范大世界/14房精选示范大世界.world"
 const ROOMS := ["A1_01", "A1_02", "A1_03", "A1_04", "A1_05", "A2_01", "A3_01",
 	"A4_01", "A4_02", "A4_03", "A4_04", "A4_05", "A5_01", "A6_01"]
 const DT := 1.0 / 60.0
@@ -326,7 +326,7 @@ func crate_trial(release_early: bool) -> void:
 	var box: CharacterBody2D = crates[0]
 	var half: Vector2 = Vector2(box.get_meta("size")) * 0.5
 	# 同一块实心台阶的右沿 x=96。把正式骨箱挪近，令反冲行程必定撞墙。
-	var gap := 26.0 if release_early else 12.0
+	var gap := 26.0 if release_early else 22.0
 	box.position = Vector2(96 + half.x + gap, 208 - half.y - 0.05)
 	hero._respawn_at(Vector2(box.position.x + half.x + 8.2, 207.95))
 	Input.action_press("wr_cling")

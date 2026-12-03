@@ -2,7 +2,7 @@ extends SceneTree
 
 const Minimap := preload("res://scripts/wordless_minimap.gd")
 const MAIN := preload("res://scenes/main.tscn")
-const WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
+const WORLD := "../Tiled_鲸魂曲大世界关卡工程/示例/01_14房精选示范大世界/14房精选示范大世界.world"
 
 var failed := false
 var draws := 0
@@ -155,6 +155,6 @@ func exercise(map: Minimap, game: Node) -> void:
 
 	var other_world: String = game.picker.WORLDS[2].rel
 	game.switch_world(ProjectSettings.globalize_path("res://").path_join(other_world).simplify_path())
-	check(game.rooms.has("R01") and not game.rooms.has("A1_01"), "切换至参考世界")
+	check(game.rooms.has("K01") and not game.rooms.has("A1_01"), "切换至展厅世界")
 	check(map._altars.is_empty() and map._visited.keys() == [game.current]
 		and map.get_visited_count() == 1, "切换世界后仅点亮新出生屏，旧祭坛清空")

@@ -2,7 +2,7 @@ extends SceneTree
 ## 无参数运行验收。保留试玩手册的 --playtest-log 交互入口。
 const Recorder := preload("res://scripts/playtest_telemetry.gd")
 const MAIN := preload("res://scenes/main.tscn")
-const FORMAL := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
+const FORMAL := "../Tiled_鲸魂曲大世界关卡工程/示例/01_14房精选示范大世界/14房精选示范大世界.world"
 
 var failed := false
 var game

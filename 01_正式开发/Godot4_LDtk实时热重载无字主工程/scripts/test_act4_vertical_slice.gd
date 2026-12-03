@@ -3,7 +3,7 @@ extends SceneTree
 const SaveStore := preload("res://scripts/save_store.gd")
 const MAIN := preload("res://scenes/main.tscn")
 const Tiled := preload("res://scripts/tiled_world_loader.gd")
-const FORMAL := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
+const FORMAL := "../Tiled_鲸魂曲大世界关卡工程/示例/01_14房精选示范大世界/14房精选示范大世界.world"
 const ROUTE := ["A4_01", "A4_02", "A4_03", "A4_04", "A4_05"]
 const DT := 1.0 / 60.0
 

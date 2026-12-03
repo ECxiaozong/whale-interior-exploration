@@ -2,7 +2,7 @@ extends SceneTree
 ## 验收：Animal Well 深海环境压暗 + ≤16 点光源 + 1px 竖纹光柱/微尘/薄雾 + 实时物理交互波浪水。
 
 const MAIN := preload("res://scenes/main.tscn")
-const FORMAL := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
+const FORMAL := "../Tiled_鲸魂曲大世界关卡工程/示例/01_14房精选示范大世界/14房精选示范大世界.world"
 
 var game
 var failures := 0

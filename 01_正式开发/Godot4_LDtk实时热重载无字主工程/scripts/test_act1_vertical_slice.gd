@@ -3,7 +3,7 @@ extends SceneTree
 const Format := preload("res://scripts/world_room_format.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
 const MAIN := preload("res://scenes/main.tscn")
-const WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
+const WORLD := "../Tiled_鲸魂曲大世界关卡工程/示例/01_14房精选示范大世界/14房精选示范大世界.world"
 const ROUTE := ["A1_01", "A1_02", "A1_03", "A1_04", "A1_05", "A2_01"]
 const SCREEN := Vector2(512, 288) # 32 × 18 格
 const ROOM_PROPS := {

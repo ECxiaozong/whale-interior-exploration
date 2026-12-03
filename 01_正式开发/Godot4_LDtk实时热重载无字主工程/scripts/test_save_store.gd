@@ -2,7 +2,7 @@ extends SceneTree
 
 const MAIN := preload("res://scenes/main.tscn")
 const Store := preload("res://scripts/save_store.gd")
-const WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
+const WORLD := "../Tiled_鲸魂曲大世界关卡工程/示例/01_14房精选示范大世界/14房精选示范大世界.world"
 const FRUIT := "a4_03_secret"
 const CHANNEL := "A4_02:plug_a402"
 var game

@@ -3,20 +3,24 @@ extends CanvasLayer
 
 const WORLDS := [
 	{"name": "正式关卡", "rel": "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"},
-	{"name": "机制展厅(32关)", "rel": "../Tiled_鲸魂曲大世界关卡工程/示例/02_机制与知识锁展厅/机制与知识锁展厅.world"},
-	{"name": "30房大世界参考", "rel": "../Tiled_鲸魂曲大世界关卡工程/示例/01_30房大世界参考/30房大世界参考.world"},
+	{"name": "示例01·14房精选示范", "rel": "../Tiled_鲸魂曲大世界关卡工程/示例/01_14房精选示范大世界/14房精选示范大世界.world"},
+	{"name": "示例02·机制展厅(37关)", "rel": "../Tiled_鲸魂曲大世界关卡工程/示例/02_机制与知识锁展厅/机制与知识锁展厅.world"},
 ]
 
 const TUNABLES := [
 	{"sec": "movement", "key": "walk_speed", "label": "移动速度(格/s)", "step": 0.4, "min": 1.0, "max": 16.0, "int": false},
 	{"sec": "movement", "key": "jump_speed", "label": "起跳速度(格/s)", "step": 0.5, "min": 6.0, "max": 30.0, "int": false},
 	{"sec": "movement", "key": "gravity", "label": "重力加速度", "step": 2.0, "min": 10.0, "max": 90.0, "int": false},
+	{"sec": "movement", "key": "fall_gravity_mult", "label": "下落快沉倍率", "step": 0.05, "min": 1.0, "max": 2.2, "int": false},
 	{"sec": "movement", "key": "fall_speed", "label": "最大下落速度", "step": 1.0, "min": 6.0, "max": 40.0, "int": false},
 	{"sec": "shrimp", "key": "air_tiles", "label": "虾·空气反冲(格)", "step": 0.25, "min": 0.5, "max": 10.0, "int": false},
 	{"sec": "shrimp", "key": "hard_tiles", "label": "虾·硬墙反冲(格)", "step": 0.25, "min": 1.0, "max": 12.0, "int": false},
+	{"sec": "shrimp", "key": "recoil_gravity_mult", "label": "虾·垂直爆发倍率", "step": 0.1, "min": 1.0, "max": 2.5, "int": false},
+	{"sec": "shrimp", "key": "recoil_decay", "label": "虾·横向爆发衰减", "step": 0.04, "min": 0.55, "max": 1.0, "int": false},
 	{"sec": "shrimp", "key": "reach_tiles", "label": "虾·射程(格)", "step": 0.25, "min": 1.0, "max": 6.0, "int": false},
 	{"sec": "shrimp", "key": "cooldown_frames", "label": "虾·冷却(帧)", "step": 1.0, "min": 1.0, "max": 30.0, "int": true},
 	{"sec": "shrimp", "key": "hitstop_frames", "label": "虾·硬墙顿帧(帧)", "step": 1.0, "min": 0.0, "max": 8.0, "int": true},
+	{"sec": "shrimp", "key": "air_hitstop_frames", "label": "虾·空气顿帧(帧)", "step": 1.0, "min": 0.0, "max": 6.0, "int": true},
 	{"sec": "shrimp", "key": "box_slide_tiles", "label": "虾·骨箱滑行(格)", "step": 0.5, "min": 0.5, "max": 8.0, "int": false},
 	{"sec": "puffer", "key": "walk_speed", "label": "河豚·膨胀移速", "step": 0.4, "min": 0.0, "max": 10.0, "int": false},
 	{"sec": "puffer", "key": "fall_gravity", "label": "河豚·慢落重力", "step": 0.5, "min": 1.0, "max": 25.0, "int": false},

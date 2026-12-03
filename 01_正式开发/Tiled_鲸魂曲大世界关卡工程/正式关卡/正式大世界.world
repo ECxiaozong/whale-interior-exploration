@@ -1,104 +1,13 @@
 {
-  "type": "world",
-  "onlyShowAdjacentMaps": false,
   "maps": [
     {
       "fileName": "01_第一幕_口腔/A1_01.tmj",
+      "height": 288,
+      "width": 512,
       "x": 0,
-      "y": 0,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_02.tmj",
-      "x": 512,
-      "y": 0,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_03.tmj",
-      "x": 1024,
-      "y": 0,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_04.tmj",
-      "x": 1536,
-      "y": 0,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_05.tmj",
-      "x": 2048,
-      "y": 0,
-      "width": 512,
-      "height": 576
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_01.tmj",
-      "x": 2560,
-      "y": 288,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "03_第三幕_肺腔/A3_01.tmj",
-      "x": 3072,
-      "y": 288,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "04_第四幕_心脏/A4_01.tmj",
-      "x": 3584,
-      "y": 288,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "04_第四幕_心脏/A4_02.tmj",
-      "x": 4096,
-      "y": 288,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "04_第四幕_心脏/A4_03.tmj",
-      "x": 4608,
-      "y": 288,
-      "width": 1024,
-      "height": 288
-    },
-    {
-      "fileName": "04_第四幕_心脏/A4_04.tmj",
-      "x": 5632,
-      "y": 288,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "04_第四幕_心脏/A4_05.tmj",
-      "x": 6144,
-      "y": 288,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_01.tmj",
-      "x": 6656,
-      "y": 288,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "06_第六幕_逃亡与海面/A6_01.tmj",
-      "x": 7168,
-      "y": 288,
-      "width": 512,
-      "height": 288
+      "y": 0
     }
-  ]
+  ],
+  "onlyShowAdjacentMaps": false,
+  "type": "world"
 }

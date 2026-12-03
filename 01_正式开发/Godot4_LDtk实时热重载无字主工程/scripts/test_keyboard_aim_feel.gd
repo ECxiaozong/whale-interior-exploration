@@ -24,7 +24,7 @@ func step(frames: int) -> void:
 
 func _run() -> void:
 	var game := MAIN_SCENE.instantiate()
-	game.source_path = ProjectSettings.globalize_path("res://").path_join("../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world").simplify_path()
+	game.source_path = ProjectSettings.globalize_path("res://").path_join("../Tiled_鲸魂曲大世界关卡工程/示例/01_14房精选示范大世界/14房精选示范大世界.world").simplify_path()
 	game.save_enabled = false
 	root.add_child(game)
 	current_scene = game

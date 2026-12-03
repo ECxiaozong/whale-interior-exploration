@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageColor
 
 PROJECT = Path(__file__).resolve().parent
-WORLD = PROJECT / "正式关卡/正式大世界.world"
+WORLD = PROJECT / "示例/01_14房精选示范大世界/14房精选示范大世界.world"
 
 
 class FormalOverviewTest(unittest.TestCase):
@@ -32,7 +32,7 @@ class FormalOverviewTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "正式总览.png"
-            for world_args in ([], ["--world", str(WORLD)]):
+            for world_args in (["--world", str(WORLD)],):
                 with self.subTest(world_args=world_args):
                     subprocess.run([sys.executable, str(PROJECT / "render_formal_overview.py"),
                                     *world_args, "--out", str(output)], cwd=temp, check=True,

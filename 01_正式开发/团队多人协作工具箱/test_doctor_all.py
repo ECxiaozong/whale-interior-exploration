@@ -86,9 +86,9 @@ class SummaryTests(unittest.TestCase):
         (self.scripts / "test_room.gd").touch()
         status, table, calls = self.summary(missing_godot=True)
         self.assertEqual([Path(call.args[0][1]).name for call in calls],
-                         ["validate_room_design.py", "validate_tiled_world.py"])
+                         ["validate_room_design.py", "validate_room_design.py"])
         self.assertIn("🔴 失败　无头回归 test_room.gd　缺少 Godot 4.4.1", table)
-        self.assertIn("🟢 通过　示例 30 房可步行接缝", table)
+        self.assertIn("🟢 通过　示例 01（14房精选示范）设计体检", table)
         self.assertEqual(status, 1)
 
     def test_individual_failure_survives_later_success(self):

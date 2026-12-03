@@ -26,6 +26,6 @@
     {"act": 5, "area": "鲸脑", "claim": "第五幕关卡设计", "room_pattern": "05_第五幕_鲸脑/A5_*.tmj"},
     {"act": 6, "area": "逃亡与海面", "claim": "第六幕关卡设计", "room_pattern": "06_第六幕_逃亡与海面/A6_*.tmj"}
   ],
-  "shared_level_files": ["01_正式开发/Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world", "01_正式开发/Tiled_鲸魂曲大世界关卡工程/示例/*/*.world", "01_正式开发/Tiled_鲸魂曲大世界关卡工程/示例/01_30房大世界参考/06_第六幕_逃亡与海面/SEA.tmj", "*/whale_requiem.ldtk", "*/whale_requiem/SEA.ldtkl"],
+  "shared_level_files": ["01_正式开发/Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world", "01_正式开发/Tiled_鲸魂曲大世界关卡工程/示例/*/*.world", "*/whale_requiem.ldtk", "*/whale_requiem/SEA.ldtkl"],
   "claim_rule": "开工前在组内登记房号和姓名，每房同时一人。主索引、公共定义与 SEA 先约定一位整合人。"
 }

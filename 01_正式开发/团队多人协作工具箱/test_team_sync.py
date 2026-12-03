@@ -269,7 +269,7 @@ class TeamTests(unittest.TestCase):
             room = f"A{act['act']}_99"
             self.write(self.alice, TILED_ROOMS / folder / (room + ".tmj"), "{}")
             self.assertIn(act["claim"] + "（" + act["area"] + "）：" + room, self.tool(self.alice, "status"))
-        sample = TILED_ROOMS.parent / "示例/01_30房大世界参考/01_第一幕_口腔"
+        sample = TILED_ROOMS.parent / "示例/01_14房精选示范大世界/01_第一幕_口腔"
         self.write(self.bob, sample / "R01.tmj", "{}")
         self.write(self.bob, sample / "A1_99.tmj", "{}")
         report = self.tool(self.bob, "status", "--role", "designer")

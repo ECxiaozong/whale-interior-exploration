@@ -2,7 +2,7 @@ extends SceneTree
 
 const MAIN := preload("res://scenes/main.tscn")
 const Tiled := preload("res://scripts/tiled_world_loader.gd")
-const FORMAL := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
+const FORMAL := "../Tiled_鲸魂曲大世界关卡工程/示例/01_14房精选示范大世界/14房精选示范大世界.world"
 
 var game
 var hero

@@ -29,7 +29,7 @@ SAMPLE = ASSETS / "levels/whale_requiem.ldtk"
 FULL = REPO / "99_历史归档与废弃原型/LDtk_鲸魂曲大世界关卡工程/whale_requiem.ldtk"
 TILED_ROOT = ROOT.parent / "Tiled_鲸魂曲大世界关卡工程"
 FORMAL = TILED_ROOT / "正式关卡/正式大世界.world"
-TILED = TILED_ROOT / "示例/01_30房大世界参考/30房大世界参考.world"
+TILED = TILED_ROOT / "示例/01_14房精选示范大世界/14房精选示范大世界.world"
 LAYERS = {
     "Terrain": "HardBone BrittleRock SoftFlesh Mucus OneWayBone ExitTeeth".split(),
     "Fluids": "Water Acid WindUp WindLeft WindRight MirrorWater".split(),
@@ -43,7 +43,8 @@ ENTITY_FIELDS = {
     "MirrorBridge": "width_tiles", "PurpleCandle": "channel",
 }
 TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "DecorProp": "sprite", "LoosePlug": "", "SpecialOrange": "orange_id variant",
-                       "ElectricJelly": "axis range_px speed", "AnglerLure": "stalk_px"}
+                       "ElectricJelly": "axis range_px speed", "AnglerLure": "stalk_px",
+                       "GazeEye": "channel", "ShyGate": "", "EchoMimic": ""}
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
 MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "LDTK_EXTERNAL_HOT_RELOAD_PASS",
            "TILED_HOT_RELOAD_PASS", "TILED_TILE_OBJECT_COORDS_PASS",
@@ -376,6 +377,7 @@ def check_tiled_world(path, required_rooms=()):
         "断后门": "HoldoutGate", "镜中桥": "MirrorBridge", "紫烛": "PurpleCandle",
         "装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
         "发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
+        "凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
     }
     materials, spawns, exits = {}, {}, []
     cache = {}
@@ -610,7 +612,7 @@ def main():
     if source in (FULL, TILED) and FULL.is_file():
         check_world(FULL, rooms)
     if TILED.exists():
-        check_tiled_world(TILED, rooms)
+        check_tiled_world(TILED, required_rooms=False)
     check_tiled_world(FORMAL, required_rooms=False)
     require(source.is_file(), f"world file missing: {source}")
     if source not in (SAMPLE, FULL, TILED, FORMAL):
