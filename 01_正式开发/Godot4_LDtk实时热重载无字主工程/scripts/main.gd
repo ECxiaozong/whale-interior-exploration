@@ -244,7 +244,6 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		player.plug_pulled.connect(room.on_plug_pulled)
 	room.build(rooms[id],player,collected,saved_special_oranges)
 	room.restore_channels(id, saved_unlocked_channels.merged(temp_unlocked_channels))
-	room.grid.apply_act_cavern_palette(int(room.settings.act))
 	room.grid.show_patterns(patterns)
 	player.room_root = room
 	player.bind_crates(room.by_kind.get("Crate",[]) + room.by_kind.get("Salt",[]))
