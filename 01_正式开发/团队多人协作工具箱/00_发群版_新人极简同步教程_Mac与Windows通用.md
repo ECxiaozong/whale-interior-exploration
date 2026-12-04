@@ -11,7 +11,7 @@
 | 序号 | 软件名 | 用来干嘛 | Mac 直链下载 | Windows 直链下载 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | **GitHub Desktop** | 点鼠标同步团队文件（**替代敲黑框命令**） | [Mac (Apple芯片 M1–M4)](https://desktop.github.com/download/darwin-arm64) / [Intel](https://desktop.github.com/download/darwin) | [Windows 64-bit 安装包](https://desktop.github.com/download/win32) |
-| **2** | **Tiled 1.12.2** | **全中文**画地图软件（看整条大鲸鱼 30 房） | [macOS 13+ 压缩包](https://github.com/mapeditor/tiled/releases/download/v1.12.2/Tiled-1.12.2_macOS-13%2B.zip) | [Windows 64-bit 安装包 (.msi)](https://github.com/mapeditor/tiled/releases/download/v1.12.2/Tiled-1.12.2_Windows-10%2B_x86_64.msi) |
+| **2** | **Tiled 1.12.2** | **全中文**画地图软件（画正式关卡 / 看示范大世界） | [macOS 13+ 压缩包](https://github.com/mapeditor/tiled/releases/download/v1.12.2/Tiled-1.12.2_macOS-13%2B.zip) | [Windows 64-bit 安装包 (.msi)](https://github.com/mapeditor/tiled/releases/download/v1.12.2/Tiled-1.12.2_Windows-10%2B_x86_64.msi) |
 | **3** | **Godot 4.4.1（标准版）** | 运行试玩游戏（改完地图/换完图实时热刷新） | [macOS 通用标准版](https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_macos.universal.zip) | [Windows 64-bit 标准版](https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_win64.exe.zip) |
 
 *(全员统一装齐这 3 个免费软件，所有人都能随时打开 Tiled 看整张鲸鱼地图、在 Godot 里亲自跑实机！注意 Godot 认准 **Standard 标准版**，不要下 `.NET` 版。)*
@@ -40,9 +40,9 @@
 
 ### 2. 干活时：各管各的抽屉，绝不撞车
 - **策划 / 关卡同学**：
-  - 打开全中文 **Tiled** → 顶部菜单「世界 → 打开世界」选 `01_正式开发/Tiled_鲸魂曲大世界关卡工程/whale_requiem.world`（整条大鲸鱼 30 间房无缝拼在一起）；
-  - **只改自己认领的那几间房**（比如你负责第一幕 `R01–R05`，别人改第二幕 `R06–R10`——每间房都是独立 `.tmj` 文件，**两人同时干活 0 冲突**）；
-  - 旁边开着 **Godot 4.4.1** 试玩窗口：你在 Tiled 按 **`⌘S`（Windows 按 `Ctrl+S`）**，Godot 窗口 **0.15 秒自动刷出你刚改的新地图**！
+  - 打开全中文 **Tiled** → 顶部菜单「世界 → 打开世界」选 `01_正式开发/Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world`（6 幕起步示范房 `A1_01`–`A6_01` 已排开；参考样板在 `示例/01_14房精选示范大世界/14房精选示范大世界.world`）；
+  - **只改自己认领的那一幕房间**（比如你负责第一幕 `A1_01–A1_06`，别人改第二幕 `A2_01–A2_06`——每间房都是独立 `.tmj` 文件，**两人同时干活 0 冲突**）；
+  - 旁边开着 **Godot 4.4.1** 试玩窗口：你在 Tiled 按 **`⌘S`（Windows 按 `Ctrl+S`）**，Godot 窗口 **0.2 秒自动刷出你刚改的新地图**！
 - **美术同学**：
   - 只往固定素材文件夹里覆盖同名 PNG（像素尺寸、透明底与命名对齐原占位图即可），不用碰任何引擎或代码。
 - **音频同学**：
@@ -52,7 +52,7 @@
 
 ### 3. 收工前：点 2 下鼠标传给全队（10 秒）
 1. 切回 **GitHub Desktop**，左侧确认只勾选了自己改的房间或素材；
-2. 左下角 **Summary（摘要）** 随便写一句大白话（比如：`改了 R02 酸池跳跃宽度` 或 `更新小河马待机图`）；
+2. 左下角 **Summary（摘要）** 写一句英文前缀 + 中文说明（比如：`level(act1): 新增第一幕 A1_02 跳台房` 或 `art(hero): 更新小河马待机图`）；
 3. 点左下角蓝色 **`Commit to main`** → 再点上方 **`Push origin`**，完成！
 
 ---

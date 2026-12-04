@@ -4,9 +4,24 @@
 
 ---
 
-## 一、先搞懂这 3 个文件夹是干嘛的（最重要！）
+## 一、第一次开工：装这 3 个免费软件 + 把项目拉到电脑（5 分钟）
 
-打开 `01_正式开发/Tiled_鲸魂曲大世界关卡工程/` 后，你会看到这 3 个地方：
+全队**不需要敲黑框命令**，装好下面 3 个免费软件，点鼠标就能同步、画地图、跑游戏：
+
+| 序号 | 软件名 | 用来干嘛 | Mac 下载 | Windows 下载 |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **GitHub Desktop** | 点鼠标把项目拉到电脑、每天拉队友进度/提交改动 | [Apple 芯片 (M1–M4)](https://desktop.github.com/download/darwin-arm64) / [Intel](https://desktop.github.com/download/darwin) | [Windows 64-bit 安装包](https://desktop.github.com/download/win32) |
+| **2** | **Tiled 1.12.2** | 全中文画地图、摆机关的软件 | [macOS 13+ 压缩包](https://github.com/mapeditor/tiled/releases/download/v1.12.2/Tiled-1.12.2_macOS-13%2B.zip) | [Windows 64-bit 安装包](https://github.com/mapeditor/tiled/releases/download/v1.12.2/Tiled-1.12.2_Windows-10%2B_x86_64.msi) |
+| **3** | **Godot 4.4.1（标准版）** | 运行并实时试玩游戏（认准标准版，别下 `.NET` 版） | [macOS 标准版](https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_macos.universal.zip) | [Windows 64-bit 标准版](https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_win64.exe.zip) |
+
+**拉取项目只需 30 秒**：打开 **GitHub Desktop** → 点 **`Clone a repository from the Internet...`** → 切到最右侧 **`URL`** 标签页 → 粘贴地址：
+`https://github.com/ECxiaozong/whale-interior-exploration` → 选个简单英文路径（如 `D:\whale-requiem`）点 **`Clone`** 即可！（完整图文步骤看 [新人零基础同步教程](01_正式开发/团队多人协作工具箱/00_发群版_新人极简同步教程_Mac与Windows通用.md)）
+
+---
+
+## 二、先搞懂关卡里的这 3 个文件夹（最重要！）
+
+拉下来后，打开 `01_正式开发/Tiled_鲸魂曲大世界关卡工程/`，你会看到这 3 个地方：
 
 | 文件夹 | 它是干嘛的 | 你该怎么用 |
 | :--- | :--- | :--- |
@@ -18,10 +33,10 @@
 
 ---
 
-## 二、按你的分工，直接点对应入口开工
+## 三、按你的分工，直接点对应入口开工
 
 ### 🎨 我是关卡策划（要画地图 / 摆机关）
-1. **装软件**：安装 [Tiled 1.12.2](https://github.com/mapeditor/tiled/releases/tag/v1.12.2)（地图编辑器）和 [Godot 4.4.1 标准版](https://godotengine.org/download/archive/4.4.1-stable/)（游戏引擎，用来实时试玩你画的房）。
+1. 先按上方第一步装好 **GitHub Desktop + Tiled 1.12.2 + Godot 4.4.1** 并拉下仓库。
 2. **先翻图文手册（强烈推荐，全实拍图，不用硬啃文字！）**：
    - 📘 **[《鲸魂曲》关卡制作教学手册.pdf（v4.0 16 页深讲全视觉教科书版）](04_策划文档与会议纪要/《鲸魂曲》关卡制作教学手册.pdf)** — 从底层设计哲学、三段式顿悟、K01–K18 全部知识锁原理，到砖块/机关实拍与好坏地图对比，全讲透全贴图！
 3. **照着做 4 步画房**：
@@ -31,7 +46,7 @@
    - 双击 `01_正式开发/团队多人协作工具箱/` 里的 **双击体检正式关卡设计**（[Mac](01_正式开发/团队多人协作工具箱/双击体检正式关卡设计.command) / [Windows](01_正式开发/团队多人协作工具箱/双击体检正式关卡设计.bat)），没红字就能交活！
 
 ### 🕹️ 我只想先打开游戏试玩（看效果 / 测手感）
-1. 安装 [Godot 4.4.1 标准版](https://godotengine.org/download/archive/4.4.1-stable/)。
+1. 按上方第一步装好 **GitHub Desktop** 拉下仓库，再装 **Godot 4.4.1 标准版**。
 2. 打开 Godot → 点 **「导入」** → 选中 `01_正式开发/Godot4_LDtk实时热重载无字主工程/project.godot` → 点右上角 **▶ 运行**。
 3. 进游戏后按 **`Tab`** 或 **`F1`** 打开选关面板：
    - 点 **「正式关卡」** 试玩大家最新画的正式图；
@@ -51,7 +66,7 @@
 
 ---
 
-## 三、游戏内操作按键一览
+## 四、游戏内操作按键一览
 
 | 按键 | 作用 |
 | :--- | :--- |
@@ -68,7 +83,7 @@
 
 ---
 
-## 四、团队防撞车怎么协作（3 句话记牢）
+## 五、团队防撞车怎么协作（3 句话记牢）
 
 1. **开工前先拉代码**：打开 [GitHub Desktop](https://desktop.github.com/download/) 点 **Fetch origin → Pull origin**。
 2. **一房一人不撞车**：开工前在群里报一下自己画哪个房（比如“我画第一幕 `A1_02`”），不要改别人负责的房间文件。
@@ -76,7 +91,7 @@
 
 ---
 
-## 五、更多参考资料
+## 六、更多参考资料
 
 - 📘 **[《鲸魂曲》关卡制作教学手册.pdf（v4.0 16 页深讲全视觉教科书版）](04_策划文档与会议纪要/《鲸魂曲》关卡制作教学手册.pdf)** ← 新手与策划画关首选
 - 🗺️ [六幕 36 屏正式关卡设计蓝图（PDF）](04_策划文档与会议纪要/六幕36屏正式关卡蓝图/《鲸魂曲》六幕36屏正式关卡设计蓝图.pdf) · [在线网页版](https://ecxiaozong.github.io/whale-interior-exploration/blueprint-36-screens.html)
