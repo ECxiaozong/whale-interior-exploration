@@ -82,7 +82,7 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = nul
 	var pal: Dictionary = (ACT_PALETTES[clamped_act] as Dictionary).duplicate()
 	pal["moss_glow"] = neon_preset.flora
 	pal["coral"] = Color(neon_preset.flora).lerp(Color("#8c4a7e"), 0.55)
-	pal["fg"] = Color(0.0, 0.0, 0.0, 1.0)
+	pal["fg"] = Color("#040712")
 	if grid == null or grid._terrain_w <= 0 or grid._terrain_raw.is_empty():
 		return
 	var w: int = grid._terrain_w
@@ -109,10 +109,16 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = nul
 	_flora_layer.configure(w, h, raw, offset, pal, hero, blocked, water_rects)
 	add_child(_flora_layer)
 
+	var hidden_rects: Array[Rect2] = []
+	if room != null and ("by_kind" in room):
+		for dp in room.by_kind.get("DarkPocket", []):
+			if is_instance_valid(dp) and ("box_size" in dp):
+				hidden_rects.append(Rect2((dp as Node2D).position - dp.box_size * 0.5, dp.box_size))
+
 	_neon_layer = NeonRimLayer.new()
 	_neon_layer.name = "NeonRimAndFireflies"
 	_neon_layer.z_index = 2
-	_neon_layer.configure(w, h, raw, offset, clamped_act, preset_name)
+	_neon_layer.configure(w, h, raw, offset, clamped_act, preset_name, hidden_rects)
 	add_child(_neon_layer)
 
 	_ecology_layer = EcologyLayer.new()

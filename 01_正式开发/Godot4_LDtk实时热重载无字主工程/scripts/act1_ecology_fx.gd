@@ -1,7 +1,7 @@
 extends Node
 ## 第一幕深海生态与《动物井》式暗线视觉三件套（纯无字、零可见文本节点）：
 ## 1. RollingUrchinNode（滚动扎人海胆）：贴地滚动、碰墙/骨箱反弹、可滚下台阶触发开关/压板、碰主角扎伤弹退。
-## 2. DarkPocketNode（暗线黑幕区）：复刻《动物井》厚岩体暗部与多暗线，平时纯黑仅露零星萤火微点，走入平滑淡开揭示暗道。
+## 2. DarkPocketNode（暗线黑幕区）：复刻《动物井》厚岩体暗部与多暗线，按入口方向从主厅过渡到洞内局部光照。
 ## 3. SunbeamNode（丁达尔斜射海面光柱）：巨鲸口腔微张门牙处斜射入深海的柔和光柱与浮游微尘。
 
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
@@ -133,102 +133,50 @@ class RollingUrchinNode extends CharacterBody2D:
 
 
 class DarkPocketNode extends Node2D:
+	## 身体中心穿过入口时，暗室灯与主厅补光按进入深度交叉渐变。
 	var box_size := Vector2(96, 64)
 	var rehide := true
 	var open_side := ""
-	var veil_alpha := 1.0
-	var outside_alpha := 0.0
-	var revealed_now := false
-	var _outer_motes: Array[Vector2] = []
+	var focus := 0.0
+	var illumination := 0.0
+	var discovered := false
+	var light: PointLight2D
 
 	func configure(sz: Vector2, auto_rehide := true, side := "") -> void:
-		box_size = Vector2(maxf(16.0, sz.x), maxf(16.0, sz.y))
+		box_size = sz.max(Vector2(16, 16))
 		rehide = auto_rehide
 		open_side = side.to_lower()
-		z_index = 8
-		var unshaded := CanvasItemMaterial.new()
-		unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-		material = unshaded
-		veil_alpha = 1.0
-		outside_alpha = 0.0
-		_outer_motes.clear()
-		var seed_v := int(absf(position.x * 5.0 + position.y * 11.0)) + 29
-		for i in 32:
-			var hx := fmod(sin(float(seed_v + i * 23) * 12.9898) * 43758.5453, 1.0)
-			var hy := fmod(sin(float(seed_v + i * 41) * 78.233) * 43758.5453, 1.0)
-			# 均匀散布在全屏 560x320 视窗范围内，保证钻入暗室后满屏星点萤火
-			_outer_motes.append(Vector2((absf(hx) - 0.5) * 560.0, (absf(hy) - 0.5) * 320.0))
 
-	func _cover_rect() -> Rect2:
-		# 非入口侧外扩 24px 彻底吞没暗室周围 1.5 格砖壳与抖动带，与外围真纯黑岩体 100% 无缝融合；入口侧外扩 6px 保留主厅侧假墙岩壳
-		var half := box_size * 0.5
-		var pad_l := 6.0 if open_side == "left" else 24.0
-		var pad_r := 6.0 if open_side == "right" else 24.0
-		var pad_t := 6.0 if open_side == "top" else 24.0
-		var pad_b := 6.0 if open_side == "bottom" else 24.0
-		return Rect2(-half.x - pad_l, -half.y - pad_t, box_size.x + pad_l + pad_r, box_size.y + pad_t + pad_b)
+	func room_rect() -> Rect2:
+		return Rect2(position - box_size * 0.5, box_size)
 
-	func _window_rect() -> Rect2:
-		var half := box_size * 0.5
-		return Rect2(-half.x - 16.0, -half.y - 16.0, box_size.x + 32.0, box_size.y + 32.0)
+	func entry_weight(center: Vector2) -> float:
+		var p := to_local(center) + box_size * 0.5
+		var depth: float
+		match open_side:
+			"left", "right":
+				depth = p.x if open_side == "left" else box_size.x - p.x
+				if p.y < 0 or p.y > box_size.y or depth > box_size.x:
+					return 0.0
+				return smoothstep(-6.0, minf(24.0, box_size.x * 0.5), depth)
+			"top", "bottom":
+				depth = p.y if open_side == "top" else box_size.y - p.y
+				if p.x < 0 or p.x > box_size.x or depth > box_size.y:
+					return 0.0
+				return smoothstep(-6.0, minf(24.0, box_size.y * 0.5), depth)
+		var inset := minf(minf(p.x, box_size.x - p.x), minf(p.y, box_size.y - p.y))
+		return smoothstep(0.0, minf(12.0, minf(box_size.x, box_size.y) * 0.4), inset)
 
 	func tick_pocket(dt: float, player: Node2D) -> void:
-		var inside := false
-		if is_instance_valid(player) and player.has_method("body_rect"):
-			var zone := Rect2(global_position - box_size * 0.5, box_size).grow(-2.0)
-			inside = zone.intersects(player.body_rect())
-		if inside:
-			revealed_now = true
-		elif rehide:
-			revealed_now = false
-		var target_in := 0.0 if revealed_now else 1.0
-		var target_out := 1.0 if revealed_now else 0.0
-		var prev_in := veil_alpha
-		var prev_out := outside_alpha
-		veil_alpha = lerpf(veil_alpha, target_in, minf(1.0, dt * 10.0))
-		outside_alpha = lerpf(outside_alpha, target_out, minf(1.0, dt * 10.0))
-		if absf(veil_alpha - target_in) < 0.01:
-			veil_alpha = target_in
-		if absf(outside_alpha - target_out) < 0.01:
-			outside_alpha = target_out
-		if outside_alpha > 0.01 or veil_alpha > 0.01 or absf(veil_alpha - prev_in) > 0.002 or absf(outside_alpha - prev_out) > 0.002:
-			queue_redraw()
-
-	func _draw() -> void:
-		var t := Time.get_ticks_msec() * 0.0018
-		# 1) 未进入时：(0,0,0) 真纯黑与实心岩芯 100% 无缝融为一体，内部透出 2 颗暖金萤火微星暗示暗腔
-		if veil_alpha > 0.01:
-			var cr := _cover_rect()
-			draw_rect(cr, Color(0.0, 0.0, 0.0, veil_alpha), true)
-			for k in 2:
-				var fx := lerpf(cr.position.x + 12.0, cr.end.x - 12.0, 0.32 + float(k) * 0.38) + sin(t + float(k) * 2.1) * 2.5
-				var fy := lerpf(cr.position.y + 10.0, cr.end.y - 10.0, 0.42 + float(k) * 0.22) + cos(t * 0.8 + float(k)) * 2.0
-				var blink := (0.55 + 0.45 * sin(t * 1.9 + float(k) * 2.7)) * veil_alpha
-				draw_rect(Rect2(roundf(fx) - 1.0, roundf(fy), 3.0, 1.0), Color(1.0, 0.88, 0.52, 0.78 * blink), true)
-				draw_rect(Rect2(roundf(fx), roundf(fy) - 1.0, 1.0, 3.0), Color(1.0, 0.96, 0.76, 0.92 * blink), true)
-		# 2) 进入暗室后：《动物井》图2式反向真纯黑幕 + 柔边光窗 + 满屏暖黄萤火十字星！
-		if outside_alpha > 0.01:
-			var wr := _window_rect()
-			var blk := Color(0.0, 0.0, 0.0, outside_alpha)
-			var big := 1400.0
-			draw_rect(Rect2(-big, -big, big * 2.0, big + wr.position.y), blk, true)
-			draw_rect(Rect2(-big, wr.end.y, big * 2.0, big), blk, true)
-			draw_rect(Rect2(-big, wr.position.y, big + wr.position.x, wr.size.y), blk, true)
-			draw_rect(Rect2(wr.end.x, wr.position.y, big, wr.size.y), blk, true)
-			for step in 4:
-				var inset := float(step) * 3.0
-				var fa := outside_alpha * (0.78 - float(step) * 0.19)
-				draw_rect(wr.grow(-inset), Color(0.0, 0.0, 0.0, fa), false, 3.2)
-			for i in _outer_motes.size():
-				var m := _outer_motes[i] + Vector2(sin(t + float(i) * 1.7) * 3.0, cos(t * 0.8 + float(i) * 2.1) * 2.5)
-				if wr.grow(4.0).has_point(m):
-					continue
-				var blink := 0.55 + 0.45 * sin(t * 2.0 + float(i) * 2.3)
-				var a := outside_alpha * blink
-				draw_circle(Vector2(roundf(m.x), roundf(m.y)), 3.2, Color(1.0, 0.90, 0.45, a * 0.22))
-				var c := Color(1.0, 0.97, 0.66, a * 0.96)
-				draw_rect(Rect2(roundf(m.x) - 1, roundf(m.y), 3, 1), c, true)
-				draw_rect(Rect2(roundf(m.x), roundf(m.y) - 1, 1, 3), c, true)
+		var weight := entry_weight(player.body_rect().get_center())
+		if weight >= 0.99:
+			discovered = true
+		var blend := 1.0 - exp(-10.0 * dt)
+		focus = lerpf(focus, weight, blend)
+		illumination = lerpf(illumination, 1.0 if discovered and not rehide else weight, blend)
+		if light != null:
+			light.energy = illumination * 1.15
+			light.enabled = illumination > 0.005
 
 
 class SunbeamNode extends Node2D:

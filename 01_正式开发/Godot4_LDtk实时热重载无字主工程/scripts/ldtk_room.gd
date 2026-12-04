@@ -21,13 +21,13 @@ const EXTRA_PROPS := preload("res://assets/environment/props/extra_props_decor_s
 const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 const SHAFT_ENTRY_GRACE := 0.18
 const ACT_BACKDROP_COLORS := [
-	Color("#020408"),
-	Color("#020408"),
-	Color("#030605"),
-	Color("#020509"),
-	Color("#080306"),
-	Color("#03040a"),
-	Color("#06070d")
+	Color("#040712"),
+	Color("#040712"),
+	Color("#050a08"),
+	Color("#040812"),
+	Color("#0a050b"),
+	Color("#050612"),
+	Color("#070812")
 ]
 const BACKGROUNDS := [
 	preload("res://assets/environment/parallax/act6_requiem/parallax.tscn"),
@@ -255,7 +255,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	for tiles in [grid.terrain, grid.fluids]:
 		if tiles.get_parent() == null:
 			grid.add_child(tiles)
-	grid.apply_act_cavern_palette(int(settings.act))
+	grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"))
 	if not grid.water_pools.is_empty():
 		grid.fluids.modulate.a = 0.20
 		water_fx = WaterFX.new()

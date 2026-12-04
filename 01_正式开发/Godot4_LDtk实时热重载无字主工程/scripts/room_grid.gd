@@ -210,6 +210,8 @@ var terrain := TileMapLayer.new()
 var fluids := TileMapLayer.new()
 var fake_walls: TileMapLayer = null
 var fake_cells: Dictionary = {}
+var _fake_raw: PackedInt32Array = PackedInt32Array()
+var _fake_w := 0
 var patterns: Dictionary = {}
 var solids: Array[Rect2] = []
 var acid_bounds: Array[Rect2] = []
@@ -219,7 +221,6 @@ var _terrain_w := 0
 var _terrain_h := 0
 var _cavern_core: Sprite2D = null
 var _act_theme := 1
-
 const ACT_SURFACE_TINTS := {
 	1: Color(0.92, 0.95, 1.0, 1.0),
 	2: Color(0.84, 0.96, 0.86, 1.0),
@@ -254,11 +255,13 @@ func configure(layer: Dictionary) -> void:
 			fake_walls.name = "FakeWall"
 			fake_walls.tile_set = TILESET
 			fake_walls.collision_enabled = false
-			fake_walls.z_index = 2
+			fake_walls.z_index = 1
 			add_child(fake_walls)
 		fake_walls.position = Vector2(layer.get("__pxTotalOffsetX",0), layer.get("__pxTotalOffsetY",0))
 		var fw := int(layer.__cWid)
 		var fgrid := PackedInt32Array(layer.intGridCsv)
+		_fake_raw = fgrid.duplicate()
+		_fake_w = fw
 		for i in fgrid.size():
 			var k := fgrid[i]
 			if k == 0:
@@ -444,13 +447,27 @@ func remove_teeth(body: StaticBody2D) -> void:
 	body.collision_layer = 0
 	body.queue_free()
 
-func apply_act_cavern_palette(act: int) -> void:
+func apply_act_cavern_palette(act: int, local_lighting := false) -> void:
 	_act_theme = clampi(act, 1, 6)
 	var surf: Color = ACT_SURFACE_TINTS.get(_act_theme, Color(0.7, 0.78, 0.86, 1.0))
 	terrain.modulate = surf
 	if fake_walls != null:
 		fake_walls.modulate = surf
+		if not _fake_raw.is_empty() and _fake_w > 0:
+			var merged := _fake_raw.duplicate()
+			if _terrain_raw.size() == merged.size():
+				for mi in merged.size():
+					if merged[mi] == 0 and _terrain_raw[mi] in [1, 3, 4, 7]:
+						merged[mi] = _terrain_raw[mi]
+			for i in _fake_raw.size():
+				var k := _fake_raw[i]
+				if k != 0:
+					var pos := Vector2i(i % _fake_w, floori(float(i) / _fake_w))
+					fake_walls.set_cell(pos, 0, wall_tile(merged, _fake_w, pos, k))
 	_rebuild_cavern_core()
+	if local_lighting and _cavern_core != null:
+		_cavern_core.material = null # 深岩与邻近无光的空气共用同一环境底色。
+
 
 func _is_bone_core_at(x: int, y: int) -> bool:
 	if x < 0 or x >= _terrain_w or y < 0 or y >= _terrain_h:
@@ -479,83 +496,89 @@ func _is_solid_core_neighbor(x: int, y: int) -> bool:
 func _rebuild_cavern_core() -> void:
 	if _terrain_w <= 0 or _terrain_h <= 0 or _terrain_raw.is_empty():
 		return
-	# 《动物井》式厚壁渐暗深度遮罩（2x2px 像素精度，带 Bayer 抖动过渡）：
-	# - 距洞腔空气 0..14px：完全露出完整 16px 精雕鲸骨砖壁并吃实时灯光；
-	# - 距空气 14..24px：经像素棋盘抖动自然沉入深渊；
-	# - 距空气 >=24px：归入真纯黑 #000000，保留深渊外框构图与暗袋无痕融合！
-	var sw := _terrain_w * 8
-	var sh := _terrain_h * 8
+	# 岩芯仅来自真实地形；可通行的暗室和假墙都能接受局部照明。
+	var sub := 4
+	var sw := _terrain_w * sub
+	var sh := _terrain_h * sub
 	var img := Image.create(sw, sh, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var dist := PackedInt32Array()
-	dist.resize(_terrain_w * _terrain_h)
-	dist.fill(99)
-	var queue: Array[int] = []
+	img.fill(Color.TRANSPARENT)
+	var air_cells: Array[Vector2i] = []
 	for y in range(_terrain_h):
 		for x in range(_terrain_w):
 			var idx := y * _terrain_w + x
 			if _terrain_raw[idx] not in [1, 3, 4, 7]:
-				dist[idx] = 0
-				queue.append(idx)
-	var head := 0
-	while head < queue.size():
-		var cur := queue[head]
-		head += 1
-		var cx := cur % _terrain_w
-		var cy := cur / _terrain_w
-		var nd := dist[cur] + 1
-		if nd > 3:
-			continue
-		for dxy: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
-			var nx: int = cx + dxy.x
-			var ny: int = cy + dxy.y
-			if nx < 0 or nx >= _terrain_w or ny < 0 or ny >= _terrain_h:
-				continue
-			var nidx: int = ny * _terrain_w + nx
-			if nd < dist[nidx]:
-				dist[nidx] = nd
-				queue.append(nidx)
-	var blk := Color(0.0, 0.0, 0.0, 1.0)
-	var shade_deep := Color(0.01, 0.015, 0.04, 0.72)
+				air_cells.append(Vector2i(x, y))
+
+	# 粗筛（只对距可见空气 <= 3 格的近壁做精确欧氏距离，更深处直接归入深海暗影）
+	var cell_d2 := PackedInt32Array()
+	cell_d2.resize(_terrain_w * _terrain_h)
+	cell_d2.fill(999)
+	for a in air_cells:
+		var y0 := maxi(0, a.y - 3)
+		var y1 := mini(_terrain_h - 1, a.y + 3)
+		var x0 := maxi(0, a.x - 3)
+		var x1 := mini(_terrain_w - 1, a.x + 3)
+		for y in range(y0, y1 + 1):
+			var dy := y - a.y
+			for x in range(x0, x1 + 1):
+				var dx := x - a.x
+				var d2 := dx * dx + dy * dy
+				var idx := y * _terrain_w + x
+				if d2 < cell_d2[idx]:
+					cell_d2[idx] = d2
+
+	# 房间真实深海暗部色（绝不用纯黑 #000000！）
+	var abyss := Color(0.016, 0.028, 0.072, 1.0) # ≈ rgb(4, 7, 18) 深海蓝黑
 	for y in range(_terrain_h):
 		for x in range(_terrain_w):
 			var idx := y * _terrain_w + x
 			if _terrain_raw[idx] not in [1, 3, 4]:
 				continue
-			var d := dist[idx]
-			if d <= 1:
-				continue # 第一整格（16px）100% 完整保留精雕骨砖与光照！
-			for sy in range(8):
-				for sx in range(8):
-					var px := x * 8 + sx
-					var py := y * 8 + sy
-					if d >= 3:
-						img.set_pixel(px, py, blk)
-					else:
-						# 第 2 格：面向空气一侧做像素抖动渐隐，远侧沉入纯黑
-						var min_edge := 8
-						if x > 0 and dist[idx - 1] <= 1: min_edge = mini(min_edge, sx)
-						if x + 1 < _terrain_w and dist[idx + 1] <= 1: min_edge = mini(min_edge, 7 - sx)
-						if y > 0 and dist[idx - _terrain_w] <= 1: min_edge = mini(min_edge, sy)
-						if y + 1 < _terrain_h and dist[idx + _terrain_w] <= 1: min_edge = mini(min_edge, 7 - sy)
-						var checker := ((px + py) & 1) == 0
-						if min_edge >= 5:
-							img.set_pixel(px, py, blk)
-						elif min_edge >= 3:
-							img.set_pixel(px, py, blk if checker else shade_deep)
-						elif min_edge >= 1:
-							if checker:
-								img.set_pixel(px, py, shade_deep)
+			var cd2 := cell_d2[idx]
+			if cd2 > 9:
+				img.fill_rect(Rect2i(x * sub, y * sub, sub, sub), abyss)
+				continue
+			var near_air: Array[Vector2] = []
+			for ay in range(maxi(0, y - 3), mini(_terrain_h, y + 4)):
+				for ax in range(maxi(0, x - 3), mini(_terrain_w, x + 4)):
+					var aidx := ay * _terrain_w + ax
+					if _terrain_raw[aidx] not in [1, 3, 4, 7]:
+						near_air.append(Vector2(float(ax) * 16.0, float(ay) * 16.0))
+			for sy in range(sub):
+				var wy := float(y) * 16.0 + float(sy) * 4.0 + 2.0
+				for sx in range(sub):
+					var wx := float(x) * 16.0 + float(sx) * 4.0 + 2.0
+					var min_d2 := 99999.0
+					for ap in near_air:
+						var cx := clampf(wx, ap.x, ap.x + 16.0)
+						var cy := clampf(wy, ap.y, ap.y + 16.0)
+						var dx := wx - cx
+						var dy := wy - cy
+						var d2 := dx * dx + dy * dy
+						if d2 < min_d2:
+							min_d2 = d2
+					var dist_px := sqrt(min_d2)
+					var h := ((x * sub + sx) * 73 ^ (y * sub + sy) * 151) & 31
+					var jitter := (float(h) / 31.0 - 0.5) * 4.2
+					var t := clampf((dist_px + jitter - 12.0) / 26.0, 0.0, 1.0)
+					if t <= 0.02:
+						continue
+					var alpha := t * t * (3.0 - 2.0 * t)
+					var bayer := float((((x * sub + sx) & 1) * 2 + ((y * sub + sy) & 1)) % 4) * 0.045 - 0.067
+					alpha = clampf(alpha + bayer, 0.0, 1.0)
+					if alpha > 0.02:
+						img.set_pixel(x * sub + sx, y * sub + sy, Color(abyss.r, abyss.g, abyss.b, alpha))
+
 	if _cavern_core == null:
 		_cavern_core = Sprite2D.new()
 		_cavern_core.name = "CavernCoreShade"
 		_cavern_core.centered = false
-		_cavern_core.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_cavern_core.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		var core_mat := CanvasItemMaterial.new()
 		core_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 		_cavern_core.material = core_mat
-		_cavern_core.z_index = 1
+		_cavern_core.z_index = 2
 		add_child(_cavern_core)
-	_cavern_core.scale = Vector2(2.0, 2.0)
+	_cavern_core.scale = Vector2(4.0, 4.0)
 	_cavern_core.position = terrain.position
 	_cavern_core.texture = ImageTexture.create_from_image(img)

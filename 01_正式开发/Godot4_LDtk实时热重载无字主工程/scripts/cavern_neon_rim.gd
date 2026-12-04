@@ -68,7 +68,7 @@ func _cell(w: int, h: int, raw: PackedInt32Array, x: int, y: int) -> int:
 		return 1
 	return raw[y * w + x]
 
-func configure(w: int, h: int, raw: PackedInt32Array, offset: Vector2, act: int, preset_name: String) -> void:
+func configure(w: int, h: int, raw: PackedInt32Array, offset: Vector2, act: int, preset_name: String, exclude_rects: Array[Rect2] = []) -> void:
 	_preset = resolve_preset(act, preset_name)
 	_fireflies.clear()
 	if _mat == null:
@@ -77,7 +77,7 @@ func configure(w: int, h: int, raw: PackedInt32Array, offset: Vector2, act: int,
 		_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 		material = _mat
 
-	# 回归《动物井》原汁原味：萤火漂浮在洞腔开放空气中（而非尴尬地嵌在实心死黑岩石里的 ++ 双点）
+	# 回归《动物井》原汁原味：萤火漂浮在主厅开放空气中（避开未探索暗室，不泄露暗室轮廓）
 	var candidates: Array[Vector2] = []
 	for y in range(2, h - 2):
 		for x in range(2, w - 2):
@@ -87,6 +87,13 @@ func configure(w: int, h: int, raw: PackedInt32Array, offset: Vector2, act: int,
 				continue
 			var px := offset.x + float(x) * 16.0 + 4.0 + float((x * 19 + y * 7) % 9)
 			var py := offset.y + float(y) * 16.0 + 4.0 + float((x * 11 + y * 23) % 9)
+			var in_hidden := false
+			for er in exclude_rects:
+				if er.grow(8.0).has_point(Vector2(px, py)):
+					in_hidden = true
+					break
+			if in_hidden:
+				continue
 			candidates.append(Vector2(px, py))
 	var target_count := clampi((w * h) / 48, 8, 18)
 	var step_idx := maxi(1, candidates.size() / maxi(1, target_count))

@@ -1,5 +1,5 @@
 extends SceneTree
-## 回归测试：轻薄单向骨台、滚动海胆生态交互、暗线黑幕区揭示、丁达尔光柱加载。
+## 回归测试：轻薄单向骨台、滚动海胆生态交互、暗室光照过渡、丁达尔光柱加载。
 
 const MAIN := preload("res://scenes/main.tscn")
 const FORMAL_WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
@@ -26,19 +26,41 @@ func _run() -> void:
 	game.watcher.set_process(false)
 	await _step(4)
 
-	# 1) 验证 A1_01 含丁达尔光柱与暗线黑幕区（走入暗线黑幕平滑淡开）
+	# 1) 验证 A1_01 的光柱与两处暗室
 	check(game.rooms.has("A1_01"), "正式大世界应包含 A1_01")
 	game.enter("A1_01", "start")
 	await _step(6)
 	var beams: Array = game.room.by_kind.get("Sunbeam", [])
 	var pockets: Array = game.room.by_kind.get("DarkPocket", [])
 	check(beams.size() >= 1, "A1_01 应挂载丁达尔光柱")
-	check(pockets.size() >= 2, "A1_01 应挂载多处暗线黑幕区")
-	var p_low = pockets[0]
-	check(p_low.veil_alpha > 0.90 and p_low.outside_alpha < 0.05, "远离暗线时暗室100%纯黑、主厅全亮")
-	game.player.position = p_low.global_position + Vector2(0, 4)
-	await _step(25)
-	check(p_low.veil_alpha < 0.15 and p_low.outside_alpha > 0.85, "走入暗线后暗室亮起、外部主厅反向熄灭纯黑 in=%s out=%s" % [p_low.veil_alpha, p_low.outside_alpha])
+	check(pockets.size() >= 2, "A1_01 应挂载多处暗室")
+	var pocket = pockets[0]
+	var hall: PointLight2D = game.room.atmosphere._hall_light
+	var full_hall := hall.energy
+	var rock_texture: Texture2D = game.room.grid._cavern_core.texture
+	check(pocket.focus < 0.01 and not pocket.light.enabled, "出生时暗室灯应熄灭")
+	game.player.set_physics_process(false)
+	# A1_01 的下方暗室从顶端进入。用身体中心跨界，停在门口也应保持中间亮度。
+	var mouth: Vector2 = pocket.position - Vector2(0, pocket.box_size.y * 0.5)
+	var feet_offset: Vector2 = game.player.position - game.player.body_rect().get_center()
+	game.player.position = mouth + feet_offset + Vector2(0, 4)
+	await _step(30)
+	check(pocket.focus > 0.2 and pocket.focus < 0.8, "入口应可停在半明半暗")
+	game.player.position = pocket.position + feet_offset
+	await _step(36)
+	check(pocket.focus > 0.97 and pocket.light.energy > 0.95 and hall.energy < full_hall * 0.5, "深入暗室后主厅应退暗")
+	check(not pockets[1].light.enabled, "相邻暗室应独立保持熄灭")
+	game.player.position = game.player.room_spawn
+	await _step(40)
+	check(not pocket.light.enabled and hall.energy > full_hall * 0.98, "退回主厅应复原")
+	check(game.room.grid._cavern_core.texture == rock_texture, "穿过入口不能重建地形阴影")
+
+	pocket.rehide = false
+	game.player.position = pocket.position + feet_offset
+	await _step(36)
+	game.player.position = game.player.room_spawn
+	await _step(40)
+	check(pocket.light.energy > 0.95 and hall.energy > full_hall * 0.98, "常亮暗室应在离开后恢复主厅亮度")
 
 	# 2) 验证 A1_02 轻薄单向骨台（碰撞厚 4px 且带 OneWayPlank 精灵）
 	game.enter("A1_02", "from_west")

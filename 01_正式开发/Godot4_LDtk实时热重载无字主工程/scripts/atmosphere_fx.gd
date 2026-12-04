@@ -5,6 +5,7 @@ const MIST_SHADER := preload("res://scripts/atmos_mist.gdshader")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const NeonRim := preload("res://scripts/cavern_neon_rim.gd")
 const MAX_LIGHTS := 16
+const POCKET_AMBIENT_TINT := Color(0.035, 0.075, 0.14)
 
 const ACT_AMBIENT := {
 	1: Color(0.50, 0.62, 0.74, 1.0),
@@ -50,6 +51,8 @@ var _hero: Node2D
 var _act := 1
 var _dark_room := false
 var _ambient: CanvasModulate = null
+var _hall_light: PointLight2D
+var _pockets: Array = []
 var _hero_light: PointLight2D = null
 var _muzzle_light: PointLight2D = null
 var _muzzle_left := 0.0
@@ -117,7 +120,9 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	_motes.configure(bounds, ACT_SHAFT[_act], 22 if dark_room else 42, room.grid)
 	add_child(_motes)
 
+	_pockets = room.by_kind.get("DarkPocket", [])
 	if dark_room:
+		_setup_pocket_lights()
 		# 暗室完全保留 ldtk_room 既有的极暗 dark_canvas 和 0.55s 枪口照明逻辑。
 		return
 
@@ -128,7 +133,7 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	if "backdrop" in room and is_instance_valid(room.backdrop):
 		room.backdrop.modulate = preset.backdrop
 
-	# 2. 幽深环境压暗 + 房间级 LightingData 色温（对标 Animal Well 黑底霓虹明暗预算）
+	# 2. 幽深环境压暗 + 房间级 LightingData 色温（对标 Animal Well 明暗预算）
 	_ambient = CanvasModulate.new()
 	_ambient.name = "AmbientModulate"
 	_ambient.color = preset.ambient
@@ -153,6 +158,10 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	_hero_light = _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.42, 1.85)
 	_muzzle_light = _spawn_light(Vector2.ZERO, Color("#c8fbff"), 0.0, 2.2)
 	_muzzle_light.enabled = false
+
+	if not _pockets.is_empty():
+		_setup_hall_light(bounds, preset.ambient)
+		_setup_pocket_lights()
 
 	# 5. 房间内核心发光体自动配点光源（总量 ≤ 16 盏）+ 严格裁切至天花板的 1px 竖条纹光柱
 	var by_kind: Dictionary = room.by_kind
@@ -212,6 +221,65 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 		var span: Dictionary = shaft_spans[i]
 		_spawn_shaft(Vector2(span.x, span.top), float(span.h), ACT_SHAFT[_act], 0.19 if _act in [1, 3, 6] else 0.14, float(i) * 1.9)
 
+func _setup_hall_light(bounds: Vector2, tint: Color) -> void:
+	# 房间静态补光纹理每 4 个世界像素采样一次。只在暗室附近改写纹理。
+	const STEP := 4
+	var size := Vector2i((bounds / STEP).ceil())
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	img.fill(Color.WHITE)
+	for pocket in _pockets:
+		var chamber: Rect2 = pocket.room_rect()
+		var area := chamber.grow(64.0)
+		var hall_cells := _lit_air_near(area.grow(32.0))
+		var start := Vector2i((area.position / STEP).floor()).max(Vector2i.ZERO)
+		var end := Vector2i((area.end / STEP).ceil()).min(size)
+		for y in range(start.y, end.y):
+			for x in range(start.x, end.x):
+				var pos := (Vector2(x, y) + Vector2(0.5, 0.5)) * STEP
+				var to_chamber := pos.distance_to(pos.clamp(chamber.position, chamber.end))
+				var nearest_sq := 96.0 * 96.0
+				for cell in hall_cells:
+					nearest_sq = minf(nearest_sq, pos.distance_squared_to(pos.clamp(cell.position, cell.end)))
+				# 石壁哪一面朝向有光的洞腔，由两侧空气格的距离决定。
+				var hall := smoothstep(-8.0, 18.0, to_chamber - sqrt(nearest_sq))
+				hall = maxf(hall, smoothstep(36.0, 64.0, to_chamber))
+				img.set_pixel(x, y, Color(1, 1, 1, minf(img.get_pixel(x, y).a, hall)))
+	_ambient.color = tint * POCKET_AMBIENT_TINT
+	var fill_tint := tint - _ambient.color
+	fill_tint.a = 1.0
+	_hall_light = _spawn_light(Vector2(size) * STEP * 0.5, fill_tint, 1.0, STEP)
+	_hall_light.name = "HallFillLight"
+	_hall_light.texture = ImageTexture.create_from_image(img)
+	_hall_light.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
+func _lit_air_near(area: Rect2) -> Array[Rect2]:
+	var cells: Array[Rect2] = []
+	var grid = _room.grid
+	var offset: Vector2 = grid.terrain.position
+	var start := Vector2i(((area.position - offset) / 16.0).floor()).max(Vector2i.ZERO)
+	var end := Vector2i(((area.end - offset) / 16.0).ceil()).min(Vector2i(grid._terrain_w, grid._terrain_h))
+	for y in range(start.y, end.y):
+		for x in range(start.x, end.x):
+			if grid._terrain_raw[y * grid._terrain_w + x] not in [0, 5]:
+				continue
+			var cell := Rect2(offset + Vector2(x, y) * 16.0, Vector2(16, 16))
+			var center := cell.get_center()
+			if grid.fake_walls != null and grid.fake_cells.has(grid.fake_walls.local_to_map(center - grid.fake_walls.position)):
+				continue
+			if _pockets.any(func(p): return p.room_rect().has_point(center)):
+				continue
+			cells.append(cell)
+	return cells
+
+func _setup_pocket_lights() -> void:
+	for pocket in _pockets:
+		var light := _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.0, 1.0, pocket)
+		if light != null:
+			light.name = "PocketRevealLight"
+			light.scale = (pocket.box_size + Vector2(56, 48)) / light.texture.get_size()
+			light.enabled = false
+			pocket.light = light
+
 func _ceiling_above(grid: Node, pos: Vector2) -> float:
 	if grid == null or grid._terrain_w <= 0 or grid._terrain_raw.is_empty():
 		return maxf(0.0, pos.y - 96.0)
@@ -225,7 +293,7 @@ func _ceiling_above(grid: Node, pos: Vector2) -> float:
 		top_open = r
 	return grid.terrain.position.y + float(top_open) * 16.0
 
-func _spawn_light(pos: Vector2, color: Color, energy: float, scale_factor: float) -> PointLight2D:
+func _spawn_light(pos: Vector2, color: Color, energy: float, scale_factor: float, parent: Node2D = self) -> PointLight2D:
 	if _light_count >= MAX_LIGHTS:
 		return null
 	_light_count += 1
@@ -236,7 +304,7 @@ func _spawn_light(pos: Vector2, color: Color, energy: float, scale_factor: float
 	light.color = color
 	light.energy = energy
 	light.blend_mode = Light2D.BLEND_MODE_ADD
-	add_child(light)
+	parent.add_child(light)
 	return light
 
 func _spawn_shaft(top_center: Vector2, height_px: float, color: Color, alpha: float, phase: float) -> void:
@@ -263,6 +331,11 @@ func pulse_muzzle(world_pos: Vector2) -> void:
 
 func _process(dt: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
+	if _hall_light != null:
+		var focus := 0.0
+		for pocket in _pockets:
+			focus = maxf(focus, pocket.focus)
+		_hall_light.energy = lerpf(1.0, 0.42, focus)
 	if _hero_light != null and is_instance_valid(_hero_light) and is_instance_valid(_hero):
 		var center: Vector2 = _hero.body_rect().get_center() if _hero.has_method("body_rect") else _hero.position + Vector2(0, -8)
 		_hero_light.position = center
@@ -299,8 +372,14 @@ func _process(dt: float) -> void:
 			lt.energy = (1.05 if zapping else item.base) * (0.88 + 0.12 * sin(t * 3.2 + item.phase))
 		elif item.get("hide_with_node", false):
 			lt.enabled = node.visible
+			lt.energy = item.base
 		else:
 			lt.energy = item.base * (0.92 + 0.08 * sin(t * 2.2 + item.phase))
+		# 藏在暗室里的发光道具共享局部亮度；移动道具按实时位置采样。
+		if lt.enabled:
+			for pocket in _pockets:
+				if pocket.room_rect().has_point(lt.position):
+					lt.energy *= pocket.illumination
 
 class MoteField extends Node2D:
 	var _bounds := Vector2(512, 288)
