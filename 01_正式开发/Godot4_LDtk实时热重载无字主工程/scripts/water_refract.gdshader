@@ -19,19 +19,27 @@ void fragment() {
 	vec2 refr_uv = clamp(SCREEN_UV + vec2(wave_x, wave_y), vec2(0.001), vec2(0.999));
 	vec3 bg = texture(screen_tex, refr_uv).rgb;
 
-	// 越深越暗的深海衰减 + 柔和焦散波纹
+	// 越深越暗的深海衰减 + 真实水面垂直翻转波纹倒影（对标 Animal Well 图1 幽暗石柱水倒影）
 	float depth_t = clamp(UV.y, 0.0, 1.0);
-	float brightness = 1.0 - clamp(dy / 84.0, 0.0, 0.50);
+	float brightness = 1.0 - clamp(dy / 72.0, 0.0, 0.62);
 	vec3 deep_bg = bg * brightness;
+	if (is_acid < 0.5) {
+		float refl_rip_x = sin(dy * 1.35 + t * 2.4 + UV.x * 18.0) * (1.1 + dy * 0.05 + biolum_energy * 2.2) * SCREEN_PIXEL_SIZE.x;
+		float refl_y = clamp(SCREEN_UV.y - (2.0 * dy) / 288.0, 0.004, 0.996);
+		vec3 refl_sample = texture(screen_tex, vec2(clamp(SCREEN_UV.x + refl_rip_x, 0.002, 0.998), refl_y)).rgb;
+		float scan_band = 0.52 + 0.48 * step(0.32, fract(dy * 0.5));
+		float refl_fade = (1.0 - smoothstep(0.0, 0.96, depth_t)) * 0.72 * scan_band;
+		deep_bg += refl_sample * vec3(0.64, 0.68, 0.94) * refl_fade;
+	}
 
 	vec4 water_tint = mix(tint_top, tint_deep, depth_t);
 	float caustic_s = sin(UV.x * 32.0 + t * 1.9 + depth_t * 5.0) * cos(UV.x * 19.0 - t * 1.3 + dy * 0.08);
-	float caustic = smoothstep(0.52, 0.92, caustic_s) * (1.0 - depth_t * 0.65);
+	float caustic = smoothstep(0.62, 0.95, caustic_s) * (1.0 - depth_t * 0.65);
 
-	// 蓝眼泪夜光藻扰动荧光（或胃酸表面毒绿微光）
+	// 蓝眼泪夜光藻扰动荧光（静止时极克制，扰动时亮起）
 	float glow_mask = smoothstep(0.85, 0.05, depth_t) * biolum_energy;
-	vec3 col = mix(deep_bg, water_tint.rgb, water_tint.a);
-	col += tear_color.rgb * caustic * (0.09 + 0.24 * biolum_energy + 0.10 * is_acid);
+	vec3 col = mix(deep_bg, water_tint.rgb, water_tint.a * 0.72);
+	col += tear_color.rgb * caustic * (0.03 + 0.22 * biolum_energy + 0.10 * is_acid);
 	col += tear_color.rgb * glow_mask * (0.28 * (1.0 - 0.5 * is_acid));
 
 	// 顶部 2px 轻微水面反光过渡，避免与弹簧波浪产生硬缝

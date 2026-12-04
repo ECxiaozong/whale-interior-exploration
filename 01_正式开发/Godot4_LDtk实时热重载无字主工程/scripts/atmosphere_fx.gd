@@ -3,6 +3,7 @@ extends Node2D
 
 const MIST_SHADER := preload("res://scripts/atmos_mist.gdshader")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
+const NeonRim := preload("res://scripts/cavern_neon_rim.gd")
 const MAX_LIGHTS := 16
 
 const ACT_AMBIENT := {
@@ -120,13 +121,20 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 		# 暗室完全保留 ldtk_room 既有的极暗 dark_canvas 和 0.55s 枪口照明逻辑。
 		return
 
-	# 2. 幽深环境压暗（告别 100% 日光灯）
+	var preset_name := ""
+	if "settings" in room and room.settings is Dictionary:
+		preset_name = str(room.settings.get("light_preset", ""))
+	var preset: Dictionary = NeonRim.resolve_preset(_act, preset_name)
+	if "backdrop" in room and is_instance_valid(room.backdrop):
+		room.backdrop.modulate = preset.backdrop
+
+	# 2. 幽深环境压暗 + 房间级 LightingData 色温（对标 Animal Well 黑底霓虹明暗预算）
 	_ambient = CanvasModulate.new()
 	_ambient.name = "AmbientModulate"
-	_ambient.color = ACT_AMBIENT[_act]
+	_ambient.color = preset.ambient
 	add_child(_ambient)
 
-	# 3. 轻度双噪声空气薄雾（置于地形与岩芯阴影之后 z=-1，外侧纯黑岩壁零透雾）
+	# 3. 轻度双噪声深紫/深海薄雾（置于地形与岩芯阴影之后 z=-1，外侧纯黑岩壁零透雾）
 	var mist := ColorRect.new()
 	mist.name = "AtmosphericMist"
 	mist.position = Vector2.ZERO
@@ -135,14 +143,14 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	mist.z_index = -1
 	var mat := ShaderMaterial.new()
 	mat.shader = MIST_SHADER
-	mat.set_shader_parameter("fog_color", ACT_FOG[_act])
-	mat.set_shader_parameter("strength", 0.12 if _act in [1, 2, 3] else 0.09)
+	mat.set_shader_parameter("fog_color", preset.fog)
+	mat.set_shader_parameter("strength", 0.10 if _act in [1, 2, 3] else 0.08)
 	mat.set_shader_parameter("speed", 0.85)
 	mist.material = mat
 	add_child(mist)
 
-	# 4. 主角随身柔光灯 + 瞬态开火枪口补光（能量克制，与祭坛叠光不过曝地面）
-	_hero_light = _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.62, 1.65)
+	# 4. 主角随身柔光灯 + 瞬态开火枪口补光（把周围精雕骨砖与后景石柱染出柔和青蓝光晕）
+	_hero_light = _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.42, 1.85)
 	_muzzle_light = _spawn_light(Vector2.ZERO, Color("#c8fbff"), 0.0, 2.2)
 	_muzzle_light.enabled = false
 
@@ -151,9 +159,9 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	var shaft_spans: Array[Dictionary] = []
 	for altar in by_kind.get("Altar", []):
 		if is_instance_valid(altar):
-			var lt := _spawn_light(altar.position, Color("#a8fff2"), 0.72, 1.85)
+			var lt := _spawn_light(altar.position, Color("#7efce8"), 0.62, 2.25)
 			if lt != null:
-				_prop_lights.append({"node": altar, "light": lt, "base": 0.72, "phase": altar.position.x * 0.03})
+				_prop_lights.append({"node": altar, "light": lt, "base": 0.62, "phase": altar.position.x * 0.03})
 			var ceil_y := _ceiling_above(room.grid, altar.position)
 			var clear_h: float = altar.position.y - ceil_y
 			if clear_h >= 44.0:
@@ -163,36 +171,36 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 			var v := int(special.get_meta("variant", 1))
 			var col := SpecialArt.glow_color(v)
 			col.a = 1.0
-			var lt := _spawn_light(special.position, col, 0.82, 1.35)
+			var lt := _spawn_light(special.position, col, 0.58, 1.75)
 			if lt != null:
-				_prop_lights.append({"node": special, "light": lt, "base": 0.82, "phase": float(v) * 0.9, "special": true})
+				_prop_lights.append({"node": special, "light": lt, "base": 0.58, "phase": float(v) * 0.9, "special": true})
 	for candle in by_kind.get("PurpleCandle", []):
 		if is_instance_valid(candle):
 			var lit: bool = candle.get_meta("lit", false)
-			var lt := _spawn_light(candle.position + Vector2(0, -6), Color("#d49eff"), 0.92 if lit else 0.26, 1.85 if lit else 0.85)
+			var lt := _spawn_light(candle.position + Vector2(0, -6), Color("#cc7eff"), 0.72 if lit else 0.24, 2.20 if lit else 0.95)
 			if lt != null:
-				_prop_lights.append({"node": candle, "light": lt, "base": 0.92, "phase": candle.position.x * 0.05, "candle": true})
+				_prop_lights.append({"node": candle, "light": lt, "base": 0.72, "phase": candle.position.x * 0.05, "candle": true})
 	for decor in by_kind.get("DecorProp", []):
 		if is_instance_valid(decor) and str(decor.get_meta("fields", {}).get("sprite", "")) == "glow_anemone":
-			var lt := _spawn_light(decor.position, Color("#73f5e4"), 0.72, 1.35)
+			var lt := _spawn_light(decor.position, Color("#4ef2e0"), 0.52, 1.75)
 			if lt != null:
-				_prop_lights.append({"node": decor, "light": lt, "base": 0.72, "phase": decor.position.x * 0.04})
+				_prop_lights.append({"node": decor, "light": lt, "base": 0.52, "phase": decor.position.x * 0.04})
 	for lure in by_kind.get("AnglerLure", []):
 		if is_instance_valid(lure):
 			var tip: Vector2 = lure.bulb_world_pos() if lure.has_method("bulb_world_pos") else lure.position
-			var lt := _spawn_light(tip, Color("#9effeb"), 0.78, 1.65)
+			var lt := _spawn_light(tip, Color("#68ffe8"), 0.68, 2.35)
 			if lt != null:
-				_prop_lights.append({"node": lure, "light": lt, "base": 0.78, "phase": lure.position.x * 0.05, "lure": true})
+				_prop_lights.append({"node": lure, "light": lt, "base": 0.68, "phase": lure.position.x * 0.05, "lure": true})
 	for jelly in by_kind.get("ElectricJelly", []):
 		if is_instance_valid(jelly):
-			var lt := _spawn_light(jelly.position, Color("#5ce6ff"), 0.76, 1.50)
+			var lt := _spawn_light(jelly.position, Color("#6e7cff"), 0.65, 2.05)
 			if lt != null:
-				_prop_lights.append({"node": jelly, "light": lt, "base": 0.76, "phase": jelly.position.x * 0.05, "jelly": true})
+				_prop_lights.append({"node": jelly, "light": lt, "base": 0.65, "phase": jelly.position.x * 0.05, "jelly": true})
 	for orange in by_kind.get("Orange", []):
 		if is_instance_valid(orange) and orange.visible:
-			var lt := _spawn_light(orange.position, Color("#ffaa66"), 0.45, 0.92)
+			var lt := _spawn_light(orange.position, Color("#ffaa66"), 0.24, 0.85)
 			if lt != null:
-				_prop_lights.append({"node": orange, "light": lt, "base": 0.45, "phase": orange.position.x * 0.07, "hide_with_node": true})
+				_prop_lights.append({"node": orange, "light": lt, "base": 0.24, "phase": orange.position.x * 0.07, "hide_with_node": true})
 
 	# 若该幕是海洋/肺/海岸且祭坛没有足够净高，尝试在开放腔体补 1 束克制的天光竖纹光柱。
 	if shaft_spans.is_empty() and _act in [1, 3, 6]:

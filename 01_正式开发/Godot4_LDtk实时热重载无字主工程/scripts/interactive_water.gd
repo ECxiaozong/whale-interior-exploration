@@ -10,14 +10,14 @@ const SPREAD := 0.26
 const MAX_WAVE := 6.5
 
 const PALETTES := {
-	1: { # 清水（蓝眼泪夜光藻模式：静止幽蓝，扰动爆发梦幻电光海滩蓝！）
-		"top": Color(0.06, 0.28, 0.48, 0.36),
-		"deep": Color(0.03, 0.12, 0.24, 0.56),
-		"crest": Color(0.38, 0.78, 0.96, 0.86),
-		"foam": Color(0.32, 0.96, 1.0, 0.98),
-		"caustic": Color(0.20, 0.82, 1.0, 0.44),
-		"tear_glow": Color(0.18, 0.92, 1.0, 0.88),
-		"bubble": Color(0.45, 0.96, 1.0, 0.88)
+	1: { # 清水（静谧深渊镜面蓝 + 蓝眼泪夜光藻：静止幽暗映倒影，入水搅动才爆发海滩蓝荧光！）
+		"top": Color(0.04, 0.16, 0.30, 0.20),
+		"deep": Color(0.02, 0.06, 0.15, 0.38),
+		"crest": Color(0.28, 0.50, 0.72, 0.68),
+		"foam": Color(0.32, 0.92, 1.0, 0.94),
+		"caustic": Color(0.18, 0.68, 0.88, 0.30),
+		"tear_glow": Color(0.18, 0.88, 1.0, 0.82),
+		"bubble": Color(0.45, 0.92, 1.0, 0.82)
 	},
 	2: { # 胃酸（毒绿冒泡荧光）
 		"top": Color(0.36, 0.76, 0.20, 0.62),
@@ -58,6 +58,11 @@ func setup(pool_defs: Array[Dictionary], hero: Node2D) -> void:
 	var mat := CanvasItemMaterial.new()
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_NORMAL
 	material = mat
+	var bbc := BackBufferCopy.new()
+	bbc.name = "WaterScreenCopy"
+	bbc.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	bbc.z_index = -2
+	add_child(bbc)
 	var has_clear := false
 	for def in pool_defs:
 		var rect: Rect2 = def.rect
@@ -298,12 +303,12 @@ func _draw() -> void:
 				deep_col.a *= body_alpha_scale
 				draw_rect(Rect2(x, surf_y + top_band, col_w, total_h - top_band), deep_col)
 
-			# 2. 水下蓝眼泪微尘星点 + 动态焦散条
-			var shim := sin(t * 2.6 + float(i) * 0.65 + p.phase) * 0.5 + 0.5
-			if total_h >= 7.0 and (shim > 0.50 or agitation > 0.20):
+			# 2. 静谧焦散微光 + 扰动蓝眼泪星点（去除假霓虹横条，真倒影由 water_refract.gdshader 翻转水面之上实景完成）
+			var shim := sin(t * 2.1 + float(i) * 0.65 + p.phase) * 0.5 + 0.5
+			if total_h >= 7.0 and agitation > 0.20:
 				var caust_y := surf_y + 3.0 + floorf(shim * minf(6.0, total_h - 6.0))
 				var caust_col: Color = pal.tear_glow if (p.kind == 1 and agitation > 0.25) else pal.caustic
-				caust_col.a = clampf(caust_col.a * (0.50 + agitation * 1.25), 0.14, 0.85)
+				caust_col.a = clampf(caust_col.a * (0.42 + agitation * 1.15), 0.10, 0.78)
 				draw_rect(Rect2(x, caust_y, col_w, 1.0), caust_col)
 			if p.kind == 1 and (agitation > 0.18 or shim > 0.88):
 				# 梦幻海滩蓝眼泪 1px 荧光细菌星点

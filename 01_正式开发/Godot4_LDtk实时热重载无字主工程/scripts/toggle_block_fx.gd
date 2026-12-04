@@ -77,23 +77,62 @@ class ToggleSwitchNode extends Area2D:
 			trigger_switch(false)
 		_was_pressed = pressed
 
+	static var _sw_tex: Array[ImageTexture] = []
+
+	static func _switch_tex(ph: int) -> ImageTexture:
+		if _sw_tex.is_empty():
+			var rows := [
+				"..oooooooooooo..",
+				".oeeeeeeeeeeeeo.",
+				"oeddddddddddddeo",
+				"oedmmllllllmmdoo",
+				"oedmlooooooImdeo",
+				"oedmloccccolmdoo",
+				"oedmlocHHcolmdoo",
+				"oedmlocHHcolmdoo",
+				"oedmloccccolmdoo",
+				"oedmloooooolmdoo",
+				"oedmmdddddddmdoo",
+				"oeddddddddddddeo",
+				".oeeeeeeeeeeeeo.",
+				"..oooooooooooo..",
+				"....oo....oo....",
+				"...oooo..oooo..."
+			]
+			var pals := [
+				{
+					".": Color(0, 0, 0, 0), "o": Color("#060b18"), "d": Color("#13284a"),
+					"m": Color("#214c78"), "l": Color("#3c84b5"), "e": Color("#5ad6f2"),
+					"c": Color("#50e8ff"), "H": Color("#dffcff"), "I": Color("#060b18"),
+				},
+				{
+					".": Color(0, 0, 0, 0), "o": Color("#12080a"), "d": Color("#381818"),
+					"m": Color("#6e2e20"), "l": Color("#a8552a"), "e": Color("#f0a448"),
+					"c": Color("#ffba52"), "H": Color("#fff0c4"), "I": Color("#12080a"),
+				},
+			]
+			for p in pals:
+				var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+				img.fill(Color(0, 0, 0, 0))
+				for y in 16:
+					var row: String = rows[y]
+					for x in 16:
+						var ch := row[x]
+						if p.has(ch):
+							img.set_pixel(x, y, p[ch])
+				_sw_tex.append(ImageTexture.create_from_image(img))
+		return _sw_tex[ph & 1]
+
 	func _draw() -> void:
-		var edge := COLOR_A_EDGE if phase == 0 else COLOR_B_EDGE
-		var fill := COLOR_A_FILL if phase == 0 else COLOR_B_FILL
-		var core := COLOR_A_CORE if phase == 0 else COLOR_B_CORE
-		# 底座与深骨外框
-		draw_rect(Rect2(-7, -7, 14, 14), Color(0.07, 0.11, 0.17, 0.96), true)
-		draw_rect(Rect2(-6, -6, 12, 12), fill, true)
-		draw_rect(Rect2(-6.5, -6.5, 13, 13), edge, false, 1.2)
-		# 色盲友好双态徽记：A 相青蓝菱形，B 相暖橙十字
-		if phase == 0:
-			draw_colored_polygon(PackedVector2Array([Vector2(0, -4), Vector2(4, 0), Vector2(0, 4), Vector2(-4, 0)]), core)
-		else:
-			draw_rect(Rect2(-4, -1.5, 8, 3), core, true)
-			draw_rect(Rect2(-1.5, -4, 3, 8), core, true)
-		if _pulse > 0.04:
-			var r := 7.0 + (1.0 - _pulse) * 14.0
-			draw_arc(Vector2.ZERO, r, 0.0, TAU, 20, Color(edge.r, edge.g, edge.b, _pulse * 0.85), 1.5)
+		draw_texture(_switch_tex(phase), Vector2(-8.0, -8.0))
+		if _pulse > 0.05:
+			var edge := COLOR_A_EDGE if phase == 0 else COLOR_B_EDGE
+			var pad := roundf((1.0 - _pulse) * 6.0)
+			var c := Color(edge.r, edge.g, edge.b, _pulse * 0.72)
+			draw_rect(Rect2(-8.0 - pad, -8.0 - pad, 16.0 + pad * 2.0, 1.0), c)
+			draw_rect(Rect2(-8.0 - pad, 7.0 + pad, 16.0 + pad * 2.0, 1.0), c)
+			draw_rect(Rect2(-8.0 - pad, -8.0 - pad, 1.0, 16.0 + pad * 2.0), c)
+			draw_rect(Rect2(7.0 + pad, -8.0 - pad, 1.0, 16.0 + pad * 2.0), c)
 
 
 class ToggleBlockNode extends StaticBody2D:
@@ -165,38 +204,95 @@ class ToggleBlockNode extends StaticBody2D:
 		elif pending_solid:
 			queue_redraw()
 
+	static var _blk_tex: Array[ImageTexture] = []
+
+	static func _block_tex(ph: int) -> ImageTexture:
+		if _blk_tex.is_empty():
+			var rows_a := [
+				".oooooooooooooo.",
+				"oeeeeeeeeeeeeeeo",
+				"oelmmllllllmmlmo",
+				"oelddddddddddldo",
+				"oedmddooodddmdoo",
+				"oelddocccodddldo",
+				"oeldocHHccodlldo",
+				"oeldocHHccodlldo",
+				"oelddocccodddldo",
+				"oedmddooodddmdoo",
+				"oelddddddddddldo",
+				"oemddddddddddmmo",
+				"oeddddddddddddeo",
+				"oeeeeeeeeeeeeeeo",
+				".oooooooooooooo.",
+				"................"
+			]
+			var rows_b := [
+				".oooooooooooooo.",
+				"oeeeeeeeeeeeeeeo",
+				"oelmmllllllmmlmo",
+				"oelddddddddddldo",
+				"oedmdooccooMdmdo",
+				"oelddocHcodddldo",
+				"oeldccHHHccddldo",
+				"oeldccHHHccddldo",
+				"oelddocHcodddldo",
+				"oedmdooccooMdmdo",
+				"oelddddddddddldo",
+				"oemddddddddddmmo",
+				"oeddddddddddddeo",
+				"oeeeeeeeeeeeeeeo",
+				".oooooooooooooo.",
+				"................"
+			]
+			var pals := [
+				{
+					".": Color(0, 0, 0, 0), "o": Color("#060b18"), "d": Color("#112340"),
+					"m": Color("#1e436e"), "l": Color("#3878a8"), "e": Color("#5ad6f2"),
+					"c": Color("#4ce8ff"), "H": Color("#d8fbff"), "M": Color("#112340"),
+				},
+				{
+					".": Color(0, 0, 0, 0), "o": Color("#14080a"), "d": Color("#331518"),
+					"m": Color("#632920"), "l": Color("#9c4e28"), "e": Color("#eba046"),
+					"c": Color("#ffba52"), "H": Color("#fff0c4"), "M": Color("#331518"),
+				},
+			]
+			var arts := [rows_a, rows_b]
+			for idx in 2:
+				var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+				img.fill(Color(0, 0, 0, 0))
+				var p: Dictionary = pals[idx]
+				var rlist: Array = arts[idx]
+				for y in 16:
+					var row: String = rlist[y]
+					for x in 16:
+						var ch := row[x]
+						if p.has(ch):
+							img.set_pixel(x, y, p[ch])
+				_blk_tex.append(ImageTexture.create_from_image(img))
+		return _blk_tex[ph & 1]
+
 	func _draw() -> void:
 		var half := box_size * 0.5
-		var fill := COLOR_A_FILL if active_phase == 0 else COLOR_B_FILL
 		var edge := COLOR_A_EDGE if active_phase == 0 else COLOR_B_EDGE
-		var core := COLOR_A_CORE if active_phase == 0 else COLOR_B_CORE
 		var cols := maxi(1, int(roundf(box_size.x / 16.0)))
 		var rows := maxi(1, int(roundf(box_size.y / 16.0)))
-		var cw := box_size.x / float(cols)
-		var ch := box_size.y / float(rows)
 		if is_solid:
-			draw_rect(Rect2(-half, box_size), Color(0.06, 0.09, 0.14, 0.96), true)
-			draw_rect(Rect2(-half + Vector2(1, 1), box_size - Vector2(2, 2)), fill.lerp(core, _flash * 0.45), true)
-			draw_line(Vector2(-half.x + 1, -half.y + 1), Vector2(half.x - 1, -half.y + 1), core, 1.5)
-			draw_rect(Rect2(-half + Vector2(0.5, 0.5), box_size - Vector2(1, 1)), edge, false, 1.0)
+			var tex := _block_tex(active_phase)
+			var tint := Color.WHITE.lerp(Color(1.4, 1.4, 1.4, 1.0), _flash * 0.5)
 			for r in rows:
 				for c in cols:
-					var ctr := Vector2(-half.x + (c + 0.5) * cw, -half.y + (r + 0.5) * ch)
-					if active_phase == 0:
-						draw_colored_polygon(PackedVector2Array([ctr + Vector2(0, -3), ctr + Vector2(3, 0), ctr + Vector2(0, 3), ctr + Vector2(-3, 0)]), Color(core.r, core.g, core.b, 0.85))
-					else:
-						draw_rect(Rect2(ctr.x - 3, ctr.y - 1, 6, 2), Color(core.r, core.g, core.b, 0.85), true)
-						draw_rect(Rect2(ctr.x - 1, ctr.y - 3, 2, 6), Color(core.r, core.g, core.b, 0.85), true)
+					var pos := Vector2(roundf(-half.x + c * 16.0), roundf(-half.y + r * 16.0))
+					draw_texture(tex, pos, tint)
 		else:
-			var a := 0.72 + (0.24 * absf(sin(Time.get_ticks_msec() * 0.014)) if pending_solid else 0.0)
-			var ghost_col := Color(edge.r, edge.g, edge.b, a)
-			draw_rect(Rect2(-half + Vector2(1, 1), box_size - Vector2(2, 2)), Color(edge.r, edge.g, edge.b, 0.16), true)
-			draw_rect(Rect2(-half + Vector2(1, 1), box_size - Vector2(2, 2)), ghost_col, false, 1.2)
+			# 对标《动物井》off_02.jpg 虚化砖块：精致 1px 虚线像素框，绝不画丑陋黑方块！
+			var a := 0.56 + (0.28 * absf(sin(Time.get_ticks_msec() * 0.012)) if pending_solid else 0.0)
+			var dot_col := Color(edge.r, edge.g, edge.b, a)
 			for r in rows:
 				for c in cols:
-					var ctr := Vector2(-half.x + (c + 0.5) * cw, -half.y + (r + 0.5) * ch)
-					if active_phase == 0:
-						draw_rect(Rect2(ctr - Vector2(2.0, 2.0), Vector2(4, 4)), ghost_col, false, 1.0)
-					else:
-						draw_line(ctr + Vector2(-2.5, 0), ctr + Vector2(2.5, 0), ghost_col, 1.2)
-						draw_line(ctr + Vector2(0, -2.5), ctr + Vector2(0, 2.5), ghost_col, 1.2)
+					var ox := roundf(-half.x + c * 16.0)
+					var oy := roundf(-half.y + r * 16.0)
+					for step in range(1, 15, 3):
+						draw_rect(Rect2(ox + step, oy + 1.0, 2.0, 1.0), dot_col)
+						draw_rect(Rect2(ox + step, oy + 14.0, 2.0, 1.0), dot_col)
+						draw_rect(Rect2(ox + 1.0, oy + step, 1.0, 2.0), dot_col)
+						draw_rect(Rect2(ox + 14.0, oy + step, 1.0, 2.0), dot_col)

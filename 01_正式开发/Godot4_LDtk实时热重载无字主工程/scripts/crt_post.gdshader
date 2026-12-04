@@ -9,9 +9,9 @@ uniform float intensity : hint_range(0.0, 1.0) = 0.35;
 uniform float glitch : hint_range(0.0, 1.0) = 0.0;
 // 逻辑源画面高度（32x18 格 * 16px = 288 行）
 uniform float source_rows : hint_range(120.0, 576.0) = 288.0;
-// 轻度增益与饱和度（对标 Animal Well colorGainSaturation）
+// 轻度增益与饱和度（对标 Animal Well colorGainSaturation，宝石感色彩）
 uniform float color_gain : hint_range(0.8, 1.3) = 1.04;
-uniform float color_saturation : hint_range(0.8, 1.3) = 1.06;
+uniform float color_saturation : hint_range(0.8, 1.3) = 1.12;
 
 void fragment() {
 	vec2 uv = SCREEN_UV;
@@ -37,32 +37,30 @@ void fragment() {
 		float b = texture(screen_texture, vec2(clamp(sample_uv.x - chroma, 0.0, 1.0), sample_uv.y)).b;
 		vec3 col = mix(base_col, vec3(r, base_col.g, b), clamp(0.20 * intensity * edge_mask + 0.55 * glitch, 0.0, 1.0));
 
-		// 2. 高阈值两级荧光泛光（仅高亮光源与奇异橘子柔和晕开，绝不糊灰岩壁）
-		vec2 o1 = px * 2.0;
-		vec2 o2 = px * 4.0;
-		vec3 halo = (
-			texture(screen_texture, sample_uv + vec2(o1.x, 0.0)).rgb +
-			texture(screen_texture, sample_uv - vec2(o1.x, 0.0)).rgb +
-			texture(screen_texture, sample_uv + vec2(0.0, o1.y)).rgb +
-			texture(screen_texture, sample_uv - vec2(0.0, o1.y)).rgb +
-			texture(screen_texture, sample_uv + vec2(o2.x, o2.y)).rgb * 0.5 +
-			texture(screen_texture, sample_uv - vec2(o2.x, o2.y)).rgb * 0.5 +
-			texture(screen_texture, sample_uv + vec2(o2.x, -o2.y)).rgb * 0.5 +
-			texture(screen_texture, sample_uv + vec2(-o2.x, o2.y)).rgb * 0.5
-		) / 6.0;
-		float halo_lum = dot(halo, vec3(0.299, 0.587, 0.114));
-		vec3 bloom = max(halo - vec3(0.70), vec3(0.0)) * smoothstep(0.66, 0.94, halo_lum);
-		col += bloom * (0.24 * intensity);
+		// 2. 《动物井》风格柔和磷光泛光（阈值 0.44 让发光青苔、灯笼、瀑布高光与水波熔出柔和光晕）
+		float src_step_y = 1.0 / max(source_rows, 1.0);
+		float src_step_x = src_step_y * (px.x / max(px.y, 0.00001));
+		vec2 bstep = vec2(src_step_x, src_step_y) * 1.15;
+		vec3 b_acc = vec3(0.0);
+		for (int bi = -2; bi <= 2; bi++) {
+			for (int bj = -2; bj <= 2; bj++) {
+				vec3 s = texture(screen_texture, clamp(sample_uv + vec2(float(bi), float(bj)) * bstep, vec2(0.0), vec2(1.0))).rgb;
+				float s_max = max(s.r, max(s.g, s.b));
+				float s_min = min(s.r, min(s.g, s.b));
+				float sat_w = clamp((s_max - s_min) * 1.45 + smoothstep(0.60, 0.96, s_max) * 0.55, 0.0, 1.0);
+				b_acc += max(s - vec3(0.44), vec3(0.0)) * sat_w;
+			}
+		}
+		col += (b_acc * 0.022) * clamp(intensity / 0.35, 0.0, 1.35);
 
-		// 3. Animal Well 实测纵向电子束剖面（自动适配 2x 576p 防对称抵消 + 3x+ 1080p 多行光束，无横向栅格）
+		// 3. Animal Well 实测纵向电子束剖面（在 2x 576p 上呈现细腻复古扫描线熔融感，零摩尔纹）
 		float px_per_row = 1.0 / max(px.y * source_rows, 0.0001);
 		float is_2x = step(px_per_row, 2.5);
 		float row_phase = fract(uv.y * source_rows + is_2x * 0.25);
 		float edge_dist = abs(row_phase - 0.5) * 2.0;
-		float beam_profile = 1.0 - 0.50 * smoothstep(0.12, 0.96, edge_dist);
-		float scan_amount = intensity * mix(0.48, 0.32, is_2x);
-		// 轻度亮度补偿避免压暗深海暗场
-		col *= mix(1.0, beam_profile, scan_amount) * (1.0 + 0.14 * scan_amount);
+		float beam_profile = 1.0 - 0.54 * smoothstep(0.10, 0.92, edge_dist);
+		float scan_amount = intensity * mix(0.56, 0.42, is_2x);
+		col *= mix(1.0, beam_profile, scan_amount) * (1.0 + 0.16 * scan_amount);
 
 		// 4. 温和饱和度与增益（宝石感色彩，不发灰）
 		float luma = dot(col, vec3(0.299, 0.587, 0.114));
@@ -70,8 +68,8 @@ void fragment() {
 		float gain = mix(1.0, color_gain, intensity);
 		col = mix(vec3(luma), col, sat) * gain;
 
-		// 5. 宽中心暗角（四角压深至中心 0.58–0.75，聚焦体腔舞台）
-		float vig = 1.0 - smoothstep(0.68, 2.05, dist2) * (0.42 * intensity);
+		// 5. 柔和边角暗角（保护左上 HUD 橘子与心形图标明亮清晰）
+		float vig = 1.0 - smoothstep(0.92, 2.35, dist2) * (0.26 * intensity);
 		col *= vig;
 
 		COLOR = vec4(clamp(col, 0.0, 1.0), 1.0);

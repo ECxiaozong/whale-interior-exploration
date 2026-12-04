@@ -62,19 +62,74 @@ class RollingUrchinNode extends CharacterBody2D:
 				dir = -dir
 		queue_redraw()
 
+	static var _urchin_frames: Array[ImageTexture] = []
+
+	static func _get_urchin_tex(frame_idx: int) -> ImageTexture:
+		if _urchin_frames.is_empty():
+			var pal := {
+				".": Color(0, 0, 0, 0),
+				"o": Color("#090614"),
+				"d": Color("#1d1036"),
+				"m": Color("#3a1b5c"),
+				"l": Color("#6e317a"),
+				"t": Color("#c85288"),
+				"h": Color("#f5a6c8"),
+				"e": Color("#ffd870"),
+			}
+			var frames := [
+				[
+					".......h........",
+					".......t........",
+					"..h....m....h...",
+					"...t..odo..t....",
+					"....mooomom.....",
+					"...oomlmlmoo....",
+					"..oomdmmmdmoo...",
+					"htomdeomdeomoth.",
+					"..oomdmmmdmoo...",
+					"...oomlmlmoo....",
+					"....mooomom.....",
+					"...t..odo..t....",
+					"..h....m....h...",
+					".......t........",
+					".......h........",
+					"................"
+				],
+				[
+					"....h.....h.....",
+					".....t...t......",
+					"......m.m.......",
+					".h....odo....h..",
+					"..tm.ooomo.mt...",
+					"....omlmlmo.....",
+					"...omdmmmdmo....",
+					"...mdeomdeom....",
+					"...omdmmmdmo....",
+					"....omlmlmo.....",
+					"..tm.ooomo.mt...",
+					".h....odo....h..",
+					"......m.m.......",
+					".....t...t......",
+					"....h.....h.....",
+					"................"
+				]
+			]
+			for rows in frames:
+				var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+				img.fill(Color(0, 0, 0, 0))
+				for y in 16:
+					var row: String = rows[y]
+					for x in 16:
+						var ch := row[x]
+						if pal.has(ch):
+							img.set_pixel(x, y, pal[ch])
+				_urchin_frames.append(ImageTexture.create_from_image(img))
+		return _urchin_frames[posmod(frame_idx, _urchin_frames.size())]
+
 	func _draw() -> void:
-		# 8 根旋转像素海胆尖刺 + 亮洋红刺尖高光 + 深海紫核 + 暖琥珀双目（暗角一眼可见）
-		for i in 8:
-			var a := _spin + float(i) * (TAU / 8.0)
-			var p1 := Vector2(cos(a), sin(a)) * 4.0
-			var p2 := Vector2(cos(a), sin(a)) * 7.8
-			draw_line(p1, p2, Color(0.96, 0.34, 0.66, 0.98), 1.6)
-			draw_rect(Rect2(p2 - Vector2(0.8, 0.8), Vector2(1.6, 1.6)), Color(1.0, 0.78, 0.92, 0.98), true)
-		draw_circle(Vector2.ZERO, 5.0, Color(0.11, 0.06, 0.20, 0.98))
-		draw_circle(Vector2.ZERO, 3.8, Color(0.36, 0.14, 0.46, 0.98))
-		draw_arc(Vector2.ZERO, 4.4, 0.0, TAU, 16, Color(0.98, 0.48, 0.78, 0.75), 1.0)
-		draw_rect(Rect2(-2.2, -1.6, 1.6, 1.6), Color(1.0, 0.88, 0.52, 0.98), true)
-		draw_rect(Rect2(1.0, -1.6, 1.6, 1.6), Color(1.0, 0.88, 0.52, 0.98), true)
+		# 严格 16x16 2 帧手绘像素深渊海胆（告别廉价 draw_circle 荧光粉简笔画）
+		var fidx := int(floorf(absf(_spin) * 2.5)) & 1
+		draw_texture(_get_urchin_tex(fidx), Vector2(-8.0, -8.0))
 
 
 class DarkPocketNode extends Node2D:
@@ -91,6 +146,9 @@ class DarkPocketNode extends Node2D:
 		rehide = auto_rehide
 		open_side = side.to_lower()
 		z_index = 8
+		var unshaded := CanvasItemMaterial.new()
+		unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		material = unshaded
 		veil_alpha = 1.0
 		outside_alpha = 0.0
 		_outer_motes.clear()
@@ -102,12 +160,12 @@ class DarkPocketNode extends Node2D:
 			_outer_motes.append(Vector2((absf(hx) - 0.5) * 560.0, (absf(hy) - 0.5) * 320.0))
 
 	func _cover_rect() -> Rect2:
-		# 向非入口侧外扩 16px 精准吞没暗室外围 1 格厚砖墙，不越界切进主厅空气
+		# 非入口侧外扩 24px 彻底吞没暗室周围 1.5 格砖壳与抖动带，与外围真纯黑岩体 100% 无缝融合；入口侧外扩 6px 保留主厅侧假墙岩壳
 		var half := box_size * 0.5
-		var pad_l := 0.0 if open_side == "left" else 16.0
-		var pad_r := 0.0 if open_side == "right" else 16.0
-		var pad_t := 0.0 if open_side == "top" else 16.0
-		var pad_b := 0.0 if open_side == "bottom" else 16.0
+		var pad_l := 6.0 if open_side == "left" else 24.0
+		var pad_r := 6.0 if open_side == "right" else 24.0
+		var pad_t := 6.0 if open_side == "top" else 24.0
+		var pad_b := 6.0 if open_side == "bottom" else 24.0
 		return Rect2(-half.x - pad_l, -half.y - pad_t, box_size.x + pad_l + pad_r, box_size.y + pad_t + pad_b)
 
 	func _window_rect() -> Rect2:
@@ -133,33 +191,36 @@ class DarkPocketNode extends Node2D:
 			veil_alpha = target_in
 		if absf(outside_alpha - target_out) < 0.01:
 			outside_alpha = target_out
-		if outside_alpha > 0.01 or absf(veil_alpha - prev_in) > 0.002 or absf(outside_alpha - prev_out) > 0.002:
+		if outside_alpha > 0.01 or veil_alpha > 0.01 or absf(veil_alpha - prev_in) > 0.002 or absf(outside_alpha - prev_out) > 0.002:
 			queue_redraw()
 
 	func _draw() -> void:
-		# 1) 未进入时：100% 真纯黑彻底吞没暗室与外圈砖墙框，正常视角完全看不出里面藏了空间
+		var t := Time.get_ticks_msec() * 0.0018
+		# 1) 未进入时：(0,0,0) 真纯黑与实心岩芯 100% 无缝融为一体，内部透出 2 颗暖金萤火微星暗示暗腔
 		if veil_alpha > 0.01:
 			var cr := _cover_rect()
-			draw_rect(cr, Color(0.008, 0.012, 0.022, veil_alpha), true)
-		# 2) 进入暗室后：《动物井》式反向真纯黑幕 + 4 层柔边羽化光窗 + 满屏 32 颗暖黄萤火虫！
+			draw_rect(cr, Color(0.0, 0.0, 0.0, veil_alpha), true)
+			for k in 2:
+				var fx := lerpf(cr.position.x + 12.0, cr.end.x - 12.0, 0.32 + float(k) * 0.38) + sin(t + float(k) * 2.1) * 2.5
+				var fy := lerpf(cr.position.y + 10.0, cr.end.y - 10.0, 0.42 + float(k) * 0.22) + cos(t * 0.8 + float(k)) * 2.0
+				var blink := (0.55 + 0.45 * sin(t * 1.9 + float(k) * 2.7)) * veil_alpha
+				draw_rect(Rect2(roundf(fx) - 1.0, roundf(fy), 3.0, 1.0), Color(1.0, 0.88, 0.52, 0.78 * blink), true)
+				draw_rect(Rect2(roundf(fx), roundf(fy) - 1.0, 1.0, 3.0), Color(1.0, 0.96, 0.76, 0.92 * blink), true)
+		# 2) 进入暗室后：《动物井》图2式反向真纯黑幕 + 柔边光窗 + 满屏暖黄萤火十字星！
 		if outside_alpha > 0.01:
 			var wr := _window_rect()
-			var blk := Color(0.004, 0.006, 0.012, outside_alpha)
+			var blk := Color(0.0, 0.0, 0.0, outside_alpha)
 			var big := 1400.0
 			draw_rect(Rect2(-big, -big, big * 2.0, big + wr.position.y), blk, true)
 			draw_rect(Rect2(-big, wr.end.y, big * 2.0, big), blk, true)
 			draw_rect(Rect2(-big, wr.position.y, big + wr.position.x, wr.size.y), blk, true)
 			draw_rect(Rect2(wr.end.x, wr.position.y, big, wr.size.y), blk, true)
-			# 4 层内向柔边羽化，消除 90° 刀切贴纸感，像深渊里的一团柔和烛光秘境
 			for step in 4:
 				var inset := float(step) * 3.0
-				var fa := outside_alpha * (0.76 - float(step) * 0.19)
-				draw_rect(wr.grow(-inset), Color(0.004, 0.006, 0.012, fa), false, 3.2)
-			# 漆黑主厅上空满屏缓缓漂浮的《动物井》暖黄萤火小十字 + 微弱暖金外晕
-			var t := Time.get_ticks_msec() * 0.0018
-			var room_ctr := Vector2(256.0, 144.0) - position
+				var fa := outside_alpha * (0.78 - float(step) * 0.19)
+				draw_rect(wr.grow(-inset), Color(0.0, 0.0, 0.0, fa), false, 3.2)
 			for i in _outer_motes.size():
-				var m := room_ctr + _outer_motes[i] + Vector2(sin(t + float(i) * 1.7) * 3.0, cos(t * 0.8 + float(i) * 2.1) * 2.5)
+				var m := _outer_motes[i] + Vector2(sin(t + float(i) * 1.7) * 3.0, cos(t * 0.8 + float(i) * 2.1) * 2.5)
 				if wr.grow(4.0).has_point(m):
 					continue
 				var blink := 0.55 + 0.45 * sin(t * 2.0 + float(i) * 2.3)
@@ -190,35 +251,37 @@ class SunbeamNode extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
+		# 100% 像素对齐阶梯式深海天光束（告别高清抗锯齿矢量斜梯形，与像素砖壁严丝合缝）
 		var t := Time.get_ticks_msec() * 0.0009
 		var top_y := -beam_height * 0.5
 		var bot_y := beam_height * 0.5
-		# 3 道明显斜射的青金色海面丁达尔光束（外柔光层 + 内亮核层，营造巨鲸口腔透光大片感）
-		var offsets: Array[float] = [-0.38, 0.0, 0.36]
-		var widths: Array[float] = [0.28, 0.42, 0.26]
+		var offsets: Array[float] = [-0.36, 0.0, 0.34]
+		var widths: Array[float] = [0.24, 0.36, 0.22]
+		var row_step := 2.0
+		var rows := int(beam_height / row_step)
 		for i in 3:
-			var sway := sin(t + float(i) * 1.7) * 4.0
-			var x0: float = offsets[i] * beam_width + sway
-			var hw: float = widths[i] * beam_width * 0.5
+			var sway := roundf(sin(t + float(i) * 1.7) * 2.0)
+			var x0 := offsets[i] * beam_width + sway
+			var hw := widths[i] * beam_width * 0.5
 			var pulse := 0.88 + 0.12 * sin(t * 1.3 + float(i))
-			var outer_a := (0.20 if i == 1 else 0.14) * pulse
-			var inner_a := (0.16 if i == 1 else 0.10) * pulse
-			var c_top := Color(0.70, 0.98, 0.94, outer_a)
-			var c_bot := Color(0.32, 0.78, 0.95, outer_a * 0.12)
-			draw_polygon(PackedVector2Array([
-				Vector2(x0 - hw * 1.25, top_y), Vector2(x0 + hw * 1.25, top_y),
-				Vector2(x0 + hw * 1.45 + skew_x, bot_y), Vector2(x0 - hw * 1.05 + skew_x, bot_y),
-			]), PackedColorArray([c_top, c_top, c_bot, c_bot]))
-			var ci_top := Color(0.95, 1.0, 0.86, inner_a)
-			var ci_bot := Color(0.54, 0.92, 0.98, inner_a * 0.08)
-			draw_polygon(PackedVector2Array([
-				Vector2(x0 - hw * 0.55, top_y), Vector2(x0 + hw * 0.55, top_y),
-				Vector2(x0 + hw * 0.65 + skew_x, bot_y), Vector2(x0 - hw * 0.45 + skew_x, bot_y),
-			]), PackedColorArray([ci_top, ci_top, ci_bot, ci_bot]))
-		# 光束中缓慢浮沉的亮金浮尘粒子
+			var base_a := (0.14 if i == 1 else 0.09) * pulse
+			for r in rows:
+				var u := float(r) / float(maxi(1, rows))
+				var y := roundf(top_y + float(r) * row_step)
+				var shift := roundf(u * skew_x)
+				var cur_hw := roundf(hw * (0.85 + 0.35 * u))
+				var fade := (1.0 - u * 0.82) * smoothstep(0.0, 0.08, u)
+				if fade <= 0.04:
+					continue
+				# 柔和阶梯像素天光（零百叶窗黑条，保留细腻像素踏步感）
+				var stripe := 1.0 if ((r + i) % 2 == 0) else 0.86
+				var cx := roundf(x0 + shift)
+				draw_rect(Rect2(cx - cur_hw, y, cur_hw * 2.0, row_step), Color(0.38, 0.86, 0.94, base_a * fade * stripe))
+				var core_w := maxf(2.0, roundf(cur_hw * 0.45))
+				draw_rect(Rect2(cx - core_w, y, core_w * 2.0, row_step), Color(0.88, 0.98, 0.84, base_a * 0.65 * fade * stripe))
 		for j in 14:
 			var p := fmod(t * 0.14 + float(j) * 0.079, 1.0)
-			var px := (-0.42 + fmod(float(j) * 0.27, 0.84)) * beam_width + p * skew_x + sin(t * 1.6 + float(j)) * 3.0
-			var py := lerpf(top_y + 6.0, bot_y - 6.0, p)
-			var a := sin(p * PI) * 0.78
-			draw_rect(Rect2(roundf(px), roundf(py), 1.5, 1.5), Color(0.96, 1.0, 0.84, a), true)
+			var px := roundf((-0.42 + fmod(float(j) * 0.27, 0.84)) * beam_width + p * skew_x + sin(t * 1.6 + float(j)) * 3.0)
+			var py := roundf(lerpf(top_y + 6.0, bot_y - 6.0, p))
+			var a := sin(p * PI) * 0.82
+			draw_rect(Rect2(px, py, 1.0, 1.0), Color(0.96, 1.0, 0.84, a), true)

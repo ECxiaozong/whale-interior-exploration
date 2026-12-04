@@ -238,6 +238,8 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		if child is Parallax2D:
 			child.scroll_scale.y = 1.0
 			child.repeat_times = repeats
+			if act_idx == 1 and child.name in ["Far", "Mid"]:
+				child.repeat_size = Vector2(320.0, 180.0)
 	add_child(backdrop)
 	grid = Grid.new()
 	add_child(grid)
@@ -253,6 +255,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	for tiles in [grid.terrain, grid.fluids]:
 		if tiles.get_parent() == null:
 			grid.add_child(tiles)
+	grid.apply_act_cavern_palette(int(settings.act))
 	if not grid.water_pools.is_empty():
 		grid.fluids.modulate.a = 0.20
 		water_fx = WaterFX.new()

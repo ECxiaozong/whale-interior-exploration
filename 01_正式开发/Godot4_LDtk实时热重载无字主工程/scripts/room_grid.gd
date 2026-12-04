@@ -20,117 +20,121 @@ static func one_way_plank_texture() -> ImageTexture:
 	if _oneway_tex == null:
 		var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
 		img.fill(Color(0, 0, 0, 0))
-		var rim := Color(0.08, 0.13, 0.20, 0.96)
-		var hi := Color(0.84, 0.95, 0.96, 0.98)
-		var mid := Color(0.56, 0.72, 0.78, 0.96)
-		var dark := Color(0.28, 0.40, 0.48, 0.92)
-		var strut := Color(0.18, 0.27, 0.35, 0.72)
+		var rim := Color("#070c1a")
+		var hi := Color("#b8f0f4")
+		var mid := Color("#548cb8")
+		var dark := Color("#233d68")
+		var notch := Color("#132240")
+		var tooth := Color("#2c4c7a")
 		for x in 16:
-			# 顶部 4px 轻薄横骨片，下方 12px 完全镂空透出背景，一眼看出可从下往上跳穿
-			img.set_pixel(x, 0, hi if (x % 4 != 3) else mid)
-			img.set_pixel(x, 1, mid if (x % 5 != 2) else hi)
-			img.set_pixel(x, 2, dark if (x % 3 != 0) else mid)
-			img.set_pixel(x, 3, rim)
-		# 左右微型肋骨卡榫（仅2px小齿，强化“薄骨桥”质感）
+			# 5px 精雕古鲸肋骨桥：顶部亮釉骨脊 + 节段雕纹 + 下沿小骨榫（一眼可辨从下往上可穿）
+			img.set_pixel(x, 0, hi if (x % 4 != 0) else mid)
+			img.set_pixel(x, 1, mid if (x % 4 != 0) else dark)
+			img.set_pixel(x, 2, dark if (x % 8 != 0) else notch)
+			img.set_pixel(x, 3, notch if (x % 2 == 0) else dark)
+			img.set_pixel(x, 4, rim)
 		for sx in [2, 3, 12, 13]:
-			img.set_pixel(sx, 4, dark)
-			img.set_pixel(sx, 5, strut)
+			img.set_pixel(sx, 5, tooth if sx in [2, 12] else dark)
+			img.set_pixel(sx, 6, rim)
 		_oneway_tex = ImageTexture.create_from_image(img)
 	return _oneway_tex
 
 static func brittle_overlay_texture(variant := 0) -> ImageTexture:
 	if _brittle_tex.is_empty():
-		var crack := Color(0.12, 0.06, 0.04, 0.94)
-		var chip := Color(1.0, 0.90, 0.72, 0.78)
-		var pebble := Color(0.76, 0.50, 0.28, 0.46)
+		var crack := Color("#05060f")
+		var amber := Color("#e8a254")
+		var glint := Color("#ffe09e")
+		var chip := Color("#3a4d78")
 		var variants := [
 			[
 				"......c.........",
-				".....ch.........",
-				"....ch....pp....",
-				"....c....pp.....",
-				"...chc..........",
-				"..ch..c.........",
-				"..c....ch.......",
-				"........ch..c...",
-				".........cch....",
-				"........ch......",
-				"..pp...ch.......",
-				"..pp...c........",
-				"......chc.......",
-				".....ch..c......",
-				".....c....ch....",
+				".....ca....pp...",
+				"....ca..........",
+				"....c...........",
+				"...cgc..........",
+				"..ca..c.........",
+				"..c....ca.......",
+				"........ca..c...",
+				".........ccg....",
+				"........ca......",
+				"..pp...ca.......",
+				".......c........",
+				"......cgc.......",
+				".....ca..c......",
+				".....c....ca....",
 				"................"
 			],
 			[
 				"..........c.....",
-				".........ch.....",
-				"..pp....ch......",
+				".........ca.....",
+				"..pp....ca......",
 				"........c.......",
-				".......ch.......",
-				"......chc.......",
-				"....cch..c......",
-				"...ch.....ch....",
-				"..ch.......c....",
-				"..c.......ch....",
-				".........ch..pp.",
-				"........ch......",
-				".......ch.......",
-				"......chc.......",
+				".......cg.......",
+				"......cgc.......",
+				"....ccg..c......",
+				"...ca.....ca....",
+				"..ca.......c....",
+				"..c.......ca....",
+				".........ca..pp.",
+				"........ca......",
+				".......cg.......",
+				"......cgc.......",
 				"......c..c......",
 				"................"
 			],
 			[
 				"...c............",
-				"...ch...........",
-				"....ch....pp....",
+				"...ca...........",
+				"....ca....pp....",
 				".....c..........",
-				".....ch.........",
-				"....chc.........",
-				"...ch..ch.......",
-				"..ch....ch......",
+				".....cg.........",
+				"....cgc.........",
+				"...ca..ca.......",
+				"..ca....ca......",
 				".........c..c...",
-				"........chch....",
-				".pp....ch.......",
-				"......ch........",
+				"........cgcg....",
+				".pp....ca.......",
+				"......ca........",
 				"......c.........",
-				".....ch.........",
-				"....ch..........",
+				".....ca.........",
+				"....ca..........",
 				"................"
 			],
 			[
 				"........c.......",
-				".......ch.......",
+				".......ca.......",
 				".......c...pp...",
-				"......ch........",
-				"....cch.........",
-				"...ch..c........",
-				"..ch....ch......",
-				".........ch.....",
+				"......cg........",
+				"....ccg.........",
+				"...ca..c........",
+				"..ca....ca......",
+				".........ca.....",
 				"..pp......c.....",
-				".........ch.....",
-				"........chc.....",
-				".......ch..c....",
-				"......ch....c...",
+				".........cg.....",
+				"........cgc.....",
+				".......ca..c....",
+				"......ca....c...",
 				"......c.........",
-				".....ch.........",
+				".....ca.........",
 				"................"
 			]
 		]
 		for rows in variants:
 			var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-			# 明显暖砂岩陶土色层，彻底压过冷青底色，与冷调光滑硬壁一眼分离。
-			img.fill(Color(0.68, 0.44, 0.24, 0.48))
+			# 深曜石裂骨底色 + 琥珀色断裂晶缝（彻底告别发霉土褐格子布，与冷蓝硬骨一眼区分且色彩高级统一）
+			img.fill(Color(0.06, 0.05, 0.12, 0.34))
 			for y in 16:
 				var row: String = rows[y]
 				for x in 16:
 					var ch := row[x]
 					if ch == "c":
 						img.set_pixel(x, y, crack)
-					elif ch == "h":
-						img.set_pixel(x, y, chip)
+					elif ch == "a":
+						img.set_pixel(x, y, amber)
+					elif ch == "g":
+						img.set_pixel(x, y, glint)
 					elif ch == "p":
-						img.set_pixel(x, y, pebble)
+						img.set_pixel(x, y, chip)
 			_brittle_tex.append(ImageTexture.create_from_image(img))
 	return _brittle_tex[posmod(variant, _brittle_tex.size())]
 
@@ -217,20 +221,20 @@ var _cavern_core: Sprite2D = null
 var _act_theme := 1
 
 const ACT_SURFACE_TINTS := {
-	1: Color(0.68, 0.78, 0.88, 1.0),
-	2: Color(0.66, 0.74, 0.68, 1.0),
-	3: Color(0.70, 0.78, 0.86, 1.0),
-	4: Color(0.74, 0.58, 0.62, 1.0),
-	5: Color(0.66, 0.64, 0.82, 1.0),
-	6: Color(0.46, 0.36, 0.34, 1.0),
+	1: Color(0.92, 0.95, 1.0, 1.0),
+	2: Color(0.84, 0.96, 0.86, 1.0),
+	3: Color(0.88, 0.95, 1.0, 1.0),
+	4: Color(0.98, 0.82, 0.90, 1.0),
+	5: Color(0.88, 0.86, 1.0, 1.0),
+	6: Color(0.96, 0.90, 0.86, 1.0),
 }
 const ACT_CORE_DARKS := {
-	1: Color(0.008, 0.012, 0.022, 1.0),
-	2: Color(0.010, 0.018, 0.014, 1.0),
-	3: Color(0.008, 0.014, 0.022, 1.0),
-	4: Color(0.024, 0.008, 0.014, 1.0),
-	5: Color(0.012, 0.008, 0.024, 1.0),
-	6: Color(0.020, 0.012, 0.010, 1.0),
+	1: Color(0.0, 0.0, 0.0, 1.0),
+	2: Color(0.0, 0.0, 0.0, 1.0),
+	3: Color(0.0, 0.0, 0.0, 1.0),
+	4: Color(0.0, 0.0, 0.0, 1.0),
+	5: Color(0.0, 0.0, 0.0, 1.0),
+	6: Color(0.0, 0.0, 0.0, 1.0),
 }
 
 static func collision(body: CollisionObject2D, size: Vector2, offset := Vector2.ZERO, one_way := false) -> void:
@@ -464,51 +468,94 @@ func _is_same_kind_at(x: int, y: int, kind: int) -> bool:
 		return false
 	return _terrain_raw[idx] == kind
 
+func _is_solid_core_neighbor(x: int, y: int) -> bool:
+	if x < 0 or x >= _terrain_w or y < 0 or y >= _terrain_h:
+		return true
+	var idx := y * _terrain_w + x
+	if idx < 0 or idx >= _terrain_raw.size():
+		return true
+	return _terrain_raw[idx] in [1, 3, 4, 7]
+
 func _rebuild_cavern_core() -> void:
 	if _terrain_w <= 0 or _terrain_h <= 0 or _terrain_raw.is_empty():
 		return
-	var dark: Color = ACT_CORE_DARKS.get(_act_theme, Color(0.04, 0.07, 0.12, 1.0))
-	var img := Image.create(_terrain_w * 2, _terrain_h * 2, false, Image.FORMAT_RGBA8)
+	# 《动物井》式厚壁渐暗深度遮罩（2x2px 像素精度，带 Bayer 抖动过渡）：
+	# - 距洞腔空气 0..14px：完全露出完整 16px 精雕鲸骨砖壁并吃实时灯光；
+	# - 距空气 14..24px：经像素棋盘抖动自然沉入深渊；
+	# - 距空气 >=24px：归入真纯黑 #000000，保留深渊外框构图与暗袋无痕融合！
+	var sw := _terrain_w * 8
+	var sh := _terrain_h * 8
+	var img := Image.create(sw, sh, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
+	var dist := PackedInt32Array()
+	dist.resize(_terrain_w * _terrain_h)
+	dist.fill(99)
+	var queue: Array[int] = []
 	for y in range(_terrain_h):
 		for x in range(_terrain_w):
-			var k := _terrain_raw[y * _terrain_w + x]
-			if k == 1:
-				# Solid bone only (never darken breakable brittle_rock kind=2).
-				var card_solid := (
-					_is_bone_core_at(x, y - 1) and _is_bone_core_at(x, y + 1)
-					and _is_bone_core_at(x - 1, y) and _is_bone_core_at(x + 1, y)
-				)
-				if not card_solid:
-					continue
-				for sy in range(2):
-					for sx in range(2):
-						var dx := -1 if sx == 0 else 1
-						var dy := -1 if sy == 0 else 1
-						if _is_bone_core_at(x + dx, y + dy):
-							img.set_pixel(x * 2 + sx, y * 2 + sy, Color(dark.r, dark.g, dark.b, 0.96))
-			elif k in [3, 4]:
-				# Soft flesh & mucus: decoupled from bone, gently darkened only inside same-material bulk.
-				var same_card := (
-					_is_same_kind_at(x, y - 1, k) and _is_same_kind_at(x, y + 1, k)
-					and _is_same_kind_at(x - 1, y, k) and _is_same_kind_at(x + 1, y, k)
-				)
-				if not same_card:
-					continue
-				var tint := Color(0.24, 0.05, 0.09, 0.38) if k == 3 else Color(0.14, 0.08, 0.28, 0.38)
-				for sy in range(2):
-					for sx in range(2):
-						var dx := -1 if sx == 0 else 1
-						var dy := -1 if sy == 0 else 1
-						if _is_same_kind_at(x + dx, y + dy, k):
-							img.set_pixel(x * 2 + sx, y * 2 + sy, tint)
+			var idx := y * _terrain_w + x
+			if _terrain_raw[idx] not in [1, 3, 4, 7]:
+				dist[idx] = 0
+				queue.append(idx)
+	var head := 0
+	while head < queue.size():
+		var cur := queue[head]
+		head += 1
+		var cx := cur % _terrain_w
+		var cy := cur / _terrain_w
+		var nd := dist[cur] + 1
+		if nd > 3:
+			continue
+		for dxy: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+			var nx: int = cx + dxy.x
+			var ny: int = cy + dxy.y
+			if nx < 0 or nx >= _terrain_w or ny < 0 or ny >= _terrain_h:
+				continue
+			var nidx: int = ny * _terrain_w + nx
+			if nd < dist[nidx]:
+				dist[nidx] = nd
+				queue.append(nidx)
+	var blk := Color(0.0, 0.0, 0.0, 1.0)
+	var shade_deep := Color(0.01, 0.015, 0.04, 0.72)
+	for y in range(_terrain_h):
+		for x in range(_terrain_w):
+			var idx := y * _terrain_w + x
+			if _terrain_raw[idx] not in [1, 3, 4]:
+				continue
+			var d := dist[idx]
+			if d <= 1:
+				continue # 第一整格（16px）100% 完整保留精雕骨砖与光照！
+			for sy in range(8):
+				for sx in range(8):
+					var px := x * 8 + sx
+					var py := y * 8 + sy
+					if d >= 3:
+						img.set_pixel(px, py, blk)
+					else:
+						# 第 2 格：面向空气一侧做像素抖动渐隐，远侧沉入纯黑
+						var min_edge := 8
+						if x > 0 and dist[idx - 1] <= 1: min_edge = mini(min_edge, sx)
+						if x + 1 < _terrain_w and dist[idx + 1] <= 1: min_edge = mini(min_edge, 7 - sx)
+						if y > 0 and dist[idx - _terrain_w] <= 1: min_edge = mini(min_edge, sy)
+						if y + 1 < _terrain_h and dist[idx + _terrain_w] <= 1: min_edge = mini(min_edge, 7 - sy)
+						var checker := ((px + py) & 1) == 0
+						if min_edge >= 5:
+							img.set_pixel(px, py, blk)
+						elif min_edge >= 3:
+							img.set_pixel(px, py, blk if checker else shade_deep)
+						elif min_edge >= 1:
+							if checker:
+								img.set_pixel(px, py, shade_deep)
 	if _cavern_core == null:
 		_cavern_core = Sprite2D.new()
 		_cavern_core.name = "CavernCoreShade"
 		_cavern_core.centered = false
 		_cavern_core.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		_cavern_core.scale = Vector2(8.0, 8.0)
+		var core_mat := CanvasItemMaterial.new()
+		core_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		_cavern_core.material = core_mat
 		_cavern_core.z_index = 1
 		add_child(_cavern_core)
+	_cavern_core.scale = Vector2(2.0, 2.0)
 	_cavern_core.position = terrain.position
 	_cavern_core.texture = ImageTexture.create_from_image(img)

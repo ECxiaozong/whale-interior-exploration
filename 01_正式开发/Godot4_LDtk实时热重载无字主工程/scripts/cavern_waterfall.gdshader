@@ -1,36 +1,54 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-// 程序化鲸腔活水帘 / 胃酸垂瀑（多层正弦流体条纹 + 边缘裁剪 + 底部撞击水花）
-uniform vec4 core_color : source_color = vec4(0.18, 0.62, 0.78, 0.42);
-uniform vec4 foam_color : source_color = vec4(0.74, 0.98, 1.0, 0.78);
+// 《动物井》风格严格 1:1 逻辑像素瀑布：离散竖向水柱、碎裂下落像素水丝与底部跳动浪花
+uniform vec4 core_color : source_color = vec4(0.12, 0.42, 0.86, 0.72);
+uniform vec4 foam_color : source_color = vec4(0.62, 0.96, 1.0, 0.96);
 uniform float flow_speed = 4.6;
 uniform float seed_phase = 0.0;
+uniform vec2 rect_px = vec2(12.0, 96.0);
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
 
 void fragment() {
-	float t = TIME * flow_speed + seed_phase;
-	// 像素化采样坐标，保持锐利复古像素感
-	vec2 q = floor(UV * vec2(14.0, 64.0)) / vec2(14.0, 64.0);
-	float cx = abs(q.x - 0.5) * 2.0;
+	// 严格锁死在真实世界像素坐标上，零平滑插值、零模糊滤镜感
+	vec2 dims = max(rect_px, vec2(4.0, 16.0));
+	vec2 px = floor(UV * dims);
+	float nx = (px.x + 0.5) / dims.x;
+	float ny = (px.y + 0.5) / dims.y;
+	float cx = abs(nx - 0.5) * 2.0;
 
-	// 多层正弦叠加产生自然下落水丝与边缘有机抖动
-	float wobble = 0.14 * sin(q.y * 14.0 - t * 1.2) + 0.08 * cos(q.y * 27.0 - t * 1.9);
-	float edge = smoothstep(0.92 + wobble, 0.42 + wobble, cx);
-	if (edge <= 0.02) {
+	// 每列独立下落速度与离散像素水丝节拍（类似 off_01.jpg 竖向跳动水丝）
+	float col_seed = hash21(vec2(px.x + floor(seed_phase * 7.0), 3.1));
+	float col_speed = flow_speed * (7.0 + col_seed * 6.0);
+	float scroll_y = floor(px.y - TIME * col_speed);
+	float dash_h = 3.0 + floor(col_seed * 4.0);
+	float cell_y = floor(scroll_y / dash_h);
+	float n_dash = hash21(vec2(px.x + floor(seed_phase * 13.0), cell_y));
+
+	// 中轴水丝更密，两侧为稀疏离散像素水滴
+	float density = mix(0.76, 0.24, smoothstep(0.15, 0.95, cx));
+	float is_stream = step(1.0 - density, n_dash);
+	// 偶发 1px 侧边飞沫
+	float mist = step(0.92, hash21(vec2(px.x, floor(px.y - TIME * 18.0)))) * step(cx, 0.98);
+	// 底部撞击水面像素浪花
+	float near_bot = step(dims.y - 6.0, px.y);
+	float splash = near_bot * step(0.32 + cx * 0.45, hash21(vec2(px.x, floor(TIME * 12.0) + px.y)));
+	// 顶部落水口收束
+	float near_top = step(px.y, 4.0) * step(0.45, hash21(vec2(px.x, floor(TIME * 8.0))));
+
+	float visible = max(max(is_stream, mist), max(splash, near_top));
+	if (visible < 0.5 || cx > 0.98) {
 		discard;
 	}
 
-	float s1 = 0.5 + 0.5 * sin(q.x * 26.0 + sin(q.y * 9.0 - t) * 1.4 - t * 0.35);
-	float s2 = 0.5 + 0.5 * sin(q.x * 42.0 - q.y * 18.0 + t * 1.7);
-	float streak = smoothstep(0.32, 0.86, s1 * 0.65 + s2 * 0.35);
-
-	// 顶部柔出 + 底部撞击水面/岩石的明亮浪花带
-	float top_fade = smoothstep(0.0, 0.12, q.y);
-	float splash_zone = smoothstep(0.84, 0.98, q.y);
-	float splash_noise = 0.5 + 0.5 * sin(q.x * 38.0 + t * 2.8) * cos(q.y * 40.0 - t * 2.1);
-	float foam = clamp(streak * 0.55 + splash_zone * (0.55 + 0.45 * splash_noise), 0.0, 1.0);
-
-	vec3 rgb = mix(core_color.rgb, foam_color.rgb, foam);
-	float alpha = edge * top_fade * mix(core_color.a, foam_color.a, foam * 0.75);
-	COLOR = vec4(rgb, clamp(alpha, 0.0, 0.88));
+	float bright_pick = step(0.68, n_dash) + splash * 0.9 + step(0.88, col_seed) * 0.4;
+	vec3 mid_col = mix(core_color.rgb, foam_color.rgb, 0.48);
+	vec3 rgb = bright_pick > 0.85 ? foam_color.rgb : (bright_pick > 0.35 ? mid_col : core_color.rgb);
+	float alpha = (bright_pick > 0.85) ? foam_color.a : ((cx < 0.55) ? core_color.a : core_color.a * 0.72);
+	COLOR = vec4(rgb, alpha);
 }

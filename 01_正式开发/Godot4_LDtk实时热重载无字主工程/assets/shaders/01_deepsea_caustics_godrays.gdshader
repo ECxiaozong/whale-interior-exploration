@@ -22,9 +22,9 @@ void fragment() {
 	float beams = pow(0.5 + 0.5 * cos(column * 31.0 + t * 0.31), 8.0);
 	float weave = sin(p.x * 0.064 + t * 0.67) + sin(p.y * 0.13 + p.x * 0.031 - t * 0.43);
 	float lace = 1.0 - smoothstep(0.025, 0.19, abs(weave));
-	// 仅在有背景/水体亮度的区域叠加细微水波焦散，不在暗色洞外实心岩壁上透出斜网格。
-	float open_mask = smoothstep(0.07, 0.24, max(src.r, max(src.g, src.b)));
-	float light = beams * (1.0 - uv.y * 0.72) * (0.72 + 0.13 * sin(t)) * (0.35 + 0.65 * open_mask) + lace * (0.04 + uv.y * 0.06) * open_mask;
+	// 仅在有背景/水体亮度的区域叠加细微水波焦散，纯黑实心岩壁与暗袋遮罩保持 100% 真纯黑零透光。
+	float open_mask = smoothstep(0.03, 0.18, max(src.r, max(src.g, src.b)));
+	float light = beams * (1.0 - uv.y * 0.72) * (0.72 + 0.13 * sin(t)) * open_mask + lace * (0.04 + uv.y * 0.06) * open_mask;
 	src.rgb += (1.0 - src.rgb) * vec3(0.21, 0.56, 0.60) * light * strength;
 	COLOR = src * item_tint;
 }

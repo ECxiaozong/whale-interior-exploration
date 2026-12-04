@@ -117,14 +117,14 @@ func _draw() -> void:
 		return
 	var t := Time.get_ticks_msec() * 0.001
 	var shade: Color = _pal.back_wall
-	shade.a = 0.60
+	shade.a = 0.44 if _act == 1 else 0.60
 	var mid: Color = _pal.back_rib
-	mid.a = 0.68
+	mid.a = 0.52 if _act == 1 else 0.68
 	var rim: Color = _pal.stal
-	rim.a = 0.34
-	var dark_seam := Color(0.01, 0.02, 0.04, 0.42)
+	rim.a = 0.36
+	var dark_seam := Color(0.01, 0.02, 0.05, 0.46)
 
-	# 1. 弯曲鲸肋骨柱 + 拱顶弧托 + 椎骨节段缝
+	# 1. 雕刻沟槽古鲸骨柱 + 拱顶弧托（与视差远景雕柱统一风格，告别僵硬平涂电线杆）
 	for rib in _ribs:
 		var rx: float = rib.x
 		var ry: float = rib.y
@@ -133,22 +133,24 @@ func _draw() -> void:
 		var segs := maxi(4, int(rh / 8.0))
 		for i in segs:
 			var u := float(i) / float(segs)
-			var bow := roundf(sin(u * PI) * 4.0 * dir)
+			var bow := roundf(sin(u * PI) * 2.0 * dir)
 			var seg_y := ry + float(i) * 8.0
 			var seg_h := minf(8.0, ry + rh - seg_y)
-			var w_px := 8.0 if (u > 0.15 and u < 0.85) else 11.0
-			var sx := rx + bow - (w_px - 8.0) * 0.5
+			var w_px := 10.0 if (u > 0.12 and u < 0.88) else 12.0
+			var sx := roundf(rx + bow - (w_px - 8.0) * 0.5)
 			draw_rect(Rect2(sx, seg_y, w_px, seg_h), shade)
-			draw_rect(Rect2(sx + (1.0 if dir > 0.0 else w_px - 3.0), seg_y, 2.0, seg_h), mid)
-			draw_rect(Rect2(sx + (0.0 if dir > 0.0 else w_px - 1.0), seg_y, 1.0, seg_h), rim)
-			if i > 0 and i % 2 == 0:
-				draw_rect(Rect2(sx + 1.0, seg_y, w_px - 2.0, 1.0), dark_seam)
-		# 顶部与底部拱券弧肩
+			# 纵向石柱沟槽纹
+			draw_rect(Rect2(sx + 2.0, seg_y, 2.0, seg_h), mid)
+			draw_rect(Rect2(sx + 6.0, seg_y, 2.0, seg_h), mid)
+			draw_rect(Rect2(sx + (1.0 if dir > 0.0 else w_px - 2.0), seg_y, 1.0, seg_h), rim)
+			if i > 0 and i % 3 == 0:
+				draw_rect(Rect2(sx, seg_y, w_px, 1.0), dark_seam)
+				draw_rect(Rect2(sx + 1.0, seg_y + 1.0, w_px - 2.0, 1.0), rim)
 		var aw: float = rib.arch_w
 		for step in 3:
 			var sw := aw - float(step) * 4.0
-			draw_rect(Rect2(rx + 4.0 - sw * 0.5, ry + float(step) * 3.0, sw, 3.0), mid if step == 0 else shade)
-			draw_rect(Rect2(rx + 4.0 - sw * 0.5, ry + rh - float(step + 1) * 3.0, sw, 3.0), mid if step == 0 else shade)
+			draw_rect(Rect2(roundf(rx + 4.0 - sw * 0.5), ry + float(step) * 3.0, sw, 3.0), mid if step == 0 else shade)
+			draw_rect(Rect2(roundf(rx + 4.0 - sw * 0.5), ry + rh - float(step + 1) * 3.0, sw, 3.0), mid if step == 0 else shade)
 
 	# 2. 器官专属中景垂挂物
 	for h in _hangers:

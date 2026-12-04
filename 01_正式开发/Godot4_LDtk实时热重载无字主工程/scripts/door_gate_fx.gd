@@ -59,47 +59,48 @@ class BoneGateFX extends Node2D:
 	func _draw() -> void:
 		var half := box_size * 0.5
 		var t := Time.get_ticks_msec() * 0.0032
-		var rim := Color("#0a121d")
-		var steel := Color("#1a2b3e")
-		var bone_d := Color("#465d72")
-		var bone_m := Color("#839eb3")
-		var bone_hi := Color("#cce2ee")
-		var lock_col := Color("#ffb84d") if not momentary else Color("#5cf2d6")
-		var lock_core := Color("#fff0c2") if not momentary else Color("#d2fff6")
+		var void_c := Color("#050814")
+		var bone_d := Color("#162547")
+		var bone_m := Color("#2e4d82")
+		var bone_hi := Color("#8cc8e8")
+		var neon_rim := Color("#54e6ff") if not momentary else Color("#5cffc4")
+		var pearl_core := Color("#e8feff")
 
-		# 外轮廓与沉稳深骨铁底
-		draw_rect(Rect2(-half, box_size), rim, true)
-		draw_rect(Rect2(-half + Vector2(1, 1), box_size - Vector2(2, 2)), steel, true)
-
+		# 雕刻深海古鲸骨栅门（与新砖壁同一深海蓝骨色系，告别紫色电量格违和感）
+		draw_rect(Rect2(-half, box_size), void_c, true)
 		var vertical := box_size.y >= box_size.x
 		if vertical:
-			# 1:1 像素不拉伸双道骨栅竖柱 + 规整横铆钉
-			var bx1 := roundf(-half.x + 3.0)
-			var bx2 := roundf(half.x - 6.0)
-			for bx in [bx1, bx2]:
-				draw_rect(Rect2(bx, -half.y + 4, 3, box_size.y - 8), bone_d, true)
-				draw_rect(Rect2(bx, -half.y + 4, 1.5, box_size.y - 8), bone_m, true)
-			# 上下雕刻厚重门楣与基座（固定 5px 高，绝不拉伸！）
-			for cap_y in [-half.y + 1.0, half.y - 6.0]:
-				draw_rect(Rect2(-half.x + 1, cap_y, box_size.x - 2, 5), bone_d, true)
-				draw_rect(Rect2(-half.x + 2, cap_y, box_size.x - 4, 1.5), bone_hi, true)
-				draw_rect(Rect2(-half.x + 1, cap_y + 4, box_size.x - 2, 1), rim, true)
-			# 横向锁闩
-			draw_rect(Rect2(-half.x + 1, -3, box_size.x - 2, 6), rim, true)
-			draw_rect(Rect2(-half.x + 2, -2, box_size.x - 4, 4), bone_m, true)
+			draw_rect(Rect2(-half.x, -half.y, 2.0, box_size.y), bone_d, true)
+			draw_rect(Rect2(half.x - 2.0, -half.y, 2.0, box_size.y), bone_d, true)
+			draw_rect(Rect2(-half.x + 1.0, -half.y, 1.0, box_size.y), bone_m, true)
+			draw_rect(Rect2(half.x - 2.0, -half.y, 1.0, box_size.y), bone_m, true)
+			# 两根纵贯骨栅栏 + 交错鲸骨咬合牙
+			draw_rect(Rect2(-4.0, -half.y + 3.0, 2.0, box_size.y - 6.0), bone_m, true)
+			draw_rect(Rect2(2.0, -half.y + 3.0, 2.0, box_size.y - 6.0), bone_m, true)
+			draw_rect(Rect2(-4.0, -half.y + 3.0, 1.0, box_size.y - 6.0), bone_hi, true)
+			draw_rect(Rect2(2.0, -half.y + 3.0, 1.0, box_size.y - 6.0), bone_hi, true)
+			var bars := maxi(3, int(box_size.y / 12.0))
+			for idx in bars:
+				var ty := roundf(-half.y + 5.0 + float(idx) * ((box_size.y - 10.0) / float(bars)))
+				draw_rect(Rect2(-half.x + 2.0, ty, box_size.x - 4.0, 2.0), bone_d, true)
+				draw_rect(Rect2(-half.x + 2.0, ty, box_size.x - 4.0, 1.0), bone_hi, true)
+			for cap_y in [-half.y, half.y - 4.0]:
+				draw_rect(Rect2(-half.x, cap_y, box_size.x, 4.0), bone_d, true)
+				draw_rect(Rect2(-half.x + 1.0, cap_y + 1.0, box_size.x - 2.0, 1.0), bone_hi, true)
 		else:
-			# 横门：左右门墩 + 双道横骨栅
-			for by in [roundf(-half.y + 3.0), roundf(half.y - 6.0)]:
-				draw_rect(Rect2(-half.x + 4, by, box_size.x - 8, 3), bone_d, true)
-				draw_rect(Rect2(-half.x + 4, by, box_size.x - 8, 1.5), bone_m, true)
-			for cap_x in [-half.x + 1.0, half.x - 6.0]:
-				draw_rect(Rect2(cap_x, -half.y + 1, 5, box_size.y - 2), bone_d, true)
-				draw_rect(Rect2(cap_x, -half.y + 2, 1.5, box_size.y - 4), bone_hi, true)
-			draw_rect(Rect2(-3, -half.y + 1, 6, box_size.y - 2), rim, true)
-			draw_rect(Rect2(-2, -half.y + 2, 4, box_size.y - 4), bone_m, true)
+			draw_rect(Rect2(-half.x + 3.0, -4.0, box_size.x - 6.0, 2.0), bone_m, true)
+			draw_rect(Rect2(-half.x + 3.0, 2.0, box_size.x - 6.0, 2.0), bone_m, true)
+			var bars_h := maxi(3, int(box_size.x / 12.0))
+			for idx in bars_h:
+				var tx := roundf(-half.x + 5.0 + float(idx) * ((box_size.x - 10.0) / float(bars_h)))
+				draw_rect(Rect2(tx, -half.y + 2.0, 2.0, box_size.y - 4.0), bone_d, true)
+				draw_rect(Rect2(tx, -half.y + 2.0, 1.0, box_size.y - 4.0), bone_hi, true)
+			for cap_x in [-half.x, half.x - 4.0]:
+				draw_rect(Rect2(cap_x, -half.y, 4.0, box_size.y), bone_d, true)
+				draw_rect(Rect2(cap_x + 1.0, -half.y + 1.0, 1.0, box_size.y - 2.0), bone_hi, true)
 
-		# 中央发光机关锁芯（一眼看出需要开关/压板解锁！）
-		var glow := 0.78 + 0.22 * sin(t)
-		draw_rect(Rect2(-4, -4, 8, 8), rim, true)
-		draw_rect(Rect2(-3, -3, 6, 6), Color(lock_col.r, lock_col.g, lock_col.b, glow), true)
-		draw_rect(Rect2(-1.5, -1.5, 3, 3), lock_core, true)
+		# 中央古鲸珍珠锁核（克制青光呼吸）
+		var glow := 0.72 + 0.28 * sin(t)
+		draw_rect(Rect2(-3.0, -3.0, 6.0, 6.0), void_c, true)
+		draw_rect(Rect2(-2.0, -2.0, 4.0, 4.0), Color(neon_rim.r, neon_rim.g, neon_rim.b, glow), true)
+		draw_rect(Rect2(-1.0, -1.0, 2.0, 2.0), pearl_core, true)

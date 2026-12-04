@@ -79,24 +79,24 @@ func configure(
 					if (hv >> 8) % 2 == 0:
 						var side := 3.0 if (hv % 2 == 0) else -3.0
 						_stalactites.append({"x": clampf(sx + side, wx + 2.0, wx + 14.0), "y": wy, "len": maxf(3.0, slen * 0.52), "w": 2.0})
-				elif (m == 3 or m == 4) and _cell(w, h, raw, x, y + 2) == 0:
+				elif (m in [3, 4, 5, 6]) and _cell(w, h, raw, x, y + 2) == 0:
 					var deep_air := _cell(w, h, raw, x, y + 3) == 0
-					var max_extra := 24 if deep_air else 12
-					var kx := wx + 4.0 + float(hv % 8)
+					var max_extra := 28 if deep_air else 14
+					var kx := wx + 3.0 + float(hv % 10)
 					var klen := 18.0 + float((hv >> 4) % max_extra)
 					_add_kelp(kx, wy, klen, (hv % 3) == 0, hv & 7)
 					if (hv >> 7) % 2 == 0:
 						var kx2 := clampf(kx + (4.0 if (hv % 2 == 0) else -4.0), wx + 2.0, wx + 14.0)
-						_add_kelp(kx2, wy, maxf(12.0, klen * 0.62), false, (hv >> 2) & 7)
+						_add_kelp(kx2, wy, maxf(12.0, klen * 0.66), (hv % 5) == 0, (hv >> 2) & 7)
 
-			# 3. 干燥硬骨地面：踩踏分拢荧光海苔、平涂双伞菌簇、分叉珊瑚碎贝
+			# 3. 干燥硬骨地面：丰茂《动物井》式翡翠青荧光蕨草、平涂双伞菌簇、珊瑚碎芽
 			if down == 1 and up == 0 and not submerged:
 				var mf := hv % 10
-				if mf < 5:
+				if mf < 7:
 					_tufts.append({
 						"x": wx + 3.0 + float(hv % 10), "y": wy + 16.0,
-						"kind": 0 if mf < 3 else (1 if mf == 3 else 2),
-						"h": 4.0 + float((hv >> 4) % 4),
+						"kind": 0 if mf < 5 else (1 if mf == 5 else 2),
+						"h": 6.0 + float((hv >> 4) % 5),
 						"lean": 0.0, "lean_vel": 0.0, "squash": 0.0,
 						"glow": 0.0, "phase": float(hv % 628) * 0.01
 					})
@@ -272,19 +272,18 @@ func _draw() -> void:
 		var ln := roundf(float(tuft.lean))
 		var sq := roundf(float(tuft.squash))
 		match int(tuft.kind):
-			0: # 5 叶物理分拢荧光海苔簇
-				var bc: Color = _pal.moss.lerp(_pal.moss_glow, g * 0.85)
-				var h0 := maxf(2.0, float(tuft.h) - sq * 0.5)
+			0: # 《动物井》式舒展弧形 5 叶荧光蕨草（暗茎 + 翡翠青叶 + 荧光青梢，踩踏分拢）
+				var mid_c: Color = _pal.kelp_tip.lerp(_pal.moss_glow, 0.35 + g * 0.55)
+				var tip_c: Color = _pal.moss_glow.lerp(Color("#d8fff6"), g * 0.5)
+				var h0 := maxf(3.0, float(tuft.h) - sq * 0.6)
 				for b_idx in [-2, -1, 0, 1, 2]:
-					var bx := x + float(b_idx) * 1.5
-					var bh := maxf(2.0, h0 - absf(float(b_idx)) * 0.8)
-					var tip_shift := roundf(ln * (1.0 if b_idx == 0 else 0.75) + float(b_idx) * absf(ln) * 0.18)
-					draw_rect(Rect2(bx, y - bh * 0.5, 1.0, bh * 0.5), _pal.moss)
-					draw_rect(Rect2(bx + tip_shift, y - bh, 1.0, bh * 0.55), bc)
-				if g > 0.2:
-					var tc: Color = _pal.moss_glow
-					tc.a = clampf(0.35 + g * 0.65, 0.0, 1.0)
-					draw_rect(Rect2(x + ln, y - h0 - 1.0, 1.0, 1.0), tc)
+					var bx := roundf(x + float(b_idx) * 2.0)
+					var bh := maxf(3.0, roundf(h0 - absf(float(b_idx)) * 1.1))
+					var splay := float(b_idx) * (1.2 if bh >= 6.0 else 0.6)
+					var tip_shift := roundf(ln * (1.0 if b_idx == 0 else 0.75) + splay)
+					draw_rect(Rect2(bx, y - roundf(bh * 0.45), 1.0, roundf(bh * 0.45)), _pal.moss)
+					draw_rect(Rect2(bx + roundf(tip_shift * 0.5), y - roundf(bh * 0.8), 1.0, roundf(bh * 0.4)), mid_c)
+					draw_rect(Rect2(bx + tip_shift, y - bh, 1.0, 2.0), tip_c)
 			1: # Animal Well 风平涂双伞菌簇（1px 暗轮廓 + 平涂伞盖，踩过轻压弹）
 				var cap_y := y - 5.0 + sq
 				draw_rect(Rect2(x - 1.0, y - 3.0 + sq * 0.5, 2.0, 3.0 - sq * 0.5), _pal.stal_hi)

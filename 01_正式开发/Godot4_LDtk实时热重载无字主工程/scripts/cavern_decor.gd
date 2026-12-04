@@ -6,14 +6,15 @@ const ArchLayer := preload("res://scripts/cavern_arch_layer.gd")
 const FloraLayer := preload("res://scripts/cavern_flora_layer.gd")
 const EcologyLayer := preload("res://scripts/cavern_ecology_layer.gd")
 const CanopyLayer := preload("res://scripts/cavern_canopy_layer.gd")
+const NeonRimLayer := preload("res://scripts/cavern_neon_rim.gd")
 
 const ACT_PALETTES := {
-	1: { # 口腔：深海冷蓝 + 珊瑚青荧光苔
-		"back_wall": Color("#0e2536"), "back_rib": Color("#16354a"),
-		"stal": Color("#38586e"), "stal_hi": Color("#5c859c"),
-		"kelp": Color("#16474d"), "kelp_tip": Color("#38a89d"),
-		"moss": Color("#1f6e78"), "moss_glow": Color("#3cf2ff"),
-		"coral": Color("#cf5f6e"), "fg": Color("#040b12")
+	1: { # 口腔：深海靛蓝 + 宝石荧光青苔 + 微珊瑚点缀
+		"back_wall": Color("#0b1a36"), "back_rib": Color("#16305c"),
+		"stal": Color("#2a5082"), "stal_hi": Color("#5c98c9"),
+		"kelp": Color("#104854"), "kelp_tip": Color("#3ae0c8"),
+		"moss": Color("#1a6e7c"), "moss_glow": Color("#50f5e8"),
+		"coral": Color("#d95f86"), "fg": Color("#040914")
 	},
 	2: { # 胃袋：暗绿酸雾 + 荧光孢子
 		"back_wall": Color("#13261d"), "back_rib": Color("#1e3b2b"),
@@ -56,6 +57,7 @@ var _arch_layer: Node2D
 var _flora_layer: Node2D
 var _ecology_layer: Node2D
 var _canopy_layer: Node2D
+var _neon_layer: Node2D
 var _waterfall_count := 0
 var _waterfall_plunges: Array[Vector2] = []
 
@@ -73,7 +75,14 @@ func _collect_blocked_rects(room: Node) -> Array[Rect2]:
 func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = null) -> void:
 	name = "CavernDecor"
 	var clamped_act := clampi(act, 1, 6)
-	var pal: Dictionary = ACT_PALETTES[clamped_act]
+	var preset_name := ""
+	if room != null and ("settings" in room) and room.settings is Dictionary:
+		preset_name = str(room.settings.get("light_preset", ""))
+	var neon_preset: Dictionary = NeonRimLayer.resolve_preset(clamped_act, preset_name)
+	var pal: Dictionary = (ACT_PALETTES[clamped_act] as Dictionary).duplicate()
+	pal["moss_glow"] = neon_preset.flora
+	pal["coral"] = Color(neon_preset.flora).lerp(Color("#8c4a7e"), 0.55)
+	pal["fg"] = Color(0.0, 0.0, 0.0, 1.0)
 	if grid == null or grid._terrain_w <= 0 or grid._terrain_raw.is_empty():
 		return
 	var w: int = grid._terrain_w
@@ -99,6 +108,12 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = nul
 	_flora_layer.z_index = 1
 	_flora_layer.configure(w, h, raw, offset, pal, hero, blocked, water_rects)
 	add_child(_flora_layer)
+
+	_neon_layer = NeonRimLayer.new()
+	_neon_layer.name = "NeonRimAndFireflies"
+	_neon_layer.z_index = 2
+	_neon_layer.configure(w, h, raw, offset, clamped_act, preset_name)
+	add_child(_neon_layer)
 
 	_ecology_layer = EcologyLayer.new()
 	_ecology_layer.name = "CavernEcology"
@@ -167,14 +182,15 @@ func _setup_waterfalls(w: int, h: int, raw: PackedInt32Array, offset: Vector2, p
 		var mat := ShaderMaterial.new()
 		mat.shader = WATERFALL_SHADER
 		if kind == 2:
-			mat.set_shader_parameter("core_color", Color(0.28, 0.72, 0.24, 0.44))
-			mat.set_shader_parameter("foam_color", Color(0.84, 1.0, 0.52, 0.80))
+			mat.set_shader_parameter("core_color", Color(0.24, 0.72, 0.22, 0.76))
+			mat.set_shader_parameter("foam_color", Color(0.84, 1.0, 0.54, 0.94))
 			mat.set_shader_parameter("flow_speed", 3.6)
 		else:
-			mat.set_shader_parameter("core_color", Color(0.16, 0.58, 0.78, 0.36))
-			mat.set_shader_parameter("foam_color", Color(0.68, 0.96, 1.0, 0.74))
-			mat.set_shader_parameter("flow_speed", 4.8)
+			mat.set_shader_parameter("core_color", Color(0.14, 0.44, 0.88, 0.76))
+			mat.set_shader_parameter("foam_color", Color(0.68, 0.97, 1.0, 0.96))
+			mat.set_shader_parameter("flow_speed", 4.6)
 		mat.set_shader_parameter("seed_phase", float(picked.x) * 1.73)
+		mat.set_shader_parameter("rect_px", Vector2(wf_w, wh))
 		wf.material = mat
 		add_child(wf)
 		_waterfall_plunges.append(Vector2(wx + wf_w * 0.5, rect.position.y + 1.0))
