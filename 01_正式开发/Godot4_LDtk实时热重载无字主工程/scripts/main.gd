@@ -4,6 +4,7 @@ const Room := preload("res://scripts/ldtk_room.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
 const Picker := preload("res://scripts/dev_level_picker.gd")
 const Minimap := preload("res://scripts/wordless_minimap.gd")
+const MirrorBridgeOverlay := preload("res://scripts/mirror_bridge_fx.gd")
 const HERO := preload("res://scenes/player.tscn")
 const SHADERS := [
 	preload("res://assets/shaders/01_deepsea_caustics_godrays.gdshader"),
@@ -93,6 +94,7 @@ var closing := false
 var picker: CanvasLayer
 var minimap: Minimap
 var telemetry: Node
+var _mirror_overlay: Node2D
 @onready var source: SubViewport = $Source
 @onready var picture: TextureRect = $Picture
 @onready var hud = $HUD
@@ -119,6 +121,10 @@ func _ready() -> void:
 	player.died.connect(_request_respawn)
 	player.room_reset_requested.connect(_reset_requested)
 	hud.player = player
+	_mirror_overlay = MirrorBridgeOverlay.new()
+	_mirror_overlay.setup(self)
+	add_child(_mirror_overlay)
+	move_child(_mirror_overlay, hud.get_index())
 	_setup_crt_post()
 	_pan_viewfinder = PanViewfinder.new()
 	_pan_viewfinder.name = "CameraPanViewfinder"
@@ -280,8 +286,16 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	_apply_camera_bounds()
 	_update_camera(true)
 	minimap._sync()
-	mount_shader(int(room.settings.shader_id))
+	mount_shader(_effective_shader_id())
 	get_node("/root/AudioManager").change_music(str(room.settings.bgm_track))
+
+func _effective_shader_id() -> int:
+	if room == null:
+		return 1
+	var sid := int(room.settings.shader_id)
+	if sid != 5 and (room.has_mirror_water() or not room.by_kind.get("MirrorBridge", []).is_empty()):
+		return 5
+	return sid
 
 func cycle_zoom() -> void:
 	zoom_index = (zoom_index + 1) % ZOOM_PRESETS.size()
@@ -551,10 +565,11 @@ func _process(dt: float) -> void:
 		if room.revealed and not _was_revealed:
 			trigger_crt_glitch(0.28)
 		_was_revealed = room.revealed
-	if room == null or int(room.settings.shader_id) != 5 or not source.is_inside_tree():
+	if room == null or _effective_shader_id() != 5 or not source.is_inside_tree():
 		return
-	if room.settings.mirror_y >= 0:
-		var y := (source.canvas_transform * Vector2(0,room.settings.mirror_y)).y
+	var my_px: float = room.mirror_y_px()
+	if my_px >= 0.0:
+		var y := (source.canvas_transform * Vector2(0, my_px)).y
 		picture.material.set_shader_parameter("waterline",clampf(y/float(source.size.y),0,1))
 	picture.material.set_shader_parameter("reveal",float(room.revealed))
 

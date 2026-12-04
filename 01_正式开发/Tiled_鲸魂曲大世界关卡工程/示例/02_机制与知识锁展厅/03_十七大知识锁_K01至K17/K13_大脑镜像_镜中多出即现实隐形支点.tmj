@@ -36,7 +36,7 @@
     {
       "name": "shader_id",
       "type": "int",
-      "value": 7
+      "value": 5
     },
     {
       "name": "showcase_title",

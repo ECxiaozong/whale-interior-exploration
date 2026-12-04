@@ -452,7 +452,14 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node.add_child(sprite)
 			sprite.play(&"idle")
 		"MirrorBridge":
-			disable(node)
+			# 镜中隐形桥：空中常隐且单向碰撞常开，水下由 MirrorBridgeOverlay 沿 mirror_y 轴对称绘制发光倒影
+			node.collision_layer = 1
+			node.set_meta("step_pulse", 0.0)
+			node.set_meta("step_foot_x", pos.x)
+			node.set_meta("was_stepped", false)
+			var mb_art := node.get_node_or_null("Art")
+			if mb_art != null:
+				mb_art.visible = false
 		"ExitDoor":
 			var d_art := DoorGateFX.DoorwayPortalFX.new()
 			d_art.name = "Art"
@@ -730,12 +737,36 @@ func _open_final_exit(restoring: bool) -> void:
 			grid.remove_teeth(teeth)
 	reveal(restoring)
 
+func has_mirror_water() -> bool:
+	if grid == null:
+		return false
+	for pool in grid.water_pools:
+		if int(pool.get("kind", 0)) == 6:
+			return true
+	return false
+
+func mirror_y_px() -> float:
+	var raw := int(settings.get("mirror_y", -1))
+	if raw >= 0:
+		# 自动兼容格数（如 12 -> 192px）与像素（如 192 -> 192px）
+		if raw > 0 and raw <= 40:
+			return float(raw * 16)
+		return float(raw)
+	if grid != null:
+		var top_y := INF
+		for pool in grid.water_pools:
+			if int(pool.get("kind", 0)) == 6:
+				var r: Rect2 = pool.rect
+				top_y = minf(top_y, r.position.y)
+		if top_y < INF:
+			return top_y
+	return -1.0
+
 func reveal(restoring := false) -> void:
 	if revealed:
 		return
 	revealed = true
 	for bridge in by_kind.get("MirrorBridge",[]):
-		bridge.show()
 		bridge.collision_layer = 1
 	for area in by_kind.get("Spirit",[]):
 		if area.get_meta("fields").is_mirror_reveal:
@@ -885,7 +916,33 @@ func _physics_process(dt: float) -> void:
 	for tb in by_kind.get("ToggleBlock", []):
 		if is_instance_valid(tb):
 			(tb as TogglePuzzle.ToggleBlockNode).tick_block(dt, player, toggle_boxes, toggle_mimics)
-	if not revealed and int(settings.mirror_y) >= 0 and player.position.y >= float(settings.mirror_y):
+	for bridge in by_kind.get("MirrorBridge", []):
+		if not is_instance_valid(bridge):
+			continue
+		var b_size: Vector2 = bridge.get_meta("size", Vector2(32, 5))
+		var b_top: float = bridge.position.y - b_size.y * 0.5
+		var b_left: float = bridge.position.x - b_size.x * 0.5
+		var on_bridge: bool = (
+			player.is_on_floor()
+			and absf(player.position.y - b_top) <= 3.5
+			and player.position.x >= b_left - 5.0
+			and player.position.x <= b_left + b_size.x + 5.0
+		)
+		var pulse := float(bridge.get_meta("step_pulse", 0.0))
+		if on_bridge:
+			var was_stepped := bool(bridge.get_meta("was_stepped", false))
+			bridge.set_meta("step_foot_x", player.position.x)
+			if not was_stepped:
+				pulse = 1.0
+				bridge.set_meta("was_stepped", true)
+			else:
+				pulse = maxf(pulse - dt * 1.4, 0.42)
+		else:
+			bridge.set_meta("was_stepped", false)
+			pulse = maxf(0.0, pulse - dt * 2.8)
+		bridge.set_meta("step_pulse", pulse)
+	var my_px := mirror_y_px()
+	if not revealed and my_px >= 0.0 and player.position.y >= my_px:
 		reveal()
 	for spirit in by_kind.get("Spirit",[]):
 		if spirit.overlaps_body(player) and spirit.get_meta("fields").is_mirror_reveal:
