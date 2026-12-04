@@ -26,30 +26,29 @@ func _run() -> void:
 	game.watcher.set_process(false)
 	await _step(4)
 
-	# 1) 验证 A1_01 的光柱与两处暗室
+	# 1) 验证 A1_01 的光柱与西侧暗影暗道
 	check(game.rooms.has("A1_01"), "正式大世界应包含 A1_01")
 	game.enter("A1_01", "start")
 	await _step(6)
 	var beams: Array = game.room.by_kind.get("Sunbeam", [])
 	var pockets: Array = game.room.by_kind.get("DarkPocket", [])
 	check(beams.size() >= 1, "A1_01 应挂载丁达尔光柱")
-	check(pockets.size() >= 2, "A1_01 应挂载多处暗室")
+	check(pockets.size() >= 1, "A1_01 应挂载暗影暗道")
 	var pocket = pockets[0]
 	var hall: PointLight2D = game.room.atmosphere._hall_light
 	var full_hall := hall.energy
 	var rock_texture: Texture2D = game.room.grid._cavern_core.texture
 	check(pocket.focus < 0.01 and not pocket.light.enabled, "出生时暗室灯应熄灭")
 	game.player.set_physics_process(false)
-	# A1_01 的下方暗室从顶端进入。用身体中心跨界，停在门口也应保持中间亮度。
-	var mouth: Vector2 = pocket.position - Vector2(0, pocket.box_size.y * 0.5)
+	# A1_01 的西暗道从右侧入口进入。用身体中心跨界，停在门口也应保持中间亮度。
+	var mouth: Vector2 = pocket.position + Vector2(pocket.box_size.x * 0.5, 0)
 	var feet_offset: Vector2 = game.player.position - game.player.body_rect().get_center()
-	game.player.position = mouth + feet_offset + Vector2(0, 4)
+	game.player.position = mouth + feet_offset + Vector2(-4, 0)
 	await _step(30)
 	check(pocket.focus > 0.2 and pocket.focus < 0.8, "入口应可停在半明半暗")
 	game.player.position = pocket.position + feet_offset
 	await _step(36)
 	check(pocket.focus > 0.97 and pocket.light.energy > 0.95 and hall.energy < full_hall * 0.5, "深入暗室后主厅应退暗")
-	check(not pockets[1].light.enabled, "相邻暗室应独立保持熄灭")
 	game.player.position = game.player.room_spawn
 	await _step(40)
 	check(not pocket.light.enabled and hall.energy > full_hall * 0.98, "退回主厅应复原")

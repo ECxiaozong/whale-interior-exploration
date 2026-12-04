@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "暗区_从右进",
+    "type": "DarkPocket",
+    "class": "DarkPocket",
+    "x": 0,
+    "y": 0,
+    "width": 96,
+    "height": 48,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "rehide",
+        "type": "bool",
+        "value": true
+      },
+      {
+        "name": "open_side",
+        "type": "string",
+        "value": "right"
+      }
+    ]
+  }
+}

@@ -227,6 +227,8 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		previous_altar = str(player._inside_altar.get_meta("iid"))
 	var reuse := room != null and preserve and current == id
 	if room != null:
+		if not current.is_empty() and minimap != null:
+			minimap._sync()
 		player.clear_room_contacts()
 		if reuse:
 			room.clear_contents()
@@ -634,8 +636,11 @@ func reset_save_and_restart() -> void:
 			push_warning("清档失败：" + error_string(err))
 			return
 	_reset_progress()
+	reset_camera_pan()
 	minimap.set_open(false)
 	enter(_first_room)
+	if hud != null:
+		hud.flash_left = 0.25
 
 func _restore_checkpoint(state: Dictionary) -> void:
 	if not rooms.has(state.get("checkpoint_room", "")):
@@ -763,6 +768,12 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed):
 			_toggle_fullscreen()
+			get_viewport().set_input_as_handled()
+			return
+		if event.keycode == KEY_R and event.shift_pressed and (event.ctrl_pressed or event.meta_pressed):
+			if picker != null and picker.is_open:
+				picker.close_picker()
+			reset_save_and_restart()
 			get_viewport().set_input_as_handled()
 			return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_TAB, KEY_F1]:

@@ -2,42 +2,51 @@ extends Node2D
 const TILESET := preload("res://assets/environment/tilesets/wall_2x2_tileset.tres")
 const PATTERN := preload("res://assets/shaders/colorblind_pattern_overlay.gdshader")
 const FX := preload("res://scripts/pixel_fx.gd")
-const GROUPS := ["","hard_bone","brittle_rock","soft_flesh","mucus","one_way","exit_teeth","hard_smooth_wall"]
-const MATERIALS := ["","hard_rough","hard_smooth","soft_rough","soft_smooth","hard_rough","hard_rough","hard_smooth"]
+const GROUPS := ["","hard_bone","brittle_rock","soft_flesh","mucus","one_way","exit_teeth","hard_smooth_wall","one_way"]
+const MATERIALS := ["","hard_rough","hard_smooth","soft_rough","soft_smooth","hard_rough","hard_rough","hard_smooth","hard_rough"]
 const OFFSETS := [Vector2i.UP,Vector2i(1,-1),Vector2i.RIGHT,Vector2i(1,1),
 	Vector2i.DOWN,Vector2i(-1,1),Vector2i.LEFT,Vector2i(-1,-1)]
 const BITS := [TileSet.CELL_NEIGHBOR_TOP_SIDE,TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER,
 	TileSet.CELL_NEIGHBOR_RIGHT_SIDE,TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER,
 	TileSet.CELL_NEIGHBOR_BOTTOM_SIDE,TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER,
 	TileSet.CELL_NEIGHBOR_LEFT_SIDE,TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER]
-const PANEL := [0,0,0,1,3,0,0,2]
+const PANEL := [0,0,0,1,3,0,0,2,0]
 static var atlas_masks := {}
 static var _brittle_tex: Array[ImageTexture] = []
 static var _smooth_tex: ImageTexture = null
 static var _oneway_tex: ImageTexture = null
+static var _oneway_low_tex: ImageTexture = null
 
-static func one_way_plank_texture() -> ImageTexture:
-	if _oneway_tex == null:
-		var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-		img.fill(Color(0, 0, 0, 0))
-		var rim := Color("#070c1a")
-		var hi := Color("#b8f0f4")
-		var mid := Color("#548cb8")
-		var dark := Color("#233d68")
-		var notch := Color("#132240")
-		var tooth := Color("#2c4c7a")
-		for x in 16:
-			# 5px 精雕古鲸肋骨桥：顶部亮釉骨脊 + 节段雕纹 + 下沿小骨榫（一眼可辨从下往上可穿）
-			img.set_pixel(x, 0, hi if (x % 4 != 0) else mid)
-			img.set_pixel(x, 1, mid if (x % 4 != 0) else dark)
-			img.set_pixel(x, 2, dark if (x % 8 != 0) else notch)
-			img.set_pixel(x, 3, notch if (x % 2 == 0) else dark)
-			img.set_pixel(x, 4, rim)
-		for sx in [2, 3, 12, 13]:
-			img.set_pixel(sx, 5, tooth if sx in [2, 12] else dark)
-			img.set_pixel(sx, 6, rim)
-		_oneway_tex = ImageTexture.create_from_image(img)
-	return _oneway_tex
+static func one_way_plank_texture(bottom := false) -> ImageTexture:
+	if bottom and _oneway_low_tex != null:
+		return _oneway_low_tex
+	if not bottom and _oneway_tex != null:
+		return _oneway_tex
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var oy := 9 if bottom else 0
+	var rim := Color("#070c1a")
+	var hi := Color("#b8f0f4")
+	var mid := Color("#548cb8")
+	var dark := Color("#233d68")
+	var notch := Color("#132240")
+	var tooth := Color("#2c4c7a")
+	for x in 16:
+		# 5px 精雕古鲸肋骨桥：顶部亮釉骨脊 + 节段雕纹 + 下沿小骨榫（支持上半砖/下半砖）
+		img.set_pixel(x, oy + 0, hi if (x % 4 != 0) else mid)
+		img.set_pixel(x, oy + 1, mid if (x % 4 != 0) else dark)
+		img.set_pixel(x, oy + 2, dark if (x % 8 != 0) else notch)
+		img.set_pixel(x, oy + 3, notch if (x % 2 == 0) else dark)
+		img.set_pixel(x, oy + 4, rim)
+	for sx in [2, 3, 12, 13]:
+		img.set_pixel(sx, oy + 5, tooth if sx in [2, 12] else dark)
+		img.set_pixel(sx, oy + 6, rim)
+	var tex := ImageTexture.create_from_image(img)
+	if bottom:
+		_oneway_low_tex = tex
+	else:
+		_oneway_tex = tex
+	return tex
 
 static func brittle_overlay_texture(variant := 0) -> ImageTexture:
 	if _brittle_tex.is_empty():
@@ -304,7 +313,7 @@ func configure(layer: Dictionary) -> void:
 			continue
 		var at := Vector2i(i % width, floori(float(i)/width))
 		if ground:
-			if kind != 5:
+			if kind not in [5, 8]:
 				tiles.set_cell(at,0,wall_tile(grid,width,at,kind))
 		elif kind in [1,2,6]:
 			tiles.set_cell(at,1,Vector2i(0,int(kind == 2)))
@@ -324,7 +333,7 @@ func configure(layer: Dictionary) -> void:
 		if not (ground and kind == 2):
 			while x+w < width and grid[i+w] == kind:
 				w += 1
-			while not (ground and kind == 5) and i+(h*width)+w <= grid.size():
+			while not (ground and kind in [5, 8]) and i+(h*width)+w <= grid.size():
 				var matches := true
 				for dx in w:
 					if grid[i+h*width+dx] != kind:
@@ -355,10 +364,10 @@ func configure(layer: Dictionary) -> void:
 				crack.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 				crack.z_index = 1
 				body.add_child(crack)
-			elif kind == 5:
+			elif kind in [5, 8]:
 				var plank := Sprite2D.new()
 				plank.name = "OneWayPlank"
-				plank.texture = one_way_plank_texture()
+				plank.texture = one_way_plank_texture(kind == 8)
 				plank.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 				plank.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 				plank.region_enabled = true
@@ -375,9 +384,10 @@ func configure(layer: Dictionary) -> void:
 				glaze.region_rect = Rect2(Vector2.ZERO, rect.size)
 				glaze.z_index = 1
 				body.add_child(glaze)
-			if kind == 5:
-				collision(body, Vector2(rect.size.x, 4.0), Vector2(0.0, -rect.size.y * 0.5 + 2.0), true)
-				solids.append(Rect2(rect.position, Vector2(rect.size.x, 4.0)))
+			if kind in [5, 8]:
+				var py := -rect.size.y * 0.5 + (11.0 if kind == 8 else 2.0)
+				collision(body, Vector2(rect.size.x, 4.0), Vector2(0.0, py), true)
+				solids.append(Rect2(rect.position + Vector2(0.0, 9.0 if kind == 8 else 0.0), Vector2(rect.size.x, 4.0)))
 			else:
 				collision(body, rect.size, Vector2.ZERO, false)
 				solids.append(rect)
@@ -541,9 +551,9 @@ func _rebuild_cavern_core() -> void:
 				if d2 < cell_d2[idx]:
 					cell_d2[idx] = d2
 
-	# 房间真实深海暗部色（绝不用纯黑 #000000，且封顶 72% 压暗以保留外围厚岩层的实心砖纹质感，杜绝“纸壳薄墙”错觉）
-	var abyss := Color(0.018, 0.032, 0.082, 1.0)
-	const MAX_CORE_SHADE := 0.72
+	# 房间真实深海暗部色（绝不用纯黑 #000000；深岩压暗至 94% 防止实心厚岩体出现“透光/漏光”感，仅保留近洞壁 1–2 格的厚实雕砖质感）
+	var abyss := Color(0.016, 0.028, 0.072, 1.0)
+	const MAX_CORE_SHADE := 0.94
 	for y in range(_terrain_h):
 		for x in range(_terrain_w):
 			var idx := y * _terrain_w + x
@@ -574,8 +584,8 @@ func _rebuild_cavern_core() -> void:
 							min_d2 = d2
 					var dist_px := sqrt(min_d2)
 					var h := ((x * sub + sx) * 73 ^ (y * sub + sy) * 151) & 31
-					var jitter := (float(h) / 31.0 - 0.5) * 4.0
-					var t := clampf((dist_px + jitter - 18.0) / 34.0, 0.0, 1.0)
+					var jitter := (float(h) / 31.0 - 0.5) * 3.5
+					var t := clampf((dist_px + jitter - 10.0) / 24.0, 0.0, 1.0)
 					if t <= 0.02:
 						continue
 					var alpha := (t * t * (3.0 - 2.0 * t)) * MAX_CORE_SHADE

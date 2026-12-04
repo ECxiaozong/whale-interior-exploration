@@ -140,6 +140,8 @@ class ShyGateNode extends StaticBody2D:
 
 class EchoMimicNode extends CharacterBody2D:
 	var invert_x := false
+	var shy := false
+	var _shy_alpha := 1.0
 	var _player: Node2D
 	var _room: Node2D
 	var _sprite: Sprite2D
@@ -149,10 +151,11 @@ class EchoMimicNode extends CharacterBody2D:
 	var _pulse := 0.0
 	var _facing := 1
 
-	func configure(hero: Node2D, owner_room: Node2D, mirror_x := false) -> void:
+	func configure(hero: Node2D, owner_room: Node2D, mirror_x := false, is_shy := false) -> void:
 		_player = hero
 		_room = owner_room
 		invert_x = mirror_x
+		shy = is_shy
 		add_to_group("echo_mimic")
 		collision_layer = 16
 		collision_mask = 1
@@ -174,9 +177,9 @@ class EchoMimicNode extends CharacterBody2D:
 		add_child(_sprite)
 		_light = PointLight2D.new()
 		_light.texture = Atmosphere.light_texture()
-		_light.texture_scale = 0.75
+		_light.texture_scale = 2.25 if shy else 0.75
 		_light.color = Color("#46f0ff")
-		_light.energy = 0.52
+		_light.energy = 0.95 if shy else 0.52
 		_light.blend_mode = Light2D.BLEND_MODE_ADD
 		_light.position = Vector2(0, -8)
 		add_child(_light)
@@ -186,6 +189,27 @@ class EchoMimicNode extends CharacterBody2D:
 
 	func _physics_process(dt: float) -> void:
 		if not is_instance_valid(_player):
+			return
+		# 害羞灵：绝不与主角在正常（未拉镜）视野内同屏出现，也不允许主角靠近；
+		# 只有主角在远处且拉动镜头偷窥时才现身并模仿动作，平时躲在屏外用大光源微微透出神秘蓝光！
+		var shy_hidden := false
+		if shy:
+			var too_close := global_position.distance_to(_player.global_position) < 220.0
+			var seen_normally := false
+			var main_scene := get_tree().current_scene
+			if main_scene != null and main_scene.has_method("camera_world_rect"):
+				var cam_rect: Rect2 = main_scene.camera_world_rect()
+				var cam_panned: bool = (main_scene.camera_pan_offset as Vector2).length() > 24.0 or bool(main_scene.camera_pan_pinned)
+				seen_normally = (not cam_panned) and cam_rect.grow(6.0).has_point(global_position)
+			shy_hidden = too_close or seen_normally
+		_shy_alpha = move_toward(_shy_alpha, 0.0 if shy_hidden else 1.0, dt * 6.0)
+		collision_layer = 0 if _shy_alpha < 0.25 else 16
+		_sprite.modulate.a = 0.90 * _shy_alpha
+		if _shy_alpha < 0.05:
+			if _light != null:
+				_light.energy = 0.0
+			velocity = Vector2.ZERO
+			queue_redraw()
 			return
 		var mx: int = int(_player.mimic_move_x)
 		if invert_x:
@@ -226,10 +250,13 @@ class EchoMimicNode extends CharacterBody2D:
 		move_and_slide()
 		_pulse = maxf(0.0, _pulse - dt * 3.0)
 		if _light != null:
-			_light.energy = 0.48 + _pulse * 0.55
+			var base_e := 0.95 if shy else 0.48
+			_light.energy = (base_e + _pulse * 0.55) * _shy_alpha
 		queue_redraw()
 
 	func _draw() -> void:
+		if _shy_alpha < 0.05:
+			return
 		var t := Time.get_ticks_msec() * 0.001
 		var r := 8.0 + sin(t * 4.0) * 1.2 + _pulse * 7.0
-		draw_arc(Vector2(0, -7), r, 0.0, TAU, 18, Color(0.45, 0.96, 1.0, 0.35 + _pulse * 0.45), 1.0)
+		draw_arc(Vector2(0, -7), r, 0.0, TAU, 18, Color(0.45, 0.96, 1.0, (0.35 + _pulse * 0.45) * _shy_alpha), 1.0)

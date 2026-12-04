@@ -41,9 +41,11 @@ var cam_btn: Button
 var crt_btn: Button
 var minimap_btn: Button
 var tune_btn: Button
+var reset_game_btn: Button
 var copy_btn: Button
 var default_cfg: Dictionary = {}
 var tuning_mode := false
+var _confirm_reset_game := false
 var active_world_path := ""
 var is_open := false
 
@@ -79,6 +81,7 @@ func open_picker() -> void:
 
 
 func close_picker() -> void:
+	_confirm_reset_game = false
 	is_open = false
 	visible = false
 	get_tree().paused = false
@@ -175,10 +178,22 @@ func _ensure_ui() -> void:
 		refresh()
 	)
 	tools.add_child(tune_btn)
-	tools.add_child(_make_btn("重置(R)", func():
+	tools.add_child(_make_btn("重开本房(R)", func():
 		close_picker()
 		main_ref.enter(main_ref.current, main_ref.entry)
 	))
+	reset_game_btn = _make_btn("重置游戏", func():
+		if not _confirm_reset_game:
+			_confirm_reset_game = true
+			reset_game_btn.text = "确认清档重玩?"
+			reset_game_btn.modulate = Color(1.0, 0.45, 0.42)
+			return
+		_confirm_reset_game = false
+		close_picker()
+		main_ref.reset_save_and_restart()
+	)
+	reset_game_btn.modulate = Color(1.0, 0.78, 0.56)
+	tools.add_child(reset_game_btn)
 	tools.add_child(_make_btn("关闭(Tab)", close_picker))
 
 	var scroll := ScrollContainer.new()
@@ -251,6 +266,10 @@ func refresh() -> void:
 	)
 	restart.size_flags_horizontal = Control.SIZE_SHRINK_END
 	world_bar.add_child(restart)
+	_confirm_reset_game = false
+	if reset_game_btn != null:
+		reset_game_btn.text = "重置游戏"
+		reset_game_btn.modulate = Color(1.0, 0.78, 0.56)
 
 	var p = main_ref.player
 	if default_cfg.is_empty() and p.cfg is Dictionary:

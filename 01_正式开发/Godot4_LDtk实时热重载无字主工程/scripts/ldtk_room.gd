@@ -323,6 +323,30 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 				if str(f.sprite).begins_with("mural_"):
 					art.modulate = Color(0.50, 0.62, 0.76, 0.70)
 				node.add_child(art)
+				if str(f.sprite) == "glow_anemone":
+					# 感应式深海微光：主角在远处主厅时完全沉暗不剧透，走近（<=116px，如爬进下方隐藏室）时柔和苏醒泛出幽蓝微光！
+					var bio_art := Sprite2D.new()
+					bio_art.texture = EXTRA_PROPS
+					bio_art.region_enabled = true
+					bio_art.region_rect = art.region_rect
+					bio_art.scale = art.scale
+					var bio_mat := CanvasItemMaterial.new()
+					bio_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+					bio_art.material = bio_mat
+					bio_art.modulate = Color(0.45, 0.92, 0.96, 0.0)
+					var halo := Sprite2D.new()
+					halo.texture = Atmosphere.light_texture()
+					halo.scale = Vector2(0.24, 0.24)
+					var halo_mat := CanvasItemMaterial.new()
+					halo_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+					halo_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+					halo.material = halo_mat
+					halo.modulate = Color(0.28, 0.88, 0.94, 0.0)
+					node.add_child(halo)
+					node.add_child(bio_art)
+					node.set_meta("bio_art", bio_art)
+					node.set_meta("bio_halo", halo)
+					node.set_meta("bio_glow", 0.0)
 		"AnglerLure":
 			node = AnglerLureNode.new()
 		"GazeEye":
@@ -336,7 +360,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node = sgate
 		"EchoMimic":
 			var mimic := CamPuzzle.EchoMimicNode.new()
-			mimic.configure(player, self, bool(f.get("invert_x", false)))
+			mimic.configure(player, self, bool(f.get("invert_x", false)), bool(f.get("shy", false)))
 			node = mimic
 		"ToggleSwitch":
 			var sw := TogglePuzzle.ToggleSwitchNode.new()
@@ -482,9 +506,65 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"Plate":
 			if float(f.get("hold_seconds", 0.0)) > 0.0:
 				timed_plate_targets[_plate_target(f)] = true
-			var art := node.get_node("Art") as Sprite2D
-			art.scale.y *= 0.35
-			art.position.y = size.y*0.32
+			_setup_plate_art(node, size)
+
+static var _plate_textures: Array[ImageTexture] = []
+
+static func _plate_tex(pressed: bool) -> ImageTexture:
+	if _plate_textures.is_empty():
+		var rim := Color("#070c1a")
+		var base_d := Color("#16264a")
+		var base_m := Color("#2e4f82")
+		var base_h := Color("#5488b8")
+		var pad_hi := Color("#e8f8ff")
+		var pad_mid := Color("#8bc2de")
+		var pad_sh := Color("#3a5c8a")
+		var amb_hi := Color("#fff4b8")
+		var amb_m := Color("#f2b844")
+		var amb_d := Color("#b86c1c")
+		var cya_hi := Color("#e6fff8")
+		var cya_m := Color("#4ce8c8")
+		var cya_d := Color("#1a8c7c")
+		for state in 2:
+			var is_down := state == 1
+			var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+			img.fill(Color(0, 0, 0, 0))
+			# 1. 底座（紧贴格子最底行 y=13..15，彻底消除悬空！）
+			for x in range(0, 16):
+				img.set_pixel(x, 15, rim)
+				img.set_pixel(x, 14, base_m if (x >= 1 and x <= 14) else rim)
+				img.set_pixel(x, 13, base_h if (x >= 2 and x <= 13) else (base_d if (x == 1 or x == 14) else rim))
+			# 2. 踏板本体（未踩抬起在 y=9..12，踩下物理压沉 2px 到 y=11..13）
+			var py := 11 if is_down else 9
+			for x in range(2, 14):
+				img.set_pixel(x, py, pad_hi if (x >= 3 and x <= 12) else pad_mid)
+				img.set_pixel(x, py + 1, pad_mid if (x >= 3 and x <= 12) else pad_sh)
+				img.set_pixel(x, py + 2, rim)
+			img.set_pixel(1, py + 1, rim)
+			img.set_pixel(14, py + 1, rim)
+			if not is_down:
+				# 抬起态可见底部压缩槽暗影，一眼看出“可踩下”
+				for x in range(3, 13):
+					img.set_pixel(x, 12, base_d if (x % 3 != 0) else rim)
+			# 3. 中央锁芯宝石（未踩暖琥珀金呼应骨锁门，踩下亮起荧光青绿！）
+			var gh := cya_hi if is_down else amb_hi
+			var gm := cya_m if is_down else amb_m
+			var gd := cya_d if is_down else amb_d
+			for x in range(6, 10):
+				img.set_pixel(x, py, gh if (x == 7 or x == 8) else gm)
+				img.set_pixel(x, py + 1, gm if (x == 7 or x == 8) else gd)
+			img.set_pixel(5, py, rim)
+			img.set_pixel(10, py, rim)
+			_plate_textures.append(ImageTexture.create_from_image(img))
+	return _plate_textures[1 if pressed else 0]
+
+func _setup_plate_art(node: Node2D, size: Vector2) -> void:
+	var art := node.get_node("Art") as Sprite2D
+	art.texture = _plate_tex(false)
+	art.region_enabled = false
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.scale = Vector2(maxf(1.0, size.x / 16.0), 1.0)
+	art.position = Vector2(0.0, size.y * 0.5 - 8.0)
 
 func prop(node: Node2D, id: String, state: String, size: Vector2) -> void:
 	var rect := prop_rect(id, state)
@@ -904,6 +984,15 @@ func _physics_process(dt: float) -> void:
 			var tip: Vector2 = (lure as AnglerLureNode).bulb_world_pos()
 			if tip.distance_to(hull.get_center()) < 16.0 and absf(player.velocity.x) > 10.0:
 				(lure as AnglerLureNode).kick(clampf(player.velocity.x * 0.015, -2.2, 2.2))
+	for decor in by_kind.get("DecorProp", []):
+		if is_instance_valid(decor) and decor.has_meta("bio_art"):
+			var dist := (decor as Node2D).global_position.distance_to(hull.get_center())
+			var target_g := clampf((116.0 - dist) / 48.0, 0.0, 1.0)
+			var g := move_toward(float(decor.get_meta("bio_glow", 0.0)), target_g, dt * 2.2)
+			decor.set_meta("bio_glow", g)
+			var pulse := 0.85 + 0.15 * sin(elapsed * 2.2 + (decor as Node2D).position.x * 0.1)
+			(decor.get_meta("bio_art") as Sprite2D).modulate.a = g * 0.62 * pulse
+			(decor.get_meta("bio_halo") as Sprite2D).modulate.a = g * 0.24 * pulse
 	var main_scene := get_tree().current_scene
 	if main_scene != null and main_scene.has_method("camera_world_rect"):
 		var cam_rect: Rect2 = main_scene.camera_world_rect()
@@ -1050,7 +1139,9 @@ func update_gates(dt := 0.0) -> void:
 				player.sound("plate_press")
 			plate.set_meta("down", down)
 			plate.get_node("Glow").self_modulate = ACTIVE_PLATE if down else GLOW_COLORS.Plate
-			plate.get_node("Art").modulate = Color("#a5edc7") if down else Color.WHITE
+			var p_art := plate.get_node("Art") as Sprite2D
+			p_art.texture = _plate_tex(down)
+			p_art.modulate = Color.WHITE
 		if down:
 			var key := _plate_target(f)
 			counts[key] = int(counts.get(key,0))+1

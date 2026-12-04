@@ -3435,18 +3435,18 @@
     },
     {
       "id": 198,
-      "type": "黏液",
+      "type": "单向骨台_下",
       "class": "黏液",
       "properties": [
         {
           "name": "terrain_kind",
           "type": "int",
-          "value": 4
+          "value": 8
         },
         {
-          "name": "说明",
+          "name": "kind",
           "type": "string",
-          "value": "黏液的自动接边图块"
+          "value": "单向骨台_下"
         }
       ]
     },

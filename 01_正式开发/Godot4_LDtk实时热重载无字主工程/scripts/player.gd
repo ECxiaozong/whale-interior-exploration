@@ -375,7 +375,8 @@ func _size_tiles() -> float:
 func _set_size(puff: bool) -> void:
 	inflated = puff
 	var side := _size_tiles() * tile
-	_shape.size = Vector2.ONE * (side - 0.004 * tile)
+	var width := (side - 0.004 * tile) if puff else (side * 0.82)
+	_shape.size = Vector2(width, side - 0.004 * tile)
 	_shape_node.position = Vector2.UP * (side * 0.5)
 	_update_visual()
 

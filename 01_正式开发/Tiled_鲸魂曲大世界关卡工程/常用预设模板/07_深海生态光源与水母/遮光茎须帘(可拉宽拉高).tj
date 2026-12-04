@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "遮光茎须帘",
+    "type": "DecorProp",
+    "class": "DecorProp",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 32,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "tendril_veil"
+      }
+    ]
+  }
+}

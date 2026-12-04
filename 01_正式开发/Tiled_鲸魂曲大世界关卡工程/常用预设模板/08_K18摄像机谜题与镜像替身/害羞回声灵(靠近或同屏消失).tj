@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "害羞回声灵",
+    "type": "EchoMimic",
+    "class": "EchoMimic",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "invert_x",
+        "type": "bool",
+        "value": false
+      },
+      {
+        "name": "shy",
+        "type": "bool",
+        "value": true
+      }
+    ]
+  }
+}

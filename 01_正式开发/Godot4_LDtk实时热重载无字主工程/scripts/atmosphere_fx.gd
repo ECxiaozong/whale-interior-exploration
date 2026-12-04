@@ -155,7 +155,7 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	add_child(mist)
 
 	# 4. 主角随身柔光灯 + 瞬态开火枪口补光（把周围精雕骨砖与后景石柱染出柔和青蓝光晕）
-	_hero_light = _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.42, 1.85)
+	_hero_light = _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.38, 1.05)
 	_muzzle_light = _spawn_light(Vector2.ZERO, Color("#c8fbff"), 0.0, 2.2)
 	_muzzle_light.enabled = false
 
@@ -331,15 +331,17 @@ func pulse_muzzle(world_pos: Vector2) -> void:
 
 func _process(dt: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
+	var pocket_focus := 0.0
 	if _hall_light != null:
-		var focus := 0.0
 		for pocket in _pockets:
-			focus = maxf(focus, pocket.focus)
-		_hall_light.energy = lerpf(1.0, 0.42, focus)
+			pocket_focus = maxf(pocket_focus, pocket.focus)
+		_hall_light.energy = lerpf(1.0, 0.42, pocket_focus)
 	if _hero_light != null and is_instance_valid(_hero_light) and is_instance_valid(_hero):
 		var center: Vector2 = _hero.body_rect().get_center() if _hero.has_method("body_rect") else _hero.position + Vector2(0, -8)
 		_hero_light.position = center
-		_hero_light.energy = 0.60 + 0.04 * sin(t * 2.1)
+		var dark_boost := 1.0 if _dark_room else pocket_focus
+		_hero_light.texture_scale = lerpf(1.05, 1.32, dark_boost)
+		_hero_light.energy = lerpf(0.38, 0.56, dark_boost) + 0.03 * sin(t * 2.1)
 	if _muzzle_left > 0.0 and _muzzle_light != null:
 		_muzzle_left = maxf(0.0, _muzzle_left - dt)
 		_muzzle_light.energy = 1.35 * (_muzzle_left / 0.15)

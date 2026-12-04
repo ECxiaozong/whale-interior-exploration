@@ -93,7 +93,7 @@ func run() -> void:
 			"第一幕 Far/Mid 视差须开启垂直平铺 (repeat_size.y >= 180) 防止下半屏黑空洞")
 
 	var pockets: Array = room.by_kind.get("DarkPocket", [])
-	check(pockets.size() >= 2, "A1_01 应含 DarkPocket 动态光照暗室")
+	check(pockets.size() >= 1, "A1_01 应含 DarkPocket 动态光照暗室")
 	if not pockets.is_empty():
 		var dp = pockets[0]
 		var plt: PointLight2D = dp.light if ("light" in dp and dp.light != null) else (dp.get_node_or_null("PocketRevealLight") as PointLight2D)

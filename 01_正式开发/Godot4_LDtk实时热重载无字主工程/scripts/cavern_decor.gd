@@ -103,17 +103,26 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = nul
 
 	_setup_waterfalls(w, h, raw, offset, grid.water_pools, clamped_act)
 
-	_flora_layer = FloraLayer.new()
-	_flora_layer.name = "EdgeFloraAndTrim"
-	_flora_layer.z_index = 1
-	_flora_layer.configure(w, h, raw, offset, pal, hero, blocked, water_rects)
-	add_child(_flora_layer)
-
 	var hidden_rects: Array[Rect2] = []
+	var dark_pockets: Array = []
+	var tendril_rects: Array[Rect2] = []
 	if room != null and ("by_kind" in room):
 		for dp in room.by_kind.get("DarkPocket", []):
 			if is_instance_valid(dp) and ("box_size" in dp):
+				dark_pockets.append(dp)
 				hidden_rects.append(Rect2((dp as Node2D).position - dp.box_size * 0.5, dp.box_size))
+		for dec in room.by_kind.get("DecorProp", []):
+			if is_instance_valid(dec):
+				var df: Dictionary = dec.get_meta("fields", {})
+				if str(df.get("sprite", "")) == "tendril_veil":
+					var dsz: Vector2 = dec.get_meta("size", Vector2(16, 32))
+					tendril_rects.append(Rect2((dec as Node2D).position - dsz * 0.5, dsz))
+
+	_flora_layer = FloraLayer.new()
+	_flora_layer.name = "EdgeFloraAndTrim"
+	_flora_layer.z_index = 1
+	_flora_layer.configure(w, h, raw, offset, pal, hero, blocked, water_rects, dark_pockets, tendril_rects)
+	add_child(_flora_layer)
 
 	_neon_layer = NeonRimLayer.new()
 	_neon_layer.name = "NeonRimAndFireflies"

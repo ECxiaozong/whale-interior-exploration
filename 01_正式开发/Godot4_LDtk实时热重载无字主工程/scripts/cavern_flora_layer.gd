@@ -24,7 +24,9 @@ func _hits_rect(pt: Vector2, rects: Array[Rect2], pad: float) -> bool:
 func configure(
 	w: int, h: int, raw: PackedInt32Array, offset: Vector2,
 	pal: Dictionary, hero: Node2D,
-	blocked_rects: Array[Rect2], water_rects: Array[Rect2]
+	blocked_rects: Array[Rect2], water_rects: Array[Rect2],
+	dark_pockets: Array = [],
+	tendril_rects: Array[Rect2] = []
 ) -> void:
 	_pal = pal
 	_hero = hero
@@ -109,14 +111,59 @@ func configure(
 					"y": wy + 4.0 + float((hv >> 3) % 8),
 					"dir": 1.0 if on_left else -1.0
 				})
+	# 5. 暗室侧向入口遮光茎须帘（类似《动物井》用垂挂暗茎须柔化暗口边缘，走入时物理分拢）
+	for dp in dark_pockets:
+		if not is_instance_valid(dp) or not ("box_size" in dp):
+			continue
+		var side := str(dp.open_side) if ("open_side" in dp) else ""
+		if side != "left" and side != "right":
+			continue
+		var r := Rect2((dp as Node2D).position - dp.box_size * 0.5, dp.box_size)
+		var mouth_x := r.position.x if side == "left" else r.end.x
+		var gx := clampi(int(floor((mouth_x - offset.x) / 16.0)) + (0 if side == "left" else -1), 1, w - 2)
+		var gy := clampi(int(floor((r.position.y - offset.y) / 16.0)), 1, h - 2)
+		# 若暗区框略微压进实心岩壁，自动向内最多扫描 2 格找真正紧贴岩檐的空气洞口
+		var found_mouth := false
+		var step_x := 1 if side == "left" else -1
+		for dx_i in 3:
+			var cx := clampi(gx + dx_i * step_x, 1, w - 2)
+			for dy_i in 3:
+				var cy := clampi(gy + dy_i, 1, h - 2)
+				if _cell(w, h, raw, cx, cy) == 0 and _cell(w, h, raw, cx, cy - 1) in [1, 3, 4, 8]:
+					gx = cx
+					gy = cy
+					mouth_x = offset.x + float(cx) * 16.0 + (2.0 if side == "left" else 14.0)
+					found_mouth = true
+					break
+			if found_mouth:
+				break
+		if found_mouth:
+			var open_h := 16.0
+			var cy := gy + 1
+			while cy < h - 1 and _cell(w, h, raw, gx, cy) == 0 and open_h < minf(r.size.y, 44.0):
+				open_h += 16.0
+				cy += 1
+			var top_y := offset.y + float(gy) * 16.0
+			for i in 5:
+				var dx := -4.0 + float(i) * 2.5 if side == "right" else -2.0 + float(i) * 2.5
+				var klen := open_h * (0.76 + 0.10 * float((i * 3) % 3))
+				_add_kelp(mouth_x + dx, top_y, klen, false, (i * 5 + gx) & 7, true)
+	# 6. Tiled 手动摆放的独立「遮光茎须帘」(DecorProp sprite="tendril_veil")，拉多宽多高就挂多宽多长
+	for tr in tendril_rects:
+		var count := maxi(3, int(round(tr.size.x / 3.0)))
+		for i in count:
+			var frac := (float(i) + 0.5) / float(count)
+			var kx := tr.position.x + tr.size.x * frac
+			var klen := tr.size.y * (0.82 + 0.14 * float((i * 5) % 3) * 0.5)
+			_add_kelp(kx, tr.position.y, klen, false, (i * 7 + int(kx)) & 7, true)
 	queue_redraw()
 
-func _add_kelp(kx: float, ky: float, klen: float, has_bud: bool, leaf_seed: int) -> void:
+func _add_kelp(kx: float, ky: float, klen: float, has_bud: bool, leaf_seed: int, veil := false) -> void:
 	_kelps.append({
 		"x": kx, "y": ky, "len": klen,
 		"phase": fmod(kx * 17.5 + ky * 105.6, TAU),
 		"bend": 0.0, "bend_vel": 0.0, "glow": 0.0,
-		"bud": has_bud, "leaf": leaf_seed
+		"bud": has_bud, "leaf": leaf_seed, "veil": veil
 	})
 
 func drip_anchors() -> Array[Vector2]:
@@ -245,13 +292,17 @@ func _draw() -> void:
 		var pb := float(k.bend)
 		var kg := float(k.glow)
 		var tip_pos := Vector2(float(k.x), float(k.y))
+		var is_veil := bool(k.get("veil", false))
+		var veil_dark := Color(0.024, 0.042, 0.095, 0.94)
 		for i in segs:
 			var u := float(i) / maxf(1.0, float(segs))
-			var sway := roundf(sin(t * 1.55 + float(k.phase) - u * 2.2) * (1.1 + u * 2.8) + pb * u * u)
+			var sway := roundf(sin(t * 1.55 + float(k.phase) - u * 2.2) * ((0.6 if is_veil else 1.1) + u * (1.5 if is_veil else 2.8)) + pb * u * u)
 			var sx := float(k.x) + sway
 			var sy := float(k.y) + float(i) * 2.0
-			var col: Color = _pal.kelp.lerp(_pal.kelp_tip, u * 0.78).lerp(_pal.moss_glow, kg * u * 0.65)
-			draw_rect(Rect2(sx, sy, 2.0 if u < 0.45 else 1.0, 2.0), col)
+			var col: Color = veil_dark.lerp(_pal.kelp, 0.72 + kg * 0.28).lerp(_pal.kelp_tip, u * 0.35) if is_veil else _pal.kelp.lerp(_pal.kelp_tip, u * 0.78).lerp(_pal.moss_glow, kg * u * 0.65)
+			if is_veil:
+				draw_rect(Rect2(sx - 1.0, sy, 4.0 if u < 0.65 else 3.0, 2.0), veil_dark)
+			draw_rect(Rect2(sx, sy, 2.0 if (is_veil or u < 0.45) else 1.0, 2.0), col)
 			if i > 1 and i < segs - 1 and ((i + int(k.leaf)) % 3 == 0):
 				var lside := 1.0 if ((i + int(k.leaf)) % 2 == 0) else -1.0
 				draw_rect(Rect2(sx + (1.0 if lside > 0.0 else -2.0), sy, 2.0, 1.0), col)
