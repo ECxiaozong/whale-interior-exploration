@@ -40,6 +40,14 @@ func run() -> void:
 		var avg_luma := luma_sum / float(maxi(1, cnt))
 		check(avg_luma > 0.08, "实心硬骨内砖疑似被掏空成空壳线框，中心均亮=%.4f (需 >0.08)" % avg_luma)
 
+	# 1b. 47-Tile 自动接边索引防中空：四个材质面板的全实心掩码 255 必须指向真正的实心内砖，严禁被右下角 (7..9, 4) 透明空槽覆盖！
+	var GridScript := preload("res://scripts/room_grid.gd")
+	GridScript.index_tiles()
+	for p_idx in 4:
+		var inner_coord: Vector2i = GridScript.atlas_masks.get(p_idx * 256 + 255, Vector2i(-1, -1))
+		var expected := Vector2i((p_idx % 2) * 10 + 1, (p_idx / 2) * 5 + 1)
+		check(inner_coord == expected, "面板 %d 的实心内砖掩码 255 应为 %s，实际=%s（疑似被透明空槽覆盖导致墙体中空！）" % [p_idx, str(expected), str(inner_coord)])
+
 	# 2. 像素机关与极简 HUD 防退化：海胆/红蓝交替块须有预烘焙 16x16 像素贴图，心形须保持紧凑 9x8
 	var urchin_tex := Act1Eco.RollingUrchinNode._get_urchin_tex(0)
 	var sw_tex := TogglePuzzle.ToggleSwitchNode._switch_tex(0)

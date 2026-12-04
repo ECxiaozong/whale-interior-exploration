@@ -750,9 +750,21 @@ func _orange(area: Area2D) -> void:
 	hud.orange_lit = true
 	Room.FX.play(room,&"orange_heal_sparkle",area.position)
 
+func _toggle_fullscreen() -> void:
+	var mode := DisplayServer.window_get_mode()
+	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
 func _input(event: InputEvent) -> void:
 	if closing or not is_instance_valid(player):
 		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed):
+			_toggle_fullscreen()
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_TAB, KEY_F1]:
 		picker.toggle()
 		get_viewport().set_input_as_handled()

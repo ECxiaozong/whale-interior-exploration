@@ -188,20 +188,30 @@ static func index_tiles() -> void:
 	var atlas := TILESET.get_source(0) as TileSetAtlasSource
 	for i in atlas.get_tiles_count():
 		var coord := atlas.get_tile_id(i)
+		# 每套 47-tile 面板右下角 (7..9, 4) 为透明空槽，严禁覆盖 (1,1) 实心内砖！
+		if (coord.x % 10) >= 7 and (coord.y % 5) == 4:
+			continue
 		var data := atlas.get_tile_data(coord,0)
 		var mask := 0
 		for k in 8:
 			if data.get_terrain_peering_bit(BITS[k]) >= 0:
 				mask |= 1 << k
 		var panel := int(coord.x >= 10) + 2*int(coord.y >= 5)
-		atlas_masks[panel*256+mask] = coord
+		var key := panel * 256 + mask
+		if not atlas_masks.has(key):
+			atlas_masks[key] = coord
 
 static func wall_tile(grid: PackedInt32Array, width: int, cell: Vector2i, kind: int) -> Vector2i:
 	var mask := 0
+	var height := int(ceil(float(grid.size()) / float(maxi(1, width))))
 	for k in 8:
 		var near: Vector2i = cell + OFFSETS[k]
+		if near.x < 0 or near.x >= width or near.y < 0 or near.y >= height:
+			# 房间外缘视作实心岩体延续，避免屏幕最外圈出现一圈亮边“外墙壳”
+			mask |= 1 << k
+			continue
 		var i := near.x+width*near.y
-		if near.x >= 0 and near.x < width and i >= 0 and i < grid.size():
+		if i >= 0 and i < grid.size():
 			var nk := grid[i]
 			if nk == kind or (kind in [1, 2] and nk in [1, 2]):
 				mask |= 1 << k
@@ -531,8 +541,9 @@ func _rebuild_cavern_core() -> void:
 				if d2 < cell_d2[idx]:
 					cell_d2[idx] = d2
 
-	# 房间真实深海暗部色（绝不用纯黑 #000000！）
-	var abyss := Color(0.016, 0.028, 0.072, 1.0) # ≈ rgb(4, 7, 18) 深海蓝黑
+	# 房间真实深海暗部色（绝不用纯黑 #000000，且封顶 72% 压暗以保留外围厚岩层的实心砖纹质感，杜绝“纸壳薄墙”错觉）
+	var abyss := Color(0.018, 0.032, 0.082, 1.0)
+	const MAX_CORE_SHADE := 0.72
 	for y in range(_terrain_h):
 		for x in range(_terrain_w):
 			var idx := y * _terrain_w + x
@@ -540,7 +551,7 @@ func _rebuild_cavern_core() -> void:
 				continue
 			var cd2 := cell_d2[idx]
 			if cd2 > 9:
-				img.fill_rect(Rect2i(x * sub, y * sub, sub, sub), abyss)
+				img.fill_rect(Rect2i(x * sub, y * sub, sub, sub), Color(abyss.r, abyss.g, abyss.b, MAX_CORE_SHADE))
 				continue
 			var near_air: Array[Vector2] = []
 			for ay in range(maxi(0, y - 3), mini(_terrain_h, y + 4)):
@@ -563,13 +574,13 @@ func _rebuild_cavern_core() -> void:
 							min_d2 = d2
 					var dist_px := sqrt(min_d2)
 					var h := ((x * sub + sx) * 73 ^ (y * sub + sy) * 151) & 31
-					var jitter := (float(h) / 31.0 - 0.5) * 4.2
-					var t := clampf((dist_px + jitter - 12.0) / 26.0, 0.0, 1.0)
+					var jitter := (float(h) / 31.0 - 0.5) * 4.0
+					var t := clampf((dist_px + jitter - 18.0) / 34.0, 0.0, 1.0)
 					if t <= 0.02:
 						continue
-					var alpha := t * t * (3.0 - 2.0 * t)
-					var bayer := float((((x * sub + sx) & 1) * 2 + ((y * sub + sy) & 1)) % 4) * 0.045 - 0.067
-					alpha = clampf(alpha + bayer, 0.0, 1.0)
+					var alpha := (t * t * (3.0 - 2.0 * t)) * MAX_CORE_SHADE
+					var bayer := float((((x * sub + sx) & 1) * 2 + ((y * sub + sy) & 1)) % 4) * 0.035 - 0.052
+					alpha = clampf(alpha + bayer, 0.0, MAX_CORE_SHADE)
 					if alpha > 0.02:
 						img.set_pixel(x * sub + sx, y * sub + sy, Color(abyss.r, abyss.g, abyss.b, alpha))
 

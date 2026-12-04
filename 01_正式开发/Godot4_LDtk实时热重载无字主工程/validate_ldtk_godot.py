@@ -76,7 +76,7 @@ def check_project():
         "display": {f"window/{k}": v for k, v in {
             "size/viewport_width": "640", "size/viewport_height": "360",
             "size/window_width_override": "1280", "size/window_height_override": "720",
-            "stretch/mode": '"canvas_items"', "stretch/aspect": '"keep"', "stretch/scale_mode": '"integer"'
+            "stretch/mode": '"canvas_items"', "stretch/aspect": '"keep"', "stretch/scale_mode": '"fractional"'
         }.items()},
         "physics": {"common/physics_ticks_per_second": "60"},
         "rendering": {"textures/canvas_textures/default_texture_filter": "0"},
@@ -84,7 +84,11 @@ def check_project():
     # Godot 4.4.1 may omit built-in defaults and write [rendering] after [input].
     # The multi-line input events use Godot's Variant syntax, not INI syntax.
     cfg.read_string("\n".join(f"[{section}]\n{sections[section]}" for section in settings if section in sections))
-    defaults = {("display", "window/stretch/aspect"): '"keep"', ("physics", "common/physics_ticks_per_second"): "60"}
+    defaults = {
+        ("display", "window/stretch/aspect"): '"keep"',
+        ("display", "window/stretch/scale_mode"): '"fractional"',
+        ("physics", "common/physics_ticks_per_second"): "60",
+    }
     for section, values in settings.items():
         for key, value in values.items():
             actual = cfg.get(section, key, fallback=defaults.get((section, key)))
