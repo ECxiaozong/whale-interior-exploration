@@ -10,7 +10,7 @@ const BITS := [TileSet.CELL_NEIGHBOR_TOP_SIDE,TileSet.CELL_NEIGHBOR_TOP_RIGHT_CO
 	TileSet.CELL_NEIGHBOR_RIGHT_SIDE,TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER,
 	TileSet.CELL_NEIGHBOR_BOTTOM_SIDE,TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER,
 	TileSet.CELL_NEIGHBOR_LEFT_SIDE,TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER]
-const PANEL := [0,0,2,1,3,0,0,2]
+const PANEL := [0,0,0,1,3,0,0,2]
 static var atlas_masks := {}
 static var _brittle_tex: Array[ImageTexture] = []
 static var _smooth_tex: ImageTexture = null
@@ -41,100 +41,102 @@ static func one_way_plank_texture() -> ImageTexture:
 
 static func brittle_overlay_texture(variant := 0) -> ImageTexture:
 	if _brittle_tex.is_empty():
-		var crack := Color("#05060f")
-		var amber := Color("#e8a254")
-		var glint := Color("#ffe09e")
-		var chip := Color("#3a4d78")
+		# 「在明显之中又有那么不明显」的隐蔽裂纹骨墙：
+		# 同色系深海蓝灰骨裂，无刺眼黄闪电；扫视融于骨壁，细看或近光立刻露出断裂细缝与碎屑缺口。
+		var crack := Color("#02040b")
+		var deep := Color(0.05, 0.10, 0.20, 0.90)
+		var rim := Color(0.62, 0.86, 1.0, 0.72)
+		var fleck := Color(0.82, 0.96, 1.0, 0.64)
 		var variants := [
 			[
-				"......c.........",
-				".....ca....pp...",
-				"....ca..........",
-				"....c...........",
-				"...cgc..........",
-				"..ca..c.........",
-				"..c....ca.......",
-				"........ca..c...",
-				".........ccg....",
-				"........ca......",
-				"..pp...ca.......",
-				".......c........",
-				"......cgc.......",
-				".....ca..c......",
-				".....c....ca....",
-				"................"
-			],
-			[
-				"..........c.....",
-				".........ca.....",
-				"..pp....ca......",
-				"........c.......",
-				".......cg.......",
-				"......cgc.......",
-				"....ccg..c......",
-				"...ca.....ca....",
-				"..ca.......c....",
-				"..c.......ca....",
-				".........ca..pp.",
-				"........ca......",
-				".......cg.......",
-				"......cgc.......",
-				"......c..c......",
-				"................"
-			],
-			[
-				"...c............",
-				"...ca...........",
-				"....ca....pp....",
+				"................",
+				"......cd........",
+				".....cr.........",
 				".....c..........",
-				".....cg.........",
-				"....cgc.........",
-				"...ca..ca.......",
-				"..ca....ca......",
-				".........c..c...",
-				"........cgcg....",
-				".pp....ca.......",
-				"......ca........",
-				"......c.........",
-				".....ca.........",
-				"....ca..........",
+				"....cf..........",
+				"....cd..........",
+				".....c..........",
+				"......cr........",
+				".......c...d....",
+				".......cd.c.....",
+				"........ccr.....",
+				".........c......",
+				"........cr......",
+				"........d.......",
+				"................",
 				"................"
 			],
 			[
+				"................",
+				"..........d.....",
+				".........cr.....",
+				"........cd......",
 				"........c.......",
-				".......ca.......",
-				".......c...pp...",
-				"......cg........",
-				"....ccg.........",
-				"...ca..c........",
-				"..ca....ca......",
-				".........ca.....",
-				"..pp......c.....",
-				".........cg.....",
-				"........cgc.....",
-				".......ca..c....",
-				"......ca....c...",
+				".......cf.......",
+				"......cd.c......",
+				".....cr..d......",
+				".....c..........",
+				"......d.........",
+				".......c........",
+				".......cr.......",
+				"........cd......",
+				".........c......",
+				"................",
+				"................"
+			],
+			[
+				"................",
+				"....d...........",
+				"....cr..........",
+				".....c..........",
+				".....cd.........",
+				"......cf........",
+				"......c..d......",
+				".......ccr......",
+				"........c.......",
+				".......cr.......",
+				"......cd........",
 				"......c.........",
-				".....ca.........",
+				".....cr.........",
+				".....d..........",
+				"................",
+				"................"
+			],
+			[
+				"................",
+				"........d.......",
+				".......cr.......",
+				".......c........",
+				"......cf........",
+				".....cd.........",
+				".....c...d......",
+				"......ccc.......",
+				".........cr.....",
+				".........c......",
+				"........cd......",
+				".......cr.......",
+				".......c........",
+				"......d.........",
+				"................",
 				"................"
 			]
 		]
 		for rows in variants:
 			var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-			# 深曜石裂骨底色 + 琥珀色断裂晶缝（彻底告别发霉土褐格子布，与冷蓝硬骨一眼区分且色彩高级统一）
-			img.fill(Color(0.06, 0.05, 0.12, 0.34))
+			# 轻微凹陷暗调（仅 16% 暗沉，不突兀但比周围完整骨砖略显风化）
+			img.fill(Color(0.02, 0.05, 0.12, 0.16))
 			for y in 16:
 				var row: String = rows[y]
 				for x in 16:
 					var ch := row[x]
 					if ch == "c":
 						img.set_pixel(x, y, crack)
-					elif ch == "a":
-						img.set_pixel(x, y, amber)
-					elif ch == "g":
-						img.set_pixel(x, y, glint)
-					elif ch == "p":
-						img.set_pixel(x, y, chip)
+					elif ch == "d":
+						img.set_pixel(x, y, deep)
+					elif ch == "r":
+						img.set_pixel(x, y, rim)
+					elif ch == "f":
+						img.set_pixel(x, y, fleck)
 			_brittle_tex.append(ImageTexture.create_from_image(img))
 	return _brittle_tex[posmod(variant, _brittle_tex.size())]
 
@@ -199,8 +201,10 @@ static func wall_tile(grid: PackedInt32Array, width: int, cell: Vector2i, kind: 
 	for k in 8:
 		var near: Vector2i = cell + OFFSETS[k]
 		var i := near.x+width*near.y
-		if near.x >= 0 and near.x < width and i >= 0 and i < grid.size() and grid[i] == kind:
-			mask |= 1 << k
+		if near.x >= 0 and near.x < width and i >= 0 and i < grid.size():
+			var nk := grid[i]
+			if nk == kind or (kind in [1, 2] and nk in [1, 2]):
+				mask |= 1 << k
 	for k in [1,3,5,7]:
 		if (mask & (1 << (k-1))) == 0 or (mask & (1 << ((k+1)%8))) == 0:
 			mask &= ~(1 << k)

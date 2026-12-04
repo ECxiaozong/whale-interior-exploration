@@ -108,8 +108,10 @@ func record_hit(aim: Vector2, target: Object, granted: bool) -> void:
 func check_walls() -> void:
 	var terrain: TileMapLayer = game.room.grid.terrain
 	var atlas := terrain.get_cell_atlas_coords(SMOOTH)
-	check(terrain.get_cell_source_id(SMOOTH) == 0 and atlas == terrain.get_cell_atlas_coords(BRITTLE),
-		"光滑硬壁与同形脆岩应使用同一冰青板面")
+	check(terrain.get_cell_source_id(SMOOTH) == 0 and atlas.y >= 5,
+		"光滑硬壁应使用冰青釉面板面")
+	check(terrain.get_cell_source_id(BRITTLE) == 0 and terrain.get_cell_atlas_coords(BRITTLE) == terrain.get_cell_atlas_coords(BONE),
+		"可碎暗墙应与硬骨壁共用板面并通过细微裂纹区分")
 	for cell: Vector2i in [BONE, SMOOTH, BRITTLE]:
 		hero.position = Vector2(cell.x * 16 - 8.25, FLOOR_Y * 16)
 		hero.velocity = Vector2.ZERO
