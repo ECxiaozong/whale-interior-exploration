@@ -177,6 +177,7 @@ var channels := {}
 var salt_activation_times := {}
 var timed_plate_targets := {}
 var prop_defs: Dictionary
+var _spike_ink: CanvasItemMaterial
 var ghost: Ghost
 var elapsed := 0.0
 var exiting := false
@@ -250,6 +251,13 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			var offset := Vector2(layer.get("__pxTotalOffsetX",0),layer.get("__pxTotalOffsetY",0))
 			for ent in layer.entityInstances:
 				make_entity(ent,offset)
+
+	# 计时压板全部登记后再选择门贴图，和碰撞判定共用同一条规则。
+	for gate: StaticBody2D in by_kind.get("Gate", []):
+		var art := DoorGateFX.BoneGateFX.new()
+		art.name = "Art"
+		art.configure(gate.get_meta("size"), _momentary_gate(gate))
+		gate.add_child(art)
 
 	# Grid preallocates both layers, including when a room omits an empty layer.
 	for tiles in [grid.terrain, grid.fluids]:
@@ -395,10 +403,6 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	match kind:
 		"Gate":
 			node.set_meta("surface","hard_rough")
-			var g_art := DoorGateFX.BoneGateFX.new()
-			g_art.name = "Art"
-			g_art.configure(size, bool(f.get("momentary", false)))
-			node.add_child(g_art)
 		"HeavyAnchor","Crate":
 			node.set_meta("surface","hard_rough")
 		"Orange":
@@ -445,6 +449,15 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node.add_child(marker)
 		"Spike":
 			node.add_to_group("spike_side")
+			if _spike_ink == null:
+				_spike_ink = CanvasItemMaterial.new()
+				_spike_ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			# 薄薄叠一层原图，避免深色环境光把尖刺压成水草。
+			var ink := node.get_node("Art").duplicate(0) as Sprite2D
+			ink.name = "BoneHighlights"
+			ink.material = _spike_ink
+			ink.self_modulate.a = 0.32
+			node.add_child(ink)
 		"Spirit":
 			var sprite := AnimatedSprite2D.new()
 			sprite.sprite_frames = SPIRITS.get(str(f.animal).to_lower(),SPIRITS.shrimp)

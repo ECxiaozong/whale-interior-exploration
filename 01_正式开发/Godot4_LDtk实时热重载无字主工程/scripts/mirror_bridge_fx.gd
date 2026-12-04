@@ -22,7 +22,7 @@ func _process(dt: float) -> void:
 			visible = false
 		return
 	var bridges: Array = r.by_kind.get("MirrorBridge", [])
-	if bridges.is_empty():
+	if bridges.is_empty() and r.by_kind.get("ShyGate", []).is_empty():
 		if visible:
 			visible = false
 		return
@@ -45,8 +45,6 @@ func _draw() -> void:
 	if not source.is_inside_tree():
 		return
 	var bridges: Array = r.by_kind.get("MirrorBridge", [])
-	if bridges.is_empty():
-		return
 	var pic_rect := picture.get_global_rect()
 	if pic_rect.size.x <= 1.0 or pic_rect.size.y <= 1.0:
 		return
@@ -58,6 +56,18 @@ func _draw() -> void:
 	var px_scale := Vector2(maxf(0.5, absf(p1.x - p0.x)), maxf(0.5, absf(p1.y - p0.y)))
 	var water_screen_y := _world_to_screen(Vector2(0.0, my_px), source, pic_rect).y
 	var shimmer := 0.5 + 0.5 * sin(_clock * 2.4)
+
+	# 镜面以倒影替换下半屏，门仍需留在玩家实际会碰到的位置。
+	var shy_gates: Array = r.by_kind.get("ShyGate", [])
+	var mat := picture.material as ShaderMaterial
+	if not shy_gates.is_empty() and mat != null and mat.shader != null and mat.shader.resource_path.ends_with("05_brain_mirror_water_reflection.gdshader"):
+		var uniform_value: Variant = mat.get_shader_parameter("waterline")
+		var waterline := float(uniform_value) if uniform_value != null else 0.59
+		var mirror_y := pic_rect.position.y + floorf(source.size.y * waterline) * pic_rect.size.y / source.size.y
+		for gate in shy_gates:
+			var center := _world_to_screen(gate.global_position, source, pic_rect)
+			if center.y + gate.box_size.y * px_scale.y * 0.5 > mirror_y:
+				gate.draw_mirror_foreground(self, center.round(), px_scale)
 
 	for node in bridges:
 		if not is_instance_valid(node):

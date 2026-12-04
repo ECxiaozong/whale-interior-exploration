@@ -4,6 +4,7 @@ extends Node
 const EYE_SOCKET := preload("res://assets/environment/parallax/act5_brain/abyss_eye_socket.png")
 const EYE_PUPIL := preload("res://assets/environment/parallax/act5_brain/abyss_eye_pupil.png")
 const HIPPO_SHEET := preload("res://assets/sprites/hippo_base_sheet.png")
+const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 
 class GazeEyeNode extends Node2D:
@@ -69,6 +70,9 @@ class ShyGateNode extends StaticBody2D:
 	var box_size := Vector2(16, 48)
 	var is_open := false
 	var _shape: CollisionShape2D
+	var _art: DoorGateFX.GateArt
+	var _fade: Tween
+	var _open_amount := 0.0
 
 	func configure(sz: Vector2) -> void:
 		box_size = sz
@@ -80,6 +84,10 @@ class ShyGateNode extends StaticBody2D:
 		rect.size = sz
 		_shape.shape = rect
 		add_child(_shape)
+		_art = DoorGateFX.GateArt.new()
+		_art.configure(sz, true)
+		_art.z_index = 0
+		add_child(_art)
 
 	func tick_visibility(cam_rect: Rect2, player: Node2D) -> void:
 		# 只要还在镜头画面内就紧闭；移开镜头把门推出视野外，它才悄悄开启！
@@ -88,20 +96,47 @@ class ShyGateNode extends StaticBody2D:
 		if should_open != is_open:
 			is_open = should_open
 			collision_layer = 0 if is_open else 1
-			if is_open and is_instance_valid(player) and player.has_method("sound"):
-				player.sound("gate_open")
-			queue_redraw()
+			if _fade != null:
+				_fade.kill()
+			if is_open:
+				_fade = create_tween()
+				_fade.tween_method(_set_open_amount, _open_amount, 1.0, 0.18)
+				if is_instance_valid(player) and player.has_method("sound"):
+					player.sound("gate_open")
+			else:
+				_set_open_amount(0.0)
+
+	func _set_open_amount(amount: float) -> void:
+		_open_amount = amount
+		_art.modulate.a = 1.0 - amount
+		_art.visible = amount < 1.0
+		queue_redraw()
+
+	func draw_mirror_foreground(canvas: Node2D, center: Vector2, pixel_scale: Vector2) -> void:
+		var projection := Transform2D(0.0, pixel_scale, 0.0, center)
+		canvas.draw_set_transform_matrix(projection * _art.transform)
+		if _art.visible:
+			_art.draw_shy_foreground(canvas)
+		canvas.draw_set_transform_matrix(projection)
+		_draw_frame(canvas)
+		canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 	func _draw() -> void:
-		var half := box_size * 0.5
-		if is_open:
-			draw_rect(Rect2(-half, box_size), Color(0.35, 0.88, 1.0, 0.16), false, 1.0)
+		_draw_frame(self)
+
+	func _draw_frame(canvas: Node2D) -> void:
+		if _open_amount <= 0.0:
 			return
-		draw_rect(Rect2(-half, box_size), Color(0.16, 0.12, 0.28, 0.95), true)
-		draw_rect(Rect2(-half, box_size), Color(0.68, 0.56, 0.96, 0.92), false, 1.0)
-		# 门身刻着警惕睁开的暗紫眼睛，暗示“正被你盯着”
-		draw_circle(Vector2.ZERO, 4.0, Color(0.92, 0.72, 1.0, 0.95))
-		draw_circle(Vector2.ZERO, 1.8, Color(0.12, 0.06, 0.22, 1.0))
+		var origin := -box_size * 0.5
+		var color := Color(0.83, 0.48, 0.78, 0.23 * _open_amount)
+		for y in range(0, roundi(box_size.y), 4):
+			var height := minf(2.0, box_size.y - y)
+			canvas.draw_rect(Rect2(origin + Vector2(0, y), Vector2(1, height)), color)
+			canvas.draw_rect(Rect2(origin + Vector2(box_size.x - 1, y), Vector2(1, height)), color)
+		for x in range(1, roundi(box_size.x) - 1, 4):
+			var width := minf(2.0, box_size.x - 1 - x)
+			canvas.draw_rect(Rect2(origin + Vector2(x, 0), Vector2(width, 1)), color)
+			canvas.draw_rect(Rect2(origin + Vector2(x, box_size.y - 1), Vector2(width, 1)), color)
 
 class EchoMimicNode extends CharacterBody2D:
 	var invert_x := false

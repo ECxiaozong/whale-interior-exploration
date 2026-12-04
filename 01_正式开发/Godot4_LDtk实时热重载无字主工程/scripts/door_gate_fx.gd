@@ -1,6 +1,12 @@
 extends Node
-## 通透柔光过图出口（DoorwayPortalFX）与 1:1 像素不拉伸雕花骨栅锁门（BoneGateFX）。
-## 彻底告别 16x16 贴图被拉伸成 3 倍长条的违和门板，实现「开放通道 vs 机关锁门」一秒可辨。
+## 过图出口柔光与按逻辑像素分段绘制的锁门。
+
+const GATE_SHEET := preload("res://assets/environment/props/extra_props_decor_sheet.png")
+const BONE_GATE := Vector2(80, 64)
+const SHY_GATE := Vector2(96, 64)
+const MOMENTARY_GATE := Vector2(112, 64)
+const CAP_HEIGHT := 8
+const MIDDLE_HEIGHT := 16
 
 class DoorwayPortalFX extends Node2D:
 	var box_size := Vector2(16, 48)
@@ -44,63 +50,119 @@ class DoorwayPortalFX extends Node2D:
 			draw_rect(Rect2(roundf(pos.x), roundf(pos.y), 1.5, 1.5), Color(0.76, 0.96, 1.0, a), true)
 
 
-class BoneGateFX extends Node2D:
+class GateArt extends Node2D:
 	var box_size := Vector2(16, 48)
-	var momentary := false
+	var slot := BONE_GATE
+	var _glow: Node2D
+	var _phase := 0.0
 
-	func configure(sz: Vector2, is_momentary := false) -> void:
-		box_size = Vector2(maxf(12.0, sz.x), maxf(12.0, sz.y))
-		momentary = is_momentary
+	func configure(sz: Vector2, is_shy := false) -> void:
+		_configure_slot(sz, SHY_GATE if is_shy else BONE_GATE)
+
+	func _configure_slot(sz: Vector2, art_slot: Vector2) -> void:
+		var horizontal := sz.x > sz.y
+		box_size = Vector2(sz.y, sz.x) if horizontal else sz
+		rotation = -PI * 0.5 if horizontal else 0.0
+		slot = art_slot
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		z_index = 2
 
-	func _process(_dt: float) -> void:
-		queue_redraw()
+		var unshaded := CanvasItemMaterial.new()
+		unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		if slot != SHY_GATE:
+			# 保留环境光染色，同时给骨栅和能量束留一层最低可读亮度。
+			var fill := Node2D.new()
+			fill.material = unshaded
+			fill.draw.connect(draw_art.bind(fill, Color(1.0, 1.0, 1.0, 0.28)))
+			add_child(fill)
+		_glow = Node2D.new()
+		_glow.material = unshaded
+		_glow.draw.connect(_draw_glow)
+		add_child(_glow)
+
+	func _process(delta: float) -> void:
+		if _glow != null and is_visible_in_tree():
+			_phase = fmod(_phase + delta, 16.0)
+			_glow.queue_redraw()
 
 	func _draw() -> void:
-		var half := box_size * 0.5
-		var t := Time.get_ticks_msec() * 0.0032
-		var void_c := Color("#050814")
-		var bone_d := Color("#162547")
-		var bone_m := Color("#2e4d82")
-		var bone_hi := Color("#8cc8e8")
-		var neon_rim := Color("#54e6ff") if not momentary else Color("#5cffc4")
-		var pearl_core := Color("#e8feff")
+		draw_art(self, Color.WHITE)
 
-		# 雕刻深海古鲸骨栅门（与新砖壁同一深海蓝骨色系，告别紫色电量格违和感）
-		draw_rect(Rect2(-half, box_size), void_c, true)
-		var vertical := box_size.y >= box_size.x
-		if vertical:
-			draw_rect(Rect2(-half.x, -half.y, 2.0, box_size.y), bone_d, true)
-			draw_rect(Rect2(half.x - 2.0, -half.y, 2.0, box_size.y), bone_d, true)
-			draw_rect(Rect2(-half.x + 1.0, -half.y, 1.0, box_size.y), bone_m, true)
-			draw_rect(Rect2(half.x - 2.0, -half.y, 1.0, box_size.y), bone_m, true)
-			# 两根纵贯骨栅栏 + 交错鲸骨咬合牙
-			draw_rect(Rect2(-4.0, -half.y + 3.0, 2.0, box_size.y - 6.0), bone_m, true)
-			draw_rect(Rect2(2.0, -half.y + 3.0, 2.0, box_size.y - 6.0), bone_m, true)
-			draw_rect(Rect2(-4.0, -half.y + 3.0, 1.0, box_size.y - 6.0), bone_hi, true)
-			draw_rect(Rect2(2.0, -half.y + 3.0, 1.0, box_size.y - 6.0), bone_hi, true)
-			var bars := maxi(3, int(box_size.y / 12.0))
-			for idx in bars:
-				var ty := roundf(-half.y + 5.0 + float(idx) * ((box_size.y - 10.0) / float(bars)))
-				draw_rect(Rect2(-half.x + 2.0, ty, box_size.x - 4.0, 2.0), bone_d, true)
-				draw_rect(Rect2(-half.x + 2.0, ty, box_size.x - 4.0, 1.0), bone_hi, true)
-			for cap_y in [-half.y, half.y - 4.0]:
-				draw_rect(Rect2(-half.x, cap_y, box_size.x, 4.0), bone_d, true)
-				draw_rect(Rect2(-half.x + 1.0, cap_y + 1.0, box_size.x - 2.0, 1.0), bone_hi, true)
+	func draw_art(canvas: Node2D, tint: Color) -> void:
+		var width := box_size.x
+		var length := roundi(box_size.y)
+		if length <= 0 or width <= 0.0:
+			return
+		var top := -length * 0.5
+		var cap := mini(CAP_HEIGHT, length / 2)
+		var middle := length - cap * 2
+		_strip(canvas, tint, width, top, cap, 0, cap)
+		if slot == MOMENTARY_GATE:
+			for offset in range(0, middle, MIDDLE_HEIGHT):
+				var rows := mini(MIDDLE_HEIGHT, middle - offset)
+				_strip(canvas, tint, width, top + cap + offset, rows, CAP_HEIGHT, rows)
 		else:
-			draw_rect(Rect2(-half.x + 3.0, -4.0, box_size.x - 6.0, 2.0), bone_m, true)
-			draw_rect(Rect2(-half.x + 3.0, 2.0, box_size.x - 6.0, 2.0), bone_m, true)
-			var bars_h := maxi(3, int(box_size.x / 12.0))
-			for idx in bars_h:
-				var tx := roundf(-half.x + 5.0 + float(idx) * ((box_size.x - 10.0) / float(bars_h)))
-				draw_rect(Rect2(tx, -half.y + 2.0, 2.0, box_size.y - 4.0), bone_d, true)
-				draw_rect(Rect2(tx, -half.y + 2.0, 1.0, box_size.y - 4.0), bone_hi, true)
-			for cap_x in [-half.x, half.x - 4.0]:
-				draw_rect(Rect2(cap_x, -half.y, 4.0, box_size.y), bone_d, true)
-				draw_rect(Rect2(cap_x + 1.0, -half.y + 1.0, 1.0, box_size.y - 2.0), bone_hi, true)
+			# 长门只延展接缝行，锁石和魔眼在门心各保留一个。
+			var motif_height := mini(middle, MIDDLE_HEIGHT)
+			var above := (middle - motif_height) / 2
+			var below := middle - above - motif_height
+			_strip(canvas, tint, width, top + cap, above, CAP_HEIGHT, 1)
+			_strip(canvas, tint, width, top + cap + above, motif_height,
+				CAP_HEIGHT + (MIDDLE_HEIGHT - motif_height) / 2, motif_height)
+			_strip(canvas, tint, width, top + cap + above + motif_height,
+				below, CAP_HEIGHT + MIDDLE_HEIGHT - 1, 1)
+		_strip(canvas, tint, width, top + length - cap, cap, CAP_HEIGHT * 2 + MIDDLE_HEIGHT - cap, cap)
 
-		# 中央古鲸珍珠锁核（克制青光呼吸）
-		var glow := 0.72 + 0.28 * sin(t)
-		draw_rect(Rect2(-3.0, -3.0, 6.0, 6.0), void_c, true)
-		draw_rect(Rect2(-2.0, -2.0, 4.0, 4.0), Color(neon_rim.r, neon_rim.g, neon_rim.b, glow), true)
-		draw_rect(Rect2(-1.0, -1.0, 2.0, 2.0), pearl_core, true)
+	func _draw_glow() -> void:
+		var middle := roundi(box_size.y) - CAP_HEIGHT * 2
+		if middle <= 0 or box_size.x <= 0.0:
+			return
+		var pulse := 0.5 + 0.5 * sin(_phase * TAU / 4.0)
+		var px := box_size.x / 16.0
+		match slot:
+			MOMENTARY_GATE:
+				for beam in 2:
+					var y := floorf(fposmod(_phase * middle / 8.0 + beam * middle * 0.5, middle))
+					var x := 3 + beam * 6
+					_glow.draw_rect(Rect2((x - 8) * px, -middle * 0.5 + y, 2.0 * px, 1.0),
+						Color(0.63, 1.0, 0.89, 0.40 + pulse * 0.16))
+			BONE_GATE:
+				if middle >= 6:
+					_motif_glow(_glow, Rect2(5, 12, 5, 6), 0.51 + pulse * 0.13, middle)
+			SHY_GATE:
+				_draw_shy_glow(_glow, middle, pulse, 1.0)
+
+	func draw_shy_foreground(canvas: Node2D) -> void:
+		var opacity := modulate.a
+		draw_art(canvas, Color(0.60, 0.49, 0.65, opacity))
+		var pulse := 0.5 + 0.5 * sin(_phase * TAU / 4.0)
+		_draw_shy_glow(canvas, roundi(box_size.y) - CAP_HEIGHT * 2, pulse, opacity)
+
+	func _draw_shy_glow(canvas: Node2D, middle: int, pulse: float, opacity: float) -> void:
+		if middle < 10:
+			return
+		var px := box_size.x / 16.0
+		_motif_glow(canvas, Rect2(0, 11, 16, 8), (0.55 + pulse * 0.15) * opacity, middle)
+		var shimmer := Color(0.94, 0.35, 0.76, (0.07 + pulse * 0.08) * opacity)
+		canvas.draw_rect(Rect2(-2 * px, -5, 4 * px, 1), shimmer)
+		canvas.draw_rect(Rect2(-2 * px, 4, 4 * px, 1), shimmer)
+
+	func _motif_glow(canvas: Node2D, source: Rect2, alpha: float, middle: int) -> void:
+		var px := box_size.x / 16.0
+		var motif_height := mini(middle, MIDDLE_HEIGHT)
+		var above := (middle - motif_height) / 2
+		var source_y := CAP_HEIGHT + (MIDDLE_HEIGHT - motif_height) / 2
+		var center_row := -middle * 0.5 + above + source.position.y - source_y
+		canvas.draw_texture_rect_region(GATE_SHEET,
+			Rect2((source.position.x - 8.0) * px, center_row, source.size.x * px, source.size.y),
+			Rect2(slot + source.position, source.size), Color(1.0, 1.0, 1.0, alpha))
+
+	func _strip(canvas: Node2D, tint: Color, width: float, y: float, height: int, src_y: int, src_height: int) -> void:
+		if height > 0:
+			canvas.draw_texture_rect_region(GATE_SHEET, Rect2(-width * 0.5, y, width, height),
+				Rect2(slot + Vector2(0, src_y), Vector2(16, src_height)), tint)
+
+
+class BoneGateFX extends GateArt:
+	func configure(sz: Vector2, is_momentary := false) -> void:
+		_configure_slot(sz, MOMENTARY_GATE if is_momentary else BONE_GATE)
