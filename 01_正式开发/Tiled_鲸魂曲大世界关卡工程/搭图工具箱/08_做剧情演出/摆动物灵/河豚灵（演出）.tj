@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "河豚灵（演出）",
+    "type": "Spirit",
+    "class": "动物灵",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "animal",
+        "type": "string",
+        "value": "puffer"
+      },
+      {
+        "name": "is_mirror_reveal",
+        "type": "bool",
+        "value": false
+      }
+    ],
+    "gid": 2
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/NPC与Boss精灵.tsj"
+  }
+}

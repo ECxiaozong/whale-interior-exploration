@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "祭坛_给章鱼能力",
+    "type": "Altar",
+    "class": "祭坛",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "ability",
+        "type": "string",
+        "value": "octopus"
+      },
+      {
+        "name": "act",
+        "type": "int",
+        "value": 4
+      }
+    ],
+    "gid": 8
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/NPC与Boss精灵.tsj"
+  }
+}

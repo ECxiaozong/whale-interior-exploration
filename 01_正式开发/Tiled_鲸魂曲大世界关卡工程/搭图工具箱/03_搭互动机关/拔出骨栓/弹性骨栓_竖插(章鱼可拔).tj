@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../常用预设模板/补充机关与叙事装饰.tsj"
+  },
+  "object": {
+    "gid": 1,
+    "name": "弹性骨栓_竖插(章鱼可拔)",
+    "type": "LoosePlug",
+    "class": "弹性骨栓",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "plug1"
+      },
+      {
+        "name": "is_final",
+        "type": "bool",
+        "value": false
+      }
+    ]
+  }
+}

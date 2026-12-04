@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../常用预设模板/补充机关与叙事装饰.tsj"
+  },
+  "object": {
+    "gid": 11,
+    "name": "天花板酸雨滴口",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "acid_dripper"
+      }
+    ]
+  }
+}

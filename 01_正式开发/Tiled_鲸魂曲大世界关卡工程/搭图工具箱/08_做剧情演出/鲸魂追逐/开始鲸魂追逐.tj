@@ -1,0 +1,21 @@
+{
+  "type": "template",
+  "object": {
+    "name": "开始鲸魂追逐",
+    "type": "鲸魂触发",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "speed",
+        "type": "float",
+        "value": 48.0
+      }
+    ],
+    "gid": 4
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/NPC与Boss精灵.tsj"
+  }
+}

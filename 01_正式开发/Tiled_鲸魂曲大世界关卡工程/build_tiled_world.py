@@ -53,6 +53,9 @@ OVERVIEW = "00_Tiled_30房无缝拼接大世界总览图.png"
 VERSION = dict(version="1.10", tiledversion="1.12.2")
 FIRST = (1, 257, 513, 769, 897, 1025, 1281, 1537)
 PROJECT = "whale_requiem.tiled-project"
+PALETTE = "搭图工具箱"
+AUTHORED_TEMPLATE_DIRS = (PALETTE, "常用预设模板")
+PROJECT_FOLDERS = [PALETTE, "正式关卡", "示例", "tilesets", "assets"]
 REFS = [dict(firstgid=n, source=f"../../../tilesets/{s}.tsj") for n, s in zip(FIRST, SETS)]
 OFFSETS = (1, 2, 5, 8, 7, 6, 3, 0)  # 王氏瓦片从上边起顺时针八个位置
 
@@ -252,7 +255,7 @@ def editor_files(out, definitions):
             obj["gid"] = gid-ref["firstgid"]+1
         filename = "房间出口" if kind=="ExitDoor" else label
         write(out/"templates"/(filename+".tj"),template)
-    write(out/PROJECT,dict(folders=["正式关卡","常用预设模板","示例","templates","tilesets","assets"],extensionsPath="",automappingRulesFile="",propertyTypes=classes))
+    write(out/PROJECT,dict(folders=PROJECT_FOLDERS,extensionsPath="",automappingRulesFile="",propertyTypes=classes))
 
 
 def generate(out):
@@ -266,6 +269,11 @@ def generate(out):
         shutil.copyfile(ART/path, out/"assets"/Path(path).name)
     for _,path,_ in (*HEROES,*CREATURES,*EFFECTS):
         shutil.copyfile(ROOT/path,out/"assets"/path.name)
+    # 新模板和旧房引用的模板共用补充图集；导出时保留两者的相对路径。
+    if out.resolve() != HERE:
+        for folder in AUTHORED_TEMPLATE_DIRS:
+            shutil.copytree(HERE / folder, out / folder, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns(".DS_Store"))
     editor_files(out,project["defs"]["entities"])
     terrain = next(l for l in project["defs"]["layers"] if l["identifier"] == "Terrain")
     walls, wt = wall_set(terrain["autoRuleGroups"], levels)
@@ -366,7 +374,7 @@ if __name__ == "__main__":
             stage = Path(tmp)
             generate(stage)
             for src in sorted(stage.rglob("*"), key=lambda p:(p.suffix==".world",p)):
-                if src.is_file():
+                if src.is_file() and src.relative_to(stage).parts[0] not in AUTHORED_TEMPLATE_DIRS:
                     dest = HERE/src.relative_to(stage)
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     if not dest.exists() or src.read_bytes()!=dest.read_bytes():

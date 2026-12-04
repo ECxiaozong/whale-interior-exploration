@@ -124,6 +124,15 @@ class RoomDesignTests(unittest.TestCase):
             dict(**{"class": "橘子"}, gid=526, x=22*16, y=13*16, width=16, height=16))
         self.assertEqual(inspect(doc).warnings, ["K14 假墙 (8, 12) 附近或墙后缺少回报"])
 
+    def test_dragged_reward_inherits_template_geometry(self):
+        doc = room()
+        rect(doc, 2, 22, 12, 1, 1, 1)
+        orange = dict(template="../../搭图工具箱/06_放补给与收藏/回血红橘子.tj", x=22*16, y=13*16)
+        doc["layers"][-1]["objects"].append(orange)
+        self.assertEqual(inspect(doc).warnings, [])
+        orange["class"] = "尖刺"
+        self.assertEqual(inspect(doc).warnings, ["K14 假墙 (22, 12) 附近或墙后缺少回报"])
+
     def test_reward_across_solid_rock(self):
         doc = room()
         rect(doc, 0, 17, 5, 1, 9, 1)

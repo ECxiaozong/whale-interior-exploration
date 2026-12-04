@@ -68,7 +68,8 @@ def read(path):
 def check_project():
     cfg = configparser.ConfigParser(interpolation=None, strict=True)
     raw = (ROOT / "project.godot").read_text()
-    cfg.read_string(raw[raw.index("[application]"):raw.index("[input]")])
+    parts = re.split(r"(?m)^\[([\w./-]+)\][ \t]*$", raw)
+    sections = dict(zip(parts[1::2], parts[2::2]))
     settings = {
         "application": {"config/features": 'PackedStringArray("4.4", "GL Compatibility")',
                         "run/main_scene": '"res://scenes/main.tscn"'},
@@ -80,10 +81,15 @@ def check_project():
         "physics": {"common/physics_ticks_per_second": "60"},
         "rendering": {"textures/canvas_textures/default_texture_filter": "0"},
     }
+    # Godot 4.4.1 may omit built-in defaults and write [rendering] after [input].
+    # The multi-line input events use Godot's Variant syntax, not INI syntax.
+    cfg.read_string("\n".join(f"[{section}]\n{sections[section]}" for section in settings if section in sections))
+    defaults = {("display", "window/stretch/aspect"): '"keep"', ("physics", "common/physics_ticks_per_second"): "60"}
     for section, values in settings.items():
         for key, value in values.items():
-            require(cfg[section].get(key) == value, f"{section}/{key}")
-    actions = dict(re.findall(r"^(\w+)=\{([^}]+)\}", raw.split("[input]")[1], re.M))
+            actual = cfg.get(section, key, fallback=defaults.get((section, key)))
+            require(actual == value, f"{section}/{key}: expected {value}, got {actual}")
+    actions = dict(re.findall(r"^(\w+)=\{([^}]+)\}", sections["input"], re.M))
     keys = {"wr_left": [65, 4194319], "wr_right": [68, 4194321], "wr_up": [87, 4194320],
             "wr_down": [83, 4194322], "wr_jump": [32, 90], "wr_shoot": [74, 88],
             "wr_inflate": [75, 67], "wr_cling": [76, 86], "wr_reset": [82], "patterns": [67],
@@ -93,7 +99,8 @@ def check_project():
         require(set(codes) <= actual, action)
     for action, button in {"wr_left": 13, "wr_right": 14, "wr_up": 11, "wr_down": 12,
                            "wr_jump": 0, "wr_inflate": 9, "wr_cling": 10, "pause_game": 6}.items():
-        require(f'"button_index":{button})' in actions[action], action + " gamepad")
+        buttons = re.findall(r'Object\(InputEventJoypadButton,[^)]*?"button_index":(\d+)', actions[action])
+        require(str(button) in buttons, action + " gamepad")
     require('"axis":5,"axis_value":1.0' in actions["wr_shoot"], "RT")
     for path in [ROOT / "project.godot", *ROOT.glob("**/*.gd"), *ROOT.glob("**/*.tscn"),
                  *ROOT.glob("**/*.gdshader"), *ROOT.glob("**/*.tres")]:

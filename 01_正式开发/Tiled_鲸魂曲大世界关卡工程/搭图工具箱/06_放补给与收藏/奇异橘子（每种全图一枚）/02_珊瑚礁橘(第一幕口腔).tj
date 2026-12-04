@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "02_珊瑚礁橘(第一幕口腔)",
+    "type": "SpecialOrange",
+    "class": "奇异橘子",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "orange_id",
+        "type": "string",
+        "value": "special_02_coral"
+      },
+      {
+        "name": "variant",
+        "type": "int",
+        "value": 2
+      }
+    ],
+    "gid": 14
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/机关道具.tsj"
+  }
+}

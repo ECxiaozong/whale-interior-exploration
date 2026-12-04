@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "05_气泡河豚橘(第三幕肺腔)",
+    "type": "SpecialOrange",
+    "class": "奇异橘子",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "orange_id",
+        "type": "string",
+        "value": "special_05_puffer"
+      },
+      {
+        "name": "variant",
+        "type": "int",
+        "value": 5
+      }
+    ],
+    "gid": 14
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/机关道具.tsj"
+  }
+}

@@ -192,8 +192,16 @@ def inspect_room(doc, report):
 
     entities = layers["机关与实体"]
     rewards, doors, spawns = set(), set(), set()
-    for obj in entities["objects"]:
-        kind = obj.get("type") or obj.get("class")
+    templates = {}
+    for instance in entities["objects"]:
+        base = {}
+        ref = instance.get("template")
+        if ref:
+            if ref not in templates:
+                templates[ref] = read_json(report.path.parent / ref)["object"]
+            base = templates[ref]
+        obj = {**base, **instance}
+        kind = instance.get("type") or instance.get("class") or base.get("type") or base.get("class")
         cells = object_cells(obj, entities, tw, th)
         if kind in REWARDS:
             rewards.update(cells)

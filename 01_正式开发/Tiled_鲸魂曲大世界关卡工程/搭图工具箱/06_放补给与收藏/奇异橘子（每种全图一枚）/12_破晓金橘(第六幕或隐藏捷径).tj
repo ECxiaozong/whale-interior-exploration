@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "12_破晓金橘(第六幕或隐藏捷径)",
+    "type": "SpecialOrange",
+    "class": "奇异橘子",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "orange_id",
+        "type": "string",
+        "value": "special_12_sunrise"
+      },
+      {
+        "name": "variant",
+        "type": "int",
+        "value": 12
+      }
+    ],
+    "gid": 14
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/机关道具.tsj"
+  }
+}

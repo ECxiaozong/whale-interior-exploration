@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "object": {
+    "name": "镜中隐形桥_2格(空中隐形水下显影)",
+    "type": "MirrorBridge",
+    "class": "镜中桥",
+    "width": 32,
+    "height": 16,
+    "properties": [
+      {
+        "name": "width_tiles",
+        "type": "int",
+        "value": 2
+      }
+    ],
+    "gid": 11
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/机关道具.tsj"
+  }
+}

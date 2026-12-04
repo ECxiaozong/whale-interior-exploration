@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "双板开门_闸门",
+    "type": "Gate",
+    "class": "闸门",
+    "width": 16,
+    "height": 48,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "ch2"
+      },
+      {
+        "name": "requires_plates",
+        "type": "int",
+        "value": 2
+      }
+    ],
+    "gid": 21
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/机关道具.tsj"
+  }
+}

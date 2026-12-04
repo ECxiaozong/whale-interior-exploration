@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "凝视深渊眼",
+    "type": "GazeEye",
+    "class": "GazeEye",
+    "x": 0,
+    "y": 0,
+    "width": 24,
+    "height": 16,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "cam1"
+      },
+      {
+        "name": "gaze_seconds",
+        "type": "float",
+        "value": 0.5
+      }
+    ]
+  }
+}

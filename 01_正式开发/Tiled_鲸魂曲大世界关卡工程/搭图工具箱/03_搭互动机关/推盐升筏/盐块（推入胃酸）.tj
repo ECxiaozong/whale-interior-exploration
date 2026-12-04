@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "object": {
+    "name": "盐块（推入胃酸）",
+    "type": "Salt",
+    "class": "盐块",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "acid1"
+      }
+    ],
+    "gid": 6
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/机关道具.tsj"
+  }
+}

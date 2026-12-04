@@ -105,7 +105,7 @@ def validate_sets(path, project):
 def validate_editor(path):
     from sprite_tiles import CREATURES, EFFECTS, HEROES
     project=read(path/build.PROJECT)
-    subset(project,dict(folders=["正式关卡","常用预设模板","示例","templates","tilesets","assets"],extensionsPath="",automappingRulesFile=""),"Tiled 项目")
+    subset(project,dict(folders=build.PROJECT_FOLDERS,extensionsPath="",automappingRulesFile=""),"Tiled 项目")
     classes={t["name"]:t for t in project["propertyTypes"]}
     check(set(classes)==set(build.NAMES.values()),"项目自定义类不完整")
     for _,src,_ in (*HEROES,*CREATURES,*EFFECTS):

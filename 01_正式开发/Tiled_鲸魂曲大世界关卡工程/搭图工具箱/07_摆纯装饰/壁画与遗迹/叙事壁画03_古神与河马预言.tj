@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../常用预设模板/补充机关与叙事装饰.tsj"
+  },
+  "object": {
+    "gid": 23,
+    "name": "叙事壁画03_古神与河马预言",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 48,
+    "height": 32,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "mural_prophecy"
+      }
+    ]
+  }
+}

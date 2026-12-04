@@ -1,0 +1,32 @@
+{
+  "type": "template",
+  "object": {
+    "name": "电水母_左右游（触碰扣血）",
+    "type": "ElectricJelly",
+    "class": "发光水母",
+    "width": 16,
+    "height": 16,
+    "gid": 14,
+    "properties": [
+      {
+        "name": "axis",
+        "type": "string",
+        "value": "x"
+      },
+      {
+        "name": "range_px",
+        "type": "float",
+        "value": 48.0
+      },
+      {
+        "name": "speed",
+        "type": "float",
+        "value": 1.2
+      }
+    ]
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/机关道具.tsj"
+  }
+}

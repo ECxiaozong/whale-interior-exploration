@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "object": {
+    "name": "出生点(默认start)",
+    "type": "Spawn",
+    "class": "出生点",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "spawn_id",
+        "type": "string",
+        "value": "start"
+      }
+    ],
+    "gid": 1
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/主角与形态参考.tsj"
+  }
+}

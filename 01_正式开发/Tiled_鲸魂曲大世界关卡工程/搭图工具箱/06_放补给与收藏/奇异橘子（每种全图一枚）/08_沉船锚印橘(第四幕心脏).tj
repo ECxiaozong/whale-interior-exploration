@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "08_沉船锚印橘(第四幕心脏)",
+    "type": "SpecialOrange",
+    "class": "奇异橘子",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "orange_id",
+        "type": "string",
+        "value": "special_08_anchor"
+      },
+      {
+        "name": "variant",
+        "type": "int",
+        "value": 8
+      }
+    ],
+    "gid": 14
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/机关道具.tsj"
+  }
+}

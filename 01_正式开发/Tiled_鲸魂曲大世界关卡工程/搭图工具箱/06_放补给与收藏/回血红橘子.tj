@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "object": {
+    "name": "回血红橘子",
+    "type": "Orange",
+    "class": "橘子",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "orange_id",
+        "type": "string",
+        "value": "orange_1"
+      }
+    ],
+    "gid": 14
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/机关道具.tsj"
+  }
+}

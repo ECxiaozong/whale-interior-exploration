@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成《鲸魂曲》常用预设模板，保留配套图集和贴图。"""
+"""维护旧房间引用的常用预设模板。新模板直接在「搭图工具箱」中编辑。"""
 import sys
 from pathlib import Path
 

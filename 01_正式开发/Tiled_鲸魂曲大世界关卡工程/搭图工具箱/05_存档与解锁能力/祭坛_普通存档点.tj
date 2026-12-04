@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "祭坛_普通存档点",
+    "type": "Altar",
+    "class": "祭坛",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "ability",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "act",
+        "type": "int",
+        "value": 1
+      }
+    ],
+    "gid": 8
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/NPC与Boss精灵.tsj"
+  }
+}

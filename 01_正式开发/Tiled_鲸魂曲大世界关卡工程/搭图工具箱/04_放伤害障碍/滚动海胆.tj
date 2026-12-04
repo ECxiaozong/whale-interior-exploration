@@ -1,0 +1,32 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "滚动海胆",
+    "type": "RollingUrchin",
+    "class": "RollingUrchin",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "speed",
+        "type": "float",
+        "value": 42.0
+      },
+      {
+        "name": "dir",
+        "type": "float",
+        "value": 1.0
+      },
+      {
+        "name": "fall_off_ledge",
+        "type": "bool",
+        "value": true
+      }
+    ]
+  }
+}

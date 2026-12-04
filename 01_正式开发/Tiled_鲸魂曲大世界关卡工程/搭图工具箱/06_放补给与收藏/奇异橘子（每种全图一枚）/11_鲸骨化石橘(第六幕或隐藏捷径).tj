@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "11_鲸骨化石橘(第六幕或隐藏捷径)",
+    "type": "SpecialOrange",
+    "class": "奇异橘子",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "orange_id",
+        "type": "string",
+        "value": "special_11_fossil"
+      },
+      {
+        "name": "variant",
+        "type": "int",
+        "value": 11
+      }
+    ],
+    "gid": 14
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/机关道具.tsj"
+  }
+}
