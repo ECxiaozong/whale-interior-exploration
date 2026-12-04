@@ -3692,6 +3692,11 @@
               "name": "rehide",
               "type": "bool",
               "value": true
+            },
+            {
+              "name": "open_side",
+              "type": "string",
+              "value": "left"
             }
           ]
         },

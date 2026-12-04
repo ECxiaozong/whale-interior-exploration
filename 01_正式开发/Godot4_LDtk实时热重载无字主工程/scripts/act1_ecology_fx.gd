@@ -80,56 +80,94 @@ class RollingUrchinNode extends CharacterBody2D:
 class DarkPocketNode extends Node2D:
 	var box_size := Vector2(96, 64)
 	var rehide := true
-	var veil_alpha := 0.95
+	var open_side := ""
+	var veil_alpha := 1.0
+	var outside_alpha := 0.0
 	var revealed_now := false
-	var _motes: Array[Vector2] = []
+	var _outer_motes: Array[Vector2] = []
 
-	func configure(sz: Vector2, auto_rehide := true) -> void:
+	func configure(sz: Vector2, auto_rehide := true, side := "") -> void:
 		box_size = Vector2(maxf(16.0, sz.x), maxf(16.0, sz.y))
 		rehide = auto_rehide
-		z_index = 5
-		_motes.clear()
-		var cnt := clampi(int((box_size.x * box_size.y) / 3600.0), 2, 7)
-		var seed_v := int(absf(position.x * 3.0 + position.y * 7.0)) + 17
-		for i in cnt:
-			var hx := fmod(sin(float(seed_v + i * 19) * 12.9898) * 43758.5453, 1.0)
-			var hy := fmod(sin(float(seed_v + i * 37) * 78.233) * 43758.5453, 1.0)
-			_motes.append(Vector2((absf(hx) - 0.5) * (box_size.x - 14.0), (absf(hy) - 0.5) * (box_size.y - 14.0)))
+		open_side = side.to_lower()
+		z_index = 8
+		veil_alpha = 1.0
+		outside_alpha = 0.0
+		_outer_motes.clear()
+		var seed_v := int(absf(position.x * 5.0 + position.y * 11.0)) + 29
+		for i in 32:
+			var hx := fmod(sin(float(seed_v + i * 23) * 12.9898) * 43758.5453, 1.0)
+			var hy := fmod(sin(float(seed_v + i * 41) * 78.233) * 43758.5453, 1.0)
+			# 均匀散布在全屏 560x320 视窗范围内，保证钻入暗室后满屏星点萤火
+			_outer_motes.append(Vector2((absf(hx) - 0.5) * 560.0, (absf(hy) - 0.5) * 320.0))
+
+	func _cover_rect() -> Rect2:
+		# 向非入口侧外扩 16px 精准吞没暗室外围 1 格厚砖墙，不越界切进主厅空气
+		var half := box_size * 0.5
+		var pad_l := 0.0 if open_side == "left" else 16.0
+		var pad_r := 0.0 if open_side == "right" else 16.0
+		var pad_t := 0.0 if open_side == "top" else 16.0
+		var pad_b := 0.0 if open_side == "bottom" else 16.0
+		return Rect2(-half.x - pad_l, -half.y - pad_t, box_size.x + pad_l + pad_r, box_size.y + pad_t + pad_b)
+
+	func _window_rect() -> Rect2:
+		var half := box_size * 0.5
+		return Rect2(-half.x - 16.0, -half.y - 16.0, box_size.x + 32.0, box_size.y + 32.0)
 
 	func tick_pocket(dt: float, player: Node2D) -> void:
 		var inside := false
 		if is_instance_valid(player) and player.has_method("body_rect"):
-			var zone := Rect2(global_position - box_size * 0.5, box_size).grow(6.0)
+			var zone := Rect2(global_position - box_size * 0.5, box_size).grow(-2.0)
 			inside = zone.intersects(player.body_rect())
 		if inside:
 			revealed_now = true
 		elif rehide:
 			revealed_now = false
-		var target := 0.0 if revealed_now else 0.95
-		var prev := veil_alpha
-		veil_alpha = lerpf(veil_alpha, target, minf(1.0, dt * 8.5))
-		if absf(veil_alpha - target) < 0.01:
-			veil_alpha = target
-		if veil_alpha > 0.02 or absf(veil_alpha - prev) > 0.002:
+		var target_in := 0.0 if revealed_now else 1.0
+		var target_out := 1.0 if revealed_now else 0.0
+		var prev_in := veil_alpha
+		var prev_out := outside_alpha
+		veil_alpha = lerpf(veil_alpha, target_in, minf(1.0, dt * 10.0))
+		outside_alpha = lerpf(outside_alpha, target_out, minf(1.0, dt * 10.0))
+		if absf(veil_alpha - target_in) < 0.01:
+			veil_alpha = target_in
+		if absf(outside_alpha - target_out) < 0.01:
+			outside_alpha = target_out
+		if outside_alpha > 0.01 or absf(veil_alpha - prev_in) > 0.002 or absf(outside_alpha - prev_out) > 0.002:
 			queue_redraw()
 
 	func _draw() -> void:
-		if veil_alpha <= 0.01:
-			return
-		var half := box_size * 0.5
-		# 匹配深海厚壁色（而非死黑报错块）+ 多层柔边羽化，自然融入厚岩体轮廓
-		var wall_dark := Color(0.032, 0.058, 0.102, veil_alpha)
-		draw_rect(Rect2(-half, box_size), wall_dark, true)
-		draw_rect(Rect2(-half - Vector2(3, 3), box_size + Vector2(6, 6)), Color(0.032, 0.058, 0.102, veil_alpha * 0.42), false, 3.0)
-		draw_rect(Rect2(-half - Vector2(6, 6), box_size + Vector2(12, 12)), Color(0.032, 0.058, 0.102, veil_alpha * 0.18), false, 3.0)
-		# 复刻《动物井》暗部暖黄萤火小十字（明亮柔和，诱发探索欲）
-		var t := Time.get_ticks_msec() * 0.0020
-		for i in _motes.size():
-			var m := _motes[i] + Vector2(sin(t + float(i) * 1.9) * 2.5, cos(t * 0.8 + float(i) * 2.3) * 2.0)
-			var blink := 0.55 + 0.45 * sin(t * 2.1 + float(i) * 2.7)
-			var c := Color(1.0, 0.97, 0.68, veil_alpha * blink * 0.95)
-			draw_rect(Rect2(roundf(m.x) - 1, roundf(m.y), 3, 1), c, true)
-			draw_rect(Rect2(roundf(m.x), roundf(m.y) - 1, 1, 3), c, true)
+		# 1) 未进入时：100% 真纯黑彻底吞没暗室与外圈砖墙框，正常视角完全看不出里面藏了空间
+		if veil_alpha > 0.01:
+			var cr := _cover_rect()
+			draw_rect(cr, Color(0.008, 0.012, 0.022, veil_alpha), true)
+		# 2) 进入暗室后：《动物井》式反向真纯黑幕 + 4 层柔边羽化光窗 + 满屏 32 颗暖黄萤火虫！
+		if outside_alpha > 0.01:
+			var wr := _window_rect()
+			var blk := Color(0.004, 0.006, 0.012, outside_alpha)
+			var big := 1400.0
+			draw_rect(Rect2(-big, -big, big * 2.0, big + wr.position.y), blk, true)
+			draw_rect(Rect2(-big, wr.end.y, big * 2.0, big), blk, true)
+			draw_rect(Rect2(-big, wr.position.y, big + wr.position.x, wr.size.y), blk, true)
+			draw_rect(Rect2(wr.end.x, wr.position.y, big, wr.size.y), blk, true)
+			# 4 层内向柔边羽化，消除 90° 刀切贴纸感，像深渊里的一团柔和烛光秘境
+			for step in 4:
+				var inset := float(step) * 3.0
+				var fa := outside_alpha * (0.76 - float(step) * 0.19)
+				draw_rect(wr.grow(-inset), Color(0.004, 0.006, 0.012, fa), false, 3.2)
+			# 漆黑主厅上空满屏缓缓漂浮的《动物井》暖黄萤火小十字 + 微弱暖金外晕
+			var t := Time.get_ticks_msec() * 0.0018
+			var room_ctr := Vector2(256.0, 144.0) - position
+			for i in _outer_motes.size():
+				var m := room_ctr + _outer_motes[i] + Vector2(sin(t + float(i) * 1.7) * 3.0, cos(t * 0.8 + float(i) * 2.1) * 2.5)
+				if wr.grow(4.0).has_point(m):
+					continue
+				var blink := 0.55 + 0.45 * sin(t * 2.0 + float(i) * 2.3)
+				var a := outside_alpha * blink
+				draw_circle(Vector2(roundf(m.x), roundf(m.y)), 3.2, Color(1.0, 0.90, 0.45, a * 0.22))
+				var c := Color(1.0, 0.97, 0.66, a * 0.96)
+				draw_rect(Rect2(roundf(m.x) - 1, roundf(m.y), 3, 1), c, true)
+				draw_rect(Rect2(roundf(m.x), roundf(m.y) - 1, 1, 3), c, true)
 
 
 class SunbeamNode extends Node2D:

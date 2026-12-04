@@ -263,9 +263,9 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
+        1,
+        1,
+        1,
         1,
         1,
         1,
@@ -1858,6 +1858,11 @@
               "name": "rehide",
               "type": "bool",
               "value": true
+            },
+            {
+              "name": "open_side",
+              "type": "string",
+              "value": "top"
             }
           ]
         },
@@ -1896,6 +1901,11 @@
               "name": "rehide",
               "type": "bool",
               "value": true
+            },
+            {
+              "name": "open_side",
+              "type": "string",
+              "value": "bottom"
             }
           ]
         },

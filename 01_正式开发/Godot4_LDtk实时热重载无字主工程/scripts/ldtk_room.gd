@@ -10,6 +10,7 @@ const BiolumArt := preload("res://scripts/biolum_art.gd")
 const CamPuzzle := preload("res://scripts/camera_puzzle_fx.gd")
 const TogglePuzzle := preload("res://scripts/toggle_block_fx.gd")
 const Act1Eco := preload("res://scripts/act1_ecology_fx.gd")
+const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
 const CavernDecor := preload("res://scripts/cavern_decor.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const WaterFX := preload("res://scripts/interactive_water.gd")
@@ -20,13 +21,13 @@ const EXTRA_PROPS := preload("res://assets/environment/props/extra_props_decor_s
 const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 const SHAFT_ENTRY_GRACE := 0.18
 const ACT_BACKDROP_COLORS := [
-	Color("#0c1c2c"),
-	Color("#0b2030"),
-	Color("#121e1b"),
-	Color("#13202c"),
-	Color("#211119"),
-	Color("#0c1020"),
-	Color("#181d2b")
+	Color("#020408"),
+	Color("#020408"),
+	Color("#030605"),
+	Color("#020509"),
+	Color("#080306"),
+	Color("#03040a"),
+	Color("#06070d")
 ]
 const BACKGROUNDS := [
 	preload("res://assets/environment/parallax/act6_requiem/parallax.tscn"),
@@ -37,7 +38,7 @@ const BACKGROUNDS := [
 	preload("res://assets/environment/parallax/act5_brain/parallax.tscn"),
 	preload("res://assets/environment/parallax/act6_requiem/parallax.tscn")
 ]
-const PROP_KIND := {"ExitDoor":"teeth_gate","Crate":"bone_crate","Plate":"bone_platform","Gate":"teeth_gate",
+const PROP_KIND := {"Crate":"bone_crate","Plate":"bone_platform",
 	"Salt":"salt","AcidRaft":"bone_platform","Orange":"orange","Altar":"altar_white","Spike":"fishbone",
 	"LoosePlug":"spring_plug","HeavyAnchor":"rust_anchor","MirrorBridge":"bone_platform","PurpleCandle":"candle","HoldoutGate":"altar_blood"}
 const SPIRITS := {
@@ -350,7 +351,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"DarkPocket":
 			var dp := Act1Eco.DarkPocketNode.new()
 			dp.position = pos
-			dp.configure(size, bool(f.get("rehide", true)))
+			dp.configure(size, bool(f.get("rehide", true)), str(f.get("open_side", "")))
 			node = dp
 		"Sunbeam":
 			var sb := Act1Eco.SunbeamNode.new()
@@ -389,7 +390,13 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	if GLOW_COLORS.has(kind):
 		attach_glow(node, kind, size)
 	match kind:
-		"Gate","HeavyAnchor","Crate":
+		"Gate":
+			node.set_meta("surface","hard_rough")
+			var g_art := DoorGateFX.BoneGateFX.new()
+			g_art.name = "Art"
+			g_art.configure(size, bool(f.get("momentary", false)))
+			node.add_child(g_art)
+		"HeavyAnchor","Crate":
 			node.set_meta("surface","hard_rough")
 		"Orange":
 			node.add_to_group("orange")
@@ -444,7 +451,11 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"MirrorBridge":
 			disable(node)
 		"ExitDoor":
-			node.get_node("Art").flip_h = str(f.direction).to_lower() == "left"
+			var d_art := DoorGateFX.DoorwayPortalFX.new()
+			d_art.name = "Art"
+			var d_vec: Vector2 = DOOR_DIRECTIONS.get(str(f.direction).to_lower(), Vector2.RIGHT)
+			d_art.configure(size, d_vec)
+			node.add_child(d_art)
 		"Plate":
 			if float(f.get("hold_seconds", 0.0)) > 0.0:
 				timed_plate_targets[_plate_target(f)] = true

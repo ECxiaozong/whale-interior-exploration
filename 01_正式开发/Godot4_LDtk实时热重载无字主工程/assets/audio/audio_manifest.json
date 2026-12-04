@@ -25,11 +25,11 @@
       "channels": 2,
       "sample_rate_hz": 44100,
       "encoding": "PCM_S16LE",
-      "sha256": "314cf515a31aa6dd881b6f321f8bcfa0c14b6dff6ecc7c48df3a189146cdab80",
+      "sha256": "e47baca063c2b5a21992eb37d2bf1c1aa5e3808e0116d2bc3372c50fa4b7c4a4",
       "qc": {
-        "sample_peak_dbfs": -6.878,
-        "rms_dbfs": -19.718,
-        "true_peak_4x_dbtp": -6.876,
+        "sample_peak_dbfs": -7.535,
+        "rms_dbfs": -19.43,
+        "true_peak_4x_dbtp": -7.535,
         "dc_max_abs_lsb": 0.103618,
         "integrated_lufs": -18.0,
         "seam_jump_lsb": 0,
@@ -56,11 +56,11 @@
       "channels": 2,
       "sample_rate_hz": 44100,
       "encoding": "PCM_S16LE",
-      "sha256": "062dfc14757acfe1edc2bdc3b8d7aa0d611904dbed55cbd27ecdb608b1e53e16",
+      "sha256": "9df7394886e37349bdf2a49231931e00ee78ac6c1038a908deeb40734af76659",
       "qc": {
-        "sample_peak_dbfs": -6.344,
-        "rms_dbfs": -19.226,
-        "true_peak_4x_dbtp": -6.344,
+        "sample_peak_dbfs": -7.535,
+        "rms_dbfs": -18.758,
+        "true_peak_4x_dbtp": -7.535,
         "dc_max_abs_lsb": 0.156249,
         "integrated_lufs": -18.0,
         "seam_jump_lsb": 0,
@@ -87,11 +87,11 @@
       "channels": 2,
       "sample_rate_hz": 44100,
       "encoding": "PCM_S16LE",
-      "sha256": "8ab3552e7c94781b617a29d7b87dd4a57201a4079569c4fd6cc2dccbaca97ede",
+      "sha256": "72e661fd92a285746efa277e6d254392d846d155a99820ad93d69ab8d508fcbc",
       "qc": {
-        "sample_peak_dbfs": -7.833,
-        "rms_dbfs": -19.969,
-        "true_peak_4x_dbtp": -7.83,
+        "sample_peak_dbfs": -7.535,
+        "rms_dbfs": -19.221,
+        "true_peak_4x_dbtp": -7.535,
         "dc_max_abs_lsb": 0.037771,
         "integrated_lufs": -18.0,
         "seam_jump_lsb": 0,
@@ -118,11 +118,11 @@
       "channels": 2,
       "sample_rate_hz": 44100,
       "encoding": "PCM_S16LE",
-      "sha256": "f724cf29a3bc55d0d93506e06975b6e5d52a2e5693b42cef7f2049e89b93a417",
+      "sha256": "fc79adce1ea5457c063f424f3114633032f76d115bc5f908e5ae6f66843719b0",
       "qc": {
-        "sample_peak_dbfs": -6.399,
-        "rms_dbfs": -19.358,
-        "true_peak_4x_dbtp": -6.399,
+        "sample_peak_dbfs": -7.535,
+        "rms_dbfs": -20.612,
+        "true_peak_4x_dbtp": -7.535,
         "dc_max_abs_lsb": 0.029514,
         "integrated_lufs": -18.0,
         "seam_jump_lsb": 0,
@@ -149,11 +149,11 @@
       "channels": 2,
       "sample_rate_hz": 44100,
       "encoding": "PCM_S16LE",
-      "sha256": "7a6671c9417996a97bb9186a601fdd3db054bd235e3e467119708f76fa8c53a1",
+      "sha256": "1a3bcf939873664e7b82b96fdb19980a6865acb9f63325c3836c638a4c140bd2",
       "qc": {
-        "sample_peak_dbfs": -7.73,
-        "rms_dbfs": -19.65,
-        "true_peak_4x_dbtp": -7.73,
+        "sample_peak_dbfs": -7.535,
+        "rms_dbfs": -19.447,
+        "true_peak_4x_dbtp": -7.535,
         "dc_max_abs_lsb": 0.3665,
         "integrated_lufs": -18.0,
         "seam_jump_lsb": 0,
@@ -180,11 +180,11 @@
       "channels": 2,
       "sample_rate_hz": 44100,
       "encoding": "PCM_S16LE",
-      "sha256": "dd97ff34f47c62849b1de2062284c37d6e73f8fb7c477630ef013a5d25f1d36e",
+      "sha256": "db4ed4e690b1747f74a14a8e921dcc4722fcbadfa0e5a4060b2559b023047322",
       "qc": {
-        "sample_peak_dbfs": -8.377,
-        "rms_dbfs": -20.152,
-        "true_peak_4x_dbtp": -8.336,
+        "sample_peak_dbfs": -7.535,
+        "rms_dbfs": -20.467,
+        "true_peak_4x_dbtp": -7.535,
         "dc_max_abs_lsb": 0.007807,
         "integrated_lufs": -18.0,
         "seam_jump_lsb": 0,
@@ -202,16 +202,16 @@
       "mode": null,
       "recommended_gain_db": -14,
       "loop": null,
-      "frames": 4587,
-      "duration_s": 0.104013605,
+      "frames": 2425,
+      "duration_s": 0.054988662,
       "channels": 1,
       "sample_rate_hz": 44100,
       "encoding": "PCM_S16LE",
-      "sha256": "cd66fb090695db04849cc6ee32bd704f56561ff26ae39a67cfd4a2b1a07301b3",
+      "sha256": "5b0389d1ba8ea57ac2a41815228426dcff4689842f89a637f17c4d145c70ad0b",
       "qc": {
-        "sample_peak_dbfs": -3.0,
-        "rms_dbfs": -16.188,
-        "true_peak_4x_dbtp": -2.995,
+        "sample_peak_dbfs": -11.057,
+        "rms_dbfs": -21.034,
+        "true_peak_4x_dbtp": -11.057,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -225,16 +225,16 @@
       "mode": null,
       "recommended_gain_db": -13,
       "loop": null,
-      "frames": 5733,
-      "duration_s": 0.13,
+      "frames": 2998,
+      "duration_s": 0.067981859,
       "channels": 1,
       "sample_rate_hz": 44100,
       "encoding": "PCM_S16LE",
-      "sha256": "27f5088dbb503dc38b0f6396e17b75e32655b017b91cbfc58586d64b29f8ff52",
+      "sha256": "a841454469449f0e1fcb3c595bba73b8609f6fd0d28399204427058bb55d79f9",
       "qc": {
-        "sample_peak_dbfs": -3.0,
-        "rms_dbfs": -14.653,
-        "true_peak_4x_dbtp": -3.0,
+        "sample_peak_dbfs": -11.701,
+        "rms_dbfs": -20.828,
+        "true_peak_4x_dbtp": -11.701,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -248,16 +248,16 @@
       "mode": null,
       "recommended_gain_db": -9,
       "loop": null,
-      "frames": 8600,
-      "duration_s": 0.195011338,
+      "frames": 4630,
+      "duration_s": 0.104988662,
       "channels": 1,
       "sample_rate_hz": 44100,
       "encoding": "PCM_S16LE",
-      "sha256": "10b11a9bac19ac21d6e6f904d84b12decfe3b4da03efd525d890de2e4c5858a2",
+      "sha256": "7c2bddf8511f9015832376481493f8c955cd4d921a13cfde819d0f45f5603011",
       "qc": {
-        "sample_peak_dbfs": -3.0,
-        "rms_dbfs": -11.24,
-        "true_peak_4x_dbtp": -2.98,
+        "sample_peak_dbfs": -10.458,
+        "rms_dbfs": -20.244,
+        "true_peak_4x_dbtp": -10.458,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -271,16 +271,16 @@
       "mode": null,
       "recommended_gain_db": -10,
       "loop": null,
-      "frames": 10143,
-      "duration_s": 0.23,
+      "frames": 5071,
+      "duration_s": 0.114988662,
       "channels": 1,
       "sample_rate_hz": 44100,
       "encoding": "PCM_S16LE",
-      "sha256": "2b0a167822614e7c328f456a89d04951cf961bff1510dfdb6d38fcef4fb17515",
+      "sha256": "bac25cdad8f1b50793c2e1cf1ea5633c112cedd87c278747c0fd5cb06c60fb9c",
       "qc": {
-        "sample_peak_dbfs": -3.0,
-        "rms_dbfs": -16.341,
-        "true_peak_4x_dbtp": -3.0,
+        "sample_peak_dbfs": -8.405,
+        "rms_dbfs": -19.028,
+        "true_peak_4x_dbtp": -8.405,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -294,16 +294,16 @@
       "mode": null,
       "recommended_gain_db": -12,
       "loop": null,
-      "frames": 18963,
-      "duration_s": 0.43,
+      "frames": 5292,
+      "duration_s": 0.12,
       "channels": 1,
       "sample_rate_hz": 44100,
       "encoding": "PCM_S16LE",
-      "sha256": "b4e6671fcf7f893279157c72284861608fa59c19ea8b08d0d24b96fd72f804af",
+      "sha256": "161917d124554a8c93a569cc275879410739818880c6cb72329cd619ebf38ce7",
       "qc": {
-        "sample_peak_dbfs": -3.0,
-        "rms_dbfs": -18.204,
-        "true_peak_4x_dbtp": -2.975,
+        "sample_peak_dbfs": -10.458,
+        "rms_dbfs": -16.146,
+        "true_peak_4x_dbtp": -10.458,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -326,7 +326,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -12.843,
-        "true_peak_4x_dbtp": -2.98,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -349,7 +349,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -16.78,
-        "true_peak_4x_dbtp": -2.998,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -372,7 +372,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -14.501,
-        "true_peak_4x_dbtp": -2.984,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -487,7 +487,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -22.252,
-        "true_peak_4x_dbtp": -2.856,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -510,7 +510,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -19.124,
-        "true_peak_4x_dbtp": -2.75,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -533,7 +533,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -14.855,
-        "true_peak_4x_dbtp": -2.949,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -556,7 +556,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -16.582,
-        "true_peak_4x_dbtp": -2.899,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -602,7 +602,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -22.459,
-        "true_peak_4x_dbtp": -2.975,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -625,7 +625,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -19.921,
-        "true_peak_4x_dbtp": -2.855,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -648,7 +648,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -11.817,
-        "true_peak_4x_dbtp": -2.999,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -671,7 +671,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -14.272,
-        "true_peak_4x_dbtp": -2.987,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -740,7 +740,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -16.202,
-        "true_peak_4x_dbtp": -2.939,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -786,7 +786,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -18.482,
-        "true_peak_4x_dbtp": -2.834,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -809,7 +809,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -16.06,
-        "true_peak_4x_dbtp": -2.956,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -832,7 +832,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -16.175,
-        "true_peak_4x_dbtp": -2.882,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },
@@ -855,7 +855,7 @@
       "qc": {
         "sample_peak_dbfs": -3.0,
         "rms_dbfs": -16.415,
-        "true_peak_4x_dbtp": -2.977,
+        "true_peak_4x_dbtp": -3.0,
         "dc_max_abs_lsb": 0.0
       }
     },

@@ -34,11 +34,11 @@ func _run() -> void:
 	var pockets: Array = game.room.by_kind.get("DarkPocket", [])
 	check(beams.size() >= 1, "A1_01 应挂载丁达尔光柱")
 	check(pockets.size() >= 2, "A1_01 应挂载多处暗线黑幕区")
-	var p_low = pockets[1]
-	check(p_low.veil_alpha > 0.80, "远离暗线时黑幕应遮蔽 alpha=%s" % p_low.veil_alpha)
+	var p_low = pockets[0]
+	check(p_low.veil_alpha > 0.90 and p_low.outside_alpha < 0.05, "远离暗线时暗室100%纯黑、主厅全亮")
 	game.player.position = p_low.global_position + Vector2(0, 4)
 	await _step(25)
-	check(p_low.veil_alpha < 0.25, "走入暗线后黑幕应淡开 alpha=%s" % p_low.veil_alpha)
+	check(p_low.veil_alpha < 0.15 and p_low.outside_alpha > 0.85, "走入暗线后暗室亮起、外部主厅反向熄灭纯黑 in=%s out=%s" % [p_low.veil_alpha, p_low.outside_alpha])
 
 	# 2) 验证 A1_02 轻薄单向骨台（碰撞厚 4px 且带 OneWayPlank 精灵）
 	game.enter("A1_02", "from_west")

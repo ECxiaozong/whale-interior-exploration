@@ -1948,10 +1948,10 @@
           "name": "暗线黑幕区",
           "type": "DarkPocket",
           "class": "DarkPocket",
-          "x": 432,
-          "y": 96,
-          "width": 80,
-          "height": 64,
+          "x": 448,
+          "y": 112,
+          "width": 64,
+          "height": 48,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -1959,6 +1959,11 @@
               "name": "rehide",
               "type": "bool",
               "value": true
+            },
+            {
+              "name": "open_side",
+              "type": "string",
+              "value": "left"
             }
           ]
         },

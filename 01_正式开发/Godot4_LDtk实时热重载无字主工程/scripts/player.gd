@@ -340,7 +340,7 @@ func _physics_process(dt: float) -> void:
 	_move_player(eff_x, 0 if camera_pan_locked else y, jump, water, dt)
 	if not grounded and is_on_floor():
 		var heavy_land := _peak_fall_vy > 14.5 * tile
-		sound("hippo_land", 2.0 if heavy_land else 0.0)
+		sound("hippo_land", 1.0 if heavy_land else -1.5)
 		_pose(&"landing", 0.11 if heavy_land else 0.08)
 		_squash = Vector2(1.34, 0.70) if heavy_land else Vector2(1.20, 0.82)
 		_spawn_dust(global_position, 8 if heavy_land else 4, water != null)

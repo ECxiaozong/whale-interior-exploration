@@ -12,7 +12,8 @@
     "rotation": 0,
     "visible": true,
     "properties": [
-      { "name": "rehide", "type": "bool", "value": true }
+      { "name": "rehide", "type": "bool", "value": true },
+      { "name": "open_side", "type": "string", "value": "left" }
     ]
   }
 }

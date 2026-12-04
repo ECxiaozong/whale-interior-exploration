@@ -225,12 +225,12 @@ const ACT_SURFACE_TINTS := {
 	6: Color(0.46, 0.36, 0.34, 1.0),
 }
 const ACT_CORE_DARKS := {
-	1: Color(0.035, 0.065, 0.115, 1.0),
-	2: Color(0.045, 0.085, 0.060, 1.0),
-	3: Color(0.040, 0.075, 0.110, 1.0),
-	4: Color(0.100, 0.035, 0.055, 1.0),
-	5: Color(0.060, 0.040, 0.110, 1.0),
-	6: Color(0.090, 0.055, 0.045, 1.0),
+	1: Color(0.008, 0.012, 0.022, 1.0),
+	2: Color(0.010, 0.018, 0.014, 1.0),
+	3: Color(0.008, 0.014, 0.022, 1.0),
+	4: Color(0.024, 0.008, 0.014, 1.0),
+	5: Color(0.012, 0.008, 0.024, 1.0),
+	6: Color(0.020, 0.012, 0.010, 1.0),
 }
 
 static func collision(body: CollisionObject2D, size: Vector2, offset := Vector2.ZERO, one_way := false) -> void:
