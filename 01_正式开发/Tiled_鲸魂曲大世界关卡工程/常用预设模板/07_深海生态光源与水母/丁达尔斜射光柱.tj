@@ -1,0 +1,18 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "丁达尔斜射光柱",
+    "type": "Sunbeam",
+    "class": "Sunbeam",
+    "x": 0,
+    "y": 0,
+    "width": 96,
+    "height": 192,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      { "name": "skew_x", "type": "float", "value": 64.0 }
+    ]
+  }
+}

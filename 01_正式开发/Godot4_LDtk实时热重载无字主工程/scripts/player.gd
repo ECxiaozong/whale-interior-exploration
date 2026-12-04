@@ -257,6 +257,7 @@ func _physics_process(dt: float) -> void:
 		flash_ticks -= 1
 		_sync_flash()
 	if _reset_requested:
+		_clear_input()
 		reset_room()
 		return
 	if _hitstop > 0:
@@ -886,6 +887,12 @@ func _spike_hit() -> void:
 	_hurt(1 if puff else 2, "spike")
 	if puff:
 		_pose(&"spike_poke", 0.16)
+
+func take_urchin_poke(away: Vector2) -> void:
+	if _invulnerable > 0.0:
+		return
+	velocity = away.normalized() * (tile * 8.0) + Vector2(0.0, -tile * 4.5)
+	_hurt(1, "urchin")
 
 func body_rect() -> Rect2:
 	return Rect2(_center() - _shape.size * 0.5, _shape.size)

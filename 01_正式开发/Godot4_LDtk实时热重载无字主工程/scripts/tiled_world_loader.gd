@@ -10,7 +10,9 @@ const ENTITY_CLASSES := {
 	"断后门": "HoldoutGate", "镜中桥": "MirrorBridge", "紫烛": "PurpleCandle",
 	"装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
 	"发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
-	"凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic"
+	"凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
+	"交替开关": "ToggleSwitch", "交替方块": "ToggleBlock",
+	"滚动海胆": "RollingUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam"
 }
 
 # Retain parsed documents across polls, but fingerprint every reachable file once per poll.

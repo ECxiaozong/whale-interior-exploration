@@ -40,7 +40,8 @@ func run() -> void:
 			if layer.__identifier == "Entities":
 				entity_count = layer.entityInstances.size()
 			elif layer.__identifier == "Terrain":
-				var occupied: int = layer.intGridCsv.size() - PackedInt32Array(layer.intGridCsv).count(0)
+				var csv := PackedInt32Array(layer.intGridCsv)
+				var occupied: int = csv.size() - csv.count(0) - csv.count(5)
 				check(room.grid.terrain.get_used_cells().size() == occupied, "terrain cells "+str(id))
 		check(room.entities.size() == entity_count, "entities "+str(id))
 		check(no_text(game), "visible text in "+str(id))

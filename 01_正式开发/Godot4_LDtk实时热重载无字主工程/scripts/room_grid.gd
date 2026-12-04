@@ -14,6 +14,29 @@ const PANEL := [0,0,2,1,3,0,0,2]
 static var atlas_masks := {}
 static var _brittle_tex: Array[ImageTexture] = []
 static var _smooth_tex: ImageTexture = null
+static var _oneway_tex: ImageTexture = null
+
+static func one_way_plank_texture() -> ImageTexture:
+	if _oneway_tex == null:
+		var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0, 0, 0, 0))
+		var rim := Color(0.08, 0.13, 0.20, 0.96)
+		var hi := Color(0.84, 0.95, 0.96, 0.98)
+		var mid := Color(0.56, 0.72, 0.78, 0.96)
+		var dark := Color(0.28, 0.40, 0.48, 0.92)
+		var strut := Color(0.18, 0.27, 0.35, 0.72)
+		for x in 16:
+			# 顶部 4px 轻薄横骨片，下方 12px 完全镂空透出背景，一眼看出可从下往上跳穿
+			img.set_pixel(x, 0, hi if (x % 4 != 3) else mid)
+			img.set_pixel(x, 1, mid if (x % 5 != 2) else hi)
+			img.set_pixel(x, 2, dark if (x % 3 != 0) else mid)
+			img.set_pixel(x, 3, rim)
+		# 左右微型肋骨卡榫（仅2px小齿，强化“薄骨桥”质感）
+		for sx in [2, 3, 12, 13]:
+			img.set_pixel(sx, 4, dark)
+			img.set_pixel(sx, 5, strut)
+		_oneway_tex = ImageTexture.create_from_image(img)
+	return _oneway_tex
 
 static func brittle_overlay_texture(variant := 0) -> ImageTexture:
 	if _brittle_tex.is_empty():
@@ -260,7 +283,8 @@ func configure(layer: Dictionary) -> void:
 			continue
 		var at := Vector2i(i % width, floori(float(i)/width))
 		if ground:
-			tiles.set_cell(at,0,wall_tile(grid,width,at,kind))
+			if kind != 5:
+				tiles.set_cell(at,0,wall_tile(grid,width,at,kind))
 		elif kind in [1,2,6]:
 			tiles.set_cell(at,1,Vector2i(0,int(kind == 2)))
 		else:
@@ -310,6 +334,16 @@ func configure(layer: Dictionary) -> void:
 				crack.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 				crack.z_index = 1
 				body.add_child(crack)
+			elif kind == 5:
+				var plank := Sprite2D.new()
+				plank.name = "OneWayPlank"
+				plank.texture = one_way_plank_texture()
+				plank.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				plank.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+				plank.region_enabled = true
+				plank.region_rect = Rect2(Vector2.ZERO, rect.size)
+				plank.z_index = 1
+				body.add_child(plank)
 			elif kind == 7:
 				var glaze := Sprite2D.new()
 				glaze.name = "SmoothGlaze"
@@ -320,9 +354,13 @@ func configure(layer: Dictionary) -> void:
 				glaze.region_rect = Rect2(Vector2.ZERO, rect.size)
 				glaze.z_index = 1
 				body.add_child(glaze)
-			collision(body,rect.size,Vector2.ZERO,kind == 5)
+			if kind == 5:
+				collision(body, Vector2(rect.size.x, 4.0), Vector2(0.0, -rect.size.y * 0.5 + 2.0), true)
+				solids.append(Rect2(rect.position, Vector2(rect.size.x, 4.0)))
+			else:
+				collision(body, rect.size, Vector2.ZERO, false)
+				solids.append(rect)
 			add_child(body)
-			solids.append(rect)
 		else:
 			var zone := Area2D.new()
 			zone.position = rect.get_center()

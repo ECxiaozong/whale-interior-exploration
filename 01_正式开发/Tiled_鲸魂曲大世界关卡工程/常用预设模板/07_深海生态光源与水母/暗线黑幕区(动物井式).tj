@@ -1,0 +1,18 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "暗线黑幕区(动物井式)",
+    "type": "DarkPocket",
+    "class": "DarkPocket",
+    "x": 0,
+    "y": 0,
+    "width": 112,
+    "height": 64,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      { "name": "rehide", "type": "bool", "value": true }
+    ]
+  }
+}

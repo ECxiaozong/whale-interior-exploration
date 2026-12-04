@@ -44,7 +44,9 @@ ENTITY_FIELDS = {
 }
 TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "DecorProp": "sprite", "LoosePlug": "", "SpecialOrange": "orange_id variant",
                        "ElectricJelly": "axis range_px speed", "AnglerLure": "stalk_px",
-                       "GazeEye": "channel", "ShyGate": "", "EchoMimic": ""}
+                       "GazeEye": "channel", "ShyGate": "", "EchoMimic": "",
+                       "ToggleSwitch": "channel", "ToggleBlock": "channel phase",
+                       "RollingUrchin": "", "DarkPocket": "", "Sunbeam": ""}
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
 MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "LDTK_EXTERNAL_HOT_RELOAD_PASS",
            "TILED_HOT_RELOAD_PASS", "TILED_TILE_OBJECT_COORDS_PASS",
@@ -378,6 +380,8 @@ def check_tiled_world(path, required_rooms=()):
         "装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
         "发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
         "凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
+        "交替开关": "ToggleSwitch", "交替方块": "ToggleBlock",
+        "滚动海胆": "RollingUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
     }
     materials, spawns, exits = {}, {}, []
     cache = {}

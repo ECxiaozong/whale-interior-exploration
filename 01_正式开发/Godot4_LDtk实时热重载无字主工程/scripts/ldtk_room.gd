@@ -8,6 +8,8 @@ const FX := preload("res://scripts/pixel_fx.gd")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const BiolumArt := preload("res://scripts/biolum_art.gd")
 const CamPuzzle := preload("res://scripts/camera_puzzle_fx.gd")
+const TogglePuzzle := preload("res://scripts/toggle_block_fx.gd")
+const Act1Eco := preload("res://scripts/act1_ecology_fx.gd")
 const CavernDecor := preload("res://scripts/cavern_decor.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const WaterFX := preload("res://scripts/interactive_water.gd")
@@ -181,6 +183,7 @@ var entry_shaft: Area2D
 var revealed := false
 var collected: Dictionary
 var special_collected := {}
+var toggle_phases := {}
 
 func clear_contents() -> void:
 	entry_shaft = null
@@ -201,6 +204,7 @@ func clear_contents() -> void:
 	by_kind.clear()
 	spawns.clear()
 	channels.clear()
+	toggle_phases.clear()
 	salt_activation_times.clear()
 	timed_plate_targets.clear()
 	elapsed = 0.0
@@ -322,6 +326,36 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var mimic := CamPuzzle.EchoMimicNode.new()
 			mimic.configure(player, self, bool(f.get("invert_x", false)))
 			node = mimic
+		"ToggleSwitch":
+			var sw := TogglePuzzle.ToggleSwitchNode.new()
+			var sw_ch := str(f.get("channel", "default"))
+			if sw_ch == "":
+				sw_ch = "default"
+			var sw_ph := int(toggle_phases.get(sw_ch, 0))
+			sw.configure(sw_ch, sw_ph)
+			sw.toggled.connect(_on_toggle_switch)
+			node = sw
+		"ToggleBlock":
+			var tb := TogglePuzzle.ToggleBlockNode.new()
+			var tb_ch := str(f.get("channel", "default"))
+			if tb_ch == "":
+				tb_ch = "default"
+			var tb_ph := int(toggle_phases.get(tb_ch, 0))
+			tb.configure(tb_ch, int(f.get("phase", 0)), size, tb_ph)
+			node = tb
+		"RollingUrchin":
+			var ur := Act1Eco.RollingUrchinNode.new()
+			ur.configure(float(f.get("speed", 42.0)), float(f.get("dir", 1.0)), bool(f.get("fall_off_ledge", true)))
+			node = ur
+		"DarkPocket":
+			var dp := Act1Eco.DarkPocketNode.new()
+			dp.position = pos
+			dp.configure(size, bool(f.get("rehide", true)))
+			node = dp
+		"Sunbeam":
+			var sb := Act1Eco.SunbeamNode.new()
+			sb.configure(size.x, size.y, float(f.get("skew_x", 64.0)))
+			node = sb
 		_:
 			node = Area2D.new()
 	node.name = kind + "_" + str(e.iid)
@@ -335,11 +369,17 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	if not by_kind.has(kind):
 		by_kind[kind] = []
 	by_kind[kind].append(node)
-	if node is CollisionObject2D:
-		Grid.collision(node,size,Vector2.ZERO,kind in ["MirrorBridge","AcidRaft"])
+	if node is CollisionObject2D and kind != "RollingUrchin":
+		var col_size := size
+		if kind in ["Crate", "Salt"]:
+			col_size = Vector2(maxf(8.0, size.x - 0.4), size.y)
+		Grid.collision(node,col_size,Vector2.ZERO,kind in ["MirrorBridge","AcidRaft"])
 		if node is Area2D:
 			node.collision_layer = 32
 			node.collision_mask = 17
+		elif kind == "ToggleBlock":
+			node.collision_layer = 1 if (node as TogglePuzzle.ToggleBlockNode).is_solid else 0
+			node.collision_mask = 0
 		else:
 			node.collision_layer = 1
 			node.collision_mask = 17
@@ -573,11 +613,45 @@ func on_shot(target: Object, point: Vector2) -> void:
 		var radius: float = player.tile * CANDLE_RADIUS_TILES
 		if not candle.get_meta("lit", false) and (distance <= radius or is_equal_approx(distance, radius)):
 			light_candle(candle)
+	var switches: Array = by_kind.get("ToggleSwitch", [])
+	if not switches.is_empty():
+		var origin: Vector2 = player.body_rect().get_center()
+		var shot_vec := point - origin
+		var dir := shot_vec.normalized() if shot_vec.length() > 2.0 else Vector2(float(player.facing), 0.0)
+		var beam_end: Vector2 = origin + dir * (float(player.tile) * 14.0)
+		var rq := PhysicsRayQueryParameters2D.create(origin, beam_end, 1, [player.get_rid()])
+		var rhit := get_world_2d().direct_space_state.intersect_ray(rq)
+		if not rhit.is_empty():
+			beam_end = rhit.position
+		for sw in switches:
+			if not is_instance_valid(sw):
+				continue
+			var sw_pos: Vector2 = (sw as Node2D).global_position
+			var closest := Geometry2D.get_closest_point_to_segment(sw_pos, origin, beam_end)
+			if closest.distance_to(sw_pos) <= 14.0 or point.distance_to(sw_pos) <= 18.0:
+				(sw as TogglePuzzle.ToggleSwitchNode).trigger_switch(false)
 	if not is_instance_valid(target):
 		return
 	if target.is_in_group("brittle_rock"):
 		grid.shatter(target)
 		player.sound("shrimp_break_rock")
+
+func _on_toggle_switch(ch: String, world_pos: Vector2) -> void:
+	var next_phase := (int(toggle_phases.get(ch, 0)) + 1) & 1
+	toggle_phases[ch] = next_phase
+	var boxes: Array = by_kind.get("Crate", []) + by_kind.get("Salt", [])
+	var mimics: Array = by_kind.get("EchoMimic", [])
+	for sw in by_kind.get("ToggleSwitch", []):
+		if is_instance_valid(sw) and (sw as TogglePuzzle.ToggleSwitchNode).channel == ch:
+			(sw as TogglePuzzle.ToggleSwitchNode).set_phase(next_phase)
+	for tb in by_kind.get("ToggleBlock", []):
+		if is_instance_valid(tb) and (tb as TogglePuzzle.ToggleBlockNode).channel == ch:
+			(tb as TogglePuzzle.ToggleBlockNode).set_phase(next_phase, player, boxes, mimics)
+	var burst_col := TogglePuzzle.COLOR_A_EDGE if next_phase == 0 else TogglePuzzle.COLOR_B_EDGE
+	pixel_burst(self, world_pos, burst_col, 72.0)
+	if is_instance_valid(player):
+		player.sound("plate_press")
+	observed.emit("toggle_phase", {"channel": ch, "phase": next_phase})
 
 func _set_candle_lit(candle: Area2D) -> void:
 	if candle.get_meta("lit", false):
@@ -782,6 +856,21 @@ func _physics_process(dt: float) -> void:
 		for sgate in by_kind.get("ShyGate", []):
 			if is_instance_valid(sgate):
 				(sgate as CamPuzzle.ShyGateNode).tick_visibility(cam_rect, player)
+	var toggle_actors: Array = by_kind.get("Crate", []) + by_kind.get("Salt", []) + by_kind.get("RollingUrchin", []) + by_kind.get("EchoMimic", [])
+	var toggle_boxes: Array = by_kind.get("Crate", []) + by_kind.get("Salt", [])
+	var toggle_mimics: Array = by_kind.get("EchoMimic", [])
+	for ur in by_kind.get("RollingUrchin", []):
+		if is_instance_valid(ur):
+			(ur as Act1Eco.RollingUrchinNode).tick_urchin(dt, player)
+	for dp in by_kind.get("DarkPocket", []):
+		if is_instance_valid(dp):
+			(dp as Act1Eco.DarkPocketNode).tick_pocket(dt, player)
+	for sw in by_kind.get("ToggleSwitch", []):
+		if is_instance_valid(sw):
+			(sw as TogglePuzzle.ToggleSwitchNode).tick_switch(dt, player, toggle_actors)
+	for tb in by_kind.get("ToggleBlock", []):
+		if is_instance_valid(tb):
+			(tb as TogglePuzzle.ToggleBlockNode).tick_block(dt, player, toggle_boxes, toggle_mimics)
 	if not revealed and int(settings.mirror_y) >= 0 and player.position.y >= float(settings.mirror_y):
 		reveal()
 	for spirit in by_kind.get("Spirit",[]):
@@ -853,9 +942,15 @@ func update_gates(dt := 0.0) -> void:
 	for plate in by_kind.get("Plate",[]):
 		var pressed := false
 		for body in plate.get_overlapping_bodies():
-			if body == player or body.is_in_group("bone_box") or body.is_in_group("echo_mimic"):
+			if body == player or body.is_in_group("bone_box") or body.is_in_group("echo_mimic") or body.is_in_group("rolling_urchin"):
 				pressed = true
 				break
+		if not pressed:
+			var pr := Rect2(plate.global_position - Vector2(8, 8), Vector2(16, 16))
+			for ur in by_kind.get("RollingUrchin", []):
+				if is_instance_valid(ur) and Rect2((ur as Node2D).global_position - Vector2(7, 7), Vector2(14, 14)).intersects(pr):
+					pressed = true
+					break
 		var f: Dictionary = plate.get_meta("fields")
 		var hold_seconds := float(f.get("hold_seconds", 0.0))
 		var hold_left := 0.0
@@ -900,7 +995,7 @@ func clear_at(feet: Vector2, size: Vector2) -> bool:
 	for rect in grid.solids:
 		if rect.intersects(hull):
 			return false
-	for kind in ["Crate","Gate","HeavyAnchor","MirrorBridge","Salt","LoosePlug","AcidRaft"]:
+	for kind in ["Crate","Gate","HeavyAnchor","MirrorBridge","Salt","LoosePlug","AcidRaft","ToggleBlock"]:
 		for body in by_kind.get(kind,[]):
 			var box: Vector2 = body.get_meta("size")
 			if body.collision_layer and Rect2(body.position-box/2,box).intersects(hull):

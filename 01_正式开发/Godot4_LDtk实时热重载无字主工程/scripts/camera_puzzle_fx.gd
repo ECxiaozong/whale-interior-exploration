@@ -133,8 +133,9 @@ class EchoMimicNode extends CharacterBody2D:
 		_sprite.region_enabled = true
 		_sprite.region_rect = Rect2(0, 0, 32, 32)
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		_sprite.position = Vector2(0, -14)
-		_sprite.modulate = Color(0.45, 0.96, 1.0, 0.88)
+		_sprite.scale = Vector2(0.5, 0.5)
+		_sprite.position = Vector2(0, -8)
+		_sprite.modulate = Color(0.45, 0.96, 1.0, 0.90)
 		add_child(_sprite)
 		_light = PointLight2D.new()
 		_light.texture = Atmosphere.light_texture()

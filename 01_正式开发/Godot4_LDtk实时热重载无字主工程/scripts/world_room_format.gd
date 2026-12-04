@@ -10,7 +10,9 @@ const FIELDS := {
 	"WhaleGhostTrigger":["speed"], "HoldoutGate":["animal"], "MirrorBridge":["width_tiles"],
 	"PurpleCandle":["channel"], "DecorProp":["sprite"],
 	"ElectricJelly":["axis","range_px","speed"], "AnglerLure":["stalk_px"],
-	"GazeEye":["channel"], "ShyGate":[], "EchoMimic":[]
+	"GazeEye":["channel"], "ShyGate":[], "EchoMimic":[],
+	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"],
+	"RollingUrchin":[], "DarkPocket":[], "Sunbeam":[]
 }
 
 static func integer(v: Variant) -> bool:
@@ -129,7 +131,7 @@ static func valid_entity(e: Dictionary) -> bool:
 		if key == "linked_gate":
 			if value != null and (not value is Dictionary or not value.get("entityIid") is String):
 				return false
-		elif key in ["requires_plates","act","range_px","width_tiles","radius_px","speed","variant","stalk_px"]:
+		elif key in ["requires_plates","act","range_px","width_tiles","radius_px","speed","variant","stalk_px","phase"]:
 			if not (value is int or value is float):
 				return false
 		elif key in ["is_final","is_mirror_reveal"]:
