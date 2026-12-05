@@ -1,0 +1,19 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "设计备注(改名字或填下方note)",
+    "type": "DesignNote",
+    "class": "DesignNote",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      { "name": "note", "type": "string", "value": "写下你想放的机关/道具/联动说明" },
+      { "name": "link_tag", "type": "string", "value": "" }
+    ]
+  }
+}

@@ -39,13 +39,17 @@ class GazeEyeNode extends Node2D:
 		_light.blend_mode = Light2D.BLEND_MODE_ADD
 		add_child(_light)
 
-	func tick_gaze(cam_rect: Rect2, cam_panned: bool, dt: float) -> void:
-		var center := cam_rect.get_center()
-		var delta := center - global_position
+	func tick_gaze(cam_rect: Rect2, cam_panned: bool, dt: float, look_target: Vector2 = Vector2.INF, single_screen_gaze := false) -> void:
+		var target := look_target if (single_screen_gaze and look_target.is_finite()) else cam_rect.get_center()
+		var delta := target - global_position
 		var offset := delta.normalized() * minf(3.0, delta.length() * 0.03) if delta.length() > 1.0 else Vector2.ZERO
 		if _pupil != null:
 			_pupil.position = offset
-		var focused := cam_rect.grow(-20.0).has_point(global_position) and delta.length() < 120.0 and (cam_panned or charge > 0.0)
+		# 通道为空时仅作为活眼氛围（如巨鲸雕塑之眼随主角转动），不蓄力不锁门
+		if channel.is_empty():
+			return
+		var in_cam := cam_rect.grow(-20.0).has_point(global_position)
+		var focused := in_cam and delta.length() < 120.0 and (cam_panned or charge > 0.0)
 		if not activated:
 			if focused:
 				charge = minf(1.0, charge + dt / gaze_seconds)

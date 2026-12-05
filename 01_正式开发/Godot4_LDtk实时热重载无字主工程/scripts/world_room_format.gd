@@ -12,7 +12,7 @@ const FIELDS := {
 	"ElectricJelly":["axis","range_px","speed"], "AnglerLure":["stalk_px"],
 	"GazeEye":["channel"], "ShyGate":[], "EchoMimic":[],
 	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"],
-	"RollingUrchin":[], "DarkPocket":[], "Sunbeam":[]
+	"RollingUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[]
 }
 
 static func integer(v: Variant) -> bool:
