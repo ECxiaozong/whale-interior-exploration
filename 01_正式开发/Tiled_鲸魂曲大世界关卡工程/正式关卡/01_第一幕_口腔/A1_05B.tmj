@@ -1351,6 +1351,11 @@
           "visible": true,
           "properties": [
             {
+              "name": "accepts_echo",
+              "type": "bool",
+              "value": true
+            },
+            {
               "name": "show_link",
               "type": "bool",
               "value": true

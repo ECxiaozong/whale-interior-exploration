@@ -36,6 +36,9 @@ func shaft() -> void:
 	await ticks(8)
 	check(game.room.by_kind.DarkPocket[0].illumination < 0.01, "主路不照亮暗道")
 	await walk(25.72)
+	check(game.current == "A1_06" and game.room.by_kind.DarkPocket[0].illumination < 0.01, "下到井内仍应隐藏上颚暗道")
+	await walk(24.3)
+	await walk(25.72)
 	await ticks(35)
 	check(game.current == "A1_07" and game.checkpoint_room == "A1_06", "祭坛转弯下井")
 	check(not hero.shrimp_unlocked and not hero.octopus_unlocked and not hero.puffer_unlocked, "首次下井不授能力")
@@ -47,16 +50,17 @@ func shaft() -> void:
 			for i in before.size():
 				var move: Vector2 = game.room.by_kind.ElectricJelly[i].position - before[i]
 				check(absf(move.x) > 1 and absf(move.y) < 0.01, "水母确实水平巡游")
-			await ticks(142)
+			await ticks(95)
 		if x == 12.49: await ticks(76)
 		await walk(x)
 	check(absf(hero.position.y - 32 * 16) < 1 and hero.half_hearts == 4, "避开鱼刺下到井底")
-	for x in [14.4,15.7,14.0,12.25,14.8,16.6,16.25,18.9,20.85,20.1,21.8,21.15,23.9,25.6,24.15]:
+	for x in [14.4,15.7,14.0,12.25,14.8,16.6,16.25,18.9,20.85,20.1,21.8,21.15,23.9,25.6]:
 		if x == 14.0: await ticks(128)
 		if x == 20.85: await ticks(89)
 		await walk(x, true)
 	hero._jump_requested = true
 	await ticks(55)
+	await walk(24.0, true)
 	await walk(21.8, true)
 	check(game.current == "A1_06" and absf(hero.position.y - 192) < 1 and hero.half_hearts == 4, "普通跳无伤回到祭坛侧")
 
@@ -156,11 +160,29 @@ func run() -> void:
 	await ticks(4)
 	await shaft()
 	await walk(22.8)
+	var pocket = game.room.by_kind.DarkPocket[0]
+	var bud = game.room.by_kind.DecorProp.filter(func(n): return n.has_meta("bio_glow") and pocket.room_rect().has_point(n.position))[0]
+	check(bud.get_meta("bio_glow") < 0.01, "主路海葵保持沉暗")
+	await walk(25.85,true)
+	# 后期回访，在起跳顶点打碎上颚的脆岩。
+	hero.shrimp_unlocked = true
+	hero._jump_requested = true
+	await ticks(20)
+	check(not pocket.light.enabled, "脆岩外起跳不能提前照亮暗道")
+	hero._shot_aim = Vector2.RIGHT
+	await ticks(40)
+	check(game.room.grid.broken_cells.has(Vector2i(27, 8)), "虾炮应打通上颚暗道")
+	hero.shrimp_unlocked = false
 	await walk(27.5,true)
 	await walk(28.45,true)
+	check(bud.get_meta("bio_glow") > 0.9, "靠近小骨台海葵应亮起")
+	check(is_equal_approx(game.room.atmosphere._hall_light.energy, 1.0), "靠近海葵不应改变主厅亮度")
+	for item in game.room.atmosphere._prop_lights:
+		if item.node == bud:
+			check(is_zero_approx(item.light.energy), "海葵只亮触须，不照亮砖墙")
 	await walk(29.45,true)
 	await walk(30.45,true)
-	check(game.room.by_kind.DarkPocket[0].illumination > 0.9, "进入暗道才亮")
+	check(pocket.illumination > 0.9 and not pocket.light.enabled, "进入暗道不应开启整片补光")
 	await walk(32)
 	check(game.current == "A1_S3", "右上阴影连接侧室")
 	if game.current == "A1_S3":

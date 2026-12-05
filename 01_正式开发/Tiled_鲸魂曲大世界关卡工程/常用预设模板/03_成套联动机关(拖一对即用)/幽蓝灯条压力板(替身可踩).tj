@@ -1,0 +1,32 @@
+{
+  "type": "template",
+  "object": {
+    "name": "幽蓝灯条压力板(替身可踩)",
+    "type": "Plate",
+    "class": "压力板",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "accepts_echo",
+        "type": "bool",
+        "value": true
+      },
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "ch1"
+      },
+      {
+        "name": "linked_gate_id",
+        "type": "object",
+        "value": 0
+      }
+    ],
+    "gid": 11
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/机关道具.tsj"
+  }
+}

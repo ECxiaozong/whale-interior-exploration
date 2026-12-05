@@ -482,7 +482,11 @@ def check_tiled_world(path, required_rooms=()):
                             f"{rel}: invalid crate surface")
                 if kind == "ToggleSwitch":
                     require(fields.get("lever_mode", "") in ("", "toggle", "unlock"), f"{rel}: invalid lever_mode")
+                if kind == "DarkPocket":
+                    strength = fields.get("reveal_strength", 1.0)
+                    require(type(strength) in (int, float) and 0 <= strength <= 1, f"{rel}: invalid reveal_strength")
                 if kind == "Plate":
+                    require(type(fields.get("accepts_echo", False)) is bool, f"{rel}: invalid accepts_echo")
                     require(type(fields.get("show_link", False)) is bool, f"{rel}: invalid show_link")
                     link = fields.pop("linked_gate_id")
                     require(type(link) is int, f"{rel}: linked_gate_id")

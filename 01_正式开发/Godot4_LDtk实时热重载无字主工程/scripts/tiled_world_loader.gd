@@ -228,10 +228,15 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 		var props: Dictionary = obj.properties
 		if kind == "ToggleSwitch" and not props.has("lever_mode"):
 			props["lever_mode"] = ""
+		if kind == "DarkPocket" and not props.has("reveal_strength"):
+			props["reveal_strength"] = 1.0
 		if kind == "EchoMimic" and not props.has("shy_occlusion"):
 			props["shy_occlusion"] = false
 		if kind == "Crate" and not props.has("surface"):
 			props["surface"] = "hard_rough"
+		if kind == "Plate" and not props.has("accepts_echo"):
+			# 旧展厅用对象名标注替身压板，保留机关并补上灯条。
+			props["accepts_echo"] = obj.get("name", "") == "替身压板"
 		if kind == "Plate" and not props.has("show_link"):
 			props["show_link"] = false
 		if kind == "Plate" and props.has("linked_gate_id"):

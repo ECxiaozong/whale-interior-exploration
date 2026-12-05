@@ -139,6 +139,12 @@ static func valid_entity(e: Dictionary) -> bool:
 		return false
 	if e.__identifier == "EchoMimic" and not f.get("shy_occlusion", false) is bool:
 		return false
+	if e.__identifier == "DarkPocket":
+		var strength: Variant = f.get("reveal_strength", 1.0)
+		if not (strength is int or strength is float) or not is_finite(float(strength)) or strength < 0 or strength > 1:
+			return false
+	if e.__identifier == "Plate" and not f.get("accepts_echo", false) is bool:
+		return false
 	if e.__identifier == "Plate" and not f.get("show_link", false) is bool:
 		return false
 	for key in FIELDS[e.__identifier]:

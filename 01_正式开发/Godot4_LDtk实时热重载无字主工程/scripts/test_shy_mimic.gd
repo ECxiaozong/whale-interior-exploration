@@ -132,6 +132,51 @@ func run() -> void:
 	game.set_camera_pan_target(Vector2(-48, 0), true)
 	await ticks(30)
 	check(m._shy_alpha == 0 and m.collision_layer == 0, "小幅移镜并钉住也不能窥见原屏内的替身")
+	# 从左屏走入右屏，骨箱隔在两人之间。切屏第一帧就不能再画出门前的替身。
+	game.reset_camera_pan()
+	game.room.restore_channels("A1_02", {"A1_02:a1_02_key": true})
+	game.room.by_kind.Crate[0].position = Vector2(872, 200)
+	await ticks(3)
+	p._respawn_at(Vector2(505, 208))
+	m.position = Vector2(922, 208)
+	await ticks(16)
+	check(m._shy_alpha > 0.99, "跨屏前替身应正常现身")
+	Input.action_press("wr_right")
+	for i in 30:
+		await physics_frame
+		if p.position.x >= 512:
+			check(m._sprite.modulate.a == 0 and m._shy_alpha == 0 and m._light.energy == 0 and m.collision_layer == 0,
+				"走入右屏后不能隔箱露出替身、光圈或灯光，也不能踩板")
+		if p.position.x >= 533:
+			break
+	Input.action_release("wr_right")
+	check(p.position.x >= 533 and absf(m.position.x - 929) < 5, "应走到右屏西侧，替身停在箱子与东门之间")
+	# 镜头移到东口时，替身能落进凹槽，但不能触发箱子这一路。
+	var pit = game.room.by_kind.Plate.filter(func(a): return a.get_meta("fields").channel == "east_hold")[0]
+	var east = game.room.by_kind.Gate.filter(func(g): return g.get_meta("fields").channel == "east_hold")[0]
+	p._respawn_at(Vector2(260, 208))
+	game.set_camera_pan_target(Vector2(512, 0), true)
+	m.position = Vector2(pit.position.x, 208)
+	m.velocity = Vector2.ZERO
+	check(not pit.has_node("EchoStrip"), "东口普通压板没有幽蓝灯条")
+	for plate in game.room.by_kind.Plate:
+		if plate != pit:
+			check(plate.has_node("EchoStrip"), "双板在未踩时就应带幽蓝灯条")
+	var accidental_press := false
+	for frame in 45:
+		await physics_frame
+		accidental_press = accidental_press or pit.get_meta("down", false) or not east.visible
+	check(m._shy_alpha > 0.99 and pit.overlaps_body(m), "替身必须现身且确实落入压板范围")
+	check(not accidental_press, "东口凹槽不能被替身触发，即使只触发一帧")
+	p._respawn_at(Vector2(pit.position.x, 224))
+	await ticks(30)
+	check(pit.get_meta("down", false) and not east.visible, "主角仍能试踩东口压板")
+	p._respawn_at(Vector2(820, 208))
+	await ticks(30)
+	check(not pit.get_meta("down", false) and east.visible, "主角离板应关门")
+	game.room.by_kind.Crate[0].position = pit.position
+	await ticks(30)
+	check(pit.get_meta("down", false) and not east.visible, "箱子能持续压住东口门")
 	game.free()
 	await create_timer(0.2, true, false, true).timeout
 	root.get_node("AudioManager").stop_all()

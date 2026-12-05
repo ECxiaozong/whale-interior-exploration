@@ -401,6 +401,12 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 				link.setup(plate, gate, _momentary_gate(gate))
 				break
 
+	for plate in by_kind.get("Plate", []):
+		if plate.get_meta("fields").get("accepts_echo", false):
+			var strip := preload("res://scripts/echo_plate_strip.gd").new()
+			strip.setup(plate)
+			plate.add_child(strip)
+
 	if settings.get("precise_geometry_art", false):
 		grid.visible = false
 	# Grid preallocates both layers, including when a room omits an empty layer.
@@ -597,6 +603,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var dp := Act1Eco.DarkPocketNode.new()
 			dp.position = pos
 			dp.configure(size, bool(f.get("rehide", true)), str(f.get("open_side", "")))
+			dp.reveal_strength = float(f.get("reveal_strength", 1.0))
 			node = dp
 		"Sunbeam":
 			var sb := Act1Eco.SunbeamNode.new()
@@ -1779,10 +1786,12 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 	var counts := {}
 	var boxes: Array = by_kind.get("Crate", []) + by_kind.get("Salt", [])
 	for plate in by_kind.get("Plate",[]):
+		var f: Dictionary = plate.get_meta("fields")
 		var pressed := false
 		for body in plate.get_overlapping_bodies():
-			if body is CamPuzzle.EchoMimicNode and body.shy and body.in_sight():
-				continue
+			if body is CamPuzzle.EchoMimicNode:
+				if not f.get("accepts_echo", false) or (body.shy and body.in_sight()):
+					continue
 			# 同帧连续切房时 Area 可能还报告传送前的角色位置。
 			if body == player:
 				var extent: Vector2 = plate.get_meta("size")
@@ -1804,7 +1813,6 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 				if is_instance_valid(ur) and Rect2((ur as Node2D).global_position - Vector2(7, 7), Vector2(14, 14)).intersects(pr):
 					pressed = true
 					break
-		var f: Dictionary = plate.get_meta("fields")
 		var hold_seconds := float(f.get("hold_seconds", 0.0))
 		var hold_left := 0.0
 		if hold_seconds > 0.0:
@@ -1820,6 +1828,8 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			if down and not plate.has_node("WeightLink"):
 				_signal_plate(plate, play_feedback)
 			plate.set_meta("down", down)
+			if plate.has_node("EchoStrip"):
+				plate.get_node("EchoStrip").set_pressed(down)
 			plate.get_node("Glow").self_modulate = ACTIVE_PLATE if down else plate.get_meta("idle_glow",GLOW_COLORS.Plate)
 			var p_art := plate.get_node("Art") as Sprite2D
 			p_art.texture = _plate_tex(down)

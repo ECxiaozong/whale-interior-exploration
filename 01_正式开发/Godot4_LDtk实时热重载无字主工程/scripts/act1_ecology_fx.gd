@@ -137,6 +137,7 @@ class DarkPocketNode extends Node2D:
 	var box_size := Vector2(96, 64)
 	var rehide := true
 	var open_side := ""
+	var reveal_strength := 1.0
 	var focus := 0.0
 	var illumination := 0.0
 	var discovered := false
@@ -175,8 +176,8 @@ class DarkPocketNode extends Node2D:
 		focus = lerpf(focus, weight, blend)
 		illumination = lerpf(illumination, 1.0 if discovered and not rehide else weight, blend)
 		if light != null:
-			light.energy = illumination * 1.15
-			light.enabled = illumination > 0.005
+			light.energy = illumination * reveal_strength * 1.15
+			light.enabled = illumination * reveal_strength > 0.005
 
 
 class SunbeamNode extends Node2D:

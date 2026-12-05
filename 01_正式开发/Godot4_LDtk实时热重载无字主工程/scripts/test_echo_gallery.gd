@@ -51,6 +51,9 @@ func run() -> void:
 			check(texture == grid.one_way_plank_texture(), "拉杆脚下的平台保持原样")
 	check(planks == 2, "检查两条单向台")
 	var m = props.EchoMimic[0]
+	var strip = props.Plate[1].get_node_or_null("EchoStrip")
+	check(not props.Plate[0].has_node("EchoStrip") and strip != null, "只有上层回声台带灯条")
+	var idle_blue: Color = strip.self_modulate if strip != null else Color.TRANSPARENT
 	await ticks(20)
 	check(m.shy and m.collision_layer == 16 and m._shy_alpha == 1.0, "隔墙同屏初遇")
 	p._respawn_at(Vector2(13.5,10) * 16)
@@ -65,6 +68,7 @@ func run() -> void:
 	# 替身单独压住上板不够，还需要下层的骨箱。
 	m.position = Vector2(23,4) * 16
 	await ticks(30)
+	check(strip != null and strip.self_modulate.g > idle_blue.g, "回声台受压时灯条更亮")
 	check(props.Plate[1].get_meta("down", false) and props.Gate[0].visible, "未推箱不能只靠上板开闸")
 	# 即使在同一条走道，箱子也能隔开视线。绕到箱子另一边就会躲藏。
 	p._respawn_at(Vector2(4,12) * 16)
