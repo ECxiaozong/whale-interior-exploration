@@ -143,6 +143,15 @@ class ShyGateNode extends StaticBody2D:
 			canvas.draw_rect(Rect2(origin + Vector2(x, box_size.y - 1), Vector2(width, 1)), color)
 
 class EchoMimicNode extends CharacterBody2D:
+	const ECHO_CYAN := Color("#46f0ff")
+	const SHY_PINK := Color("#ff52a8")
+	const SCATTER_SECONDS := 0.45
+	const GAZE_SECONDS := 0.35
+	const REVEAL_SECONDS := 0.55
+	const EYE_OFFSET := Vector2(0, -9)
+	const EYE_PIXELS := ["..###..", ".#+++#.", "#+++++#", ".#+++#.", "..###.."]
+	const BLOCK_SPARK := ["..#..", ".#.#.", "#.+.#", ".#.#.", "..#.."]
+
 	var invert_x := false
 	var shy := false
 	var shy_occlusion := false
@@ -155,6 +164,14 @@ class EchoMimicNode extends CharacterBody2D:
 	var _last_shot_seq := 0
 	var _pulse := 0.0
 	var _facing := 1
+	var _sight_blocked := false
+	var _last_block_pos := Vector2.INF
+	var _block_flash_pos := Vector2.INF
+	var _scatter_origin := Vector2.ZERO
+	var _gaze_origin := Vector2.ZERO
+	var _scatter_remaining := 0.0
+	var _gaze_remaining := 0.0
+	var _reveal_remaining := 0.0
 
 	func configure(hero: Node2D, owner_room: Node2D, mirror_x := false, is_shy := false, allow_cover := false) -> void:
 		_player = hero
@@ -185,7 +202,7 @@ class EchoMimicNode extends CharacterBody2D:
 		_light = PointLight2D.new()
 		_light.texture = Atmosphere.light_texture()
 		_light.texture_scale = 2.25 if shy else 0.75
-		_light.color = Color("#46f0ff")
+		_light.color = ECHO_CYAN
 		_light.energy = 0.0 if shy else 0.52
 		_light.blend_mode = Light2D.BLEND_MODE_ADD
 		_light.position = Vector2(0, -8)
@@ -205,7 +222,11 @@ class EchoMimicNode extends CharacterBody2D:
 		var body := Rect2(position - Vector2(8, 16), Vector2(16, 16))
 		return Rect2(origin, REGION).intersects(body)
 
+	func _hero_eye() -> Vector2:
+		return _player.body_rect().get_center() + Vector2.UP * 2
+
 	func in_sight() -> bool:
+		_sight_blocked = false
 		if shy and not shy_occlusion:
 			return _shares_region()
 		# 遮挡谜题按眼睛间射线判定。实墙、箱子和实体方块挡视线。
@@ -215,10 +236,8 @@ class EchoMimicNode extends CharacterBody2D:
 			var normal_view: Rect2 = main_scene.camera_world_rect(true)
 			if not normal_view.grow(6.0).has_point(global_position) and global_position.distance_to(_player.global_position) >= 220.0:
 				return false
-		var eye := global_position + Vector2.UP * 9
-		var hero_eye: Vector2 = _player.body_rect().get_center() + Vector2.UP * 2
 		var ignored: Array[RID] = [get_rid(), (_player as PhysicsBody2D).get_rid()]
-		var ray := PhysicsRayQueryParameters2D.create(eye, hero_eye, 1, ignored)
+		var ray := PhysicsRayQueryParameters2D.create(global_position + EYE_OFFSET, _hero_eye(), 1, ignored)
 		ray.hit_from_inside = true
 		var space := get_world_2d().direct_space_state
 		var hit := space.intersect_ray(ray)
@@ -226,9 +245,19 @@ class EchoMimicNode extends CharacterBody2D:
 			ignored.append(hit.rid)
 			ray.exclude = ignored
 			hit = space.intersect_ray(ray)
-		return hit.is_empty()
+		_sight_blocked = not hit.is_empty()
+		if _sight_blocked:
+			_last_block_pos = hit.position
+		return not _sight_blocked
 
 	func _conceal(dt: float) -> void:
+		if collision_layer != 0:
+			_reveal_remaining = 0.0
+			_scatter_origin = global_position + EYE_OFFSET
+			_scatter_remaining = SCATTER_SECONDS
+			if shy_occlusion:
+				_gaze_origin = _hero_eye()
+				_gaze_remaining = GAZE_SECONDS
 		_shy_alpha = move_toward(_shy_alpha, 0.0, dt * 6.0) if shy_occlusion else 0.0
 		_sprite.modulate.a = 0.90 * _shy_alpha
 		_light.energy = 0.95 * _shy_alpha
@@ -242,9 +271,14 @@ class EchoMimicNode extends CharacterBody2D:
 	func _physics_process(dt: float) -> void:
 		if not is_instance_valid(_player):
 			return
+		_scatter_remaining = maxf(0.0, _scatter_remaining - dt)
+		_gaze_remaining = maxf(0.0, _gaze_remaining - dt)
+		_reveal_remaining = maxf(0.0, _reveal_remaining - dt)
 		if shy and in_sight():
 			_conceal(dt)
 			return
+		if shy and shy_occlusion and collision_layer == 0 and _sight_blocked:
+			_start_cover_reveal()
 		_shy_alpha = move_toward(_shy_alpha, 1.0, dt * 6.0)
 		collision_layer = 16
 		_sprite.modulate.a = 0.90 * _shy_alpha
@@ -298,12 +332,91 @@ class EchoMimicNode extends CharacterBody2D:
 		_pulse = maxf(0.0, _pulse - dt * 3.0)
 		if _light != null:
 			var base_e := 0.95 if shy else 0.48
-			_light.energy = (base_e + _pulse * 0.55) * _shy_alpha
+			var reveal_glow := 0.30 * (_reveal_remaining / REVEAL_SECONDS)
+			_light.energy = (base_e + _pulse * 0.55 + reveal_glow) * _shy_alpha
 		queue_redraw()
 
+	func _start_cover_reveal() -> void:
+		_scatter_remaining = 0.0
+		_gaze_remaining = 0.0
+		_reveal_remaining = REVEAL_SECONDS
+		_block_flash_pos = Vector2.INF
+		var main_scene := get_tree().current_scene
+		if main_scene != null and main_scene.has_method("camera_world_rect"):
+			var view: Rect2 = main_scene.camera_world_rect()
+			if view.grow(8.0).has_point(_last_block_pos):
+				# 保留现身当帧的交点，避免之后的射线更新拖动星光。
+				_block_flash_pos = _last_block_pos
+
 	func _draw() -> void:
-		if _shy_alpha < 0.05:
-			return
 		var t := Time.get_ticks_msec() * 0.001
-		var r := 8.0 + sin(t * 4.0) * 1.2 + _pulse * 7.0
-		draw_arc(Vector2(0, -7), r, 0.0, TAU, 18, Color(0.45, 0.96, 1.0, (0.35 + _pulse * 0.45) * _shy_alpha), 1.0)
+		var reveal := _reveal_remaining / REVEAL_SECONDS
+		if _shy_alpha >= 0.05:
+			var radius := 8.0 + sin(t * 4.0) * 1.2 + _pulse * 7.0 + reveal * 3.0
+			var ring := Color(ECHO_CYAN, (0.35 + _pulse * 0.45 + reveal * 0.18) * _shy_alpha)
+			for i in 20:
+				var offset := Vector2.from_angle(TAU * i / 20.0) * radius
+				_draw_pixel(Vector2(0, -7) + offset, ring)
+		if shy and shy_occlusion and collision_layer == 0 and is_instance_valid(_player):
+			_draw_hidden_hint(t)
+		if _scatter_remaining > 0.0:
+			_draw_transition_particles(to_local(_scatter_origin), _scatter_remaining / SCATTER_SECONDS, false)
+		if _gaze_remaining > 0.0:
+			_draw_gaze_hint()
+		if reveal > 0.0:
+			_draw_transition_particles(EYE_OFFSET, reveal, true)
+			if _block_flash_pos.is_finite():
+				_draw_block_flash(to_local(_block_flash_pos), reveal)
+
+	func _draw_pixel(at: Vector2, color: Color, size := 1.0) -> void:
+		draw_rect(Rect2(at.round(), Vector2.ONE * size), color)
+
+	func _draw_hidden_hint(t: float) -> void:
+		var breath := 0.5 + 0.5 * sin(t * 2.8)
+		var trace := Color(ECHO_CYAN, lerpf(0.19, 0.34, breath))
+		for x in range(-6, 7, 4):
+			_draw_pixel(Vector2(x, -15), trace)
+			_draw_pixel(Vector2(x, -1), trace)
+		for side in [-1, 1]:
+			for y in [-12, -8, -4]:
+				_draw_pixel(Vector2(side * 8, y), trace)
+			_draw_pixel(Vector2(side * 7, -14), trace)
+			_draw_pixel(Vector2(side * 7, -2), trace)
+		var eye_origin := Vector2(-3, -22)
+		var eye_center := eye_origin + Vector2(3, 2)
+		var look := (to_local(_hero_eye()) - eye_center).normalized().round()
+		var rim := Color(ECHO_CYAN, lerpf(0.65, 0.84, breath))
+		var eye_fill := Color("#133749")
+		for y in 5:
+			for x in 7:
+				var pixel: String = EYE_PIXELS[y][x]
+				if pixel != ".":
+					_draw_pixel(eye_origin + Vector2(x, y), rim if pixel == "#" else eye_fill)
+		_draw_pixel(eye_center + look, SHY_PINK)
+
+	func _draw_transition_particles(center: Vector2, remaining: float, gathering: bool) -> void:
+		var travel := remaining if gathering else 1.0 - remaining * remaining
+		var opacity := sin(PI * remaining) * 0.85 if gathering else remaining * 0.90
+		for i in 8:
+			var dir := Vector2.from_angle(TAU * (i + 0.25) / 8.0)
+			var radius := 3.0 + travel * (8.0 + float(i % 3) * 3.0)
+			var color := ECHO_CYAN if gathering or i % 2 == 0 else SHY_PINK
+			_draw_pixel(center + dir * radius, Color(color, opacity), 2.0 if i % 4 == 0 else 1.0)
+
+	func _draw_gaze_hint() -> void:
+		var from := to_local(_gaze_origin)
+		var toward := to_local(_scatter_origin) - from
+		var length := toward.length()
+		var step := toward.normalized() * 5.0
+		var fade := _gaze_remaining / GAZE_SECONDS
+		var color := Color(SHY_PINK, 0.65 * fade * fade)
+		for i in range(1, floori((length - 3.0) / 5.0) + 1):
+			_draw_pixel(from + step * i, color)
+
+	func _draw_block_flash(center: Vector2, fade: float) -> void:
+		for y in 5:
+			for x in 5:
+				var pixel: String = BLOCK_SPARK[y][x]
+				if pixel != ".":
+					var alpha := fade if pixel == "+" else fade * 0.78
+					_draw_pixel(center + Vector2(x - 2, y - 2), Color(ECHO_CYAN, alpha))

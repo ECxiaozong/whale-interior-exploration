@@ -59,6 +59,8 @@ func run() -> void:
 	check(hit.get("collider") == game.room.by_kind.Crate[0], "复现站位必须确实被箱顶遮挡")
 	check(m.in_sight() and m._shy_alpha == 0 and m._light.energy == 0 and m.collision_layer == 0,
 		"同区即使隔箱也须当帧熄光、消失、停用碰撞")
+	check(m._scatter_remaining > 0.4 and m._gaze_remaining == 0 and m._reveal_remaining == 0,
+		"切屏害羞仅短暂散出像素，不提示视线或遮挡")
 	var high_plate = game.room.by_kind.Plate[0]
 	m.position = Vector2(high_plate.position.x, 128)
 	await ticks(3)
@@ -75,6 +77,8 @@ func run() -> void:
 	p._respawn_at(Vector2(620,208))
 	await ticks(20)
 	check(m.collision_layer == 0 and m._light.energy == 0, "走到同侧无遮挡应躲藏")
+	await ticks(10)
+	check(m._scatter_remaining == 0, "持续同屏隐藏时粒子应散尽，不重复触发")
 	p.mimic_jump_seq += 1
 	p.mimic_shot_seq += 1
 	await ticks(3)

@@ -58,13 +58,25 @@ func run() -> void:
 	check(m.shy and m.collision_layer == 16 and m._shy_alpha == 1.0, "隔墙同屏初遇")
 	p._respawn_at(Vector2(13.5,10) * 16)
 	m.position = Vector2(12,6) * 16
-	await ticks(20)
+	await ticks(2)
+	check(m._scatter_remaining > 0.4 and m._gaze_remaining > 0.3,
+		"直视消散当帧应触发惊散粒子与品红视线")
+	await ticks(18)
 	check(m.in_sight() and m.collision_layer == 0 and m._shy_alpha == 0, "虚框和薄骨架不挡视线")
 	await press("wr_right", 11)
 	check(not m.in_sight() and m.collision_layer == 16 and m.position.x > 12 * 16,
 		"实体遮板隔开视线，替身恢复模仿")
+	var flash_on_cover := false
+	for cover in props.ToggleBlock:
+		if cover.is_solid:
+			var surface := Rect2(cover.global_position - cover.box_size * 0.5, cover.box_size).grow(0.1)
+			flash_on_cover = surface.has_point(m._last_block_pos) and surface.has_point(m._block_flash_pos)
+			if flash_on_cover:
+				break
+	check(m._reveal_remaining > 0 and flash_on_cover, "遮板交点须触发现身星光")
 	await press("wr_left", 11)
 	check(m.in_sight() and m.collision_layer == 0, "反拨后重新躲藏")
+	check(m._reveal_remaining == 0, "遮挡解除时应撤下现身星光")
 	# 替身单独压住上板不够，还需要下层的骨箱。
 	m.position = Vector2(23,4) * 16
 	await ticks(30)
