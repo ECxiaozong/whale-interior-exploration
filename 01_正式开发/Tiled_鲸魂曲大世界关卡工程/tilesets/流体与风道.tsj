@@ -9,7 +9,7 @@
   "tilecount": 10,
   "imagewidth": 80,
   "imageheight": 32,
-  "image": "../assets/fluid_water_acid_sheet.png",
+  "image": "../assets/godot_fluid_preview.png",
   "margin": 0,
   "spacing": 0,
   "tiles": [
@@ -130,12 +130,6 @@
           "type": "string",
           "value": "上升风"
         }
-      ],
-      "animation": [
-        {
-          "tileid": 4,
-          "duration": 1000
-        }
       ]
     },
     {
@@ -152,12 +146,6 @@
           "name": "说明",
           "type": "string",
           "value": "向右风"
-        }
-      ],
-      "animation": [
-        {
-          "tileid": 4,
-          "duration": 1000
         }
       ]
     },
@@ -176,12 +164,6 @@
           "type": "string",
           "value": "镜面水"
         }
-      ],
-      "animation": [
-        {
-          "tileid": 3,
-          "duration": 1000
-        }
       ]
     },
     {
@@ -198,6 +180,176 @@
           "name": "说明",
           "type": "string",
           "value": "胃酸"
+        }
+      ]
+    }
+  ],
+  "wangsets": [
+    {
+      "name": "清水",
+      "type": "mixed",
+      "tile": 0,
+      "colors": [
+        {
+          "name": "清水",
+          "color": "#5cb9f1",
+          "probability": 1,
+          "tile": 0
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 0,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "胃酸",
+      "type": "mixed",
+      "tile": 5,
+      "colors": [
+        {
+          "name": "胃酸",
+          "color": "#a7ca68",
+          "probability": 1,
+          "tile": 5
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 5,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "上升风",
+      "type": "mixed",
+      "tile": 1,
+      "colors": [
+        {
+          "name": "上升风",
+          "color": "#d4e8ff",
+          "probability": 1,
+          "tile": 1
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 1,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "向左风",
+      "type": "mixed",
+      "tile": 2,
+      "colors": [
+        {
+          "name": "向左风",
+          "color": "#b9ddff",
+          "probability": 1,
+          "tile": 2
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 2,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "向右风",
+      "type": "mixed",
+      "tile": 3,
+      "colors": [
+        {
+          "name": "向右风",
+          "color": "#8fbded",
+          "probability": 1,
+          "tile": 3
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 3,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "镜面水",
+      "type": "mixed",
+      "tile": 8,
+      "colors": [
+        {
+          "name": "镜面水",
+          "color": "#89b1da",
+          "probability": 1,
+          "tile": 8
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 8,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
         }
       ]
     }

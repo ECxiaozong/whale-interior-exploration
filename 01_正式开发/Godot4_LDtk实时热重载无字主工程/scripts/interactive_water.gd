@@ -273,7 +273,9 @@ func _physics_process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var t := Time.get_ticks_msec() * 0.001
+	draw_water_at(Time.get_ticks_msec() * 0.001)
+
+func draw_water_at(t: float) -> void:
 	for p in _pools:
 		var rect: Rect2 = p.rect
 		var pal: Dictionary = PALETTES[p.kind]

@@ -53,8 +53,9 @@ def validate_sets(path, project):
     check(set(build.SETS) <= {p.stem for p in (path/"tilesets").glob("*.tsj")}, "缺少公共瓦片集")
     for i,(name,art) in enumerate(zip(build.SETS,build.ATLAS)):
         ts = read(path/"tilesets"/(name+".tsj"))
-        image = path/"assets"/Path(art).name
-        check(image.read_bytes()==(build.ART/art).read_bytes(), f"{image.name} 与权威图集不同")
+        original = path/"assets"/Path(art).name
+        check(original.read_bytes()==(build.ART/art).read_bytes(), f"{original.name} 与权威图集不同")
+        image = path/"assets"/build.PREVIEW_ATLAS[i] if i<2 else original
         with Image.open(image) as im:
             w,h = im.size
             im.verify()
@@ -73,41 +74,81 @@ def validate_sets(path, project):
                 check(len(anim)==1 and anim[0]["tileid"] in tiles and anim[0]["duration"]>0, "单帧引用有误")
                 frame=anim[0]["tileid"]
                 check(frame!=slot and "animation" not in tiles[frame], "画面引用出现嵌套或循环")
-            stamps[gid]=frame
+            stamps[gid]=build.FLUID_SLOTS[slot][2] if i==1 else frame
             if i<2:
                 key,labels = (("terrain_kind",build.WALL),("fluid_kind",build.FLUID))[i]
                 kind=p[key][1]
                 check(p[key][0]=="int" and 1<=kind<=len(labels) and labels[kind-1]==t["class"], f"{name} 材质有误")
                 materials[gid]=kind
         if i==0:
-            check(len(ts["wangsets"])==6, "墙面应有六种地形笔刷")
-            for kind,ws in enumerate(ts["wangsets"],1):
+            check([ws["name"] for ws in ts["wangsets"]]==[*build.WALL[:6],build.WALL[7],build.WALL[6]],
+                  "墙面地形笔刷清单有误")
+            for ws in ts["wangsets"]:
+                kind = build.WALL.index(ws["name"]) + 1
                 subset(ws,dict(name=build.WALL[kind-1],type="mixed"),"地形笔刷")
                 check(len(ws["colors"])==1 and ws["colors"][0]["name"]==ws["name"],"笔刷颜色名称有误")
-                masks={r["tileRectsIds"][0][0]:[int(r["pattern"][n]==kind) for n in (1,2,5,8,7,6,3,0)]
-                       for r in groups[kind-1]["rules"]}
+                if kind<=4:
+                    masks={r["tileRectsIds"][0][0]:[int(r["pattern"][n]==kind) for n in build.OFFSETS]
+                           for r in groups[kind-1]["rules"]}
                 marked=set()
                 patterns=set()
                 for t in ws["wangtiles"]:
                     gid=1+t["tileid"]
                     check(gid not in marked and materials[gid]==kind,"笔刷瓦片材质有误")
-                    check(t["wangid"]==masks.get(stamps[gid],[1]*8),"瓦片八方向接边掩码有误")
+                    if kind>4:
+                        check(stamps[gid]==t["tileid"],"特殊材质必须直接显示自己的预览图块")
+                    else:
+                        check(t["wangid"]==masks.get(stamps[gid]),"瓦片八方向接边掩码有误")
                     marked.add(gid)
                     patterns.add(tuple(t["wangid"]))
-                expected={1+i for i,t in tiles.items() if t["class"]==ws["name"]}
+                expected={1+i for i,t in tiles.items()
+                          if t["class"]==ws["name"] and (kind>4 or stamps[1+i] in masks)}
                 check(marked==expected and 1+ws["tile"] in marked and 1+ws["colors"][0]["tile"] in marked,
                       "笔刷覆盖或图标有误")
                 if kind<=4:
-                    check(len(patterns)==47,"基础墙面未覆盖全部 47 种接边")
+                    check(len(marked)==len(patterns)==47,"基础墙面应为每种接边保留一块砖")
+                if kind==5:
+                    check(patterns=={(1,)*8,(0,0,1,0,0,0,0,0),(0,0,0,0,0,0,1,0),(0,0,1,0,0,0,1,0)},
+                          "上沿单向骨台缺少水平接边形态")
+                if kind in (6,7,8):
+                    check((1,)*8 in patterns, "特殊材质笔刷缺少完整图块")
+                    check(len(patterns)==(5 if kind==6 else 1), "特殊材质接边形态数量有误")
+            with Image.open(image) as atlas:
+                def plank_stamp(slot):
+                    x, y = slot % ts["columns"] * 16, slot // ts["columns"] * 16
+                    return atlas.crop((x, y, x+16, y+16))
+                upper = plank_stamp(ts["wangsets"][4]["tile"])
+                lower = plank_stamp(build.LOW_PLANK_SLOT)
+                check(upper.getbbox()==(0,0,16,7) and lower.getbbox()==(0,9,16,16)
+                      and upper.crop((0,0,16,7)).tobytes()==lower.crop((0,9,16,16)).tobytes(),
+                      "上沿和下沿单向骨台应使用同一段像素，垂直相差 9px")
+                check(all(plank_stamp(slot).tobytes()==upper.tobytes() for slot,t in tiles.items()
+                          if t["class"]==build.WALL[4]), "上沿单向骨台接边图块的像素不一致")
+        if i==1:
+            check([ws["name"] for ws in ts["wangsets"]]==list(build.FLUID),"流体笔刷清单有误")
+            samples = set()
+            with Image.open(image) as atlas:
+                for kind, ws in enumerate(ts["wangsets"],1):
+                    slot = ws["tile"]
+                    check(materials[build.FIRST[i]+slot]==kind and "animation" not in tiles[slot]
+                          and ws["wangtiles"]==[dict(tileid=slot,wangid=[1]*8)],
+                          "流体笔刷必须显示自己的完整图块")
+                    x,y = slot % ts["columns"] * 16,slot // ts["columns"] * 16
+                    samples.add(atlas.crop((x,y,x+16,y+16)).tobytes())
+            check(len(samples)==len(build.FLUID),"不同流体共用了同一张预览图")
     return materials,stamps
 
 
 def validate_editor(path):
     from sprite_tiles import CREATURES, EFFECTS, HEROES
     project=read(path/build.PROJECT)
-    subset(project,dict(folders=build.PROJECT_FOLDERS,extensionsPath="",automappingRulesFile=""),"Tiled 项目")
+    subset(project,dict(folders=build.PROJECT_FOLDERS,extensionsPath=build.EXTENSIONS,automappingRulesFile=""),"Tiled 项目")
     classes={t["name"]:t for t in project["propertyTypes"]}
-    check(set(classes)==set(build.NAMES.values()),"项目自定义类不完整")
+    expected = set(build.OBJECT_LABELS) | set(build.OBJECT_LABELS.values()) | set(build.OBJECT_NAME_ALIASES)
+    check(set(classes)==expected and len(project["propertyTypes"])==len(expected),"项目机关类型配色不完整")
+    for kind, label in build.OBJECT_LABELS.items():
+        color = build.OBJECT_COLORS.get(kind,"#94cfc4")
+        check(classes[kind]["color"]==classes[label]["color"]==color, kind+"中英文类型配色不同")
     for _,src,_ in (*HEROES,*CREATURES,*EFFECTS):
         check((path/"assets"/src.name).read_bytes()==(build.ROOT/src).read_bytes(),f"{src} 与源文件不同")
     visual=set()
@@ -148,14 +189,14 @@ def validate_editor(path):
     return visual
 
 
-def validate_terrain(rid, data, w, h, materials, stamps, rules):
+def validate_terrain(rid, data, w, h, materials, rules_by_gid):
     check(all(type(n) is int and (n==0 or 0<n<257 and n in materials) for n in data),rid+" 地形 GID 无效")
     grid=[materials[n] if n else 0 for n in data]
     for i,gid in enumerate(data):
         if gid:
             kind=grid[i]
             x,y=i%w,i//w
-            pattern=rules[kind,stamps[gid]]
+            pattern=rules_by_gid[gid]
             for j,value in enumerate(pattern):
                 nx,ny=x+j%3-1,y+j//3-1
                 same=0<=nx<w and 0<=ny<h and grid[ny*w+nx]==kind
@@ -279,7 +320,11 @@ def validate(path, strict_open=False):
     materials,stamps = validate_sets(path,project)
     visual=validate_editor(path)
     terrain=next(l for l in project["defs"]["layers"] if l["identifier"]=="Terrain")
-    rules={(k,r["tileRectsIds"][0][0]):r["pattern"] for k,g in enumerate(terrain["autoRuleGroups"],1) for r in g["rules"]}
+    groups = terrain["autoRuleGroups"]
+    rules={(k,r["tileRectsIds"][0][0]):r["pattern"] for k,g in enumerate(groups,1) for r in g["rules"]}
+    # 旧关卡仍按旧邻格规则重建，骨台贴图可以独立换成正片。
+    _, legacy_slots = build.wall_set(groups, levels)
+    rules_by_gid = {build.FIRST[0]+slot: rules[key] for key,slot in legacy_slots.items()}
     world_path = path / build.WORLD_REL
     world = read(world_path)
     subset(world,dict(type="world",onlyShowAdjacentMaps=False),"世界")
@@ -354,7 +399,7 @@ def validate(path, strict_open=False):
             check(len(data)==len(src["intGridCsv"])==w*h//256,rid+" 格子数不符")
             if key=="Terrain":
                 original_grids[rid]=src["intGridCsv"]
-                cells[rid]=validate_terrain(rid,data,w//16,h//16,materials,stamps,rules)
+                cells[rid]=validate_terrain(rid,data,w//16,h//16,materials,rules_by_gid)
                 continue
             original={tuple(t["px"]):t for t in src["autoLayerTiles"]}
             for j,(raw,kind) in enumerate(zip(data,src["intGridCsv"])):

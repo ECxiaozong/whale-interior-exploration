@@ -2,7 +2,7 @@
   "type": "template",
   "object": {
     "id": 1,
-    "height": 2,
+    "height": 10,
     "name": "悬骨承盘",
     "properties": [
       {
@@ -27,6 +27,11 @@
     "width": 48,
     "x": 0,
     "y": 0,
-    "class": "Plate"
+    "class": "Plate",
+    "gid": 3
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
   }
 }

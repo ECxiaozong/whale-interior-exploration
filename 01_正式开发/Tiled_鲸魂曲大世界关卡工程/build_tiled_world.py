@@ -18,15 +18,39 @@ LDTK = ROOT / "99_历史归档与废弃原型/LDtk_鲸魂曲大世界关卡工�
 ART = ROOT / "02_权威美术与音频资产/场景瓦片与视差背景包"
 BLUEPRINT = ROOT / "04_策划文档与会议纪要/完整关卡策划蓝图/rooms_blueprint.json"
 ATLAS = ("tilesets/wall_2x2_autotile_sheet.png", "tilesets/fluid_water_acid_sheet.png", "props/props_sheet.png")
+PREVIEW_ATLAS = ("godot_wall_preview.png", "godot_fluid_preview.png")
 SETS = ("墙面2x2材质", "流体与风道", "机关道具", "主角与形态参考", "NPC与Boss精灵", "主角像素帧", "NPC与Boss图集", "特效与UI图标")
 WALL = ("硬骨墙", "脆岩", "柔肉", "黏液", "单向骨台", "封口门牙", "不碎光滑硬壁", "下沿单向骨台")
 LOW_PLANK_SLOT = 198
 SMOOTH_WALL_SLOT = 199  # 手绘瓦片，固定 GID 200；不参加 LDtk 六套自动接边。
 FLUID = ("清水", "胃酸", "上升风", "向左风", "向右风", "镜面水")
+FLUID_SLOTS = ((0,1,0),(1,3,1),(2,4,2),(3,5,3),(4,1,4),(5,2,5),
+               (6,3,4),(7,5,4),(8,6,3),(9,2,9))
 NAMES = dict(Spawn="出生点", ExitDoor="出口", Crate="骨箱", Plate="压力板", Gate="闸门",
              Orange="橘子", Altar="祭坛", Spike="尖刺", HeavyAnchor="重锚", Spirit="动物灵",
              AbyssalEye="深渊巨眼", WhaleGhostTrigger="鲸魂触发", HoldoutGate="断后门",
              MirrorBridge="镜中桥", PurpleCandle="紫烛", Salt="盐块", AcidRaft="酸液浮台")
+OBJECT_LABELS = NAMES | dict(
+    SpecialOrange="奇异橘子", DecorProp="装饰与补充物", LoosePlug="弹性骨栓", ElectricJelly="发光水母",
+    AnglerLure="垂吊鮟鱇灯", GazeEye="凝视深渊眼", ShyGate="离屏害羞门", EchoMimic="镜像替身灵",
+    ToggleSwitch="交替开关", ToggleBlock="交替方块", RollingUrchin="滚动海胆", DarkPocket="暗线黑幕区",
+    Sunbeam="丁达尔光柱", DesignNote="设计备注", KeyChest="钥匙宝箱", KeyDoor="钥匙锁门",
+    Act2Solid="实体地形", Act2AcidPool="胃酸池", Act2PhaseBlock="相位墙", Act2Platform="移动平台",
+    Act2Control="胃袋控制件", Act2AcidDrop="胃酸滴", Act2PhaseLever="相位拉杆",
+)
+OBJECT_NAME_ALIASES = {"设计便签":"DesignNote","备注占位":"DesignNote","宝箱":"KeyChest","钥匙门":"KeyDoor"}
+OBJECT_COLORS = {
+    "Spawn":"#a9b9cb", "ExitDoor":"#7eafff", "Crate":"#75d5e9", "Plate":"#ffd36d",
+    "Gate":"#ff8975", "HoldoutGate":"#ff8975", "ShyGate":"#ff8975", "KeyDoor":"#ff8975",
+    "ToggleSwitch":"#c4a1ff", "Act2PhaseLever":"#c4a1ff", "Act2Control":"#c4a1ff",
+    "ToggleBlock":"#859cff", "Act2PhaseBlock":"#859cff", "Act2Platform":"#6ecce9",
+    "Orange":"#ffaa63", "SpecialOrange":"#e692ff", "Altar":"#ffe1a2", "KeyChest":"#ffd36d",
+    "PurpleCandle":"#dc8bff", "AnglerLure":"#80e6d6", "Sunbeam":"#a3e7f6", "DarkPocket":"#aa9cd4",
+    "Spike":"#ff7e7e", "RollingUrchin":"#ff7e7e", "ElectricJelly":"#e988fa",
+    "Act2AcidPool":"#b9e66f", "Act2AcidDrop":"#b9e66f", "AcidRaft":"#83dca6",
+    "GazeEye":"#e797ae", "AbyssalEye":"#e797ae", "EchoMimic":"#91c8ff",
+    "DecorProp":"#81baab", "DesignNote":"#c9b0dc",
+}
 IDS = tuple(f"R{i:02}" for i in range(1, 31)) + ("SEA",)
 ACT_DIRS = (
     ("01_第一幕_口腔", tuple(f"R{i:02}" for i in range(1, 5))),
@@ -55,7 +79,8 @@ VERSION = dict(version="1.10", tiledversion="1.12.2")
 FIRST = (1, 257, 513, 769, 897, 1025, 1281, 1537)
 PROJECT = "whale_requiem.tiled-project"
 PALETTE = "搭图工具箱"
-AUTHORED_TEMPLATE_DIRS = (PALETTE, "常用预设模板")
+EXTENSIONS = "extensions"
+AUTHORED_DIRS = (PALETTE, "常用预设模板", EXTENSIONS)
 PROJECT_FOLDERS = [PALETTE, "正式关卡", "示例", "tilesets", "assets"]
 REFS = [dict(firstgid=n, source=f"../../../tilesets/{s}.tsj") for n, s in zip(FIRST, SETS)]
 OFFSETS = (1, 2, 5, 8, 7, 6, 3, 0)  # 王氏瓦片从上边起顺时针八个位置
@@ -104,13 +129,14 @@ def tile_meta(slot, name, code, kind, description, art):
 
 def lower_plank_tile():
     tile = tile_meta(LOW_PLANK_SLOT, WALL[7], "terrain_kind", 8,
-                     "位于格子下沿的单向骨台，可从下方跳穿，不遮挡害羞鬼视线", 3)
+                     "位于格子下沿的单向骨台，可从下方跳穿，不遮挡害羞鬼视线", LOW_PLANK_SLOT)
     tile["properties"].append(prop("kind", "单向骨台_下"))
     return tile
 
 
 def wall_set(groups, levels):
     sheet = base_set(0)
+    sheet["image"] = "../assets/" + PREVIEW_ATLAS[0]
     masks = {}
     for kind, group in enumerate(groups, 1):
         for rule in group["rules"]:
@@ -139,31 +165,46 @@ def wall_set(groups, levels):
     for slot in sorted(set(range(sheet["tilecount"])) - occupied):
         x, y = slot % 20, slot // 20
         kind = ((1, 3), (2, 4))[y//5][x//10]
-        lookup[kind, slot] = slot
-        masks[kind, slot] = [1]*8
+        # 保留旧地图存过的 GID，但不让面板余位参与地形接边。
+        sheet["tiles"].append(tile_meta(
+            slot, WALL[kind-1], "terrain_kind", kind, "兼容旧地图的材质图块", slot))
     for kind, name in enumerate(WALL[:len(groups)], 1):
         tiles = []
         for (k, art), slot in sorted(lookup.items()):
             if k == kind:
-                sheet["tiles"].append(tile_meta(slot, name, "terrain_kind", kind, name+"的自动接边图块", art))
-                tiles.append(dict(tileid=slot, wangid=masks[k, art]))
+                sheet["tiles"].append(tile_meta(slot, name, "terrain_kind", kind, name+"的自动接边图块", slot))
+                wangid = masks[k, art]
+                if kind in (5, 6) and not any(wangid):
+                    # 保留原 GID，补出能在空白单格落笔的完整图块。
+                    wangid = [1]*8
+                tiles.append(dict(tileid=slot, wangid=wangid))
         icon = next((t["tileid"] for t in tiles if all(t["wangid"])), tiles[0]["tileid"])
         sheet["wangsets"].append(dict(name=name, type="mixed", tile=icon,
             colors=[dict(name=name, color=colors[kind-1], probability=1, tile=icon)], wangtiles=tiles))
     sheet["tiles"].append(lower_plank_tile())
+    sheet["wangsets"].append(dict(name=WALL[7], type="mixed", tile=LOW_PLANK_SLOT,
+        colors=[dict(name=WALL[7], color=colors[4], probability=1, tile=LOW_PLANK_SLOT)],
+        wangtiles=[dict(tileid=LOW_PLANK_SLOT, wangid=[1]*8)]))
     sheet["tiles"].append(tile_meta(SMOOTH_WALL_SLOT, WALL[6], "terrain_kind", 7,
-                                    "虾炮反冲五格，墙体不碎，章鱼无法吸附", 120))
+                                    "虾炮反冲五格，墙体不碎，章鱼无法吸附", SMOOTH_WALL_SLOT))
+    sheet["wangsets"].append(dict(name=WALL[6], type="mixed", tile=SMOOTH_WALL_SLOT,
+        colors=[dict(name=WALL[6], color="#96cce0", probability=1, tile=SMOOTH_WALL_SLOT)],
+        wangtiles=[dict(tileid=SMOOTH_WALL_SLOT, wangid=[1]*8)]))
     sheet["tiles"].sort(key=lambda t:t["id"])
     return sheet, lookup
 
 
 def fluid_set():
     sheet = base_set(1)
-    # 每项为（格子编号、玩法材质、原图编号）。共用原画的格子独立携带材质。
-    slots = [(0,1,0),(1,3,1),(2,4,2),(3,5,3),(4,1,4),(5,2,5),
-             (6,3,4),(7,5,4),(8,6,3),(9,2,9)]
-    sheet["tiles"] = [tile_meta(i, FLUID[k-1], "fluid_kind", k, FLUID[k-1], a) for i,k,a in slots]
-    return sheet, {(k,a):i for i,k,a in slots}
+    sheet["image"] = "../assets/" + PREVIEW_ATLAS[1]
+    sheet["tiles"] = [tile_meta(i, FLUID[k-1], "fluid_kind", k, FLUID[k-1], i) for i,k,_ in FLUID_SLOTS]
+    sheet["wangsets"] = []
+    for kind, (name, color) in enumerate(zip(FLUID, ("#5cb9f1","#a7ca68","#d4e8ff","#b9ddff","#8fbded","#89b1da")), 1):
+        slot = next(index for index, material, _ in FLUID_SLOTS if material == kind)
+        sheet["wangsets"].append(dict(name=name, type="mixed", tile=slot,
+            colors=[dict(name=name, color=color, probability=1, tile=slot)],
+            wangtiles=[dict(tileid=slot, wangid=[1]*8)]))
+    return sheet, {(k,a):i for i,k,a in FLUID_SLOTS}
 
 
 def props_set():
@@ -242,6 +283,7 @@ def make_map(level, lookups, ids):
 
 def editor_files(out, definitions):
     classes = []
+    members_by_kind = {}
     for idx,e in enumerate(definitions,1):
         kind = e["identifier"]
         label = NAMES[kind]
@@ -252,8 +294,8 @@ def editor_files(out, definitions):
             else:
                 value = f["defaultOverride"]["params"][0]
                 members.append(prop(f["identifier"], float(value) if f["__type"]=="Float" else value))
-        classes.append(dict(id=idx,name=label,type="class",color="#ff94cfc4",drawFill=False,
-                            useAs=["object"],members=members))
+        members_by_kind[kind] = members
+        classes.append(object_class(idx,label,kind,members))
         w,h = (16,48) if kind=="ExitDoor" else (14,4) if kind=="Plate" else (e["width"],e["height"])
         obj = dict(name=label,type=label,width=w,height=h,properties=members)
         template = dict(type="template",object=obj)
@@ -264,7 +306,18 @@ def editor_files(out, definitions):
             obj["gid"] = gid-ref["firstgid"]+1
         filename = "房间出口" if kind=="ExitDoor" else label
         write(out/"templates"/(filename+".tj"),template)
-    write(out/PROJECT,dict(folders=PROJECT_FOLDERS,extensionsPath="",automappingRulesFile="",propertyTypes=classes))
+    aliases = {kind:kind for kind in OBJECT_LABELS}
+    aliases.update({label:kind for kind,label in OBJECT_LABELS.items() if label not in NAMES.values()})
+    aliases.update(OBJECT_NAME_ALIASES)
+    for name,kind in aliases.items():
+        classes.append(object_class(len(classes)+1,name,kind,members_by_kind.get(kind,[])))
+    write(out/PROJECT,dict(folders=PROJECT_FOLDERS,extensionsPath=EXTENSIONS,automappingRulesFile="",propertyTypes=classes))
+
+
+def object_class(catalog_id, name, kind, members):
+    return dict(id=catalog_id,name=name,type="class",color=OBJECT_COLORS.get(kind,"#94cfc4"),
+                drawFill=kind not in ("Spawn","ExitDoor","DarkPocket","Sunbeam","DesignNote"),
+                useAs=["object"],members=members)
 
 
 def generate(out):
@@ -276,11 +329,16 @@ def generate(out):
         (out/name).mkdir(parents=True, exist_ok=True)
     for path in ATLAS:
         shutil.copyfile(ART/path, out/"assets"/Path(path).name)
+    if out.resolve() != HERE:
+        for name in PREVIEW_ATLAS:
+            shutil.copyfile(HERE/"assets"/name, out/"assets"/name)
+        shutil.copytree(HERE/"assets/常用机关", out/"assets/常用机关", dirs_exist_ok=True)
+        shutil.copyfile(HERE/"tilesets/常用机关.tsj", out/"tilesets/常用机关.tsj")
     for _,path,_ in (*HEROES,*CREATURES,*EFFECTS):
         shutil.copyfile(ROOT/path,out/"assets"/path.name)
-    # 新模板和旧房引用的模板共用补充图集；导出时保留两者的相对路径。
+    # 导出时保留手写模板和项目扩展的相对路径。
     if out.resolve() != HERE:
-        for folder in AUTHORED_TEMPLATE_DIRS:
+        for folder in AUTHORED_DIRS:
             shutil.copytree(HERE / folder, out / folder, dirs_exist_ok=True,
                             ignore=shutil.ignore_patterns(".DS_Store"))
     editor_files(out,project["defs"]["entities"])
@@ -383,7 +441,7 @@ if __name__ == "__main__":
             stage = Path(tmp)
             generate(stage)
             for src in sorted(stage.rglob("*"), key=lambda p:(p.suffix==".world",p)):
-                if src.is_file() and src.relative_to(stage).parts[0] not in AUTHORED_TEMPLATE_DIRS:
+                if src.is_file() and src.relative_to(stage).parts[0] not in AUTHORED_DIRS:
                     dest = HERE/src.relative_to(stage)
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     if not dest.exists() or src.read_bytes()!=dest.read_bytes():

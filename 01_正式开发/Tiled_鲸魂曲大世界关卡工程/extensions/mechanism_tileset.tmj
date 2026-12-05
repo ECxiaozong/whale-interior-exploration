@@ -1,0 +1,10 @@
+{
+  "type": "map",
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "tilesets": [{"firstgid": 1, "source": "../tilesets/常用机关.tsj"}],
+  "layers": []
+}

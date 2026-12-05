@@ -1,0 +1,390 @@
+{
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "type": "tileset",
+  "name": "常用机关",
+  "columns": 0,
+  "objectalignment": "bottomleft",
+  "tileoffset": {
+    "x": 0,
+    "y": 5
+  },
+  "grid": {
+    "orientation": "orthogonal",
+    "width": 1,
+    "height": 1
+  },
+  "tilecount": 16,
+  "tilewidth": 48,
+  "tileheight": 85,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "../assets/常用机关/Plate-plain-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "plain"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "image": "../assets/常用机关/Plate-echo-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "image": "../assets/常用机关/Plate-linked-48x2.png",
+      "imagewidth": 48,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "image": "../assets/常用机关/Gate-bone-16x48.png",
+      "imagewidth": 16,
+      "imageheight": 53,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Gate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "bone"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 48
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "image": "../assets/常用机关/Gate-energy-16x48.png",
+      "imagewidth": 16,
+      "imageheight": 53,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Gate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "energy"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 48
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "image": "../assets/常用机关/Crate-hard_rough-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Crate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "hard_rough"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "image": "../assets/常用机关/Crate-soft_rough-32x32.png",
+      "imagewidth": 32,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Crate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "soft_rough"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "image": "../assets/常用机关/Crate-soft_smooth-32x64.png",
+      "imagewidth": 32,
+      "imageheight": 69,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Crate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "soft_smooth"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 64
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "image": "../assets/常用机关/ToggleSwitch-toggle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleSwitch"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "toggle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "image": "../assets/常用机关/ToggleSwitch-unlock-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleSwitch"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "unlock"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "image": "../assets/常用机关/Plate-linked-16x2.png",
+      "imagewidth": 16,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "image": "../assets/常用机关/Plate-linked-32x2.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "image": "../assets/常用机关/Plate-linked-40x4.png",
+      "imagewidth": 40,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "image": "../assets/常用机关/Plate-linked_echo-32x4.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked_echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "image": "../assets/常用机关/Gate-bone-16x32.png",
+      "imagewidth": 16,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Gate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "bone"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "image": "../assets/常用机关/Gate-bone-16x80.png",
+      "imagewidth": 16,
+      "imageheight": 85,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Gate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "bone"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 80
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 extends "res://scripts/world_room_format.gd"
 ## Convert Tiled's room-local rectangles and GIDs before the game sees a snapshot.
 const LAYER_NAMES := {"地形墙体": "Terrain", "流体与风道": "Fluids", "机关与实体": "Entities", "伪装假墙": "FakeWall"}
+const MECHANISM_TILESET := "常用机关.tsj"
 
 # A native Tiled save may retain only the displayed class on an object.
 const ENTITY_CLASSES := {
@@ -147,9 +148,12 @@ func tile_defaults(gid: int, binding: Dictionary) -> Dictionary:
 		return {}
 	for tile in doc.get("tiles", []):
 		if tile is Dictionary and tile.get("id") == local_id:
-			return {"width": tile.get("imagewidth", doc.get("tilewidth")),
+			var defaults := {"width": tile.get("imagewidth", doc.get("tilewidth")),
 				"height": tile.get("imageheight", doc.get("tileheight")),
 				"class": tile.get("type") if tile.get("type") else tile.get("class")}
+			if binding.path.get_file() == MECHANISM_TILESET:
+				defaults["body_height"] = properties(tile.get("properties")).get("body_height")
+			return defaults
 	if doc.has("image") and integer(doc.get("tilecount")) and local_id < doc.tilecount:
 		return {"width": doc.get("tilewidth"), "height": doc.get("tileheight")}
 	return {}
@@ -185,17 +189,26 @@ func expand_object(instance: Dictionary, cached: Dictionary) -> Dictionary:
 		if not integer(obj.gid) or obj.gid < 0 or obj.gid > 0xffffffff:
 			return {}
 		var gid := int(obj.gid) & 0x0fffffff
-		if gid > 0 and (not obj.has_all(["width", "height"]) or not (obj.get("type") or obj.get("class"))):
+		if gid > 0:
 			# An inherited gid belongs to the template. An explicit gid belongs to the map.
 			if instance.has("gid"):
 				binding = {}
 				for candidate in cached.sets:
 					if candidate.first <= gid and candidate.first > binding.get("first", 0):
 						binding = candidate
-			var defaults := tile_defaults(gid, binding)
-			obj.merge(defaults)
-			if not (obj.get("type") or obj.get("class")):
-				obj["class"] = defaults.get("class")
+			var mechanism: bool = not binding.is_empty() and binding.path.get_file() == MECHANISM_TILESET
+			if mechanism or not obj.has_all(["width", "height"]) or not (obj.get("type") or obj.get("class")):
+				var defaults := tile_defaults(gid, binding)
+				obj.merge(defaults)
+				if not (obj.get("type") or obj.get("class")):
+					obj["class"] = defaults.get("class")
+				if mechanism:
+					var body_height: Variant = defaults.get("body_height")
+					var art_height: Variant = defaults.get("height")
+					if not positive_dimension(body_height) or not positive_dimension(art_height) or not positive_dimension(obj.height):
+						return {}
+					# The common tile offset keeps the body's bottom on the native placement anchor.
+					obj.height = float(obj.height) * (float(body_height) / float(art_height))
 	return obj
 
 func convert_entities(objects: Variant, cached: Dictionary) -> Array:

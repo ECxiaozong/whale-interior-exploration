@@ -11,6 +11,9 @@ const BITS := [TileSet.CELL_NEIGHBOR_TOP_SIDE,TileSet.CELL_NEIGHBOR_TOP_RIGHT_CO
 	TileSet.CELL_NEIGHBOR_BOTTOM_SIDE,TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER,
 	TileSet.CELL_NEIGHBOR_LEFT_SIDE,TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER]
 const PANEL := [0,0,0,1,3,0,0,2,0]
+# The same atlas cells back the two Tiled plank stamps.
+const UPPER_PLANK_ATLAS := Vector2i(7, 4)
+const LOWER_PLANK_ATLAS := Vector2i(18, 9)
 static var atlas_masks := {}
 static var _core_textures := {}
 static var _brittle_tex: Array[ImageTexture] = []
@@ -54,26 +57,11 @@ static func one_way_plank_texture(bottom := false) -> ImageTexture:
 		return _oneway_low_tex
 	if not bottom and _oneway_tex != null:
 		return _oneway_tex
-	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var oy := 9 if bottom else 0
-	var rim := Color("#070c1a")
-	var hi := Color("#b8f0f4")
-	var mid := Color("#548cb8")
-	var dark := Color("#233d68")
-	var notch := Color("#132240")
-	var tooth := Color("#2c4c7a")
-	for x in 16:
-		# 5px 精雕古鲸肋骨桥：顶部亮釉骨脊 + 节段雕纹 + 下沿小骨榫（支持上半砖/下半砖）
-		img.set_pixel(x, oy + 0, hi if (x % 4 != 0) else mid)
-		img.set_pixel(x, oy + 1, mid if (x % 4 != 0) else dark)
-		img.set_pixel(x, oy + 2, dark if (x % 8 != 0) else notch)
-		img.set_pixel(x, oy + 3, notch if (x % 2 == 0) else dark)
-		img.set_pixel(x, oy + 4, rim)
-	for sx in [2, 3, 12, 13]:
-		img.set_pixel(sx, oy + 5, tooth if sx in [2, 12] else dark)
-		img.set_pixel(sx, oy + 6, rim)
-	var tex := ImageTexture.create_from_image(img)
+	var atlas := TILESET.get_source(0) as TileSetAtlasSource
+	var cell := LOWER_PLANK_ATLAS if bottom else UPPER_PLANK_ATLAS
+	# Keep a standalone 16px texture so a long platform repeats only this cell.
+	var image := atlas.texture.get_image().get_region(Rect2i(cell * 16, Vector2i(16, 16)))
+	var tex := ImageTexture.create_from_image(image)
 	if bottom:
 		_oneway_low_tex = tex
 	else:
@@ -229,7 +217,7 @@ static func index_tiles() -> void:
 	var atlas := TILESET.get_source(0) as TileSetAtlasSource
 	for i in atlas.get_tiles_count():
 		var coord := atlas.get_tile_id(i)
-		# 每套 47-tile 面板右下角 (7..9, 4) 为透明空槽，严禁覆盖 (1,1) 实心内砖！
+		# 47-tile 面板右下角 (7..9, 4) 留给兼容图块，严禁覆盖 (1,1) 实心内砖！
 		if (coord.x % 10) >= 7 and (coord.y % 5) == 4:
 			continue
 		var data := atlas.get_tile_data(coord,0)

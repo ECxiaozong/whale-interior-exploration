@@ -175,8 +175,10 @@ def inspect_room(doc, report):
     if not refs:
         report.errors.append("缺少瓦片集引用")
     formal = "正式关卡" in report.path.parts
-    if formal and refs and len({ref["source"] for ref in refs}) != 8:
-        report.errors.append("正式关卡须引用八套瓦片集")
+    if formal and refs:
+        sources = {ref["source"] for ref in refs}
+        if len(sources - {"../../tilesets/常用机关.tsj"}) != 8:
+            report.errors.append("正式关卡须引用八套基础瓦片集")
     for ref in refs or []:
         source = ref["source"]
         if (formal and not re.fullmatch(r"\.\./\.\./tilesets/[^/\\]+\.tsj", source)

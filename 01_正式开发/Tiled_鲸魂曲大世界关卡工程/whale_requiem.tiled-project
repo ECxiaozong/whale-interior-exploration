@@ -6,14 +6,14 @@
     "tilesets",
     "assets"
   ],
-  "extensionsPath": "",
+  "extensionsPath": "extensions",
   "automappingRulesFile": "",
   "propertyTypes": [
     {
       "id": 1,
       "name": "出生点",
       "type": "class",
-      "color": "#ff94cfc4",
+      "color": "#a9b9cb",
       "drawFill": false,
       "useAs": [
         "object"
@@ -30,7 +30,7 @@
       "id": 2,
       "name": "出口",
       "type": "class",
-      "color": "#ff94cfc4",
+      "color": "#7eafff",
       "drawFill": false,
       "useAs": [
         "object"
@@ -57,8 +57,8 @@
       "id": 3,
       "name": "骨箱",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#75d5e9",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -74,8 +74,8 @@
       "id": 4,
       "name": "压力板",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#ffd36d",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -96,8 +96,8 @@
       "id": 5,
       "name": "闸门",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#ff8975",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -118,8 +118,8 @@
       "id": 6,
       "name": "盐块",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#94cfc4",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -135,8 +135,8 @@
       "id": 7,
       "name": "酸液浮台",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#83dca6",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -157,8 +157,8 @@
       "id": 8,
       "name": "橘子",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#ffaa63",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -174,8 +174,8 @@
       "id": 9,
       "name": "祭坛",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#ffe1a2",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -196,8 +196,8 @@
       "id": 10,
       "name": "尖刺",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#ff7e7e",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -213,8 +213,8 @@
       "id": 11,
       "name": "重锚",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#94cfc4",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -235,8 +235,8 @@
       "id": 12,
       "name": "动物灵",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#94cfc4",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -257,8 +257,8 @@
       "id": 13,
       "name": "深渊巨眼",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#e797ae",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -274,8 +274,8 @@
       "id": 14,
       "name": "鲸魂触发",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#94cfc4",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -291,8 +291,8 @@
       "id": 15,
       "name": "断后门",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#ff8975",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -308,8 +308,8 @@
       "id": 16,
       "name": "镜中桥",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#94cfc4",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -325,8 +325,8 @@
       "id": 17,
       "name": "紫烛",
       "type": "class",
-      "color": "#ff94cfc4",
-      "drawFill": false,
+      "color": "#dc8bff",
+      "drawFill": true,
       "useAs": [
         "object"
       ],
@@ -337,6 +337,885 @@
           "value": "candles"
         }
       ]
+    },
+    {
+      "id": 18,
+      "name": "Spawn",
+      "type": "class",
+      "color": "#a9b9cb",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "spawn_id",
+          "type": "string",
+          "value": "start"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "ExitDoor",
+      "type": "class",
+      "color": "#7eafff",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "target_room",
+          "type": "string",
+          "value": "R01"
+        },
+        {
+          "name": "target_spawn",
+          "type": "string",
+          "value": "start"
+        },
+        {
+          "name": "direction",
+          "type": "string",
+          "value": "right"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Crate",
+      "type": "class",
+      "color": "#75d5e9",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "plates"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Plate",
+      "type": "class",
+      "color": "#ffd36d",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "plates"
+        },
+        {
+          "name": "linked_gate_id",
+          "type": "object",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Gate",
+      "type": "class",
+      "color": "#ff8975",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "plates"
+        },
+        {
+          "name": "requires_plates",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Orange",
+      "type": "class",
+      "color": "#ffaa63",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "orange_id",
+          "type": "string",
+          "value": "orange"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Altar",
+      "type": "class",
+      "color": "#ffe1a2",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "ability",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "act",
+          "type": "int",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Spike",
+      "type": "class",
+      "color": "#ff7e7e",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "direction",
+          "type": "string",
+          "value": "up"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "HeavyAnchor",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "anchor"
+        },
+        {
+          "name": "is_final",
+          "type": "bool",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Spirit",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "animal",
+          "type": "string",
+          "value": "shrimp"
+        },
+        {
+          "name": "is_mirror_reveal",
+          "type": "bool",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "AbyssalEye",
+      "type": "class",
+      "color": "#e797ae",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "radius_px",
+          "type": "int",
+          "value": 64
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "WhaleGhostTrigger",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "speed",
+          "type": "float",
+          "value": 48.0
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "HoldoutGate",
+      "type": "class",
+      "color": "#ff8975",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "animal",
+          "type": "string",
+          "value": "octopus"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "MirrorBridge",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "width_tiles",
+          "type": "int",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "PurpleCandle",
+      "type": "class",
+      "color": "#dc8bff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "candles"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Salt",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "acid"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "AcidRaft",
+      "type": "class",
+      "color": "#83dca6",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "acid"
+        },
+        {
+          "name": "range_px",
+          "type": "int",
+          "value": 48
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "SpecialOrange",
+      "type": "class",
+      "color": "#e692ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 36,
+      "name": "DecorProp",
+      "type": "class",
+      "color": "#81baab",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 37,
+      "name": "LoosePlug",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 38,
+      "name": "ElectricJelly",
+      "type": "class",
+      "color": "#e988fa",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 39,
+      "name": "AnglerLure",
+      "type": "class",
+      "color": "#80e6d6",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 40,
+      "name": "GazeEye",
+      "type": "class",
+      "color": "#e797ae",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 41,
+      "name": "ShyGate",
+      "type": "class",
+      "color": "#ff8975",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 42,
+      "name": "EchoMimic",
+      "type": "class",
+      "color": "#91c8ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 43,
+      "name": "ToggleSwitch",
+      "type": "class",
+      "color": "#c4a1ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 44,
+      "name": "ToggleBlock",
+      "type": "class",
+      "color": "#859cff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 45,
+      "name": "RollingUrchin",
+      "type": "class",
+      "color": "#ff7e7e",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 46,
+      "name": "DarkPocket",
+      "type": "class",
+      "color": "#aa9cd4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 47,
+      "name": "Sunbeam",
+      "type": "class",
+      "color": "#a3e7f6",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 48,
+      "name": "DesignNote",
+      "type": "class",
+      "color": "#c9b0dc",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 49,
+      "name": "KeyChest",
+      "type": "class",
+      "color": "#ffd36d",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 50,
+      "name": "KeyDoor",
+      "type": "class",
+      "color": "#ff8975",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 51,
+      "name": "Act2Solid",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 52,
+      "name": "Act2AcidPool",
+      "type": "class",
+      "color": "#b9e66f",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 53,
+      "name": "Act2PhaseBlock",
+      "type": "class",
+      "color": "#859cff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 54,
+      "name": "Act2Platform",
+      "type": "class",
+      "color": "#6ecce9",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 55,
+      "name": "Act2Control",
+      "type": "class",
+      "color": "#c4a1ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 56,
+      "name": "Act2AcidDrop",
+      "type": "class",
+      "color": "#b9e66f",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 57,
+      "name": "Act2PhaseLever",
+      "type": "class",
+      "color": "#c4a1ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 58,
+      "name": "奇异橘子",
+      "type": "class",
+      "color": "#e692ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 59,
+      "name": "装饰与补充物",
+      "type": "class",
+      "color": "#81baab",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 60,
+      "name": "弹性骨栓",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 61,
+      "name": "发光水母",
+      "type": "class",
+      "color": "#e988fa",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 62,
+      "name": "垂吊鮟鱇灯",
+      "type": "class",
+      "color": "#80e6d6",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 63,
+      "name": "凝视深渊眼",
+      "type": "class",
+      "color": "#e797ae",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 64,
+      "name": "离屏害羞门",
+      "type": "class",
+      "color": "#ff8975",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 65,
+      "name": "镜像替身灵",
+      "type": "class",
+      "color": "#91c8ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 66,
+      "name": "交替开关",
+      "type": "class",
+      "color": "#c4a1ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 67,
+      "name": "交替方块",
+      "type": "class",
+      "color": "#859cff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 68,
+      "name": "滚动海胆",
+      "type": "class",
+      "color": "#ff7e7e",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 69,
+      "name": "暗线黑幕区",
+      "type": "class",
+      "color": "#aa9cd4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 70,
+      "name": "丁达尔光柱",
+      "type": "class",
+      "color": "#a3e7f6",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 71,
+      "name": "设计备注",
+      "type": "class",
+      "color": "#c9b0dc",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 72,
+      "name": "钥匙宝箱",
+      "type": "class",
+      "color": "#ffd36d",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 73,
+      "name": "钥匙锁门",
+      "type": "class",
+      "color": "#ff8975",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 74,
+      "name": "实体地形",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 75,
+      "name": "胃酸池",
+      "type": "class",
+      "color": "#b9e66f",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 76,
+      "name": "相位墙",
+      "type": "class",
+      "color": "#859cff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 77,
+      "name": "移动平台",
+      "type": "class",
+      "color": "#6ecce9",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 78,
+      "name": "胃袋控制件",
+      "type": "class",
+      "color": "#c4a1ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 79,
+      "name": "胃酸滴",
+      "type": "class",
+      "color": "#b9e66f",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 80,
+      "name": "相位拉杆",
+      "type": "class",
+      "color": "#c4a1ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 81,
+      "name": "设计便签",
+      "type": "class",
+      "color": "#c9b0dc",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 82,
+      "name": "备注占位",
+      "type": "class",
+      "color": "#c9b0dc",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 83,
+      "name": "宝箱",
+      "type": "class",
+      "color": "#ffd36d",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 84,
+      "name": "钥匙门",
+      "type": "class",
+      "color": "#ff8975",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
     }
   ]
 }

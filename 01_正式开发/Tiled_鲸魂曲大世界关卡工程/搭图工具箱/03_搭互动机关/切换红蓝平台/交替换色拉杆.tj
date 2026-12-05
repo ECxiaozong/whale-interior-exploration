@@ -2,7 +2,7 @@
   "type": "template",
   "object": {
     "id": 1,
-    "height": 16,
+    "height": 21,
     "name": "交替换色拉杆",
     "properties": [
       {
@@ -22,6 +22,11 @@
     "width": 16,
     "x": 0,
     "y": 0,
-    "class": "ToggleSwitch"
+    "class": "ToggleSwitch",
+    "gid": 9
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
   }
 }

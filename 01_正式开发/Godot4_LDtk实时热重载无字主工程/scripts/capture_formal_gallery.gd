@@ -2,6 +2,7 @@ extends SceneTree
 ## 使用最终窗口视口截取包含房间着色器、HUD 和 CRT 的实机画面。
 
 const MAIN := preload("res://scenes/main.tscn")
+const TILED_LOADER := preload("res://scripts/tiled_world_loader.gd")
 const FORMAL_WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
 const SIZE := Vector2i(1024, 576)
 
@@ -12,6 +13,9 @@ var rooms := PackedStringArray()
 var crt := 1
 var compare := ""
 var count := 0
+var tiled_preview := false
+var preview_maps: Array[Dictionary] = []
+var preview_objects: Array[Dictionary] = []
 
 
 func _initialize() -> void:
@@ -29,6 +33,7 @@ func parse_options() -> String:
 			"--world": world = value
 			"--rooms": rooms = value.split(",")
 			"--crt-compare": compare = value
+			"--tiled": tiled_preview = value == "1"
 			"--crt":
 				if value not in ["0", "1", "2"]:
 					return "--crt 只支持 0、1、2"
@@ -36,6 +41,8 @@ func parse_options() -> String:
 			_: return "未知参数 " + args[i]
 	if out.is_empty():
 		return "需要 --out <输出目录>"
+	if tiled_preview and not compare.is_empty():
+		return "Tiled 预览不支持 CRT 对比"
 	return ""
 
 
@@ -81,9 +88,12 @@ func capture_gallery() -> String:
 	root.gui_disable_input = true
 	main = MAIN.instantiate()
 	main.source_path = world
+	main.save_enabled = false
 	root.add_child(main)
 	current_scene = main
 	main.watcher.set_process(false)
+	if tiled_preview:
+		main.picture.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	main.picture.size = Vector2(SIZE)
 	main.hud.scale = Vector2(SIZE) / Vector2(320, 180)
 	if main.rooms.is_empty():
@@ -109,7 +119,7 @@ func capture_gallery() -> String:
 		# 固定出生点，避免等待绘制时触发旅行、死亡或祭坛存档。
 		main.player.set_physics_process(false)
 		if regular:
-			var error := await save_frame(rid, crt, rid)
+			var error := await save_tiled_frame(rid) if tiled_preview else await save_frame(rid, crt, rid)
 			if not error.is_empty():
 				return error
 			count += 1
@@ -118,6 +128,92 @@ func capture_gallery() -> String:
 				var error := await save_frame(rid, mode, "%s_crt%d" % [rid, mode])
 				if not error.is_empty():
 					return error
+	if tiled_preview:
+		var error := save_object_reference()
+		if not error.is_empty():
+			return error
+		if selected.is_empty():
+			return write_json(out.path_join("实机预览.world"), {"type": "world", "maps": preview_maps})
+	return ""
+
+
+func save_tiled_frame(rid: String) -> String:
+	var level: Dictionary = main.rooms[rid]
+	var size := Vector2i(level.pxWid, level.pxHei)
+	# Use the full room at 1px per Tiled pixel, including the game's world shaders.
+	root.content_scale_size = size
+	main.source.size = size
+	main.picture.size = Vector2(size)
+	main.hud.hide()
+	main.player.hide()
+	main.set_crt_mode(0)
+	main.camera.zoom = Vector2.ONE
+	main._apply_camera_bounds()
+	main._update_camera(true)
+	for frame in 4:
+		await RenderingServer.frame_post_draw
+	if main.current != rid:
+		return "截图期间房间发生切换 " + rid
+	var image: Image = root.get_texture().get_image()
+	if image == null or image.get_size() != size:
+		return "Tiled 预览尺寸错误 " + rid
+	if image.save_png(out.path_join(rid + ".png")) != OK:
+		return "无法保存 Tiled 预览 " + rid
+	var map_name := rid + ".tmj"
+	preview_maps.append({"fileName": map_name, "x": level.worldX, "y": level.worldY,
+		"width": size.x, "height": size.y})
+	add_object_samples(rid, size)
+	return write_json(out.path_join(map_name), {
+		"type": "map", "orientation": "orthogonal", "renderorder": "right-down",
+		"width": size.x / 16, "height": size.y / 16, "tilewidth": 16, "tileheight": 16,
+		"infinite": false, "nextlayerid": 2, "nextobjectid": 1, "tilesets": [],
+		"layers": [{"id": 1, "name": "Godot 实机预览", "type": "imagelayer",
+			"image": rid + ".png", "x": 0, "y": 0, "visible": true, "opacity": 1, "locked": true}]
+	})
+
+
+func add_object_samples(rid: String, size: Vector2i) -> void:
+	var labels := {"Act2AcidDrop": "落酸滴", "Act2Platform": "移动平台"}
+	for label in TILED_LOADER.ENTITY_CLASSES:
+		var kind: String = TILED_LOADER.ENTITY_CLASSES[label]
+		if not labels.has(kind):
+			labels[kind] = label
+	for kind in main.room.by_kind:
+		if kind in ["Spawn", "DesignNote", "DarkPocket"]:
+			continue
+		for node in main.room.by_kind[kind]:
+			var extent: Vector2 = node.get_meta("size")
+			var bounds := Rect2(node.position - extent * 0.5, extent).grow(10)
+			var clip := Rect2i(bounds.position.floor(), bounds.size.ceil()).intersection(Rect2i(Vector2i.ZERO, size))
+			if not clip.has_area():
+				continue
+			preview_objects.append({"id": preview_objects.size(), "class": labels.get(kind, kind),
+				"image": rid + ".png", "imagewidth": size.x, "imageheight": size.y,
+				"x": clip.position.x, "y": clip.position.y, "width": clip.size.x, "height": clip.size.y,
+				"properties": [
+					{"name": "房间", "type": "string", "value": rid},
+					{"name": "对象编号", "type": "string", "value": str(node.get_meta("iid"))}]})
+
+
+func save_object_reference() -> String:
+	if preview_objects.is_empty():
+		return ""
+	var width := 1
+	var height := 1
+	for stamp in preview_objects:
+		width = maxi(width, stamp.width)
+		height = maxi(height, stamp.height)
+	return write_json(out.path_join("实机对象图集.tsj"), {
+		"type": "tileset", "name": "实机对象图集", "columns": 0,
+		"tilecount": preview_objects.size(), "tilewidth": width, "tileheight": height,
+		"grid": {"orientation": "orthogonal", "width": 1, "height": 1}, "tiles": preview_objects})
+
+
+func write_json(path: String, data: Dictionary) -> String:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return "无法写入 " + path
+	file.store_string(JSON.stringify(data, "\t") + "\n")
 	return ""
 
 

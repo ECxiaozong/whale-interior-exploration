@@ -41,6 +41,28 @@ class TiledReferenceTests(unittest.TestCase):
             kind = entity.get("type") or entity["class"]
             self.assertIn(f"`{kind}`" if kind.isascii() else kind, manual, str(template))
 
+    def test_canvas_colors_cover_formal_objects_and_toolbox_templates(self):
+        def read(path):
+            return json.loads(path.read_text(encoding="utf-8"))
+
+        defined = {entry["name"] for entry in read(ROOT / "whale_requiem.tiled-project")["propertyTypes"]
+                   if entry.get("type") == "class" and "object" in entry.get("useAs", [])}
+        formal = ROOT / "正式关卡"
+        for entry in read(formal / "正式大世界.world")["maps"]:
+            room = formal / entry["fileName"]
+            for layer in read(room)["layers"]:
+                if layer.get("name") != "机关与实体" and layer.get("class") != "Entities":
+                    continue
+                for obj in layer.get("objects", []):
+                    base = read(room.parent / obj["template"])["object"] if obj.get("template") else {}
+                    kind = obj.get("class") or obj.get("type") or base.get("class") or base.get("type")
+                    self.assertIn(kind, defined, f"{room.stem} 的对象 {obj['id']} 无编辑器配色")
+        for folder in ("搭图工具箱", "常用预设模板"):
+            for template in (ROOT / folder).rglob("*.tj"):
+                obj = read(template)["object"]
+                self.assertIn(obj.get("class") or obj.get("type"), defined, str(template))
+                self.assertTrue(obj.get("name"), str(template))
+
     def test_decoration_reference(self):
         sheet = ROOT.parent / "Godot4_LDtk实时热重载无字主工程/assets/environment/props/extra_props_decor_sheet.json"
         sprites = set(json.loads(sheet.read_text(encoding="utf-8"))["sprites"]) | {"tendril_veil"}
