@@ -317,10 +317,11 @@ func mechanics() -> void:
 		hero._update_grip()
 		check((hero.last_cling != Vector2.ZERO) == (i in [0,1]),"octopus material "+str(i))
 		var fired: bool = hero._fire(Vector2.RIGHT,false,1.0/60.0)
-		check(fired == (i in [0,2]),"shrimp material "+str(i))
+		check(fired == (i == 0),"shrimp material "+str(i))
 		if fired:
 			check(hero._pulse_vx < 0,"opposing recoil impulse")
 		if i == 2:
+			check(hero.air_shot_ready and hero._pulse_left == 0, "shattering preserves air shot without recoil")
 			check(room.grid.terrain.get_cell_source_id(Vector2i(x,7)) == -1,"brittle collision shatters tile")
 	hero._respawn_at(Vector2(56,150))
 	hero.puffer_unlocked = true

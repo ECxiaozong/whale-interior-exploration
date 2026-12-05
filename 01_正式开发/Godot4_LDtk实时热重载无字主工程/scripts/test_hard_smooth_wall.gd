@@ -101,8 +101,9 @@ func enter_test_room() -> bool:
 	return true
 
 func record_hit(aim: Vector2, target: Object, granted: bool) -> void:
-	check(aim == Vector2.RIGHT and granted and target != null, "虾炮应向右命中墙体并获得反冲")
+	check(aim == Vector2.RIGHT and target != null, "虾炮应向右命中墙体")
 	if target != null:
+		check(granted == (not target.is_in_group("brittle_rock")), "反冲事件应区分碎岩与硬墙")
 		hit_id = target.get_instance_id()
 
 func check_walls() -> void:
@@ -155,7 +156,8 @@ func check_walls() -> void:
 			await physics_frame
 		check(hit_id == target_id, "射击未命中贴近的墙体")
 		var recoil: float = start_x - hero.position.x
-		check(absf(recoil - hero.cfg.shrimp.hard_tiles * hero.tile) < 0.1, "硬墙反冲实际位移 %s px" % recoil)
+		var expected: float = 0.0 if cell == BRITTLE else hero.cfg.shrimp.hard_tiles * hero.tile
+		check(absf(recoil - expected) < 0.1, "反冲预期 %s px，实际 %s px" % [expected, recoil])
 		if cell == SMOOTH:
 			var center := terrain.to_global(terrain.map_to_local(cell))
 			var query := PhysicsRayQueryParameters2D.create(center + Vector2.LEFT * 16, center, hero.collision_mask)

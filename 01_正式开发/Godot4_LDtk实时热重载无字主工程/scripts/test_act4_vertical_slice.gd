@@ -134,6 +134,7 @@ func pull_plug() -> bool:
 	await ticks(3)
 	Input.action_release("wr_left")
 	Input.action_release("wr_cling")
+	await ticks(18)
 	return plug_state(true) and not failed
 
 func die_at_checkpoint(id: String) -> bool:
@@ -188,7 +189,7 @@ func open_anchor_and_plate() -> bool:
 	var plate: Area2D = props.Plate[0]
 	var anchor: PhysicsBody2D = props.HeavyAnchor[0]
 	hero._respawn_at(plate.position + Vector2.DOWN * 2)
-	await ticks(4)
+	await ticks(21)
 	for gate in props.Gate:
 		var on_plate_channel: bool = gate.get_meta("fields").channel == plate.get_meta("fields").channel
 		if not check(gate.visible != on_plate_channel, "踩板应只打开压板通道"):
@@ -205,7 +206,7 @@ func open_anchor_and_plate() -> bool:
 	check(hero._grip == anchor, "章鱼未吸附重锚")
 	hero._fire(Vector2.RIGHT, false, DT)
 	Input.action_release("wr_cling")
-	await ticks(2)
+	await ticks(18)
 	return check_revisited_anchor_and_plate()
 
 func check_revisited_anchor_and_plate() -> bool:
@@ -249,7 +250,7 @@ func light_valve() -> bool:
 		var distance := 25.7 if step == 0 else 25.6
 		hero._respawn_at(candle.position + Vector2(-distance, hero.body_rect().size.y / 2))
 		hero._fire(Vector2.LEFT, false, DT)
-		await ticks(2)
+		await ticks(18 if step == 2 else 2)
 		if not valve_state(step):
 			return false
 	return true

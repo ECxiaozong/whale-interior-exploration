@@ -138,6 +138,7 @@ func plug_rules() -> void:
 	await ticks(3)
 	Input.action_release("wr_left")
 	Input.action_release("wr_cling")
+	await ticks(18)
 	check(plug.collision_layer == 0 and not game.room.entities.bone_gate.visible
 		and game.room.entities.light_gate.visible, "单章鱼反向拉拔只开骨栓通道")
 
@@ -160,6 +161,6 @@ func candle_rules() -> void:
 	check(candle.get_meta("lit", false) and gate.visible, "25.6 px 边界背向开火点亮第一盏")
 	hero._respawn_at(Vector2(304, FLOOR_Y))
 	hero._fire(Vector2.UP, false, 1.0 / 60)
-	await ticks(2)
+	await ticks(18)
 	check(game.room.entities.wick2.get_meta("lit", false) and not gate.visible and gate.collision_layer == 0,
 		"同通道全亮后闸门解除碰撞")

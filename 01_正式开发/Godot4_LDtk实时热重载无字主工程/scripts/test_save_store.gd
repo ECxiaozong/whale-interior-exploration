@@ -83,6 +83,8 @@ func run() -> void:
 	await ticks()
 	Input.action_release("wr_left")
 	Input.action_release("wr_cling")
+	for i in 18:
+		await physics_frame
 	check(game.temp_unlocked_channels.has(CHANNEL) and not game.room.by_kind.Gate[0].visible, "章鱼拔栓开门")
 	game.enter("A4_03")
 	var orange: Area2D = game.room.by_kind.Orange[0]

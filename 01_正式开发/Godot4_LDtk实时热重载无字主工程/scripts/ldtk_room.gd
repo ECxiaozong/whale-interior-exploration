@@ -11,6 +11,11 @@ const CamPuzzle := preload("res://scripts/camera_puzzle_fx.gd")
 const TogglePuzzle := preload("res://scripts/toggle_block_fx.gd")
 const Act1Eco := preload("res://scripts/act1_ecology_fx.gd")
 const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
+const LeverFX := preload("res://scripts/lever_fx.gd")
+const WeightLink := preload("res://scripts/weight_link_fx.gd")
+const SoftCrate := preload("res://scripts/soft_crate_fx.gd")
+const SwitchLink := preload("res://scripts/switch_link_fx.gd")
+const KeyChestFX := preload("res://scripts/key_chest_fx.gd")
 const CavernDecor := preload("res://scripts/cavern_decor.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const WaterFX := preload("res://scripts/interactive_water.gd")
@@ -203,6 +208,7 @@ var spawns := {}
 var channels := {}
 var salt_activation_times := {}
 var timed_plate_targets := {}
+var gate_links: Array[SwitchLink] = []
 var prop_defs: Dictionary
 var _spike_ink: CanvasItemMaterial
 var ghost: Ghost
@@ -213,6 +219,7 @@ var revealed := false
 var collected: Dictionary
 var special_collected := {}
 var toggle_phases := {}
+var active_keys: Array = []
 
 var act2_phase_values := {}
 var act2_phase_key_down := false
@@ -315,17 +322,19 @@ func clear_contents() -> void:
 	backdrop = null
 	ghost = null
 	entities.clear()
+	active_keys.clear()
 	by_kind.clear()
 	spawns.clear()
 	channels.clear()
 	toggle_phases.clear()
 	salt_activation_times.clear()
 	timed_plate_targets.clear()
+	gate_links.clear()
 	elapsed = 0.0
 	exiting = false
 	revealed = false
 
-func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {}) -> void:
+func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {}, broken_cells: Dictionary = {}) -> void:
 	level = data
 	settings = Loader.room_settings(data.fieldInstances)
 	if settings.dark_room:
@@ -355,6 +364,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 				child.repeat_size = Vector2(320.0, 180.0)
 	add_child(backdrop)
 	grid = Grid.new()
+	grid.broken_cells = broken_cells
 	add_child(grid)
 	for layer in data.layerInstances:
 		if layer.__identifier in ["Terrain","Fluids","FakeWall"]:
@@ -367,12 +377,29 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			for ent in layer.entityInstances:
 				make_entity(ent,offset)
 
+	if by_kind.has("ToggleBlock") and by_kind.get("EchoMimic", []).any(func(m): return m.shy):
+		grid.reveal_sight_grates(by_kind.ToggleBlock)
+
 	# 计时压板全部登记后再选择门贴图，和碰撞判定共用同一条规则。
 	for gate: StaticBody2D in by_kind.get("Gate", []):
 		var art := DoorGateFX.BoneGateFX.new()
 		art.name = "Art"
 		art.configure(gate.get_meta("size"), _momentary_gate(gate))
 		gate.add_child(art)
+		for pocket in by_kind.get("DarkPocket", []):
+			if pocket.room_rect().has_point(gate.position):
+				art.bind_pocket(pocket)
+	for plate in by_kind.get("Plate", []):
+		var fields: Dictionary = plate.get_meta("fields")
+		if not fields.get("show_link", false):
+			continue
+		for gate in by_kind.get("Gate", []):
+			if _plate_target(fields) in ["gate:" + str(gate.get_meta("iid")), "channel:" + str(gate.get_meta("fields").channel)]:
+				var link := WeightLink.new()
+				link.name = "WeightLink"
+				plate.add_child(link)
+				link.setup(plate, gate, _momentary_gate(gate))
+				break
 
 	if settings.get("precise_geometry_art", false):
 		grid.visible = false
@@ -524,24 +551,35 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"GazeEye":
 			var eye_node := CamPuzzle.GazeEyeNode.new()
 			eye_node.configure(str(f.get("channel", "")), float(f.get("gaze_seconds", 0.50)))
-			eye_node.gaze_activated.connect(_on_gaze_activated)
+			eye_node.gaze_activated.connect(_on_gaze_activated.bind(eye_node))
 			node = eye_node
 		"ShyGate":
 			var sgate := CamPuzzle.ShyGateNode.new()
 			sgate.configure(size)
 			node = sgate
 		"EchoMimic":
+			# 替身自带以脚底为原点的碰撞体。
+			pos.y += size.y * 0.5
 			var mimic := CamPuzzle.EchoMimicNode.new()
-			mimic.configure(player, self, bool(f.get("invert_x", false)), bool(f.get("shy", false)))
+			mimic.configure(player, self, bool(f.get("invert_x", false)), bool(f.get("shy", false)), bool(f.get("shy_occlusion", false)))
 			node = mimic
 		"ToggleSwitch":
-			var sw := TogglePuzzle.ToggleSwitchNode.new()
+			var mode := str(f.get("lever_mode", ""))
+			var sw: TogglePuzzle.ToggleSwitchNode
+			if mode.is_empty():
+				sw = TogglePuzzle.ToggleSwitchNode.new()
+			else:
+				sw = LeverFX.Lever.new()
+				(sw as LeverFX.Lever).latching = mode == "unlock"
 			var sw_ch := str(f.get("channel", "default"))
 			if sw_ch == "":
 				sw_ch = "default"
 			var sw_ph := int(toggle_phases.get(sw_ch, 0))
 			sw.configure(sw_ch, sw_ph)
-			sw.toggled.connect(_on_toggle_switch)
+			if mode == "unlock":
+				sw.toggled.connect(_on_return_lever)
+			else:
+				sw.toggled.connect(_on_toggle_switch)
 			node = sw
 		"ToggleBlock":
 			var tb := TogglePuzzle.ToggleBlockNode.new()
@@ -568,6 +606,14 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var dn := DesignNoteMarker.new()
 			dn.configure(size)
 			node = dn
+		"KeyChest":
+			var kc := KeyChestFX.KeyChestNode.new()
+			kc.configure(str(f.get("channel", "key_1")), KeyChestFX.chest_texture(false), KeyChestFX.chest_texture(true))
+			node = kc
+		"KeyDoor":
+			var kd := KeyChestFX.KeyDoorNode.new()
+			kd.configure(str(f.get("channel", "key_1")), size, KeyChestFX.door_texture())
+			node = kd
 		_:
 			node = Area2D.new()
 	node.name = kind + "_" + str(e.iid)
@@ -583,10 +629,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	if not by_kind.has(kind):
 		by_kind[kind] = []
 	by_kind[kind].append(node)
-	if node is CollisionObject2D and kind != "RollingUrchin":
+	if node is CollisionObject2D and kind not in ["RollingUrchin", "KeyDoor", "EchoMimic"]:
 		var col_size := size
 		if kind in ["Crate", "Salt"]:
-			col_size = Vector2(maxf(8.0, size.x - 0.4), size.y)
+			col_size = _box_bounds(node).size
 		Grid.collision(node,col_size,Vector2.ZERO,kind in ["MirrorBridge","AcidRaft"])
 		if node is Area2D:
 			node.collision_layer = 32
@@ -656,13 +702,15 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	add_child(node)
 	if PROP_KIND.has(kind):
 		prop(node,PROP_KIND[kind],str(f.get("direction","")).to_lower() if kind == "Spike" else "",size)
+	if kind == "Crate" and f.get("surface", "hard_rough") != "hard_rough":
+		SoftCrate.new().bind_box(node, size, f.surface)
 	if GLOW_COLORS.has(kind):
 		attach_glow(node, kind, size)
 	match kind:
 		"Gate":
 			node.set_meta("surface","hard_rough")
 		"HeavyAnchor","Crate":
-			node.set_meta("surface","hard_rough")
+			node.set_meta("surface",f.get("surface", "hard_rough") if kind == "Crate" else "hard_rough")
 		"Orange":
 			node.add_to_group("orange")
 			if f.get("hide_until_discovered",false):
@@ -926,8 +974,67 @@ func disable(node: CollisionObject2D) -> void:
 	node.hide()
 	node.collision_layer = 0
 
-func restore_channels(room_id: String, unlocked: Dictionary) -> void:
-	for kind in ["Gate", "LoosePlug", "HeavyAnchor", "PurpleCandle"]:
+# 仅存值，按房间内稳定的实体编号匹配，绝不持有旧房节点。
+func snapshot_puzzle() -> Dictionary:
+	var state := {}
+	for kind in ["Crate", "Salt", "KeyChest", "KeyDoor"]:
+		for node in by_kind.get(kind, []):
+			var id = node.get_meta("iid")
+			if kind in ["Crate", "Salt"]:
+				state[id] = {"kind": kind, "origin": node.get_meta("origin"), "position": node.position}
+			elif (kind == "KeyChest" and node.opened) or (kind == "KeyDoor" and node.unlocked):
+				state[id] = {"kind": kind, "channel": node.channel}
+	return state
+
+func restore_puzzle(state: Dictionary) -> void:
+	for id in state:
+		var record: Dictionary = state[id]
+		var node = entities.get(id)
+		if node == null or node.get_meta("kind") != record.kind:
+			continue
+		if record.kind in ["Crate", "Salt"]:
+			if node.get_meta("origin") != record.origin:
+				continue
+			var bounds := _box_bounds(node)
+			bounds.position += Vector2(record.position) - node.position
+			# 容忍物理解算的亚像素嵌入，热编辑填实坑位时仍以新地图为准。
+			var interior := bounds.grow(-0.5)
+			if not Rect2(0, 0, level.pxWid, level.pxHei).encloses(interior) or grid.solids.any(
+					func(wall: Rect2) -> bool: return wall.intersects(interior)):
+				continue
+			node.position = record.position
+			if record.kind == "Salt":
+				for acid in grid.acid_bounds:
+					if bounds.intersects(acid, true):
+						_dissolve_salt(node)
+						break
+		elif node.channel == record.channel:
+			if record.kind == "KeyChest":
+				node.set_opened(true)
+			else:
+				node.set_unlocked()
+				_unlock_channel(node.channel)
+	# 出生点判定前同步压板和门的碰撞、外观。恢复快照时不重播机关反馈。
+	update_gates(0.0, state.is_empty())
+
+func _box_bounds(box: CharacterBody2D) -> Rect2:
+	var size: Vector2 = box.get_meta("size")
+	size.x = maxf(8.0, size.x - 0.4)
+	return Rect2(box.position - size * 0.5, size)
+
+func pending_keys() -> Array[String]:
+	var pending: Array[String] = []
+	for key in active_keys:
+		# 飞行中仍属玩家，抵达锁孔后才会排队释放。
+		if is_instance_valid(key) and not key.is_queued_for_deletion():
+			pending.append(key.channel)
+	return pending
+
+func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channels := true) -> void:
+	for kind in ["Gate", "LoosePlug", "HeavyAnchor", "PurpleCandle", "KeyChest", "KeyDoor"]:
+		# 旧祭坛记录只有频道，本局已有快照时按实体逐个恢复。
+		if not restore_key_channels and kind in ["KeyChest", "KeyDoor"]:
+			continue
 		for node in by_kind.get(kind, []):
 			var fields: Dictionary = node.get_meta("fields")
 			if not fields.has("channel"):
@@ -948,6 +1055,26 @@ func restore_channels(room_id: String, unlocked: Dictionary) -> void:
 						_open_final_exit(true)
 				"PurpleCandle":
 					_set_candle_lit(node)
+				"KeyChest":
+					(node as KeyChestFX.KeyChestNode).set_opened(true)
+				"KeyDoor":
+					(node as KeyChestFX.KeyDoorNode).set_unlocked()
+
+func grant_key(ch: String, start_pos: Vector2, following := false) -> void:
+	var k := KeyChestFX.FollowerKeyNode.new()
+	k.configure(ch, start_pos, KeyChestFX.key_texture(), following)
+	add_child(k)
+	active_keys.append(k)
+
+func consume_key(ch: String) -> Node2D:
+	for k in active_keys:
+		if is_instance_valid(k) and not k.used and (k.channel == ch or ch.is_empty() or k.channel.is_empty()):
+			k.used = true
+			return k
+	return null
+
+func unlock_key_channel(ch: String) -> void:
+	_unlock_channel(ch)
 
 func _unlock_channel(ch: String) -> void:
 	channels[ch] = true
@@ -1009,6 +1136,8 @@ func on_shot(target: Object, point: Vector2) -> void:
 		for sw in switches:
 			if not is_instance_valid(sw):
 				continue
+			if sw is LeverFX.Lever:
+				continue
 			var sw_pos: Vector2 = (sw as Node2D).global_position
 			var closest := Geometry2D.get_closest_point_to_segment(sw_pos, origin, beam_end)
 			if closest.distance_to(sw_pos) <= 14.0 or point.distance_to(sw_pos) <= 18.0:
@@ -1034,6 +1163,8 @@ func _on_toggle_switch(ch: String, world_pos: Vector2) -> void:
 	var boxes: Array = by_kind.get("Crate", []) + by_kind.get("Salt", [])
 	var mimics: Array = by_kind.get("EchoMimic", [])
 	for sw in by_kind.get("ToggleSwitch", []):
+		if sw is LeverFX.Lever and sw.latching:
+			continue
 		if is_instance_valid(sw) and (sw as TogglePuzzle.ToggleSwitchNode).channel == ch:
 			(sw as TogglePuzzle.ToggleSwitchNode).set_phase(next_phase)
 	for tb in by_kind.get("ToggleBlock", []):
@@ -1075,6 +1206,7 @@ func _set_candle_lit(candle: Area2D) -> void:
 func light_candle(candle: Area2D) -> void:
 	var ch := str(candle.get_meta("fields").channel)
 	_set_candle_lit(candle)
+	_signal_gates(candle.position, ch, Color("#c293ff"))
 	pixel_burst(candle, candle.get_node("Glow").position, LIT_CANDLE, -12.0)
 	player.sound("shrimp_ignite_candle")
 	for other in by_kind.PurpleCandle:
@@ -1094,10 +1226,12 @@ func on_plug_pulled(plug: PhysicsBody2D) -> void:
 	player.sound("octo_pull_plug")
 	var fields: Dictionary = plug.get_meta("fields")
 	if fields.has("channel"):
+		_signal_gates(plug.position, str(fields.channel))
 		_unlock_channel(str(fields.channel))
 
 func on_anchor(anchor: PhysicsBody2D, _dir: Vector2) -> void:
 	var f: Dictionary = anchor.get_meta("fields")
+	_signal_gates(anchor.position, str(f.channel))
 	_unlock_channel(str(f.channel))
 	FX.play(self,&"k17_anchor_spark",anchor.position)
 	player.sound("octo_k17_heavy_yank")
@@ -1498,6 +1632,18 @@ func _physics_process(dt: float) -> void:
 	for tb in by_kind.get("ToggleBlock", []):
 		if is_instance_valid(tb):
 			(tb as TogglePuzzle.ToggleBlockNode).tick_block(dt, player, toggle_boxes, toggle_mimics)
+	for kc in by_kind.get("KeyChest", []):
+		if is_instance_valid(kc):
+			(kc as KeyChestFX.KeyChestNode).tick_chest(player, self)
+	for kd in by_kind.get("KeyDoor", []):
+		if is_instance_valid(kd):
+			(kd as KeyChestFX.KeyDoorNode).tick_door(player, self)
+	for i in range(active_keys.size() - 1, -1, -1):
+		var k = active_keys[i]
+		if not is_instance_valid(k):
+			active_keys.remove_at(i)
+		else:
+			k.tick_key(dt, player)
 	for bridge in by_kind.get("MirrorBridge", []):
 		if not is_instance_valid(bridge):
 			continue
@@ -1583,21 +1729,75 @@ func _momentary_gate(gate: StaticBody2D) -> bool:
 	return int(fields.requires_plates) > 0 and (timed_plate_targets.has("gate:" + str(gate.get_meta("iid")))
 		or timed_plate_targets.has("channel:" + str(fields.channel)))
 
-func _on_gaze_activated(ch: String) -> void:
+func _send_link(origin: Vector2, target: StaticBody2D, tint: Color, flash: bool) -> SwitchLink:
+	var pulse := SwitchLink.new()
+	pulse.setup(origin, target, tint, by_kind.get("DarkPocket", []))
+	pulse.flash_source = flash
+	add_child(pulse)
+	gate_links.append(pulse)
+	return pulse
+
+func _signal_gates(origin: Vector2, channel: String, tint := SwitchLink.MINT) -> void:
+	var first := true
+	for gate in by_kind.get("Gate", []):
+		var f: Dictionary = gate.get_meta("fields")
+		if channels.has(channel) or not gate.visible or channel != str(f.channel) or _momentary_gate(gate):
+			continue
+		_send_link(origin, gate, tint, first)
+		first = false
+
+func _signal_plate(plate: Area2D, feedback: bool) -> void:
+	var key := _plate_target(plate.get_meta("fields"))
+	var origin: Vector2 = plate.position + Vector2.DOWN * (plate.get_meta("size").y * 0.5 - 4)
+	var first := true
+	for gate in by_kind.get("Gate", []):
+		var f: Dictionary = gate.get_meta("fields")
+		if int(f.requires_plates) == 0 or key not in ["gate:" + str(gate.get_meta("iid")), "channel:" + str(f.channel)]:
+			continue
+		var sustained := _momentary_gate(gate)
+		if not sustained and (not gate.visible or channels.has(str(f.channel)) or not feedback):
+			continue
+		var pulse := _send_link(origin, gate, SwitchLink.MINT, first and feedback)
+		if sustained:
+			pulse.sustain(plate, feedback)
+		first = false
+
+func _on_return_lever(ch: String, world_pos: Vector2) -> void:
+	_signal_gates(to_local(world_pos), ch, SwitchLink.AMBER)
+	_unlock_channel(ch)
+
+func _on_gaze_activated(ch: String, eye: Node2D = null) -> void:
 	if ch.is_empty():
 		return
+	if eye != null:
+		_signal_gates(eye.position, ch)
 	channels[ch] = true
 	_unlock_channel(ch)
 	player.sound("altar_save_chime")
 
-func update_gates(dt := 0.0) -> void:
+func update_gates(dt := 0.0, play_feedback := true) -> void:
 	var counts := {}
+	var boxes: Array = by_kind.get("Crate", []) + by_kind.get("Salt", [])
 	for plate in by_kind.get("Plate",[]):
 		var pressed := false
 		for body in plate.get_overlapping_bodies():
+			if body is CamPuzzle.EchoMimicNode and body.shy and body.in_sight():
+				continue
+			# 同帧连续切房时 Area 可能还报告传送前的角色位置。
+			if body == player:
+				var extent: Vector2 = plate.get_meta("size")
+				if not Rect2(plate.global_position - extent * 0.5, extent).grow(0.05).intersects(player.body_rect()):
+					continue
 			if body == player or body.is_in_group("bone_box") or body.is_in_group("echo_mimic") or body.is_in_group("rolling_urchin"):
 				pressed = true
 				break
+		if not pressed:
+			var size: Vector2 = plate.get_meta("size")
+			var area := Rect2(plate.position - size * 0.5, size)
+			for box in boxes:
+				if box.collision_layer != 0 and area.intersects(_box_bounds(box)):
+					pressed = true
+					break
 		if not pressed:
 			var pr := Rect2(plate.global_position - Vector2(8, 8), Vector2(16, 16))
 			for ur in by_kind.get("RollingUrchin", []):
@@ -1615,16 +1815,30 @@ func update_gates(dt := 0.0) -> void:
 			var pulse := 0.5 + 0.5 * cos((hold_seconds - hold_left) * TAU * 2.0)
 			plate.get_node("Glow").self_modulate = Color(plate.get_meta("idle_glow",GLOW_COLORS.Plate)).lerp(ACTIVE_PLATE, 0.3 + 0.7 * pulse)
 		if down != bool(plate.get_meta("down", false)):
-			if down:
+			if down and play_feedback:
 				player.sound("plate_press")
+			if down and not plate.has_node("WeightLink"):
+				_signal_plate(plate, play_feedback)
 			plate.set_meta("down", down)
 			plate.get_node("Glow").self_modulate = ACTIVE_PLATE if down else plate.get_meta("idle_glow",GLOW_COLORS.Plate)
 			var p_art := plate.get_node("Art") as Sprite2D
 			p_art.texture = _plate_tex(down)
-			p_art.modulate = Color("#a5edc7") if down else Color("#ffe26d") if f.get("high_visibility",false) else Color.WHITE
+			p_art.modulate = (Color("#a5edc7") if down else Color("#ffe26d")) if f.get("high_visibility",false) else Color.WHITE
+		var link := plate.get_node_or_null("WeightLink") as WeightLink
+		if link != null and not link.tick(down, dt, play_feedback, boxes):
+			continue
 		if down:
 			var key := _plate_target(f)
 			counts[key] = int(counts.get(key,0))+1
+	# 先按本帧压板状态撤销或推进信号，再用同一个光点进度判定开门。
+	var traveling := {}
+	for i in range(gate_links.size() - 1, -1, -1):
+		var pulse := gate_links[i]
+		pulse.advance(dt)
+		if pulse.is_queued_for_deletion():
+			gate_links.remove_at(i)
+		elif pulse.age < pulse.travel:
+			traveling[pulse.target] = int(traveling.get(pulse.target, 0)) + 1
 	for gate in by_kind.get("Gate",[]):
 		var f: Dictionary = gate.get_meta("fields")
 		var count := int(counts.get("gate:"+str(gate.get_meta("iid")),0))+int(counts.get("channel:"+str(f.channel),0))
@@ -1634,14 +1848,25 @@ func update_gates(dt := 0.0) -> void:
 		if momentary and not enough_plates and not gate.visible:
 			gate.show()
 			gate.collision_layer = 1
-			player.sound("teeth_snap")
-			pixel_burst(self, gate.position + Vector2.DOWN * gate.get_meta("size").y * 0.5, Color.WHEAT, -36.0)
+			if play_feedback:
+				player.sound("teeth_snap")
+				pixel_burst(self, gate.position + Vector2.DOWN * gate.get_meta("size").y * 0.5, Color.WHEAT, -36.0)
 		elif gate.visible and (enough_plates or (not momentary and channels.has(str(f.channel)))):
-			if not momentary:
+			# 常开门收到完整输入即锁存，短踩或切房不会丢失解锁。
+			if not momentary and not channels.has(str(f.channel)):
 				_unlock_channel(str(f.channel))
+			var pending := int(traveling.get(gate, 0))
+			if pending > 0 and (not momentary or count - pending < required):
+				continue
 			disable(gate)
-			player.sound("gate_open")
-			pixel_burst(self, gate.position, Color(0.81, 0.93, 0.87, 0.65), 86.0)
+			if play_feedback:
+				player.sound("gate_open")
+				pixel_burst(self, gate.position, Color(0.81, 0.93, 0.87, 0.65), 86.0)
+
+	# 骨箱压板、回程拉杆或存档恢复都以同一扇门的解锁状态为准。
+	for sw in by_kind.get("ToggleSwitch", []):
+		if sw is LeverFX.Lever and sw.latching and sw.phase == 0 and channels.has(sw.channel):
+			sw.set_phase(1)
 
 func clear_at(feet: Vector2, size: Vector2) -> bool:
 	var hull := Rect2(feet-Vector2(size.x/2,size.y),size).grow(-0.035)
@@ -1650,7 +1875,7 @@ func clear_at(feet: Vector2, size: Vector2) -> bool:
 	for rect in grid.solids:
 		if rect.intersects(hull):
 			return false
-	for kind in ["Crate","Gate","HeavyAnchor","MirrorBridge","Salt","LoosePlug","AcidRaft","ToggleBlock"]:
+	for kind in ["Crate","Gate","KeyDoor","HeavyAnchor","MirrorBridge","Salt","LoosePlug","AcidRaft","ToggleBlock"]:
 		for body in by_kind.get(kind,[]):
 			var box: Vector2 = body.get_meta("size")
 			if body.collision_layer and Rect2(body.position-box/2,box).intersects(hull):

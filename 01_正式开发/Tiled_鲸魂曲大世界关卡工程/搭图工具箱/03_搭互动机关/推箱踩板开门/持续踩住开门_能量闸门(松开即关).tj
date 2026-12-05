@@ -1,0 +1,32 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "持续踩住能量闸门",
+    "type": "Gate",
+    "class": "Gate",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 48,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "ch1"
+      },
+      {
+        "name": "requires_plates",
+        "type": "int",
+        "value": 1
+      },
+      {
+        "name": "momentary",
+        "type": "bool",
+        "value": true
+      }
+    ]
+  }
+}

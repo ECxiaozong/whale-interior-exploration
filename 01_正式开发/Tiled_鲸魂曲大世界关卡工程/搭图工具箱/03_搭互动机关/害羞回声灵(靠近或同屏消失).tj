@@ -2,7 +2,7 @@
   "type": "template",
   "object": {
     "id": 1,
-    "name": "害羞回声灵",
+    "name": "害羞回声灵（同区消失）",
     "type": "EchoMimic",
     "class": "EchoMimic",
     "x": 0,
@@ -21,6 +21,11 @@
         "name": "shy",
         "type": "bool",
         "value": true
+      },
+      {
+        "name": "shy_occlusion",
+        "type": "bool",
+        "value": false
       }
     ]
   }

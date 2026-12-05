@@ -32,6 +32,9 @@ var temp_collected := {}
 var saved_special_oranges := {}
 var saved_unlocked_channels := {}
 var temp_unlocked_channels := {}
+var room_puzzles := {}
+var broken_rocks := {}
+var saved_broken_rocks := {}
 var collected: Dictionary:
 	get:
 		return saved_collected.merged(temp_collected)
@@ -180,6 +183,7 @@ func mouse_aim_vector(origin_world: Vector2) -> Vector2:
 func _load_world(snapshot: Dictionary) -> void:
 	var live := room != null
 	rooms = snapshot.duplicate()
+	preload("res://scripts/deferred_exits.gd").apply(rooms)
 	var sorted_ids := rooms.keys()
 	sorted_ids.sort()
 	# Standalone room snapshots can omit world coordinates. Lay those rooms out in a row.
@@ -225,10 +229,15 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		chase_speed = room.ghost.speed_px
 	if preserve and is_instance_valid(player._inside_altar):
 		previous_altar = str(player._inside_altar.get_meta("iid"))
+	var carried_keys: Array[String] = []
 	var reuse := room != null and preserve and current == id
 	if room != null:
 		if not current.is_empty() and minimap != null:
 			minimap._sync()
+		# 重开或换世界已清空 current，不能把旧房写回新一局。
+		if not current.is_empty():
+			room_puzzles[current] = room.snapshot_puzzle()
+			carried_keys = room.pending_keys()
 		if room.phase_rules != null:
 			room.phase_rules.restore()
 			room.phase_rules = null
@@ -250,8 +259,9 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		player.shot_impact.connect(room.on_shot)
 		player.heavy_released.connect(room.on_anchor)
 		player.plug_pulled.connect(room.on_plug_pulled)
-	room.build(rooms[id],player,collected,saved_special_oranges)
-	room.restore_channels(id, saved_unlocked_channels.merged(temp_unlocked_channels))
+	room.build(rooms[id],player,collected,saved_special_oranges,broken_rocks.get_or_add(id, {}))
+	room.restore_channels(id, saved_unlocked_channels.merged(temp_unlocked_channels), not room_puzzles.has(id))
+	room.restore_puzzle(room_puzzles.get(id, {}))
 	room.grid.show_patterns(patterns)
 	player.room_root = room
 	player.bind_crates(room.by_kind.get("Crate",[]) + room.by_kind.get("Salt",[]))
@@ -280,6 +290,8 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		player.revive_at(checkpoint_spawn)
 	else:
 		player._respawn_at(feet if keep else spawn)
+	for channel in carried_keys:
+		room.grant_key(channel, player.position + Vector2(0, -18), true)
 	if keep and room.entities.has(previous_altar):
 		player._inside_altar = room.entities[previous_altar]
 	if keep and puff:
@@ -401,7 +413,7 @@ func set_camera_pan_target(offset: Vector2, pin := false) -> void:
 		if is_instance_valid(player):
 			player.camera_pan_locked = false
 
-func camera_world_rect() -> Rect2:
+func camera_world_rect(unpanned := false) -> Rect2:
 	if room == null or not room.level.has("pxWid"):
 		return Rect2(0, 0, 512, 288)
 	var z: float = maxf(0.1, camera.zoom.x)
@@ -409,8 +421,9 @@ func camera_world_rect() -> Rect2:
 	var vh := float(source.size.y) / z
 	var rw := maxf(vw, float(room.level.pxWid))
 	var rh := maxf(vh, float(room.level.pxHei))
-	var cx := clampf(camera.position.x, vw * 0.5, rw - vw * 0.5)
-	var cy := clampf(camera.position.y, vh * 0.5, rh - vh * 0.5)
+	var center := _base_camera_position(effective_camera_mode(), vw, vh, rw, rh) if unpanned else camera.position
+	var cx := clampf(center.x, vw * 0.5, rw - vw * 0.5)
+	var cy := clampf(center.y, vh * 0.5, rh - vh * 0.5)
 	return Rect2(cx - vw * 0.5, cy - vh * 0.5, vw, vh)
 
 func _update_camera_pan(dt: float) -> void:
@@ -470,6 +483,23 @@ func _update_camera_pan(dt: float) -> void:
 		_pan_viewfinder.strength = clampf((camera_pan_offset.length() - 6.0) / 36.0, 0.0, 1.0)
 		_pan_viewfinder.queue_redraw()
 
+func _base_camera_position(mode: String, vw: float, vh: float, rw: float, rh: float) -> Vector2:
+	if mode == "lock":
+		return Vector2(rw * 0.5, rh * 0.5)
+	if mode == "snap":
+		# Öoo-style integer screen-grid hard cut with y-1 bias to avoid edge flicker.
+		var sw := maxi(16, int(round(vw)))
+		var sh := maxi(16, int(round(vh)))
+		var sx := clampi(floori(maxf(0.0, player.position.x) / float(sw)) * sw, 0, maxi(0, int(room.level.pxWid) - sw))
+		var sy := clampi(floori(maxf(0.0, player.position.y - 1.0) / float(sh)) * sh, 0, maxi(0, int(room.level.pxHei) - sh))
+		var cx := rw * 0.5 if rw <= float(sw) else float(sx) + float(sw) * 0.5
+		var cy := rh * 0.5 if rh <= float(sh) else float(sy) + float(sh) * 0.5
+		return Vector2(cx, cy)
+	var peek: float = float(room.settings.get("camera_peek_left_px", 0.0))
+	if peek > 0.0 and player.position.x >= float(room.settings.get("camera_peek_min_x", 0.0)) and player.position.x <= float(room.settings.get("camera_peek_max_x", room.level.pxWid)) and player.position.y <= float(room.settings.get("camera_peek_max_y", room.level.pxHei)):
+		return player.position + Vector2(-peek, -8.0)
+	return player.position
+
 func _update_camera(immediate := false) -> void:
 	if room == null or not is_instance_valid(player) or not room.level.has("pxWid"):
 		return
@@ -479,26 +509,9 @@ func _update_camera(immediate := false) -> void:
 	var rw := float(room.level.pxWid)
 	var rh := float(room.level.pxHei)
 	var mode := effective_camera_mode()
-	var base_pos := Vector2.ZERO
-	if mode == "lock":
-		camera.position_smoothing_enabled = false
-		base_pos = Vector2(rw * 0.5, rh * 0.5)
-	elif mode == "snap":
-		# Öoo-style integer screen-grid hard cut with y-1 bias to avoid edge flicker.
-		camera.position_smoothing_enabled = false
-		var sw := maxi(16, int(round(vw)))
-		var sh := maxi(16, int(round(vh)))
-		var sx := clampi(floori(maxf(0.0, player.position.x) / float(sw)) * sw, 0, maxi(0, int(room.level.pxWid) - sw))
-		var sy := clampi(floori(maxf(0.0, player.position.y - 1.0) / float(sh)) * sh, 0, maxi(0, int(room.level.pxHei) - sh))
-		var cx := rw * 0.5 if rw <= float(sw) else float(sx) + float(sw) * 0.5
-		var cy := rh * 0.5 if rh <= float(sh) else float(sy) + float(sh) * 0.5
-		base_pos = Vector2(cx, cy)
-	else:
-		base_pos = player.position
-		camera.position_smoothing_enabled = not immediate and camera_pan_offset.length() < 1.0
-		var peek: float = float(room.settings.get("camera_peek_left_px", 0.0))
-		if peek > 0.0 and player.position.x >= float(room.settings.get("camera_peek_min_x", 0.0)) and player.position.x <= float(room.settings.get("camera_peek_max_x", room.level.pxWid)) and player.position.y <= float(room.settings.get("camera_peek_max_y", room.level.pxHei)):
-			base_pos += Vector2(-peek, -8.0)
+	var base_pos := _base_camera_position(mode, vw, vh, rw, rh)
+	camera.position_smoothing_enabled = mode == "follow" and not immediate and camera_pan_offset.length() < 1.0
+	if mode == "follow":
 		camera.position_smoothing_speed = 9.0
 	if camera_pan_offset.length() >= 0.5:
 		var max_cx := maxf(vw * 0.5, rw - vw * 0.5)
@@ -615,11 +628,15 @@ func _respawn() -> void:
 		return
 	temp_collected.clear()
 	temp_unlocked_channels.clear()
+	broken_rocks = saved_broken_rocks.duplicate(true)
 	hud.orange_lit = not saved_collected.is_empty() or not saved_special_oranges.is_empty()
 	enter(checkpoint_room, "", false, Vector2.ZERO, Vector2.ZERO, true)
 	death_pending = false
 
 func _reset_progress() -> void:
+	room_puzzles.clear()
+	broken_rocks.clear()
+	saved_broken_rocks.clear()
 	current = ""
 	entry = ""
 	death_pending = false
@@ -670,6 +687,12 @@ func _restore_checkpoint(state: Dictionary) -> void:
 		saved_special_oranges[str(id)] = true
 	for id in state.saved_unlocked_channels:
 		saved_unlocked_channels[id] = true
+	for id in state.get("broken_rocks", {}):
+		var cells := {}
+		for cell in state.broken_rocks[id]:
+			cells[Vector2i(cell[0], cell[1])] = true
+		saved_broken_rocks[id] = cells
+	broken_rocks = saved_broken_rocks.duplicate(true)
 	for ability in Room.SPIRITS:
 		player.set(ability + "_unlocked", state.abilities[ability])
 	_sync_special_health_limit(true)
@@ -695,24 +718,30 @@ func _persist(state: Dictionary) -> bool:
 		push_warning("祭坛存档写入失败：" + error_string(err))
 	return err == OK
 
+func _cell_lists(by_room: Dictionary) -> Dictionary:
+	var cells := {}
+	for id in by_room:
+		if by_room[id].is_empty():
+			continue
+		var coords := []
+		for cell: Vector2i in by_room[id]:
+			coords.append([cell.x, cell.y])
+		cells[id] = coords
+	return cells
+
 func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary, ability: String) -> bool:
 	var abilities := {}
 	for spirit in Room.SPIRITS:
 		abilities[spirit] = spirit == ability or player.get(spirit + "_unlocked")
 	minimap._sync()
-	var cells := {}
-	for id in minimap._visited:
-		var coords := []
-		for cell: Vector2i in minimap._visited[id]:
-			coords.append([cell.x, cell.y])
-		cells[id] = coords
 	var altars := minimap._altars.keys()
 	if current not in altars:
 		altars.append(current)
 	return _persist({"checkpoint_room": current, "checkpoint_spawn": [feet.x, feet.y],
 		"abilities": abilities, "saved_collected": oranges.keys(),
 		"saved_special_oranges": saved_special_oranges.keys(),
-		"saved_unlocked_channels": unlocked.keys(), "visited_cells": cells,
+		"saved_unlocked_channels": unlocked.keys(), "visited_cells": _cell_lists(minimap._visited),
+		"broken_rocks": _cell_lists(broken_rocks),
 		"altar_rooms": altars, "crt_index": crt_index})
 
 func _altar(area: Area2D) -> void:
@@ -730,6 +759,7 @@ func _altar(area: Area2D) -> void:
 	saved_collected = oranges
 	temp_collected.clear()
 	saved_unlocked_channels = unlocked
+	saved_broken_rocks = broken_rocks.duplicate(true)
 	temp_unlocked_channels.clear()
 	Room.FX.play(room,&"altar_white_cleanse",area.position)
 	player.sound("altar_save_chime")

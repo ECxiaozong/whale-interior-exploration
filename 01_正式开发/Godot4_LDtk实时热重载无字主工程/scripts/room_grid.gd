@@ -12,10 +12,42 @@ const BITS := [TileSet.CELL_NEIGHBOR_TOP_SIDE,TileSet.CELL_NEIGHBOR_TOP_RIGHT_CO
 	TileSet.CELL_NEIGHBOR_LEFT_SIDE,TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER]
 const PANEL := [0,0,0,1,3,0,0,2,0]
 static var atlas_masks := {}
+static var _core_textures := {}
 static var _brittle_tex: Array[ImageTexture] = []
 static var _smooth_tex: ImageTexture = null
 static var _oneway_tex: ImageTexture = null
 static var _oneway_low_tex: ImageTexture = null
+static var _open_ribs: ImageTexture = null
+
+## 上方骨架能站立，下面的交替块才负责遮光。骨片间留出贯穿整张贴图的空隙。
+static func open_rib_texture() -> ImageTexture:
+	if _open_ribs == null:
+		var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+		img.fill(Color.TRANSPARENT)
+		for x in [1, 9]:
+			img.fill_rect(Rect2i(x, 0, 5, 1), Color("#8dc1d6"))
+			img.fill_rect(Rect2i(x + 1, 0, 3, 1), Color("#c4e9e7"))
+			img.fill_rect(Rect2i(x, 1, 5, 1), Color("#5486aa"))
+			img.fill_rect(Rect2i(x + 1, 2, 3, 1), Color("#36537c"))
+			img.set_pixel(x + 2, 3, Color("#283d60"))
+		_open_ribs = ImageTexture.create_from_image(img)
+	return _open_ribs
+
+## 只替换与遮板上沿完整贴合的单向台。位置由 Tiled 决定，碰撞体保持连续。
+func reveal_sight_grates(blocks: Array) -> void:
+	for body in get_children():
+		if not body.is_in_group("one_way"):
+			continue
+		var plank := body.get_node("OneWayPlank") as Sprite2D
+		if plank.texture != one_way_plank_texture():
+			continue
+		var bounds: Rect2 = body.get_meta("bounds")
+		for block in blocks:
+			var size: Vector2 = block.get_meta("size")
+			var top := Vector2(block.position) - size * 0.5
+			if size.x > size.y and size.x == bounds.size.x and top == Vector2(bounds.position.x, bounds.end.y):
+				plank.texture = open_rib_texture()
+				break
 
 static func one_way_plank_texture(bottom := false) -> ImageTexture:
 	if bottom and _oneway_low_tex != null:
@@ -240,6 +272,7 @@ var solids: Array[Rect2] = []
 var acid_bounds: Array[Rect2] = []
 var water_pools: Array[Dictionary] = []
 var _terrain_raw: PackedInt32Array = PackedInt32Array()
+var broken_cells: Dictionary = {}
 var _terrain_w := 0
 var _terrain_h := 0
 var _cavern_core: Sprite2D = null
@@ -304,6 +337,13 @@ func configure(layer: Dictionary) -> void:
 	var width := int(layer.__cWid)
 	var grid := PackedInt32Array(layer.intGridCsv)
 	if ground:
+		# 仅在运行时副本里挖掉仍是脆岩的格子，贴图、碰撞与光照一起重建。
+		for cell: Vector2i in broken_cells.keys():
+			var index := cell.y * width + cell.x
+			if cell.x >= 0 and cell.x < width and cell.y >= 0 and index < grid.size() and grid[index] == 2:
+				grid[index] = 0
+			else:
+				broken_cells.erase(cell)
 		_terrain_raw = grid.duplicate()
 		_terrain_w = width
 		_terrain_h = int(ceil(float(grid.size()) / float(maxi(1, width))))
@@ -416,6 +456,7 @@ func configure(layer: Dictionary) -> void:
 
 func shatter(body: StaticBody2D) -> void:
 	var cell: Vector2i = body.get_meta("cell")
+	broken_cells[cell] = true
 	terrain.erase_cell(cell)
 	if _terrain_w > 0:
 		var idx := cell.y * _terrain_w + cell.x
@@ -426,6 +467,7 @@ func shatter(body: StaticBody2D) -> void:
 		patterns[2].erase_cell(cell)
 	solids.erase(body.get_meta("bounds"))
 	FX.play(self,&"rock_shatter",body.position)
+	body.set_meta("shattered", true)
 	body.collision_layer = 0
 	body.queue_free()
 
@@ -522,6 +564,27 @@ func _is_solid_core_neighbor(x: int, y: int) -> bool:
 func _rebuild_cavern_core() -> void:
 	if _terrain_w <= 0 or _terrain_h <= 0 or _terrain_raw.is_empty():
 		return
+	if _cavern_core == null:
+		_cavern_core = Sprite2D.new()
+		_cavern_core.name = "CavernCoreShade"
+		_cavern_core.centered = false
+		_cavern_core.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var core_mat := CanvasItemMaterial.new()
+		core_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		_cavern_core.material = core_mat
+		_cavern_core.z_index = 2
+		add_child(_cavern_core)
+	_cavern_core.scale = Vector2(4.0, 4.0)
+	_cavern_core.position = terrain.position
+	# 静态遮光只取决于地形。保存独立快照，破岩和热重载自然生成新纹理。
+	var key := [_terrain_w, _terrain_h, PackedInt32Array(_terrain_raw)]
+	if not _core_textures.has(key):
+		if _core_textures.size() >= 16:
+			_core_textures.erase(_core_textures.keys()[0])
+		_core_textures[key] = _make_core_texture()
+	_cavern_core.texture = _core_textures[key]
+
+func _make_core_texture() -> ImageTexture:
 	# 岩芯仅来自真实地形；可通行的暗室和假墙都能接受局部照明。
 	var sub := 4
 	var sw := _terrain_w * sub
@@ -596,16 +659,4 @@ func _rebuild_cavern_core() -> void:
 					if alpha > 0.02:
 						img.set_pixel(x * sub + sx, y * sub + sy, Color(abyss.r, abyss.g, abyss.b, alpha))
 
-	if _cavern_core == null:
-		_cavern_core = Sprite2D.new()
-		_cavern_core.name = "CavernCoreShade"
-		_cavern_core.centered = false
-		_cavern_core.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		var core_mat := CanvasItemMaterial.new()
-		core_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-		_cavern_core.material = core_mat
-		_cavern_core.z_index = 2
-		add_child(_cavern_core)
-	_cavern_core.scale = Vector2(4.0, 4.0)
-	_cavern_core.position = terrain.position
-	_cavern_core.texture = ImageTexture.create_from_image(img)
+	return ImageTexture.create_from_image(img)

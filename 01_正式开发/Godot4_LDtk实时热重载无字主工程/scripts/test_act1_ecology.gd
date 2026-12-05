@@ -70,21 +70,26 @@ func _run() -> void:
 			planks += 1
 	check(planks >= 5, "A1_02 应生成轻薄单向骨台 OneWayPlank，实际=%d" % planks)
 
-	# 3) 验证 A1_04 含滚动海胆、发光水母与红蓝交替方块
+	# 3) 当前水母在竖井。海胆在测试里单独加载，保留正式凝视房的布局。
+	game.enter("A1_07", "from_north")
+	check(game.room.by_kind.get("ElectricJelly", []).size() >= 1, "A1_07 应含发光水母")
 	game.enter("A1_04", "from_north_w")
+	check(game.room.by_kind.get("GazeEye", []).size() == 1, "A1_04 凝视机关缺失")
+	game.room.make_entity({"__identifier":"RollingUrchin","fieldInstances":[],
+		"iid":"test_urchin","px":[192,240]}, Vector2.ZERO)
 	await _step(4)
 	var urchins: Array = game.room.by_kind.get("RollingUrchin", [])
-	var jellies: Array = game.room.by_kind.get("ElectricJelly", [])
-	check(urchins.size() >= 1 and jellies.size() >= 1, "A1_04 应含滚动海胆与发光水母")
-	var u0: Node2D = urchins[0]
-	var x0 := u0.global_position.x
-	await _step(24)
-	check(absf(u0.global_position.x - x0) > 4.0, "滚动海胆应持续滚行位移")
+	check(not urchins.is_empty(), "海胆应正常生成")
+	if not urchins.is_empty():
+		var u0: Node2D = urchins[0]
+		var x0 := u0.global_position.x
+		await _step(24)
+		check(absf(u0.global_position.x - x0) > 4.0, "滚动海胆应持续滚行位移")
 
-	# 4) 验证 A1_05 镜像替身灵 + 红蓝交替开关存在
+	# 4) A1_05 用交替骨台释放悬骨。
 	game.enter("A1_05", "from_west")
 	await _step(4)
-	check(game.room.by_kind.get("EchoMimic", []).size() >= 1, "A1_05 应含镜像替身灵")
+	check(game.room.by_kind.get("Crate", []).size() == 1 and game.room.by_kind.get("ToggleBlock", []).size() == 2, "A1_05 应含悬骨和两相骨块")
 	check(game.room.by_kind.get("ToggleSwitch", []).size() >= 1, "A1_05 应含红蓝交替开关")
 
 	if failures == 0:

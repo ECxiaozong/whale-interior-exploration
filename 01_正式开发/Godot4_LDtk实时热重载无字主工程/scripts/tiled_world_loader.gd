@@ -13,7 +13,8 @@ const ENTITY_CLASSES := {
 	"凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
 	"交替开关": "ToggleSwitch", "交替方块": "ToggleBlock",
 	"滚动海胆": "RollingUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
-	"设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote"
+	"设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
+	"钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor"
 }
 
 # Retain parsed documents across polls, but fingerprint every reachable file once per poll.
@@ -225,6 +226,14 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 		var half_height := float(obj.height) * 0.5
 		var center := [obj.x + obj.width * 0.5, obj.y - half_height if tile_object else obj.y + half_height]
 		var props: Dictionary = obj.properties
+		if kind == "ToggleSwitch" and not props.has("lever_mode"):
+			props["lever_mode"] = ""
+		if kind == "EchoMimic" and not props.has("shy_occlusion"):
+			props["shy_occlusion"] = false
+		if kind == "Crate" and not props.has("surface"):
+			props["surface"] = "hard_rough"
+		if kind == "Plate" and not props.has("show_link"):
+			props["show_link"] = false
 		if kind == "Plate" and props.has("linked_gate_id"):
 			var link: Variant = props.linked_gate_id
 			if not integer(link):
@@ -254,6 +263,8 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 	if map.get("tilewidth") != 16 or map.get("tileheight") != 16 or not map.get("layers") is Array:
 		return {}
 	if not integer(map.get("width")) or not integer(map.get("height")) or map.width <= 0 or map.height <= 0:
+		return {}
+	if not meta.get("defer_cross_act", false) is bool:
 		return {}
 	var settings := meta.duplicate()
 	settings.erase("id")

@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "黏液骨箱(吸盘滑脱)",
+    "type": "Crate",
+    "class": "骨箱",
+    "width": 32,
+    "height": 64,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "ch1"
+      },
+      {
+        "name": "surface",
+        "type": "string",
+        "value": "soft_smooth"
+      }
+    ],
+    "gid": 5
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/机关道具.tsj"
+  }
+}

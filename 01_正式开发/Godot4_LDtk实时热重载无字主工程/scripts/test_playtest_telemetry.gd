@@ -147,7 +147,7 @@ func exercise() -> void:
 	game.enter("A4_05")
 	for candle in game.room.by_kind.PurpleCandle:
 		game.room.on_shot(candle, candle.position)
-	game.room.update_gates()
+	game.room.update_gates(game.room.SwitchLink.MAX_TRAVEL)
 	check(not game.room.by_kind.Gate[0].visible and game.temp_unlocked_channels.has("A4_05:valve_a405"), "开闸并记入临时进度")
 	hero._hurt(1, "acid", false)
 	hero._invulnerable = 0.0

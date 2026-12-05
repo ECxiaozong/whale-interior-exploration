@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "钥匙宝箱",
+    "type": "KeyChest",
+    "class": "KeyChest",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "key1"
+      }
+    ]
+  }
+}

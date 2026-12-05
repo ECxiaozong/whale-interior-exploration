@@ -3,7 +3,8 @@ extends RefCounted
 const FIELDS := {
 	"Act2Solid":["surface"], "Act2AcidPool":[],
 	"Spawn":["spawn_id"], "ExitDoor":["target_room","target_spawn","direction"],
-	"Crate":["channel"], "Plate":["channel","linked_gate"], "Gate":["channel","requires_plates"],
+	"Crate":["channel"], # 可选 surface 见下方校验
+	"Plate":["channel","linked_gate"], "Gate":["channel","requires_plates"],
 	"Salt":["channel"], "AcidRaft":["channel","range_px"], "Orange":["orange_id"],
 	"SpecialOrange":["orange_id","variant"],
 	"Altar":["ability","act"], "Spike":["direction"], "HeavyAnchor":["channel","is_final"],
@@ -12,9 +13,10 @@ const FIELDS := {
 	"Act2Control":["channel","phase"], "Act2Platform":["channel","range_px"], "Act2AcidDrop":["channel"], "Act2PhaseLever":["channel"], "Act2PhaseBlock":["channel","phase"],
 	"PurpleCandle":["channel"], "DecorProp":["sprite"],
 	"ElectricJelly":["axis","range_px","speed"], "AnglerLure":["stalk_px"],
-	"GazeEye":["channel"], "ShyGate":[], "EchoMimic":[],
-	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"],
-	"RollingUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[]
+	"GazeEye":["channel"], "ShyGate":[], "EchoMimic":[], # 可选 shy_occlusion 见下方校验
+	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"], # 可选 lever_mode 见下方校验
+	"RollingUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[],
+	"KeyChest":["channel"], "KeyDoor":["channel"]
 }
 
 static func positive_dimension(v: Variant) -> bool:
@@ -130,6 +132,14 @@ static func valid_entity(e: Dictionary) -> bool:
 			return false
 	var f := fields(e.get("fieldInstances"))
 	if not f.has_all(FIELDS[e.__identifier]):
+		return false
+	if e.__identifier == "ToggleSwitch" and f.get("lever_mode", "") not in ["", "toggle", "unlock"]:
+		return false
+	if e.__identifier == "Crate" and f.get("surface", "hard_rough") not in ["hard_rough", "soft_rough", "soft_smooth"]:
+		return false
+	if e.__identifier == "EchoMimic" and not f.get("shy_occlusion", false) is bool:
+		return false
+	if e.__identifier == "Plate" and not f.get("show_link", false) is bool:
 		return false
 	for key in FIELDS[e.__identifier]:
 		var value: Variant = f[key]

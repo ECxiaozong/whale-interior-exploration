@@ -298,6 +298,7 @@ func shaft_drop() -> void:
 	Input.action_release("wr_down")
 	for tick in 180:
 		await physics_frame
+		check(hero.position.y >= SCREEN.y - 16.1, "打碎脚下脆岩应直接下落")
 		if hero.position.y >= SCREEN.y + 1:
 			await process_frame
 			await process_frame

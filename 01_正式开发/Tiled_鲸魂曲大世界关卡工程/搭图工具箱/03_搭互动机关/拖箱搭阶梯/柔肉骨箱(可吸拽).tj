@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "柔肉骨箱(可吸拽)",
+    "type": "Crate",
+    "class": "骨箱",
+    "width": 32,
+    "height": 32,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "ch1"
+      },
+      {
+        "name": "surface",
+        "type": "string",
+        "value": "soft_rough"
+      }
+    ],
+    "gid": 5
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/机关道具.tsj"
+  }
+}

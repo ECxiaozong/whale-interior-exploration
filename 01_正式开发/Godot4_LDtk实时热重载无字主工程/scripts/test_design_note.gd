@@ -48,7 +48,10 @@ func run() -> void:
 		failures += 1
 	game.free()
 	root.get_node("AudioManager").stop_all()
+	var until := Time.get_ticks_msec() + 300
 	await create_timer(0.2, true, false, true).timeout
+	while Time.get_ticks_msec() < until:
+		await process_frame
 	if Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) != orphans:
 		printerr("DESIGN_NOTE_FAIL orphan leak")
 		failures += 1
