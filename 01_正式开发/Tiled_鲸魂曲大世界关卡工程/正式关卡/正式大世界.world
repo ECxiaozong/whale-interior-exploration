@@ -64,13 +64,6 @@
       "height": 576
     },
     {
-      "fileName": "02_第二幕_胃袋/A2_01.tmj",
-      "x": 0,
-      "y": 1056,
-      "width": 512,
-      "height": 288
-    },
-    {
       "fileName": "03_第三幕_肺腔/A3_01.tmj",
       "x": 768,
       "y": 1056,
@@ -97,6 +90,62 @@
       "y": 1056,
       "width": 512,
       "height": 288
+    },
+    {
+      "fileName": "02_第二幕_胃袋/A2_01.tmj",
+      "width": 512,
+      "height": 288,
+      "x": 0,
+      "y": 1632
+    },
+    {
+      "fileName": "02_第二幕_胃袋/A2_02.tmj",
+      "width": 1024,
+      "height": 576,
+      "x": 368,
+      "y": 1920
+    },
+    {
+      "fileName": "02_第二幕_胃袋/A2_03.tmj",
+      "width": 1024,
+      "height": 416,
+      "x": 1392,
+      "y": 2240
+    },
+    {
+      "fileName": "02_第二幕_胃袋/A2_04.tmj",
+      "width": 512,
+      "height": 288,
+      "x": 2416,
+      "y": 2208
+    },
+    {
+      "fileName": "02_第二幕_胃袋/A2_05.tmj",
+      "width": 512,
+      "height": 576,
+      "x": 2928,
+      "y": 2208
+    },
+    {
+      "fileName": "02_第二幕_胃袋/A2_06.tmj",
+      "width": 1024,
+      "height": 304,
+      "x": 4976,
+      "y": 2064
+    },
+    {
+      "fileName": "02_第二幕_胃袋/A2_07.tmj",
+      "width": 736,
+      "height": 352,
+      "x": 6000,
+      "y": 1920
+    },
+    {
+      "fileName": "02_第二幕_胃袋/A2_08.tmj",
+      "width": 640,
+      "height": 352,
+      "x": 7024,
+      "y": 1744
     }
   ],
   "onlyShowAdjacentMaps": false,

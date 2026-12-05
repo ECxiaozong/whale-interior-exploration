@@ -305,7 +305,7 @@ func _draw() -> void:
 
 			# 2. 静谧焦散微光 + 扰动蓝眼泪星点（去除假霓虹横条，真倒影由 water_refract.gdshader 翻转水面之上实景完成）
 			var shim := sin(t * 2.1 + float(i) * 0.65 + p.phase) * 0.5 + 0.5
-			if total_h >= 7.0 and agitation > 0.20:
+			if p.kind != 2 and total_h >= 7.0 and agitation > 0.20:
 				var caust_y := surf_y + 3.0 + floorf(shim * minf(6.0, total_h - 6.0))
 				var caust_col: Color = pal.tear_glow if (p.kind == 1 and agitation > 0.25) else pal.caustic
 				caust_col.a = clampf(caust_col.a * (0.42 + agitation * 1.15), 0.10, 0.78)
@@ -317,8 +317,9 @@ func _draw() -> void:
 
 			# 3. 锐利 1-2px 亮泡沫波峰线（蓝眼泪波峰如电光蓝丝带）
 			var crest_col: Color = pal.crest.lerp(pal.foam, agitation)
-			draw_rect(Rect2(x, surf_y, col_w, 1.0), crest_col)
-			if agitation > 0.22:
+			if p.kind != 2:
+				draw_rect(Rect2(x, surf_y, col_w, 1.0), crest_col)
+			if p.kind != 2 and agitation > 0.22:
 				var under_foam: Color = pal.tear_glow
 				under_foam.a = clampf(0.35 + agitation * 0.55, 0.0, 0.90)
 				draw_rect(Rect2(x, surf_y + 1.0, col_w, 1.0), under_foam)

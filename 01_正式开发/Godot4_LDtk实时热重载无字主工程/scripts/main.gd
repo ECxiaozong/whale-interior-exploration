@@ -229,6 +229,12 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	if room != null:
 		if not current.is_empty() and minimap != null:
 			minimap._sync()
+		if room.phase_rules != null:
+			room.phase_rules.restore()
+			room.phase_rules = null
+		if room.well_rules != null:
+			room.well_rules.restore()
+			room.well_rules = null
 		player.clear_room_contacts()
 		if reuse:
 			room.clear_contents()
@@ -490,6 +496,9 @@ func _update_camera(immediate := false) -> void:
 	else:
 		base_pos = player.position
 		camera.position_smoothing_enabled = not immediate and camera_pan_offset.length() < 1.0
+		var peek: float = float(room.settings.get("camera_peek_left_px", 0.0))
+		if peek > 0.0 and player.position.x >= float(room.settings.get("camera_peek_min_x", 0.0)) and player.position.x <= float(room.settings.get("camera_peek_max_x", room.level.pxWid)) and player.position.y <= float(room.settings.get("camera_peek_max_y", room.level.pxHei)):
+			base_pos += Vector2(-peek, -8.0)
 		camera.position_smoothing_speed = 9.0
 	if camera_pan_offset.length() >= 0.5:
 		var max_cx := maxf(vw * 0.5, rw - vw * 0.5)
@@ -518,7 +527,7 @@ func mount_shader(id: int) -> void:
 		# Keep Act 2 acid vapor & Act 3 wind distortion strictly in the cavern backdrop, never painting over solid rock walls.
 		if id == 2:
 			mat.set_shader_parameter("surface_y", 0.78)
-			mat.set_shader_parameter("strength", 0.24)
+			mat.set_shader_parameter("strength", 0.24 if room.settings.get("acid_surface_effect", true) else 0.0)
 		else:
 			mat.set_shader_parameter("strength", 0.22)
 		if room != null:
@@ -586,6 +595,14 @@ func _reset_requested() -> void:
 		_request_travel(current,entry)
 
 func _request_respawn() -> void:
+	if is_instance_valid(room) and room.phase_rules != null:
+		player._set_health(player.health_limit)
+		room.phase_rules.recover_player()
+		return
+	if is_instance_valid(room) and room.well_rules != null:
+		player._set_health(player.health_limit)
+		room.well_rules.recover_player()
+		return
 	if death_pending:
 		return
 	death_pending = true

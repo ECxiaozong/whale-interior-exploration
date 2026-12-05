@@ -218,7 +218,7 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 		if kind == "":
 			kind = obj.get("class")
 		kind = ENTITY_CLASSES.get(kind, kind)
-		if not integer(obj.get("width")) or not integer(obj.get("height")) or obj.width <= 0 or obj.height <= 0:
+		if not positive_dimension(obj.get("width")) or not positive_dimension(obj.get("height")):
 			return []
 		# Orthogonal tile objects are anchored bottom-left, rectangles top-left.
 		var tile_object := (int(obj.get("gid", 0)) & 0x0fffffff) != 0

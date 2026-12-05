@@ -283,7 +283,7 @@ func _physics_process(dt: float) -> void:
 	var move_v := _read_move_vec()
 	var x := int(signf(move_v.x))
 	var y := int(signf(move_v.y))
-	_aim_lock = Input.is_physical_key_pressed(KEY_SHIFT)
+	_aim_lock = Input.is_physical_key_pressed(KEY_SHIFT) and not (is_instance_valid(room_root) and room_root.settings.get("disable_shift", false))
 	_poll_arrow_fire(dt)
 	if _shot_aim != Vector2.ZERO:
 		_buffered_aim = _shot_aim
@@ -486,6 +486,8 @@ func _recoil_step_vx(total_px: float, step_idx: int, total_steps: int, decay: fl
 	return (total_px * weight) / dt
 
 func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
+	if is_instance_valid(room_root) and room_root.phase_rules != null and not air_shot_ready and not is_on_floor():
+		return false
 	var hit := _ray(aim, float(cfg.shrimp.reach_tiles))
 	var target: Object = hit.get("collider")
 	var traits := _material(hit)
@@ -520,6 +522,12 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	if not hard:
 		air_shot_ready = false
 	var distance := float(cfg.shrimp.hard_tiles if hard else cfg.shrimp.air_tiles)
+	if is_instance_valid(room_root) and room_root.well_rules != null and aim.y > 0.4 and is_on_floor() and global_position.x >= 8.25*tile and global_position.x <= 10.0*tile and absf(global_position.y-20.0*tile)<2.0:
+		distance = 5.78
+	if is_instance_valid(room_root) and room_root.phase_rules != null:
+		if aim.y > 0.4:
+			distance = 1.9646
+		air_shot_ready = false
 	if inflated:
 		distance *= float(cfg.puffer.recoil_scale)
 	if wet:
@@ -864,6 +872,9 @@ func _process_areas() -> bool:
 	return touching_acid
 
 func _record_safe_floor() -> void:
+	if is_instance_valid(room_root) and room_root.has_method("outside_gate_travel") and not room_root.outside_gate_travel(body_rect()):
+		stable_frames = 0
+		return
 	if not is_on_floor() or _surface_dir != Vector2.ZERO:
 		stable_frames = 0
 		return
@@ -913,7 +924,12 @@ func _hurt(amount: int, cause: String, return_to_ground: bool = true) -> void:
 			_die()
 			return
 	if return_to_ground:
-		_respawn_at(last_safe)
+		if is_instance_valid(room_root) and room_root.phase_rules != null:
+			room_root.phase_rules.recover_player()
+		elif is_instance_valid(room_root) and room_root.well_rules != null:
+			room_root.well_rules.recover_player()
+		else:
+			_respawn_at(last_safe)
 
 func _change_health(value: int, cause: String) -> void:
 	var before := half_hearts

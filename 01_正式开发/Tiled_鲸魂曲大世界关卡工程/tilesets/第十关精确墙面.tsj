@@ -1,0 +1,131 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "name": "第八关精确墙面",
+  "tilewidth": 640,
+  "tileheight": 40,
+  "tilecount": 9,
+  "columns": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "type": "Act2Solid",
+      "image": "../assets/level10_exact_surfaces/surface_1.png",
+      "imagewidth": 144,
+      "imageheight": 40,
+      "properties": [
+        {
+          "name": "surface",
+          "type": "string",
+          "value": "hard_rough"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "Act2Solid",
+      "image": "../assets/level10_exact_surfaces/surface_2.png",
+      "imagewidth": 86,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "surface",
+          "type": "string",
+          "value": "hard_rough"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "Act2Solid",
+      "image": "../assets/level10_exact_surfaces/surface_3.png",
+      "imagewidth": 69,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "surface",
+          "type": "string",
+          "value": "hard_rough"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "Act2Solid",
+      "image": "../assets/level10_exact_surfaces/surface_4.png",
+      "imagewidth": 96,
+      "imageheight": 19,
+      "properties": [
+        {
+          "name": "surface",
+          "type": "string",
+          "value": "hard_rough"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "Act2Solid",
+      "image": "../assets/level10_exact_surfaces/surface_5.png",
+      "imagewidth": 60,
+      "imageheight": 9,
+      "properties": [
+        {
+          "name": "surface",
+          "type": "string",
+          "value": "hard_rough"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "Act2Solid",
+      "image": "../assets/level10_exact_surfaces/surface_6.png",
+      "imagewidth": 24,
+      "imageheight": 9,
+      "properties": [
+        {
+          "name": "surface",
+          "type": "string",
+          "value": "hard_rough"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "Act2Solid",
+      "image": "../assets/level10_exact_surfaces/surface_7.png",
+      "imagewidth": 36,
+      "imageheight": 9,
+      "properties": [
+        {
+          "name": "surface",
+          "type": "string",
+          "value": "hard_rough"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "Act2Solid",
+      "image": "../assets/level10_exact_surfaces/surface_8.png",
+      "imagewidth": 99,
+      "imageheight": 9,
+      "properties": [
+        {
+          "name": "surface",
+          "type": "string",
+          "value": "hard_rough"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "Act2AcidPool",
+      "image": "../assets/level10_exact_surfaces/surface_29.png",
+      "imagewidth": 640,
+      "imageheight": 29
+    }
+  ]
+}

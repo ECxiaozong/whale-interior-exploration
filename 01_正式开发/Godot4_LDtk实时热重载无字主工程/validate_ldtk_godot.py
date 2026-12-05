@@ -4,6 +4,7 @@ import argparse
 import configparser
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -48,6 +49,13 @@ TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "DecorProp": "sprite", "LoosePlug": "", 
                        "ToggleSwitch": "channel", "ToggleBlock": "channel phase",
                        "RollingUrchin": "", "DarkPocket": "", "Sunbeam": "", "DesignNote": ""}
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
+TILED_ENTITY_FIELDS.update({
+    "Act2Solid": "surface", "Act2AcidPool": "",
+    "Act2Control": "channel phase", "Act2Platform": "channel range_px",
+    "Act2AcidDrop": "channel", "Act2PhaseLever": "channel",
+    "Act2PhaseBlock": "channel phase",
+})
+
 MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "LDTK_EXTERNAL_HOT_RELOAD_PASS",
            "TILED_HOT_RELOAD_PASS", "TILED_TILE_OBJECT_COORDS_PASS",
            "SEAMLESS_DOORWAY_WALK_PASS", "VERTICAL_SHAFT_PASS", "GODOT_LDTK_WORDLESS_PASS")
@@ -172,7 +180,7 @@ def check_assets():
     audio = ASSETS / "audio"
     clips = read(audio / "audio_manifest.json")["assets"]
     names = {c["path"] for c in clips}
-    require(len(names) == len(clips) == 38 and names == {str(p.relative_to(audio)) for p in audio.rglob("*.wav")}, "38 WAV files")
+    require(len(names) == len(clips) == 38 and names == {p.relative_to(audio).as_posix() for p in audio.rglob("*.wav")}, "38 WAV files")
     for clip in clips:
         path = audio / clip["path"]
         require(digest(path) == clip["sha256"], path.name)
@@ -461,7 +469,7 @@ def check_tiled_world(path, required_rooms=()):
                 oid = instance["id"]
                 require(type(oid) is int and oid not in objects and kind in TILED_ENTITY_FIELDS and
                         all(type(obj.get(k)) in (int, float) for k in ("x", "y")) and
-                        all(type(obj.get(k)) in (int, float) and obj[k] > 0 and obj[k] == int(obj[k])
+                        all(type(obj.get(k)) in (int, float) and math.isfinite(obj[k]) and obj[k] > 0
                             for k in ("width", "height")), f"{rel}: invalid entity {oid}")
                 objects[oid] = kind
                 if kind == "Plate":

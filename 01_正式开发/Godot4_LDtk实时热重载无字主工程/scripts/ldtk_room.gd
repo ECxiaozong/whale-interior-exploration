@@ -181,6 +181,10 @@ class GateAwareGhost extends Ghost:
 			elif previous_x >= barrier.end.x:
 				global_position.x += barrier.end.x - head_box.position.x
 
+var precise_wall_texture: Texture2D
+var phase_rules: RefCounted
+var well_rules: RefCounted
+var visibility_mask: ColorRect
 var dark_canvas: CanvasModulate
 var cavern_decor: CavernDecor = null
 var atmosphere: Atmosphere = null
@@ -210,7 +214,92 @@ var collected: Dictionary
 var special_collected := {}
 var toggle_phases := {}
 
+var act2_phase_values := {}
+var act2_phase_key_down := false
+const ACT2_PHASE_COLORS := {"orange": Color("#c99567"), "cyan": Color("#77bcb5"), "violet": Color("#ae91ca"), "red": Color("#c68189")}
+
+func update_act2_phases() -> void:
+	for block in by_kind.get("Act2PhaseBlock", []):
+		var f: Dictionary = block.get_meta("fields")
+		var active: bool = act2_channels_on(str(f.channel)) == (f.phase == "1")
+		block.visible = active
+		block.set_deferred("collision_layer", 1 if active else 0)
+	for lever in by_kind.get("Act2PhaseLever", []):
+		var arm: Line2D = lever.get_node("Arm")
+		var channel: String = lever.get_meta("fields").channel
+		arm.set_point_position(1, Vector2(5 if act2_phase_values.get(channel, false) else -5, -6))
+
+func act2_channels_on(channel: String) -> bool:
+	for key in channel.split("+", false):
+		if not act2_phase_values.get(key, false):
+			return false
+	return true
+
+func step_act2_controls(hull: Rect2) -> void:
+	var changed := false
+	for trigger in by_kind.get("Act2Control", []):
+		var info: Dictionary = trigger.get_meta("fields")
+		if info.phase == "shot":
+			if info.get("interact_nearby", false) and Input.is_physical_key_pressed(KEY_E) and trigger.position.distance_to(hull.get_center()) <= 24.0:
+				if not act2_channels_on(info.channel):
+					act2_phase_values[info.channel] = true
+					changed = true
+			continue
+		var size: Vector2 = trigger.get_meta("size")
+		var bounds := Rect2(trigger.position - size * 0.5,size).grow(2)
+		var active := false
+		if info.phase == "person_latch":
+			active = hull.intersects(bounds) or act2_channels_on(info.channel)
+		else:
+			for crate in by_kind.get("Crate", []):
+				var crate_size: Vector2 = crate.get_meta("size")
+				if Rect2(crate.position - crate_size * 0.5,crate_size).intersects(bounds):
+					active = true
+					break
+		var plate_art := trigger.get_node_or_null("MechanismArt") as Polygon2D
+		if plate_art != null:
+			plate_art.color = Color("#dce8a1") if active else ACT2_PHASE_COLORS.get(info.channel,Color("#c39b70"))
+		if active != act2_phase_values.get(info.channel, false):
+			act2_phase_values[info.channel] = active
+			if well_rules != null and info.channel == "well_gate":
+				if active:
+					well_rules.gate_opened()
+				else:
+					well_rules.opened_at = -1.0
+					well_rules.gate_clock = 2.35
+					well_rules.ejecting = false
+			changed = true
+	if changed:
+		update_act2_phases()
+
+func step_act2_phases() -> void:
+	if not by_kind.has("Act2PhaseLever"):
+		return
+	var pressed := Input.is_physical_key_pressed(KEY_E)
+	if pressed and not act2_phase_key_down and player.is_on_floor():
+		var center: Vector2 = player.body_rect().get_center()
+		var closest: Node2D = null
+		var distance := 20.0
+		for lever in by_kind.Act2PhaseLever:
+			var gap: float = lever.position.distance_to(center)
+			if gap < distance:
+				closest = lever
+				distance = gap
+		if closest != null:
+			var channel: String = closest.get_meta("fields").channel
+			act2_phase_values[channel] = not act2_phase_values.get(channel, false)
+			update_act2_phases()
+	act2_phase_key_down = pressed
+
 func clear_contents() -> void:
+	if phase_rules != null:
+		phase_rules.restore()
+		phase_rules = null
+	if well_rules != null:
+		well_rules.restore()
+		well_rules = null
+	act2_phase_values.clear()
+	act2_phase_key_down = false
 	entry_shaft = null
 	for child in get_children():
 		child.free()
@@ -269,6 +358,9 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	add_child(grid)
 	for layer in data.layerInstances:
 		if layer.__identifier in ["Terrain","Fluids","FakeWall"]:
+			if settings.get("precise_geometry_art", false):
+				layer = layer.duplicate()
+				layer["visual_only"] = true
 			grid.configure(layer)
 		elif layer.__identifier == "Entities":
 			var offset := Vector2(layer.get("__pxTotalOffsetX",0),layer.get("__pxTotalOffsetY",0))
@@ -282,6 +374,8 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		art.configure(gate.get_meta("size"), _momentary_gate(gate))
 		gate.add_child(art)
 
+	if settings.get("precise_geometry_art", false):
+		grid.visible = false
 	# Grid preallocates both layers, including when a room omits an empty layer.
 	for tiles in [grid.terrain, grid.fluids]:
 		if tiles.get_parent() == null:
@@ -292,12 +386,58 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		water_fx = WaterFX.new()
 		water_fx.setup(grid.water_pools, player)
 		add_child(water_fx)
+		if int(settings.act) == 2:
+			for cell in grid.fluids.get_used_cells():
+				if grid.fluids.get_cell_source_id(cell) == 1 and grid.fluids.get_cell_atlas_coords(cell) == Vector2i(0,1):
+					grid.fluids.erase_cell(cell)
 	cavern_decor = CavernDecor.new()
 	cavern_decor.setup(grid, player, int(settings.act), Vector2(float(data.pxWid), float(data.pxHei)), self)
 	add_child(cavern_decor)
+	if settings.get("precise_geometry_art", false):
+		cavern_decor.visible = false
 	atmosphere = Atmosphere.new()
 	atmosphere.setup(self, player, int(settings.act), bool(settings.dark_room), Vector2(float(data.pxWid), float(data.pxHei)))
+	visibility_mask = null
+	var sight_radius := float(settings.get("sight_radius_tiles", 0.0))
+	if settings.dark_room and sight_radius > 0.0:
+		visibility_mask = ColorRect.new()
+		visibility_mask.name = "DarkRoomVisibility"
+		visibility_mask.size = Vector2(float(data.pxWid), float(data.pxHei))
+		visibility_mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		visibility_mask.z_index = 100
+		var sight_material := ShaderMaterial.new()
+		sight_material.shader = preload("res://scripts/dark_room_visibility.gdshader")
+		sight_material.set_shader_parameter("room_size", visibility_mask.size)
+		sight_material.set_shader_parameter("radius_px", sight_radius * player.tile)
+		sight_material.set_shader_parameter("hero_center", player.body_rect().get_center())
+		visibility_mask.material = sight_material
+		add_child(visibility_mask)
+		dark_canvas.color = Color.WHITE
+		for candle in by_kind.get("PurpleCandle", []):
+			if candle.get_meta("lit", false):
+				visibility_mask.visible = false
+
+	if settings.get("exit_beacon", false) == true:
+		for door in by_kind.get("ExitDoor", []):
+			var beacon := ColorRect.new()
+			beacon.name = "ExitBeacon"
+			beacon.size = Vector2(18, 26)
+			beacon.position = door.position - beacon.size * 0.5
+			beacon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			beacon.z_index = 101
+			var beacon_material := ShaderMaterial.new()
+			beacon_material.shader = preload("res://scripts/exit_beacon.gdshader")
+			beacon.material = beacon_material
+			add_child(beacon)
+
 	add_child(atmosphere)
+	update_act2_phases()
+	if settings.get("well_reference", false):
+		well_rules = preload("res://scripts/well_crossing.gd").new()
+		well_rules.setup(self)
+	if settings.get("phase_reference", false):
+		phase_rules = preload("res://scripts/phase_corridor.gd").new()
+		phase_rules.setup(self)
 
 func make_entity(e: Dictionary, offset: Vector2) -> void:
 	var kind := str(e.__identifier)
@@ -311,10 +451,16 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node = Marker2D.new()
 			pos = Vector2(e.px[0],e.px[1]) + offset
 			spawns[str(f.spawn_id)] = pos
+		"Act2Solid":
+			node = StaticBody2D.new()
+			node.set_meta("surface", f.surface)
+			node.add_to_group("safe_floor")
 		"Crate","Salt":
 			node = CharacterBody2D.new()
 			node.add_to_group("bone_box")
-		"Gate","HeavyAnchor","MirrorBridge","LoosePlug":
+		"Act2Control":
+			node = StaticBody2D.new() if f.phase == "shot" else Node2D.new()
+		"Gate","HeavyAnchor","MirrorBridge","LoosePlug","Act2PhaseBlock":
 			node = StaticBody2D.new()
 			if kind == "LoosePlug":
 				node.add_to_group("loose_plug")
@@ -326,6 +472,9 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 				size.x = maxi(1,int(f.width_tiles))*16
 				pos.x += (0.5-float(pivot[0]))*(size.x-float(e.get("width",16)))
 				size.y = minf(5,size.y)
+		"Act2Platform":
+			node = AnimatableBody2D.new()
+			node.sync_to_physics = false
 		"AcidRaft":
 			node = AnimatableBody2D.new()
 			size.x = maxf(32,size.x)
@@ -427,6 +576,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	node.set_meta("kind",kind)
 	node.set_meta("iid",e.iid)
 	node.set_meta("fields",f)
+	if kind == "Orange" and f.get("visible_through_wall", false):
+		node.z_index = 3
 	node.set_meta("size",size)
 	entities[e.iid] = node
 	if not by_kind.has(kind):
@@ -446,6 +597,62 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		else:
 			node.collision_layer = 1
 			node.collision_mask = 17
+	if kind in ["Act2Solid", "Act2AcidPool", "Act2PhaseBlock", "Act2Platform", "Act2Control"]:
+		var art := Polygon2D.new()
+		art.name = "MechanismArt"
+		var half := size / 2
+		art.polygon = PackedVector2Array([Vector2(-half.x,-half.y),Vector2(half.x,-half.y),half,Vector2(-half.x,half.y)])
+		art.color = Color("#4b3442") if kind == "Act2Solid" else Color("#91b95c") if kind == "Act2AcidPool" else ACT2_PHASE_COLORS.get(f.channel, Color("#c39b70"))
+		if kind == "Act2Solid":
+			grid.solids.append(Rect2(pos-size*0.5,size))
+			if settings.get("textured_solid_art",settings.get("precise_geometry_art",false)):
+				if precise_wall_texture == null:
+					var source_atlas := Grid.TILESET.get_source(0) as TileSetAtlasSource
+					precise_wall_texture = ImageTexture.create_from_image(source_atlas.texture.get_image().get_region(Rect2i(0,0,16,16)))
+				art.texture = precise_wall_texture
+				art.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+				art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				art.uv = PackedVector2Array([Vector2.ZERO,Vector2(size.x,0),size,Vector2(0,size.y)])
+				art.color = Color("#a9bdad")
+			art.visible = f.get("show_art", true)
+			var edge := Line2D.new()
+			edge.points = PackedVector2Array([Vector2(-half.x,-half.y), Vector2(half.x,-half.y)])
+			edge.width = 1.0
+			edge.default_color = Color("#a87e83")
+			edge.visible = f.get("show_art", true)
+			node.add_child(edge)
+		elif kind == "Act2AcidPool":
+			node.add_to_group("acid")
+			grid.acid_bounds.append(Rect2(pos-size*0.5,size))
+		node.add_child(art)
+	elif kind == "Act2AcidDrop":
+		var drop := Polygon2D.new()
+		drop.name = "Drop"
+		var lip := Line2D.new()
+		lip.name = "Lip"
+		lip.points = PackedVector2Array([Vector2(-4, -5), Vector2(4, -5)])
+		lip.width = 2
+		lip.default_color = Color("#badc76")
+		node.add_child(lip)
+		if f.has("mount_y"):
+			var pipe := Line2D.new()
+			pipe.points = PackedVector2Array([Vector2(0, float(f.mount_y)-pos.y),Vector2(0,-5)])
+			pipe.width = 1
+			pipe.default_color = Color("#9f9262")
+			node.add_child(pipe)
+		drop.polygon = PackedVector2Array([Vector2(0,-4),Vector2(3,-1),Vector2(3,2),Vector2(0,4),Vector2(-3,2),Vector2(-3,-1)])
+		drop.color = Color("#badc76")
+		node.add_child(drop)
+		node.set_meta("offset", float(int(e.iid) % 5) * 0.47)
+		node.set_meta("cycle", -1)
+		node.set_meta("landed", false)
+	elif kind == "Act2PhaseLever":
+		var arm := Line2D.new()
+		arm.name = "Arm"
+		arm.points = PackedVector2Array([Vector2(0,5),Vector2(-5,-6)])
+		arm.width = 2
+		arm.default_color = ACT2_PHASE_COLORS.get(f.channel, Color.WHITE)
+		node.add_child(arm)
 	add_child(node)
 	if PROP_KIND.has(kind):
 		prop(node,PROP_KIND[kind],str(f.get("direction","")).to_lower() if kind == "Spike" else "",size)
@@ -458,6 +665,9 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node.set_meta("surface","hard_rough")
 		"Orange":
 			node.add_to_group("orange")
+			if f.get("hide_until_discovered",false):
+				node.hide()
+				node.set_meta("discovered",false)
 			if collected.has(f.orange_id):
 				disable(node)
 		"SpecialOrange":
@@ -534,6 +744,38 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			if float(f.get("hold_seconds", 0.0)) > 0.0:
 				timed_plate_targets[_plate_target(f)] = true
 			_setup_plate_art(node, size)
+			var art := node.get_node("Art") as Sprite2D
+			var idle_glow: Color = GLOW_COLORS.Plate
+			idle_glow.a = clampf(float(f.get("glow_strength",idle_glow.a)),0.0,1.0)
+			node.set_meta("idle_glow",idle_glow)
+			var plate_glow := node.get_node("Glow") as Sprite2D
+			plate_glow.self_modulate = idle_glow
+			if f.has("glow_strength"):
+				plate_glow.scale = Vector2(size.x+20.0,14.0)/plate_glow.texture.get_size()
+			if f.get("high_visibility",false):
+				art = node.get_node("Art") as Sprite2D
+				node.z_index = 20
+				var bright_material := CanvasItemMaterial.new()
+				bright_material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+				art.material = bright_material
+				art.scale = Vector2(maxf(20.0,size.x)/16.0,1.0)
+				art.position.y = size.y*.5-8.0
+				art.modulate = Color("#ffe26d")
+				idle_glow = Color(1.0,.78,.14,.9)
+				node.set_meta("idle_glow",idle_glow)
+				plate_glow.self_modulate = idle_glow
+				plate_glow.scale = Vector2(42,24)/plate_glow.texture.get_size()
+				var bright_add := CanvasItemMaterial.new()
+				bright_add.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+				bright_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+				plate_glow.material = bright_add
+				var rim := Line2D.new()
+				rim.name = "PlateRim"
+				rim.points = PackedVector2Array([Vector2(-10,2),Vector2(-10,-4),Vector2(10,-4),Vector2(10,2),Vector2(-10,2)])
+				rim.width = 1.0
+				rim.default_color = Color("#fff2a0")
+				rim.material = bright_material
+				node.add_child(rim)
 
 static var _plate_textures: Array[ImageTexture] = []
 
@@ -743,7 +985,7 @@ func on_shot(target: Object, point: Vector2) -> void:
 				push_dir = Vector2.RIGHT
 			jelly.set_meta("knock", push_dir * 18.0)
 			jelly.set_meta("zap_left", 0.25)
-	if dark_canvas != null:
+	if dark_canvas != null and visibility_mask == null:
 		flash_left = FLASH_SECONDS
 		dark_canvas.color = FLASH_AMBIENT
 	var flash: Vector2 = player.body_rect().get_center()
@@ -773,6 +1015,15 @@ func on_shot(target: Object, point: Vector2) -> void:
 				(sw as TogglePuzzle.ToggleSwitchNode).trigger_switch(false)
 	if not is_instance_valid(target):
 		return
+	if target.get_meta("kind", "") == "Act2Control":
+		var info: Dictionary = target.get_meta("fields")
+		if info.phase == "shot":
+			if well_rules != null and info.channel == "well_gate" and well_rules.ejecting:
+				return
+			act2_phase_values[info.channel] = true
+			if well_rules != null and info.channel == "well_gate":
+				well_rules.gate_opened()
+			update_act2_phases()
 	if target.is_in_group("brittle_rock"):
 		grid.shatter(target)
 		player.sound("shrimp_break_rock")
@@ -797,6 +1048,8 @@ func _on_toggle_switch(ch: String, world_pos: Vector2) -> void:
 func _set_candle_lit(candle: Area2D) -> void:
 	if candle.get_meta("lit", false):
 		return
+	if visibility_mask != null:
+		visibility_mask.visible = false
 	if dark_canvas != null:
 		var gradient := Gradient.new()
 		gradient.colors = PackedColorArray([Color.WHITE, Color.BLACK])
@@ -922,7 +1175,25 @@ func spawn_ghost(speed: float) -> void:
 		ghost.chase_sign = -1
 	add_child(ghost)
 
+func update_hidden_oranges() -> void:
+	if not is_instance_valid(player):
+		return
+	var center: Vector2 = player.body_rect().get_center()
+	for fruit in by_kind.get("Orange", []):
+		var f: Dictionary = fruit.get_meta("fields")
+		if not f.get("hide_until_discovered",false) or fruit.collision_layer == 0:
+			continue
+		var lookout := Rect2(float(f.reveal_x),float(f.reveal_y),float(f.reveal_width),float(f.reveal_height))
+		var hidden := Rect2(float(f.hidden_x),float(f.hidden_y),float(f.hidden_width),float(f.hidden_height))
+		if lookout.has_point(center) or hidden.has_point(center):
+			fruit.set_meta("discovered",true)
+		fruit.visible = fruit.get_meta("discovered",false)
+
 func _process(dt: float) -> void:
+	update_hidden_oranges()
+	for plate in by_kind.get("Plate",[]):
+		if plate.get_meta("fields").get("high_visibility",false):
+			plate.get_node("Glow").modulate.a = .65+.35*(.5+.5*sin(Time.get_ticks_msec()*.004))
 	var bob_t := Time.get_ticks_msec() * 0.0036
 	for fruit in by_kind.get("SpecialOrange", []):
 		if is_instance_valid(fruit) and fruit.collision_layer != 0:
@@ -954,14 +1225,195 @@ func _process(dt: float) -> void:
 	var top_y := cam.get_screen_center_position().y - view_h * 0.5
 	backdrop.position.y = floorf(clampf(top_y, 0.0, maxf(0.0, float(level.pxHei) - 180.0 * bg_scale)))
 
+func outside_gate_travel(bounds: Rect2) -> bool:
+	for gate in by_kind.get("Act2Platform", []):
+		var fields: Dictionary = gate.get_meta("fields")
+		if fields.channel != "gate_slide":
+			continue
+		var size: Vector2 = gate.get_meta("size")
+		var origin: Vector2 = gate.get_meta("origin")
+		var travel := Rect2(origin - size * 0.5 - Vector2(0, float(fields.range_px)), size + Vector2(0, float(fields.range_px)))
+		if travel.grow(2.0).intersects(bounds):
+			return false
+	return true
+
+func record_crate_safe_positions() -> void:
+	for crate in by_kind.get("Crate", []):
+		var size: Vector2 = crate.get_meta("size")
+		if not crate.has_meta("last_safe"):
+			crate.set_meta("last_safe", crate.get_meta("origin"))
+		if absf(crate.velocity.y) > 1.0 or not outside_gate_travel(Rect2(crate.position - size * 0.5, size)):
+			continue
+		var supported := true
+		for offset in [-0.45, 0.0, 0.45]:
+			var foot: Vector2 = crate.position + Vector2(size.x * offset, size.y * 0.5)
+			var query := PhysicsRayQueryParameters2D.create(foot - Vector2(0, 2), foot + Vector2(0, 2), 1, [crate.get_rid()])
+			var hit := get_world_2d().direct_space_state.intersect_ray(query)
+			var support := hit.get("collider") as Node
+			if support == null or not support.is_in_group("safe_floor"):
+				supported = false
+				break
+		if supported:
+			crate.set_meta("last_safe", crate.position)
+
+func step_act2_platforms(hull: Rect2, dt: float) -> void:
+	for raft in by_kind.get("Act2Platform", []):
+		var size: Vector2 = raft.get_meta("size")
+		var origin: Vector2 = raft.get_meta("origin")
+		var fields: Dictionary = raft.get_meta("fields")
+		var goal := Vector2(raft.position)
+		if fields.channel != "gate_slide" and not str(fields.get("activation","")).is_empty() and not act2_channels_on(fields.activation):
+			continue
+		if fields.channel == "well_ferry" and well_rules != null:
+			goal = well_rules.ferry_step(raft, dt)
+		elif fields.channel == "crush":
+			var surface := Rect2(raft.position - size * 0.5, size)
+			var riding := absf(hull.end.y - surface.position.y) <= 3.0 and hull.end.x > surface.position.x and hull.position.x < surface.end.x
+			if riding and not raft.has_meta("started_at"):
+				raft.set_meta("started_at", elapsed)
+			if raft.has_meta("started_at"):
+				var time := elapsed - float(raft.get_meta("started_at"))
+				var range_px: float = fields.range_px
+				if time < 1.2:
+					goal.y = origin.y - range_px * time / 1.2 * 0.76
+				elif time < 3.6:
+					goal.y = origin.y - range_px * 0.76
+				elif time < 4.6:
+					goal.y = origin.y - range_px * (0.76 + 0.24 * (time - 3.6))
+				elif time < 6.0:
+					goal.y = origin.y - range_px * (6.0 - time) / 1.4
+				else:
+					goal.y = origin.y
+					raft.remove_meta("started_at")
+		elif fields.channel == "gate_slide":
+			var raised := act2_channels_on(str(fields.activation))
+			goal.y = move_toward(raft.position.y, origin.y - (float(fields.range_px) if raised else 0.0), 92.0 * dt)
+		elif fields.channel == "well_ferry":
+			var direction: float = raft.get_meta("direction", 1.0)
+			var hold_left: float = raft.get_meta("hold", 0.0)
+			if hold_left > 0.0:
+				raft.set_meta("hold", maxf(0.0,hold_left-dt))
+			else:
+				goal.x = clampf(raft.position.x + 54.4 * dt * direction, origin.x, origin.x + float(fields.range_px))
+				var barrier := origin.x + 74.0
+				if direction > 0 and not act2_channels_on("well_gate") and goal.x >= barrier:
+					goal.x = barrier
+					var duration: float = raft.get_meta("blocked_for", 0.0) + dt
+					raft.set_meta("blocked_for", duration)
+					if duration > 2.35:
+						for crate in by_kind.get("Crate", []):
+							if absf(crate.position.x - raft.position.x) <= size.x * 0.5:
+								crate.velocity.x = 160.0
+						raft.set_meta("blocked_for", 0.0)
+				if goal.x >= origin.x + float(fields.range_px) or (direction < 0 and goal.x <= origin.x):
+					raft.set_meta("direction", -direction)
+					raft.set_meta("hold", 2.4)
+		elif fields.channel == "ferry" and fields.has("speed_px"):
+			var speed := maxf(1.0, float(fields.speed_px))
+			var wait := maxf(0.0, float(fields.get("wait_seconds", 1.45)))
+			var travel := absf(float(fields.range_px)) / speed
+			var phase := fposmod(elapsed, 2.0 * (travel + wait))
+			var distance := clampf((phase - wait) * speed, 0.0, absf(float(fields.range_px)))
+			if phase > travel + wait:
+				distance = absf(float(fields.range_px)) - clampf((phase - travel - 2.0 * wait) * speed, 0.0, absf(float(fields.range_px)))
+			goal.x = origin.x + distance * signf(float(fields.range_px))
+		elif fields.channel == "ferry":
+			var phase := fposmod(elapsed, 18.0)
+			var t := clampf((phase - 3.0) / 6.0, 0.0, 1.0) if phase < 9.0 else 1.0 - clampf((phase - 12.0) / 6.0, 0.0, 1.0)
+			goal.x = origin.x + t * float(fields.range_px)
+		else:
+			var surface := Rect2(raft.position - size * 0.5, size)
+			var riding := absf(hull.end.y - surface.position.y) <= 3.0 and hull.end.x > surface.position.x and hull.position.x < surface.end.x
+			if riding and Input.is_physical_key_pressed(KEY_E):
+				raft.set_meta("started", true)
+			if raft.get_meta("started", false):
+				goal.y = move_toward(raft.position.y, origin.y - float(fields.range_px), 108.0 * dt)
+		if fields.channel == "gate_slide" and goal.y >= raft.position.y:
+			var swept := Rect2(goal - size * 0.5, size).merge(Rect2(raft.position - size * 0.5, size)).grow(-0.05)
+			if swept.intersects(player.body_rect()):
+				player._hurt(2, "crush")
+			for crate in by_kind.get("Crate", []):
+				var crate_size: Vector2 = crate.get_meta("size")
+				if swept.intersects(Rect2(crate.position - crate_size * 0.5, crate_size)):
+					crate.position = crate.get_meta("last_safe", crate.get_meta("origin"))
+					crate.velocity = Vector2.ZERO
+					player._box_slides.erase(crate)
+		var displacement := goal - Vector2(raft.position)
+		if displacement == Vector2.ZERO:
+			continue
+		var top: float = raft.position.y - size.y * 0.5
+		for crate in by_kind.get("Crate", []):
+			var crate_size: Vector2 = crate.get_meta("size")
+			if absf(crate.position.y + crate_size.y * 0.5 - top) <= 2.0 and absf(crate.position.x - raft.position.x) <= (crate_size.x + size.x) * 0.5:
+				if fields.channel == "well_ferry" and well_rules != null:
+					crate.move_and_collide(displacement)
+				else:
+					crate.position += displacement
+		if fields.channel == "well_ferry" and well_rules != null and absf(hull.end.y-top) <= 3.0 and player.velocity.y >= 0.0 and hull.end.x > raft.position.x-size.x*.5 and hull.position.x < raft.position.x+size.x*.5:
+			player.move_and_collide(displacement)
+		raft.position = goal
+
+func step_act2_acid(hull: Rect2, dt: float) -> bool:
+	if phase_rules != null:
+		for pool: Rect2 in grid.acid_bounds:
+			if hull.intersects(pool):
+				player._hurt(2, "acid")
+				return true
+	if settings.get("act2_lethal_acid", false):
+		for pool: Rect2 in grid.acid_bounds:
+			if hull.intersects(pool):
+				player._change_health(0, "acid")
+				player._die()
+				return true
+	for emitter in by_kind.get("Act2AcidDrop", []):
+		if well_rules != null:
+			if well_rules.acid_step(emitter, hull):
+				return true
+			continue
+		var drop: Polygon2D = emitter.get_node("Drop")
+		var local_time: float = elapsed + emitter.get_meta("offset")
+		var cycle := floori(local_time / 3.2)
+		if cycle != emitter.get_meta("cycle"):
+			emitter.set_meta("cycle", cycle)
+			emitter.set_meta("landed", false)
+		var phase := fposmod(local_time, 3.2)
+		drop.position.y = maxf(0.0, phase - 0.64) * 168.0
+		if phase < 0.64:
+			drop.visible = phase >= 0.34
+			drop.modulate.a = 0.5
+			continue
+		if not emitter.get_meta("landed"):
+			var at := drop.global_position
+			var query := PhysicsRayQueryParameters2D.create(at - Vector2(0, 168.0 * dt + 2), at + Vector2(0,2), 1, [player.get_rid()])
+			if not get_world_2d().direct_space_state.intersect_ray(query).is_empty():
+				emitter.set_meta("landed", true)
+			elif hull.intersects(Rect2(at - Vector2(3, 4), Vector2(6, 8))):
+				player._hurt(2, "acid")
+				return true
+		drop.visible = not emitter.get_meta("landed")
+		drop.modulate.a = 1.0
+	return false
+
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(player) or exiting:
 		return
+	if visibility_mask != null:
+		visibility_mask.material.set_shader_parameter("hero_center", player.body_rect().get_center())
+	step_act2_phases()
 	elapsed += dt
 	if flash_left > 0.0:
 		flash_left = maxf(0.0, flash_left - dt)
 		dark_canvas.color = DARK_AMBIENT.lerp(FLASH_AMBIENT, smoothstep(0.0, FLASH_SECONDS, flash_left))
 	var hull: Rect2 = player.body_rect()
+	step_act2_controls(hull)
+	if phase_rules != null:
+		phase_rules.step()
+	if well_rules != null:
+		well_rules.step()
+	record_crate_safe_positions()
+	step_act2_platforms(hull, dt)
+	if step_act2_acid(hull, dt):
+		return
 	for door in by_kind.get("ExitDoor",[]):
 		var size: Vector2 = door.get_meta("size")
 		if not hull.intersects(Rect2(door.position - size * 0.5, size)):
@@ -979,7 +1431,7 @@ func _physics_process(dt: float) -> void:
 		if direction != Vector2.ZERO:
 			offset = (Vector2(player.position) - Vector2(door.position)).slide(direction)
 		exiting = true
-		travel.emit(str(f.target_room), str(f.target_spawn), direction, offset)
+		travel.emit(str(f.target_room), str(f.target_spawn), Vector2.ZERO if f.get("use_authored_spawn", false) else direction, offset)
 		return
 	for eye in by_kind.get("AbyssalEye",[]):
 		eye.target = player if eye.position.distance_to(player.position) <= float(eye.get_meta("fields").radius_px) else null
@@ -1161,15 +1613,15 @@ func update_gates(dt := 0.0) -> void:
 		var down := pressed or hold_left > 0.0
 		if hold_seconds > 0.0 and down:
 			var pulse := 0.5 + 0.5 * cos((hold_seconds - hold_left) * TAU * 2.0)
-			plate.get_node("Glow").self_modulate = GLOW_COLORS.Plate.lerp(ACTIVE_PLATE, 0.3 + 0.7 * pulse)
+			plate.get_node("Glow").self_modulate = Color(plate.get_meta("idle_glow",GLOW_COLORS.Plate)).lerp(ACTIVE_PLATE, 0.3 + 0.7 * pulse)
 		if down != bool(plate.get_meta("down", false)):
 			if down:
 				player.sound("plate_press")
 			plate.set_meta("down", down)
-			plate.get_node("Glow").self_modulate = ACTIVE_PLATE if down else GLOW_COLORS.Plate
+			plate.get_node("Glow").self_modulate = ACTIVE_PLATE if down else plate.get_meta("idle_glow",GLOW_COLORS.Plate)
 			var p_art := plate.get_node("Art") as Sprite2D
 			p_art.texture = _plate_tex(down)
-			p_art.modulate = Color.WHITE
+			p_art.modulate = Color("#a5edc7") if down else Color("#ffe26d") if f.get("high_visibility",false) else Color.WHITE
 		if down:
 			var key := _plate_target(f)
 			counts[key] = int(counts.get(key,0))+1
@@ -1274,3 +1726,4 @@ func set_backdrop_shader(mat: ShaderMaterial) -> void:
 			(cur as Sprite2D).material = mat
 		for child in cur.get_children():
 			stack.append(child)
+

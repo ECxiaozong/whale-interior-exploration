@@ -322,6 +322,8 @@ func configure(layer: Dictionary) -> void:
 			streak.rotation = {3:-PI/2, 4:PI, 5:0.0}[kind]
 			streak.scale = Vector2(0.5,0.5)
 			streak.modulate.a = 0.55
+	if layer.get("visual_only", false):
+		return
 	# Merge exact rectangles without filling holes. Brittle cells stay independent.
 	for i in grid.size():
 		var kind := grid[i]

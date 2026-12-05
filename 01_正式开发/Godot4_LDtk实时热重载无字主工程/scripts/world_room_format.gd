@@ -1,6 +1,7 @@
 extends RefCounted
 ## Shared room contract and single-read filesystem snapshots for both editors.
 const FIELDS := {
+	"Act2Solid":["surface"], "Act2AcidPool":[],
 	"Spawn":["spawn_id"], "ExitDoor":["target_room","target_spawn","direction"],
 	"Crate":["channel"], "Plate":["channel","linked_gate"], "Gate":["channel","requires_plates"],
 	"Salt":["channel"], "AcidRaft":["channel","range_px"], "Orange":["orange_id"],
@@ -8,12 +9,16 @@ const FIELDS := {
 	"Altar":["ability","act"], "Spike":["direction"], "HeavyAnchor":["channel","is_final"],
 	"Spirit":["animal","is_mirror_reveal"], "AbyssalEye":["radius_px"],
 	"WhaleGhostTrigger":["speed"], "HoldoutGate":["animal"], "MirrorBridge":["width_tiles"],
+	"Act2Control":["channel","phase"], "Act2Platform":["channel","range_px"], "Act2AcidDrop":["channel"], "Act2PhaseLever":["channel"], "Act2PhaseBlock":["channel","phase"],
 	"PurpleCandle":["channel"], "DecorProp":["sprite"],
 	"ElectricJelly":["axis","range_px","speed"], "AnglerLure":["stalk_px"],
 	"GazeEye":["channel"], "ShyGate":[], "EchoMimic":[],
 	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"],
 	"RollingUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[]
 }
+
+static func positive_dimension(v: Variant) -> bool:
+	return (v is int or v is float) and is_finite(float(v)) and float(v) > 0.0
 
 static func integer(v: Variant) -> bool:
 	return v is int or (v is float and is_finite(v) and v == floor(v))
@@ -121,7 +126,7 @@ static func valid_entity(e: Dictionary) -> bool:
 			if not (value is float or value is int):
 				return false
 	for key in ["width","height"]:
-		if not integer(e.get(key,16)) or e.get(key,16) <= 0:
+		if not positive_dimension(e.get(key,16)):
 			return false
 	var f := fields(e.get("fieldInstances"))
 	if not f.has_all(FIELDS[e.__identifier]):
@@ -130,6 +135,9 @@ static func valid_entity(e: Dictionary) -> bool:
 		var value: Variant = f[key]
 		if key == "linked_gate":
 			if value != null and (not value is Dictionary or not value.get("entityIid") is String):
+				return false
+		elif key == "phase" and str(e.__identifier).begins_with("Act2"):
+			if not value is String:
 				return false
 		elif key in ["requires_plates","act","range_px","width_tiles","radius_px","speed","variant","stalk_px","phase"]:
 			if not (value is int or value is float):
