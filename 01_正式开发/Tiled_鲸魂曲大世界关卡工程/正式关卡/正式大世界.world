@@ -109,57 +109,57 @@
       "fileName": "02_第二幕_胃袋/A2_01.tmj",
       "width": 512,
       "height": 288,
-      "x": 0,
-      "y": 1632
+      "x": 2048,
+      "y": 576
     },
     {
       "fileName": "02_第二幕_胃袋/A2_02.tmj",
-      "width": 768,
-      "height": 384,
-      "x": 368,
-      "y": 1920
+      "width": 512,
+      "height": 576,
+      "x": 1536,
+      "y": 288
     },
     {
       "fileName": "02_第二幕_胃袋/A2_03.tmj",
-      "width": 768,
-      "height": 416,
-      "x": 1136,
-      "y": 2016
+      "width": 512,
+      "height": 288,
+      "x": 1024,
+      "y": 576
     },
     {
       "fileName": "02_第二幕_胃袋/A2_04.tmj",
       "width": 512,
       "height": 288,
-      "x": 1904,
-      "y": 1984
+      "x": 512,
+      "y": 576
     },
     {
       "fileName": "02_第二幕_胃袋/A2_05.tmj",
       "width": 512,
-      "height": 448,
-      "x": 2416,
-      "y": 1984
+      "height": 576,
+      "x": 0,
+      "y": 288
     },
     {
       "fileName": "02_第二幕_胃袋/A2_06.tmj",
-      "width": 640,
-      "height": 304,
-      "x": 2928,
-      "y": 1832
+      "width": 512,
+      "height": 288,
+      "x": -512,
+      "y": 576
     },
     {
       "fileName": "02_第二幕_胃袋/A2_07.tmj",
-      "width": 736,
-      "height": 352,
-      "x": 2192,
-      "y": 1616
+      "width": 512,
+      "height": 288,
+      "x": -512,
+      "y": 864
     },
     {
       "fileName": "02_第二幕_胃袋/A2_08.tmj",
-      "width": 640,
-      "height": 352,
-      "x": 2928,
-      "y": 1440
+      "width": 512,
+      "height": 288,
+      "x": 0,
+      "y": 864
     }
   ],
   "onlyShowAdjacentMaps": false,

@@ -540,41 +540,41 @@
         1,
         1,
         0,
+        88,
+        88,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
         0,
         0,
         0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
         1,
         1,
         1,
@@ -1258,7 +1258,7 @@
         {
           "id": 44,
           "height": 48,
-          "name": "通往 A1_06",
+          "name": "通往 A1_05B",
           "properties": [
             {
               "name": "direction",
@@ -1488,7 +1488,7 @@
         {
           "id": 54,
           "height": 16,
-          "name": "南井预留 · 跨幕接通时开底行第14至16列（从0计）",
+          "name": "南井回程",
           "properties": [
             {
               "name": "spawn_id",
@@ -1543,7 +1543,7 @@
           "id": 57,
           "name": "井底海葵",
           "type": "DecorProp",
-          "x": 257,
+          "x": 208,
           "y": 257,
           "width": 16,
           "height": 16,
@@ -1574,12 +1574,40 @@
               "value": 20
             }
           ]
+        },
+        {
+          "id": 59,
+          "name": "通往 A2_02",
+          "type": "ExitDoor",
+          "x": 224,
+          "y": 272,
+          "width": 48,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "target_room",
+              "type": "string",
+              "value": "A2_02"
+            },
+            {
+              "name": "target_spawn",
+              "type": "string",
+              "value": "from_well"
+            },
+            {
+              "name": "direction",
+              "type": "string",
+              "value": "down"
+            }
+          ]
         }
       ]
     }
   ],
   "nextlayerid": 4,
-  "nextobjectid": 59,
+  "nextobjectid": 60,
   "orientation": "orthogonal",
   "properties": [
     {
