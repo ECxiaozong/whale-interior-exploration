@@ -164,5 +164,24 @@ class GateArt extends Node2D:
 
 
 class BoneGateFX extends GateArt:
+	var _pockets: Array[Node2D] = []
+
 	func configure(sz: Vector2, is_momentary := false) -> void:
 		_configure_slot(sz, MOMENTARY_GATE if is_momentary else BONE_GATE)
+
+	func bind_pocket(pocket: Node2D) -> void:
+		_pockets.append(pocket)
+		_sync_light()
+
+	func _process(delta: float) -> void:
+		super._process(delta)
+		if not _pockets.is_empty():
+			_sync_light()
+
+	func _sync_light() -> void:
+		var reveal := 0.0
+		for pocket in _pockets:
+			reveal = maxf(reveal, pocket.illumination)
+		# 只调整自发光的补色与锁石，底图始终接受场景光照。
+		for overlay in get_children():
+			overlay.self_modulate.a = reveal

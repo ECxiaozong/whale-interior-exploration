@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 import validate_room_design as design
+from build_tiled_world import SETS
 
 ROOT = Path(__file__).resolve().parent
 FORMAL = ROOT / "正式关卡/01_第一幕_口腔/测试.tmj"
@@ -26,7 +27,7 @@ def room(width=32, height=18):
     return dict(width=width, height=height, tilewidth=16, tileheight=16,
                 properties=[dict(name="id", value="样板"), dict(name="shader_id", value=1),
                             dict(name="camera_mode", value="lock")],
-                tilesets=[dict(source=f"../../tilesets/{p.name}") for p in sorted((ROOT / "tilesets").glob("*.tsj"))],
+                tilesets=[dict(source=f"../../tilesets/{name}.tsj") for name in SETS],
                 layers=[terrain, layer("流体与风道"), layer("伪装假墙"),
                         dict(name="机关与实体", type="objectgroup", objects=[])])
 
@@ -58,6 +59,14 @@ class RoomDesignTests(unittest.TestCase):
         warnings = inspect(doc).warnings
         self.assertTrue(any("空方盒" in w for w in warnings))
         self.assertTrue(any("上、下、左、右侧为一格薄框" in w for w in warnings))
+
+    def test_narrow_dark_passage_requires_inner_rock(self):
+        shade = {(x, 1) for x in range(32)}
+        walls = {(x, y) for x in range(32) for y in (0, 2, 3)}
+        self.assertIn("上", design.thin_edges(walls, 32, 18))
+        self.assertNotIn("上", design.thin_edges(walls, 32, 18, shade))
+        hollow = {(x, 0) for x in range(32)}
+        self.assertIn("上", design.thin_edges(hollow, 32, 18, shade))
 
     def test_forbidden_size_and_shader(self):
         doc = room(33, 18)

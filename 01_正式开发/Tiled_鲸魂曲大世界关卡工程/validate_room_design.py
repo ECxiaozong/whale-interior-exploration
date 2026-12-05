@@ -43,7 +43,7 @@ def tile_cells(layer, width, height):
     return {(i % width, i // width) for i, v in enumerate(data) if v & 0x1fffffff}
 
 
-def thin_edges(solid, width, height):
+def thin_edges(solid, width, height, shadows=frozenset()):
     # 忽略四角；少量出口和局部薄壁不构成整边薄框。
     edges = {
         "上": [(x, 0, 0, 1) for x in range(1, width - 1)],
@@ -51,9 +51,18 @@ def thin_edges(solid, width, height):
         "左": [(0, y, 1, 0) for y in range(1, height - 1)],
         "右": [(width - 1, y, -1, 0) for y in range(1, height - 1)],
     }
+    def thin(x, y, dx, dy):
+        def cell(depth):
+            return x + dx * depth, y + dy * depth
+        if cell(0) not in solid or cell(1) in solid:
+            return False
+        # 边界暗道允许 1–2 格净宽，内侧须有连续两格岩体隔开主厅。
+        if cell(1) in shadows and any(cell(d) in solid and cell(d+1) in solid for d in (2, 3)):
+            return False
+        return True
+
     return [name for name, samples in edges.items() if samples and
-            sum((x, y) in solid and (x + dx, y + dy) not in solid
-                for x, y, dx, dy in samples) >= 0.75 * len(samples)]
+            sum(thin(*sample) for sample in samples) >= 0.75 * len(samples)]
 
 
 def critical_steps(solid, width, height, doors):
@@ -186,10 +195,7 @@ def inspect_room(doc, report):
         report.warnings.append("开放面积超过 55%，疑似空方盒")
     elif not 0.25 <= ratio <= upper:
         report.warnings.append(f"开放面积超出建议范围 25%–{upper:.0%}")
-    thin = thin_edges(solid, w, h)
-    if thin:
-        report.warnings.append(f"{'、'.join(thin)}侧为一格薄框")
-
+    shadows = set()
     entities = layers["机关与实体"]
     rewards, doors, spawns = set(), set(), set()
     templates = {}
@@ -209,6 +215,12 @@ def inspect_room(doc, report):
             doors.update(cells)
         if kind in ("Spawn", "出生点"):
             spawns.update(cells)
+        if kind in ("DarkPocket", "暗线黑幕区"):
+            shadows.update(cells)
+    thin = thin_edges(solid, w, h, shadows)
+    if thin:
+        report.warnings.append(f"{'、'.join(thin)}侧为一格薄框")
+
     for lip, base in critical_steps(solid, w, h, doors):
         report.warnings.append(f"疑似 {base[1]-lip[1]} 格临界台 {base} → {lip}（格坐标）")
     if "伪装假墙" in layers:

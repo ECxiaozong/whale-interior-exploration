@@ -47,7 +47,8 @@ TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "DecorProp": "sprite", "LoosePlug": "", 
                        "ElectricJelly": "axis range_px speed", "AnglerLure": "stalk_px",
                        "GazeEye": "channel", "ShyGate": "", "EchoMimic": "",
                        "ToggleSwitch": "channel", "ToggleBlock": "channel phase",
-                       "RollingUrchin": "", "DarkPocket": "", "Sunbeam": "", "DesignNote": ""}
+                       "RollingUrchin": "", "DarkPocket": "", "Sunbeam": "", "DesignNote": "",
+                      "KeyChest": "channel", "KeyDoor": "channel"}
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
 TILED_ENTITY_FIELDS.update({
     "Act2Solid": "surface", "Act2AcidPool": "",
@@ -402,6 +403,7 @@ def check_tiled_world(path, required_rooms=()):
         "交替开关": "ToggleSwitch", "交替方块": "ToggleBlock",
         "滚动海胆": "RollingUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
         "设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
+        "钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor",
     }
     materials, spawns, exits = {}, {}, []
     cache = {}
@@ -411,6 +413,7 @@ def check_tiled_world(path, required_rooms=()):
         room_path = path.parent / rel
         room = read(room_path)
         props = tiled_properties(room)
+        require(type(props.get("defer_cross_act", False)) is bool, f"{rel}: invalid defer_cross_act")
         rid = props["id"]
         require(isinstance(rid, str) and rid and rid not in spawns, f"{rel}: duplicate or missing id")
         if required_rooms:
@@ -472,7 +475,19 @@ def check_tiled_world(path, required_rooms=()):
                         all(type(obj.get(k)) in (int, float) and math.isfinite(obj[k]) and obj[k] > 0
                             for k in ("width", "height")), f"{rel}: invalid entity {oid}")
                 objects[oid] = kind
+                if kind == "EchoMimic":
+                    require(type(fields.get("shy_occlusion", False)) is bool, f"{rel}: invalid shy_occlusion")
+                if kind == "Crate":
+                    require(fields.get("surface", "hard_rough") in ("hard_rough", "soft_rough", "soft_smooth"),
+                            f"{rel}: invalid crate surface")
+                if kind == "ToggleSwitch":
+                    require(fields.get("lever_mode", "") in ("", "toggle", "unlock"), f"{rel}: invalid lever_mode")
+                if kind == "DarkPocket":
+                    strength = fields.get("reveal_strength", 1.0)
+                    require(type(strength) in (int, float) and 0 <= strength <= 1, f"{rel}: invalid reveal_strength")
                 if kind == "Plate":
+                    require(type(fields.get("accepts_echo", False)) is bool, f"{rel}: invalid accepts_echo")
+                    require(type(fields.get("show_link", False)) is bool, f"{rel}: invalid show_link")
                     link = fields.pop("linked_gate_id")
                     require(type(link) is int, f"{rel}: linked_gate_id")
                     if link:

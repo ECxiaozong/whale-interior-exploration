@@ -93,17 +93,24 @@ static func _valid(data: Variant) -> bool:
 		for id in data.saved_special_oranges:
 			if not id is String:
 				return false
-	for id in data.visited_cells:
-		if not id is String or not data.visited_cells[id] is Array:
+	if not _valid_cells(data.visited_cells) or not _valid_cells(data.get("broken_rocks", {})):
+		return false
+	var crt: Variant = data.get("crt_index")
+	return _number(crt) and crt >= 0 and crt <= 2 and crt == floor(crt)
+
+static func _valid_cells(cells: Variant) -> bool:
+	if not cells is Dictionary:
+		return false
+	for id in cells:
+		if not id is String or not cells[id] is Array:
 			return false
-		for cell in data.visited_cells[id]:
+		for cell in cells[id]:
 			if not _pair(cell):
 				return false
 			for coord in cell:
 				if coord < 0 or coord > 2147483647 or coord != floor(coord):
 					return false
-	var crt: Variant = data.get("crt_index")
-	return _number(crt) and crt >= 0 and crt <= 2 and crt == floor(crt)
+	return true
 
 static func _read_legacy(world_path: String) -> Dictionary:
 	var path := _legacy_path(world_path)

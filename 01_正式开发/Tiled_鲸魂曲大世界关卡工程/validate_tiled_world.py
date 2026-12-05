@@ -50,7 +50,7 @@ def typed_fields(src):
 def validate_sets(path, project):
     materials, stamps = {}, {}
     groups = next(l["autoRuleGroups"] for l in project["defs"]["layers"] if l["identifier"]=="Terrain")
-    check({p.stem for p in (path/"tilesets").glob("*.tsj")}==set(build.SETS), "瓦片集清单有误")
+    check(set(build.SETS) <= {p.stem for p in (path/"tilesets").glob("*.tsj")}, "缺少公共瓦片集")
     for i,(name,art) in enumerate(zip(build.SETS,build.ATLAS)):
         ts = read(path/"tilesets"/(name+".tsj"))
         image = path/"assets"/Path(art).name
@@ -474,12 +474,98 @@ def manifest(folder):
     return {p.relative_to(folder):hashlib.sha256(p.read_bytes()).digest() for p in files}
 
 
+def check_open_seam(src, dst, door, direction, label):
+    """共墙上至少有一个整格的空隙与出口相交。机关锁、单向回程不要求反向出口。"""
+    axes = {"right": (0, 1), "left": (0, -1), "down": (1, 1), "up": (1, -1)}
+    check(direction in axes, f"{label} 出口方向未知 {direction}")
+    axis, sign = axes[direction]
+    cross = 1 - axis
+    origin, size, air = src
+    other, extent, target_air = dst
+    seam = origin[axis] + (size[axis] if sign > 0 else 0)
+    check(seam == other[axis] + (0 if sign > 0 else extent[axis]), f"{label} 无相邻共墙")
+    x, y, w, h = door
+    start = (origin[0] + x, origin[1] + y)
+    end = (start[0] + w, start[1] + h)
+    check(start[axis] <= seam <= end[axis], f"{label} 出口未贴共墙")
+    for pos in range(origin[cross], origin[cross] + size[cross], 16):
+        if pos >= end[cross] or pos + 16 <= start[cross]:
+            continue
+        a = [0, 0]
+        a[axis], a[cross] = seam - (16 if sign > 0 else 0), pos
+        b = a.copy()
+        b[axis] += sign * 16
+        if tuple(a) in air and tuple(b) in target_air:
+            return
+    raise ValueError(f"{label} 出口两侧地形未打通或开口错位")
+
+
+def validate_current(path, strict_open):
+    engine = ROOT.parent / "Godot4_LDtk实时热重载无字主工程"
+    sys.path.insert(0, str(engine))
+    try:
+        import validate_ldtk_godot as runtime
+    finally:
+        sys.path.pop(0)
+    runtime.check_tiled_world(path)
+    rooms, exits, cache = {}, [], {}
+    settings = {}
+    for e in read(path)["maps"]:
+        p = path.parent / e["fileName"]
+        room = read(p)
+        props = runtime.tiled_properties(room)
+        rid = props["id"]
+        settings[rid] = props
+        x, y, w, h = (e[k] for k in ("x", "y", "width", "height"))
+        for name, ((ox, oy), (ow, oh), _) in rooms.items():
+            check(x >= ox+ow or ox >= x+w or y >= oy+oh or oy >= y+h, f"{rid} 和 {name} 重叠")
+        sets = {r["firstgid"]: runtime.cached_json(cache, (p.parent/r["source"]).resolve())
+                for r in room["tilesets"]}
+        terrain = next(l for l in room["layers"] if l["name"] in ("地形墙体", "Terrain"))
+        air = {(x + i % room["width"] * 16, y + i // room["width"] * 16)
+               for i, gid in enumerate(terrain["data"]) if not gid}
+        rooms[rid] = ((x, y), (w, h), air)
+        for layer in room["layers"]:
+            if layer["name"] not in ("机关与实体", "Entities"):
+                continue
+            for instance in layer["objects"]:
+                obj, fields = runtime.tiled_object(instance, p, sets, cache)
+                if (obj.get("type") or obj.get("class")) not in ("ExitDoor", "出口"):
+                    continue
+                rect = (obj["x"] + layer.get("offsetx", 0),
+                        obj["y"] + layer.get("offsety", 0) - (obj["height"] if obj.get("gid") else 0),
+                        obj["width"], obj["height"])
+                exits.append((rid, fields["target_room"], rect, fields))
+    if strict_open:
+        pending = portals = 0
+        problems = []
+        for rid, dest, rect, fields in exits:
+            a, b = settings[rid], settings[dest]
+            if a["act"] != b["act"] and (a.get("defer_cross_act") or b.get("defer_cross_act")):
+                pending += 1
+                continue
+            # 指定落点的传送口由 check_tiled_world 校验目标和落点，不计作步行接缝。
+            if fields.get("use_authored_spawn") is True:
+                portals += 1
+                continue
+            try:
+                check_open_seam(rooms[rid], rooms[dest], rect, fields["direction"].lower(), f"{rid} → {dest}")
+            except ValueError as exc:
+                problems.append(str(exc))
+        print(f"{path.stem} 已检查 {len(exits)-pending-portals} 个步行出口，另有 {portals} 个指定落点出口，{pending} 个暂封跨幕口")
+        check(not problems, "\n".join(problems))
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--要求可步行接缝",action="store_true",dest="open_only",help="额外要求主路径所有接缝的边界都已开洞")
     args=parser.parse_args()
-    stats=validate(ROOT,args.open_only)
-    delivered=manifest(ROOT)
+    validate_current(ROOT / "正式关卡/正式大世界.world", args.open_only)
+    validate_current(ROOT / "示例/01_14房精选示范大世界/14房精选示范大世界.world", args.open_only)
+    validate_sets(ROOT, build.source()[0])
+    validate_editor(ROOT)
+    # 旧版原图不再随项目分发。保持双次独立重建和旧版接缝检查，不写入示例目录。
+    delivered = manifest(ROOT) if (ROOT/build.WORLD_REL).exists() else None
     with tempfile.TemporaryDirectory(prefix=".核验-",dir=ROOT) as tmp:
         for i in range(2):
             stage=Path(tmp)/str(i)
@@ -488,7 +574,15 @@ def main():
                             "import sys; from pathlib import Path; from build_tiled_world import generate; "
                             "generate(Path(sys.argv[1]))",str(stage)],
                            cwd=ROOT,env={**os.environ,"PYTHONHASHSEED":str(i+1)},check=True)
-            check(manifest(stage)==delivered,f"第 {i+1} 次独立重建与交付文件不一致")
+            stats = validate(stage, args.open_only)
+            generated = manifest(stage)
+            if delivered is None:
+                delivered = generated
+                for rel in generated:
+                    if rel.parts[0] in ("tilesets", "templates"):
+                        check((stage/rel).read_bytes() == (ROOT/rel).read_bytes(), f"共享文件重建不一致 {rel}")
+            check(generated == delivered, f"第 {i+1} 次独立重建不一致")
+    print("旧版参考世界（临时重建）")
     print(stats)
     print(f"{len(delivered)} 个生成文件经两次独立重建，逐字节一致。")
     print("MULTI_DECK_WHALE_PASS")

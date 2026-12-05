@@ -145,6 +145,7 @@ class ShyGateNode extends StaticBody2D:
 class EchoMimicNode extends CharacterBody2D:
 	var invert_x := false
 	var shy := false
+	var shy_occlusion := false
 	var _shy_alpha := 1.0
 	var _player: Node2D
 	var _room: Node2D
@@ -155,13 +156,15 @@ class EchoMimicNode extends CharacterBody2D:
 	var _pulse := 0.0
 	var _facing := 1
 
-	func configure(hero: Node2D, owner_room: Node2D, mirror_x := false, is_shy := false) -> void:
+	func configure(hero: Node2D, owner_room: Node2D, mirror_x := false, is_shy := false, allow_cover := false) -> void:
 		_player = hero
 		_room = owner_room
 		invert_x = mirror_x
 		shy = is_shy
+		shy_occlusion = allow_cover
+		_shy_alpha = 0.0 if shy else 1.0
 		add_to_group("echo_mimic")
-		collision_layer = 16
+		collision_layer = 0 if shy else 16
 		collision_mask = 1
 		z_index = 2
 		var col := CollisionShape2D.new()
@@ -177,13 +180,13 @@ class EchoMimicNode extends CharacterBody2D:
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_sprite.scale = Vector2(0.5, 0.5)
 		_sprite.position = Vector2(0, -8)
-		_sprite.modulate = Color(0.45, 0.96, 1.0, 0.90)
+		_sprite.modulate = Color(0.45, 0.96, 1.0, 0.90 * _shy_alpha)
 		add_child(_sprite)
 		_light = PointLight2D.new()
 		_light.texture = Atmosphere.light_texture()
 		_light.texture_scale = 2.25 if shy else 0.75
 		_light.color = Color("#46f0ff")
-		_light.energy = 0.95 if shy else 0.52
+		_light.energy = 0.0 if shy else 0.52
 		_light.blend_mode = Light2D.BLEND_MODE_ADD
 		_light.position = Vector2(0, -8)
 		add_child(_light)
@@ -191,30 +194,60 @@ class EchoMimicNode extends CharacterBody2D:
 			_last_jump_seq = int(_player.mimic_jump_seq)
 			_last_shot_seq = int(_player.mimic_shot_seq)
 
+	# 普通房整体判定。屏切地图以设计时的 32×18 格为一区，与移镜和缩放无关。
+	func _shares_region() -> bool:
+		if str(_room.settings.get("camera_mode", "auto")).to_lower() != "snap":
+			return true
+		const REGION := Vector2(32 * 16, 18 * 16)
+		var feet := _room.to_local(_player.global_position) + Vector2.UP
+		var origin := (feet.max(Vector2.ZERO) / REGION).floor() * REGION
+		# 替身跨界时连同半个身位一起收起，避免在屏边露出半截。
+		var body := Rect2(position - Vector2(8, 16), Vector2(16, 16))
+		return Rect2(origin, REGION).intersects(body)
+
+	func in_sight() -> bool:
+		if shy and not shy_occlusion:
+			return _shares_region()
+		# 遮挡谜题按眼睛间射线判定。实墙、箱子和实体方块挡视线。
+		# 移镜只移动观察者。跨屏近距离也需检查实墙遮挡。
+		var main_scene := get_tree().current_scene
+		if main_scene != null and main_scene.has_method("camera_world_rect"):
+			var normal_view: Rect2 = main_scene.camera_world_rect(true)
+			if not normal_view.grow(6.0).has_point(global_position) and global_position.distance_to(_player.global_position) >= 220.0:
+				return false
+		var eye := global_position + Vector2.UP * 9
+		var hero_eye: Vector2 = _player.body_rect().get_center() + Vector2.UP * 2
+		var ignored: Array[RID] = [get_rid(), (_player as PhysicsBody2D).get_rid()]
+		var ray := PhysicsRayQueryParameters2D.create(eye, hero_eye, 1, ignored)
+		ray.hit_from_inside = true
+		var space := get_world_2d().direct_space_state
+		var hit := space.intersect_ray(ray)
+		while not hit.is_empty() and hit.collider.is_in_group("one_way"):
+			ignored.append(hit.rid)
+			ray.exclude = ignored
+			hit = space.intersect_ray(ray)
+		return hit.is_empty()
+
+	func _conceal(dt: float) -> void:
+		_shy_alpha = move_toward(_shy_alpha, 0.0, dt * 6.0) if shy_occlusion else 0.0
+		_sprite.modulate.a = 0.90 * _shy_alpha
+		_light.energy = 0.95 * _shy_alpha
+		collision_layer = 0
+		_last_jump_seq = int(_player.mimic_jump_seq)
+		_last_shot_seq = int(_player.mimic_shot_seq)
+		_pulse = 0.0
+		velocity.x = 0.0
+		queue_redraw()
+
 	func _physics_process(dt: float) -> void:
 		if not is_instance_valid(_player):
 			return
-		# 害羞灵：绝不与主角在正常（未拉镜）视野内同屏出现，也不允许主角靠近；
-		# 只有主角在远处且拉动镜头偷窥时才现身并模仿动作，平时躲在屏外用大光源微微透出神秘蓝光！
-		var shy_hidden := false
-		if shy:
-			var too_close := global_position.distance_to(_player.global_position) < 220.0
-			var seen_normally := false
-			var main_scene := get_tree().current_scene
-			if main_scene != null and main_scene.has_method("camera_world_rect"):
-				var cam_rect: Rect2 = main_scene.camera_world_rect()
-				var cam_panned: bool = (main_scene.camera_pan_offset as Vector2).length() > 24.0 or bool(main_scene.camera_pan_pinned)
-				seen_normally = (not cam_panned) and cam_rect.grow(6.0).has_point(global_position)
-			shy_hidden = too_close or seen_normally
-		_shy_alpha = move_toward(_shy_alpha, 0.0 if shy_hidden else 1.0, dt * 6.0)
-		collision_layer = 0 if _shy_alpha < 0.25 else 16
-		_sprite.modulate.a = 0.90 * _shy_alpha
-		if _shy_alpha < 0.05:
-			if _light != null:
-				_light.energy = 0.0
-			velocity = Vector2.ZERO
-			queue_redraw()
+		if shy and in_sight():
+			_conceal(dt)
 			return
+		_shy_alpha = move_toward(_shy_alpha, 1.0, dt * 6.0)
+		collision_layer = 16
+		_sprite.modulate.a = 0.90 * _shy_alpha
 		var mx: int = int(_player.mimic_move_x)
 		if invert_x:
 			mx = -mx
@@ -252,6 +285,16 @@ class EchoMimicNode extends CharacterBody2D:
 			max_fall = float(_player.cfg.movement.fall_speed) * float(_player.tile)
 		velocity.y = minf(max_fall, velocity.y + grav * dt)
 		move_and_slide()
+		# 替身不会随出口切房，脚底不能走出左右边界；跌穿底部出口则回到起点。
+		if is_instance_valid(_room) and _room.level.has("pxWid"):
+			position.x = clampf(position.x, 6.0, float(_room.level.pxWid) - 6.0)
+			if position.y > float(_room.level.pxHei) + 14.0:
+				position = get_meta("origin")
+				velocity = Vector2.ZERO
+		# 替身自己在这一帧跨界，也须在绘制和下一次压板结算前隐藏。
+		if shy and not shy_occlusion and _shares_region():
+			_conceal(dt)
+			return
 		_pulse = maxf(0.0, _pulse - dt * 3.0)
 		if _light != null:
 			var base_e := 0.95 if shy else 0.48

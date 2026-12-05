@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "height": 16,
+    "name": "交替换色拉杆",
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "ab1"
+      },
+      {
+        "name": "lever_mode",
+        "type": "string",
+        "value": "toggle"
+      }
+    ],
+    "rotation": 0,
+    "type": "ToggleSwitch",
+    "visible": true,
+    "width": 16,
+    "x": 0,
+    "y": 0,
+    "class": "ToggleSwitch"
+  }
+}

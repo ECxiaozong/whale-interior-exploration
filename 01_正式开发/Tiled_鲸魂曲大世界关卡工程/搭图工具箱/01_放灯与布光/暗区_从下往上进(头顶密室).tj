@@ -12,6 +12,7 @@
     "rotation": 0,
     "visible": true,
     "properties": [
+      { "name": "reveal_strength", "type": "float", "value": 1.0 },
       {
         "name": "rehide",
         "type": "bool",

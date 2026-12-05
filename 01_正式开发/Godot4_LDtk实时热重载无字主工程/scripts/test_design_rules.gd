@@ -270,7 +270,7 @@ func mechanism_feedback() -> bool:
 	await create_timer(1.0).timeout
 	check(not is_instance_id_valid(ember_id), "紫烛萤火播完自动释放")
 	room.on_shot(second, second.position)
-	room.update_gates()
+	room.update_gates(room.SwitchLink.MAX_TRAVEL)
 	room.update_gates()
 	var dust: Array = room.find_children("*", "CPUParticles2D", false, false)
 	check(not gate.visible and dust.size() == 1, "闸门开启只爆发一次")

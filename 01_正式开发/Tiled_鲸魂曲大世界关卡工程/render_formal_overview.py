@@ -12,7 +12,7 @@ DEFAULT_WORLD = Path(__file__).resolve().parent / "正式关卡/正式大世界.
 FONT = "/System/Library/Fonts/STHeiti Medium.ttc"
 CELL = 6
 BG, PANEL, INK, CAVITY = "#0B1220", "#111B2E", "#E2E8F0", "#162238"
-WALL = (None, "#8FA8C2", "#D97706", "#A8465E", "#7E57C2", "#CBD5E1", "#F8FAFC")
+WALL = (None, "#8FA8C2", "#D97706", "#A8465E", "#7E57C2", "#CBD5E1", "#F8FAFC", "#74CAD6", "#CBD5E1")
 CORE = {1: "#0D1626", 3: "#3D1521", 4: "#291A47"}
 FLUID = (None, "#0EA5E9", "#4ADE80", "#93C5FD", "#93C5FD", "#93C5FD", "#A78BFA")
 SECRET, LINK = "#C084FC", "#2DD4BF"
@@ -101,7 +101,8 @@ def load_room(world_dir, entry):
 
 def draw_wall(draw, x, y, kind, enclosed=False):
     color = WALL[kind]
-    if kind == 5:
+    if kind in (5, 8):
+        y += 4 if kind == 8 else 0
         draw.rectangle((x, y, x+5, y+1), fill=color)
     elif kind == 6:
         draw.polygon([(x, y), (x+5, y), (x+5, y+2), (x+4, y+5),
@@ -191,7 +192,7 @@ def door_lines(rooms, origins):
     return segments
 
 
-WALL_NAMES = ("硬骨", "脆岩", "柔肉", "黏液", "单向骨台", "封口门牙")
+WALL_NAMES = ("硬骨", "脆岩", "柔肉", "黏液", "单向骨台", "封口门牙", "光滑硬壁", "下沿单向骨台")
 LEGEND = ([("wall", i, name) for i, name in enumerate(WALL_NAMES, 1)]
           + [("fluid", i, name) for i, name in ((1, "清水"), (2, "胃酸"), (3, "风道"), (6, "镜面水"))]
           + [("fake", None, "K14 假墙"), ("link", None, "连通门洞")]

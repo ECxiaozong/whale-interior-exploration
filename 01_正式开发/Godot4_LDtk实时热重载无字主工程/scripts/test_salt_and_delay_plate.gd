@@ -111,6 +111,8 @@ func delay_plate() -> void:
 		return
 	hero._respawn_at(Vector2(72, 208))
 	await ticks(4)
+	check(gate.visible and gate.collision_layer != 0, "第二块压板的光没到门口应保持关闭")
+	await ticks(18)
 	if not check(plate.overlaps_body(hero) and not gate.visible and gate.collision_layer == 0,
 			"玩家和骨箱分别踩下两板应开门"):
 		return

@@ -3435,8 +3435,8 @@
     },
     {
       "id": 198,
-      "type": "单向骨台_下",
-      "class": "黏液",
+      "type": "下沿单向骨台",
+      "class": "下沿单向骨台",
       "properties": [
         {
           "name": "terrain_kind",
@@ -3444,9 +3444,20 @@
           "value": 8
         },
         {
+          "name": "说明",
+          "type": "string",
+          "value": "位于格子下沿的单向骨台，可从下方跳穿，不遮挡害羞鬼视线"
+        },
+        {
           "name": "kind",
           "type": "string",
           "value": "单向骨台_下"
+        }
+      ],
+      "animation": [
+        {
+          "tileid": 3,
+          "duration": 1000
         }
       ]
     },
@@ -5979,19 +5990,6 @@
         },
         {
           "tileid": 197,
-          "wangid": [
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1
-          ]
-        },
-        {
-          "tileid": 198,
           "wangid": [
             1,
             1,

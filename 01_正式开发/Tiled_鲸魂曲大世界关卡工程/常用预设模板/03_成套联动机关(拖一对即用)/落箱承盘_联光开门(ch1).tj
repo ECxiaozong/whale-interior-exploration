@@ -1,0 +1,32 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "height": 2,
+    "name": "悬骨承盘",
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "ch1"
+      },
+      {
+        "name": "linked_gate_id",
+        "type": "int",
+        "value": 0
+      },
+      {
+        "name": "show_link",
+        "type": "bool",
+        "value": true
+      }
+    ],
+    "rotation": 0,
+    "type": "Plate",
+    "visible": true,
+    "width": 48,
+    "x": 0,
+    "y": 0,
+    "class": "Plate"
+  }
+}

@@ -332,14 +332,16 @@ func pulse_muzzle(world_pos: Vector2) -> void:
 func _process(dt: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var pocket_focus := 0.0
+	var hero_focus := 0.0
 	if _hall_light != null:
 		for pocket in _pockets:
-			pocket_focus = maxf(pocket_focus, pocket.focus)
+			hero_focus = maxf(hero_focus, pocket.focus)
+			pocket_focus = maxf(pocket_focus, pocket.focus * pocket.reveal_strength)
 		_hall_light.energy = lerpf(1.0, 0.42, pocket_focus)
 	if _hero_light != null and is_instance_valid(_hero_light) and is_instance_valid(_hero):
 		var center: Vector2 = _hero.body_rect().get_center() if _hero.has_method("body_rect") else _hero.position + Vector2(0, -8)
 		_hero_light.position = center
-		var dark_boost := 1.0 if _dark_room else pocket_focus
+		var dark_boost := 1.0 if _dark_room else hero_focus
 		_hero_light.texture_scale = lerpf(1.05, 1.32, dark_boost)
 		_hero_light.energy = lerpf(0.38, 0.56, dark_boost) + 0.03 * sin(t * 2.1)
 	if _muzzle_left > 0.0 and _muzzle_light != null:
@@ -381,7 +383,7 @@ func _process(dt: float) -> void:
 		if lt.enabled:
 			for pocket in _pockets:
 				if pocket.room_rect().has_point(lt.position):
-					lt.energy *= pocket.illumination
+					lt.energy *= pocket.illumination * pocket.reveal_strength
 
 class MoteField extends Node2D:
 	var _bounds := Vector2(512, 288)

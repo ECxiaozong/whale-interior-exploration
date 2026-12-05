@@ -116,6 +116,7 @@ var _aim_indicator_dir := Vector2.ZERO
 var _aim_indicator_left := 0.0
 var _aim_reticle: AimReticle
 var _recoil_total_px := 0.0
+var _ground_recoil_y := INF
 var _pulse_total := 0
 var _shrimp_rising := false
 var _air_hang_left := 0.0
@@ -283,7 +284,7 @@ func _physics_process(dt: float) -> void:
 	var move_v := _read_move_vec()
 	var x := int(signf(move_v.x))
 	var y := int(signf(move_v.y))
-	_aim_lock = Input.is_physical_key_pressed(KEY_SHIFT) and not (is_instance_valid(room_root) and room_root.settings.get("disable_shift", false))
+	_aim_lock = Input.is_physical_key_pressed(KEY_SHIFT) and not (is_instance_valid(room_root) and room_root.get("settings") is Dictionary and room_root.settings.get("disable_shift", false))
 	_poll_arrow_fire(dt)
 	if _shot_aim != Vector2.ZERO:
 		_buffered_aim = _shot_aim
@@ -486,7 +487,7 @@ func _recoil_step_vx(total_px: float, step_idx: int, total_steps: int, decay: fl
 	return (total_px * weight) / dt
 
 func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
-	if is_instance_valid(room_root) and room_root.phase_rules != null and not air_shot_ready and not is_on_floor():
+	if is_instance_valid(room_root) and room_root.get("phase_rules") != null and not air_shot_ready and not is_on_floor():
 		return false
 	var hit := _ray(aim, float(cfg.shrimp.reach_tiles))
 	var target: Object = hit.get("collider")
@@ -495,7 +496,6 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	var surface := "air"
 	if target != null:
 		surface = ("hard_" if hard else "soft_") + ("rough" if traits[1] else "smooth")
-	observed.emit("shrimp_shot", {"surface":surface, "wet":wet, "recoil":hard or (target == null and air_shot_ready)})
 	var impact: Vector2 = hit.get("position", _center() + aim * tile * 2.5)
 	var cue := "shrimp_shoot_water" if wet else "shrimp_shoot_air"
 	var trim_db := 0.0 if wet else 3.5
@@ -512,8 +512,12 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	elif air_shot_ready:
 		ShrimpFX.spawn(room_root, muzzle, impact, aim, ShrimpFX.Mode.AIR)
 	shot_impact.emit(target, impact)
+	# 房间同步结算碎岩和点烛。只有仍承力的硬面会反弹，碎岩也不消耗空中一发。
+	var shattered := is_instance_valid(target) and bool(target.get_meta("shattered", false))
+	var grants_recoil := (hard and not shattered) or (target == null and air_shot_ready)
+	observed.emit("shrimp_shot", {"surface":surface, "wet":wet, "recoil":grants_recoil})
 	_cooldown = int(cfg.shrimp.cooldown_frames)
-	if (target != null and not hard) or (target == null and not air_shot_ready):
+	if not grants_recoil:
 		if target != null:
 			_squash = Vector2(0.90, 1.10) if absf(aim.y) >= absf(aim.x) else Vector2(1.10, 0.90)
 			_shake(1.1, 0.05)
@@ -522,9 +526,9 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	if not hard:
 		air_shot_ready = false
 	var distance := float(cfg.shrimp.hard_tiles if hard else cfg.shrimp.air_tiles)
-	if is_instance_valid(room_root) and room_root.well_rules != null and aim.y > 0.4 and is_on_floor() and global_position.x >= 8.25*tile and global_position.x <= 10.0*tile and absf(global_position.y-20.0*tile)<2.0:
+	if is_instance_valid(room_root) and room_root.get("well_rules") != null and aim.y > 0.4 and is_on_floor() and global_position.x >= 8.25*tile and global_position.x <= 10.0*tile and absf(global_position.y-20.0*tile)<2.0:
 		distance = 5.78
-	if is_instance_valid(room_root) and room_root.phase_rules != null:
+	if is_instance_valid(room_root) and room_root.get("phase_rules") != null:
 		if aim.y > 0.4:
 			distance = 1.9646
 		air_shot_ready = false
@@ -550,6 +554,7 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	_pulse_total = maxi(1, int(cfg.shrimp.pulse_frames))
 	_pulse_left = _pulse_total
 	_recoil_total_px = recoil.x * distance * tile
+	_ground_recoil_y = body_rect().end.y if is_on_floor() and is_zero_approx(aim.y) else INF
 	_pulse_vx = _recoil_total_px / (float(_pulse_total) * dt)
 	if not is_zero_approx(_pulse_vx):
 		_recoil_protect_dir = -int(signf(_pulse_vx))
@@ -587,6 +592,7 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	var wet := water != null
 	var before := global_position
+	var ground_dash := _pulse_left > 0 and is_finite(_ground_recoil_y) and not wet and not inflated and _surface_dir == Vector2.ZERO
 	if _surface_dir != Vector2.ZERO:
 		_transport_vx = 0.0
 		var tangent := Vector2(x, 0) if _surface_dir == Vector2.UP else Vector2(0, y)
@@ -684,6 +690,8 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 		_move_with_box(_carry_box)
 	else:
 		move_and_slide()
+		if ground_dash and requested_vx * _recoil_total_px > 0.0:
+			_cross_level_lip(before.x + requested_vx * dt, requested_vx, dt)
 		if _grip != null and _grip.is_in_group("loose_plug"):
 			var pull_input := Vector2(x, -1 if jump else y)
 			var movement := global_position - before
@@ -694,7 +702,7 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			var box := _grip as CharacterBody2D
 			var dx := global_position.x - before.x
 			if dx * (before.x - box.global_position.x) > 0.0 and not box.get_meta("seated", false):
-				box.move_and_collide(Vector2(dx, 0))
+				_slide_box(box, dx)
 	# 滑动求解若已消掉法向速度，下一拍不能再扣除被墙挡住的输送速度。
 	if not is_equal_approx(velocity.x, requested_vx):
 		_transport_vx = 0.0
@@ -709,6 +717,34 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			_float_volume = null
 	if is_on_floor():
 		air_shot_ready = true
+
+func _cross_level_lip(end_x: float, vx: float, dt: float) -> void:
+	# 跨窄缝时重力可能让脚底擦到同高砖角。只补本帧被挡的水平距离。
+	var remaining := Vector2(end_x - global_position.x, 0)
+	if remaining.x * signf(vx) <= EPS:
+		return
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var wall := hit.get_collider() as StaticBody2D
+		if wall == null or not wall.has_meta("cell") or not wall.has_meta("bounds"):
+			continue
+		var bounds: Rect2 = wall.get_meta("bounds")
+		# 贴角时 Godot 也可能连续报告地面法线，直接核对角色前缘和台沿。
+		var edge := wall.global_position.x - signf(vx) * bounds.size.x * 0.5
+		if absf(global_position.x + signf(vx) * _shape.size.x * 0.5 - edge) > safe_margin * 3:
+			continue
+		var top := wall.to_global(Vector2(0, -bounds.size.y * 0.5)).y
+		var dip := body_rect().end.y - top
+		if absf(top - _ground_recoil_y) > safe_margin * 3 or dip < -safe_margin or dip > 1.0:
+			continue
+		var lift := Vector2.UP * (dip + safe_margin * 2)
+		if test_move(global_transform, lift, null, EPS) or test_move(global_transform.translated(lift), remaining, null, EPS):
+			return
+		global_position += lift + remaining
+		velocity = Vector2.DOWN * (safe_margin * 3 / dt)
+		move_and_slide()
+		velocity.x = vx
+		return
 
 func _move_with_box(box: CharacterBody2D) -> void:
 	# 把箱子的矩形临时并入玩家碰撞体，每段滑动都由先碰壁的一方限制行程。
@@ -740,7 +776,13 @@ func _push_box(direction: float, distance: float) -> void:
 		moving_crate = true
 		if box.get_meta("seated", false):
 			return
-		box.move_and_collide(Vector2(direction * (distance - gap), 0))
+		_slide_box(box, direction * (distance - gap))
+
+func _slide_box(box: CharacterBody2D, dx: float) -> void:
+	if box.get_meta("surface", "hard_rough") == "hard_rough":
+		box.move_and_collide(Vector2(dx, 0))
+		return
+	preload("res://scripts/soft_crate_fx.gd").slide(box, dx, get_rid())
 
 func _move_boxes(dt: float) -> void:
 	for key in _boxes:
@@ -759,7 +801,15 @@ func _move_boxes(dt: float) -> void:
 				_box_fall[box] = 0.0
 				continue
 		var vy := minf(float(cfg.movement.fall_speed) * tile, float(_box_fall[box]) + float(cfg.movement.gravity) * tile * dt)
-		var floor_hit := box.move_and_collide(Vector2.DOWN * vy * dt)
+		# 下落时的碰撞余量须小于角色脚底间隙，否则角色会把落槽箱顶挤低，平走撞上槽沿。
+		var floor_hit := box.move_and_collide(Vector2.DOWN * vy * dt, false, EPS)
+		if floor_hit != null:
+			# 推箱滑过 1 格压板凹槽时自动顺滑对中落坑（类似推箱子/塞尔达手感，避免被 1px 砖角卡住）
+			var slot_x := floorf(box.position.x / tile) * tile + tile * 0.5
+			if absf(box.position.x - slot_x) <= 4.5 and not box.test_move(Transform2D(0.0, Vector2(slot_x, box.position.y)), Vector2(0.0, 3.0)):
+				box.position.x = move_toward(box.position.x, slot_x, 150.0 * dt)
+				_box_slides.erase(box)
+				floor_hit = box.move_and_collide(Vector2.DOWN * maxf(2.0, vy * dt))
 		_box_fall[box] = 0.0 if floor_hit != null else vy
 
 func _wind_at_body() -> Vector2:
@@ -924,9 +974,9 @@ func _hurt(amount: int, cause: String, return_to_ground: bool = true) -> void:
 			_die()
 			return
 	if return_to_ground:
-		if is_instance_valid(room_root) and room_root.phase_rules != null:
+		if is_instance_valid(room_root) and room_root.get("phase_rules") != null:
 			room_root.phase_rules.recover_player()
-		elif is_instance_valid(room_root) and room_root.well_rules != null:
+		elif is_instance_valid(room_root) and room_root.get("well_rules") != null:
 			room_root.well_rules.recover_player()
 		else:
 			_respawn_at(last_safe)
@@ -966,7 +1016,8 @@ func revive_at(feet: Vector2) -> void:
 
 func reset_room() -> void:
 	observed.emit("room_reset", {})
-	_reset_objects()
+	if not room_reset_requested.has_connections():
+		_reset_objects()
 	last_safe = room_spawn
 	_respawn_at(room_spawn)
 	room_reset_requested.emit()

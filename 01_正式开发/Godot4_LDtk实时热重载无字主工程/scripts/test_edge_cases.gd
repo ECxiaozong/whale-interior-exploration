@@ -157,6 +157,8 @@ func stress_resets() -> void:
 			game.cycle_zoom()
 			game.cycle_camera_mode()
 			game._reset_requested()
+			# 慢机器一帧会补多次物理步。每次重置保留一帧真实采样。
+			await process_frame
 			await physics_frame
 			check(old.get_ref() == null and game.current == id and finite_player() and game.camera.position.is_finite(),
 				"%s 重置 %d 未完成或坐标异常" % [id, i + 1])
@@ -324,7 +326,8 @@ func crate_trial(release_early: bool) -> void:
 	if not check(crates.size() == 1, "A1_02 骨箱缺失"):
 		return
 	var box: CharacterBody2D = crates[0]
-	var half: Vector2 = Vector2(box.get_meta("size")) * 0.5
+	var shape := box.shape_owner_get_shape(box.get_shape_owners()[0], 0) as RectangleShape2D
+	var half: Vector2 = shape.size * 0.5
 	# 同一块实心台阶的右沿 x=96。把正式骨箱挪近，令反冲行程必定撞墙。
 	var gap := 26.0 if release_early else 22.0
 	box.position = Vector2(96 + half.x + gap, 208 - half.y - 0.05)
@@ -351,10 +354,7 @@ func crate_trial(release_early: bool) -> void:
 		check(closest <= 96.3, "骨箱未真正撞到阻挡面")
 		var final_left := box.position.x - half.x
 		print("EDGE_CRATE_SETTLED final_left_x=", final_left)
-		if closest >= 94.0 and closest < 95.9 and final_left >= 95.8 and final_left < 96.3:
-			finding("P0-CRATE", "墙沿 x=96，最深侵入 %.3f px，20 帧后箱左沿 %.3f" % [96 - closest, final_left])
-		else:
-			check(closest >= 95.9 and final_left >= 95.8, "骨箱穿墙幅度或持续时间超出已知范围")
+		check(closest >= 95.99 and final_left >= 95.99, "骨箱碰撞体穿墙")
 	Input.action_release("wr_cling")
 	check(hero._carry_box == null and box.get_collision_exceptions().is_empty()
 		and hero.get_collision_exceptions().is_empty(), "碰壁/放手后扛箱或碰撞例外残留")
