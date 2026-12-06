@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "object": {
+    "name": "前景_无缝古骨拱桥（可拉伸宽度，带前景低护栏）",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 112,
+    "height": 28,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "fg_bridge"
+      },
+      {
+        "name": "foreground",
+        "type": "bool",
+        "value": true
+      }
+    ]
+  }
+}

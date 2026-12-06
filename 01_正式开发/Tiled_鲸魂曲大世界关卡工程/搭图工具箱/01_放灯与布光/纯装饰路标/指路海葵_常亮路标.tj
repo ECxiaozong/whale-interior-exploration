@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
+  },
+  "object": {
+    "gid": 66,
+    "name": "指路海葵_常亮路标",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 16,
+    "height": 21,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "glow_anemone"
+      },
+      {
+        "name": "always_lit",
+        "type": "bool",
+        "value": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
+  },
+  "object": {
+    "gid": 82,
+    "name": "前景_古神石柱（主角从背后穿过）",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 16,
+    "height": 37,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "shrine_pillar"
+      },
+      {
+        "name": "foreground",
+        "type": "bool",
+        "value": true
+      }
+    ]
+  }
+}

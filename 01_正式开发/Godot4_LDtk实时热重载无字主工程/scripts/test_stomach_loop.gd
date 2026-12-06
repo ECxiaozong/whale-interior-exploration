@@ -1,141 +1,17 @@
-extends SceneTree
-## 正式地图连续试玩。只注入方向、跳跃与射击，不修改能力、箱位或机关状态。
-const WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
-var game
-var hero
-var failures := 0
-
-func _initialize() -> void:
-	run.call_deferred()
-
-func check(ok: bool, message: String) -> void:
-	if not ok:
-		failures += 1
-		printerr("STOMACH_FAIL ", message, " ", game.current, " ", hero.position / 16)
-
-func ticks(n: int) -> void:
-	for i in n:
-		await physics_frame
-
-## jump 为 1 时普通跳，为 2 时起跳后向下开虾。
-func walk(x: float, jump := 0, settle := 48) -> void:
-	var source: String = game.current
-	var direction := signf(x * 16 - hero.position.x)
-	var action := "wr_right" if direction > 0 else "wr_left"
-	if jump: hero._jump_requested = true
-	for i in 260:
-		if jump == 2 and i == 16: hero._shot_aim = Vector2.DOWN
-		if game.current != source: break
-		if (hero.position.x - 16 * x) * direction >= -0.1:
-			Input.action_release(action)
-			if i >= 17 or jump != 2: break
-		else: Input.action_press(action)
-		await physics_frame
-	Input.action_release(action)
-	await ticks(settle)
-
-func shoot(dir: Vector2) -> void:
-	hero._shot_aim = dir
-	await ticks(54)
+extends "res://scripts/test_act2_shrimp_quest.gd"
+## 先完成正式授虾路线，再验证旧胃穹内环与两处返程。
+func result_name() -> String:
+	return "STOMACH"
 
 func route_sections() -> Array[Callable]:
-	return [enter_stomach, well_round_trip, cross_acid, deliver_cargo, light_wicks, open_pair, raise_raft, finish_loop, return_to_throat, reverse_salt_well]
-
-func run() -> void:
-	var before := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
-	game = load("res://scenes/main.tscn").instantiate()
-	game.source_path = ProjectSettings.globalize_path("res://").path_join(WORLD).simplify_path()
-	game.save_enabled = false
-	root.add_child(game)
-	current_scene = game
-	game.watcher.set_process(false)
-	hero = game.player
-	await ticks(6)
-	# 四倍速，物理步长仍为 1/60 秒。
-	Engine.physics_ticks_per_second = 240
-	Engine.time_scale = 4.0
-	for section in route_sections():
-		await section.call()
-		if failures: break
-	Engine.time_scale = 1.0
-	Engine.physics_ticks_per_second = 60
-	game.free()
-	root.get_node("AudioManager").stop_all()
-	var drained := Time.get_ticks_msec() + 350
-	await create_timer(0.2, true, false, true).timeout
-	while Time.get_ticks_msec() < drained: await process_frame
-	if Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) != before: failures += 1
-	print("STOMACH_PASS" if failures == 0 else "STOMACH_FAIL")
-	quit(0 if failures == 0 else 1)
-
-func recoil_cross_left(target_x: float) -> void:
-	hero._jump_requested = true
-	for i in 120:
-		if i < 9 or i > 20:
-			Input.action_press("wr_left")
-		else:
-			Input.action_release("wr_left")
-		if i == 10:
-			hero._shot_aim = Vector2.RIGHT
-		if hero.position.x <= target_x * 16:
-			break
-		await physics_frame
-	Input.action_release("wr_left")
-	await ticks(36)
-
-func learn_shrimp() -> void:
-	game.enter("A1_07", "from_south")
-	await ticks(10)
-	await walk(0)
-	check(game.current == "A2_01" and not hero.shrimp_unlocked, "空手从咽喉到贲门")
-	await walk(6.55)
-	check(game.current == "A2_09", "从来路落进四向岔厅")
-	await walk(13)
-	await walk(0)
-	await shoot(Vector2.LEFT)
-	check(hero.position.x > 5 * 16 and game.broken_rocks.A2_09.is_empty(), "西侧大墙挡住空手玩家")
-	await walk(16.45)
-	await shoot(Vector2.DOWN)
-	check(game.current == "A2_09" and game.broken_rocks.A2_09.is_empty(), "空手站在井盖上无法下井")
-	await walk(32)
-	check(game.current == "A2_10", "唯一前进方向是东折落管")
-	await walk(22.5, 0, 96)
-	check(game.current == "A2_12" and not hero.shrimp_unlocked, "六格断崖阻断空手东路，滑入虾灵圣堂")
-	await walk(18.6)
-	var wall_position: Vector2 = hero.position
-	await shoot(Vector2.LEFT)
-	check(game.broken_rocks.A2_12.is_empty(), "空手在试射墙前无法通行")
-	await walk(26.2)
-	check(hero.shrimp_unlocked and game.checkpoint_room == "A2_12", "圣堂东侧祭坛授虾")
-	await walk(18.6)
-	check(hero.position.distance_to(wall_position) < 2, "以相同站位朝向同一块岩石")
-	await shoot(Vector2.LEFT)
-	check(game.broken_rocks.A2_12.has(Vector2i(17, 8)), "第一枪击穿眼前的裂岩")
-	await walk(9.4)
-	check(hero.position.x > 9 * 16, "第一拍：四格硬骨高崖阻断平走")
-	await walk(10.6)
-	await walk(7.5, 2)
-	await walk(0)
-	check(game.current == "A2_18" and game.room.by_kind.Gate[0].visible, "下射反冲登台进入观潮上廊")
-	await walk(23.6, 0, 72)
-	await shoot(Vector2.LEFT)
-	check(hero.position.y < 11.5 * 16 and game.room.by_kind.Gate[0].visible, "上廊封死直落漏洞，落入七格防偷鸡干槽")
-	await walk(23.2, 2)
-	check(hero.position.x > 22.0 * 16 and hero.position.y > 6.0 * 16, "七格柔肉高差彻底封死槽底直跳偷鸡")
-	await walk(28.5)
-	await walk(29.2, 1)
-	await walk(28.5, 1)
-	await walk(29.2, 1)
-	await walk(28.2, 1)
-	await walk(27.15)
-	await recoil_cross_left(20.6)
-	check(hero.position.x < 22.8 * 16 and hero.position.y <= 4.2 * 16, "第二拍：跳起背身横射飞越断崖")
-	await walk(20.0, 2, 80)
-	check(game.current == "A2_09" and game.broken_rocks.A2_09.is_empty(), "单向返程骨阀送回原岔厅，主井盖仍封闭")
-	await walk(20.2, 2)
-	await walk(18.5, 2)
+	var sections := quest_sections()
+	sections.append_array([return_by_west_wall,
+		well_round_trip, cross_acid, deliver_cargo, light_wicks, open_pair, raise_raft, finish_loop,
+		return_to_throat, reverse_salt_well])
+	return sections
 
 func return_by_west_wall() -> void:
+	await cross_front_acid_west()
 	await walk(5.5)
 	await shoot(Vector2.LEFT)
 	await shoot(Vector2.LEFT)
@@ -151,10 +27,6 @@ func return_by_west_wall() -> void:
 	await walk(22.5, 2)
 	await walk(20, 2)
 	check(hero.position.y <= 32.1 * 16 and hero.half_hearts == 4, "破盖无伤回到原大厅")
-
-func enter_stomach() -> void:
-	await learn_shrimp()
-	await return_by_west_wall()
 
 func well_round_trip() -> void:
 	await walk(17)
@@ -250,9 +122,9 @@ func finish_loop() -> void:
 	check(game.saved_special_oranges.has("7"), "东壁暗龛")
 	await walk(22.7)
 	await walk(24)
-	hero._jump_requested = true
+	jump_input()
 	await ticks(16)
-	hero._shot_aim = Vector2.DOWN
+	fire_input(Vector2.DOWN)
 	await ticks(8)
 	await walk(25.5)
 	await shoot(Vector2.UP)

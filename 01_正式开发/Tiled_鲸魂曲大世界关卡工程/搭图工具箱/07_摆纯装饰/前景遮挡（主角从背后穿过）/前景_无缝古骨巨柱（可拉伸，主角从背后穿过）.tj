@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "object": {
+    "name": "前景_无缝古骨巨柱（可拉伸高度，主角从背后穿过）",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 16,
+    "height": 80,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "fg_pillar"
+      },
+      {
+        "name": "foreground",
+        "type": "bool",
+        "value": true
+      }
+    ]
+  }
+}

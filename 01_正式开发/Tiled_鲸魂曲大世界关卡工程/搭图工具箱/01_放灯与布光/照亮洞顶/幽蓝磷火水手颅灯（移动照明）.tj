@@ -1,0 +1,32 @@
+{
+  "type": "template",
+  "object": {
+    "name": "幽蓝磷火水手颅灯（友善移动照明）",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 16,
+    "height": 20,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "skull_lantern"
+      },
+      {
+        "name": "patrol_axis",
+        "type": "string",
+        "value": "x"
+      },
+      {
+        "name": "patrol_px",
+        "type": "float",
+        "value": 96.0
+      },
+      {
+        "name": "patrol_speed",
+        "type": "float",
+        "value": 0.85
+      }
+    ]
+  }
+}
