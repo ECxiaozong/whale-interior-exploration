@@ -43,7 +43,7 @@ ENTITY_FIELDS = {
     "AbyssalEye": "radius_px", "WhaleGhostTrigger": "speed", "HoldoutGate": "animal",
     "MirrorBridge": "width_tiles", "PurpleCandle": "channel",
 }
-TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "DecorProp": "sprite", "LoosePlug": "", "SpecialOrange": "orange_id variant",
+TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "AeroBubble": "", "DecorProp": "sprite", "LoosePlug": "", "SpecialOrange": "orange_id variant",
                        "ElectricJelly": "axis range_px speed", "AnglerLure": "stalk_px",
                        "GazeEye": "channel", "ShyGate": "", "EchoMimic": "",
                        "ToggleSwitch": "channel", "ToggleBlock": "channel phase",
@@ -231,6 +231,19 @@ def schema_check(value, node, schema, location):
             schema_check(item, node["items"], schema, f"{location}[{i}]")
 
 
+def check_visual_theme(settings, location):
+    tier = settings.get("aero_tier", 1)
+    require(type(settings.get("visual_theme", "")) is str and
+            settings.get("visual_theme", "") in ("", "frutiger_aero") and
+            type(tier) is int and 1 <= tier <= 3, f"{location}: invalid visual theme or tier")
+
+
+def check_aero_bubble(fields, location):
+    values = (fields.get("respawn_seconds", 2.2), fields.get("bounce_boost", 1.22))
+    require(all(type(value) in (int, float) and math.isfinite(value) and value > 0
+                for value in values), f"{location}: invalid AeroBubble fields")
+
+
 def check_world(path, required_rooms=()):
     doc = read(path)
     schema_path = path.parent / "schema/JSON_SCHEMA.json"
@@ -279,7 +292,8 @@ def check_world(path, required_rooms=()):
         spawns[rid] = set()
         f = {i["__identifier"]: i["__value"] for i in level["fieldInstances"]}
         require(LEVEL_FIELDS <= f.keys() and 1 <= f["shader_id"] <= 8 and
-                (f["act"] == 0 if rid == "SEA" else 1 <= f["act"] <= 6), f"{rid} metadata")
+                type(f["act"]) is int and 0 <= f["act"] <= 6, f"{rid} metadata")
+        check_visual_theme(f, rid)
         require(isinstance(f["bgm_track"], str) and type(f["mirror_y"]) is int, rid)
         for key in ("pxWid", "pxHei", "worldX", "worldY"):
             require(type(level[key]) is int, rid + "/" + key)
@@ -306,7 +320,10 @@ def check_world(path, required_rooms=()):
                     require(e["defUid"] == entities[kind]["uid"] and len(e["px"]) == 2 and
                             all(type(n) is int for n in e["px"]), kind)
                     fields = {f["__identifier"]: f["__value"] for f in e["fieldInstances"]}
-                    require(set(ENTITY_FIELDS[kind].split()) <= fields.keys(), kind)
+                    if kind == "AeroBubble":
+                        check_aero_bubble(fields, rid)
+                    else:
+                        require(set(ENTITY_FIELDS[kind].split()) <= fields.keys(), kind)
                     for field in e["fieldInstances"]:
                         spec = next(f for f in entities[kind]["fieldDefs"] if f["uid"] == field["defUid"])
                         require(field["__identifier"] == spec["identifier"] and field["__type"] == spec["__type"], kind)
@@ -398,7 +415,7 @@ def check_tiled_world(path, required_rooms=()):
         "重锚": "HeavyAnchor", "动物灵": "Spirit", "深渊巨眼": "AbyssalEye", "鲸魂触发": "WhaleGhostTrigger",
         "断后门": "HoldoutGate", "镜中桥": "MirrorBridge", "紫烛": "PurpleCandle",
         "装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
-        "发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
+        "晶泡跳台": "AeroBubble", "发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
         "凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
         "交替开关": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
         "鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
@@ -422,6 +439,7 @@ def check_tiled_world(path, required_rooms=()):
         require(LEVEL_FIELDS <= props.keys() and isinstance(props["bgm_track"], str) and
                 type(props["mirror_y"]) is int and type(props["shader_id"]) is int and 1 <= props["shader_id"] <= 8 and
                 type(props["act"]) is int and 0 <= props["act"] <= 6, f"{rel}: room properties")
+        check_visual_theme(props, rel)
         w, h = room["width"], room["height"]
         require(all(type(value) is int for value in (w, h, entry["x"], entry["y"])) and w > 0 and h > 0 and
                 room["tilewidth"] == room["tileheight"] == 16 and
@@ -476,6 +494,8 @@ def check_tiled_world(path, required_rooms=()):
                         all(type(obj.get(k)) in (int, float) and math.isfinite(obj[k]) and obj[k] > 0
                             for k in ("width", "height")), f"{rel}: invalid entity {oid}")
                 objects[oid] = kind
+                if kind == "AeroBubble":
+                    check_aero_bubble(fields, rel)
                 if kind == "EchoMimic":
                     require(type(fields.get("shy_occlusion", False)) is bool, f"{rel}: invalid shy_occlusion")
                 if kind == "Crate":

@@ -16,6 +16,10 @@ const WeightLink := preload("res://scripts/weight_link_fx.gd")
 const SoftCrate := preload("res://scripts/soft_crate_fx.gd")
 const SwitchLink := preload("res://scripts/switch_link_fx.gd")
 const KeyChestFX := preload("res://scripts/key_chest_fx.gd")
+const ForegroundArchFX := preload("res://scripts/foreground_arch_fx.gd")
+const SkullLanternFX := preload("res://scripts/skull_lantern_fx.gd")
+const HoppingBeanFX := preload("res://scripts/hopping_bean_fx.gd")
+const Aero := preload("res://scripts/frutiger_aero_fx.gd")
 const CavernDecor := preload("res://scripts/cavern_decor.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const WaterFX := preload("res://scripts/interactive_water.gd")
@@ -63,8 +67,8 @@ const GLOW_COLORS := {
 const CANDLE_RADIUS_TILES := 1.6
 const UNLIT_CANDLE_SCALE := 0.48
 const LIT_CANDLE := Color(0.78, 0.48, 1.0, 0.50)
-const DARK_AMBIENT := Color(0.10, 0.14, 0.21)
-const FLASH_AMBIENT := Color(0.82, 0.89, 0.94)
+const DARK_AMBIENT := Color(0.018, 0.024, 0.038)
+const FLASH_AMBIENT := Color(0.84, 0.91, 0.96)
 const FLASH_SECONDS := 0.55
 const ACTIVE_PLATE := Color(0.40, 0.98, 0.77, 0.42)
 
@@ -195,6 +199,8 @@ var well_rules: RefCounted
 var visibility_mask: ColorRect
 var dark_canvas: CanvasModulate
 var cavern_decor: CavernDecor = null
+var aero_fx: Aero
+
 var atmosphere: Atmosphere = null
 var water_fx: WaterFX = null
 var flash_left := 0.0
@@ -316,6 +322,7 @@ func clear_contents() -> void:
 	grid = null
 	dark_canvas = null
 	cavern_decor = null
+	aero_fx = null
 	atmosphere = null
 	water_fx = null
 	flash_left = 0.0
@@ -337,36 +344,47 @@ func clear_contents() -> void:
 	exiting = false
 	revealed = false
 
+func is_aero() -> bool:
+	return settings.get("visual_theme", "") == Aero.THEME
+
 func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {}, broken_cells: Dictionary = {}) -> void:
 	level = data
 	settings = Loader.room_settings(data.fieldInstances)
-	if settings.dark_room:
+	if settings.dark_room and not is_aero():
 		dark_canvas = CanvasModulate.new()
 		dark_canvas.color = DARK_AMBIENT
 		add_child(dark_canvas)
 	player = hero
+	player.dry_horizontal_wind = settings.get("dry_horizontal_wind", false)
 	collected = oranges
 	special_collected = specials
 	prop_defs = JSON.parse_string(FileAccess.get_file_as_string("res://assets/environment/props/props_sheet.json")).sprites
-	var act_idx := clampi(int(settings.act), 0, BACKGROUNDS.size() - 1)
-	var fill := ColorRect.new()
-	fill.z_index = -40
-	fill.color = ACT_BACKDROP_COLORS[act_idx]
-	fill.position = Vector2(-160, -160)
-	fill.size = Vector2(float(data.pxWid) + 320.0, float(data.pxHei) + 320.0)
-	add_child(fill)
-	backdrop = BACKGROUNDS[act_idx].instantiate()
-	if backdrop.has_node("Gaze"):
-		backdrop.get_node("Gaze").free() # The editable Entities layer supplies this eye.
-	var repeats := maxi(4, ceili(float(data.pxWid) / 320.0) + 2)
-	for child in backdrop.get_children():
-		if child is Parallax2D:
-			child.scroll_scale.y = 1.0
-			child.repeat_times = repeats
-			if act_idx == 1 and child.name in ["Far", "Mid"]:
-				child.repeat_size = Vector2(320.0, 180.0)
-	add_child(backdrop)
+	var room_size := Vector2(float(data.pxWid), float(data.pxHei))
+	if is_aero():
+		aero_fx = Aero.new()
+		aero_fx.setup(room_size, settings.aero_tier, str(data.identifier))
+		add_child(aero_fx)
+	else:
+		var act_idx := clampi(int(settings.act), 0, BACKGROUNDS.size() - 1)
+		var fill := ColorRect.new()
+		fill.z_index = -40
+		fill.color = ACT_BACKDROP_COLORS[act_idx]
+		fill.position = Vector2(-160, -160)
+		fill.size = Vector2(float(data.pxWid) + 320.0, float(data.pxHei) + 320.0)
+		add_child(fill)
+		backdrop = BACKGROUNDS[act_idx].instantiate()
+		if backdrop.has_node("Gaze"):
+			backdrop.get_node("Gaze").free() # The editable Entities layer supplies this eye.
+		var repeats := maxi(4, ceili(float(data.pxWid) / 320.0) + 2)
+		for child in backdrop.get_children():
+			if child is Parallax2D:
+				child.scroll_scale.y = 1.0
+				child.repeat_times = repeats
+				if act_idx == 1 and child.name in ["Far", "Mid"]:
+					child.repeat_size = Vector2(320.0, 180.0)
+		add_child(backdrop)
 	grid = Grid.new()
+	grid.aero_tier = settings.aero_tier if is_aero() else 0
 	grid.broken_cells = broken_cells
 	add_child(grid)
 	for layer in data.layerInstances:
@@ -385,13 +403,20 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 
 	# 计时压板全部登记后再选择门贴图，和碰撞判定共用同一条规则。
 	for gate: StaticBody2D in by_kind.get("Gate", []):
-		var art := DoorGateFX.BoneGateFX.new()
-		art.name = "Art"
-		art.configure(gate.get_meta("size"), _momentary_gate(gate))
-		gate.add_child(art)
-		for pocket in by_kind.get("DarkPocket", []):
-			if pocket.room_rect().has_point(gate.position):
-				art.bind_pocket(pocket)
+		if is_aero():
+			var glass := Aero.GlassGate.new()
+			glass.name = "Art"
+			glass.extent = gate.get_meta("size")
+			glass.z_index = 2
+			gate.add_child(glass)
+		else:
+			var art := DoorGateFX.BoneGateFX.new()
+			art.name = "Art"
+			art.configure(gate.get_meta("size"), _momentary_gate(gate))
+			gate.add_child(art)
+			for pocket in by_kind.get("DarkPocket", []):
+				if pocket.room_rect().has_point(gate.position):
+					art.bind_pocket(pocket)
 	for plate in by_kind.get("Plate", []):
 		var fields: Dictionary = plate.get_meta("fields")
 		if not fields.get("show_link", false):
@@ -416,26 +441,30 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	for tiles in [grid.terrain, grid.fluids]:
 		if tiles.get_parent() == null:
 			grid.add_child(tiles)
-	grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"))
+	if is_aero():
+		grid.apply_aero_palette()
+	else:
+		grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"))
 	if not grid.water_pools.is_empty():
 		grid.fluids.modulate.a = 0.20
 		water_fx = WaterFX.new()
-		water_fx.setup(grid.water_pools, player)
+		water_fx.setup(grid.water_pools, player, Aero.WATER if is_aero() else {})
 		add_child(water_fx)
 		if int(settings.act) == 2:
 			for cell in grid.fluids.get_used_cells():
 				if grid.fluids.get_cell_source_id(cell) == 1 and grid.fluids.get_cell_atlas_coords(cell) == Vector2i(0,1):
 					grid.fluids.erase_cell(cell)
-	cavern_decor = CavernDecor.new()
-	cavern_decor.setup(grid, player, int(settings.act), Vector2(float(data.pxWid), float(data.pxHei)), self)
-	add_child(cavern_decor)
-	if settings.get("precise_geometry_art", false):
-		cavern_decor.visible = false
-	atmosphere = Atmosphere.new()
-	atmosphere.setup(self, player, int(settings.act), bool(settings.dark_room), Vector2(float(data.pxWid), float(data.pxHei)))
+	if not is_aero():
+		cavern_decor = CavernDecor.new()
+		cavern_decor.setup(grid, player, int(settings.act), Vector2(float(data.pxWid), float(data.pxHei)), self)
+		add_child(cavern_decor)
+		if settings.get("precise_geometry_art", false):
+			cavern_decor.visible = false
+		atmosphere = Atmosphere.new()
+		atmosphere.setup(self, player, int(settings.act), bool(settings.dark_room), Vector2(float(data.pxWid), float(data.pxHei)))
 	visibility_mask = null
 	var sight_radius := float(settings.get("sight_radius_tiles", 0.0))
-	if settings.dark_room and sight_radius > 0.0:
+	if dark_canvas != null and sight_radius > 0.0:
 		visibility_mask = ColorRect.new()
 		visibility_mask.name = "DarkRoomVisibility"
 		visibility_mask.size = Vector2(float(data.pxWid), float(data.pxHei))
@@ -466,7 +495,8 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			beacon.material = beacon_material
 			add_child(beacon)
 
-	add_child(atmosphere)
+	if atmosphere != null:
+		add_child(atmosphere)
 	update_act2_phases()
 	if settings.get("well_reference", false):
 		well_rules = preload("res://scripts/well_crossing.gd").new()
@@ -518,48 +548,82 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"AbyssalEye":
 			node = EYE.instantiate()
 		"DecorProp":
-			node = Node2D.new()
-			node.z_index = -2
-			var extra_doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/environment/props/extra_props_decor_sheet.json"))
-			if extra_doc is Dictionary and extra_doc.get("sprites", {}).has(str(f.sprite)):
-				var box: Array = extra_doc.sprites[str(f.sprite)]
-				var art := Sprite2D.new()
-				art.texture = EXTRA_PROPS
-				art.region_enabled = true
-				art.region_rect = Rect2(box[0], box[1], box[2], box[3])
-				art.scale = size / Vector2(box[2], box[3])
-				if str(f.sprite).begins_with("mural_"):
-					art.modulate = Color(0.50, 0.62, 0.76, 0.70)
-				node.add_child(art)
-				if str(f.sprite) == "glow_anemone":
-					# 感应式深海微光：主角在远处主厅时完全沉暗不剧透，走近（<=116px，如爬进下方隐藏室）时柔和苏醒泛出幽蓝微光！
-					var bio_art := Sprite2D.new()
-					bio_art.texture = EXTRA_PROPS
-					bio_art.region_enabled = true
-					bio_art.region_rect = art.region_rect
-					bio_art.scale = art.scale
-					var bio_mat := CanvasItemMaterial.new()
-					bio_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-					bio_art.material = bio_mat
-					bio_art.modulate = Color(0.45, 0.92, 0.96, 0.0)
-					var halo := Sprite2D.new()
-					halo.texture = Atmosphere.light_texture()
-					halo.scale = Vector2(0.24, 0.24)
-					var halo_mat := CanvasItemMaterial.new()
-					halo_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-					halo_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-					halo.material = halo_mat
-					halo.modulate = Color(0.28, 0.88, 0.94, 0.0)
-					node.add_child(halo)
-					node.add_child(bio_art)
-					node.set_meta("bio_art", bio_art)
-					node.set_meta("bio_halo", halo)
-					node.set_meta("bio_glow", 0.0)
+			var sp_name := str(f.sprite)
+			var is_foreground := bool(f.get("foreground", false)) or sp_name in ["fg_pillar", "fg_bridge"]
+			if sp_name == "skull_lantern":
+				var sl := SkullLanternFX.new()
+				sl.configure(pos, str(f.get("patrol_axis", "x")), float(f.get("patrol_px", 96.0)),
+					float(f.get("patrol_speed", 0.85)), Atmosphere.light_texture(), additive_material())
+				node = sl
+			elif sp_name == "hopping_bean":
+				var bean := HoppingBeanFX.new()
+				bean.configure(pos, Atmosphere.light_texture(), additive_material())
+				node = bean
+			elif sp_name in ["fg_pillar", "fg_bridge"]:
+				var fg := ForegroundArchFX.new()
+				fg.z_index = 6 if is_foreground else -2
+				fg.configure(sp_name, size, int(settings.get("act", 1)), pos)
+				node = fg
+			else:
+				node = Node2D.new()
+				node.z_index = 6 if is_foreground else -2
+				var extra_doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/environment/props/extra_props_decor_sheet.json"))
+				if extra_doc is Dictionary and extra_doc.get("sprites", {}).has(sp_name):
+					var box: Array = extra_doc.sprites[sp_name]
+					var art := Sprite2D.new()
+					art.texture = EXTRA_PROPS
+					art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					art.region_enabled = true
+					art.region_rect = Rect2(box[0], box[1], box[2], box[3])
+					art.scale = size / Vector2(box[2], box[3])
+					if sp_name in ["shrine_pillar", "ribcage_arch", "moving_platform_l", "moving_platform_m", "moving_platform_r", "depth_ruler", "bone_gate", "human_skeleton"]:
+						var bone_mat := Grid.bone_palette_material(int(settings.get("act", 1)))
+						if bone_mat != null:
+							art.material = bone_mat
+					if sp_name.begins_with("mural_"):
+						art.modulate = Color(0.50, 0.62, 0.76, 0.70)
+					elif is_foreground:
+						art.modulate = Color(0.66, 0.72, 0.76, 1.0)
+					node.add_child(art)
+					if sp_name == "glow_anemone":
+						# 感应式深海微光：默认走近（<=116px）才苏醒；勾选 always_lit 时全屏保持柔和常亮路标。
+						var always_lit := bool(f.get("always_lit", false))
+						var bio_art := Sprite2D.new()
+						bio_art.texture = EXTRA_PROPS
+						bio_art.region_enabled = true
+						bio_art.region_rect = art.region_rect
+						bio_art.scale = art.scale
+						var bio_mat := CanvasItemMaterial.new()
+						bio_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+						bio_art.material = bio_mat
+						bio_art.modulate = Color(0.45, 0.92, 0.96, 0.62 if always_lit else 0.0)
+						var halo := Sprite2D.new()
+						halo.texture = Atmosphere.light_texture()
+						halo.scale = Vector2(0.28, 0.28) if always_lit else Vector2(0.24, 0.24)
+						var halo_mat := CanvasItemMaterial.new()
+						halo_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+						halo_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+						halo.material = halo_mat
+						halo.modulate = Color(0.28, 0.88, 0.94, 0.28 if always_lit else 0.0)
+						node.add_child(halo)
+						node.add_child(bio_art)
+						node.set_meta("bio_art", bio_art)
+						node.set_meta("bio_halo", halo)
+						node.set_meta("bio_always_lit", always_lit)
+						node.set_meta("bio_glow", 1.0 if always_lit else 0.0)
+		"AeroBubble":
+			var bubble := Aero.AeroBubbleNode.new()
+			bubble.configure(size, float(f.get("respawn_seconds", 2.2)), float(f.get("bounce_boost", 1.22)))
+			node = bubble
 		"AnglerLure":
 			node = AnglerLureNode.new()
 		"GazeEye":
 			var eye_node := CamPuzzle.GazeEyeNode.new()
 			eye_node.configure(str(f.get("channel", "")), float(f.get("gaze_seconds", 0.50)))
+			if is_aero():
+				var glass_eye := Aero.GlassEye.new()
+				glass_eye.eye = eye_node
+				eye_node.use_alternate_art(glass_eye)
 			eye_node.gaze_activated.connect(_on_gaze_activated.bind(eye_node))
 			node = eye_node
 		"ShyGate":
@@ -571,6 +635,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			pos.y += size.y * 0.5
 			var mimic := CamPuzzle.EchoMimicNode.new()
 			mimic.configure(player, self, bool(f.get("invert_x", false)), bool(f.get("shy", false)), bool(f.get("shy_occlusion", false)))
+			if is_aero() and mimic.shy_occlusion:
+				aero_fx.add_echo_window(pos + Vector2(0, -11), Vector2(56, 33))
 			node = mimic
 		"ToggleSwitch":
 			var mode := str(f.get("lever_mode", ""))
@@ -592,6 +658,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node = sw
 		"ToggleBlock":
 			var tb := TogglePuzzle.ToggleBlockNode.new()
+			if is_aero():
+				tb.paint_override = Aero.draw_phase_block
 			var tb_ch := str(f.get("channel", "default"))
 			if tb_ch == "":
 				tb_ch = "default"
@@ -622,7 +690,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node = kc
 		"KeyDoor":
 			var kd := KeyChestFX.KeyDoorNode.new()
-			kd.configure(str(f.get("channel", "key_1")), size, KeyChestFX.door_texture())
+			var texture := Aero.key_door_texture() if is_aero() else KeyChestFX.door_texture()
+			kd.configure(str(f.get("channel", "key_1")), size, texture)
 			node = kd
 		_:
 			node = Area2D.new()
@@ -682,22 +751,53 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			grid.acid_bounds.append(Rect2(pos-size*0.5,size))
 		node.add_child(art)
 	elif kind == "Act2AcidDrop":
-		var drop := Polygon2D.new()
-		drop.name = "Drop"
-		var lip := Line2D.new()
-		lip.name = "Lip"
-		lip.points = PackedVector2Array([Vector2(-4, -5), Vector2(4, -5)])
-		lip.width = 2
-		lip.default_color = Color("#badc76")
-		node.add_child(lip)
+		var unshaded := CanvasItemMaterial.new()
+		unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		var add_mat := CanvasItemMaterial.new()
+		add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		add_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		var nozzle := Sprite2D.new()
+		nozzle.name = "Nozzle"
+		nozzle.texture = EXTRA_PROPS
+		nozzle.region_enabled = true
+		nozzle.region_rect = Rect2(0, 16, 16, 16)
+		nozzle.position = Vector2(0, -1)
+		nozzle.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		nozzle.material = unshaded
+		nozzle.modulate = Color("#c8f66c")
+		node.add_child(nozzle)
+		var nozzle_halo := Sprite2D.new()
+		nozzle_halo.name = "NozzleHalo"
+		nozzle_halo.texture = Atmosphere.light_texture()
+		nozzle_halo.scale = Vector2(0.24, 0.24)
+		nozzle_halo.position = Vector2(0, 2)
+		nozzle_halo.material = add_mat
+		nozzle_halo.modulate = Color(0.62, 1.0, 0.22, 0.26)
+		node.add_child(nozzle_halo)
 		if f.has("mount_y"):
 			var pipe := Line2D.new()
 			pipe.points = PackedVector2Array([Vector2(0, float(f.mount_y)-pos.y),Vector2(0,-5)])
-			pipe.width = 1
+			pipe.width = 2
 			pipe.default_color = Color("#9f9262")
 			node.add_child(pipe)
-		drop.polygon = PackedVector2Array([Vector2(0,-4),Vector2(3,-1),Vector2(3,2),Vector2(0,4),Vector2(-3,2),Vector2(-3,-1)])
-		drop.color = Color("#badc76")
+		var drop := Polygon2D.new()
+		drop.name = "Drop"
+		drop.polygon = PackedVector2Array()
+		drop.color = Color.TRANSPARENT
+		var drop_halo := Sprite2D.new()
+		drop_halo.texture = Atmosphere.light_texture()
+		drop_halo.scale = Vector2(0.26, 0.26)
+		drop_halo.material = add_mat
+		drop_halo.modulate = Color(0.74, 1.0, 0.24, 0.42)
+		drop.add_child(drop_halo)
+		var drop_art := Sprite2D.new()
+		drop_art.texture = EXTRA_PROPS
+		drop_art.region_enabled = true
+		drop_art.region_rect = Rect2(16, 16, 16, 16)
+		drop_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		drop_art.material = unshaded
+		drop_art.modulate = Color("#e8ff64")
+		drop.add_child(drop_art)
 		node.add_child(drop)
 		node.set_meta("offset", float(int(e.iid) % 5) * 0.47)
 		node.set_meta("cycle", -1)
@@ -746,9 +846,20 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			art.name = "Art"
 			art.texture = BiolumArt.jelly_texture(0)
 			art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			var jelly_mat := CanvasItemMaterial.new()
+			jelly_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			art.material = jelly_mat
 			node.add_child(art)
+			var dream := Sprite2D.new()
+			dream.name = "DreamAura"
+			dream.texture = Atmosphere.light_texture()
+			dream.scale = Vector2(0.72, 0.72)
+			dream.material = additive_material()
+			dream.modulate = Color(0.56, 0.78, 1.0, 0.34)
+			dream.z_index = -1
+			node.add_child(dream)
 			node.z_index = 2
-			attach_glow(node, "ElectricJelly", size, Color(0.32, 0.88, 1.0, 0.56))
+			attach_glow(node, "ElectricJelly", size, Color(0.36, 0.90, 1.0, 0.62))
 			node.add_to_group("electric_jelly")
 			node.set_meta("phase", fmod(pos.x * 0.05 + pos.y * 0.03, TAU))
 			node.set_meta("zap_left", 0.0)
@@ -762,6 +873,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			(node as AnglerLureNode).configure(
 				float(f.get("stalk_px", 28.0)), glow_texture, additive_material(), int(settings.act) == 2)
 		"Altar":
+			if is_aero():
+				Aero.apply_altar(node)
 			node.add_to_group("altar")
 			var marker := Marker2D.new()
 			marker.name = "Spawn"
@@ -1523,10 +1636,18 @@ func step_act2_acid(hull: Rect2, dt: float) -> bool:
 			emitter.set_meta("landed", false)
 		var phase := fposmod(local_time, 3.2)
 		drop.position.y = maxf(0.0, phase - 0.64) * 168.0
+		var nozzle_halo := emitter.get_node_or_null("NozzleHalo") as Sprite2D
 		if phase < 0.64:
-			drop.visible = phase >= 0.34
-			drop.modulate.a = 0.5
+			var charge := clampf((phase - 0.16) / 0.48, 0.0, 1.0)
+			drop.visible = phase >= 0.16
+			drop.scale = Vector2.ONE * lerpf(0.42, 1.12, charge)
+			drop.modulate.a = lerpf(0.55, 1.0, charge)
+			if nozzle_halo != null:
+				nozzle_halo.modulate.a = lerpf(0.24, 0.48, charge)
 			continue
+		drop.scale = Vector2.ONE
+		if nozzle_halo != null:
+			nozzle_halo.modulate.a = 0.24
 		if not emitter.get_meta("landed"):
 			var at := drop.global_position
 			var query := PhysicsRayQueryParameters2D.create(at - Vector2(0, 168.0 * dt + 2), at + Vector2(0,2), 1, [player.get_rid()])
@@ -1550,6 +1671,9 @@ func _physics_process(dt: float) -> void:
 		flash_left = maxf(0.0, flash_left - dt)
 		dark_canvas.color = DARK_AMBIENT.lerp(FLASH_AMBIENT, smoothstep(0.0, FLASH_SECONDS, flash_left))
 	var hull: Rect2 = player.body_rect()
+	for bubble in by_kind.get("AeroBubble", []):
+		if (bubble as Aero.AeroBubbleNode).tick(dt, player, hull) and water_fx != null:
+			water_fx.disturb_at(bubble.position, 2.0, 34.0, 0.6)
 	step_act2_controls(hull)
 	if phase_rules != null:
 		phase_rules.step()
@@ -1603,20 +1727,35 @@ func _physics_process(dt: float) -> void:
 				art.texture = BiolumArt.jelly_texture(2)
 			else:
 				art.texture = BiolumArt.jelly_texture(1 if cos(elapsed * spd + ph) > 0.2 else 0)
+		var dream := jelly.get_node_or_null("DreamAura") as Sprite2D
+		if dream != null:
+			var blend := 0.5 + 0.5 * sin(elapsed * 1.4 + ph)
+			var col := Color(0.38, 0.92, 1.0).lerp(Color(0.78, 0.56, 1.0), blend)
+			dream.modulate = Color(col.r, col.g, col.b, 0.34 + 0.12 * sin(elapsed * 2.6 + ph))
+			dream.scale = Vector2.ONE * (0.68 + 0.10 * sin(elapsed * 1.8 + ph))
 	for lure in by_kind.get("AnglerLure", []):
 		if is_instance_valid(lure):
 			var tip: Vector2 = (lure as AnglerLureNode).bulb_world_pos()
 			if tip.distance_to(hull.get_center()) < 16.0 and absf(player.velocity.x) > 10.0:
 				(lure as AnglerLureNode).kick(clampf(player.velocity.x * 0.015, -2.2, 2.2))
 	for decor in by_kind.get("DecorProp", []):
-		if is_instance_valid(decor) and decor.has_meta("bio_art"):
-			var dist := (decor as Node2D).global_position.distance_to(hull.get_center())
-			var target_g := clampf((116.0 - dist) / 48.0, 0.0, 1.0)
-			var g := move_toward(float(decor.get_meta("bio_glow", 0.0)), target_g, dt * 2.2)
+		if not is_instance_valid(decor):
+			continue
+		if decor is SkullLanternFX:
+			(decor as SkullLanternFX).step_lantern(dt)
+		elif decor is HoppingBeanFX:
+			(decor as HoppingBeanFX).step_bean(dt, player, flash_left > 0.05)
+		elif decor.has_meta("bio_art"):
+			var always_lit := bool(decor.get_meta("bio_always_lit", false))
+			var g := 1.0
+			if not always_lit:
+				var dist := (decor as Node2D).global_position.distance_to(hull.get_center())
+				var target_g := clampf((116.0 - dist) / 48.0, 0.0, 1.0)
+				g = move_toward(float(decor.get_meta("bio_glow", 0.0)), target_g, dt * 2.2)
 			decor.set_meta("bio_glow", g)
 			var pulse := 0.85 + 0.15 * sin(elapsed * 2.2 + (decor as Node2D).position.x * 0.1)
-			(decor.get_meta("bio_art") as Sprite2D).modulate.a = g * 0.62 * pulse
-			(decor.get_meta("bio_halo") as Sprite2D).modulate.a = g * 0.24 * pulse
+			(decor.get_meta("bio_art") as Sprite2D).modulate.a = g * (0.78 if always_lit else 0.62) * pulse
+			(decor.get_meta("bio_halo") as Sprite2D).modulate.a = g * (0.34 if always_lit else 0.24) * pulse
 	var main_scene := get_tree().current_scene
 	if main_scene != null and main_scene.has_method("camera_world_rect"):
 		var cam_rect: Rect2 = main_scene.camera_world_rect()
@@ -1624,7 +1763,12 @@ func _physics_process(dt: float) -> void:
 		var single_screen := float(level.get("pxWid", 512)) <= cam_rect.size.x + 1.0 and float(level.get("pxHei", 288)) <= cam_rect.size.y + 1.0
 		for eye in by_kind.get("GazeEye", []):
 			if is_instance_valid(eye):
-				(eye as CamPuzzle.GazeEyeNode).tick_gaze(cam_rect, cam_panned, dt, hull.get_center(), single_screen)
+				var focus := cam_panned
+				if is_aero():
+					# A locked room has no camera pan. Hold still facing the eye to charge it.
+					var delta: Vector2 = eye.position - hull.get_center()
+					focus = player.is_on_floor() and absf(player.velocity.x) < 8.0 and delta.x * player.facing > 0
+				(eye as CamPuzzle.GazeEyeNode).tick_gaze(cam_rect, focus, dt, hull.get_center(), single_screen or is_aero())
 		for sgate in by_kind.get("ShyGate", []):
 			if is_instance_valid(sgate):
 				(sgate as CamPuzzle.ShyGateNode).tick_visibility(cam_rect, player)
@@ -1905,6 +2049,11 @@ func doorway_spawn(id: String, from_room: String, direction: Vector2, offset: Ve
 		var fields: Dictionary = door.get_meta("fields")
 		if fields.target_room != from_room or DOOR_DIRECTIONS.get(str(fields.direction).to_lower()) != -direction:
 			continue
+		# A daylight seam can have independent ascent and descent mouths on the same wall.
+		if is_aero() and direction.y != 0.0:
+			var aperture: Vector2 = door.get_meta("size")
+			if absf(marker.x - door.position.x) >= aperture.x * 0.5:
+				continue
 		var distance := marker.distance_squared_to(door.position)
 		if distance < nearest:
 			return_door = door

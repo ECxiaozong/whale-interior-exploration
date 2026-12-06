@@ -7,6 +7,7 @@ uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_n
 uniform float intensity : hint_range(0.0, 1.0) = 0.35;
 // 瞬态微信号抖动（大脑揭示 / 鲸魂逼近时短触发）
 uniform float glitch : hint_range(0.0, 1.0) = 0.0;
+uniform bool aero_daylight = false;
 // 逻辑源画面高度（32x18 格 * 16px = 288 行）
 uniform float source_rows : hint_range(120.0, 576.0) = 288.0;
 // 轻度增益与饱和度（对标 Animal Well colorGainSaturation，宝石感色彩）
@@ -16,7 +17,19 @@ uniform float color_saturation : hint_range(0.8, 1.3) = 1.12;
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec2 px = SCREEN_PIXEL_SIZE;
-	if (intensity <= 0.001 && glitch <= 0.001) {
+	if (aero_daylight) {
+		vec3 base = texture(screen_texture, uv).rgb;
+		vec3 gleam = vec3(0.0);
+		for (int x = -1; x <= 1; x++) {
+			for (int y = -1; y <= 1; y++) {
+				vec2 tap = uv + vec2(float(x), float(y)) * px * 2.0;
+				gleam += max(texture(screen_texture, clamp(tap, vec2(0.0), vec2(1.0))).rgb - 0.72, 0.0);
+			}
+		}
+		float rim = smoothstep(0.14, 0.48, length((uv - 0.5) * vec2(1.0, 0.78)));
+		vec3 glass = gleam * vec3(0.52, 0.83, 1.0) / 9.0 + rim * vec3(0.019, 0.037, 0.050);
+		COLOR = vec4(clamp(base + glass * intensity, 0.0, 1.0), 1.0);
+	} else if (intensity <= 0.001 && glitch <= 0.001) {
 		COLOR = texture(screen_texture, uv);
 	} else {
 		float jitter = 0.0;

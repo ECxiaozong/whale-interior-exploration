@@ -26,6 +26,7 @@ var stable_frames := 0
 var slip_contact := false
 var moving_crate := false
 var in_wind := false
+var dry_horizontal_wind := false
 var foot_clock := 0.0
 var pose_time := 0.0
 var pose: StringName
@@ -589,6 +590,22 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	shot_fired.emit(aim, target, true)
 	return true
 
+func bounce_from_aero(boost: float) -> void:
+	var launch := -float(cfg.movement.jump_speed) * tile * boost
+	velocity.y = minf(velocity.y, launch)
+	air_shot_ready = true
+	_cooldown = 0
+	coyote = 0.0
+	buffer = 0.0
+	_grip = null
+	_surface_dir = Vector2.ZERO
+	_release_left = maxf(_release_left, float(cfg.octopus.release_seconds))
+	_normal_jump_rising = false
+	_shrimp_rising = false
+	_air_hang_left = 0.0
+	_peak_fall_vy = 0.0
+	_squash = Vector2(0.78, 1.24)
+
 func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	var wet := water != null
 	var before := global_position
@@ -673,18 +690,19 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 		velocity.y = minf(limit * tile, (velocity.y + gravity * tile * dt) * damping)
 		if x != 0 and not inflated and _pulse_left == 0 and is_on_floor() and _carry_box == null:
 			_push_box(signf(velocity.x), absf(velocity.x) * dt)
-	if not inflated or wet:
-		in_wind = false
-	if inflated and not wet:
+	var wind := Vector2.ZERO
+	if not wet and (inflated or dry_horizontal_wind):
 		# 风道可独立调档；恒定竖风时给定终端输送速度，不把风每帧累加到动量。
-		var wind := _wind_at_body()
-		if wind != Vector2.ZERO and not in_wind:
+		wind = _wind_at_body()
+		if not inflated:
+			wind.y = 0.0
+		if inflated and wind != Vector2.ZERO and not in_wind:
 			sound("puffer_wind_float")
-		in_wind = wind != Vector2.ZERO
 		_transport_vx += wind.x * tile
 		velocity.x += wind.x * tile
 		if not is_zero_approx(wind.y):
 			velocity.y = wind.y * tile
+	in_wind = wind != Vector2.ZERO
 	var requested_vx := velocity.x
 	if _carry_box != null:
 		_move_with_box(_carry_box)

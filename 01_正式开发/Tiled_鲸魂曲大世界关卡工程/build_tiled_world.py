@@ -35,7 +35,7 @@ OBJECT_LABELS = NAMES | dict(
     AnglerLure="垂吊鮟鱇灯", GazeEye="凝视深渊眼", ShyGate="离屏害羞门", EchoMimic="镜像替身灵",
     ToggleSwitch="交替开关", ToggleBlock="交替方块", RollingUrchin="滚动海胆", DarkPocket="暗线黑幕区",
     Sunbeam="丁达尔光柱", DesignNote="设计备注", KeyChest="钥匙宝箱", KeyDoor="钥匙锁门",
-    Act2Solid="实体地形", Act2AcidPool="胃酸池", Act2PhaseBlock="相位墙", Act2Platform="移动平台",
+    AeroBubble="晶泡跳台", Act2Solid="实体地形", Act2AcidPool="胃酸池", Act2PhaseBlock="相位墙", Act2Platform="移动平台",
     Act2Control="胃袋控制件", Act2AcidDrop="胃酸滴", Act2PhaseLever="相位拉杆",
 )
 OBJECT_NAME_ALIASES = {"设计便签":"DesignNote","备注占位":"DesignNote","宝箱":"KeyChest","钥匙门":"KeyDoor"}
@@ -49,7 +49,7 @@ OBJECT_COLORS = {
     "Spike":"#ff7e7e", "RollingUrchin":"#ff7e7e", "ElectricJelly":"#e988fa",
     "Act2AcidPool":"#b9e66f", "Act2AcidDrop":"#b9e66f", "AcidRaft":"#83dca6",
     "GazeEye":"#e797ae", "AbyssalEye":"#e797ae", "EchoMimic":"#91c8ff",
-    "DecorProp":"#81baab", "DesignNote":"#c9b0dc",
+    "AeroBubble":"#70f5ff", "DecorProp":"#81baab", "DesignNote":"#c9b0dc",
 }
 IDS = tuple(f"R{i:02}" for i in range(1, 31)) + ("SEA",)
 ACT_DIRS = (
@@ -283,7 +283,7 @@ def make_map(level, lookups, ids):
 
 def editor_files(out, definitions):
     classes = []
-    members_by_kind = {}
+    members_by_kind = {"AeroBubble": [prop("respawn_seconds", 2.2), prop("bounce_boost", 1.22)]}
     for idx,e in enumerate(definitions,1):
         kind = e["identifier"]
         label = NAMES[kind]

@@ -10,7 +10,7 @@ const ENTITY_CLASSES := {
 	"重锚": "HeavyAnchor", "动物灵": "Spirit", "深渊巨眼": "AbyssalEye", "鲸魂触发": "WhaleGhostTrigger",
 	"断后门": "HoldoutGate", "镜中桥": "MirrorBridge", "紫烛": "PurpleCandle",
 	"装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
-	"发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
+	"晶泡跳台": "AeroBubble", "发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
 	"凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
 	"交替开关": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
 	"鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
@@ -258,6 +258,8 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 		var props: Dictionary = obj.properties
 		if kind == "ToggleSwitch" and not props.has("lever_mode"):
 			props["lever_mode"] = ""
+		if kind == "AeroBubble":
+			props.merge({"respawn_seconds": 2.2, "bounce_boost": 1.22})
 		if kind == "DarkPocket" and not props.has("reveal_strength"):
 			props["reveal_strength"] = 1.0
 		if kind == "EchoMimic" and not props.has("shy_occlusion"):
@@ -287,6 +289,8 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 
 func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids: Dictionary) -> Dictionary:
 	var map: Dictionary = cached.map
+	if not valid_visual_theme(meta):
+		return {}
 	if not meta.get("bgm_track") is String or not integer(meta.get("mirror_y")):
 		return {}
 	if not integer(meta.get("act")) or meta.act < 0 or meta.act > 6:
@@ -299,7 +303,7 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 		return {}
 	if not integer(map.get("width")) or not integer(map.get("height")) or map.width <= 0 or map.height <= 0:
 		return {}
-	if not meta.get("defer_cross_act", false) is bool:
+	if not meta.get("defer_cross_act", false) is bool or not meta.get("dry_horizontal_wind", false) is bool:
 		return {}
 	var settings := meta.duplicate()
 	settings.erase("id")

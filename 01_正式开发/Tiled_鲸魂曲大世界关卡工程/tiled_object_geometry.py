@@ -5,6 +5,12 @@ MECHANISM_TILESET = "常用机关.tsj"
 ACT_TINTS = dict(zip(range(2, 7), ("#4dff52", "#a8f0ff", "#ff5e7a", "#c48aff", "#ffd26a")))
 
 
+def terrain_tint(settings):
+    if settings.get("visual_theme") == "frutiger_aero":
+        return "#70f5ff"
+    return ACT_TINTS.get(settings.get("act"))
+
+
 def properties(obj):
     return {item["name"]: item["value"] for item in obj.get("properties", [])}
 

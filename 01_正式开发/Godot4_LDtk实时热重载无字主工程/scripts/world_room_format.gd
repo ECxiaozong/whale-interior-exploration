@@ -16,7 +16,7 @@ const FIELDS := {
 	"GazeEye":["channel"], "ShyGate":[], "EchoMimic":[], # 可选 shy_occlusion 见下方校验
 	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"], # 可选 lever_mode 见下方校验
 	"RollingUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[],
-	"KeyChest":["channel"], "KeyDoor":["channel"]
+	"KeyChest":["channel"], "KeyDoor":["channel"], "AeroBubble":[]
 }
 
 static func positive_dimension(v: Variant) -> bool:
@@ -37,7 +37,14 @@ static func fields(items: Variant) -> Dictionary:
 static func room_settings(items: Variant) -> Dictionary:
 	var settings := fields(items)
 	settings["dark_room"] = settings.get("dark_room") is bool and settings.dark_room
+	settings["visual_theme"] = settings.get("visual_theme", "")
+	settings["aero_tier"] = int(settings.get("aero_tier", 1))
 	return settings
+
+static func valid_visual_theme(f: Dictionary) -> bool:
+	var tier: Variant = f.get("aero_tier", 1)
+	var theme: Variant = f.get("visual_theme", "")
+	return theme is String and theme in ["", "frutiger_aero"] and integer(tier) and tier >= 1 and tier <= 3
 
 # Read once so validation and fingerprinting use exactly the same bytes.
 static func read_file(path: String) -> Dictionary:
@@ -77,6 +84,8 @@ static func valid_level(level: Dictionary) -> bool:
 	if not integer(f.get("act")) or f.act < 0 or f.act > 6:
 		return false
 	if not integer(f.get("shader_id")) or f.shader_id < 1 or f.shader_id > 8:
+		return false
+	if not valid_visual_theme(f) or not f.get("dry_horizontal_wind", false) is bool:
 		return false
 	if f.has("camera_mode"):
 		if not f.camera_mode is String or str(f.camera_mode).to_lower() not in ["auto", "lock", "snap", "follow"]:
@@ -139,6 +148,9 @@ static func valid_entity(e: Dictionary) -> bool:
 		return false
 	if e.__identifier == "EchoMimic" and not f.get("shy_occlusion", false) is bool:
 		return false
+	if e.__identifier == "AeroBubble":
+		if not positive_dimension(f.get("respawn_seconds", 2.2)) or not positive_dimension(f.get("bounce_boost", 1.22)):
+			return false
 	if e.__identifier == "DarkPocket":
 		var strength: Variant = f.get("reveal_strength", 1.0)
 		if not (strength is int or strength is float) or not is_finite(float(strength)) or strength < 0 or strength > 1:
@@ -147,6 +159,15 @@ static func valid_entity(e: Dictionary) -> bool:
 		return false
 	if e.__identifier == "Plate" and not f.get("show_link", false) is bool:
 		return false
+	if e.__identifier == "DecorProp":
+		if not f.get("always_lit", false) is bool or not f.get("foreground", false) is bool:
+			return false
+		if str(f.get("patrol_axis", "x")).to_lower() not in ["x", "y"]:
+			return false
+		if not (f.get("patrol_px", 0.0) is int or f.get("patrol_px", 0.0) is float):
+			return false
+		if not positive_dimension(f.get("patrol_speed", 0.85)):
+			return false
 	for key in FIELDS[e.__identifier]:
 		var value: Variant = f[key]
 		if key == "linked_gate":

@@ -8,7 +8,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from tiled_object_geometry import ACT_TINTS, body_geometry, map_bindings, resolve_object
+from tiled_object_geometry import terrain_tint, body_geometry, map_bindings, resolve_object
 
 DEFAULT_WORLD = Path(__file__).resolve().parent / "正式关卡/正式大世界.world"
 SIZES = {(32, 18), (64, 18), (96, 18), (32, 36), (64, 36)}
@@ -178,7 +178,7 @@ def inspect_room(doc, report):
     if formal:
         if "backgroundcolor" in doc:
             report.errors.append("正式地图应省略 backgroundcolor")
-        tint = ACT_TINTS.get(props.get("act"))
+        tint = terrain_tint(props)
         terrain = next((layer for layer in doc["layers"] if layer["name"] == "地形墙体"), {})
         if tint and terrain.get("tintcolor") != tint:
             report.errors.append(f"地形墙体的 tintcolor 应为 {tint}")

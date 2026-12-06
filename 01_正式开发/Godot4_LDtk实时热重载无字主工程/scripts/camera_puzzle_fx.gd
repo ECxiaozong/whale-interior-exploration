@@ -39,6 +39,14 @@ class GazeEyeNode extends Node2D:
 		_light.blend_mode = Light2D.BLEND_MODE_ADD
 		add_child(_light)
 
+	var _alternate_art := false
+
+	func use_alternate_art(art: Node2D) -> void:
+		_alternate_art = true
+		_socket.hide()
+		_pupil.hide()
+		add_child(art)
+
 	func tick_gaze(cam_rect: Rect2, cam_panned: bool, dt: float, look_target: Vector2 = Vector2.INF, single_screen_gaze := false) -> void:
 		var target := look_target if (single_screen_gaze and look_target.is_finite()) else cam_rect.get_center()
 		var delta := target - global_position
@@ -49,7 +57,7 @@ class GazeEyeNode extends Node2D:
 		if channel.is_empty():
 			return
 		var in_cam := cam_rect.grow(-20.0).has_point(global_position)
-		var focused := in_cam and delta.length() < 120.0 and (cam_panned or charge > 0.0)
+		var focused := in_cam and delta.length() < 120.0 and (cam_panned or (not _alternate_art and charge > 0.0))
 		if not activated:
 			if focused:
 				charge = minf(1.0, charge + dt / gaze_seconds)
@@ -67,7 +75,7 @@ class GazeEyeNode extends Node2D:
 
 	func _draw() -> void:
 		var g := 1.0 if activated else charge
-		if g > 0.05:
+		if g > 0.05 and not _alternate_art:
 			draw_arc(Vector2.ZERO, 13.0, -PI * 0.5, -PI * 0.5 + TAU * g, 20, Color(0.32, 0.96, 1.0, 0.85), 1.5)
 
 class ShyGateNode extends StaticBody2D:

@@ -9,6 +9,8 @@ uniform vec4 tint_top : source_color = vec4(0.06, 0.30, 0.50, 0.42);
 uniform vec4 tint_deep : source_color = vec4(0.02, 0.11, 0.24, 0.68);
 uniform vec4 tear_color : source_color = vec4(0.18, 0.92, 1.0, 1.0);
 uniform float is_acid = 0.0;
+uniform bool aero_daylight = false;
+uniform bool aero_mirror = false;
 
 void fragment() {
 	float dy = UV.y * max(8.0, pool_height_px);
@@ -44,5 +46,14 @@ void fragment() {
 
 	// 顶部 2px 轻微水面反光过渡，避免与弹簧波浪产生硬缝
 	float top_fade = smoothstep(0.0, 0.06, depth_t);
+	if (aero_daylight) {
+		float pool_screen_height = SCREEN_PIXEL_SIZE.y / max(0.00001, abs(dFdy(UV.y)));
+		float mirror_y = clamp(SCREEN_UV.y - 2.0 * UV.y * pool_screen_height, 0.001, 0.999);
+		vec3 sky = texture(screen_tex, vec2(refr_uv.x, mirror_y)).rgb;
+		float reflectivity = (aero_mirror ? 0.83 : 0.28) * (1.0 - depth_t * 0.28);
+		col = mix(bg, sky, reflectivity);
+		col = mix(col, water_tint.rgb, water_tint.a);
+		col += tear_color.rgb * caustic * (0.08 + 0.15 * biolum_energy);
+	}
 	COLOR = vec4(col, top_fade);
 }

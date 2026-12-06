@@ -293,6 +293,90 @@
       "y": 1728,
       "width": 512,
       "height": 288
+    },
+    {
+      "fileName": "00_终极隐藏_鲸背世界树/FA_01.tmj",
+      "x": 1024,
+      "y": -576,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "00_终极隐藏_鲸背世界树/FA_02.tmj",
+      "x": 1536,
+      "y": -576,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "00_终极隐藏_鲸背世界树/FA_03.tmj",
+      "x": 2048,
+      "y": -576,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "00_终极隐藏_鲸背世界树/FA_04.tmj",
+      "x": 512,
+      "y": -576,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "00_终极隐藏_鲸背世界树/FA_05.tmj",
+      "x": 512,
+      "y": -864,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "00_终极隐藏_鲸背世界树/FA_06.tmj",
+      "x": 1024,
+      "y": -864,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "00_终极隐藏_鲸背世界树/FA_07.tmj",
+      "x": 1536,
+      "y": -864,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "00_终极隐藏_鲸背世界树/FA_08.tmj",
+      "x": 512,
+      "y": -1152,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "00_终极隐藏_鲸背世界树/FA_09.tmj",
+      "x": 1024,
+      "y": -1152,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "00_终极隐藏_鲸背世界树/FA_10.tmj",
+      "x": 1536,
+      "y": -1152,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "00_终极隐藏_鲸背世界树/FA_11.tmj",
+      "x": 512,
+      "y": -1440,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "00_终极隐藏_鲸背世界树/FA_12.tmj",
+      "x": 1024,
+      "y": -1440,
+      "width": 512,
+      "height": 288
     }
   ],
   "onlyShowAdjacentMaps": false,

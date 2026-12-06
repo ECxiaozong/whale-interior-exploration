@@ -1216,6 +1216,50 @@
         "object"
       ],
       "members": []
+    },
+    {
+      "id": 85,
+      "name": "AeroBubble",
+      "type": "class",
+      "color": "#70f5ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "respawn_seconds",
+          "type": "float",
+          "value": 2.2
+        },
+        {
+          "name": "bounce_boost",
+          "type": "float",
+          "value": 1.22
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "name": "晶泡跳台",
+      "type": "class",
+      "color": "#70f5ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "respawn_seconds",
+          "type": "float",
+          "value": 2.2
+        },
+        {
+          "name": "bounce_boost",
+          "type": "float",
+          "value": 1.22
+        }
+      ]
     }
   ]
 }

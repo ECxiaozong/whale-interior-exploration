@@ -64,6 +64,21 @@ static var _oneway_low_tex: ImageTexture = null
 static var _open_ribs: ImageTexture = null
 
 ## 上方骨架能站立，下面的交替块才负责遮光。骨片间留出贯穿整张贴图的空隙。
+static func bone_palette_material(act: int) -> ShaderMaterial:
+	if not ACT_BONE_PALETTES.has(act):
+		return null
+	if _bone_palette_shader == null:
+		_bone_palette_shader = Shader.new()
+		_bone_palette_shader.code = BONE_PALETTE_CODE
+	var mat := ShaderMaterial.new()
+	mat.shader = _bone_palette_shader
+	var palette: Array = ACT_BONE_PALETTES[act]
+	mat.set_shader_parameter("seam", palette[0])
+	mat.set_shader_parameter("brick_dark", palette[1])
+	mat.set_shader_parameter("brick_light", palette[2])
+	mat.set_shader_parameter("rim", palette[3])
+	return mat
+
 static func open_rib_texture() -> ImageTexture:
 	if _open_ribs == null:
 		var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
@@ -306,6 +321,85 @@ var _terrain_w := 0
 var _terrain_h := 0
 var _cavern_core: Sprite2D = null
 var _act_theme := 1
+var aero_tier := 0
+var _aero_cells: ImageTexture
+static var _aero_shader: Shader
+
+const AERO_TILE_CODE := """
+shader_type canvas_item;
+render_mode unshaded;
+uniform sampler2D terrain_cells : filter_nearest, repeat_disable;
+uniform vec2 cell_origin;
+uniform bool glass_plank = false;
+uniform bool lawn_edges = false;
+varying vec2 world_pixel;
+
+void vertex() {
+	world_pixel = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy - cell_origin;
+}
+
+float material_at(vec2 cell) {
+	vec2 dims = vec2(textureSize(terrain_cells, 0));
+	if (any(lessThan(cell, vec2(0.0))) || any(greaterThanEqual(cell, dims))) {
+		return 1.0;
+	}
+	return round(texelFetch(terrain_cells, ivec2(cell), 0).r * 255.0);
+}
+
+void fragment() {
+	vec2 pixel = floor(world_pixel);
+	vec2 cell = floor(pixel / 16.0);
+	vec2 p = mod(pixel, 16.0);
+	float kind = material_at(cell);
+	float alpha = 1.0;
+	vec3 face = vec3(0.88, 0.96, 0.98);
+	vec3 seam = vec3(0.56, 0.78, 0.83);
+	vec3 bevel = vec3(0.99, 1.0, 1.0);
+	if (kind == 3.0) {
+		face = vec3(0.99, 0.72, 0.76);
+		seam = vec3(0.80, 0.45, 0.55);
+		bevel = vec3(1.0, 0.89, 0.87);
+	} else if (kind == 4.0) {
+		face = vec3(0.55, 0.83, 0.74);
+		seam = vec3(0.32, 0.66, 0.59);
+	} else if (kind == 2.0 || kind == 7.0 || glass_plank) {
+		face = vec3(0.53, 0.86, 0.95);
+		seam = vec3(0.26, 0.64, 0.80);
+	}
+	vec3 rgb = face - vec3(p.y * 0.003);
+	if (p.x == 0.0 || p.y == 15.0) {
+		rgb = seam;
+	} else if (p.x == 1.0 || p.y == 0.0) {
+		rgb = bevel;
+	}
+	float ripple = sin(pixel.x * 0.23 + pixel.y * 0.37 + TIME * 0.9);
+	rgb += vec3(0.040, 0.045, 0.023) * step(0.77, ripple) * (1.0 - p.y / 20.0);
+	if (kind == 2.0) {
+		float split = abs(p.x - (13.0 - floor(p.y * 0.75) + mod(cell.x, 3.0)));
+		if (split < 1.0 || (p.y > 6.0 && p.y < 12.0 && p.x == p.y + 1.0)) {
+			rgb = vec3(0.28, 0.56, 0.76);
+		} else if (split < 2.0) {
+			rgb = bevel;
+		}
+	}
+	if (!glass_plank && material_at(cell - vec2(0.0, 1.0)) == 0.0 && p.y < 3.0 &&
+			(kind == 1.0 || kind == 7.0)) {
+		if (lawn_edges && kind == 1.0) {
+			rgb = p.y == 0.0 ? vec3(0.84, 1.0, 0.61) : vec3(0.36, 0.79, 0.47);
+		} else {
+			rgb = p.y == 0.0 ? bevel : vec3(0.61, 0.91, 0.97);
+		}
+	}
+	if (glass_plank) {
+		vec4 plank = texture(TEXTURE, UV);
+		alpha = plank.a * 0.93;
+		rgb = mix(seam, bevel, clamp(dot(plank.rgb, vec3(0.38, 0.82, 0.34)), 0.20, 0.92));
+	} else if (kind == 0.0) {
+		alpha = 0.0;
+	}
+	COLOR = vec4(clamp(rgb, 0.0, 1.0), alpha);
+}
+"""
 const ACT_SURFACE_TINTS := {
 	1: Color(0.92, 0.95, 1.0, 1.0),
 	2: Color(0.84, 0.96, 0.86, 1.0),
@@ -427,7 +521,7 @@ func configure(layer: Dictionary) -> void:
 			body.set_meta("bounds",rect)
 			if kind != 2:
 				body.add_to_group("safe_floor")
-			if kind == 2:
+			if kind == 2 and aero_tier == 0:
 				var crack := Sprite2D.new()
 				crack.name = "BrittleCrack"
 				crack.texture = brittle_overlay_texture(cell.x * 3 + cell.y * 5)
@@ -445,7 +539,7 @@ func configure(layer: Dictionary) -> void:
 				plank.region_rect = Rect2(Vector2.ZERO, rect.size)
 				plank.z_index = 1
 				body.add_child(plank)
-			elif kind == 7:
+			elif kind == 7 and aero_tier == 0:
 				var glaze := Sprite2D.new()
 				glaze.name = "SmoothGlaze"
 				glaze.texture = smooth_enamel_texture()
@@ -544,6 +638,33 @@ func remove_teeth(body: StaticBody2D) -> void:
 	body.collision_layer = 0
 	body.queue_free()
 
+func apply_aero_palette() -> void:
+	if _aero_shader == null:
+		_aero_shader = Shader.new()
+		_aero_shader.code = AERO_TILE_CODE
+	_update_aero_cells()
+	var porcelain := ShaderMaterial.new()
+	porcelain.shader = _aero_shader
+	porcelain.set_shader_parameter("terrain_cells", _aero_cells)
+	porcelain.set_shader_parameter("cell_origin", terrain.global_position)
+	porcelain.set_shader_parameter("lawn_edges", aero_tier == 1)
+	terrain.material = porcelain
+	var rail := porcelain.duplicate() as ShaderMaterial
+	rail.set_shader_parameter("glass_plank", true)
+	for body in get_children():
+		if body.is_in_group("one_way"):
+			body.get_node("OneWayPlank").material = rail
+
+func _update_aero_cells() -> void:
+	var image := Image.create(_terrain_w, _terrain_h, false, Image.FORMAT_R8)
+	for y in _terrain_h:
+		for x in _terrain_w:
+			image.set_pixel(x, y, Color(float(_terrain_raw[y * _terrain_w + x]) / 255.0, 0, 0))
+	if _aero_cells == null:
+		_aero_cells = ImageTexture.create_from_image(image)
+	else:
+		_aero_cells.update(image)
+
 func apply_act_cavern_palette(act: int, local_lighting := false) -> void:
 	_act_theme = clampi(act, 1, 6)
 	var surf: Color = ACT_SURFACE_TINTS[_act_theme]
@@ -610,6 +731,9 @@ func _is_solid_core_neighbor(x: int, y: int) -> bool:
 	return _terrain_raw[idx] in [1, 3, 4, 7]
 
 func _rebuild_cavern_core() -> void:
+	if aero_tier > 0:
+		_update_aero_cells()
+		return
 	if _terrain_w <= 0 or _terrain_h <= 0 or _terrain_raw.is_empty():
 		return
 	if _cavern_core == null:

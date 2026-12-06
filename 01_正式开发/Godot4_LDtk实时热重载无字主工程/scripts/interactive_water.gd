@@ -47,8 +47,13 @@ var _bubbles: Array[Dictionary] = []
 var _acid_bubble_cd := 0.0
 var _tear_light: PointLight2D = null
 var _tear_energy := 0.0
+var _clear_palette := {}
 
-func setup(pool_defs: Array[Dictionary], hero: Node2D) -> void:
+func _palette(kind: int) -> Dictionary:
+	return _clear_palette if kind != 2 and not _clear_palette.is_empty() else PALETTES[kind]
+
+func setup(pool_defs: Array[Dictionary], hero: Node2D, clear_palette := {}) -> void:
+	_clear_palette = clear_palette
 	name = "InteractiveWater"
 	z_index = 1
 	_hero = hero
@@ -82,7 +87,8 @@ func setup(pool_defs: Array[Dictionary], hero: Node2D) -> void:
 		var eff_kind := kind if PALETTES.has(kind) else 1
 		var refract_mat: ShaderMaterial = null
 		# 为清水池与胃酸池挂载屏幕空间正弦折射 + 深海衰减层（镜面水 kind=6 保持专属倒影着色器）
-		if eff_kind == 1 or eff_kind == 2:
+		var daylight := eff_kind != 2 and not _clear_palette.is_empty()
+		if eff_kind == 1 or eff_kind == 2 or daylight:
 			var rrect := ColorRect.new()
 			rrect.name = "WaterRefract"
 			rrect.z_index = -1
@@ -94,7 +100,9 @@ func setup(pool_defs: Array[Dictionary], hero: Node2D) -> void:
 			refract_mat.set_shader_parameter("pool_height_px", maxf(8.0, rect.size.y))
 			refract_mat.set_shader_parameter("biolum_energy", 0.0)
 			refract_mat.set_shader_parameter("is_acid", 1.0 if eff_kind == 2 else 0.0)
-			var p_pal: Dictionary = PALETTES[eff_kind]
+			refract_mat.set_shader_parameter("aero_daylight", daylight)
+			refract_mat.set_shader_parameter("aero_mirror", daylight and eff_kind == 6)
+			var p_pal := _palette(eff_kind)
 			refract_mat.set_shader_parameter("tint_top", p_pal.top)
 			refract_mat.set_shader_parameter("tint_deep", p_pal.deep)
 			refract_mat.set_shader_parameter("tear_color", p_pal.tear_glow)
@@ -278,7 +286,7 @@ func _draw() -> void:
 func draw_water_at(t: float) -> void:
 	for p in _pools:
 		var rect: Rect2 = p.rect
-		var pal: Dictionary = PALETTES[p.kind]
+		var pal := _palette(p.kind)
 		var count: int = p.count
 		var h: PackedFloat32Array = p.h
 		var dye: PackedFloat32Array = p.dye
@@ -327,5 +335,5 @@ func draw_water_at(t: float) -> void:
 				draw_rect(Rect2(x, surf_y + 1.0, col_w, 1.0), under_foam)
 
 	for b in _bubbles:
-		var bcol: Color = PALETTES[b.kind].bubble
+		var bcol: Color = _palette(b.kind).bubble
 		draw_rect(Rect2(roundf(b.x), roundf(b.y), b.size, b.size), bcol)

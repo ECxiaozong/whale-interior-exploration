@@ -197,8 +197,8 @@ func _setup_waterfalls(w: int, h: int, raw: PackedInt32Array, offset: Vector2, p
 		var mat := ShaderMaterial.new()
 		mat.shader = WATERFALL_SHADER
 		if kind == 2:
-			mat.set_shader_parameter("core_color", Color(0.24, 0.72, 0.22, 0.76))
-			mat.set_shader_parameter("foam_color", Color(0.84, 1.0, 0.54, 0.94))
+			mat.set_shader_parameter("core_color", Color(0.18, 0.52, 0.18, 0.40))
+			mat.set_shader_parameter("foam_color", Color(0.56, 0.78, 0.36, 0.48))
 			mat.set_shader_parameter("flow_speed", 3.6)
 		else:
 			mat.set_shader_parameter("core_color", Color(0.14, 0.44, 0.88, 0.76))

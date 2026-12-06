@@ -31,6 +31,12 @@
     1,
     1,
     1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     1,
     1,
     1,
@@ -57,18 +63,12 @@
     1,
     1,
     1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
+    101,
+    101,
+    101,
+    101,
+    101,
+    101,
     1,
     1,
     1,
@@ -1326,12 +1326,58 @@
      "x": 416,
      "y": 74,
      "gid": 532
+    },
+    {
+     "id": 47,
+     "x": 272,
+     "y": 0,
+     "width": 96,
+     "height": 16,
+     "visible": true,
+     "rotation": 0,
+     "type": "ExitDoor",
+     "name": "鲸背裂口",
+     "properties": [
+      {
+       "name": "direction",
+       "type": "string",
+       "value": "up"
+      },
+      {
+       "name": "target_room",
+       "type": "string",
+       "value": "FA_01"
+      },
+      {
+       "name": "target_spawn",
+       "type": "string",
+       "value": "from_A1_S1"
+      }
+     ]
+    },
+    {
+     "id": 48,
+     "x": 312,
+     "y": 10,
+     "width": 16,
+     "height": 16,
+     "visible": true,
+     "rotation": 0,
+     "type": "Spawn",
+     "name": "鲸背返回",
+     "properties": [
+      {
+       "name": "spawn_id",
+       "type": "string",
+       "value": "from_FA_01"
+      }
+     ]
     }
    ]
   }
  ],
  "nextlayerid": 4,
- "nextobjectid": 47,
+ "nextobjectid": 49,
  "orientation": "orthogonal",
  "properties": [
   {

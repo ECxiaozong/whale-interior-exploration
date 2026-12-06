@@ -141,6 +141,7 @@ class ToggleBlockNode extends StaticBody2D:
 	var box_size := Vector2(16, 16)
 	var is_solid := true
 	var pending_solid := false
+	var paint_override := Callable()
 	var _flash := 0.0
 
 	func configure(ch: String, act_phase: int, sz: Vector2, initial_phase := 0) -> void:
@@ -272,6 +273,9 @@ class ToggleBlockNode extends StaticBody2D:
 		return _blk_tex[ph & 1]
 
 	func _draw() -> void:
+		if paint_override.is_valid():
+			paint_override.call(self, box_size, active_phase, is_solid, pending_solid, _flash)
+			return
 		var half := box_size * 0.5
 		var edge := COLOR_A_EDGE if active_phase == 0 else COLOR_B_EDGE
 		var cols := maxi(1, int(roundf(box_size.x / 16.0)))

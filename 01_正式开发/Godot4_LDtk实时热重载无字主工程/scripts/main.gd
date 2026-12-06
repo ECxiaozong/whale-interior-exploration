@@ -312,7 +312,7 @@ func _effective_shader_id() -> int:
 	if room == null:
 		return 1
 	var sid := int(room.settings.shader_id)
-	if sid != 5 and (room.has_mirror_water() or not room.by_kind.get("MirrorBridge", []).is_empty()):
+	if not room.is_aero() and sid != 5 and (room.has_mirror_water() or not room.by_kind.get("MirrorBridge", []).is_empty()):
 		return 5
 	return sid
 
@@ -531,12 +531,20 @@ func mount_shader(id: int) -> void:
 	mat.shader = SHADERS[id-1]
 	picture.material = null
 	player.body_sprite.material = null
+	var daylight := room != null and room.is_aero()
+	if crt_mat != null:
+		crt_mat.set_shader_parameter("aero_daylight", daylight)
+	if daylight:
+		return # The branch uses its own glass post-process and pool-local reflection.
 	if room != null:
 		room.set_backdrop_shader(null)
 	if id in [6,7]:
 		# These atlases use alpha-neighbour sampling around a silhouette.
 		player.body_sprite.material = mat
 	elif id in [2, 3]:
+		# 暗室禁挂 unshaded 背景着色器，确保视差背景完整受 dark_canvas 与点光源压暗/闪亮联动。
+		if room != null and bool(room.settings.get("dark_room", false)):
+			return
 		# Keep Act 2 acid vapor & Act 3 wind distortion strictly in the cavern backdrop, never painting over solid rock walls.
 		if id == 2:
 			mat.set_shader_parameter("surface_y", 0.78)
@@ -588,7 +596,7 @@ func _process(dt: float) -> void:
 		if room.revealed and not _was_revealed:
 			trigger_crt_glitch(0.28)
 		_was_revealed = room.revealed
-	if room == null or _effective_shader_id() != 5 or not source.is_inside_tree():
+	if room == null or room.is_aero() or _effective_shader_id() != 5 or not source.is_inside_tree():
 		return
 	var my_px: float = room.mirror_y_px()
 	if my_px >= 0.0:

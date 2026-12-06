@@ -14,7 +14,7 @@
     "width": 1,
     "height": 1
   },
-  "tilecount": 164,
+  "tilecount": 165,
   "tilewidth": 112,
   "tileheight": 85,
   "tiles": [
@@ -4032,6 +4032,29 @@
           "name": "body_height",
           "type": "int",
           "value": 2
+        }
+      ]
+    },
+    {
+      "id": 164,
+      "image": "../assets/常用机关/AeroBubble-idle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AeroBubble"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
         }
       ]
     }

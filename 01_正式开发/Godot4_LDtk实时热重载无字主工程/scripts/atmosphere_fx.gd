@@ -124,46 +124,48 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 
 	_pockets = room.by_kind.get("DarkPocket", [])
 	if dark_room:
+		# 暗室保留 ldtk_room 既有的极暗 dark_canvas 与 0.55s 虾光闪亮逻辑，同时压暗背景并激活随身微光与移动点光源。
+		if "backdrop" in room and is_instance_valid(room.backdrop):
+			room.backdrop.modulate = Color(0.28, 0.34, 0.40, 1.0)
+		_hero_light = _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.32, 0.68)
 		_setup_pocket_lights()
-		# 暗室完全保留 ldtk_room 既有的极暗 dark_canvas 和 0.55s 枪口照明逻辑。
-		return
+	else:
+		var preset_name := ""
+		if "settings" in room and room.settings is Dictionary:
+			preset_name = str(room.settings.get("light_preset", ""))
+		var preset: Dictionary = NeonRim.resolve_preset(_act, preset_name)
+		if "backdrop" in room and is_instance_valid(room.backdrop):
+			room.backdrop.modulate = preset.backdrop
 
-	var preset_name := ""
-	if "settings" in room and room.settings is Dictionary:
-		preset_name = str(room.settings.get("light_preset", ""))
-	var preset: Dictionary = NeonRim.resolve_preset(_act, preset_name)
-	if "backdrop" in room and is_instance_valid(room.backdrop):
-		room.backdrop.modulate = preset.backdrop
+		# 2. 幽深环境压暗 + 房间级 LightingData 色温（对标 Animal Well 明暗预算）
+		_ambient = CanvasModulate.new()
+		_ambient.name = "AmbientModulate"
+		_ambient.color = preset.ambient
+		add_child(_ambient)
 
-	# 2. 幽深环境压暗 + 房间级 LightingData 色温（对标 Animal Well 明暗预算）
-	_ambient = CanvasModulate.new()
-	_ambient.name = "AmbientModulate"
-	_ambient.color = preset.ambient
-	add_child(_ambient)
+		# 3. 轻度双噪声深紫/深海薄雾（置于地形与岩芯阴影之后 z=-1，外侧纯黑岩壁零透雾）
+		var mist := ColorRect.new()
+		mist.name = "AtmosphericMist"
+		mist.position = Vector2.ZERO
+		mist.size = bounds
+		mist.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mist.z_index = -1
+		var mat := ShaderMaterial.new()
+		mat.shader = MIST_SHADER
+		mat.set_shader_parameter("fog_color", preset.fog)
+		mat.set_shader_parameter("strength", 0.10 if _act in [1, 2, 3] else 0.08)
+		mat.set_shader_parameter("speed", 0.85)
+		mist.material = mat
+		add_child(mist)
 
-	# 3. 轻度双噪声深紫/深海薄雾（置于地形与岩芯阴影之后 z=-1，外侧纯黑岩壁零透雾）
-	var mist := ColorRect.new()
-	mist.name = "AtmosphericMist"
-	mist.position = Vector2.ZERO
-	mist.size = bounds
-	mist.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mist.z_index = -1
-	var mat := ShaderMaterial.new()
-	mat.shader = MIST_SHADER
-	mat.set_shader_parameter("fog_color", preset.fog)
-	mat.set_shader_parameter("strength", 0.10 if _act in [1, 2, 3] else 0.08)
-	mat.set_shader_parameter("speed", 0.85)
-	mist.material = mat
-	add_child(mist)
+		# 4. 主角随身柔光灯 + 瞬态开火枪口补光（把周围精雕骨砖与后景石柱染出柔和青蓝光晕）
+		_hero_light = _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.38, 1.05)
+		_muzzle_light = _spawn_light(Vector2.ZERO, Color("#c8fbff"), 0.0, 2.2)
+		_muzzle_light.enabled = false
 
-	# 4. 主角随身柔光灯 + 瞬态开火枪口补光（把周围精雕骨砖与后景石柱染出柔和青蓝光晕）
-	_hero_light = _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.38, 1.05)
-	_muzzle_light = _spawn_light(Vector2.ZERO, Color("#c8fbff"), 0.0, 2.2)
-	_muzzle_light.enabled = false
-
-	if not _pockets.is_empty():
-		_setup_hall_light(bounds, preset.ambient)
-		_setup_pocket_lights()
+		if not _pockets.is_empty():
+			_setup_hall_light(bounds, preset.ambient)
+			_setup_pocket_lights()
 
 	# 5. 房间内核心发光体自动配点光源（总量 ≤ 16 盏）+ 严格裁切至天花板的 1px 竖条纹光柱
 	var by_kind: Dictionary = room.by_kind
@@ -188,14 +190,31 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	for candle in by_kind.get("PurpleCandle", []):
 		if is_instance_valid(candle):
 			var lit: bool = candle.get_meta("lit", false)
-			var lt := _spawn_light(candle.position + Vector2(0, -6), Color("#cc7eff"), 0.72 if lit else 0.24, 2.20 if lit else 0.95)
+			var c_energy := (0.0 if lit else 0.24) if dark_room else (0.72 if lit else 0.24)
+			var c_scale := (0.80) if dark_room else (2.20 if lit else 0.95)
+			var lt := _spawn_light(candle.position + Vector2(0, -6), Color("#cc7eff"), c_energy, c_scale)
 			if lt != null:
 				_prop_lights.append({"node": candle, "light": lt, "base": 0.72, "phase": candle.position.x * 0.05, "candle": true})
 	for decor in by_kind.get("DecorProp", []):
-		if is_instance_valid(decor) and str(decor.get_meta("fields", {}).get("sprite", "")) == "glow_anemone":
-			var lt := _spawn_light(decor.position, Color("#4ef2e0"), 0.52, 1.75)
+		if not is_instance_valid(decor):
+			continue
+		var sp_name := str(decor.get_meta("fields", {}).get("sprite", ""))
+		if sp_name == "glow_anemone":
+			var always_lit := bool(decor.get_meta("fields", {}).get("always_lit", false))
+			var base_e := (0.90 if always_lit else 0.56) if dark_room else (0.68 if always_lit else 0.52)
+			var lt := _spawn_light(decor.position, Color("#4ef2e0"), base_e, 2.15 if always_lit else 1.75)
 			if lt != null:
-				_prop_lights.append({"node": decor, "light": lt, "base": 0.52, "phase": decor.position.x * 0.04})
+				_prop_lights.append({"node": decor, "light": lt, "base": base_e, "phase": decor.position.x * 0.04, "always_lit": always_lit})
+		elif sp_name == "skull_lantern":
+			var base_e := 1.38 if dark_room else 0.64
+			var lt := _spawn_light(decor.position, Color("#5ae8ff"), base_e, 2.95 if dark_room else 2.10)
+			if lt != null:
+				_prop_lights.append({"node": decor, "light": lt, "base": base_e, "phase": decor.position.x * 0.05, "lantern": true, "always_lit": true})
+		elif sp_name == "hopping_bean":
+			var b_base := 0.42 if dark_room else 0.28
+			var lt := _spawn_light(decor.position, Color("#ffe6b8"), b_base, 1.05 if dark_room else 0.85)
+			if lt != null:
+				_prop_lights.append({"node": decor, "light": lt, "base": b_base, "phase": decor.position.x * 0.07, "lantern": true, "always_lit": true})
 	for lure in by_kind.get("AnglerLure", []):
 		if is_instance_valid(lure):
 			var tip: Vector2 = lure.bulb_world_pos() if lure.has_method("bulb_world_pos") else lure.position
@@ -205,14 +224,19 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 				_prop_lights.append({"node": lure, "light": lt, "base": 0.68, "phase": lure.position.x * 0.05, "lure": true})
 	for jelly in by_kind.get("ElectricJelly", []):
 		if is_instance_valid(jelly):
-			var lt := _spawn_light(jelly.position, Color("#6e7cff"), 0.65, 2.05)
+			var j_base := 1.32 if dark_room else 0.68
+			var lt := _spawn_light(jelly.position, Color("#76b8ff"), j_base, 2.95 if dark_room else 2.20)
 			if lt != null:
-				_prop_lights.append({"node": jelly, "light": lt, "base": 0.65, "phase": jelly.position.x * 0.05, "jelly": true})
+				_prop_lights.append({"node": jelly, "light": lt, "base": j_base, "phase": jelly.position.x * 0.05, "jelly": true})
 	for orange in by_kind.get("Orange", []):
 		if is_instance_valid(orange) and orange.visible:
 			var lt := _spawn_light(orange.position, Color("#ffaa66"), 0.24, 0.85)
 			if lt != null:
 				_prop_lights.append({"node": orange, "light": lt, "base": 0.24, "phase": orange.position.x * 0.07, "hide_with_node": true})
+
+	# 暗室不放环境竖光柱，避免破坏极暗悬疑感。
+	if dark_room:
+		return
 
 	# 若该幕是海洋/肺/海岸且祭坛没有足够净高，尝试在开放腔体补 1 束克制的天光竖纹光柱。
 	if shaft_spans.is_empty() and _act in [1, 3, 6]:
@@ -344,9 +368,13 @@ func _process(dt: float) -> void:
 	if _hero_light != null and is_instance_valid(_hero_light) and is_instance_valid(_hero):
 		var center: Vector2 = _hero.body_rect().get_center() if _hero.has_method("body_rect") else _hero.position + Vector2(0, -8)
 		_hero_light.position = center
-		var dark_boost := 1.0 if _dark_room else hero_focus
-		_hero_light.texture_scale = lerpf(1.05, 1.32, dark_boost)
-		_hero_light.energy = lerpf(0.38, 0.56, dark_boost) + 0.03 * sin(t * 2.1)
+		if _dark_room:
+			# 暗室里仅保留贴身 1 格微光，让玩家看得清自己的小河马落脚位置而不破坏漆黑氛围。
+			_hero_light.texture_scale = 0.68
+			_hero_light.energy = 0.34 + 0.03 * sin(t * 2.1)
+		else:
+			_hero_light.texture_scale = lerpf(1.05, 1.32, hero_focus)
+			_hero_light.energy = lerpf(0.38, 0.56, hero_focus) + 0.03 * sin(t * 2.1)
 	if _muzzle_left > 0.0 and _muzzle_light != null:
 		_muzzle_left = maxf(0.0, _muzzle_left - dt)
 		_muzzle_light.energy = 1.35 * (_muzzle_left / 0.15)
@@ -367,23 +395,34 @@ func _process(dt: float) -> void:
 				lt.energy = item.base * (0.90 + 0.10 * sin(t * 2.6 + item.phase))
 		elif item.get("candle", false):
 			var lit: bool = node.get_meta("lit", false)
-			lt.texture_scale = 1.85 if lit else 0.85
-			lt.energy = (0.92 if lit else 0.26) * (0.92 + 0.08 * sin(t * 4.5 + item.phase))
+			if _dark_room:
+				# 暗室里点亮后由 PurpleCandle 自带 CandleLight 接管，未点亮时仅保留极微弱紫蕊微光。
+				lt.enabled = not lit
+				lt.texture_scale = 0.78
+				lt.energy = 0.22 * (0.90 + 0.10 * sin(t * 4.5 + item.phase))
+			else:
+				lt.enabled = true
+				lt.texture_scale = 1.85 if lit else 0.85
+				lt.energy = (0.92 if lit else 0.26) * (0.92 + 0.08 * sin(t * 4.5 + item.phase))
 		elif item.get("lure", false):
 			lt.position = node.bulb_world_pos() if node.has_method("bulb_world_pos") else node.position
 			lt.energy = item.base * (0.90 + 0.10 * sin(t * 2.4 + item.phase))
+		elif item.get("lantern", false):
+			lt.position = node.position
+			lt.energy = item.base * (0.90 + 0.10 * sin(t * 3.8 + item.phase))
 		elif item.get("jelly", false):
 			lt.position = node.position
 			var zapping := float(node.get_meta("zap_left", 0.0)) > 0.0
-			lt.color = Color("#fff399") if zapping else Color("#5ce6ff")
-			lt.energy = (1.05 if zapping else item.base) * (0.88 + 0.12 * sin(t * 3.2 + item.phase))
+			var dream_col := Color("#54eeff").lerp(Color("#ba82ff"), 0.5 + 0.5 * sin(t * 1.4 + item.phase))
+			lt.color = Color("#fff399") if zapping else dream_col
+			lt.energy = (1.10 if zapping else item.base) * (0.88 + 0.12 * sin(t * 2.8 + item.phase))
 		elif item.get("hide_with_node", false):
 			lt.enabled = node.visible
 			lt.energy = item.base
 		else:
 			lt.energy = item.base * (0.92 + 0.08 * sin(t * 2.2 + item.phase))
-		# 藏在暗室里的发光道具共享局部亮度；移动道具按实时位置采样。
-		if lt.enabled:
+		# 藏在暗室里的发光道具共享局部亮度；常亮路标不受暗区压暗。
+		if lt.enabled and not item.get("always_lit", false):
 			for pocket in _pockets:
 				if pocket.room_rect().has_point(lt.position):
 					lt.energy *= pocket.illumination * pocket.reveal_strength

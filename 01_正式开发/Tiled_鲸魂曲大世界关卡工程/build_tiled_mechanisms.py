@@ -10,10 +10,10 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from build_tiled_world import HERE, OBJECT_LABELS, OBJECT_NAME_ALIASES, VERSION, prop, read, write
-from tiled_object_geometry import ACT_TINTS, MECHANISM_TILESET, body_geometry, map_bindings, properties
+from tiled_object_geometry import ACT_TINTS, MECHANISM_TILESET, body_geometry, map_bindings, properties, terrain_tint
 from tiled_object_geometry import resolve_object, tile_geometry
 
 
@@ -26,12 +26,13 @@ TOOLBOX = HERE / "搭图工具箱"
 CLASS_ALIASES = {label: kind for kind, label in OBJECT_LABELS.items()} | OBJECT_NAME_ALIASES
 CLASS_ALIASES.update({"鱼骨刺": "Spike", "红蓝块": "ToggleBlock", "装饰物": "DecorProp"})
 FIXED_ART = {
-    "KeyChest", "KeyDoor", "PurpleCandle", "Salt", "AcidRaft", "HeavyAnchor", "LoosePlug",
+    "AeroBubble", "KeyChest", "KeyDoor", "PurpleCandle", "Salt", "AcidRaft", "HeavyAnchor", "LoosePlug",
     "GazeEye", "ShyGate", "Altar", "Orange", "ElectricJelly", "RollingUrchin", "AbyssalEye", "HoldoutGate",
 }
 LAYER_NAMES = {"机关与实体", "Entities"}
 LOGIC_REGIONS = {"Spawn", "ExitDoor", "DarkPocket", "Sunbeam", "DesignNote"}
 # Tile IDs are saved in maps. Append new variants to this list.
+AERO_SAMPLE = ("AeroBubble", "idle", 16, 16)
 SAMPLES = [
     ("Plate", "plain", 16, 16),
     ("Plate", "echo", 16, 16),
@@ -205,7 +206,7 @@ def collect_samples():
             kind, _, w, h = sample
             dimensions.setdefault(kind, set()).add((w, h))
 
-    for sample in SAMPLES:
+    for sample in [*SAMPLES, AERO_SAMPLE]:
         add(sample)
     for path in formal_paths():
         for _, _, sample in room_objects(path, read(path)):
@@ -268,6 +269,30 @@ def write_sheet(sheet, tiles):
                       grid=dict(orientation="orthogonal", width=1, height=1), tilecount=len(tiles),
                       tilewidth=max(tile["imagewidth"] for tile in tiles),
                       tileheight=max(tile["imageheight"] for tile in tiles), tiles=tiles))
+
+
+def add_aero_stamp(tiles):
+    """Ship a native-size stamp even when Godot's graphical exporter is unavailable."""
+    if any(tile_sample(tile) == AERO_SAMPLE for tile in tiles):
+        return tiles
+    kind, variant, w, h = AERO_SAMPLE
+    image = Image.new("RGBA", (w, h + TILE_OFFSET_Y))
+    draw = ImageDraw.Draw(image)
+    draw.ellipse((1, 1, 14, 14), fill="#c7fbff9d", outline="#55b6d5")
+    draw.arc((2, 2, 13, 13), 342, 105, fill="#a6fff2", width=2)
+    draw.arc((2, 2, 13, 13), 109, 146, fill="#ebc4f4", width=2)
+    draw.line(((3, 7), (3, 5), (5, 3), (7, 3)), fill="#ffffff", width=1)
+    draw.point((5, 7), fill="#ffffff")
+    draw.line(((8, 12), (10, 12), (12, 10)), fill="#eaffff")
+    image_path = ART / f"{kind}-{variant}-{w}x{h}.png"
+    image.save(image_path)
+    tile = dict(id=max(tile["id"] for tile in tiles) + 1,
+                image="../assets/常用机关/" + image_path.name,
+                imagewidth=image.width, imageheight=image.height,
+                properties=[prop("mechanism_kind", kind), prop("mechanism_variant", variant), prop("body_height", h)])
+    updated = [*tiles, tile]
+    write_sheet(SHEET, updated)
+    return updated
 
 
 def write_tiles(samples, folder, art_dir, first_id=0):
@@ -352,9 +377,9 @@ def update_formal(tiles):
                                      for key, value in updated.items() if instance.get(key) != value})
                     counts[properties(tile)["mechanism_kind"]] += 1
         doc.pop("backgroundcolor", None)
-        act = properties(doc)["act"]
-        if act in ACT_TINTS:
-            next(layer for layer in doc["layers"] if layer["name"] == "地形墙体")["tintcolor"] = ACT_TINTS[act]
+        tint = terrain_tint(properties(doc))
+        if tint:
+            next(layer for layer in doc["layers"] if layer["name"] == "地形墙体")["tintcolor"] = tint
         if doc != json.loads(original):
             changes.append((path, original, doc))
     for path, original, doc in changes:
@@ -382,7 +407,7 @@ if __name__ == "__main__":
         tiles = build(args.godot, out)
         print(f"已导出 {len(tiles)} 张 Godot 机关贴图")
     elif args.refresh_formal and out == HERE:
-        tiles = read(SHEET)["tiles"]
+        tiles = add_aero_stamp(read(SHEET)["tiles"])
     else:
         parser.error("请用 --godot 重新导出，或用 --refresh-formal 同步既有图集")
     if out == HERE:
