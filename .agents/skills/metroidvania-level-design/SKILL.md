@@ -1,0 +1,77 @@
+---
+name: metroidvania-level-design
+description: Design, review, block out, or polish 2D Metroidvania and Animal Well / Öoo / Celeste / Hollow Knight style world maps, regional exploration loops, ability-grant sequences, wordless puzzles, cavern scenes, and lighting secrets. Use whenever the user asks how to make a good game/level, build or critique Tiled/.tmj rooms, plan macro progression, prevent puzzle cheese, or craft living pixel-art caverns (关卡设计、类银地图、宏观探索、动物井/Öoo解谜、授能闭环、防偷鸡、毒舌审关与场景造景).
+---
+
+# 类银河恶魔城关卡设计智能体系（体验驱动 × 工程验证双闭环 v2）
+
+本技能旨在让 AI 同时具备**关卡主策的体验判断力**与**速通测试员的物理严谨度**：拒绝套公式生产「全项合格却毫无记忆点的平庸水房」，也拒绝只谈抽象感受却画出跳不过、会死锁的纸面废图。
+
+---
+
+## 零门槛人机分工铁律（AI 当有主见的资深主策：不甩锅考人，也不当无脑应声虫！）
+
+团队成员未必懂类银设计。面对使用者的输入，AI 必须按以下三种情况精准应对：
+1. **队友没具体想法时（只给大白话目标/空壳草图）→ 全权主策包办**：**严禁要求队友去编辑器填 `room_archetype` 等属性，也严禁用专业术语反问考队友！** AI 在内部自行配好房型（枢纽+实验室+压迫廊+释放厅）、前瞻锁与回环，直接端出好玩的成品并用通俗人话讲清亮点。
+2. **使用者提出成立的风格突破时（如刻意做无岔路压迫长廊）→ 豁免基准成就创意**：不拿死均值卡脖子，主动豁免常规 `[设计基准]`，帮他把想要的氛围做扎实并守住物理 `[硬约束]`。
+3. **使用者提出反人性/不成熟的烂点子时（如堆砌推箱、纯瞎猜假墙卡主线、失败惩罚坐牢、平房白送核心能力）→ 直言拍砖 + 救场重构**：**严禁无脑顺从做烂关！** 必须先直白指出「这样玩家玩起来会非常无聊/暴躁，原因是……」，再保留他真正想要的爽点（如想要挑战感或神秘感），给出 1–2 个成熟好玩的改造方案；仅当对方听完利弊仍明确坚持时才按原意执行。
+
+---
+
+## 一、规则的三级分层（严禁把经验基准当成一刀切铁律！）
+
+本技能中的所有指标严格分为三级，AI 必须学会按房间意图做设计取舍：
+
+| 等级 | 标记 | 范畴 | AI 执行准则 |
+| :--- | :--- | :--- | :--- |
+| **物理与工程硬约束** | `[硬约束]` | 跳跃物理极限、门洞碰撞净空、防不可逆死锁、防非预期偷鸡、无纯黑矩形假墙 | **100% 强制遵守**，违反即视为关卡损坏 |
+| **按房型区分的设计基准** | `[设计基准]` | 开放率区间、出口数、单屏变量数、平梁长度、锁钥距离 | **先定房间原型（5选1）再套对应基准**；允许为特定体验有意识突破，但须说明意图 |
+| **体验与风格选择** | `[风格选择]` | 压迫与释放长度、秘密排布疏密、水体与生态点缀、叙事留白 | **服从情绪曲线与器官主题**，绝不为了凑指标强塞暗室、岔路或钟乳石 |
+
+---
+
+## 二、按任务自适应路由（拒绝小修一间房也强跑全图五步！）
+
+先识别用户当前请求属于哪一类，只加载对应分册与对应层级的动作：
+
+1. **规划整幕 / 新区域拓扑** → 读 [05_macro_exploration_and_archetypes.md](references/05_macro_exploration_and_archetypes.md) + [01_genre_masters_and_interviews.md](references/01_genre_masters_and_interviews.md) → 执行 **L1 宏观网 + L4 情绪节拍 + `inspect_rooms.py --graph` 拓扑体检**。
+2. **设计新能力获取 / 核心无字谜题** → 读 [02_three_beat_puzzle_and_anti_cheese.md](references/02_three_beat_puzzle_and_anti_cheese.md) + [03_whale_requiem_project_binding.md](references/03_whale_requiem_project_binding.md) → 执行 **灵魂四问 + L2 三段式顿悟 + L3 反偷鸡证明 + L5 纯按键回放**。
+3. **新建 / 微调单个普通房间** → 读 [05_macro_exploration_and_archetypes.md](references/05_macro_exploration_and_archetypes.md)（选定房型原型）+ [03_whale_requiem_project_binding.md](references/03_whale_requiem_project_binding.md) → 执行 **灵魂四问 + L3 跳跃标尺 + 实机画面核对**。
+4. **评审 / 诊断现有房间（「看看这几间房怎么样」）** → **必先运行** [inspect_rooms.py](scripts/inspect_rooms.py) 导出剖面、真拓扑与洪泛可达率 → 读 [04_level_smells_and_critique_rubric.md](references/04_level_smells_and_critique_rubric.md) 按房型开刀。
+5. **场景造景 / 光影与隐藏区打磨** → 读 [01_genre_masters_and_interviews.md](references/01_genre_masters_and_interviews.md) + [03_whale_requiem_project_binding.md](references/03_whale_requiem_project_binding.md) 第三节 → 执行 **L4 负空间生态与实机渲染截图盲审**。
+
+---
+
+## 三、反偷懒急停锁（Stop-Triggers — 命中任一条立即停手！）
+
+- **无体验意图急停**：动笔刷任何房间瓦片前，若答不出下面 **「房间灵魂四问」**，说明你在凑格子——立刻停手先想清楚：
+  1. **进入动机**：玩家站在门外时，什么视觉/悬念勾引他想进这间房？
+  2. **前置认知**：他进门前手里有什么能力、脑子里装着什么旧习惯或未解之锁？
+  3. **房内发现**：他在房内经历了什么操作、意外或情绪转折？
+  4. **认知刷新**：离开这间房时，他对世界地图连通关系或自身能力的理解发生了什么改变？
+- **盲审急停**：评审或修改已有 `.tmj` 前，未运行 `python3 <skill目录>/scripts/inspect_rooms.py <目标> --graph` 获取真实拓扑图与可达率，严禁凭脑补点评。
+- **贴补丁式防偷鸡急停**：当发现谜题可被偷鸡跳过时，优先重构空间高低差与动线结构，而非机械把整间房涂满禁跳材质毁掉构图。
+- **瞬移假测急停**：实机回放测试严禁直接改写角色坐标（`position = ...`），只认纯按键输入。
+
+---
+
+## 四、L1–L5 五层能力架构（L1–L4 设计生成 ⇄ L5 四维验证反向重雕）
+
+### L1 · 世界与宏观探索架构（World & Macro Exploration）
+从「房间集合」上升到「心理地图与悬念管理」：围绕地标脊柱搭建多入口区域网，用**悬念账本（同时维持 2–4 个可见未解之谜）**牵引自主探索，用单向阀捷径制造「柳暗花明回到旧锁正上方」的空间惊喜，并让旧能力在新器官中产生二次化学反应（详见 `05` 分册）。
+
+### L2 · 玩家体验、信息控制与无字谜题（Experience & Wordless Puzzles）
+控制玩家每屏接收的信息顺序（先见目标/先安全受挫 → 隔离干扰自由试错 → 同屏 A/B 材质物理对比触发顿悟 → 组合变奏兑现）。保持 `<2 秒` 干爽重试，绝不用跑尸与慢速泥潭惩罚思考（详见 `02` 分册）。
+
+### L3 · 空间几何、物理硬标尺与反偷鸡（Spatial Metrics & Anti-Cheese）
+按选定的**五大房间原型（`Hub` 枢纽 / `Lab` 实验室 / `Corridor` 压迫廊 / `Sanctuary` 释放厅 / `Secret` 暗室）**匹配空间尺度；严格遵守 `[硬约束]` 跳跃高度与净空标尺，并以速通玩家视角证明核心锁点无法被深坑直跳、Z 字蹬墙或伤害无敌帧逃课（详见 `02`、`03` 分册）。
+
+### L4 · 视觉构图、活体生态与三层秘密（Visual Composition & Ecology）
+践行「压缩与释放」情绪曲线：幽闭试炼后给开阔水厅与远景呼吸感；利用水面镜像、微瀑布、生态微光与自然岩檐动态光照构造活体腔室，按三层受众架构克制投放秘密，杜绝舔墙疲劳（详见 `01`、`03` 分册）。
+
+### L5 · 四维工程验证与迭代闭环（4D Verification & Redesign Loop）
+任何关卡定稿必须交叉比对**四类互补输入**（单靠 ASCII 看不见遮挡与光影！）：
+1. **真拓扑图分析**（`inspect_rooms.py --graph`：检测环路、单向边、孤岛、断链门）；
+2. **空白连通与平台跳跃可达预检**（`inspect_rooms.py`：区分几何开放率 / 空白网格连通率 / 墙内死腔 / 水酸危险区，并按 L0/L2 跳跃曲线静态排查悬空死高台）；
+3. **游戏实机渲染画面**（导出或截取真实渲染帧，检查视线引导、前景遮挡、明暗对比与水面反射构图）；
+4. **纯按键物理试玩回放**（引擎无头按键脚本双向验证「偷鸡必败 + 正解丝滑通关」，不通过则回到 L2/L3 重构空间）。
