@@ -6,6 +6,7 @@ const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const NeonRim := preload("res://scripts/cavern_neon_rim.gd")
 const MAX_LIGHTS := 16
 const POCKET_AMBIENT_TINT := Color(0.035, 0.075, 0.14)
+const STOMACH_LURE_LIGHT := Color("#7dff8e")
 
 const ACT_AMBIENT := {
 	1: Color(0.50, 0.62, 0.74, 1.0),
@@ -117,7 +118,8 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	_motes.name = "BioluminescentMotes"
 	_motes.z_index = 3
 	_motes.material = _unshaded_add
-	_motes.configure(bounds, ACT_SHAFT[_act], 22 if dark_room else 42, room.grid)
+	var mote_color: Color = Color("#b4ff6e") if _act == 2 else ACT_SHAFT[_act]
+	_motes.configure(bounds, mote_color, 22 if dark_room else 42, room.grid)
 	add_child(_motes)
 
 	_pockets = room.by_kind.get("DarkPocket", [])
@@ -197,7 +199,8 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	for lure in by_kind.get("AnglerLure", []):
 		if is_instance_valid(lure):
 			var tip: Vector2 = lure.bulb_world_pos() if lure.has_method("bulb_world_pos") else lure.position
-			var lt := _spawn_light(tip, Color("#68ffe8"), 0.68, 2.35)
+			var lure_color := STOMACH_LURE_LIGHT if _act == 2 else Color("#68ffe8")
+			var lt := _spawn_light(tip, lure_color, 0.68, 2.35)
 			if lt != null:
 				_prop_lights.append({"node": lure, "light": lt, "base": 0.68, "phase": lure.position.x * 0.05, "lure": true})
 	for jelly in by_kind.get("ElectricJelly", []):

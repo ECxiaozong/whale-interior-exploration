@@ -7,8 +7,8 @@
     "class": "DecorProp",
     "x": 0,
     "y": 0,
-    "width": 16,
-    "height": 32,
+    "width": 17,
+    "height": 37,
     "rotation": 0,
     "visible": true,
     "properties": [
@@ -17,6 +17,11 @@
         "type": "string",
         "value": "tendril_veil"
       }
-    ]
+    ],
+    "gid": 84
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/常用机关.tsj"
   }
 }

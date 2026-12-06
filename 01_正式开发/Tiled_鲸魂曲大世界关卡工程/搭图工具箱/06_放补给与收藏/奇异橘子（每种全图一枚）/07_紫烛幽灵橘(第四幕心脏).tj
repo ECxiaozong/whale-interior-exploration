@@ -5,7 +5,7 @@
     "type": "SpecialOrange",
     "class": "奇异橘子",
     "width": 16,
-    "height": 16,
+    "height": 21,
     "properties": [
       {
         "name": "orange_id",
@@ -18,10 +18,10 @@
         "value": 7
       }
     ],
-    "gid": 14
+    "gid": 119
   },
   "tileset": {
     "firstgid": 1,
-    "source": "../../../tilesets/机关道具.tsj"
+    "source": "../../../tilesets/常用机关.tsj"
   }
 }

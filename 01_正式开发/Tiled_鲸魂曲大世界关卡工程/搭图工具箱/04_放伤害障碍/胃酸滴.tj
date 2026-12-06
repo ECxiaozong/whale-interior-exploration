@@ -1,0 +1,21 @@
+{
+  "type": "template",
+  "object": {
+    "name": "胃酸滴",
+    "type": "Act2AcidDrop",
+    "width": 16,
+    "height": 21,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "acid_drop"
+      }
+    ],
+    "gid": 22
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/常用机关.tsj"
+  }
+}

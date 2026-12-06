@@ -155,6 +155,7 @@ class EchoMimicNode extends CharacterBody2D:
 	var invert_x := false
 	var shy := false
 	var shy_occlusion := false
+	var preview_time := -1.0
 	var _shy_alpha := 1.0
 	var _player: Node2D
 	var _room: Node2D
@@ -349,7 +350,7 @@ class EchoMimicNode extends CharacterBody2D:
 				_block_flash_pos = _last_block_pos
 
 	func _draw() -> void:
-		var t := Time.get_ticks_msec() * 0.001
+		var t := preview_time if preview_time >= 0.0 else Time.get_ticks_msec() * 0.001
 		var reveal := _reveal_remaining / REVEAL_SECONDS
 		if _shy_alpha >= 0.05:
 			var radius := 8.0 + sin(t * 4.0) * 1.2 + _pulse * 7.0 + reveal * 3.0

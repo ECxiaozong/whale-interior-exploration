@@ -14,7 +14,48 @@ const PANEL := [0,0,0,1,3,0,0,2,0]
 # The same atlas cells back the two Tiled plank stamps.
 const UPPER_PLANK_ATLAS := Vector2i(7, 4)
 const LOWER_PLANK_ATLAS := Vector2i(18, 9)
+const ACT_BONE_PALETTES := {
+	2: [Color("#081612"), Color("#183a2c"), Color("#346b50"), Color("#84c792")],
+	3: [Color("#09141d"), Color("#203c4d"), Color("#497288"), Color("#9cc5d8")],
+	4: [Color("#170912"), Color("#44182a"), Color("#7a2c48"), Color("#c86b88")],
+	5: [Color("#0c091c"), Color("#271d52"), Color("#4b3b8c"), Color("#9a8ce0")],
+	6: [Color("#15100a"), Color("#3e2f1e"), Color("#735837"), Color("#c8a56e")],
+}
+const BONE_PALETTE_CODE := """
+shader_type canvas_item;
+
+uniform vec4 seam : source_color;
+uniform vec4 brick_dark : source_color;
+uniform vec4 brick_light : source_color;
+uniform vec4 rim : source_color;
+varying vec4 canvas_tint;
+
+void vertex() {
+	canvas_tint = COLOR;
+}
+
+void fragment() {
+	vec4 texel = texture(TEXTURE, UV);
+	float luma = dot(texel.rgb, vec3(0.2126, 0.7152, 0.0722));
+
+	// 蓝在绿之上的比例区分骨砖和翡翠黏液，绿低于红的像素保留软肉原色。
+	float blue_chroma = texel.b - texel.r;
+	float blue_over_green = texel.b - texel.g;
+	float cool_bone = smoothstep(0.22, 0.36, blue_over_green / max(blue_chroma, 0.001));
+	// 低色度的亮青骨檐与骨台高光也随幕换色。
+	float pale_rim = smoothstep(0.45, 0.72, luma) * step(0.0, blue_over_green);
+	float mask = smoothstep(0.012, 0.045, blue_chroma)
+		* smoothstep(-0.01, 0.0, texel.g - texel.r) * max(cool_bone, pale_rim);
+
+	// 明度锚点对齐源图集的深缝、深砖、亮砖和高光。
+	vec3 bone = mix(seam.rgb, brick_dark.rgb, smoothstep(0.04, 0.12, luma));
+	bone = mix(bone, brick_light.rgb, smoothstep(0.12, 0.30, luma));
+	bone = mix(bone, rim.rgb, smoothstep(0.30, 0.90, luma));
+	COLOR = vec4(mix(texel.rgb, bone, mask), texel.a) * canvas_tint;
+}
+"""
 static var atlas_masks := {}
+static var _bone_palette_shader: Shader
 static var _core_textures := {}
 static var _brittle_tex: Array[ImageTexture] = []
 static var _smooth_tex: ImageTexture = null
@@ -274,12 +315,12 @@ const ACT_SURFACE_TINTS := {
 	6: Color(0.96, 0.90, 0.86, 1.0),
 }
 const ACT_CORE_DARKS := {
-	1: Color(0.0, 0.0, 0.0, 1.0),
-	2: Color(0.0, 0.0, 0.0, 1.0),
-	3: Color(0.0, 0.0, 0.0, 1.0),
-	4: Color(0.0, 0.0, 0.0, 1.0),
-	5: Color(0.0, 0.0, 0.0, 1.0),
-	6: Color(0.0, 0.0, 0.0, 1.0),
+	1: Color(0.016, 0.028, 0.072, 1.0),
+	2: Color("#040d0a"),
+	3: Color("#040911"),
+	4: Color("#10050b"),
+	5: Color("#070513"),
+	6: Color("#100c07"),
 }
 
 static func collision(body: CollisionObject2D, size: Vector2, offset := Vector2.ZERO, one_way := false) -> void:
@@ -505,10 +546,29 @@ func remove_teeth(body: StaticBody2D) -> void:
 
 func apply_act_cavern_palette(act: int, local_lighting := false) -> void:
 	_act_theme = clampi(act, 1, 6)
-	var surf: Color = ACT_SURFACE_TINTS.get(_act_theme, Color(0.7, 0.78, 0.86, 1.0))
+	var surf: Color = ACT_SURFACE_TINTS[_act_theme]
+	var bone_material: ShaderMaterial = null
+	if _act_theme > 1:
+		if _bone_palette_shader == null:
+			_bone_palette_shader = Shader.new()
+			_bone_palette_shader.code = BONE_PALETTE_CODE
+		bone_material = ShaderMaterial.new()
+		bone_material.shader = _bone_palette_shader
+		var palette: Array = ACT_BONE_PALETTES[_act_theme]
+		bone_material.set_shader_parameter("seam", palette[0])
+		bone_material.set_shader_parameter("brick_dark", palette[1])
+		bone_material.set_shader_parameter("brick_light", palette[2])
+		bone_material.set_shader_parameter("rim", palette[3])
 	terrain.modulate = surf
+	terrain.material = bone_material
+	for body in get_children():
+		if body.is_in_group("one_way"):
+			body.get_node("OneWayPlank").material = bone_material
+		elif body.is_in_group("brittle_rock"):
+			body.get_node("BrittleCrack").material = bone_material
 	if fake_walls != null:
 		fake_walls.modulate = surf
+		fake_walls.material = bone_material
 		if not _fake_raw.is_empty() and _fake_w > 0:
 			var merged := _fake_raw.duplicate()
 			if _terrain_raw.size() == merged.size():
@@ -564,8 +624,8 @@ func _rebuild_cavern_core() -> void:
 		add_child(_cavern_core)
 	_cavern_core.scale = Vector2(4.0, 4.0)
 	_cavern_core.position = terrain.position
-	# 静态遮光只取决于地形。保存独立快照，破岩和热重载自然生成新纹理。
-	var key := [_terrain_w, _terrain_h, PackedInt32Array(_terrain_raw)]
+	# 距离场沿用地形快照，并按幕缓存染色后的岩芯纹理。
+	var key := [_act_theme, _terrain_w, _terrain_h, PackedInt32Array(_terrain_raw)]
 	if not _core_textures.has(key):
 		if _core_textures.size() >= 16:
 			_core_textures.erase(_core_textures.keys()[0])
@@ -605,7 +665,7 @@ func _make_core_texture() -> ImageTexture:
 					cell_d2[idx] = d2
 
 	# 房间真实深海暗部色（绝不用纯黑 #000000；深岩压暗至 94% 防止实心厚岩体出现“透光/漏光”感，仅保留近洞壁 1–2 格的厚实雕砖质感）
-	var abyss := Color(0.016, 0.028, 0.072, 1.0)
+	var abyss: Color = ACT_CORE_DARKS[_act_theme]
 	const MAX_CORE_SHADE := 0.94
 	for y in range(_terrain_h):
 		for x in range(_terrain_w):

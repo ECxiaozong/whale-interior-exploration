@@ -7,8 +7,8 @@
     "class": "GazeEye",
     "x": 0,
     "y": 0,
-    "width": 24,
-    "height": 16,
+    "width": 26,
+    "height": 21,
     "rotation": 0,
     "visible": true,
     "properties": [
@@ -22,6 +22,11 @@
         "type": "float",
         "value": 0.5
       }
-    ]
+    ],
+    "gid": 99
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
   }
 }

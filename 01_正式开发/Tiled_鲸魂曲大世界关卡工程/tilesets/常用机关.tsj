@@ -14,8 +14,8 @@
     "width": 1,
     "height": 1
   },
-  "tilecount": 16,
-  "tilewidth": 48,
+  "tilecount": 164,
+  "tilewidth": 112,
   "tileheight": 85,
   "tiles": [
     {
@@ -383,6 +383,3655 @@
           "name": "body_height",
           "type": "int",
           "value": 80
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "image": "../assets/常用机关/AbyssalEye-idle-16x16.png",
+      "imagewidth": 60,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AbyssalEye"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_left_offset",
+          "type": "int",
+          "value": -22
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "image": "../assets/常用机关/AcidRaft-idle-48x6.png",
+      "imagewidth": 48,
+      "imageheight": 11,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AcidRaft"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 6.0
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "image": "../assets/常用机关/AcidRaft-idle-48x16.png",
+      "imagewidth": 48,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AcidRaft"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "image": "../assets/常用机关/AcidRaft-idle-80x6.png",
+      "imagewidth": 80,
+      "imageheight": 11,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AcidRaft"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 6.0
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "image": "../assets/常用机关/AcidRaft-idle-112x6.png",
+      "imagewidth": 112,
+      "imageheight": 11,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AcidRaft"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "image": "../assets/常用机关/Act2AcidDrop-idle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2AcidDrop"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "image": "../assets/常用机关/Act2Platform-idle-80x5.png",
+      "imagewidth": 80,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "image": "../assets/常用机关/Altar-idle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Altar"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "image": "../assets/常用机关/Altar-idle-32x32.png",
+      "imagewidth": 32,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Altar"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "image": "../assets/常用机关/AnglerLure-16-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 28,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "16"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 7
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "image": "../assets/常用机关/AnglerLure-16_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 28,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "16_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 7
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "image": "../assets/常用机关/AnglerLure-17-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "17"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "image": "../assets/常用机关/AnglerLure-17_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "17_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "image": "../assets/常用机关/AnglerLure-18-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 30,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "18"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 9
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "image": "../assets/常用机关/AnglerLure-18_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 30,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "18_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 9
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "image": "../assets/常用机关/AnglerLure-19-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 31,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "19"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "image": "../assets/常用机关/AnglerLure-19_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 31,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "19_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "image": "../assets/常用机关/AnglerLure-20-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "20"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 11
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "image": "../assets/常用机关/AnglerLure-20_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "20_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 11
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "image": "../assets/常用机关/AnglerLure-21-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 33,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "21"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "image": "../assets/常用机关/AnglerLure-21_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 33,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "21_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "image": "../assets/常用机关/AnglerLure-22-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 34,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "22"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 13
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "image": "../assets/常用机关/AnglerLure-22_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 34,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "22_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 13
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "image": "../assets/常用机关/AnglerLure-23-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 35,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "23"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 14
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "image": "../assets/常用机关/AnglerLure-23_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 35,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "23_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 14
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "image": "../assets/常用机关/AnglerLure-24-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 36,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "24"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "image": "../assets/常用机关/AnglerLure-24_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 36,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "24_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "image": "../assets/常用机关/AnglerLure-28-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 40,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "28"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 19
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "image": "../assets/常用机关/AnglerLure-28_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 40,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "28_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 19
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "image": "../assets/常用机关/AnglerLure-32-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 44,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "32"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 23
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "image": "../assets/常用机关/AnglerLure-32_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 44,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "32_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 23
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "image": "../assets/常用机关/AnglerLure-34-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 46,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "34"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "image": "../assets/常用机关/AnglerLure-34_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 46,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "34_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "image": "../assets/常用机关/AnglerLure-35-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 47,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "35"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 26
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "image": "../assets/常用机关/AnglerLure-35_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 47,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "35_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 26
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "image": "../assets/常用机关/DecorProp-acid_dripper-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "acid_dripper"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "image": "../assets/常用机关/DecorProp-acid_drop-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "acid_drop"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "image": "../assets/常用机关/DecorProp-bone_gate-16x32.png",
+      "imagewidth": 16,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "bone_gate"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "image": "../assets/常用机关/DecorProp-clay_pot-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "clay_pot"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "image": "../assets/常用机关/DecorProp-clay_pot_broken-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "clay_pot_broken"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "image": "../assets/常用机关/DecorProp-crumble_platform-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "crumble_platform"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "image": "../assets/常用机关/DecorProp-crumble_platform_broken-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "crumble_platform_broken"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "image": "../assets/常用机关/DecorProp-depth_ruler-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "depth_ruler"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "image": "../assets/常用机关/DecorProp-elastic_plug_h-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "elastic_plug_h"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "image": "../assets/常用机关/DecorProp-elastic_plug_v-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "elastic_plug_v"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "image": "../assets/常用机关/DecorProp-falling_boulder-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "falling_boulder"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "image": "../assets/常用机关/DecorProp-flesh_pinch-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "flesh_pinch"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "image": "../assets/常用机关/DecorProp-glow_anemone-12x12.png",
+      "imagewidth": 12,
+      "imageheight": 17,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "glow_anemone"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "image": "../assets/常用机关/DecorProp-glow_anemone-14x15.png",
+      "imagewidth": 14,
+      "imageheight": 20,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "glow_anemone"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "image": "../assets/常用机关/DecorProp-glow_anemone-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "glow_anemone"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "image": "../assets/常用机关/DecorProp-glow_anemone-19x21.png",
+      "imagewidth": 19,
+      "imageheight": 26,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "glow_anemone"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 21
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "image": "../assets/常用机关/DecorProp-human_skeleton-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "human_skeleton"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "image": "../assets/常用机关/DecorProp-momentary_gate-16x32.png",
+      "imagewidth": 16,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "momentary_gate"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "image": "../assets/常用机关/DecorProp-moving_platform_l-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "moving_platform_l"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "image": "../assets/常用机关/DecorProp-moving_platform_m-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "moving_platform_m"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "image": "../assets/常用机关/DecorProp-moving_platform_r-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "moving_platform_r"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "image": "../assets/常用机关/DecorProp-mural_cult-48x32.png",
+      "imagewidth": 48,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "mural_cult"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "image": "../assets/常用机关/DecorProp-mural_prophecy-48x32.png",
+      "imagewidth": 48,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "mural_prophecy"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "image": "../assets/常用机关/DecorProp-mural_spirits-48x32.png",
+      "imagewidth": 48,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "mural_spirits"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "image": "../assets/常用机关/DecorProp-ribcage_arch-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "ribcage_arch"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "image": "../assets/常用机关/DecorProp-ribcage_arch-32x32.png",
+      "imagewidth": 32,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "ribcage_arch"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "image": "../assets/常用机关/DecorProp-ribcage_arch-48x48.png",
+      "imagewidth": 48,
+      "imageheight": 53,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "ribcage_arch"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 48
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "image": "../assets/常用机关/DecorProp-ribcage_arch-64x58.png",
+      "imagewidth": 64,
+      "imageheight": 63,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "ribcage_arch"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 58
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "image": "../assets/常用机关/DecorProp-shipwreck_debris-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "shipwreck_debris"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "image": "../assets/常用机关/DecorProp-shipwreck_planks-32x16.png",
+      "imagewidth": 32,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "shipwreck_planks"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "image": "../assets/常用机关/DecorProp-shrine_pillar-16x32.png",
+      "imagewidth": 16,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "shrine_pillar"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "image": "../assets/常用机关/DecorProp-shy_gate-16x32.png",
+      "imagewidth": 16,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "shy_gate"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "image": "../assets/常用机关/DecorProp-tendril_veil_1-16x32.png",
+      "imagewidth": 17,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "tendril_veil_1"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "image": "../assets/常用机关/DecorProp-tendril_veil_2-16x32.png",
+      "imagewidth": 17,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "tendril_veil_2"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "image": "../assets/常用机关/DecorProp-tendril_veil_3-16x32.png",
+      "imagewidth": 17,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "tendril_veil_3"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "image": "../assets/常用机关/DecorProp-tendril_veil_4-16x32.png",
+      "imagewidth": 17,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "tendril_veil_4"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "image": "../assets/常用机关/DecorProp-tendril_veil_5-16x32.png",
+      "imagewidth": 17,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "tendril_veil_5"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "image": "../assets/常用机关/DecorProp-tendril_veil_6-16x32.png",
+      "imagewidth": 17,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "tendril_veil_6"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "image": "../assets/常用机关/DecorProp-vent_right-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "vent_right"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "image": "../assets/常用机关/DecorProp-vent_tee-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "vent_tee"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "image": "../assets/常用机关/DecorProp-vent_up-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "vent_up"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "image": "../assets/常用机关/EchoMimic-echo-16x16.png",
+      "imagewidth": 17,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "EchoMimic"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "image": "../assets/常用机关/EchoMimic-shy-16x16.png",
+      "imagewidth": 17,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "EchoMimic"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "shy"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "image": "../assets/常用机关/ElectricJelly-idle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ElectricJelly"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "image": "../assets/常用机关/Gate-energy-16x32.png",
+      "imagewidth": 16,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Gate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "energy"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "image": "../assets/常用机关/Gate-energy-16x80.png",
+      "imagewidth": 16,
+      "imageheight": 85,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Gate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "energy"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 80
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "image": "../assets/常用机关/GazeEye-idle-16x16.png",
+      "imagewidth": 26,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "GazeEye"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_left_offset",
+          "type": "int",
+          "value": -5
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "image": "../assets/常用机关/GazeEye-idle-24x16.png",
+      "imagewidth": 26,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "GazeEye"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 24
+        },
+        {
+          "name": "body_left_offset",
+          "type": "int",
+          "value": -1
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "image": "../assets/常用机关/HeavyAnchor-idle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "HeavyAnchor"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "image": "../assets/常用机关/HoldoutGate-idle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "HoldoutGate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "image": "../assets/常用机关/KeyChest-idle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "KeyChest"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "image": "../assets/常用机关/KeyDoor-idle-16x48.png",
+      "imagewidth": 16,
+      "imageheight": 53,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "KeyDoor"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 48
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "image": "../assets/常用机关/LoosePlug-idle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "LoosePlug"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "image": "../assets/常用机关/Orange-idle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Orange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "image": "../assets/常用机关/PurpleCandle-idle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "PurpleCandle"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "image": "../assets/常用机关/RollingUrchin-idle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "RollingUrchin"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "image": "../assets/常用机关/Salt-idle-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Salt"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "image": "../assets/常用机关/ShyGate-idle-16x48.png",
+      "imagewidth": 16,
+      "imageheight": 53,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ShyGate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 48
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "image": "../assets/常用机关/SpecialOrange-1-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "SpecialOrange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "1"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "image": "../assets/常用机关/SpecialOrange-10-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "SpecialOrange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "10"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "image": "../assets/常用机关/SpecialOrange-11-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "SpecialOrange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "11"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "image": "../assets/常用机关/SpecialOrange-12-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "SpecialOrange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "12"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "image": "../assets/常用机关/SpecialOrange-2-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "SpecialOrange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "2"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "image": "../assets/常用机关/SpecialOrange-3-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "SpecialOrange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "3"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "image": "../assets/常用机关/SpecialOrange-4-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "SpecialOrange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "4"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "image": "../assets/常用机关/SpecialOrange-5-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "SpecialOrange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "5"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "image": "../assets/常用机关/SpecialOrange-6-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "SpecialOrange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "6"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "image": "../assets/常用机关/SpecialOrange-7-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "SpecialOrange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "7"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "image": "../assets/常用机关/SpecialOrange-8-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "SpecialOrange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "8"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "image": "../assets/常用机关/SpecialOrange-9-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "SpecialOrange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "9"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "image": "../assets/常用机关/Spike-down-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "down"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "image": "../assets/常用机关/Spike-left-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "left"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "image": "../assets/常用机关/Spike-right-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "right"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "image": "../assets/常用机关/Spike-up-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "up"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "image": "../assets/常用机关/Spirit-octopus-16x16.png",
+      "imagewidth": 31,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spirit"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "octopus"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_left_offset",
+          "type": "int",
+          "value": -7
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "image": "../assets/常用机关/Spirit-puffer-16x16.png",
+      "imagewidth": 29,
+      "imageheight": 25,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spirit"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "puffer"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_left_offset",
+          "type": "int",
+          "value": -8
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "image": "../assets/常用机关/Spirit-shrimp-16x16.png",
+      "imagewidth": 31,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spirit"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "shrimp"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_left_offset",
+          "type": "int",
+          "value": -7
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "image": "../assets/常用机关/ToggleBlock-0-16x48.png",
+      "imagewidth": 16,
+      "imageheight": 53,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "0"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 48
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "image": "../assets/常用机关/ToggleBlock-0-16x64.png",
+      "imagewidth": 16,
+      "imageheight": 69,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "0"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 64
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "image": "../assets/常用机关/ToggleBlock-0-32x16.png",
+      "imagewidth": 32,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "0"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "image": "../assets/常用机关/ToggleBlock-0-64x16.png",
+      "imagewidth": 64,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "0"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "image": "../assets/常用机关/ToggleBlock-1-16x48.png",
+      "imagewidth": 16,
+      "imageheight": 53,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "1"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 48
+        }
+      ]
+    },
+    {
+      "id": 133,
+      "image": "../assets/常用机关/ToggleBlock-1-16x64.png",
+      "imagewidth": 16,
+      "imageheight": 69,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "1"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 64
+        }
+      ]
+    },
+    {
+      "id": 134,
+      "image": "../assets/常用机关/ToggleBlock-1-32x16.png",
+      "imagewidth": 32,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "1"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 135,
+      "image": "../assets/常用机关/ToggleBlock-1-64x16.png",
+      "imagewidth": 64,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "1"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 136,
+      "image": "../assets/常用机关/ToggleSwitch-touch-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleSwitch"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "touch"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 137,
+      "image": "../assets/常用机关/Act2Platform-cyan-80x5.png",
+      "imagewidth": 80,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "cyan"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 5.0
+        }
+      ]
+    },
+    {
+      "id": 138,
+      "image": "../assets/常用机关/Act2Platform-orange-80x5.png",
+      "imagewidth": 80,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "orange"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 5.0
+        }
+      ]
+    },
+    {
+      "id": 139,
+      "image": "../assets/常用机关/Act2Platform-red-80x5.png",
+      "imagewidth": 80,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "red"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 5.0
+        }
+      ]
+    },
+    {
+      "id": 140,
+      "image": "../assets/常用机关/Act2Platform-violet-80x5.png",
+      "imagewidth": 80,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "violet"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 5.0
+        }
+      ]
+    },
+    {
+      "id": 141,
+      "image": "../assets/常用机关/Crate-hard_rough-32x32.png",
+      "imagewidth": 32,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Crate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "hard_rough"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 142,
+      "image": "../assets/常用机关/Crate-hard_rough-32x64.png",
+      "imagewidth": 32,
+      "imageheight": 69,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Crate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "hard_rough"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 64
+        }
+      ]
+    },
+    {
+      "id": 143,
+      "image": "../assets/常用机关/Crate-soft_rough-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Crate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "soft_rough"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 144,
+      "image": "../assets/常用机关/Crate-soft_rough-32x64.png",
+      "imagewidth": 32,
+      "imageheight": 69,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Crate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "soft_rough"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 64
+        }
+      ]
+    },
+    {
+      "id": 145,
+      "image": "../assets/常用机关/Crate-soft_smooth-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Crate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "soft_smooth"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 146,
+      "image": "../assets/常用机关/Crate-soft_smooth-32x32.png",
+      "imagewidth": 32,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Crate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "soft_smooth"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": 147,
+      "image": "../assets/常用机关/Plate-echo-16x2.png",
+      "imagewidth": 16,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 148,
+      "image": "../assets/常用机关/Plate-echo-32x2.png",
+      "imagewidth": 32,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 149,
+      "image": "../assets/常用机关/Plate-echo-32x4.png",
+      "imagewidth": 32,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": 150,
+      "image": "../assets/常用机关/Plate-echo-40x4.png",
+      "imagewidth": 40,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": 151,
+      "image": "../assets/常用机关/Plate-echo-48x2.png",
+      "imagewidth": 48,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 152,
+      "image": "../assets/常用机关/Plate-linked-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 153,
+      "image": "../assets/常用机关/Plate-linked-32x4.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": 154,
+      "image": "../assets/常用机关/Plate-linked_echo-16x2.png",
+      "imagewidth": 16,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked_echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 155,
+      "image": "../assets/常用机关/Plate-linked_echo-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked_echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 156,
+      "image": "../assets/常用机关/Plate-linked_echo-32x2.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked_echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 157,
+      "image": "../assets/常用机关/Plate-linked_echo-40x4.png",
+      "imagewidth": 40,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked_echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": 158,
+      "image": "../assets/常用机关/Plate-linked_echo-48x2.png",
+      "imagewidth": 48,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked_echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 159,
+      "image": "../assets/常用机关/Plate-plain-16x2.png",
+      "imagewidth": 16,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "plain"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 160,
+      "image": "../assets/常用机关/Plate-plain-32x2.png",
+      "imagewidth": 32,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "plain"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 161,
+      "image": "../assets/常用机关/Plate-plain-32x4.png",
+      "imagewidth": 32,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "plain"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": 162,
+      "image": "../assets/常用机关/Plate-plain-40x4.png",
+      "imagewidth": 40,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "plain"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": 163,
+      "image": "../assets/常用机关/Plate-plain-48x2.png",
+      "imagewidth": 48,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "plain"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 2
         }
       ]
     }

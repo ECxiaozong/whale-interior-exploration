@@ -8,6 +8,8 @@ from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from tiled_object_geometry import ACT_TINTS, body_geometry, map_bindings, resolve_object
+
 DEFAULT_WORLD = Path(__file__).resolve().parent / "正式关卡/正式大世界.world"
 SIZES = {(32, 18), (64, 18), (96, 18), (32, 36), (64, 36)}
 REWARDS = {"Orange", "SpecialOrange", "ExitDoor", "Altar", "DecorProp", "橘子", "奇异橘子", "出口", "祭坛", "装饰与补充物"}
@@ -140,8 +142,6 @@ def object_cells(obj, layer, tw, th):
     x = obj["x"] + layer.get("offsetx", 0)
     y = obj["y"] + layer.get("offsety", 0)
     w, h = obj["width"], obj["height"]
-    if obj.get("gid"):
-        y -= h
     left, top = math.floor(x / tw), math.floor(y / th)
     right = max(left + 1, math.ceil((x + w) / tw))
     bottom = max(top + 1, math.ceil((y + h) / th))
@@ -175,6 +175,13 @@ def inspect_room(doc, report):
     if not refs:
         report.errors.append("缺少瓦片集引用")
     formal = "正式关卡" in report.path.parts
+    if formal:
+        if "backgroundcolor" in doc:
+            report.errors.append("正式地图应省略 backgroundcolor")
+        tint = ACT_TINTS.get(props.get("act"))
+        terrain = next((layer for layer in doc["layers"] if layer["name"] == "地形墙体"), {})
+        if tint and terrain.get("tintcolor") != tint:
+            report.errors.append(f"地形墙体的 tintcolor 应为 {tint}")
     if formal and refs:
         sources = {ref["source"] for ref in refs}
         if len(sources - {"../../tilesets/常用机关.tsj"}) != 8:
@@ -200,17 +207,11 @@ def inspect_room(doc, report):
     shadows = set()
     entities = layers["机关与实体"]
     rewards, doors, spawns = set(), set(), set()
-    templates = {}
+    bindings = map_bindings(report.path, doc)
     for instance in entities["objects"]:
-        base = {}
-        ref = instance.get("template")
-        if ref:
-            if ref not in templates:
-                templates[ref] = read_json(report.path.parent / ref)["object"]
-            base = templates[ref]
-        obj = {**base, **instance}
-        kind = instance.get("type") or instance.get("class") or base.get("type") or base.get("class")
-        cells = object_cells(obj, entities, tw, th)
+        obj, _, tile = resolve_object(report.path, instance, bindings)
+        kind = obj.get("type") or obj.get("class")
+        cells = object_cells(body_geometry(obj, tile), entities, tw, th)
         if kind in REWARDS:
             rewards.update(cells)
         if kind in ("ExitDoor", "出口"):

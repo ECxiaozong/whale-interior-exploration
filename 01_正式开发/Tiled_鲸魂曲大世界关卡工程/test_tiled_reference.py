@@ -5,6 +5,7 @@ import unittest
 
 from PIL import Image, ImageDraw
 
+import build_tiled_mechanisms as mechanisms
 import render_formal_overview as overview
 from validate_tiled_world import check_open_seam
 
@@ -62,6 +63,29 @@ class TiledReferenceTests(unittest.TestCase):
                 obj = read(template)["object"]
                 self.assertIn(obj.get("class") or obj.get("type"), defined, str(template))
                 self.assertTrue(obj.get("name"), str(template))
+
+    def test_formal_mechanisms_use_native_tiles(self):
+        tiles = mechanisms.read(mechanisms.SHEET)["tiles"]
+        by_sample = {mechanisms.tile_sample(tile): tile for tile in tiles}
+        self.assertEqual([mechanisms.tile_sample(tile) for tile in tiles[:16]], mechanisms.SAMPLES)
+        for room in mechanisms.formal_paths():
+            doc = mechanisms.read(room)
+            self.assertNotIn("backgroundcolor", doc, room.stem)
+            act = mechanisms.properties(doc)["act"]
+            if act in mechanisms.ACT_TINTS:
+                terrain = next(layer for layer in doc["layers"] if layer["name"] == "地形墙体")
+                self.assertEqual(terrain["tintcolor"], mechanisms.ACT_TINTS[act], room.stem)
+            bindings = mechanisms.map_bindings(room, doc)
+            first = next((first for first, path in bindings if path == mechanisms.SHEET), None)
+            for instance, body, sample in mechanisms.room_objects(room, doc):
+                if body.get("type") in ("Spawn", "ExitDoor", "DarkPocket", "Sunbeam", "DesignNote"):
+                    self.assertFalse(instance.get("gid"), (room.stem, instance["id"]))
+                if sample:
+                    tile = by_sample[sample]
+                    self.assertIsNotNone(first, room.stem)
+                    self.assertEqual(instance["gid"], first + tile["id"], (room.stem, instance["id"]))
+                    self.assertEqual((instance["width"], instance["height"]),
+                                     (tile["imagewidth"], tile["imageheight"]))
 
     def test_decoration_reference(self):
         sheet = ROOT.parent / "Godot4_LDtk实时热重载无字主工程/assets/environment/props/extra_props_decor_sheet.json"

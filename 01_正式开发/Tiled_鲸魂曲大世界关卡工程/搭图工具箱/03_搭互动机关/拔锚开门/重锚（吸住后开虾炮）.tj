@@ -5,7 +5,7 @@
     "type": "HeavyAnchor",
     "class": "重锚",
     "width": 16,
-    "height": 16,
+    "height": 21,
     "properties": [
       {
         "name": "channel",
@@ -18,10 +18,10 @@
         "value": false
       }
     ],
-    "gid": 9
+    "gid": 100
   },
   "tileset": {
     "firstgid": 1,
-    "source": "../../../tilesets/NPC与Boss精灵.tsj"
+    "source": "../../../tilesets/常用机关.tsj"
   }
 }

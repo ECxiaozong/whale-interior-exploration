@@ -2,15 +2,15 @@
   "type": "template",
   "tileset": {
     "firstgid": 1,
-    "source": "../../../常用预设模板/补充机关与叙事装饰.tsj"
+    "source": "../../../tilesets/常用机关.tsj"
   },
   "object": {
-    "gid": 2,
+    "gid": 104,
     "name": "弹性骨栓_横插墙面(章鱼可拔)",
     "type": "LoosePlug",
     "class": "弹性骨栓",
     "width": 16,
-    "height": 16,
+    "height": 21,
     "properties": [
       {
         "name": "channel",

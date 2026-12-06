@@ -3,8 +3,8 @@
   "object": {
     "name": "深渊巨眼（注视演出）",
     "type": "深渊巨眼",
-    "width": 16,
-    "height": 16,
+    "width": 60,
+    "height": 32,
     "properties": [
       {
         "name": "radius_px",
@@ -12,10 +12,10 @@
         "value": 64
       }
     ],
-    "gid": 5
+    "gid": 17
   },
   "tileset": {
     "firstgid": 1,
-    "source": "../../../tilesets/NPC与Boss精灵.tsj"
+    "source": "../../../tilesets/常用机关.tsj"
   }
 }

@@ -5,7 +5,7 @@
     "type": "Altar",
     "class": "祭坛",
     "width": 16,
-    "height": 16,
+    "height": 21,
     "properties": [
       {
         "name": "ability",
@@ -18,10 +18,10 @@
         "value": 2
       }
     ],
-    "gid": 8
+    "gid": 24
   },
   "tileset": {
     "firstgid": 1,
-    "source": "../../tilesets/NPC与Boss精灵.tsj"
+    "source": "../../tilesets/常用机关.tsj"
   }
 }

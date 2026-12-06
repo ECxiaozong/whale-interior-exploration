@@ -12,11 +12,6 @@
         "type": "string",
         "value": "start"
       }
-    ],
-    "gid": 1
-  },
-  "tileset": {
-    "firstgid": 1,
-    "source": "../../tilesets/主角与形态参考.tsj"
+    ]
   }
 }

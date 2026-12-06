@@ -8,6 +8,8 @@ from pathlib import Path
 
 from PIL import Image, ImageColor, ImageDraw, ImageFont, PngImagePlugin
 
+from tiled_object_geometry import body_geometry, map_bindings, resolve_object
+
 DEFAULT_WORLD = Path(__file__).resolve().parent / "正式关卡/正式大世界.world"
 FONT = "/System/Library/Fonts/STHeiti Medium.ttc"
 CELL = 6
@@ -77,16 +79,13 @@ def load_room(world_dir, entry):
     fake = [bool(gid) for gid in layers.get("伪装假墙", {}).get("data", [0] * (w * h))]
     markers, doors, spawns = [], [], {}
     layer = layers["机关与实体"]
-    for obj in layer["objects"]:
-        base = {}
-        if "template" in obj:
-            base = read_json(path.parent / obj["template"])["object"]
-        props = properties(base) | properties(obj)
-        obj = base | obj
+    bindings = map_bindings(path, doc)
+    for instance in layer["objects"]:
+        obj, props, tile = resolve_object(path, instance, bindings)
         kind = obj.get("type") or obj.get("class")
-        half_height = obj.get("height", 0) / 2
-        x = obj["x"] + layer.get("offsetx", 0) + obj.get("width", 0) / 2
-        y = obj["y"] + layer.get("offsety", 0) + (-half_height if obj.get("gid") else half_height)
+        body = body_geometry(obj, tile)
+        x = body["x"] + layer.get("offsetx", 0) + body["width"] / 2
+        y = body["y"] + layer.get("offsety", 0) + body["height"] / 2
         pos = (min(w * CELL - 1, max(0, int(x * CELL / tw))),
                min(h * CELL - 1, max(0, int(y * CELL / th))))
         if kind in MARKERS:

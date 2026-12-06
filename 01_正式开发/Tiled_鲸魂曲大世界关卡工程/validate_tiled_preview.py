@@ -13,6 +13,7 @@ from PIL import Image, ImageChops
 
 import build_tiled_mechanisms as mechanisms
 import build_tiled_world as build
+from tiled_object_geometry import body_geometry
 
 
 ENGINE = build.HERE.parent / "Godot4_LDtk实时热重载无字主工程"
@@ -37,6 +38,19 @@ def rgba(path):
 
 def match_image(a, b, description):
     require(a.size == b.size and a.tobytes() == b.tobytes(), description)
+
+
+def match_mechanism_image(saved, captured, description):
+    # GPU readback quantizes premultiplied colors. Compare their visible result in Tiled.
+    require(saved.size == captured.size, description)
+    alpha_diff = ImageChops.difference(saved.getchannel("A"), captured.getchannel("A"))
+    require(alpha_diff.getextrema()[1] <= 1, description)
+    for tint in ((25, 28, 35, 255), (255, 255, 255, 255)):
+        backdrop = Image.new("RGBA", saved.size, tint)
+        before = Image.alpha_composite(backdrop, saved).convert("RGB")
+        after = Image.alpha_composite(backdrop, captured).convert("RGB")
+        diff = ImageChops.difference(before, after)
+        require(max(high for _, high in diff.getextrema()) <= 2, description)
 
 
 def render(rasterizer, source, target):
@@ -108,8 +122,7 @@ def check_mechanisms(tiled, rasterizer, godot, scratch):
         x, y = 64 * (index % 4), 96 * (1 + index // 4)
         tile = tiles[template["object"]["gid"]]
         image = rgba(mechanisms.SHEET.parent / tile["image"])
-        height = next(prop["value"] for prop in tile["properties"] if prop["name"] == "body_height")
-        templates.append((tile, image, x, y, height))
+        templates.append((tile, image, x, y))
         objects.append(dict(id=index + 2, x=x, y=y, template=os.path.relpath(path, scratch)))
     width, height = 16, 6 * ((len(templates) + 3) // 4) + 1
     fixture = scratch / "拖入模板.tmj"
@@ -128,7 +141,7 @@ def check_mechanisms(tiled, rasterizer, godot, scratch):
     stamps = scratch / "机关画布.png"
     run([rasterizer, "--no-smoothing", "--hide-object", "起点", saved, stamps])
     rendered = rgba(stamps)
-    for tile, image, x, y, _ in templates:
+    for tile, image, x, y in templates:
         top = y + sheet["tileoffset"]["y"] - image.height
         actual = rendered.crop((x, top, x + image.width, top + image.height))
         background = Image.new("RGBA", image.size, (25, 28, 35, 255))
@@ -143,12 +156,8 @@ def check_mechanisms(tiled, rasterizer, godot, scratch):
     count = 0
     for entry in world["maps"]:
         original = formal / entry["fileName"]
-        room = build.read(original)
-        entities = next(layer["objects"] for layer in room["layers"] if layer["name"] == "机关与实体")
-        supported = 0
-        for obj in entities:
-            base = build.read(original.parent / obj["template"])["object"] if obj.get("template") else None
-            supported += mechanisms.template_sample(obj, base) is not None
+        supported = sum(sample is not None for _, _, sample in
+                        mechanisms.room_objects(original, build.read(original)))
         if not supported:
             entry["fileName"] = os.path.relpath(original, scratch)
             continue
@@ -162,8 +171,11 @@ def check_mechanisms(tiled, rasterizer, godot, scratch):
     template_world = scratch / "机关模板.world"
     build.write(template_world, dict(maps=[
         dict(fileName=saved.name, x=0, y=0, width=width * 16, height=height * 16)]))
-    expected = [dict(x=x + tile["imagewidth"] * 0.5, y=y - h * 0.5, h=h)
-                for tile, _, x, y, h in templates]
+    expected = []
+    for tile, image, x, y in templates:
+        body = body_geometry(dict(x=x, y=y, width=image.width, height=image.height, gid=1), tile)
+        expected.append(dict(x=body["x"] + body["width"] * 0.5, y=body["y"] + body["height"] * 0.5,
+                             w=body["width"], h=body["height"]))
     spec = scratch / "expected.json"
     build.write(spec, expected)
     probe = scratch / "verify_mechanisms.gd"
@@ -188,7 +200,7 @@ func _initialize() -> void:
 	var samples := entities(fixtures.mechanisms)
 	for i in expected.size():
 		var sample: Dictionary = samples[i + 1]
-		if sample.px != [expected[i].x, expected[i].y] or not is_equal_approx(sample.height, expected[i].h):
+		if sample.px != [expected[i].x, expected[i].y] or sample.width != expected[i].w or sample.height != expected[i].h:
 			push_error("模板落点或触发区不一致 " + sample.__identifier)
 			quit(1)
 			return
@@ -233,7 +245,7 @@ def main():
         regenerated = mechanisms.build(args.godot, scratch)
         for tile in regenerated:
             source = (mechanisms.SHEET.parent / tile["image"]).resolve()
-            match_image(rgba(source), rgba(scratch / source.relative_to(build.HERE)),
+            match_mechanism_image(rgba(source), rgba(scratch / source.relative_to(build.HERE)),
                         source.name+"应同步为 Godot 导出的像素")
         template_count, object_count = check_mechanisms(args.tiled, rasterizer, args.godot, scratch)
         print(f"原房间画布：{template_count} 个模板的贴图与落点一致，{object_count} 个已有机关的游戏数据一致")

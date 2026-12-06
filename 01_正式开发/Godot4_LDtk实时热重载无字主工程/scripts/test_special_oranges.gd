@@ -145,7 +145,11 @@ func run() -> void:
 	if FileAccess.file_exists(slot):
 		check(DirAccess.remove_absolute(slot) == OK, "清理测试存档")
 	root.get_node("AudioManager").stop_all()
+	# 音频线程按真实时间释放连续拾取时排队的音效。
+	var drained := Time.get_ticks_msec() + 600
 	await create_timer(0.2, true, false, true).timeout
+	while Time.get_ticks_msec() < drained:
+		await process_frame
 	check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphans, "孤儿节点数恢复基线")
 	if failures == 0:
 		print("SPECIAL_ORANGES_ALL_PASS")

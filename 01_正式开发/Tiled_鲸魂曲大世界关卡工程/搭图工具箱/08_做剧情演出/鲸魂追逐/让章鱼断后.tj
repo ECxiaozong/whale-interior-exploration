@@ -4,7 +4,7 @@
     "name": "让章鱼断后",
     "type": "断后门",
     "width": 16,
-    "height": 16,
+    "height": 21,
     "properties": [
       {
         "name": "animal",
@@ -12,10 +12,10 @@
         "value": "octopus"
       }
     ],
-    "gid": 10
+    "gid": 101
   },
   "tileset": {
     "firstgid": 1,
-    "source": "../../../tilesets/NPC与Boss精灵.tsj"
+    "source": "../../../tilesets/常用机关.tsj"
   }
 }

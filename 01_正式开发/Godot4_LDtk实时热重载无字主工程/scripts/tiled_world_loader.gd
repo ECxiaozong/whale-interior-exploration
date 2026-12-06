@@ -12,7 +12,8 @@ const ENTITY_CLASSES := {
 	"装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
 	"发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
 	"凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
-	"交替开关": "ToggleSwitch", "交替方块": "ToggleBlock",
+	"交替开关": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
+	"鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
 	"滚动海胆": "RollingUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
 	"设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
 	"钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor"
@@ -152,7 +153,7 @@ func tile_defaults(gid: int, binding: Dictionary) -> Dictionary:
 				"height": tile.get("imageheight", doc.get("tileheight")),
 				"class": tile.get("type") if tile.get("type") else tile.get("class")}
 			if binding.path.get_file() == MECHANISM_TILESET:
-				defaults["body_height"] = properties(tile.get("properties")).get("body_height")
+				defaults["body"] = properties(tile.get("properties"))
 			return defaults
 	if doc.has("image") and integer(doc.get("tilecount")) and local_id < doc.tilecount:
 		return {"width": doc.get("tilewidth"), "height": doc.get("tileheight")}
@@ -203,12 +204,28 @@ func expand_object(instance: Dictionary, cached: Dictionary) -> Dictionary:
 				if not (obj.get("type") or obj.get("class")):
 					obj["class"] = defaults.get("class")
 				if mechanism:
-					var body_height: Variant = defaults.get("body_height")
+					var body: Dictionary = defaults.get("body", {})
+					var art_width: Variant = defaults.get("width")
 					var art_height: Variant = defaults.get("height")
-					if not positive_dimension(body_height) or not positive_dimension(art_height) or not positive_dimension(obj.height):
+					var body_width: Variant = body.get("body_width", art_width)
+					var body_height: Variant = body.get("body_height")
+					if not positive_dimension(body_width) or not positive_dimension(body_height) or not positive_dimension(art_width) or not positive_dimension(art_height):
 						return {}
-					# The common tile offset keeps the body's bottom on the native placement anchor.
-					obj.height = float(obj.height) * (float(body_height) / float(art_height))
+					if not positive_dimension(obj.width) or not positive_dimension(obj.height):
+						return {}
+					var left: Variant = body.get("body_left_offset", 0)
+					var bottom: Variant = body.get("body_bottom_offset", 0)
+					if not integer(left) or not integer(bottom):
+						return {}
+					var sx := float(obj.width) / float(art_width)
+					var sy := float(obj.height) / float(art_height)
+					# The PNG may extend past the trigger rectangle on either axis.
+					if left != 0 and (obj.get("x") is float or obj.get("x") is int):
+						obj.x -= left * sx
+					if bottom != 0 and (obj.get("y") is float or obj.get("y") is int):
+						obj.y -= bottom * sy
+					obj.width = body_width * sx
+					obj.height = body_height * sy
 	return obj
 
 func convert_entities(objects: Variant, cached: Dictionary) -> Array:

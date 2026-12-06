@@ -25,7 +25,7 @@ const PRESETS := {
 		"backdrop": Color(0.44, 0.60, 0.66, 1.0)
 	},
 	"act_2": {
-		"flora": Color("#5ce06c"),
+		"flora": Color("#a7ef73"),
 		"ambient": Color(0.40, 0.48, 0.42, 1.0), "fog": Color("#06140a"),
 		"backdrop": Color(0.56, 0.68, 0.56, 1.0)
 	},

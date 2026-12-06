@@ -20,4 +20,21 @@ const saved = format.read(output)
 const reloaded = saved.layers.find(candidate => candidate.name === layer.name)
 if (JSON.stringify(snapshot(reloaded)) !== after)
     throw new Error("Saving and reopening the room changed the objects")
+// Exercise changes after save/reopen so the saved fixture still represents the source room.
+const cases = {
+    Gate: ["momentary", value => !value],
+    ToggleBlock: ["phase", value => 1 - Number(value ?? 0)],
+    Spike: ["direction", value => value === "up" ? "down" : "up"],
+    SpecialOrange: ["variant", value => Number(value) === 12 ? 1 : 12],
+}
+for (const [kind, [field, change]] of Object.entries(cases)) {
+    const object = reloaded.objects.find(obj => obj.tile?.property("mechanism_kind") === kind &&
+        (kind !== "Gate" || !obj.resolvedProperty("momentary")))
+    if (!object)
+        continue
+    const old = object.tile.id
+    object.setProperty(field, change(object.resolvedProperty(field)))
+    if (refreshMechanismArt(saved, reference) !== 1 || object.tile.id === old)
+        throw new Error(`Updating ${kind}.${field} did not select a new tile`)
+}
 tiled.log("TILED_MECHANISM_CANVAS_PASS")

@@ -4,8 +4,8 @@
     "name": "手枪虾灵（演出）",
     "type": "Spirit",
     "class": "动物灵",
-    "width": 16,
-    "height": 16,
+    "width": 31,
+    "height": 29,
     "properties": [
       {
         "name": "animal",
@@ -18,10 +18,10 @@
         "value": false
       }
     ],
-    "gid": 1
+    "gid": 128
   },
   "tileset": {
     "firstgid": 1,
-    "source": "../../../tilesets/NPC与Boss精灵.tsj"
+    "source": "../../../tilesets/常用机关.tsj"
   }
 }

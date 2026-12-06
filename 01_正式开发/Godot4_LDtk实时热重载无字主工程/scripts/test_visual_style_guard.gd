@@ -70,6 +70,7 @@ func run() -> void:
 	await ticks(4)
 
 	var room = game.room
+	check(room.grid.terrain.material == null, "第一幕前景砖须沿用原始材质")
 	var core := room.grid.get_node_or_null("CavernCoreShade") as Sprite2D
 	check(core != null and core.texture != null, "A1_01 缺少有机岩深阴影层 CavernCoreShade")
 	if core != null and core.texture != null:
@@ -101,6 +102,25 @@ func run() -> void:
 		game.player.position = dp.global_position + Vector2(0, 4)
 		await ticks(24)
 		check(plt != null and plt.enabled and plt.energy >= 0.85, "进入暗室后应由 PointLight2D 柔和照亮 (energy=%.2f)" % (plt.energy if plt != null else -1.0))
+
+	# 胃穹同时有单向骨台、脆岩和柔肉，验证前景色板随房间加载。
+	game.enter("A2_02", "start")
+	await ticks(4)
+	var grid: Node2D = game.room.grid
+	var bone_palette := grid.terrain.material as ShaderMaterial
+	check(bone_palette != null and bone_palette.get_shader_parameter("seam") == Color("#081612"),
+		"胃袋前景须应用酸蚀幽绿砖缝色")
+	for entry in [["one_way", "OneWayPlank"], ["brittle_rock", "BrittleCrack"]]:
+		var sprites := get_nodes_in_group(entry[0])
+		check(not sprites.is_empty(), "A2_02 缺少 %s" % entry[1])
+		for body in sprites:
+			var art := body.get_node_or_null(entry[1]) as Sprite2D
+			check(art != null and art.material == bone_palette, "%s 须与地形共用胃袋色板" % entry[1])
+	var stomach_core := grid.get_node_or_null("CavernCoreShade") as Sprite2D
+	check(stomach_core != null and stomach_core.texture.get_image().get_pixel(0, 0).to_html(false) == "040d0a",
+		"胃袋岩芯须使用同幕极暗绿")
+	game.enter("A1_01", "start")
+	check(game.room.grid.terrain.material == null, "从胃袋返回口腔时须恢复原始材质")
 
 	game.free()
 	root.get_node("AudioManager").stop_all()

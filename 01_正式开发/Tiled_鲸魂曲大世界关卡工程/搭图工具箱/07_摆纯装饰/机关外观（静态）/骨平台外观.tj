@@ -2,15 +2,15 @@
   "type": "template",
   "tileset": {
     "firstgid": 1,
-    "source": "../../../常用预设模板/补充机关与叙事装饰.tsj"
+    "source": "../../../tilesets/常用机关.tsj"
   },
   "object": {
-    "gid": 6,
+    "gid": 71,
     "name": "骨平台外观",
     "type": "DecorProp",
     "class": "装饰与补充物",
     "width": 16,
-    "height": 16,
+    "height": 21,
     "properties": [
       {
         "name": "sprite",

@@ -8,6 +8,7 @@ var _tufts: Array[Dictionary] = []
 var _barnacles: Array[Dictionary] = []
 var _drip_tips: Array[Vector2] = []
 var _pal: Dictionary = {}
+var preview_time := -1.0
 var _hero: Node2D
 
 func _cell(w: int, h: int, raw: PackedInt32Array, x: int, y: int) -> int:
@@ -248,7 +249,7 @@ func _physics_process(dt: float) -> void:
 func _draw() -> void:
 	if _pal.is_empty():
 		return
-	var t := Time.get_ticks_msec() * 0.001
+	var t := preview_time if preview_time >= 0.0 else Time.get_ticks_msec() * 0.001
 	var outline := Color(0.02, 0.03, 0.05, 0.72)
 
 	# 1. 有机内转角弧形骨肋托

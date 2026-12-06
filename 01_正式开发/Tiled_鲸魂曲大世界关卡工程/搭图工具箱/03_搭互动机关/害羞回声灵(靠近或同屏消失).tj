@@ -7,8 +7,8 @@
     "class": "EchoMimic",
     "x": 0,
     "y": 0,
-    "width": 16,
-    "height": 16,
+    "width": 17,
+    "height": 21,
     "rotation": 0,
     "visible": true,
     "properties": [
@@ -27,6 +27,11 @@
         "type": "bool",
         "value": false
       }
-    ]
+    ],
+    "gid": 94
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/常用机关.tsj"
   }
 }

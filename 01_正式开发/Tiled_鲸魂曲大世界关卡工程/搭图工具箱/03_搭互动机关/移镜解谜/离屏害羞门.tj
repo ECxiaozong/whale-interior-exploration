@@ -8,9 +8,14 @@
     "x": 0,
     "y": 0,
     "width": 16,
-    "height": 48,
+    "height": 53,
     "rotation": 0,
     "visible": true,
-    "properties": []
+    "properties": [],
+    "gid": 109
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
   }
 }

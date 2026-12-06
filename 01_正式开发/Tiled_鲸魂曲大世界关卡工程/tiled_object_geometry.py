@@ -1,0 +1,64 @@
+"""Tiled 对象图与玩法矩形之间的像素坐标换算。"""
+import json
+
+MECHANISM_TILESET = "常用机关.tsj"
+ACT_TINTS = dict(zip(range(2, 7), ("#4dff52", "#a8f0ff", "#ff5e7a", "#c48aff", "#ffd26a")))
+
+
+def properties(obj):
+    return {item["name"]: item["value"] for item in obj.get("properties", [])}
+
+
+def read_object_data(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def body_geometry(obj, tile=None):
+    """Decode into a top-left body rectangle, including scaled legacy tile objects."""
+    x, y, w, h = (obj[key] for key in ("x", "y", "width", "height"))
+    if tile:
+        props = properties(tile)
+        sx, sy = w / tile["imagewidth"], h / tile["imageheight"]
+        x -= props.get("body_left_offset", 0) * sx
+        y -= props.get("body_bottom_offset", 0) * sy
+        w = props.get("body_width", tile["imagewidth"]) * sx
+        h = props["body_height"] * sy
+    return dict(x=x, y=y - h if int(obj.get("gid", 0)) & 0x0fffffff else y, width=w, height=h)
+
+
+def tile_geometry(body, tile):
+    props = properties(tile)
+    sx = body["width"] / props.get("body_width", tile["imagewidth"])
+    sy = body["height"] / props["body_height"]
+    return dict(x=body["x"] + props.get("body_left_offset", 0) * sx,
+                y=body["y"] + body["height"] + props.get("body_bottom_offset", 0) * sy,
+                width=tile["imagewidth"] * sx, height=tile["imageheight"] * sy)
+
+
+def map_bindings(owner, doc):
+    return [(ref.get("firstgid", 1), (owner.parent / ref["source"]).resolve())
+            for ref in doc.get("tilesets") or []]
+
+
+def resolve_object(owner, instance, bindings):
+    base = {}
+    template_binding = []
+    if instance.get("template"):
+        path = owner.parent / instance["template"]
+        template = read_object_data(path)
+        base = template["object"]
+        if "tileset" in template:
+            template_binding = [(template["tileset"]["firstgid"],
+                                 (path.parent / template["tileset"]["source"]).resolve())]
+    obj = base | instance
+    if instance.get("class") and not instance.get("type"):
+        obj["type"] = instance["class"]
+    tile = None
+    gid = int(obj.get("gid", 0)) & 0x0fffffff
+    if gid:
+        sets = bindings if "gid" in instance else template_binding
+        first, path = max((entry for entry in sets if entry[0] <= gid), default=(0, None))
+        if path is not None and path.name == MECHANISM_TILESET:
+            tile = next(t for t in read_object_data(path)["tiles"] if t["id"] == gid - first)
+            obj.setdefault("width", tile["imagewidth"])
+            obj.setdefault("height", tile["imageheight"])
+    return obj, properties(base) | properties(instance), tile

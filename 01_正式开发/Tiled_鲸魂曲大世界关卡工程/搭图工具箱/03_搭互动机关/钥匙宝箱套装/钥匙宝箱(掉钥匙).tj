@@ -8,7 +8,7 @@
     "x": 0,
     "y": 0,
     "width": 16,
-    "height": 16,
+    "height": 21,
     "rotation": 0,
     "visible": true,
     "properties": [
@@ -17,6 +17,11 @@
         "type": "string",
         "value": "key1"
       }
-    ]
+    ],
+    "gid": 102
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
   }
 }

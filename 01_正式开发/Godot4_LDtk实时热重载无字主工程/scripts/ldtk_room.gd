@@ -82,7 +82,7 @@ class AnglerLureNode extends Node2D:
 	var phase := 0.0
 	var bulb: Sprite2D
 
-	func configure(length_px: float, glow_tex: ImageTexture, add_mat: CanvasItemMaterial) -> void:
+	func configure(length_px: float, glow_tex: ImageTexture, add_mat: CanvasItemMaterial, in_stomach: bool) -> void:
 		stalk_px = clampf(length_px, 12.0, 72.0)
 		phase = fmod(position.x * 0.07 + position.y * 0.03, TAU)
 		z_index = 2
@@ -91,13 +91,16 @@ class AnglerLureNode extends Node2D:
 		glow.texture = glow_tex
 		glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		glow.material = add_mat
-		glow.self_modulate = Color(0.45, 1.0, 0.90, 0.62)
+		var glow_color := Atmosphere.STOMACH_LURE_LIGHT if in_stomach else Color(0.45, 1.0, 0.90)
+		glow.self_modulate = Color(glow_color, 0.62)
 		glow.scale = Vector2(36.0, 36.0) / glow_tex.get_size()
 		add_child(glow)
 		bulb = Sprite2D.new()
 		bulb.name = "Art"
 		bulb.texture = BiolumArt.lure_texture()
 		bulb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if in_stomach:
+			bulb.self_modulate = Color("#d5ffac")
 		add_child(bulb)
 		_sync_bulb()
 
@@ -756,7 +759,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 				var tmp := node.get_node_or_null("Glow")
 				if tmp != null:
 					tmp.free()
-			(node as AnglerLureNode).configure(float(f.get("stalk_px", 28.0)), glow_texture, additive_material())
+			(node as AnglerLureNode).configure(
+				float(f.get("stalk_px", 28.0)), glow_texture, additive_material(), int(settings.act) == 2)
 		"Altar":
 			node.add_to_group("altar")
 			var marker := Marker2D.new()
