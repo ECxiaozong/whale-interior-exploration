@@ -1490,6 +1490,57 @@
               "value": "lower_23"
             }
           ]
+        },
+        {
+          "id": 31,
+          "name": "下行密道闸门",
+          "type": "Gate",
+          "x": 400,
+          "y": 262,
+          "width": 32,
+          "height": 10,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "stomach_lower_shortcut_gate"
+            },
+            {
+              "name": "requires_plates",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "下行密道永久压板",
+          "type": "Plate",
+          "x": 357,
+          "y": 264,
+          "width": 14,
+          "height": 8,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "stomach_lower_shortcut_gate"
+            },
+            {
+              "name": "linked_gate_id",
+              "type": "object",
+              "value": 31
+            },
+            {
+              "name": "accepts_echo",
+              "type": "bool",
+              "value": false
+            }
+          ]
         }
       ],
       "opacity": 1,
@@ -2090,7 +2141,7 @@
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 31,
+  "nextobjectid": 33,
   "orientation": "orthogonal",
   "properties": [
     {

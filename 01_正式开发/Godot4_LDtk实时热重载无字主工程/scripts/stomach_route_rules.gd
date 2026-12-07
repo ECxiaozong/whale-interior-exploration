@@ -1,7 +1,10 @@
 extends "stomach_route_effects.gd"
 
 const SHARD_CHANNEL_PREFIX := "A2_95:mirror_shard_"
-const HEART_GATE_CHANNEL := "heart_roof_gate"
+const PERMANENT_SHORTCUT_GATES := {
+	"A2_91": "heart_roof_gate",
+	"A2_93": "stomach_lower_shortcut_gate",
+}
 
 var installed: Node
 var decor: Array[Dictionary] = []
@@ -26,8 +29,8 @@ func _physics_process(dt: float) -> void:
 	super._physics_process(dt)
 	if installed != game.room:
 		installed = game.room
-		if game.current == "A2_91":
-			installed.channel_unlocked.connect(_keep_heart_gate_open)
+		if PERMANENT_SHORTCUT_GATES.has(game.current):
+			installed.channel_unlocked.connect(_keep_shortcut_gate_open)
 		_install_markers()
 	var hero: CharacterBody2D = game.player
 	if settings.get("wall_rebound", false) and hero.is_on_wall() and not hero.is_on_floor() and Input.is_action_just_pressed("wr_jump"):
@@ -49,9 +52,9 @@ func _physics_process(dt: float) -> void:
 				hero._hurt(1, "spike")
 		art.queue_redraw()
 
-func _keep_heart_gate_open(channel: String) -> void:
-	if channel == HEART_GATE_CHANNEL:
-		game.saved_unlocked_channels["A2_91:" + channel] = true
+func _keep_shortcut_gate_open(channel: String) -> void:
+	if channel == PERMANENT_SHORTCUT_GATES.get(game.current, ""):
+		game.saved_unlocked_channels[game.current + ":" + channel] = true
 
 func _install_markers() -> void:
 	for block in installed.by_kind.get("ToggleBlock", []):
