@@ -230,7 +230,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	grid.broken_cells = broken_cells
 	add_child(grid)
 	for layer in data.layerInstances:
-		if layer.__identifier in ["Terrain","Fluids","FakeWall"]:
+		if layer.__identifier in ["Terrain","Fluids","FakeWall","Midground","Trim"]:
 			if settings.get("precise_geometry_art", false):
 				layer = layer.duplicate()
 				layer["visual_only"] = true

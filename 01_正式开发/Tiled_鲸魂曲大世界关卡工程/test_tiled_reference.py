@@ -72,9 +72,11 @@ class TiledReferenceTests(unittest.TestCase):
             doc = mechanisms.read(room)
             self.assertNotIn("backgroundcolor", doc, room.stem)
             act = mechanisms.properties(doc)["act"]
+            has_arch_set = "../../tilesets/鲸腔建筑与中景.tsj" in {r.get("source") for r in doc.get("tilesets", [])}
             if act in mechanisms.ACT_TINTS:
                 terrain = next(layer for layer in doc["layers"] if layer["name"] == "地形墙体")
-                self.assertEqual(terrain["tintcolor"], mechanisms.ACT_TINTS[act], room.stem)
+                if not (has_arch_set and "tintcolor" not in terrain):
+                    self.assertEqual(terrain["tintcolor"], mechanisms.ACT_TINTS[act], room.stem)
             bindings = mechanisms.map_bindings(room, doc)
             first = next((first for first, path in bindings if path == mechanisms.SHEET), None)
             for instance, body, sample in mechanisms.room_objects(room, doc):

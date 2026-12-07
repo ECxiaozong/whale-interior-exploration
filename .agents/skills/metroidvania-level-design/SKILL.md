@@ -36,9 +36,15 @@ description: Design, review, block out, or polish 2D Metroidvania and Animal Wel
 
 1. **规划整幕 / 新区域拓扑** → 读 [05_macro_exploration_and_archetypes.md](references/05_macro_exploration_and_archetypes.md) + [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md) → 执行 **跨屏巨构先行 + L1 宏观网 + `inspect_rooms.py --graph` 拓扑体检**。
 2. **设计新能力获取 / 核心无字谜题** → 读 [02_three_beat_puzzle_and_anti_cheese.md](references/02_three_beat_puzzle_and_anti_cheese.md) + [03_whale_requiem_project_binding.md](references/03_whale_requiem_project_binding.md) → 执行 **灵魂四问 + L2 三段式顿悟 + L3 反偷鸡证明 + L5 纯按键回放**。
-3. **新建 / 微调单个普通房间** → 读 [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md)（单屏分舱、立柱分栏与有机×几何对撞）+ [03_whale_requiem_project_binding.md](references/03_whale_requiem_project_binding.md) → 执行 **灵魂四问 + L3 跳跃标尺 + [render_rooms.py](scripts/render_rooms.py) 导出实机 PNG 审图**。
-4. **评审 / 诊断现有房间（「看看这几间房怎么样」）** → **必先运行** [inspect_rooms.py](scripts/inspect_rooms.py) 导出剖面、真拓扑与分舱节律，**并运行** [render_rooms.py](scripts/render_rooms.py) 导出实机 PNG 并用多模态 `read_file` 亲眼看图 → 读 [04_level_smells_and_critique_rubric.md](references/04_level_smells_and_critique_rubric.md) 与 [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md) 开刀。
-5. **场景造景 / 光影与隐藏区打磨** → 读 [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md) + [01_genre_masters_and_interviews.md](references/01_genre_masters_and_interviews.md) → 执行 **L4 建筑×自然张力、负空间生态与 `render_rooms.py` 实机渲染图盲审**。
+3. **新建 / 微调单个普通房间** → 读 [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md)（复式多舱、立柱分栏与 `dress_room.py` 语义精装）+ [03_whale_requiem_project_binding.md](references/03_whale_requiem_project_binding.md) → 严格按下方 **「单房四步硬门禁流水线」** 执行（复式多舱雕刻 → `dress_room.py` 分区精装 → `render_rooms.py` 双遍看图纠错 → `validate_room_design.py --strict --hard` 零警告通关）。
+4. **评审 / 诊断现有房间（「看看这几间房怎么样」）** → **必先运行** [inspect_rooms.py](scripts/inspect_rooms.py) 导出剖面、真拓扑与 `G01–G16` 硬指标违规清单，**并运行** [render_rooms.py](scripts/render_rooms.py) 导出实机 PNG 用多模态 `read_file` 亲眼看图 → 读 [04_level_smells_and_critique_rubric.md](references/04_level_smells_and_critique_rubric.md) 与 [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md) 开刀。
+5. **场景造景 / 光影与隐藏区打磨** → 参考黄金样板间 `正式关卡/02_第二幕_胃袋/A2_01.tmj` 与 [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md) → 调用 [dress_room.py](scripts/dress_room.py) 生成三层景深（前景多材质+45°洞角 / 中景背景墙 / 远景视差窗）并完成双遍 PNG 盲审与 `--strict --hard` 校验。
+
+### 单房四步硬门禁流水线（所有新建/重修房唯一完成判据）
+1. **复式多舱雕刻（封杀「派大星单洞房」与「无意义空穴」）**：用实心隔层楼板、垂挂中庭岩柱或跨屏借道副舱切分 `32×18` 空间，确保无 `≥96` 格纯空大肚腩（`G01`）、叠层列 `≥35%` 且实岩隔层列 `≥16%`（`G02`）、多栏行 `≥42%`（`G03`）、独立腔室 `≥2` 或内生实岩 `≥14` 格（`G04`），且零墙内死泡/零脆岩空洞/零深 `≥5` 格无回报死胡同（`G06–G08`）。
+2. **语义分区精装（严禁手算 `.tmj` 视觉 GID）**：运行 `python3 <skill目录>/scripts/dress_room.py <房号或.tmj> --auto`（或 `--recipe <分区配方.json>`），确定性生成 `~70% 有机粗骨岩 × ~20% 古神白石砖 × ~10% 沉船木铁梁`、异质单向台、`18%–70%` 占空腔的 `中景背景墙`（带 Bayer 抖动残边与实顶吊链）及零穿帮 `前景修饰` 45° 斜切角（去重图块 `≥28` 种，`G13–G16`）。
+3. **双遍实机看图挑刺（Two-Pass Render Audit）**：运行 `render_rooms.py <房号>` 后用 `read_file` 逐项核查：① 吊链顶端是否锚入实心洞顶；② 45° 斜撑/石拱角是否贴实墙无反弯悬空；③ 中景后壁边缘是否抖动自然无生硬黑方框；④ 是否留出镂空肋窗透出远景视差；⑤ 压板/祭坛/箱子是否严丝合缝贴地。发现任何瑕疵立即修配方并重导第二遍 PNG。
+4. **16 项硬指标门禁通关（不过不准交活）**：运行 `python3 01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_room_design.py --strict --hard <目标.tmj>`，**必须输出 `[PASS]`（0 错误、0 警告）** 方可视为单房完工。
 
 ---
 

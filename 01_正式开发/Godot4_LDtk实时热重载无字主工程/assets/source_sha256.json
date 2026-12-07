@@ -74,6 +74,7 @@
   "assets/environment/props/extra_props_decor_sheet.png": "51107f5bbfcafd136d4e7d6bce4d14472ad36083dbc316d55efb01a4edd5de68",
   "assets/environment/props/props_sheet.json": "ebe568afe6af1a57f93a7769063514d2b1b8de1313316f954300e2c5084bbfff",
   "assets/environment/props/props_sheet.png": "546c68be0824052e198c638bbe445b96a5ad1cbe2ea91ce22e3f9a32ae609e7c",
+  "assets/environment/tilesets/cavern_arch_midground_sheet.png": "6e4a4958a7a64088f85bf9cffd99c65cfd9a9b1fb10ef8705291175ca9869b70",
   "assets/environment/tilesets/fluid_water_acid_sheet.png": "932feacf6a6e7580bbdc3da3d69dd338b7572fd10e06c26c37cf93147b68449d",
   "assets/environment/tilesets/wall_2x2_autotile_sheet.png": "5e15ee7c8b109fada8a5cc0a2866c71b6aaba89d494b492a5e0a95afae4cdef8",
   "assets/environment/tilesets/wall_2x2_tileset.tres": "d1d286de891a786182f5c241d7ac3e9953230dba559c32cf089f948c8445af4b",

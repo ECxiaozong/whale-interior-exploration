@@ -8,6 +8,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from hard_room_metrics import evaluate_hard_metrics
 from tiled_object_geometry import terrain_tint, body_geometry, map_bindings, resolve_object
 
 DEFAULT_WORLD = Path(__file__).resolve().parent / "正式关卡/正式大世界.world"
@@ -22,6 +23,9 @@ class Report:
     rid: str = ""
     area: str = ""
     pixels: tuple = ()
+    act: int = 0
+    chambers: int = 1
+    formal_active_act36: bool = False
     errors: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
 
@@ -148,7 +152,7 @@ def object_cells(obj, layer, tw, th):
     return {(i, j) for j in range(top, bottom) for i in range(left, right)}
 
 
-def inspect_room(doc, report):
+def inspect_room(doc, report, force_hard=False):
     w, h, tw, th = (doc[k] for k in ("width", "height", "tilewidth", "tileheight"))
     if any(type(v) is not int or v <= 0 for v in (w, h, tw, th)):
         raise ValueError("房间或瓦片尺寸无效")
@@ -175,16 +179,17 @@ def inspect_room(doc, report):
     if not refs:
         report.errors.append("缺少瓦片集引用")
     formal = "正式关卡" in report.path.parts
+    sources = {ref["source"] for ref in (refs or [])}
+    has_arch_set = "../../tilesets/鲸腔建筑与中景.tsj" in sources
     if formal:
         if "backgroundcolor" in doc:
             report.errors.append("正式地图应省略 backgroundcolor")
         tint = terrain_tint(props)
         terrain = next((layer for layer in doc["layers"] if layer["name"] == "地形墙体"), {})
-        if tint and terrain.get("tintcolor") != tint:
+        if tint and terrain.get("tintcolor") != tint and not (has_arch_set and "tintcolor" not in terrain):
             report.errors.append(f"地形墙体的 tintcolor 应为 {tint}")
     if formal and refs:
-        sources = {ref["source"] for ref in refs}
-        if len(sources - {"../../tilesets/常用机关.tsj"}) != 8:
+        if len(sources - {"../../tilesets/常用机关.tsj", "../../tilesets/鲸腔建筑与中景.tsj"}) != 8:
             report.errors.append("正式关卡须引用八套基础瓦片集")
     for ref in refs or []:
         source = ref["source"]
@@ -231,6 +236,15 @@ def inspect_room(doc, report):
         for coord in empty_secrets(fake, air, rewards, spawns):
             report.warnings.append(f"K14 假墙 {coord} 附近或墙后缺少回报")
 
+    if report.path.is_file():
+        hard = evaluate_hard_metrics(report.path, doc, force_hard=force_hard)
+        report.errors.extend(hard["errors"])
+        report.act = int(hard["act"]) if isinstance(hard["act"], int) else 0
+        report.chambers = hard["chambers"]
+        report.formal_active_act36 = bool(hard["formal"] and report.act in (3, 4, 5, 6) and not hard["is_stub"])
+        if hard["enforce"]:
+            report.warnings.extend(hard["warnings"])
+
 
 def check_world(path):
     entries = read_json(path)["maps"]
@@ -249,7 +263,7 @@ def check_world(path):
 INPUT_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError)
 
 
-def scan(target):
+def scan(target, force_hard=False):
     target = target.resolve()
     worlds = []
     paths = set()
@@ -282,11 +296,24 @@ def scan(target):
     for path in sorted(paths):
         report = reports[path] = Report(path)
         try:
-            inspect_room(read_json(path), report)
+            inspect_room(read_json(path), report, force_hard=force_hard)
         except INPUT_ERRORS as exc:
             report.errors.append(f"无法解析房间（{exc}）")
         if report.rid:
             ids.setdefault(report.rid, []).append(report)
+    # G05: 整幕多舱借道配额（第 3~6 幕一旦正式房间数 >= 3，全幕须有 >= 35% 房间含 >= 2 个独立空气腔室）
+    by_act = {}
+    for r in reports.values():
+        if r.formal_active_act36:
+            by_act.setdefault(r.act, []).append(r)
+    for act_no, act_reports in by_act.items():
+        if len(act_reports) >= 3:
+            multi = sum(1 for r in act_reports if r.chambers >= 2)
+            if multi / len(act_reports) < 0.35:
+                msg = f"[反派大星整幕硬指标 G05] 第 {act_no} 幕 {len(act_reports)} 间房中仅 {multi} 间含多舱穿插（<35%，须设计跨屏借道上层廊或悬念预览舱）"
+                for r in act_reports:
+                    if r.chambers < 2:
+                        r.warnings.append(msg)
     for rid, group in ids.items():
         if len(group) > 1:
             for report in group:
@@ -313,9 +340,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", nargs="?", type=Path, default=DEFAULT_WORLD, help="房间、目录或 .world")
     parser.add_argument("--strict", action="store_true", help="设计警告也返回非零退出码")
+    parser.add_argument("--hard", action="store_true", help="对任意旧幕房间也强制启用全部 16 项反派大星/空穴/伪谜题/造景硬指标")
     args = parser.parse_args(argv)
     failed = False
-    for report in scan(args.target):
+    for report in scan(args.target, force_hard=args.hard):
         status = "FAIL" if report.errors else "WARN" if report.warnings else "PASS"
         print(f"[{status}] {report.rid or report.path.name}  {report.area}")
         for issue in report.errors:

@@ -50,6 +50,7 @@ def check_decor_slices(sheet):
 
 def static_checks(results):
     sizes={'tilesets/wall_2x2_autotile_sheet.png':(320,160),'tilesets/fluid_water_acid_sheet.png':(80,32),
+           'tilesets/cavern_arch_midground_sheet.png':(320,160),
            'props/props_sheet.png':(256,64),'props/extra_props_decor_sheet.png':(160,96),
            'source/organ_relief.png':(480,192),
            '00_瓦片与视差总览检视图.png':(1920,1080)}

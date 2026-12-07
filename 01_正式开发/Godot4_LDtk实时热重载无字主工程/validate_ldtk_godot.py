@@ -424,7 +424,7 @@ def check_tiled_world(path, required_rooms=()):
     world = read(path)
     entries = world["maps"]
     require(isinstance(entries, list) and entries, f"{path}: missing maps")
-    by_name = {"地形墙体": "Terrain", "流体与风道": "Fluids", "机关与实体": "Entities", "伪装假墙": "FakeWall"}
+    by_name = {"地形墙体": "Terrain", "流体与风道": "Fluids", "机关与实体": "Entities", "伪装假墙": "FakeWall", "中景背景墙": "Midground", "前景修饰": "Trim"}
     entity_classes = {
         "出生点": "Spawn", "出口": "ExitDoor", "骨箱": "Crate", "压力板": "Plate", "闸门": "Gate",
         "盐块": "Salt", "酸液浮台": "AcidRaft", "橘子": "Orange", "奇异橘子": "SpecialOrange", "祭坛": "Altar", "尖刺": "Spike",
@@ -461,7 +461,7 @@ def check_tiled_world(path, required_rooms=()):
         require(all(type(value) is int for value in (w, h, entry["x"], entry["y"])) and w > 0 and h > 0 and
                 room["tilewidth"] == room["tileheight"] == 16 and
                 (entry["width"], entry["height"]) == (w * 16, h * 16), f"{rel}: room dimensions")
-        gids = {"Terrain": {0}, "Fluids": {0}}
+        gids = {"Terrain": {0}, "Fluids": {0}, "Arch": {0}}
         map_sets = {}
         for ref in room["tilesets"]:
             first = ref["firstgid"]
@@ -469,13 +469,16 @@ def check_tiled_world(path, required_rooms=()):
             source = relative_source(room_path, ref["source"])
             map_sets[first] = cached_json(cache, source)
             if source not in materials:
-                kinds = {"Terrain": set(), "Fluids": set()}
+                kinds = {"Terrain": set(), "Fluids": set(), "Arch": set()}
                 # Atlases can omit tiles entirely. Image collections can have sparse IDs.
                 tiles = map_sets[first].get("tiles", [])
                 require(isinstance(tiles, list), f"{source}: tiles")
                 for tile in tiles:
                     require(type(tile["id"]) is int and tile["id"] >= 0, f"{source}: tile id")
                     props = tiled_properties(tile)
+                    if "arch_tile" in props:
+                        require(type(props["arch_tile"]) is int and 0 <= props["arch_tile"] < 200, f"{source}: arch_tile")
+                        kinds["Arch"].add(tile["id"])
                     for layer, key, maximum in (("Terrain", "terrain_kind", 8), ("Fluids", "fluid_kind", 6)):
                         if key in props:
                             require(type(props[key]) is int and 1 <= props[key] <= maximum, f"{source}: {key}")
@@ -484,6 +487,8 @@ def check_tiled_world(path, required_rooms=()):
             for layer in gids:
                 gids[layer].update(first + i for i in materials[source][layer])
         gids["FakeWall"] = gids["Terrain"]
+        gids["Midground"] = gids["Arch"]
+        gids["Trim"] = gids["Arch"]
         names, objects, links = set(), {}, []
         spawns[rid] = set()
         for layer in room["layers"]:

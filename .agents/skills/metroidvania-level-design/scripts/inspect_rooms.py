@@ -163,6 +163,18 @@ def parse_room(path: Path, forced_arch: str = "auto") -> dict:
         for x in range(1, w - 3):
             if (x - 1, y) in solid and all((x + k, y) in oneway for k in range(3)) and (x + 3, y) in solid:
                 hints.append(f"[核查 S08] ({x}..{x+2},{y})整口满铺===(确认系刻意单向阀而非双向井死锁)")
+    tiled_dir = find_repo_root() / "01_正式开发/Tiled_鲸魂曲大世界关卡工程"
+    if str(tiled_dir) not in sys.path:
+        sys.path.insert(0, str(tiled_dir))
+    try:
+        from hard_room_metrics import evaluate_hard_metrics
+        hard = evaluate_hard_metrics(path, doc, force_hard=True)
+        for err in hard["errors"]:
+            hints.append(f"[硬错误] {err}")
+        for wrn in hard["warnings"]:
+            hints.append(wrn)
+    except Exception:
+        pass
     return {"rid": rid, "path": path, "w": w, "h": h, "cam": mprops.get("camera_mode", "auto"), "arch": arch,
             "space": space, "pj": pj, "doors": doors, "door_structs": door_structs, "spawns": spawns, "notes": notes,
             "has_candle": bool(flags.get("candles")), "dark": bool(mprops.get("dark_room", False)),
