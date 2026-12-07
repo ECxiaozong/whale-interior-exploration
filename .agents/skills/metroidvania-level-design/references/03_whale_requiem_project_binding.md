@@ -59,8 +59,11 @@
    python3 "01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_room_design.py" --strict
    python3 "01_正式开发/Godot4_LDtk实时热重载无字主工程/validate_ldtk_godot.py" --godot "$HOME/Applications/Godot-4.4.1.app/Contents/MacOS/Godot"
    ```
-3. **第三层 · 游戏实机渲染画面审视（弥补纯文本盲区）**：
-   运行 `python3 "01_正式开发/团队多人协作工具箱/doctor_all.py" --gallery`（或在编辑器内切屏截图），肉眼/多模态核查：**起跳点能否看清目标台、前景装饰是否遮挡刺/拉杆、两个出口在光影上是否易混淆、水面倒影与暗部层次是否清晰**。
+3. **第三层 · 一键导出实机关卡图并亲眼审视（彻底终结纯看 ASCII 盲区）**：
+   ```bash
+   python3 ".agents/skills/metroidvania-level-design/scripts/render_rooms.py" A2_14 A2_17 A2_18 --world-map --out /tmp/wr_room_renders
+   ```
+   一键产出单房 `1024×576` 实机光影+CRT 截图（无桌面/无 Godot 时自动回退 `.tmj/.tsj` 像素直渲）、带中文标题的拼版对照表 `contact_sheet.png` 及空间大地图 `world_map.png`。**必须用 `read_file` 打开导出的 PNG 亲眼检查**：压板/箱子是否悬空错列、垂须灯是否嵌进实心砖、起跳点能否看清目标台、水面倒影与分舱剪影是否清晰。
 4. **第四层 · 纯按键物理试玩双向回放（验证跳跃曲线与防偷鸡）**：
    ```bash
    "$HOME/Applications/Godot-4.4.1.app/Contents/MacOS/Godot" --headless --path "01_正式开发/Godot4_LDtk实时热重载无字主工程" --script res://scripts/test_stomach_loop.gd

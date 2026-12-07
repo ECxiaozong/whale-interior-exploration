@@ -34,11 +34,11 @@ description: Design, review, block out, or polish 2D Metroidvania and Animal Wel
 
 先识别用户当前请求属于哪一类，只加载对应分册与对应层级的动作：
 
-1. **规划整幕 / 新区域拓扑** → 读 [05_macro_exploration_and_archetypes.md](references/05_macro_exploration_and_archetypes.md) + [01_genre_masters_and_interviews.md](references/01_genre_masters_and_interviews.md) → 执行 **L1 宏观网 + L4 情绪节拍 + `inspect_rooms.py --graph` 拓扑体检**。
+1. **规划整幕 / 新区域拓扑** → 读 [05_macro_exploration_and_archetypes.md](references/05_macro_exploration_and_archetypes.md) + [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md) → 执行 **跨屏巨构先行 + L1 宏观网 + `inspect_rooms.py --graph` 拓扑体检**。
 2. **设计新能力获取 / 核心无字谜题** → 读 [02_three_beat_puzzle_and_anti_cheese.md](references/02_three_beat_puzzle_and_anti_cheese.md) + [03_whale_requiem_project_binding.md](references/03_whale_requiem_project_binding.md) → 执行 **灵魂四问 + L2 三段式顿悟 + L3 反偷鸡证明 + L5 纯按键回放**。
-3. **新建 / 微调单个普通房间** → 读 [05_macro_exploration_and_archetypes.md](references/05_macro_exploration_and_archetypes.md)（选定房型原型）+ [03_whale_requiem_project_binding.md](references/03_whale_requiem_project_binding.md) → 执行 **灵魂四问 + L3 跳跃标尺 + 实机画面核对**。
-4. **评审 / 诊断现有房间（「看看这几间房怎么样」）** → **必先运行** [inspect_rooms.py](scripts/inspect_rooms.py) 导出剖面、真拓扑与洪泛可达率 → 读 [04_level_smells_and_critique_rubric.md](references/04_level_smells_and_critique_rubric.md) 按房型开刀。
-5. **场景造景 / 光影与隐藏区打磨** → 读 [01_genre_masters_and_interviews.md](references/01_genre_masters_and_interviews.md) + [03_whale_requiem_project_binding.md](references/03_whale_requiem_project_binding.md) 第三节 → 执行 **L4 负空间生态与实机渲染截图盲审**。
+3. **新建 / 微调单个普通房间** → 读 [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md)（单屏分舱、立柱分栏与有机×几何对撞）+ [03_whale_requiem_project_binding.md](references/03_whale_requiem_project_binding.md) → 执行 **灵魂四问 + L3 跳跃标尺 + [render_rooms.py](scripts/render_rooms.py) 导出实机 PNG 审图**。
+4. **评审 / 诊断现有房间（「看看这几间房怎么样」）** → **必先运行** [inspect_rooms.py](scripts/inspect_rooms.py) 导出剖面、真拓扑与分舱节律，**并运行** [render_rooms.py](scripts/render_rooms.py) 导出实机 PNG 并用多模态 `read_file` 亲眼看图 → 读 [04_level_smells_and_critique_rubric.md](references/04_level_smells_and_critique_rubric.md) 与 [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md) 开刀。
+5. **场景造景 / 光影与隐藏区打磨** → 读 [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md) + [01_genre_masters_and_interviews.md](references/01_genre_masters_and_interviews.md) → 执行 **L4 建筑×自然张力、负空间生态与 `render_rooms.py` 实机渲染图盲审**。
 
 ---
 
@@ -49,7 +49,8 @@ description: Design, review, block out, or polish 2D Metroidvania and Animal Wel
   2. **前置认知**：他进门前手里有什么能力、脑子里装着什么旧习惯或未解之锁？
   3. **房内发现**：他在房内经历了什么操作、意外或情绪转折？
   4. **认知刷新**：离开这间房时，他对世界地图连通关系或自身能力的理解发生了什么改变？
-- **盲审急停**：评审或修改已有 `.tmj` 前，未运行 `python3 <skill目录>/scripts/inspect_rooms.py <目标> --graph` 获取真实拓扑图与可达率，严禁凭脑补点评。
+- **盲审与纯看 ASCII 急停**：评审、新建或重雕 `.tmj` 时，严禁只盯着 ASCII 字符串脑补交差！必先跑 `python3 <skill目录>/scripts/inspect_rooms.py <目标> --graph` 拿客观拓扑，**并跑 `python3 <skill目录>/scripts/render_rooms.py <房号或目录> --world-map --out <输出目录>` 一键导出真实关卡 PNG / 区域拼图，用 `read_file` 亲眼审视画面**（抓出机关悬空、装饰嵌墙、视线遮挡与光影死黑）。
+- **门把手伪谜题急停**：如果你设计的机关「开关/蜡烛就贴在门旁、平地推两步就开、同房机械重复三次同款拨杆、或同一种点烛开门在一幕连塞 ≥3 间」——**立刻停手**，这是弱智跑腿不是谜题！回 `02` 分册按「贪心必败 + 四大真谜题母体」重构。
 - **贴补丁式防偷鸡急停**：当发现谜题可被偷鸡跳过时，优先重构空间高低差与动线结构，而非机械把整间房涂满禁跳材质毁掉构图。
 - **瞬移假测急停**：实机回放测试严禁直接改写角色坐标（`position = ...`），只认纯按键输入。
 
@@ -73,5 +74,5 @@ description: Design, review, block out, or polish 2D Metroidvania and Animal Wel
 任何关卡定稿必须交叉比对**四类互补输入**（单靠 ASCII 看不见遮挡与光影！）：
 1. **真拓扑图分析**（`inspect_rooms.py --graph`：检测环路、单向边、孤岛、断链门）；
 2. **空白连通与平台跳跃可达预检**（`inspect_rooms.py`：区分几何开放率 / 空白网格连通率 / 墙内死腔 / 水酸危险区，并按 L0/L2 跳跃曲线静态排查悬空死高台）；
-3. **游戏实机渲染画面**（导出或截取真实渲染帧，检查视线引导、前景遮挡、明暗对比与水面反射构图）；
+3. **游戏实机渲染画面**（`render_rooms.py <目标> --world-map`：一键导出 1024×576 实机光影/CRT 截图、多房对照图 `contact_sheet.png` 与按 `.world` 坐标无缝拼接的大地图 `world_map.png`，无 Godot 环境自动回退瓦片直渲，并用多模态 `read_file` 亲眼核查压板/灯具贴合度、视线引导、前景遮挡与明暗构图）；
 4. **纯按键物理试玩回放**（引擎无头按键脚本双向验证「偷鸡必败 + 正解丝滑通关」，不通过则回到 L2/L3 重构空间）。

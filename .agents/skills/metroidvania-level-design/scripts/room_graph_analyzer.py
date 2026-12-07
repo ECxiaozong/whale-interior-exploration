@@ -36,6 +36,25 @@ def analyze_space(w: int, h: int, solid: set, fluids: dict, seeds: list) -> dict
     water = sum(1 for c in visited if fluids.get(c) in (1, 6))
     acid = sum(1 for c in visited if fluids.get(c) == 2)
     wind = sum(1 for c in visited if fluids.get(c) in (3, 4, 5))
+
+    # 统计单屏独立腔室数(>=6格)与横向分栏节律(对标 Animal Well 均值3.72腔/屏、行均6.60次交替)
+    c_vis, chambers = set(), 0
+    for y in range(h):
+        for x in range(w):
+            if (x, y) not in solid and (x, y) not in c_vis:
+                sz, dq = 0, deque([(x, y)])
+                c_vis.add((x, y))
+                while dq:
+                    cx, cy = dq.popleft()
+                    sz += 1
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        nx, ny = cx + dx, cy + dy
+                        if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in solid and (nx, ny) not in c_vis:
+                            c_vis.add((nx, ny))
+                            dq.append((nx, ny))
+                if sz >= 6:
+                    chambers += 1
+    row_rhythm = sum(sum(1 for x in range(1, w) if ((x, y) in solid) != ((x - 1, y) in solid)) for y in range(h)) / max(1, h)
     return {
         "geom_open_pct": round(100.0 * geom_open / total, 1),
         "free_conn_pct": round(100.0 * reach / total, 1),
@@ -43,6 +62,8 @@ def analyze_space(w: int, h: int, solid: set, fluids: dict, seeds: list) -> dict
         "water_pct": round(100.0 * water / total, 1),
         "acid_pct": round(100.0 * acid / total, 1),
         "wind_pct": round(100.0 * wind / total, 1),
+        "chambers": chambers,
+        "row_rhythm": round(row_rhythm, 2),
     }
 
 
