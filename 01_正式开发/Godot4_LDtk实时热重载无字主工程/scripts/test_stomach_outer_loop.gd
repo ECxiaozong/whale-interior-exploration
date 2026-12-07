@@ -31,43 +31,62 @@ func climb_west_shaft() -> void:
 		await walk(x, 2)
 	if game.current == "A2_13":
 		await walk(16.4, 2)
-	check(game.current == "A2_14", "沿大腔西井攀上悬骨桥")
-	await walk(13.7, 2)
-	await walk(8.6, 2)
-	await walk(9.1, 2)
+	check(game.current == "A2_14", "沿大腔西井攀上西塔耦合廊")
+	# A2_14 新谜题（一动双效耦合）：借虾炮两拍跃上右岸蓝实台 -> 向左起跳腾空回头向右开虾炮，一枪同时完成反冲左飞与射中东壁水晶凝实左岸橙台！
+	await walk(11.8, 0, 12, 80)
+	await walk(15.2, 2, 42)
+	await walk(18.0, 2, 42)
+	check(absf(hero.position.y / 16.0 - 6.0) < 0.35 and game.room.by_kind.ToggleBlock[0].is_solid
+		and not game.room.by_kind.ToggleBlock[1].is_solid, "起跳前稳站右岸蓝实台、对岸橙台为虚")
+	await recoil_cross_left(13.3)
+	check(not game.room.by_kind.ToggleBlock[0].is_solid and game.room.by_kind.ToggleBlock[1].is_solid
+		and hero.position.x <= 14.1 * 16 and hero.position.y <= 5.2 * 16, "腾空背射一枪两用：后坐力左飞同时远程击中东壁水晶凝实橙台接脚")
+	await walk(9.6, 2, 36)
+	await walk(9.2, 1, 32)
 	if game.current == "A2_14":
-		await walk(9.1, 2)
-	check(game.current == "A2_17", "上井接悬箱秤")
+		await walk(9.2, 2, 36)
+	check(game.current == "A2_17", "登顶进入塔顶悬秤双舱阁")
 
 func release_scale() -> void:
+	# A2_17 新谜题（隔舱一格窄窗落箱）：登左侧肋骨狙击台对准一格窄窗横射碎岩，骨箱落入二楼封闭悬钟秤阁压开东门！
 	await walk(9.2, 2)
-	await walk(15, 1)
-	await walk(17.5, 1)
-	check(game.room.by_kind.Gate[0].visible, "悬箱落下前秤闸关闭")
+	await walk(6.0, 1, 28)
+	await walk(7.0, 1, 28)
+	await walk(9.2, 1, 28)
+	await walk(13.6, 1, 28)
+	await walk(17.4, 1, 28)
+	check(game.room.by_kind.Gate[0].visible, "悬箱落下前东口石闸关闭")
 	await shoot(Vector2.RIGHT)
-	check(game.room.channels.has("a2_crown_scale"), "横射碎岩让悬箱压秤")
-	await walk(22)
-	await walk(26, 1)
+	await ticks(48)
+	check(game.room.channels.has("a2_crown_scale") and not game.room.by_kind.Gate[0].visible, "隔一格窄窗横射碎岩，骨箱落入悬阁压板常开东门")
+	await walk(11.0, 0, 36)
 	await walk(32)
-	check(game.current == "A2_16", "秤闸打开后抵达果龛")
+	check(game.current == "A2_16", "从悬钟秤阁下方三格拱廊东出抵达漆黑盲囊")
 
 func collect_crown_fruit() -> void:
-	await walk(9.45)
-	await walk(9.45, 1)
-	jump_input()
-	await ticks(10)
+	# A2_16 塔冠唯一真漆黑暗室：破左上脆岩取奇异橘子#8，再点亮高悬独烛开启东落井！
+	check(bool(game.room.settings.get("dark_room", false)), "盲囊为塔冠唯一真漆黑暗室")
+	await walk(8.8, 1, 28)
+	await walk(9.6, 1, 28)
+	await walk(9.4, 2, 36)
 	await shoot(Vector2.UP)
-	jump_input()
-	await ticks(16)
-	fire_input(Vector2.DOWN)
-	await ticks(7)
-	await walk(12.5)
-	check(game.saved_special_oranges.has("8"), "破顶取奇异橘子")
-	await walk(9)
-	await walk(18.55)
-	check(game.current == "A2_15", "从果龛落入东塔")
-	await walk(16.6)
-	check(game.current == "A2_13", "东塔落回大腔东井")
+	await walk(10.3, 0, 14)
+	await shoot(Vector2.UP)
+	await walk(8.4, 2, 36)
+	await walk(6.0)
+	check(game.saved_special_oranges.has("8"), "破左上裂岩取得奇异橘子#8")
+	await walk(11.6, 0, 48)
+	await walk(16.8, 2, 36)
+	await shoot(Vector2.UP)
+	check(game.room.channels.has("a2_16_candles"), "暗室枪火点亮高悬独烛打开落井石闸")
+	await walk(13.2, 0, 48)
+	await walk(18.6, 0, 80)
+	check(game.current == "A2_15", "穿过已开石闸从盲囊落入东塔釉壁井")
+	# A2_15 东壁不碎光滑硬壁(S)反冲横掠电水母池回归大腔东井
+	await walk(25.8, 1, 56)
+	await recoil_cross_left(16.4)
+	await walk(16.55, 0, 80)
+	check(game.current == "A2_13", "借东壁光滑釉面强反冲横跃水母池落回大腔东井")
 
 func light_east_bank() -> void:
 	await walk(52.6, 0, 90)
@@ -84,31 +103,39 @@ func light_east_bank() -> void:
 	check(game.current == "A2_22", "从大腔东井下到回水口")
 
 func open_west_shortcut() -> void:
-	# 从归井先上到回升井，但留在中段往东去折瓣房。
+	# 从归井升入双升井下段，轰开脆岩井盖并越过中轴肋骨窗往东去胃褶双舱室。
 	await climb_to_west_shaft()
 	if not check(game.current == "A2_19", "从底层归井升入回升井"):
 		return
-	await walk(9.4, 1)
-	await walk(9.4, 1)
-	await walk(13.6)
-	await walk(17.4)
-	await walk(20.3, 1)
+	await walk(8.8, 1, 24)
+	await shoot(Vector2.UP)
+	await walk(8.5, 2, 36)
+	await walk(12.2, 0, 28)
+	await walk(16.5, 2, 42)
+	await walk(22.0, 1, 36)
+	# 主线已用双板开过同一扇门。清掉此门记录以覆盖首次从西侧抵达的回程杆。
+	var key := "A2_20:a2_west_fold_return"
+	game.saved_unlocked_channels.erase(key)
+	game.temp_unlocked_channels.erase(key)
 	await walk(32)
 	if not check(game.current == "A2_20" and game.room.by_kind.Gate[0].visible, "回升井来路落在西闸外侧"):
 		return
 	await walk(3.7)
-	await walk(1.65)
+	await walk(2.3)
+	check(not game.room.channels.has("a2_west_fold_return"), "走过西闸回程杆不开闸")
+	check(pull_lever("a2_west_fold_return"), "靠近回程杆后拨动")
 	check(game.room.channels.has("a2_west_fold_return"), "只从回升井侧拨开西闸")
 	await walk(19)
 	await solve_folds()
 
 func return_to_stomach() -> void:
-	await walk(10, 1)
-	await walk(10.2, 2)
-	await walk(15.7, 2)
-	await walk(15.8, 2)
-	await walk(16.4, 2)
-	await walk(16.4, 2)
+	await walk(7.8, 1, 24)
+	await walk(7.8, 1, 24)
+	await walk(14.5, 1, 28)
+	await walk(15.8, 2, 36)
+	await walk(15.8, 2, 36)
+	if game.current == "A2_18":
+		await walk(16.2, 2, 36)
 	check(game.current == "A2_09", "从下方认出已打通的主井")
 	await walk(16.4, 2, 90)
 	await shoot(Vector2.UP)

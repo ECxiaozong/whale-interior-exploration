@@ -20,6 +20,13 @@ func push(action: String, frames: int) -> void:
 	Input.action_release(action)
 	await ticks(2)
 
+func set_e(pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_E
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
 func run() -> void:
 	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	var game = load("res://scenes/main.tscn").instantiate()
@@ -36,8 +43,21 @@ func run() -> void:
 	p._respawn_at(back.position + Vector2(16, 8))
 	await ticks(6)
 	await push("wr_left", 12)
+	check(p.position.x < back.position.x and back.phase == 0 and kinds.Gate[0].visible,
+		"穿过回程杆不按 E，闸门保持关闭")
+	p._respawn_at(back.position + Vector2(24, 8))
+	await ticks(6)
+	set_e(true)
+	await ticks(2)
+	await push("wr_left", 12)
+	check(back._in_range and back.phase == 0, "在范围外按住 E 再走近，仍须松开重按")
+	set_e(false)
+	await ticks(2)
+	set_e(true)
 	await ticks(18)
+	set_e(false)
 	check(not kinds.Gate[0].visible and back.phase == 1 and back._light.energy == 0, "回程拉杆单独开门后放平熄灭")
+	check(not back.can_interact(p) and not back.interact_now(p), "已锁定的回程杆无法再次交互")
 	p._respawn_at(Vector2(460,192))
 	await ticks(25)
 	check(not back.trigger_switch() and not kinds.Gate[0].visible, "松开或再次碰触不能关门")
@@ -60,11 +80,14 @@ func run() -> void:
 	p._jump_requested = true
 	await ticks(48)
 	await push("wr_left", 22)
-	check(switch.phase == 0, "杆已向左时再向左推不翻档")
+	check(switch.phase == 0 and p.position.x < switch.position.x, "向左穿过换色杆不按 E 不翻档")
 	p.shrimp_unlocked = true
 	game.room.on_shot(null, switch.position)
 	check(switch.phase == 0, "远程射击不能翻档")
 	await push("wr_right", 16)
+	check(switch.phase == 0 and p.position.x > switch.position.x and switch._in_range, "向右穿过换色杆只显示提示")
+	set_e(true)
+	await ticks(2)
 	check(switch.phase == 1 and not link.down and kinds.Gate[0].visible, "承台先虚化，落箱未触板不开门")
 	for i in 60:
 		if link.down:
@@ -72,11 +95,18 @@ func run() -> void:
 		await physics_frame
 	check(link.down and kinds.Crate[0].position.y >= 134 and kinds.Gate[0].visible, "触板后传光，骨栅暂时保持")
 	await ticks(25)
-	check(not kinds.Gate[0].visible and back.phase == 1 and switch.phase == 1, "光抵达开门，持续触碰不重复拨杆")
-	await push("wr_left", 12)
-	check(switch.phase == 0, "从右往左拨回蓝档")
-	await push("wr_right", 12)
-	check(switch.phase == 1, "反向立即拨回橙档")
+	check(not kinds.Gate[0].visible and back.phase == 1 and switch.phase == 1, "光抵达开门，长按 E 不重复拨杆")
+	set_e(false)
+	await ticks(2)
+	set_e(true)
+	await ticks(2)
+	check(switch.phase == 0, "原地重新按 E 拨回蓝档")
+	set_e(false)
+	await ticks(2)
+	set_e(true)
+	await ticks(2)
+	set_e(false)
+	check(switch.phase == 1, "原地再按 E 拨回橙档")
 	game.enter("A1_06","from_west")
 	game.enter("A1_05","from_east")
 	kinds = game.room.by_kind

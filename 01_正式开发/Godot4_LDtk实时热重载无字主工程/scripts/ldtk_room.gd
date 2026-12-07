@@ -513,6 +513,19 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		phase_rules = preload("res://scripts/phase_corridor.gd").new()
 		phase_rules.setup(self)
 
+static func spike_hitbox(size: Vector2, direction: String) -> Dictionary:
+	var facing := direction.to_lower()
+	if facing in ["left", "right"]:
+		var w := minf(size.x, maxf(6.0, size.x * 0.45))
+		var h := maxf(6.0, size.y - 6.0)
+		var x := (size.x - w) * 0.5
+		return {"size": Vector2(w, h), "offset": Vector2(-x if facing == "right" else x, 0.0)}
+	var w := maxf(6.0, size.x - 6.0)
+	var h := minf(size.y, maxf(6.0, size.y * 0.45))
+	var y := (size.y - h) * 0.5
+	return {"size": Vector2(w, h), "offset": Vector2(0.0, -y if facing == "down" else y)}
+
+
 func make_entity(e: Dictionary, offset: Vector2) -> void:
 	var kind := str(e.__identifier)
 	var f := Loader.fields(e.fieldInstances)
@@ -720,9 +733,16 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	by_kind[kind].append(node)
 	if node is CollisionObject2D and kind not in ["RollingUrchin", "KeyDoor", "EchoMimic"]:
 		var col_size := size
+		var col_offset := Vector2.ZERO
 		if kind in ["Crate", "Salt"]:
 			col_size = _box_bounds(node).size
-		Grid.collision(node,col_size,Vector2.ZERO,kind in ["MirrorBridge","AcidRaft"])
+		elif kind == "Spike":
+			var hitbox := spike_hitbox(size, str(f.direction))
+			col_size = hitbox.size
+			col_offset = hitbox.offset
+		Grid.collision(node, col_size, col_offset, kind in ["MirrorBridge", "AcidRaft"])
+		if kind == "Spike":
+			node.get_child(0).name = "Hitbox"
 		if node is Area2D:
 			node.collision_layer = 32
 			node.collision_mask = 17

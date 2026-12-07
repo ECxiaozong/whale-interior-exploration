@@ -1,0 +1,199 @@
+extends Node
+
+var game: Node
+var last_room: Node
+var elapsed := 0.0
+const MirrorArt := preload("shard_mirror.gd")
+var mirror: Node2D
+var jets: Array[Node2D] = []
+
+func _physics_process(dt: float) -> void:
+	if not is_instance_valid(game) or not is_instance_valid(game.room):
+		return
+	var room: Node = game.room
+	if not is_instance_valid(last_room) or last_room != room:
+		last_room = room
+		elapsed = 0.0
+		_install_room_art(room)
+	elapsed += dt
+	var player: Node = game.player
+	var hull: Rect2 = player.body_rect()
+	for raft in room.by_kind.get("Act2Platform", []):
+		var fields: Dictionary = raft.get_meta("fields")
+		if fields.has("crumble_delay"):
+			_crumble(raft, fields, hull)
+		elif fields.has("bubble_height"):
+			var t := fposmod(elapsed + float(fields.get("phase_offset", 0.0)), float(fields.cycle_seconds)) / float(fields.cycle_seconds)
+			var origin: Vector2 = raft.get_meta("origin")
+			var collision_on := t < 0.88
+			raft.position = origin + Vector2(0, -float(fields.bubble_height) * t / 0.88)
+			raft.visible = collision_on
+			raft.collision_layer = 1 if collision_on else 0
+			_draw_bubble(raft)
+		elif fields.has("lift_height"):
+			var origin: Vector2 = raft.get_meta("origin")
+			var t := elapsed / float(fields.cycle_seconds)
+			raft.position = origin + Vector2(0, -float(fields.lift_height) * (0.5 - 0.5 * cos(TAU * t)))
+		elif fields.has("slide_unlock_channel"):
+			var origin: Vector2 = raft.get_meta("origin")
+			var open: bool = bool(room.channels.get(fields.slide_unlock_channel, false))
+			var offset := Vector2(float(fields.slide_dx), float(fields.slide_dy)) if open else Vector2.ZERO
+			raft.position = raft.position.move_toward(origin + offset, dt * 70.0)
+	for block in room.by_kind.get("ToggleBlock", []):
+		var fields: Dictionary = block.get_meta("fields")
+		if not fields.has("beat_seconds"):
+			continue
+		var expected := int(floor(elapsed / float(fields.beat_seconds))) % 2
+		if int(block.get_meta("preview_beat", -1)) != expected:
+			block.set_meta("preview_beat", expected)
+			block.set_phase(expected, player, [], [])
+		block.modulate = Color("#89cbff") if int(fields.phase) == 0 else Color("#c59dfa")
+	if is_instance_valid(mirror):
+		mirror.queue_redraw()
+	for jet in jets:
+		jet.advance(elapsed,hull,player)
+	for spike in room.by_kind.get("Spike", []):
+		var fields: Dictionary = spike.get_meta("fields")
+		if fields.get("lethal_preview", false):
+			var hitbox: CollisionShape2D = spike.get_node("Hitbox")
+			var size: Vector2 = (hitbox.shape as RectangleShape2D).size
+			if hull.intersects(Rect2(hitbox.global_position - size * 0.5, size)) and player.half_hearts > 0:
+				player._hurt(player.half_hearts, "spike")
+
+func _crumble(raft: Node, fields: Dictionary, hull: Rect2) -> void:
+	var extent: Vector2 = raft.get_meta("size")
+	var surface := Rect2(raft.global_position - extent * 0.5, extent)
+	var started := float(raft.get_meta("crumble_started", -1.0))
+	if started < 0.0:
+		if absf(hull.end.y - surface.position.y) < 3.5 and hull.end.x > surface.position.x and hull.position.x < surface.end.x:
+			raft.set_meta("crumble_started", elapsed)
+		return
+	var age := elapsed - started
+	var delay := float(fields.crumble_delay)
+	var reset_sec := float(fields.get("reset_seconds", 1.8))
+	var solid := age < delay
+	var blocking := hull.intersects(surface.grow(3.0))
+	if not solid and age >= delay + reset_sec and not blocking:
+		raft.remove_meta("crumble_started")
+		raft.set_meta("crumble_reform_flash", 0.22)
+		solid = true
+	raft.collision_layer = 1 if solid else 0
+	raft.visible = true
+	var art: Node2D = raft.get_node_or_null("MechanismArt")
+	var ghost: CrumbleGhost = raft.get_node_or_null("CrumbleGhost")
+	if ghost == null:
+		ghost = CrumbleGhost.new()
+		ghost.name = "CrumbleGhost"
+		ghost.extent = extent
+		raft.add_child(ghost)
+	if art != null:
+		art.visible = solid
+		if not raft.has_meta("crumble_started"):
+			art.position = Vector2.ZERO
+			var flash := maxf(0.0, float(raft.get_meta("crumble_reform_flash", 0.0)) - (1.0 / 60.0))
+			raft.set_meta("crumble_reform_flash", flash)
+			art.modulate = Color.WHITE.lerp(Color(1.25, 1.15, 0.92, 1.0), flash / 0.22) if flash > 0.0 else Color.WHITE
+		else:
+			art.position = Vector2(roundf(sin(age * 55.0)), 0.0)
+			art.modulate = Color(1.0, 0.72, 0.56, 0.78 + 0.22 * cos(age * 32.0))
+	ghost.visible = not solid
+	if not solid:
+		ghost.progress = clampf((age - delay) / maxf(0.05, reset_sec), 0.0, 1.0)
+		ghost.queue_redraw()
+
+class CrumbleGhost extends Node2D:
+	var extent := Vector2(32, 5)
+	var progress := 0.0
+
+	func _draw() -> void:
+		var half := extent * 0.5
+		var left := -roundf(half.x)
+		var top := -roundf(half.y)
+		var w := roundf(extent.x)
+		var h := maxf(3.0, roundf(extent.y))
+		var pulse := 0.45 + 0.35 * progress
+		var rim := Color(0.86, 0.72, 0.54, pulse)
+		# 1:1 像素虚线残影边框 + 中央随复原进度扩展的实心聚拢条
+		var x := left
+		while x < left + w:
+			var seg := minf(3.0, left + w - x)
+			draw_rect(Rect2(x, top, seg, 1.0), rim)
+			draw_rect(Rect2(x, top + h - 1.0, seg, 1.0), rim)
+			x += 5.0
+		draw_rect(Rect2(left, top, 1.0, h), rim)
+		draw_rect(Rect2(left + w - 1.0, top, 1.0, h), rim)
+		var fill_w := roundf((w - 4.0) * progress)
+		if fill_w >= 1.0:
+			var fx := roundf(-fill_w * 0.5)
+			var fill_col := Color(0.95, 0.84, 0.64, 0.28 + 0.48 * progress)
+			draw_rect(Rect2(fx, top + 1.0, fill_w, maxf(1.0, h - 2.0)), fill_col)
+
+
+func _draw_bubble(raft: Node) -> void:
+	if raft.has_node("泡光"):
+		return
+	raft.get_node("MechanismArt").hide()
+	var art := BubbleArt.new()
+	art.name = "泡光"
+	raft.add_child(art)
+
+func _install_room_art(room: Node) -> void:
+	mirror = null
+	jets.clear()
+	for marker in room.by_kind.get("DesignNote", []):
+		var fields: Dictionary = marker.get_meta("fields")
+		if fields.get("preview_jet",false):
+			var jet := JetArt.new()
+			jet.position=marker.position
+			jet.direction=float(fields.jet_direction)
+			jet.distance=float(fields.jet_range)
+			jet.period=float(fields.cycle_seconds)
+			jet.z_index=3
+			room.add_child(jet)
+			jets.append(jet)
+		if not fields.get("preview_mirror", false):
+			continue
+		var art := MirrorArt.new()
+		art.player = game.player
+		art.position = marker.position
+		art.extent = marker.get_meta("size")
+		art.z_index = 1
+		room.add_child(art)
+		mirror = art
+
+class JetArt extends Node2D:
+	var direction := -1.0
+	var distance := 192.0
+	var period := 2.1
+	var phase := 0.0
+	var projectile := -1.0
+	var fired := -1
+	var hit := false
+	func advance(time: float,hull: Rect2,player: Node) -> void:
+		var cycle := int(floor(time/period))
+		if fired != cycle:
+			fired=cycle
+			hit=false
+		phase=fposmod(time,period)
+		projectile=(phase-.55)*210.0
+		if not hit and projectile >= 0.0 and projectile < distance:
+			var point := global_position + Vector2(direction*projectile,0)
+			var query := PhysicsRayQueryParameters2D.create(global_position,point,1)
+			if not get_world_2d().direct_space_state.intersect_ray(query).is_empty():
+				hit=true
+			elif hull.grow(3.0).has_point(point):
+				player._hurt(1,"acid")
+				hit=true
+		queue_redraw()
+	func _draw() -> void:
+		draw_rect(Rect2(-5,-5,10,10),Color("#647263"))
+		draw_rect(Rect2(-4,-2,8,4),Color("#d8fa69") if phase < .55 else Color("#46613f"))
+		if not hit and projectile >= 0.0 and projectile < distance:
+			draw_rect(Rect2(Vector2(direction*projectile-5,-2),Vector2(10,4)),Color("#c6fa5e"))
+
+class BubbleArt extends Node2D:
+	func _draw() -> void:
+		var rim := PackedVector2Array([Vector2(-15,0),Vector2(-12,-5),Vector2(11,-5),Vector2(15,0),Vector2(11,6),Vector2(-11,6),Vector2(-15,0)])
+		draw_colored_polygon(rim, Color("#294c51"))
+		draw_polyline(rim, Color("#9cf9af"), 1.0)
+		draw_line(Vector2(-10,-3),Vector2(-4,-3),Color("#e5ffcc"),1.0)

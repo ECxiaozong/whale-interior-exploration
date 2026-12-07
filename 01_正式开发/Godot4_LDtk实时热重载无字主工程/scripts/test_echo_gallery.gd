@@ -63,6 +63,9 @@ func run() -> void:
 		"直视消散当帧应触发惊散粒子与品红视线")
 	await ticks(18)
 	check(m.in_sight() and m.collision_layer == 0 and m._shy_alpha == 0, "虚框和薄骨架不挡视线")
+	var screen_lever = props.ToggleSwitch[0]
+	check(screen_lever.phase == 0, "走到遮板拉杆旁不改变相位")
+	check(screen_lever.interact_now(p), "靠近遮板拉杆后拨出遮板")
 	await press("wr_right", 11)
 	check(not m.in_sight() and m.collision_layer == 16 and m.position.x > 12 * 16,
 		"实体遮板隔开视线，替身恢复模仿")
@@ -74,6 +77,7 @@ func run() -> void:
 			if flash_on_cover:
 				break
 	check(m._reveal_remaining > 0 and flash_on_cover, "遮板交点须触发现身星光")
+	check(screen_lever.interact_now(p), "靠近遮板拉杆后拨回虚框")
 	await press("wr_left", 11)
 	check(m.in_sight() and m.collision_layer == 0, "反拨后重新躲藏")
 	check(m._reveal_remaining == 0, "遮挡解除时应撤下现身星光")
@@ -94,7 +98,16 @@ func run() -> void:
 	game.enter("A1_06", "from_west")
 	game.enter("A1_05B", "from_east")
 	await ticks(4)
-	await press("wr_left", 37)
+	var back = game.room.by_kind.ToggleSwitch[1]
+	Input.action_press("wr_left")
+	for i in 37:
+		await physics_frame
+		if back.can_interact(p):
+			break
+	Input.action_release("wr_left")
+	check(game.room.by_kind.Gate[0].visible, "走近回程拉杆不会自动开闸")
+	check(back.interact_now(p), "从东口靠近回程拉杆后拨动")
+	await ticks(25)
 	check(not game.room.by_kind.Gate[0].visible, "从未解锁的东口可单向返回")
 	# 回访时关掉遮板，从杆台借虾枪反冲上骨架。正常跳跃必须够不到。
 	game.enter("A1_06", "from_west")
