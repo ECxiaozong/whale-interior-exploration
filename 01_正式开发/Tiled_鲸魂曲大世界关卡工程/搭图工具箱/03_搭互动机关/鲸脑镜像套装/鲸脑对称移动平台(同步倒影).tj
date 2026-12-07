@@ -1,0 +1,37 @@
+{
+  "type": "template",
+  "object": {
+    "name": "鲸脑对称移动平台(同步倒影)",
+    "type": "MirrorBridge",
+    "class": "镜中桥",
+    "width": 32,
+    "height": 16,
+    "properties": [
+      {
+        "name": "width_tiles",
+        "type": "int",
+        "value": 2
+      },
+      {
+        "name": "move_dx",
+        "type": "float",
+        "value": 48.0
+      },
+      {
+        "name": "move_dy",
+        "type": "float",
+        "value": 0.0
+      },
+      {
+        "name": "move_speed",
+        "type": "float",
+        "value": 40.0
+      }
+    ],
+    "gid": 11
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/机关道具.tsj"
+  }
+}

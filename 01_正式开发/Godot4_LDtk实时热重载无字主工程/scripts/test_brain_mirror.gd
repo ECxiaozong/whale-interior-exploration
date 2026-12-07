@@ -1,0 +1,335 @@
+extends SceneTree
+
+const MAIN := preload("res://scenes/main.tscn")
+const FORMAT := preload("res://scripts/world_room_format.gd")
+const SHOWCASE := "../Tiled_鲸魂曲大世界关卡工程/示例/02_机制与知识锁展厅/机制与知识锁展厅.world"
+const AXIS := 144.0
+const W := 32
+const H := 18
+
+var game
+var hero
+var mirror
+var fixture_dir: String
+var failed := false
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool, message: String) -> bool:
+	if not ok:
+		printerr("BRAIN_MIRROR_FAIL ", message)
+		failed = true
+	return ok
+
+func ticks(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+func properties(values: Dictionary) -> Array:
+	var result := []
+	for key in values:
+		result.append({"name": key, "value": values[key]})
+	return result
+
+func entity(id: int, kind: String, center: Vector2, size: Vector2, fields: Dictionary) -> Dictionary:
+	return {"id": id, "type": kind, "x": center.x - size.x * 0.5, "y": center.y - size.y * 0.5,
+		"width": size.x, "height": size.y, "properties": properties(fields)}
+
+func write_json(name: String, value: Dictionary) -> void:
+	var file := FileAccess.open(fixture_dir.path_join(name), FileAccess.WRITE)
+	file.store_string(JSON.stringify(value))
+
+func make_fixture() -> String:
+	fixture_dir = ProjectSettings.globalize_path("user://brain_mirror_probe_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(fixture_dir)
+	write_json("fixture.tsj", {"tiles": [
+		{"id": 0, "properties": properties({"terrain_kind": 1})},
+		{"id": 1, "properties": properties({"fluid_kind": 6})},
+	]})
+	var maps := []
+	for room_id in ["Brain", "Other", "Flag", "NoAxis"]:
+		var index := maps.size()
+		var path: String = room_id + ".tmj"
+		var cells: Array = []
+		cells.resize(W * H)
+		cells.fill(0)
+		var fluids := cells.duplicate()
+		if room_id == "NoAxis":
+			fluids[8 * W + 10] = 2
+		for x in range(W):
+			cells[(H - 1) * W + x] = 1
+		cells[3 * W + 3] = 1
+		var start := Vector2(82, 96) if room_id == "Brain" else Vector2(368, 208)
+		var objects := [entity(1, "Spawn", start, Vector2.ONE * 16, {"spawn_id": "start"})]
+		if room_id == "Brain":
+			objects.append_array([
+				entity(2, "MirrorBridge", Vector2(96, 98.5), Vector2(96, 5), {"width_tiles": 6}),
+				# Authored below the axis with travel on both axes.
+				entity(3, "镜中桥", Vector2(240, 213.5), Vector2(112, 5),
+					{"width_tiles": 7, "move_dx": 48.0, "move_dy": 20.0}),
+				entity(4, "鲸脑翻面拉杆", Vector2(96, 88), Vector2.ONE * 16,
+					{"channel": "flip", "lever_mode": "mirror_flip"}),
+				entity(5, "ToggleSwitch", Vector2(96, 200), Vector2.ONE * 16,
+					{"channel": "flip", "lever_mode": "mirror_flip"}),
+				entity(6, "Spike", Vector2(60, 68), Vector2.ONE * 16, {"direction": "up"}),
+				entity(7, "Crate", Vector2(271, 63), Vector2.ONE * 16, {"channel": "box"}),
+				entity(8, "Crate", Vector2(352, 64), Vector2.ONE * 16, {"channel": "box"}),
+				entity(9, "Act2Solid", Vector2(352, 209), Vector2(48, 12), {"surface": "hard_rough"}),
+				entity(10, "Act2Solid", Vector2(410, 149), Vector2(32, 8), {"surface": "hard_rough"}),
+				entity(11, "Act2Solid", Vector2(469, 147), Vector2(4, 8), {"surface": "hard_rough"}),
+				entity(12, "Crate", Vector2(462, 135), Vector2.ONE * 16, {"channel": "line"}),
+				entity(13, "Act2Solid", Vector2(352, 79), Vector2(48, 12), {"surface": "hard_rough"}),
+			])
+		else:
+			objects.append(entity(7, "Crate", Vector2(208, 264), Vector2.ONE * 16, {"channel": "other"}))
+			if room_id == "NoAxis":
+				objects.append(entity(4, "ToggleSwitch", Vector2(96, 88), Vector2.ONE * 16,
+					{"channel": "flip", "lever_mode": "mirror_flip"}))
+		write_json(path, {"width": W, "height": H, "tilewidth": 16, "tileheight": 16,
+			"tilesets": [{"firstgid": 1, "source": "fixture.tsj"}],
+			"properties": properties({"id": room_id, "act": 5, "bgm_track": "act5_brain",
+				"mirror_y": {"NoAxis": -1, "Flag": 144}.get(room_id, 9), "shader_id": 5,
+				"brain_mirror": room_id in ["Flag", "NoAxis"]}),
+			"layers": [
+				{"name": "地形墙体", "type": "tilelayer", "data": cells},
+				{"name": "流体与风道", "type": "tilelayer", "data": fluids},
+				{"name": "机关与实体", "type": "objectgroup", "objects": objects},
+			]})
+		maps.append({"fileName": path, "x": index * W * 16, "y": 0, "width": W * 16, "height": H * 16})
+	write_json("fixture.world", {"maps": maps})
+	return fixture_dir.path_join("fixture.world")
+
+func run() -> void:
+	var baseline := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	game = MAIN.instantiate()
+	game.save_enabled = false
+	game.source_path = make_fixture()
+	root.add_child(game)
+	game.watcher.set_process(false)
+	hero = game.player
+	if check(game.rooms.has_all(["Brain", "Other", "Flag", "NoAxis"]), "Tiled did not load the test world"):
+		await test_mechanism()
+		await test_k13()
+	game.free()
+	root.get_node("AudioManager").stop_all()
+	await create_timer(0.2, true, false, true).timeout
+	var orphan_delta := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) - baseline
+	check(orphan_delta == 0.0, "orphan_delta=%s" % orphan_delta)
+	for entry in DirAccess.get_files_at(fixture_dir):
+		DirAccess.remove_absolute(fixture_dir.path_join(entry))
+	DirAccess.remove_absolute(fixture_dir)
+	if not failed:
+		print("BRAIN_MIRROR_PASS orphan_delta=0")
+	quit(1 if failed else 0)
+
+func test_mechanism() -> void:
+	game.enter("NoAxis")
+	check(game.room.brain_mirror == null and game.room.mirror_y_px() == 128.0
+		and hero.gravity_sign == 1.0, "inferred waterline must keep flip disabled")
+	game.enter("Flag")
+	check(game.room.brain_mirror != null and game.room.brain_mirror.axis_y == AXIS
+		and hero.gravity_sign == -1.0, "flag alone activates with pixel axis; lower spawn starts inverted")
+	game.enter("Other")
+	await ticks(16)
+	var other_box: Vector2 = game.room.entities["7"].position
+	check(game.room.brain_mirror == null and hero.gravity_sign == 1.0 and not hero.body_sprite.flip_v, "room travel resets gravity")
+	game.enter("Flag")
+	game.enter("Brain")
+	check(hero.gravity_sign == 1.0, "upper spawn resets gravity when arriving from another inverted room")
+	mirror = game.room.brain_mirror
+	if not check(mirror != null, "lever alone must activate the mirror"):
+		return
+	var fixture: Dictionary = game.rooms.Brain
+	check(FORMAT.valid_level(fixture), "loaded Tiled data must pass the shared room schema")
+	check(mirror.axis_y == AXIS and mirror.reflect(Vector2(70, 53)) == Vector2(70, 235), "mirror axis conversion")
+	check(game.room.grid.solids.has(Rect2(48, 48, 16, 16)) and not game.room.grid.solids.has(Rect2(48, 224, 16, 16)),
+		"authored wall must stay on one side")
+	check(game.room.by_kind.Spike.size() == 1 and game.room.by_kind.Spike[0].position == Vector2(60, 68),
+		"authored spike must stay on one side")
+	check(game.picture.material == null, "water shader must leave independently authored sides visible")
+
+	var still = mirror.bridges[0]
+	var moving = mirror.bridges[1]
+	await ticks(12)
+	check_landing(still, 1.0)
+	check_pair(still, 1.0)
+	check_pair(moving, 1.0)
+	check(mirror.light_alpha(1.0) > mirror.light_alpha(-1.0), "start with upper side dimmed")
+	# Move upward from beneath the active face and verify the one-way direction.
+	hero.position = Vector2(80, 115)
+	hero.velocity = Vector2(0, -250)
+	await ticks(8)
+	check(hero.position.y < still.face(1.0).y and not hero.is_on_floor(), "upper bridge must pass actors from below")
+
+	hero._respawn_at(Vector2(80, 78))
+	await ticks(2)
+	var lever = game.room.entities["4"]
+	hero.position.x = 98.0
+	pull(lever)
+	check(hero.gravity_sign == 1.0, "airborne lever crossing must be ignored")
+	await ticks(20)
+	check_landing(still, 1.0)
+	var feet_before: Vector2 = hero.position
+	var crates_before := crate_positions()
+	pull(lever)
+	check(hero.position == mirror.reflect(feet_before) and hero.gravity_sign == -1.0
+		and hero.up_direction == Vector2.DOWN and hero.body_sprite.flip_v, "grounded pull reflects feet and inverts gravity")
+	check(hero.body_rect().position.y >= hero.position.y and hero.body_rect().end.y > hero.position.y + 15.0,
+		"inverted collider extends below feet")
+	check_crates_flipped(crates_before)
+	check_pair(still, -1.0)
+	check_pair(moving, -1.0)
+	await ticks(2)
+	check(mirror.light_alpha(1.0) > 0.0 and mirror.light_alpha(-1.0) > 0.0, "shade must crossfade after flip")
+	await ticks(20)
+	check_landing(still, -1.0)
+	check(mirror.light_alpha(-1.0) > mirror.light_alpha(1.0), "lower side must end dimmed")
+	var jump := InputEventAction.new()
+	jump.action = "wr_jump"
+	jump.pressed = true
+	hero.handle_action(jump)
+	await ticks(3)
+	check(hero.velocity.y > 0 and hero.position.y > still.face(-1.0).y + 2.0 and not hero.is_on_floor(),
+		"inverted jump must move away from lower ceiling")
+	hero.position = Vector2(80, 170)
+	hero.velocity = Vector2(0, 250)
+	await ticks(8)
+	check(hero.position.y > still.face(-1.0).y and not hero.is_on_floor(), "lower bridge must pass actors from above")
+
+	await check_moving(moving, -1.0)
+	var movable = game.room.entities["7"]
+	var box_local: Vector2 = movable.position - moving.face(-1.0)
+	var last_face: Vector2 = moving.face(-1.0)
+	await ticks(16)
+	check(moving.face(-1.0).distance_to(last_face) > 2.0 and
+		(movable.position - moving.face(-1.0)).distance_to(box_local) < 0.3,
+		"inverted crate must travel with its moving bridge")
+
+	await test_inverted_push()
+
+	# Use the real walk gesture for the return lever.
+	hero._respawn_at(Vector2(82, still.face(-1.0).y + 4.0))
+	await ticks(12)
+	Input.action_press("wr_right")
+	await ticks(12)
+	Input.action_release("wr_right")
+	check(hero.gravity_sign == 1.0 and hero.position.y < AXIS, "walk through the lower lever to flip back")
+	await check_moving(moving, 1.0)
+	await test_line()
+	game.enter("Other")
+	check(game.room.entities["7"].position.is_equal_approx(other_box), "flip mutated another room's crate snapshot")
+	game.enter("Brain")
+	game.enter("Flag")
+	game.reset_save_and_restart()
+	check(hero.gravity_sign == 1.0, "restart restores gravity from first room spawn")
+
+func pull(lever) -> void:
+	lever._previous = Vector2(-2.0, hero.position.y - lever.position.y)
+	lever.tick_switch(0.0, hero, [])
+
+func crate_positions() -> Dictionary:
+	var records := {}
+	for box in game.room.by_kind.Crate:
+		records[box.get_meta("iid")] = box.position
+	return records
+
+func check_crates_flipped(positions: Dictionary) -> void:
+	for box in game.room.by_kind.Crate:
+		var before: Vector2 = positions[box.get_meta("iid")]
+		check(box.position == mirror.reflect(before) and box.get_meta("gravity_sign") == mirror.side_at(box.position.y)
+			and box.up_direction == Vector2.UP * mirror.side_at(box.position.y), "crate missed exact flip or gravity change")
+
+func check_pair(pair, side: float) -> void:
+	var active: StaticBody2D = pair.body(side)
+	var other: StaticBody2D = pair.body(-side)
+	check(active.collision_layer & hero.collision_mask != 0 and other.collision_layer & hero.collision_mask == 0,
+		"only active face should collide with the player")
+	check(mirror.bridge_reflection(pair).is_equal_approx(mirror.reflect(pair.face(side)))
+		and (mirror.bridge_reflection(pair).y - AXIS) * side > 0.0, "reflection must show only on the opposite side")
+
+func check_landing(pair, side: float) -> void:
+	check(hero.is_on_floor() and absf(hero.position.y - pair.face(side).y) < 0.5, "failed to land on face %s at %s" % [pair.face(side), hero.position])
+
+func check_moving(pair, side: float) -> void:
+	var face: Vector2 = pair.face(side)
+	hero._respawn_at(face - Vector2(22.0, side * 5.0))
+	await ticks(14)
+	check_landing(pair, side)
+	var origin: Vector2 = pair.face(side)
+	var offset: Vector2 = hero.position - origin
+	for i in range(24):
+		await physics_frame
+		check_pair(pair, side)
+	check_landing(pair, side)
+	check(pair.face(side).distance_to(origin) > 2.0 and (hero.position - pair.face(side)).distance_to(offset) < 0.3,
+		"moving bridge did not carry hero on side %s" % side)
+	check(pair.upper.get_meta("step_pulse") > 0.1, "active face missing step pulse")
+
+func test_inverted_push() -> void:
+	var box = game.room.entities["8"]
+	hero._respawn_at(Vector2(330, 215))
+	await ticks(6)
+	var before: Vector2 = box.position
+	Input.action_press("wr_right")
+	await ticks(12)
+	Input.action_release("wr_right")
+	check(hero.is_on_floor() and hero.gravity_sign == -1.0 and box.position.x > before.x + 5.0
+		and absf(box.position.y - before.y) < 0.2 and absf(box.position.y - 223.0) < 0.3,
+		"player should push an inverted crate that is held to a ceiling by upward gravity")
+
+func test_line() -> void:
+	hero._respawn_at(Vector2(410, 145))
+	mirror.apply_side(1.0, true)
+	await ticks(18)
+	if not check(game.room.brain_mirror == mirror and hero.is_on_floor()
+			and hero.body_rect().end.y >= AXIS and hero.gravity_sign == 1.0,
+			"grounded player touching line on a platform must stay safe"):
+		return
+	var box = game.room.entities["12"]
+	box.position = Vector2(462, 135)
+	mirror.set_crate_side(box, 1.0)
+	hero._respawn_at(Vector2(455, 143))
+	mirror.apply_side(-1.0, true)
+	await ticks(18)
+	if not check(game.room.brain_mirror == mirror and hero.is_on_floor()
+			and hero.body_rect().position.y <= AXIS and hero.gravity_sign == -1.0,
+			"grounded player touching line on a crate must stay safe"):
+		return
+	hero._respawn_at(Vector2(82, 96))
+	box.position = Vector2(490, 132)
+	mirror.set_crate_side(box, 1.0)
+	for i in range(20):
+		var previous: Vector2 = box.position
+		await physics_frame
+		if not check(is_instance_valid(box) and box.position.distance_to(previous) < 6.0,
+				"crate must cross normally without teleport or despawn"):
+			return
+		if box.position.y > AXIS:
+			break
+	await ticks(1)
+	check(box.position.y > AXIS and box.get_meta("gravity_sign") == -1.0,
+		"crate continues into lower side, where gravity points up")
+	# Cross the axis while airborne to exercise the main death path.
+	hero._respawn_at(Vector2(180, 153))
+	hero.velocity.y = -320.0
+	await ticks(12)
+	check(not game.death_pending and hero.half_hearts == hero.health_limit and hero.gravity_sign == 1.0
+		and hero.position.distance_to(hero.room_spawn) < 1.0, "airborne red-line crossing must kill and respawn")
+
+func test_k13() -> void:
+	game.watcher.watch(ProjectSettings.globalize_path("res://" + SHOWCASE))
+	if not check(game.rooms.has("K13"), "K13 reference world did not load"):
+		return
+	game.enter("K13")
+	await process_frame
+	var room = game.room
+	var bridge: StaticBody2D = room.by_kind.MirrorBridge[0]
+	var size: Vector2 = bridge.get_meta("size")
+	var top := bridge.position.y - size.y * 0.5
+	hero._respawn_at(Vector2(bridge.position.x, top - 4.0))
+	await ticks(20)
+	check(room.brain_mirror == null and hero.gravity_sign == 1.0 and game._effective_shader_id() == 5
+		and game._mirror_overlay.visible and room.mirror_y_px() == 192.0 and bridge.collision_layer == 1
+		and hero.is_on_floor() and absf(hero.position.y - top) < 0.2 and bridge.get_meta("step_pulse") > 0.1,
+		"legacy K13 keeps the invisible upper bridge and water reflection")

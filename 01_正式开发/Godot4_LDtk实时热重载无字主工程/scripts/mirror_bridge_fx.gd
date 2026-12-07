@@ -17,7 +17,7 @@ func _process(dt: float) -> void:
 	if host == null:
 		return
 	var r: Variant = host.get("room")
-	if r == null or not is_instance_valid(r):
+	if r == null or not is_instance_valid(r) or r.brain_mirror != null:
 		if visible:
 			visible = false
 		return
@@ -40,7 +40,7 @@ func _draw() -> void:
 	var r: Variant = host.get("room")
 	var source: SubViewport = host.get("source")
 	var picture: TextureRect = host.get("picture")
-	if r == null or not is_instance_valid(r) or source == null or picture == null:
+	if r == null or not is_instance_valid(r) or r.brain_mirror != null or source == null or picture == null:
 		return
 	if not source.is_inside_tree():
 		return

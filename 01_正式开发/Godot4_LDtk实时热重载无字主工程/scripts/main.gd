@@ -277,6 +277,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	if direction != Vector2.ZERO:
 		# The same moving body crosses the seam. Room contacts and the local safe floor change.
 		player.position = room.doorway_spawn(spawn_id, previous_id, direction, offset, hull)
+		player.sync_spawn_gravity(player.position)
 		if direction == Vector2.UP:
 			player.velocity.y = minf(player.velocity.y, -240.0)
 		elif direction == Vector2.DOWN:
@@ -312,7 +313,7 @@ func _effective_shader_id() -> int:
 	if room == null:
 		return 1
 	var sid := int(room.settings.shader_id)
-	if not room.is_aero() and sid != 5 and (room.has_mirror_water() or not room.by_kind.get("MirrorBridge", []).is_empty()):
+	if room.brain_mirror == null and not room.is_aero() and sid != 5 and (room.has_mirror_water() or not room.by_kind.get("MirrorBridge", []).is_empty()):
 		return 5
 	return sid
 
@@ -538,6 +539,8 @@ func mount_shader(id: int) -> void:
 		return # The branch uses its own glass post-process and pool-local reflection.
 	if room != null:
 		room.set_backdrop_shader(null)
+		if room.brain_mirror != null and id == 5:
+			return
 	if id in [6,7]:
 		# These atlases use alpha-neighbour sampling around a silhouette.
 		player.body_sprite.material = mat
@@ -596,7 +599,7 @@ func _process(dt: float) -> void:
 		if room.revealed and not _was_revealed:
 			trigger_crt_glitch(0.28)
 		_was_revealed = room.revealed
-	if room == null or room.is_aero() or _effective_shader_id() != 5 or not source.is_inside_tree():
+	if room == null or room.brain_mirror != null or room.is_aero() or _effective_shader_id() != 5 or not source.is_inside_tree():
 		return
 	var my_px: float = room.mirror_y_px()
 	if my_px >= 0.0:

@@ -13,6 +13,7 @@ const Act1Eco := preload("res://scripts/act1_ecology_fx.gd")
 const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
 const WeightLink := preload("res://scripts/weight_link_fx.gd")
+const BrainMirror := preload("res://scripts/brain_mirror_fx.gd")
 const SoftCrate := preload("res://scripts/soft_crate_fx.gd")
 const SwitchLink := preload("res://scripts/switch_link_fx.gd")
 const KeyChestFX := preload("res://scripts/key_chest_fx.gd")
@@ -194,6 +195,7 @@ class GateAwareGhost extends Ghost:
 				global_position.x += barrier.end.x - head_box.position.x
 
 var precise_wall_texture: Texture2D
+var brain_mirror: BrainMirror
 var phase_rules: RefCounted
 var well_rules: RefCounted
 var visibility_mask: ColorRect
@@ -319,6 +321,7 @@ func clear_contents() -> void:
 	entry_shaft = null
 	for child in get_children():
 		child.free()
+	brain_mirror = null
 	grid = null
 	dark_canvas = null
 	cavern_decor = null
@@ -397,6 +400,11 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			var offset := Vector2(layer.get("__pxTotalOffsetX",0),layer.get("__pxTotalOffsetY",0))
 			for ent in layer.entityInstances:
 				make_entity(ent,offset)
+
+	if BrainMirror.enabled(settings, by_kind.get("ToggleSwitch", [])):
+		brain_mirror = BrainMirror.new()
+		add_child(brain_mirror)
+		brain_mirror.setup(self, player)
 
 	if by_kind.has("ToggleBlock") and by_kind.get("EchoMimic", []).any(func(m): return m.shy):
 		grid.reveal_sight_grates(by_kind.ToggleBlock)
@@ -641,7 +649,9 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"ToggleSwitch":
 			var mode := str(f.get("lever_mode", ""))
 			var sw: TogglePuzzle.ToggleSwitchNode
-			if mode.is_empty():
+			if mode == "mirror_flip":
+				sw = BrainMirror.FlipLever.new()
+			elif mode.is_empty():
 				sw = TogglePuzzle.ToggleSwitchNode.new()
 			else:
 				sw = LeverFX.Lever.new()
@@ -653,7 +663,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			sw.configure(sw_ch, sw_ph)
 			if mode == "unlock":
 				sw.toggled.connect(_on_return_lever)
-			else:
+			elif mode != "mirror_flip":
 				sw.toggled.connect(_on_toggle_switch)
 			node = sw
 		"ToggleBlock":
@@ -1106,6 +1116,8 @@ func snapshot_puzzle() -> Dictionary:
 			var id = node.get_meta("iid")
 			if kind in ["Crate", "Salt"]:
 				state[id] = {"kind": kind, "origin": node.get_meta("origin"), "position": node.position}
+				if brain_mirror != null and kind == "Crate":
+					state[id]["gravity_sign"] = node.get_meta("gravity_sign")
 			elif (kind == "KeyChest" and node.opened) or (kind == "KeyDoor" and node.unlocked):
 				state[id] = {"kind": kind, "channel": node.channel}
 	return state
@@ -1127,6 +1139,8 @@ func restore_puzzle(state: Dictionary) -> void:
 					func(wall: Rect2) -> bool: return wall.intersects(interior)):
 				continue
 			node.position = record.position
+			if brain_mirror != null and record.kind == "Crate":
+				brain_mirror.set_crate_side(node, record.get("gravity_sign", brain_mirror.side_at(node.position.y)))
 			if record.kind == "Salt":
 				for acid in grid.acid_bounds:
 					if bounds.intersects(acid, true):
@@ -1287,7 +1301,7 @@ func _on_toggle_switch(ch: String, world_pos: Vector2) -> void:
 	var boxes: Array = by_kind.get("Crate", []) + by_kind.get("Salt", [])
 	var mimics: Array = by_kind.get("EchoMimic", [])
 	for sw in by_kind.get("ToggleSwitch", []):
-		if sw is LeverFX.Lever and sw.latching:
+		if sw is BrainMirror.FlipLever or (sw is LeverFX.Lever and sw.latching):
 			continue
 		if is_instance_valid(sw) and (sw as TogglePuzzle.ToggleSwitchNode).channel == ch:
 			(sw as TogglePuzzle.ToggleSwitchNode).set_phase(next_phase)
@@ -1397,8 +1411,9 @@ func reveal(restoring := false) -> void:
 	if revealed:
 		return
 	revealed = true
-	for bridge in by_kind.get("MirrorBridge",[]):
-		bridge.collision_layer = 1
+	if brain_mirror == null:
+		for bridge in by_kind.get("MirrorBridge",[]):
+			bridge.collision_layer = 1
 	for area in by_kind.get("Spirit",[]):
 		if area.get_meta("fields").is_mirror_reveal:
 			var sprite := area.get_node("Spirit") as AnimatedSprite2D
@@ -1504,8 +1519,9 @@ func record_crate_safe_positions() -> void:
 			continue
 		var supported := true
 		for offset in [-0.45, 0.0, 0.45]:
-			var foot: Vector2 = crate.position + Vector2(size.x * offset, size.y * 0.5)
-			var query := PhysicsRayQueryParameters2D.create(foot - Vector2(0, 2), foot + Vector2(0, 2), 1, [crate.get_rid()])
+			var down: Vector2 = -crate.up_direction
+			var foot: Vector2 = crate.position + Vector2(size.x * offset, 0.0) + down * size.y * 0.5
+			var query := PhysicsRayQueryParameters2D.create(foot - down * 2, foot + down * 2, 1, [crate.get_rid()])
 			var hit := get_world_2d().direct_space_state.intersect_ray(query)
 			var support := hit.get("collider") as Node
 			if support == null or not support.is_in_group("safe_floor"):
@@ -1799,7 +1815,7 @@ func _physics_process(dt: float) -> void:
 			active_keys.remove_at(i)
 		else:
 			k.tick_key(dt, player)
-	for bridge in by_kind.get("MirrorBridge", []):
+	for bridge in by_kind.get("MirrorBridge", []) if brain_mirror == null else []:
 		if not is_instance_valid(bridge):
 			continue
 		var b_size: Vector2 = bridge.get_meta("size", Vector2(32, 5))
@@ -1825,7 +1841,7 @@ func _physics_process(dt: float) -> void:
 			pulse = maxf(0.0, pulse - dt * 2.8)
 		bridge.set_meta("step_pulse", pulse)
 	var my_px := mirror_y_px()
-	if not revealed and my_px >= 0.0 and player.position.y >= my_px:
+	if brain_mirror == null and not revealed and my_px >= 0.0 and player.position.y >= my_px:
 		reveal()
 	for spirit in by_kind.get("Spirit",[]):
 		if spirit.overlaps_body(player) and spirit.get_meta("fields").is_mirror_reveal:
@@ -2027,13 +2043,18 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			sw.set_phase(1)
 
 func clear_at(feet: Vector2, size: Vector2) -> bool:
-	var hull := Rect2(feet-Vector2(size.x/2,size.y),size).grow(-0.035)
+	var above_feet := size.y if brain_mirror == null or brain_mirror.side_at(feet.y) > 0.0 else 0.0
+	var hull := Rect2(feet-Vector2(size.x/2,above_feet),size).grow(-0.035)
 	if not Rect2(0,0,level.pxWid,level.pxHei).encloses(hull):
 		return false
 	for rect in grid.solids:
 		if rect.intersects(hull):
 			return false
 	for kind in ["Crate","Gate","KeyDoor","HeavyAnchor","MirrorBridge","Salt","LoosePlug","AcidRaft","ToggleBlock"]:
+		if kind == "MirrorBridge" and brain_mirror != null:
+			if brain_mirror.bridge_overlaps(hull, feet.y):
+				return false
+			continue
 		for body in by_kind.get(kind,[]):
 			var box: Vector2 = body.get_meta("size")
 			if body.collision_layer and Rect2(body.position-box/2,box).intersects(hull):

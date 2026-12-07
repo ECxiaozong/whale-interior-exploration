@@ -4,7 +4,8 @@
     "正式关卡",
     "示例",
     "tilesets",
-    "assets"
+    "assets",
+    "参考_动物井"
   ],
   "extensionsPath": "extensions",
   "automappingRulesFile": "",
@@ -1260,6 +1261,17 @@
           "value": 1.22
         }
       ]
+    },
+    {
+      "id": 87,
+      "name": "鲸脑翻面拉杆",
+      "type": "class",
+      "color": "#c4a1ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
     }
   ]
 }

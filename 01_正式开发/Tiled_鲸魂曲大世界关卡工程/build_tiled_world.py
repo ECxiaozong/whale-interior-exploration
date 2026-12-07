@@ -38,7 +38,8 @@ OBJECT_LABELS = NAMES | dict(
     AeroBubble="晶泡跳台", Act2Solid="实体地形", Act2AcidPool="胃酸池", Act2PhaseBlock="相位墙", Act2Platform="移动平台",
     Act2Control="胃袋控制件", Act2AcidDrop="胃酸滴", Act2PhaseLever="相位拉杆",
 )
-OBJECT_NAME_ALIASES = {"设计便签":"DesignNote","备注占位":"DesignNote","宝箱":"KeyChest","钥匙门":"KeyDoor"}
+OBJECT_NAME_ALIASES = {"设计便签":"DesignNote","备注占位":"DesignNote","宝箱":"KeyChest","钥匙门":"KeyDoor",
+                       "鲸脑翻面拉杆":"ToggleSwitch"}
 OBJECT_COLORS = {
     "Spawn":"#a9b9cb", "ExitDoor":"#7eafff", "Crate":"#75d5e9", "Plate":"#ffd36d",
     "Gate":"#ff8975", "HoldoutGate":"#ff8975", "ShyGate":"#ff8975", "KeyDoor":"#ff8975",

@@ -4,6 +4,7 @@ const bindingMap = projectDir + "/extensions/mechanism_tileset.tmj"
 const actionText = "更新机关贴图"
 const aliases = new Map([
     ["压力板", "Plate"], ["闸门", "Gate"], ["骨箱", "Crate"], ["交替开关", "ToggleSwitch"],
+    ["鲸脑翻面拉杆", "ToggleSwitch"],
     ["钥匙宝箱", "KeyChest"], ["宝箱", "KeyChest"], ["钥匙锁门", "KeyDoor"], ["钥匙门", "KeyDoor"],
     ["交替方块", "ToggleBlock"], ["红蓝块", "ToggleBlock"], ["紫烛", "PurpleCandle"],
     ["盐块", "Salt"], ["酸液浮台", "AcidRaft"], ["重锚", "HeavyAnchor"], ["弹性骨栓", "LoosePlug"],

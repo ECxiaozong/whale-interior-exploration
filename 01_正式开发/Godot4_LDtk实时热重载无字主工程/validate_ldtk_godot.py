@@ -238,6 +238,17 @@ def check_visual_theme(settings, location):
             type(tier) is int and 1 <= tier <= 3, f"{location}: invalid visual theme or tier")
 
 
+def check_mirror_entity(kind, fields, room):
+    if kind == "ToggleSwitch":
+        require(fields.get("lever_mode", "") in ("", "toggle", "unlock", "mirror_flip"),
+                f"{room}: invalid lever_mode")
+    if kind == "MirrorBridge":
+        for key, default in {"move_dx": 0.0, "move_dy": 0.0, "move_speed": 40.0}.items():
+            value = fields.get(key, default)
+            require(type(value) in (int, float) and math.isfinite(value) and
+                    (key != "move_speed" or value > 0), f"{room}: invalid {key}")
+
+
 def check_aero_bubble(fields, location):
     values = (fields.get("respawn_seconds", 2.2), fields.get("bounce_boost", 1.22))
     require(all(type(value) in (int, float) and math.isfinite(value) and value > 0
@@ -294,6 +305,7 @@ def check_world(path, required_rooms=()):
         require(LEVEL_FIELDS <= f.keys() and 1 <= f["shader_id"] <= 8 and
                 type(f["act"]) is int and 0 <= f["act"] <= 6, f"{rid} metadata")
         check_visual_theme(f, rid)
+        require(type(f.get("brain_mirror", False)) is bool, f"{rid}: invalid brain_mirror")
         require(isinstance(f["bgm_track"], str) and type(f["mirror_y"]) is int, rid)
         for key in ("pxWid", "pxHei", "worldX", "worldY"):
             require(type(level[key]) is int, rid + "/" + key)
@@ -320,6 +332,7 @@ def check_world(path, required_rooms=()):
                     require(e["defUid"] == entities[kind]["uid"] and len(e["px"]) == 2 and
                             all(type(n) is int for n in e["px"]), kind)
                     fields = {f["__identifier"]: f["__value"] for f in e["fieldInstances"]}
+                    check_mirror_entity(kind, fields, rid)
                     if kind == "AeroBubble":
                         check_aero_bubble(fields, rid)
                     else:
@@ -417,7 +430,7 @@ def check_tiled_world(path, required_rooms=()):
         "装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
         "晶泡跳台": "AeroBubble", "发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
         "凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
-        "交替开关": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
+        "交替开关": "ToggleSwitch", "鲸脑翻面拉杆": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
         "鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
         "滚动海胆": "RollingUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
         "设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
@@ -440,6 +453,7 @@ def check_tiled_world(path, required_rooms=()):
                 type(props["mirror_y"]) is int and type(props["shader_id"]) is int and 1 <= props["shader_id"] <= 8 and
                 type(props["act"]) is int and 0 <= props["act"] <= 6, f"{rel}: room properties")
         check_visual_theme(props, rel)
+        require(type(props.get("brain_mirror", False)) is bool, f"{rel}: invalid brain_mirror")
         w, h = room["width"], room["height"]
         require(all(type(value) is int for value in (w, h, entry["x"], entry["y"])) and w > 0 and h > 0 and
                 room["tilewidth"] == room["tileheight"] == 16 and
@@ -501,8 +515,7 @@ def check_tiled_world(path, required_rooms=()):
                 if kind == "Crate":
                     require(fields.get("surface", "hard_rough") in ("hard_rough", "soft_rough", "soft_smooth"),
                             f"{rel}: invalid crate surface")
-                if kind == "ToggleSwitch":
-                    require(fields.get("lever_mode", "") in ("", "toggle", "unlock"), f"{rel}: invalid lever_mode")
+                check_mirror_entity(kind, fields, rel)
                 if kind == "DarkPocket":
                     strength = fields.get("reveal_strength", 1.0)
                     require(type(strength) in (int, float) and 0 <= strength <= 1, f"{rel}: invalid reveal_strength")

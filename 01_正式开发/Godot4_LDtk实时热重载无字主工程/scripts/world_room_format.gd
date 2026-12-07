@@ -9,7 +9,7 @@ const FIELDS := {
 	"SpecialOrange":["orange_id","variant"],
 	"Altar":["ability","act"], "Spike":["direction"], "HeavyAnchor":["channel","is_final"],
 	"Spirit":["animal","is_mirror_reveal"], "AbyssalEye":["radius_px"],
-	"WhaleGhostTrigger":["speed"], "HoldoutGate":["animal"], "MirrorBridge":["width_tiles"],
+	"WhaleGhostTrigger":["speed"], "HoldoutGate":["animal"], "MirrorBridge":["width_tiles"], # 可选移动参数见下方校验
 	"Act2Control":["channel","phase"], "Act2Platform":["channel","range_px"], "Act2AcidDrop":["channel"], "Act2PhaseLever":["channel"], "Act2PhaseBlock":["channel","phase"],
 	"PurpleCandle":["channel"], "DecorProp":["sprite"],
 	"ElectricJelly":["axis","range_px","speed"], "AnglerLure":["stalk_px"],
@@ -19,8 +19,13 @@ const FIELDS := {
 	"KeyChest":["channel"], "KeyDoor":["channel"], "AeroBubble":[]
 }
 
+const MIRROR_BRIDGE_MOVEMENT := {"move_dx": 0.0, "move_dy": 0.0, "move_speed": 40.0}
+
+static func finite_number(v: Variant) -> bool:
+	return (v is int or v is float) and is_finite(float(v))
+
 static func positive_dimension(v: Variant) -> bool:
-	return (v is int or v is float) and is_finite(float(v)) and float(v) > 0.0
+	return finite_number(v) and float(v) > 0.0
 
 static func integer(v: Variant) -> bool:
 	return v is int or (v is float and is_finite(v) and v == floor(v))
@@ -37,6 +42,7 @@ static func fields(items: Variant) -> Dictionary:
 static func room_settings(items: Variant) -> Dictionary:
 	var settings := fields(items)
 	settings["dark_room"] = settings.get("dark_room") is bool and settings.dark_room
+	settings["brain_mirror"] = settings.get("brain_mirror", false)
 	settings["visual_theme"] = settings.get("visual_theme", "")
 	settings["aero_tier"] = int(settings.get("aero_tier", 1))
 	return settings
@@ -85,7 +91,7 @@ static func valid_level(level: Dictionary) -> bool:
 		return false
 	if not integer(f.get("shader_id")) or f.shader_id < 1 or f.shader_id > 8:
 		return false
-	if not valid_visual_theme(f) or not f.get("dry_horizontal_wind", false) is bool:
+	if not valid_visual_theme(f) or not f.get("dry_horizontal_wind", false) is bool or not f.get("brain_mirror", false) is bool:
 		return false
 	if f.has("camera_mode"):
 		if not f.camera_mode is String or str(f.camera_mode).to_lower() not in ["auto", "lock", "snap", "follow"]:
@@ -142,8 +148,14 @@ static func valid_entity(e: Dictionary) -> bool:
 	var f := fields(e.get("fieldInstances"))
 	if not f.has_all(FIELDS[e.__identifier]):
 		return false
-	if e.__identifier == "ToggleSwitch" and f.get("lever_mode", "") not in ["", "toggle", "unlock"]:
+	if e.__identifier == "ToggleSwitch" and f.get("lever_mode", "") not in ["", "toggle", "unlock", "mirror_flip"]:
 		return false
+	if e.__identifier == "MirrorBridge":
+		for key in MIRROR_BRIDGE_MOVEMENT:
+			if not finite_number(f.get(key, MIRROR_BRIDGE_MOVEMENT[key])):
+				return false
+		if f.get("move_speed", 40.0) <= 0.0:
+			return false
 	if e.__identifier == "Crate" and f.get("surface", "hard_rough") not in ["hard_rough", "soft_rough", "soft_smooth"]:
 		return false
 	if e.__identifier == "EchoMimic" and not f.get("shy_occlusion", false) is bool:

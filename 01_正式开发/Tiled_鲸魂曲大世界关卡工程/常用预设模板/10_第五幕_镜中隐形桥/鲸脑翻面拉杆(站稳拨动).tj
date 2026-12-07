@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "鲸脑翻面拉杆(站稳拨动)",
+    "type": "ToggleSwitch",
+    "class": "鲸脑翻面拉杆",
+    "width": 16,
+    "height": 21,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "brain_mirror"
+      },
+      {
+        "name": "lever_mode",
+        "type": "string",
+        "value": "mirror_flip"
+      }
+    ],
+    "gid": 166
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/常用机关.tsj"
+  }
+}

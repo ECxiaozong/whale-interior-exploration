@@ -14,7 +14,7 @@
     "width": 1,
     "height": 1
   },
-  "tilecount": 165,
+  "tilecount": 166,
   "tilewidth": 112,
   "tileheight": 85,
   "tiles": [
@@ -4050,6 +4050,29 @@
           "name": "mechanism_variant",
           "type": "string",
           "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 165,
+      "image": "../assets/常用机关/ToggleSwitch-mirror_flip-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleSwitch"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "mirror_flip"
         },
         {
           "name": "body_height",

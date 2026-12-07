@@ -221,7 +221,7 @@ def collect_samples():
         "Plate": ("plain", "echo", "linked", "linked_echo"),
         "Crate": ("hard_rough", "soft_rough", "soft_smooth"),
         "Act2Platform": ("idle", "orange", "cyan", "violet", "red"),
-        "ToggleSwitch": ("touch", "toggle", "unlock"), "Spike": ("up", "down", "left", "right"),
+        "ToggleSwitch": ("touch", "toggle", "unlock", "mirror_flip"), "Spike": ("up", "down", "left", "right"),
         "EchoMimic": ("echo", "shy"), "SpecialOrange": tuple(map(str, range(1, 13))),
     }.items():
         for w, h in dimensions.get(kind, {(16, 16)}):

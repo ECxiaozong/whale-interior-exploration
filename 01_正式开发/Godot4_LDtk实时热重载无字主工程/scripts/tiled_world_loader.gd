@@ -12,7 +12,7 @@ const ENTITY_CLASSES := {
 	"装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
 	"晶泡跳台": "AeroBubble", "发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
 	"凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
-	"交替开关": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
+	"交替开关": "ToggleSwitch", "鲸脑翻面拉杆": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
 	"鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
 	"滚动海胆": "RollingUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
 	"设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
@@ -258,6 +258,8 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 		var props: Dictionary = obj.properties
 		if kind == "ToggleSwitch" and not props.has("lever_mode"):
 			props["lever_mode"] = ""
+		if kind == "MirrorBridge":
+			props.merge(MIRROR_BRIDGE_MOVEMENT)
 		if kind == "AeroBubble":
 			props.merge({"respawn_seconds": 2.2, "bounce_boost": 1.22})
 		if kind == "DarkPocket" and not props.has("reveal_strength"):
@@ -289,7 +291,7 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 
 func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids: Dictionary) -> Dictionary:
 	var map: Dictionary = cached.map
-	if not valid_visual_theme(meta):
+	if not valid_visual_theme(meta) or not meta.get("brain_mirror", false) is bool:
 		return {}
 	if not meta.get("bgm_track") is String or not integer(meta.get("mirror_y")):
 		return {}

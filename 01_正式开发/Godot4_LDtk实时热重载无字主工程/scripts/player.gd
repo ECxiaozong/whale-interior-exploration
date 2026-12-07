@@ -67,6 +67,7 @@ var mimic_shot_dir := Vector2.ZERO
 
 var cfg: Dictionary
 var tile: float
+var gravity_sign := 1.0
 var health_limit := FULL_HEALTH
 var half_hearts := FULL_HEALTH
 var inflated := false
@@ -248,6 +249,7 @@ func _sync_flash() -> void:
 		flash_layer.centered = body_sprite.centered
 		flash_layer.offset = body_sprite.offset
 		flash_layer.flip_h = body_sprite.flip_h
+		flash_layer.flip_v = body_sprite.flip_v
 
 func _impact_flash(mode: int, frames: int) -> void:
 	flash_ticks = frames
@@ -321,7 +323,7 @@ func _physics_process(dt: float) -> void:
 		if fired:
 			mimic_shot_seq += 1
 			mimic_shot_dir = shot_vec
-	coyote = 0.11 if is_on_floor() and velocity.y >= 0.0 else maxf(0.0, coyote - dt)
+	coyote = 0.11 if is_on_floor() and velocity.y * gravity_sign >= 0.0 else maxf(0.0, coyote - dt)
 	buffer = 0.14 if (_jump_requested and not camera_pan_locked) else maxf(0.0, buffer - dt)
 	var jump := buffer > 0.0 and not fired and not camera_pan_locked
 	if jump and coyote > 0.0 and not (water != null and inflated):
@@ -331,7 +333,7 @@ func _physics_process(dt: float) -> void:
 	_update_visual()
 	var grounded := is_on_floor()
 	if not grounded:
-		_peak_fall_vy = maxf(_peak_fall_vy, velocity.y)
+		_peak_fall_vy = maxf(_peak_fall_vy, velocity.y * gravity_sign)
 	else:
 		_peak_fall_vy = 0.0
 	var eff_x := 0 if camera_pan_locked or (_aim_lock and grounded) or (_recoil_protect_left > 0.0 and x == _recoil_protect_dir) else x
@@ -339,7 +341,11 @@ func _physics_process(dt: float) -> void:
 		_squash = Vector2(1.09, 0.93)
 	_prev_walk_x = eff_x
 	mimic_move_x = eff_x
+	var previous_y := position.y
 	_move_player(eff_x, 0 if camera_pan_locked else y, jump, water, dt)
+	var mirror := _room_mirror()
+	if mirror != null and mirror.hit_axis(previous_y):
+		return
 	if not grounded and is_on_floor():
 		var heavy_land := _peak_fall_vy > 14.5 * tile
 		sound("hippo_land", 1.0 if heavy_land else -1.5)
@@ -347,10 +353,10 @@ func _physics_process(dt: float) -> void:
 		_squash = Vector2(1.34, 0.70) if heavy_land else Vector2(1.20, 0.82)
 		_spawn_dust(global_position, 8 if heavy_land else 4, water != null)
 		if heavy_land:
-			_kick_cam(Vector2.DOWN, 1.8)
+			_kick_cam(-up_direction, 1.8)
 		_peak_fall_vy = 0.0
 	if is_on_floor() and x != 0 and foot_clock <= 0.0:
-		var floor_hit := _ray(Vector2.DOWN, 0.15)
+		var floor_hit := _ray(-up_direction, 0.15)
 		var steps := "hippo_step_bone" if _material(floor_hit)[0] else "hippo_step_flesh"
 		sound("hippo_push_box" if moving_crate else steps)
 		_spawn_dust(global_position + Vector2(-facing * 4.0, 0.0), 2, water != null)
@@ -374,12 +380,20 @@ func _center() -> Vector2:
 func _size_tiles() -> float:
 	return float(cfg.puffer.size_tiles if inflated else cfg.movement.size_tiles)
 
+func set_gravity_sign(value: float) -> void:
+	if gravity_sign == value:
+		return
+	gravity_sign = value
+	up_direction = Vector2.UP * value
+	_shape_node.position.y = -absf(_shape_node.position.y) * value
+	_update_visual()
+
 func _set_size(puff: bool) -> void:
 	inflated = puff
 	var side := _size_tiles() * tile
 	var width := (side - 0.004 * tile) if puff else (side * 0.82)
 	_shape.size = Vector2(width, side - 0.004 * tile)
-	_shape_node.position = Vector2.UP * (side * 0.5)
+	_shape_node.position = up_direction * (side * 0.5)
 	_update_visual()
 
 func _try_toggle() -> void:
@@ -395,7 +409,7 @@ func _try_toggle() -> void:
 	test.size = Vector2.ONE * (side - 0.004 * tile)
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = test
-	query.transform = Transform2D(0, global_position + Vector2.UP * side * 0.5)
+	query.transform = Transform2D(0, global_position + up_direction * side * 0.5)
 	query.collision_mask = collision_mask
 	query.exclude = [get_rid()]
 	if get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty():
@@ -450,7 +464,7 @@ func _update_grip() -> void:
 		if body == null or body.get_meta("seated", false):
 			continue
 		if not _material(hit)[1]:
-			slick = slick or direction != Vector2.DOWN
+			slick = slick or direction != -up_direction
 			continue
 		if body is PhysicsBody2D and (_is_heavy(body) or _boxes.has(body) or body.is_in_group("loose_plug")):
 			_grip = body
@@ -460,7 +474,7 @@ func _update_grip() -> void:
 				sound("octo_suction_attach")
 				tugged.emit(body)
 			break
-		if direction != Vector2.DOWN and _surface_dir == Vector2.ZERO:
+		if direction != -up_direction and _surface_dir == Vector2.ZERO:
 			_surface_dir = direction
 	last_cling = _surface_dir
 	if _surface_dir != Vector2.ZERO and old_dir != _surface_dir:
@@ -540,7 +554,7 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	var recoil := -aim
 	_normal_jump_rising = false
 	if not is_zero_approx(recoil.y):
-		if recoil.y < 0.0 and not wet and not inflated:
+		if recoil.y * gravity_sign < 0.0 and not wet and not inflated:
 			var g_boost := float(cfg.movement.gravity) * float(cfg.shrimp.get("recoil_gravity_mult", 1.58))
 			velocity.y = recoil.y * _launch_speed_g(distance, g_boost, dt) * tile
 			_shrimp_rising = true
@@ -549,7 +563,7 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 			_shrimp_rising = false
 	elif not inflated and not wet:
 		# 水平虾炮：刹住下坠并给短暂滞空托举窗，打出干脆利落的水平空化横冲（贴地滑出悬崖边缘同样不塌腰）
-		velocity.y = minf(velocity.y * 0.18, 12.0)
+		velocity.y = minf(velocity.y * gravity_sign * 0.18, 12.0) * gravity_sign
 		_air_hang_left = float(cfg.shrimp.get("air_hang_seconds", 0.11))
 		_shrimp_rising = false
 	_pulse_total = maxi(1, int(cfg.shrimp.pulse_frames))
@@ -609,7 +623,7 @@ func bounce_from_aero(boost: float) -> void:
 func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	var wet := water != null
 	var before := global_position
-	var ground_dash := _pulse_left > 0 and is_finite(_ground_recoil_y) and not wet and not inflated and _surface_dir == Vector2.ZERO
+	var ground_dash := gravity_sign > 0.0 and _pulse_left > 0 and is_finite(_ground_recoil_y) and not wet and not inflated and _surface_dir == Vector2.ZERO
 	if _surface_dir != Vector2.ZERO:
 		_transport_vx = 0.0
 		var tangent := Vector2(x, 0) if _surface_dir == Vector2.UP else Vector2(0, y)
@@ -630,7 +644,7 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 				var cruise := clampf(velocity.x, -run_limit, run_limit)
 				var excess := velocity.x - cruise
 				# 起跳时保留助跑，进入慢落后逐渐增加空气阻力。
-				var fall_ratio := clampf(velocity.y / (float(cfg.puffer.fall_speed) * tile), 0.0, 1.0)
+				var fall_ratio := clampf(velocity.y * gravity_sign / (float(cfg.puffer.fall_speed) * tile), 0.0, 1.0)
 				var drag := lerpf(0.02, 0.29, fall_ratio)
 				velocity.x = lerpf(x * 0.5 * tile, cruise, exp(-drag * dt)) + excess * exp(-3.4 * dt)
 			else:
@@ -651,16 +665,18 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			# 最后一拍将反冲交给空中惯性，下一拍从当前速度自然衰减。
 			if not gliding or _pulse_left > 0:
 				_transport_vx = cur_pulse_vx
+		# The existing jump curve operates in the direction of gravity. Move in world space afterward.
+		var fall_vy := velocity.y * gravity_sign
 		if jump and coyote > 0.0 and not (wet and inflated):
 			coyote = 0.0
 			buffer = 0.0
 			sound("hippo_jump", 1.0)
-			velocity.y = -float(cfg.water.jump_speed if wet else cfg.movement.jump_speed) * tile
+			fall_vy = -float(cfg.water.jump_speed if wet else cfg.movement.jump_speed) * tile
 			_normal_jump_rising = _jump_held_phys and not wet
 			_shrimp_rising = false
 			_squash = Vector2(0.76, 1.28)
 			_spawn_dust(global_position, 4, wet)
-		if velocity.y >= 0.0 or wet or inflated:
+		if fall_vy >= 0.0 or wet or inflated:
 			_normal_jump_rising = false
 			_shrimp_rising = false
 		var gravity := float(cfg.movement.gravity)
@@ -670,24 +686,24 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			gravity = -float(cfg.water.buoyancy) if inflated else float(cfg.water.gravity)
 			limit = float(cfg.water.fall_speed)
 			damping = exp(-float(cfg.water.vertical_drag_per_s) * dt)
-		elif inflated and velocity.y >= 0.0:
+		elif inflated and fall_vy >= 0.0:
 			gravity = float(cfg.puffer.fall_gravity)
 			limit = float(cfg.puffer.fall_speed)
 		elif not inflated:
 			if _air_hang_left > 0.0:
 				gravity *= 0.30
-			elif _shrimp_rising and velocity.y < 0.0:
+			elif _shrimp_rising and fall_vy < 0.0:
 				gravity *= float(cfg.shrimp.get("recoil_gravity_mult", 1.58))
-				if absf(velocity.y) < 2.2 * tile:
+				if absf(fall_vy) < 2.2 * tile:
 					gravity *= float(cfg.movement.get("apex_hang_mult", 0.82))
-			elif velocity.y < 0.0:
-				if _normal_jump_rising and not _jump_held_phys and velocity.y < -5.5 * tile:
+			elif fall_vy < 0.0:
+				if _normal_jump_rising and not _jump_held_phys and fall_vy < -5.5 * tile:
 					gravity *= float(cfg.movement.get("jump_cut_mult", 2.4))
-				elif absf(velocity.y) < 2.2 * tile:
+				elif absf(fall_vy) < 2.2 * tile:
 					gravity *= float(cfg.movement.get("apex_hang_mult", 0.82))
-			elif velocity.y > 0.0:
+			elif fall_vy > 0.0:
 				gravity *= float(cfg.movement.get("fall_gravity_mult", 1.38))
-		velocity.y = minf(limit * tile, (velocity.y + gravity * tile * dt) * damping)
+		velocity.y = minf(limit * tile, (fall_vy + gravity * tile * dt) * damping) * gravity_sign
 		if x != 0 and not inflated and _pulse_left == 0 and is_on_floor() and _carry_box == null:
 			_push_box(signf(velocity.x), absf(velocity.x) * dt)
 	var wind := Vector2.ZERO
@@ -779,7 +795,7 @@ func _move_with_box(box: CharacterBody2D) -> void:
 	if is_on_wall() or is_on_ceiling():
 		_pulse_left = 0
 		_carry_box = null
-	elif _pulse_left == 0 and (is_on_floor() or velocity.y >= 0.0):
+	elif _pulse_left == 0 and (is_on_floor() or velocity.y * gravity_sign >= 0.0):
 		_carry_box = null
 
 func _push_box(direction: float, distance: float) -> void:
@@ -820,8 +836,8 @@ func _move_boxes(dt: float) -> void:
 				continue
 		var vy := minf(float(cfg.movement.fall_speed) * tile, float(_box_fall[box]) + float(cfg.movement.gravity) * tile * dt)
 		# 下落时的碰撞余量须小于角色脚底间隙，否则角色会把落槽箱顶挤低，平走撞上槽沿。
-		var floor_hit := box.move_and_collide(Vector2.DOWN * vy * dt, false, EPS)
-		if floor_hit != null:
+		var floor_hit := box.move_and_collide(-box.up_direction * vy * dt, false, EPS)
+		if floor_hit != null and vy >= 0.0 and box.up_direction == Vector2.UP:
 			# 推箱滑过 1 格压板凹槽时自动顺滑对中落坑（类似推箱子/塞尔达手感，避免被 1px 砖角卡住）
 			var slot_x := floorf(box.position.x / tile) * tile + tile * 0.5
 			if absf(box.position.x - slot_x) <= 4.5 and not box.test_move(Transform2D(0.0, Vector2(slot_x, box.position.y)), Vector2(0.0, 3.0)):
@@ -850,7 +866,7 @@ func _water_at_feet() -> Area2D:
 	query.collide_with_bodies = false
 	# 先查脚点以保留浅水破面时机；池底落定时脚点可能略低于碰撞体。
 	for inset: float in [EPS, 2.0]:
-		query.position = global_position + Vector2.UP * inset
+		query.position = global_position + up_direction * inset
 		for hit in get_world_2d().direct_space_state.intersect_point(query):
 			var area := hit.collider as Area2D
 			if area != null and area.is_in_group("water") and global_position.y > _waterline(area) + EPS:
@@ -950,7 +966,7 @@ func _record_safe_floor() -> void:
 	# geometry never belongs to safe_floor. Hazard overlap is checked first.
 	for offset in [-1.0, 0.0, 1.0]:
 		var foot := global_position + Vector2.RIGHT * float(offset) * (_shape.size.x * 0.5 - 0.15)
-		var query := PhysicsRayQueryParameters2D.create(foot + Vector2.UP * 2, foot + Vector2.DOWN, collision_mask, [get_rid()])
+		var query := PhysicsRayQueryParameters2D.create(foot + up_direction * 2, foot - up_direction, collision_mask, [get_rid()])
 		var hit := get_world_2d().direct_space_state.intersect_ray(query)
 		var floor_body := hit.get("collider") as Node
 		if floor_body == null or not floor_body.is_in_group("safe_floor"):
@@ -1042,10 +1058,13 @@ func reset_room() -> void:
 
 func _reset_objects() -> void:
 	_box_slides.clear()
+	var mirror := _room_mirror()
 	for key in _boxes:
 		var box := key as CharacterBody2D
 		if is_instance_valid(box):
 			box.global_transform = _boxes[box]
+			if mirror != null and box.get_meta("kind") == "Crate":
+				mirror.reset_crate_side(box)
 			_box_fall[box] = 0.0
 
 func _respawn_at(feet: Vector2) -> void:
@@ -1078,10 +1097,21 @@ func _respawn_at(feet: Vector2) -> void:
 	_hat = false
 	velocity = Vector2.ZERO
 	air_shot_ready = true
+	sync_spawn_gravity(feet)
 	_set_size(false)
 	global_position = feet
 	if has_method("reset_physics_interpolation"):
 		call("reset_physics_interpolation")
+
+func _room_mirror() -> Node2D:
+	return room_root.brain_mirror if is_instance_valid(room_root) and "brain_mirror" in room_root else null
+
+func sync_spawn_gravity(feet: Vector2) -> void:
+	var mirror := _room_mirror()
+	if mirror != null:
+		mirror.reset_side(feet)
+	else:
+		set_gravity_sign(1.0)
 
 func sound(id: String, trim_db := 0.0) -> void:
 	get_node("/root/AudioManager").effect(id, trim_db)
@@ -1105,7 +1135,8 @@ func _pose(anim: StringName, duration: float) -> void:
 func _update_visual() -> void:
 	if _visual == null:
 		return
-	var ceiling := _surface_dir == Vector2.UP
+	var inverted := gravity_sign < 0.0
+	var ceiling := not inverted and _surface_dir == Vector2.UP
 	_visual.position = Vector2.UP * _shape.size.y if ceiling else Vector2.ZERO
 	_visual.scale = Vector2(_squash.x, _squash.y * (-1.0 if ceiling else 1.0))
 	if _aura_sprite != null:
@@ -1129,7 +1160,7 @@ func _update_visual() -> void:
 			base_col = Color(0.84, 0.56, 0.98, 0.19)
 		base_col.a = minf(0.42, base_col.a + _aura_pulse * 0.18)
 		_aura_sprite.modulate = base_col
-		_aura_sprite.position = Vector2(0.0, -21.0 if inflated else -11.0)
+		_aura_sprite.position = up_direction * (21.0 if inflated else 11.0)
 		var sc := (2.05 if inflated else 1.55) * breath * (1.0 + _aura_pulse * 0.20)
 		_aura_sprite.scale = Vector2(sc, sc)
 	var sheet := BASE
@@ -1157,7 +1188,7 @@ func _update_visual() -> void:
 		anim = &"push"
 	elif not ceiling and (not is_on_floor() or (pose_time > 0 and pose == &"landing")):
 		anim = &"jump_fall_land"
-		still_frame = 3 if is_on_floor() else (0 if velocity.y < -30 else (2 if velocity.y > 30 else 1))
+		still_frame = 3 if is_on_floor() else (0 if velocity.y * gravity_sign < -30 else (2 if velocity.y * gravity_sign > 30 else 1))
 	elif absf(velocity.x) > 1:
 		anim = &"walk"
 	$Visual/Hat.visible = ceiling
@@ -1165,6 +1196,10 @@ func _update_visual() -> void:
 		$Visual/Hat.play(&"hat_overlay")
 	body_sprite.sprite_frames = sheet
 	body_sprite.offset = Vector2(-24, -47) if sheet == PUFFER else Vector2(-16, -31)
+	if inverted:
+		# flip_v flips the texture within its draw rectangle. Reflect the rectangle about the feet too.
+		body_sprite.offset.y = -body_sprite.offset.y - (48.0 if sheet == PUFFER else 32.0)
+	body_sprite.flip_v = inverted
 	body_sprite.flip_h = facing < 0
 	body_sprite.play(anim)
 	if still_frame >= 0:
