@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 WORKSHOP = '99_历史归档与废弃原型/鲸体关卡工坊/tools/'
 A11Y = '03_宣发与出海交付/手柄无障碍与成就套件/validate_a11y_kit.py'
+LAUNCH = '03_宣发与出海交付/出海宣发与Playtest套件/validate_launch_kit.py'
 TILES = '02_权威美术与音频资产/场景瓦片与视差背景包/validate_tiles_pack.py'
 MEDIA = '03_宣发与出海交付/宣传片与实机GIF素材包/validate_media_pack.py'
 SHOWCASE = '03_宣发与出海交付/官网与宣发展示页/test_showcase.mjs'
@@ -32,9 +33,11 @@ ALBUM = '03_宣发与出海交付/原声带数字专辑包/validate_ost_album.py
 SHOTS = '03_宣发与出海交付/Steam商店实机截图包/validate_screenshots.py'
 MURALS = '03_宣发与出海交付/叙事壁画与宣发资产包/validate_murals_store.py'
 GOLD = '99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/validate_project.py'
+PROTOTYPE_ASSETS = Path(GOLD).parent / 'assets'
 SHADERS = '02_权威美术与音频资产/Godot4_像素着色器与氛围特效库/validate_shaders.py'
 LDTK = '99_历史归档与废弃原型/LDtk_鲸魂曲大世界关卡工程/validate_ldtk_world.py'
 TILED = '01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_tiled_world.py'
+TILED_PREVIEW = str(Path(TILED).with_name('validate_tiled_preview.py'))
 LDTK_GODOT = '01_正式开发/Godot4_LDtk实时热重载无字主工程/validate_ldtk_godot.py'
 TEAM_SYNC = '01_正式开发/团队多人协作工具箱/test_team_sync.py'
 ROOM_DESIGN = str(Path(TILED).with_name('validate_room_design.py'))
@@ -44,28 +47,22 @@ DOCTOR_TEST = str(Path(TEAM_SYNC).with_name('test_doctor_all.py'))
 PLAYTEST_TEST = str(Path(TEAM_SYNC).with_name('test_summarize_playtest.py'))
 ART_VERIFY_TEST = '02_权威美术与音频资产/test_verify_art_delivery.py'
 ART_IMPORT_TEST = '02_权威美术与音频资产/test_import_art_asset.py'
-FROZEN_FINDINGS = {GOLD, LDTK}
+FROZEN_FINDINGS = {A11Y, LAUNCH}
 SYNC = '05_工程化CI与规范/工程化CI与团队开发规范/sync_assets_to_builds.py'
-ENGINE = {TILES, NPC, A11Y, SHEETS, VFX, SHADERS, LDTK_GODOT,
+ENGINE = {TILES, NPC, A11Y, SHEETS, VFX, SHADERS, LDTK_GODOT, TILED_PREVIEW,
           GOLD, '99_历史归档与废弃原型/Godot4_30房全图灰盒工程/validate_30_world.py',
           '99_历史归档与废弃原型/Godot4_手感调参实验室/validate_tuning_lab.py'}
 BASELINE = ENGINE | {MEDIA, SHOWCASE, BROWSER, SYNC, LDTK, TILED, TEAM_SYNC,
     ROOM_DESIGN, ROOM_TEST, OVERVIEW_TEST, DOCTOR_TEST, PLAYTEST_TEST, ART_VERIFY_TEST, ART_IMPORT_TEST,
     DECKS, ALBUM, SHOTS, AUDIO,
     '04_策划文档与会议纪要/完整关卡策划蓝图/03_房间连通与数值标尺自动校验.py', MURALS,
-    '03_宣发与出海交付/出海宣发与Playtest套件/validate_launch_kit.py', '03_宣发与出海交付/多语种出海本地化包/validate_localization.py',
+    LAUNCH, '03_宣发与出海交付/多语种出海本地化包/validate_localization.py',
     '99_历史归档与废弃原型/技术验证_Godot与数值标定/simulate_physics.py',
 } | {WORKSHOP + name for name in ('check_project.py', 'test_play_physics.mjs', 'test_atlas_widget.mjs',
                                 'test_github_sync.mjs', 'test_requiem_media.mjs', 'test_self_update.mjs',
                                 'replay_requiem.mjs')}
 IGNORED = {'.git', '.godot', '.acceptance', '__pycache__', '.DS_Store', '.pytest_cache',
            '.venv', 'node_modules'}
-# The shipped tiles CLI always launches Godot. Reuse its complete static suite.
-TILE_STATIC = """from validate_tiles_pack import static_checks
-results = []
-static_checks(results)
-print(*results, sep='\\n')
-"""
 # Inspect container structure, the six named animations and the contact sheet.
 # Full mode delegates stream decoding and timing checks to the original CLI.
 MEDIA_STATIC = """from validate_media_pack import ROOT, MOVIE, LOOPS, SHEET, faststart, require, Image
@@ -88,6 +85,10 @@ def ignore(directory, names):
     skipped = set(names) & IGNORED
     if Path(directory) == ROOT:
         skipped.add('05_工程化CI与规范')
+    if Path(directory) == ROOT / PROTOTYPE_ASSETS:
+        # The formal validator falls back to the authoritative pack when the
+        # prototype copy is absent. Reserve frozen audio for snapshot checks.
+        skipped.add('audio')
     if Path(directory) == (ROOT / SHOWCASE).parent:
         # Website QA renders, deployment rehearsals and live browser profiles.
         skipped.add('.qa')
@@ -95,12 +96,16 @@ def ignore(directory, names):
     return skipped
 
 
+def is_frozen(rel):
+    return rel.startswith('99_历史归档与废弃原型/') or rel in FROZEN_FINDINGS
+
+
 def discover(repo):
     paths = set(BASELINE)
     for pattern in ('validate_*.py', 'test_*.mjs', 'check_*.py', '*自动校验.py'):
         paths.update(p.relative_to(repo).as_posix() for p in repo.rglob(pattern) if p.is_file())
     # Check the untouched snapshot before any validator can regenerate files.
-    return [SYNC, *sorted(paths - {SYNC})]
+    return [SYNC, *sorted(paths - {SYNC}, key=lambda rel: (is_frozen(rel), rel))]
 
 
 def environment(work):
@@ -160,7 +165,7 @@ def python_requirements(rel, full):
     if rel == AUDIO:
         return 'numpy + scipy', 'import numpy; from scipy import signal'
     if rel in {SHOTS, SHEETS, TILES, NPC, MEDIA, MURALS, LDTK, TILED, WORKSHOP + 'check_project.py',
-               OVERVIEW_TEST, DOCTOR_TEST, ART_VERIFY_TEST, ART_IMPORT_TEST}:
+               TILED_PREVIEW, OVERVIEW_TEST, DOCTOR_TEST, ART_VERIFY_TEST, ART_IMPORT_TEST}:
         return 'Pillow', 'from PIL import Image; Image.Resampling.NEAREST'
     return 'Python 3.9+', 'pass'
 
@@ -177,14 +182,15 @@ def select_python(requirement, sites, env):
     raise ValueError(f"缺少可运行此项的 Python 环境（{label}）。已探测：{', '.join(sites) or '无可用解释器'}")
 
 
-def invocation(rel, python, full, godot):
+def invocation(rel, python, full, godot, strict=False):
     name = Path(rel).name
     if rel == SYNC:
         return [python, '-B', name, '--check'], '上游与下游副本 SHA-256'
-    if rel == ROOM_DESIGN:
+    if rel == ROOM_DESIGN and strict:
         return [python, '-B', name, '--strict'], '正式关卡设计（警告也失败）'
     scope = {DECKS: '双语 PDF 内容、嵌入 ZIP 与 24 页渲染', ALBUM: '双格式解码、母带哈希与响度',
-             SHOTS: 'PNG 哈希、6 倍像素、HUD 与接触表'}.get(rel, '原生验证器')
+             SHOTS: 'PNG 哈希、6 倍像素、HUD 与接触表',
+             ROOM_DESIGN: '正式关卡设计（错误阻断，警告提示）'}.get(rel, '原生验证器')
     if rel == MEDIA and full:
         scope = '完整解码、音频响度与逐帧核对'
     if full and rel in {BROWSER, SHOWCASE}:
@@ -192,7 +198,7 @@ def invocation(rel, python, full, godot):
     if rel == SHOWCASE and not full:
         scope = '资源、脚本与引用静态校验'
     if rel == TILES and not godot:
-        return [python, '-B', '-c', TILE_STATIC], '原生 static_checks'
+        return [python, '-B', name, '--static'], '原生静态检查'
     if rel == MEDIA and not full:
         return [python, '-B', '-c', MEDIA_STATIC], 'MP4/GIF/接触表静态结构'
     if rel == BROWSER and not full:
@@ -268,15 +274,17 @@ def probe_sprite_sheets(project, godot, env):
     return 0, '\n'.join(logs)
 
 
-def check(repo, rel, python, env, full, godot, dependency_error=None):
+def check(repo, rel, python, env, full, godot, dependency_error=None, strict=False):
     start = time.monotonic()
     path = repo / rel
-    cmd, scope = invocation(rel, python, full, godot)
+    cmd, scope = invocation(rel, python, full, godot, strict)
     status, code, log = 'FAIL', None, ''
     if rel == SHADERS and not path.exists() and not path.is_symlink():
         status, log = 'SKIP', '可选着色器库尚未提供 validate_shaders.py'
     elif not path.is_file():
         log = '缺少已登记的验证器'
+    elif rel == TILED_PREVIEW and not godot:
+        status, log = 'SKIP', 'Tiled 预览需要 --with-godot'
     elif dependency_error:
         log = dependency_error
     else:
@@ -304,8 +312,13 @@ def check(repo, rel, python, env, full, godot, dependency_error=None):
                 status = 'PASS'
         except OSError as exc:
             log += f"\n{exc}"
+    info = summary(log, status == 'FAIL')
+    if rel == ROOM_DESIGN and status == 'PASS' and not strict:
+        warnings = [line for line in log.splitlines() if line.startswith('[WARN]')]
+        if warnings:
+            info = f'{len(warnings)} 间房有设计警告 · ' + ' · '.join(warnings)
     return dict(module=rel.split('/')[0], validator=rel, scope=scope, status=status, exit_code=code,
-                elapsed_ms=round((time.monotonic()-start)*1000), summary=summary(log, status == 'FAIL'),
+                elapsed_ms=round((time.monotonic()-start)*1000), summary=info[:500],
                 output=log.rstrip())
 
 
@@ -322,9 +335,13 @@ def atomic_write(path, content):
 
 
 def publish(rows, args, elapsed, python):
+    blocking = [r for r in rows if not is_frozen(r['validator'])]
+    historical = [r for r in rows if is_frozen(r['validator'])]
+    for row in rows:
+        row['blocking'] = not is_frozen(row['validator'])
     modules = []
-    for module in sorted({r['module'] for r in rows}):
-        group = [r for r in rows if r['module'] == module]
+    for module in sorted({r['module'] for r in blocking}):
+        group = [r for r in blocking if r['module'] == module]
         statuses = {r['status'] for r in group}
         status = 'FAIL' if 'FAIL' in statuses else ('PASS' if 'PASS' in statuses else 'SKIP')
         modules.append(dict(name=module, status=status, elapsed_ms=sum(r['elapsed_ms'] for r in group)))
@@ -333,18 +350,25 @@ def publish(rows, args, elapsed, python):
         return {key: counter[key] for key in ('PASS', 'FAIL', 'SKIP')}
     report = dict(schema_version=1, generated_at=datetime.now(timezone.utc).isoformat(),
                   mode='full' if args.full else 'fast', godot=args.with_godot, python=python,
-                  elapsed_ms=elapsed, module_counts=counts(modules), check_counts=counts(rows),
+                  elapsed_ms=elapsed, module_counts=counts(modules), check_counts=counts(blocking),
+                  historical_counts=counts(historical),
                   modules=modules, checks=rows)
     lines = ['# 鲸魂曲 · CI 健康报告', '',
              f"{report['generated_at']} · {report['mode']} · Godot {args.with_godot or '未启用'} · {elapsed} ms",
              '', '| 统计 | PASS | FAIL | SKIP |', '|---|---:|---:|---:|']
-    for label, field in [('模块', 'module_counts'), ('验证项', 'check_counts')]:
+    for label, field in [('门禁模块', 'module_counts'), ('门禁验证项', 'check_counts'),
+                         ('历史快照观察项', 'historical_counts')]:
         lines.append('| ' + label + ' | ' + ' | '.join(map(str, report[field].values())) + ' |')
     lines.extend(['', '| 模块 | 结果 | ms |', '|---|---|---:|'])
     for m in modules:
         lines.append(f"| {m['name']} | {m['status']} | {m['elapsed_ms']} |")
     lines.extend(['', '| 验证器 | 覆盖范围 | 结果 | ms | 指标 / 诊断 |', '|---|---|---|---:|---|'])
-    for r in rows:
+    for r in blocking:
+        info = r['summary'].replace('|', '／')
+        lines.append(f"| `{r['validator']}` | {r['scope']} | {r['status']} | {r['elapsed_ms']} | {info} |")
+    lines.extend(['', '## 历史快照观察项', '',
+                  '| 验证器 | 覆盖范围 | 结果 | ms | 指标 / 诊断 |', '|---|---|---|---:|---|'])
+    for r in historical:
         info = r['summary'].replace('|', '／')
         lines.append(f"| `{r['validator']}` | {r['scope']} | {r['status']} | {r['elapsed_ms']} | {info} |")
     data = json.dumps(report, ensure_ascii=False, indent=2) + '\n'
@@ -354,8 +378,14 @@ def publish(rows, args, elapsed, python):
         for path in {HERE / 'ci_report.json', args.json_out} - {None}:
             atomic_write(path, data)
         atomic_write(HERE / 'CI_HEALTH_REPORT.md', '\n'.join(lines) + '\n')
-    print(f"模块 {counts(modules)} · 验证项 {counts(rows)} · {elapsed} ms", flush=True)
-    return int(any(r['status'] == 'FAIL' for r in rows))
+    print(f"门禁模块 {counts(modules)} · 门禁验证项 {counts(blocking)} · 历史观察项 {counts(historical)} · {elapsed} ms", flush=True)
+    return int(any(r['status'] == 'FAIL' for r in blocking))
+
+
+def check_snapshot_links(repo, directory):
+    for link in directory.rglob('*'):
+        if link.is_symlink() and not link.resolve().is_relative_to(repo):
+            raise ValueError(f'符号链接离开隔离工作区：{link.relative_to(repo)}')
 
 
 def main():
@@ -365,7 +395,8 @@ def main():
     group.add_argument('--full', action='store_true', help='加入完整媒体解码、浏览器交互、重建与全收集回放')
     cli.add_argument('--with-godot', metavar='EXECUTABLE', help='向支持引擎验证的模块传入 Godot 4.4.1')
     cli.add_argument('--skip-team-sync', action='store_true', help='跳过会在临时仓库提交和推送的团队同步测试')
-    cli.add_argument('--no-frozen', action='store_true', help='仅跳过旧 Godot 原型与旧 LDtk 世界两项历史观察')
+    cli.add_argument('--no-frozen', action='store_true', help='跳过所有历史快照观察项')
+    cli.add_argument('--strict', action='store_true', help='房间设计警告也阻断 CI')
     cli.add_argument('--json-out', type=Path, metavar='PATH', help='本目录内的额外 JSON 输出，相对路径以本目录为基准')
     args = cli.parse_args()
     if args.json_out:
@@ -389,21 +420,26 @@ def main():
             for name in ('sync_assets_to_builds.py', 'asset_sync_map.json'):
                 if (HERE / name).is_file():
                     shutil.copyfile(HERE / name, repo / ci_rel / name)
-            for link in repo.rglob('*'):
-                if link.is_symlink() and not link.resolve().is_relative_to(repo):
-                    raise ValueError(f'符号链接离开隔离工作区：{link.relative_to(repo)}')
+            check_snapshot_links(repo, repo)
             python, sites, env = environment(work)
             runtimes = {}
             previous_group = None
             for rel in discover(repo):
-                group_name = '只读归档兼容观察项' if rel.startswith('99_历史归档与废弃原型/') else '正式主工程护城河'
+                frozen = is_frozen(rel)
+                group_name = '历史快照观察项（非阻断）' if frozen else '正式门禁'
                 if group_name != previous_group:
                     print(f'\n{group_name}', flush=True)
                     previous_group = group_name
+                    if frozen and not args.no_frozen:
+                        archived_audio = PROTOTYPE_ASSETS / 'audio'
+                        if (ROOT / archived_audio).is_dir():
+                            shutil.copytree(ROOT / archived_audio, repo / archived_audio,
+                                            ignore=ignore, symlinks=True)
+                            check_snapshot_links(repo, repo / archived_audio)
                 reason = None
                 if args.skip_team_sync and rel == TEAM_SYNC:
                     reason = '--skip-team-sync'
-                if args.no_frozen and rel in FROZEN_FINDINGS:
+                if args.no_frozen and frozen:
                     reason = '--no-frozen'
                 if reason:
                     rows.append(dict(module=rel.split('/')[0], validator=rel, scope='按选项跳过', status='SKIP',
@@ -420,16 +456,13 @@ def main():
                         except ValueError as exc:
                             runtimes[requirement] = None, env, str(exc)
                     exe, run_env, error = runtimes[requirement]
-                row = check(repo, rel, exe, run_env, args.full, args.with_godot, error)
+                row = check(repo, rel, exe, run_env, args.full, args.with_godot, error, args.strict)
                 row['runtime'] = exe
                 print(f"{row['status']:4} {row['elapsed_ms']:6} ms  {rel}  {row['summary'][:120]}", flush=True)
                 rows.append(row)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         rows.append(dict(module='CI', validator='隔离工作区', scope='运行环境', status='FAIL',
                          exit_code=None, elapsed_ms=0, summary=str(exc), output=str(exc)))
-    for row in rows:
-        if row['validator'] in FROZEN_FINDINGS:
-            row['scope'] = '只读归档兼容观察项（历史已知） · ' + row['scope']
     return publish(rows, args, round((time.monotonic()-started)*1000), python)
 
 

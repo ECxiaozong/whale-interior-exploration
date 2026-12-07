@@ -154,7 +154,10 @@ def check_assets():
             master = (original / "scripts/addon" if path.name.startswith("colorblind_") else shader_lib) / path.name
         if path.name == "physics_calibrated.json":
             master = REPO / "99_历史归档与废弃原型/技术验证_Godot与数值标定" / path.name
-        # Newly distributed art can exist in its source pack before the prototype registers a copy.
+        if Path(name).is_relative_to("assets/audio"):
+            audio_master = REPO / "02_权威美术与音频资产/音频与原声带包" / Path(name).relative_to("assets/audio")
+            if audio_master.is_file():
+                master = audio_master
         if not master.exists():
             for area, pack in (("assets/sprites", "02_权威美术与音频资产/美术精灵动画帧包"),
                                ("assets/environment", "02_权威美术与音频资产/场景瓦片与视差背景包"),

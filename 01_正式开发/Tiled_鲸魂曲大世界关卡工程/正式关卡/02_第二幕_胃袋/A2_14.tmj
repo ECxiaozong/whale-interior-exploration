@@ -1433,10 +1433,10 @@
           "x": 464,
           "y": 192,
           "width": 16,
-          "height": 16,
+          "height": 19,
           "rotation": 0,
           "visible": true,
-          "gid": 510,
+          "gid": 720,
           "properties": [
             {
               "name": "channel",

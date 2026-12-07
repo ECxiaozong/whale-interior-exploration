@@ -1282,7 +1282,7 @@
         },
         {
           "gid": 522,
-          "height": 21,
+          "height": 24,
           "id": 35,
           "name": "东段胃酸滴",
           "opacity": 1,
@@ -1296,13 +1296,13 @@
           "rotation": 0,
           "type": "Act2AcidDrop",
           "visible": true,
-          "width": 16,
-          "x": 336,
+          "width": 22,
+          "x": 333,
           "y": 144
         },
         {
           "gid": 522,
-          "height": 21,
+          "height": 24,
           "id": 37,
           "name": "西段胃酸滴",
           "opacity": 1,
@@ -1316,8 +1316,8 @@
           "rotation": 0,
           "type": "Act2AcidDrop",
           "visible": true,
-          "width": 16,
-          "x": 256,
+          "width": 22,
+          "x": 253,
           "y": 112
         },
         {

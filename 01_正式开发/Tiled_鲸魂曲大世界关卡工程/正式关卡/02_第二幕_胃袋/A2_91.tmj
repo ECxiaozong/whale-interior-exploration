@@ -1294,7 +1294,7 @@
           "y": 128
         },
         {
-          "height": 16,
+          "height": 21,
           "id": 120,
           "name": "黄桥 / 红梯",
           "opacity": 1,
@@ -1315,10 +1315,11 @@
           "visible": true,
           "width": 16,
           "x": 96,
-          "y": 176
+          "y": 192,
+          "gid": 873
         },
         {
-          "height": 16,
+          "height": 21,
           "id": 121,
           "name": "黄相",
           "opacity": 1,
@@ -1344,10 +1345,11 @@
           "visible": true,
           "width": 208,
           "x": 144,
-          "y": 192
+          "y": 208,
+          "gid": 1077
         },
         {
-          "height": 64,
+          "height": 69,
           "id": 122,
           "name": "黄相",
           "opacity": 1,
@@ -1373,10 +1375,11 @@
           "visible": true,
           "width": 16,
           "x": 416,
-          "y": 48
+          "y": 112,
+          "gid": 994
         },
         {
-          "height": 16,
+          "height": 21,
           "id": 127,
           "name": "红相",
           "opacity": 1,
@@ -1402,10 +1405,11 @@
           "visible": true,
           "width": 48,
           "x": 304,
-          "y": 112
+          "y": 128,
+          "gid": 1078
         },
         {
-          "height": 16,
+          "height": 21,
           "id": 128,
           "name": "红相",
           "opacity": 1,
@@ -1431,10 +1435,11 @@
           "visible": true,
           "width": 80,
           "x": 208,
-          "y": 112
+          "y": 128,
+          "gid": 1079
         },
         {
-          "height": 16,
+          "height": 21,
           "id": 129,
           "name": "红相",
           "opacity": 1,
@@ -1460,10 +1465,11 @@
           "visible": true,
           "width": 80,
           "x": 112,
-          "y": 128
+          "y": 144,
+          "gid": 1079
         },
         {
-          "height": 7.2,
+          "height": 12,
           "id": 133,
           "name": "骨刺",
           "opacity": 1,
@@ -1479,10 +1485,11 @@
           "visible": true,
           "width": 32,
           "x": 272,
-          "y": 232.8
+          "y": 240,
+          "gid": 1074
         },
         {
-          "height": 7.2,
+          "height": 12,
           "id": 134,
           "name": "骨刺",
           "opacity": 1,
@@ -1498,10 +1505,11 @@
           "visible": true,
           "width": 15,
           "x": 320,
-          "y": 232.8
+          "y": 240,
+          "gid": 1070
         },
         {
-          "height": 16,
+          "height": 60,
           "id": 135,
           "name": "右侧发光水母",
           "opacity": 1,
@@ -1525,9 +1533,10 @@
           "rotation": 0,
           "type": "ElectricJelly",
           "visible": true,
-          "width": 16,
-          "x": 397.6,
-          "y": 68
+          "width": 60,
+          "x": 375.6,
+          "y": 101,
+          "gid": 959
         },
         {
           "height": 16,
@@ -1549,7 +1558,7 @@
           "y": 96
         },
         {
-          "height": 16,
+          "height": 24,
           "id": 137,
           "name": "碎片侧光",
           "opacity": 1,
@@ -1565,10 +1574,11 @@
           "visible": true,
           "width": 16,
           "x": 464,
-          "y": 48
+          "y": 67,
+          "gid": 1042
         },
         {
-          "height": 16,
+          "height": 60,
           "id": 138,
           "name": "右侧发光水母",
           "opacity": 1,
@@ -1592,12 +1602,13 @@
           "rotation": 0,
           "type": "ElectricJelly",
           "visible": true,
-          "width": 16,
-          "x": 226,
-          "y": 175.333333333333
+          "width": 60,
+          "x": 204,
+          "y": 208.333333333333,
+          "gid": 959
         },
         {
-          "height": 16,
+          "height": 21,
           "id": 139,
           "name": "红相",
           "opacity": 1,
@@ -1623,7 +1634,8 @@
           "visible": true,
           "width": 48,
           "x": 365.333333333333,
-          "y": 156
+          "y": 172,
+          "gid": 1078
         },
         {
           "id": 146,
@@ -1732,9 +1744,9 @@
           "type": "Gate",
           "name": "心形房近道闸门",
           "x": 16,
-          "y": 16,
+          "y": 64,
           "width": 16,
-          "height": 48,
+          "height": 53,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -1748,16 +1760,17 @@
               "type": "int",
               "value": 1
             }
-          ]
+          ],
+          "gid": 868
         },
         {
           "id": 151,
           "type": "Plate",
           "name": "近道常开压板",
           "x": 48,
-          "y": 56,
+          "y": 64,
           "width": 16,
-          "height": 8,
+          "height": 13,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -1776,7 +1789,8 @@
               "type": "object",
               "value": 150
             }
-          ]
+          ],
+          "gid": 1054
         }
       ],
       "opacity": 1,
@@ -1868,7 +1882,7 @@
       "source": "../../tilesets/特效与UI图标.tsj"
     },
     {
-      "firstgid": 501,
+      "firstgid": 865,
       "source": "../../tilesets/常用机关.tsj"
     },
     {

@@ -1,7 +1,7 @@
 extends Node
 
 var game: Node
-var last_room: Node
+var last_grid_id := 0
 var elapsed := 0.0
 const MirrorArt := preload("shard_mirror.gd")
 var mirror: Node2D
@@ -11,8 +11,10 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(game) or not is_instance_valid(game.room):
 		return
 	var room: Node = game.room
-	if not is_instance_valid(last_room) or last_room != room:
-		last_room = room
+	# 热重载会复用房间节点，但格网和机关会重建。
+	var grid_id: int = room.grid.get_instance_id()
+	if grid_id != last_grid_id:
+		last_grid_id = grid_id
 		elapsed = 0.0
 		_install_room_art(room)
 	elapsed += dt
@@ -192,8 +194,21 @@ class JetArt extends Node2D:
 			draw_rect(Rect2(Vector2(direction*projectile-5,-2),Vector2(10,4)),Color("#c6fa5e"))
 
 class BubbleArt extends Node2D:
+	static var bubble_texture: ImageTexture
+
+	func _ready() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if bubble_texture == null:
+			var image := Image.create_empty(32, 16, false, Image.FORMAT_RGBA8)
+			var insets := [5, 4, 4, 3, 2, 1, 2, 3, 3, 4, 5, 6]
+			for y in insets.size():
+				var x: int = insets[y]
+				var width := 32 - 2 * x
+				image.fill_rect(Rect2i(x, y + 3, width, 1), Color("#9cf9af"))
+				if y > 0 and y < insets.size() - 1:
+					image.fill_rect(Rect2i(x + 1, y + 3, width - 2, 1), Color("#294c51"))
+			image.fill_rect(Rect2i(6, 5, 7, 1), Color("#e5ffcc"))
+			bubble_texture = ImageTexture.create_from_image(image)
+
 	func _draw() -> void:
-		var rim := PackedVector2Array([Vector2(-15,0),Vector2(-12,-5),Vector2(11,-5),Vector2(15,0),Vector2(11,6),Vector2(-11,6),Vector2(-15,0)])
-		draw_colored_polygon(rim, Color("#294c51"))
-		draw_polyline(rim, Color("#9cf9af"), 1.0)
-		draw_line(Vector2(-10,-3),Vector2(-4,-3),Color("#e5ffcc"),1.0)
+		draw_texture(bubble_texture, Vector2(-16, -8))

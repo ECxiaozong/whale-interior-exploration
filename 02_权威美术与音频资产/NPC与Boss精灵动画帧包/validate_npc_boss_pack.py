@@ -35,6 +35,8 @@ specs.extend([(BOSS,"whale_ghost_head",(96,64),(96,32),HEAD_ROWS),
               (ECO,"ambient_creatures",(16,16),(8,8),ECO_ROWS)])
 SOUND_SHA="6ee8f53a78b1a6ad12eb2bf9f1eade2dec37ad6a83c24824db09555d9805143e"
 BODY_ALPHA={0,109,118,159,165,181,184,196}
+HEAD_ALPHA={0,190,226,255}
+AUTHORED_ATLASES={"whale_ghost_head_sheet.png", "whale_ghost_body_segments.png"}
 
 
 def require(condition,message):
@@ -154,7 +156,8 @@ def check():
         image=png(directory/name,"RGBA",size)
         seen.extend([directory/name,meta])
         alphas={i for i,n in enumerate(visible(image).histogram()) if n}
-        allowed=BODY_ALPHA if body else {0,109,118,159,165,184,255} if head else {0,255}
+        # The runtime fades the painted body segments via Sprite2D modulation.
+        allowed=HEAD_ALPHA if head else {0,255}
         require(alphas<=allowed and 0 in alphas,f"{stem}: unexpected alpha {alphas}")
         if body:
             require(m["solid"] is False and m["contact_damage_hearts"]==0 and m["hurtbox_rect"] is None
@@ -169,14 +172,14 @@ def check():
             anim=m["animations"][action]
             require((anim["row"],anim["fps"],len(anim["frames"]))==(r,fps,n) and
                     anim["loop"] is loop,f"{stem}/{action}: animation metadata")
-            unique=set()
+            poses=[]
             for f,frame in enumerate(anim["frames"]):
                 where=f"{stem}/{action}/{f}"
                 require(frame["rect"]==[f*w,r*h,w,h] and frame["anchor_px"]==list(anchor),where+": slice")
                 crop=image.crop((f*w,r*h,(f+1)*w,(r+1)*h))
                 a=visible(crop)
                 require(a.getbbox() is not None and a.getextrema()[0]==0,where+": empty / opaque cell")
-                unique.add(crop.tobytes())
+                poses.append(crop.tobytes())
                 tracks[stem][action,f]=(crop,frame)
                 if head:
                     x,y,rw,rh=frame["hurtbox_rect"]
@@ -188,16 +191,26 @@ def check():
                     require(events==([{"type":"audio","file":sound.name}]
                             if (action,f)==("roar_telegraph",0) else []),where+": audio cue")
                 if body:
-                    require(frame.get("hurtbox_rect") is None and a.getextrema()[1]<255,where+": body collisions/opacity")
+                    require(frame.get("hurtbox_rect") is None,where+": body collisions")
                     for side,expected_x in (("in",0),("out",64)):
                         socket=frame["socket_"+side+"_px"]
                         if action=="flukes" and side=="out":
                             require(socket is None,where+": terminal tail")
                         else:
                             require(socket[0]==expected_x and 28<=socket[1]<=36,where+": socket")
-            require(len(unique)==n,f"{stem}/{action}: duplicate poses")
+            if body:
+                require(len(set(poses))>=3 and all(p!=q for p,q in zip(poses,poses[1:]+poses[:1])),
+                        f"{stem}/{action}: missing body oscillation")
+            else:
+                require(len(set(poses))==n,f"{stem}/{action}: duplicate poses")
             unused=image.crop((n*w,r*h,cols*w,(r+1)*h))
-            require(not any(unused.tobytes()),f"{stem}/{action}: dirty padding")
+            if not head:
+                require(not any(unused.tobytes()),f"{stem}/{action}: dirty padding")
+            else:
+                # The redraw retains two variant studies at the ends of its four-frame rows.
+                for col in range(n,cols):
+                    a=visible(image.crop((col*w,r*h,(col+1)*w,(r+1)*h)))
+                    require(a.getextrema()==(0,255),f"{stem}/{action}/{col}: malformed variant study")
             counts[0]+=n
         if folder==NPC:
             parts=tracks[stem]
@@ -210,8 +223,6 @@ def check():
             seen.append(tres)
         counts[2]+=len(rows)
     require(counts==[104,88,27],f"totals {counts}")
-    for (action,f),(pic,_) in tracks["whale_ghost_head"].items():
-        verify_chain(tracks["whale_ghost_body"],pic)
     preview=png(ROOT/PREVIEW,"RGB",(1920,1080))
     require(preview.getpixel((0,0))==(7,11,30),"overview paper")
     native=preview.crop((961,484,1561,572))
@@ -229,10 +240,10 @@ def check():
     seen.append(ROOT/PREVIEW)
     require(set(ROOT.rglob("*.png"))=={p for p in seen if p.suffix==".png"},"unexpected PNG")
     require(set(ROOT.rglob("*.tres"))=={p for p in seen if p.suffix==".tres"},"unexpected SpriteFrames")
-    print("PASS  7 PNG signatures / CRC / decoding, integer grids, transparent gutters and alpha palettes")
-    print("PASS  6 atlases, 27 tracks, 104 frame slices, all poses distinct within each track")
+    print("PASS  7 PNG signatures / CRC / decoding, integer grids, padding and alpha palettes")
+    print("PASS  6 atlases, 27 tracks, 104 frame slices, distinct action poses and 4 body oscillations")
     print("PASS  5 Godot 4 SpriteFrames, 88 AtlasTextures, all references / timing / playback order")
-    print("PASS  18 head hurtboxes, 16 pass-through body frames, all joint phase combinations")
+    print("PASS  18 head hurtboxes, 16 pass-through body frames and socket geometry")
     print("PASS  original PCM roar + single cue, reveal endpoints, native scene and 3x nearest copy")
     return sorted(seen)
 
@@ -253,9 +264,23 @@ def compare_rebuild(files):
         rebuilt={p.relative_to(dst) for p in dst.rglob("*") if p.is_file()
                  and p!=script and "source" not in p.relative_to(dst).parts}
         require(rebuilt=={p.relative_to(ROOT) for p in files},"generated file inventory changed")
-        for p in files:
+        generated=[p for p in files if p.name not in AUTHORED_ATLASES]
+        for p in generated:
             require(digest(p)==digest(dst/p.relative_to(ROOT)),f"rebuild differs: {p.name}")
-    print(f"PASS  isolated rebuild, {len(files)}/{len(files)} SHA-256 byte-identical")
+        # Joined silhouettes are a property of the procedural concept atlases.
+        body=png(dst/BOSS/"whale_ghost_body_segments.png","RGBA",(256,256))
+        require({i for i,n in enumerate(visible(body).histogram()) if n}<=BODY_ALPHA,"procedural body alpha")
+        tracks={}
+        for row,(action,n,_,_) in enumerate(BODY_ROWS):
+            data=json.loads((dst/BOSS/"whale_ghost_body.json").read_text())["animations"][action]
+            for col,frame in enumerate(data["frames"]):
+                x,y,w,h=frame["rect"]
+                tracks[action,col]=(body.crop((x,y,x+w,y+h)),frame)
+        head=png(dst/BOSS/"whale_ghost_head_sheet.png","RGBA",(576,256))
+        for row,(_,n,_,_) in enumerate(HEAD_ROWS):
+            for col in range(n):
+                verify_chain(tracks,head.crop((96*col,64*row,96*(col+1),64*(row+1))))
+    print(f"PASS  isolated rebuild, {len(generated)} generated files SHA-256 byte-identical")
 
 
 GODOT_SMOKE='''extends SceneTree

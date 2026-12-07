@@ -13,6 +13,11 @@ var player: Node2D
 var extent := Vector2(96, 96)
 var count := 0
 var reveal := 0.0
+var _glass_pixels := Vector2i.ZERO
+var _shard_textures: Array[ImageTexture] = []
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 func set_shard_count(value: int, delta: float) -> void:
 	count = clampi(value, 0, SHARD_COUNT)
@@ -35,15 +40,45 @@ func _draw() -> void:
 	_draw_tally(frame)
 
 func _draw_shards(glass: Rect2) -> void:
-	for i in range(mini(count, SHARDS.size())):
+	if count == 0:
+		return
+	var pixels := Vector2i(glass.size.round())
+	if pixels.x < 1 or pixels.y < 1:
+		return
+	if pixels != _glass_pixels:
+		_glass_pixels = pixels
+		_shard_textures.clear()
+	while _shard_textures.size() < count:
+		var i := _shard_textures.size()
+		var last_pixel := Vector2(pixels - Vector2i.ONE)
 		var points := PackedVector2Array()
+		var bounds := Rect2()
 		for vertex: Vector2 in SHARDS[i]:
-			points.append((glass.position + vertex * glass.size).round())
-		draw_colored_polygon(points, Color("#5d8ca3").lightened(i * .055))
-		points.append(points[0])
-		draw_polyline(points, Color("#b9eaff"), 1.0)
-		var from := points[0].lerp(points[2], .25)
-		draw_line(from, from + Vector2(5, -4), Color("#e2faff"), 1.0)
+			var point := (vertex * last_pixel).round()
+			bounds = Rect2(point, Vector2.ZERO) if points.is_empty() else bounds.expand(point)
+			points.append(point)
+		var image := Image.create_empty(pixels.x, pixels.y, false, Image.FORMAT_RGBA8)
+		var fill := Color("#5d8ca3").lightened(i * .055)
+		for y in range(int(bounds.position.y), int(bounds.end.y) + 1):
+			for x in range(int(bounds.position.x), int(bounds.end.x) + 1):
+				if Geometry2D.is_point_in_polygon(Vector2(x, y), points):
+					image.set_pixel(x, y, fill)
+		for j in points.size():
+			_ink_line(image, points[j], points[(j + 1) % points.size()], Color("#b9eaff"))
+		var glint := points[0].lerp(points[2], .25).round()
+		_ink_line(image, glint, glint + Vector2(5, -4), Color("#e2faff"))
+		_shard_textures.append(ImageTexture.create_from_image(image))
+	for i in count:
+		draw_texture(_shard_textures[i], glass.position.round())
+
+static func _ink_line(image: Image, start: Vector2, end: Vector2, ink: Color) -> void:
+	var span := (end - start).abs()
+	var steps := maxi(1, int(maxf(span.x, span.y)))
+	var bounds := Rect2i(Vector2i.ZERO, image.get_size())
+	for step in steps + 1:
+		var point := Vector2i(start.lerp(end, float(step) / steps).round())
+		if bounds.has_point(point):
+			image.set_pixelv(point, ink)
 
 func _draw_tally(frame: Rect2) -> void:
 	for i in range(SHARD_COUNT):
@@ -88,8 +123,12 @@ func _draw_reflection(glass: Rect2) -> void:
 		var side := float(sign_x)
 		draw_rect(Rect2(pivot + Vector2(side * 3 - 1, 3), Vector2(3, 2)), Color("#2b1328"))
 		draw_rect(Rect2(pivot + Vector2(side * 3, 3), Vector2(1, 1)), Color("#ff503f"))
-		draw_line(pivot + Vector2(side * 4, 11), pivot + Vector2(side * 7, 16), shade, 1.0)
-		draw_line(pivot + Vector2(side * 2, 17), pivot + Vector2(side * 4, 21), bone, 1.0)
+		for step in 6:
+			var arm := Vector2(side * roundf(4.0 + 3.0 * step / 5.0), 11 + step)
+			draw_rect(Rect2(pivot + arm, Vector2.ONE), shade)
+		for step in 5:
+			var leg := Vector2(side * roundf(2.0 + 2.0 * step / 4.0), 17 + step)
+			draw_rect(Rect2(pivot + leg, Vector2.ONE), bone)
 	draw_rect(Rect2(pivot + Vector2(-1, 8), Vector2(2, 1)), Color("#513b50"))
 	draw_rect(Rect2(pivot + Vector2(-1, 10), Vector2(2, 8)), shade)
 	for rib in range(3):

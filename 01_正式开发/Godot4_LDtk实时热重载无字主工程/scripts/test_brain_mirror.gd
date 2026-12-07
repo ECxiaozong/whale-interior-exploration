@@ -41,8 +41,14 @@ func write_json(name: String, value: Dictionary) -> void:
 	file.store_string(JSON.stringify(value))
 
 func make_fixture() -> String:
-	fixture_dir = ProjectSettings.globalize_path("user://brain_mirror_probe_%d" % OS.get_process_id())
-	DirAccess.make_dir_recursive_absolute(fixture_dir)
+	var base := OS.get_environment("TMPDIR")
+	if base.is_empty():
+		base = OS.get_environment("TEMP")
+	if base.is_empty():
+		base = OS.get_user_data_dir()
+	fixture_dir = base.path_join("brain_mirror_probe_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()])
+	if DirAccess.make_dir_recursive_absolute(fixture_dir) != OK:
+		return ""
 	write_json("fixture.tsj", {"tiles": [
 		{"id": 0, "properties": properties({"terrain_kind": 1})},
 		{"id": 1, "properties": properties({"fluid_kind": 6})},
@@ -102,9 +108,13 @@ func make_fixture() -> String:
 
 func run() -> void:
 	var baseline := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	var world := make_fixture()
+	if not check(not world.is_empty(), "Could not create the test world directory"):
+		quit(1)
+		return
 	game = MAIN.instantiate()
 	game.save_enabled = false
-	game.source_path = make_fixture()
+	game.source_path = world
 	root.add_child(game)
 	game.watcher.set_process(false)
 	hero = game.player

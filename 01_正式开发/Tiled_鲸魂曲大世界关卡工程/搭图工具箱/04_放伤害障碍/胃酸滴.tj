@@ -3,8 +3,8 @@
   "object": {
     "name": "胃酸滴",
     "type": "Act2AcidDrop",
-    "width": 16,
-    "height": 21,
+    "width": 22,
+    "height": 24,
     "properties": [
       {
         "name": "channel",

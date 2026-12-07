@@ -1334,10 +1334,10 @@
           "id": 101,
           "name": "东池电水母",
           "type": "ElectricJelly",
-          "x": 368,
-          "y": 192,
-          "width": 16,
-          "height": 16,
+          "x": 346,
+          "y": 225,
+          "width": 60,
+          "height": 60,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -1356,7 +1356,8 @@
               "type": "int",
               "value": 28
             }
-          ]
+          ],
+          "gid": 595
         },
         {
           "id": 102,

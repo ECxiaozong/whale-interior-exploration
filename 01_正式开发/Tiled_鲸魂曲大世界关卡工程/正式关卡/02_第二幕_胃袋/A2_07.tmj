@@ -1263,10 +1263,10 @@
      "id": 4,
      "name": "滴酸口",
      "type": "Act2AcidDrop",
-     "x": 304,
+     "x": 301,
      "y": 80,
-     "width": 16,
-     "height": 21,
+     "width": 22,
+     "height": 24,
      "rotation": 0,
      "visible": true,
      "properties": [

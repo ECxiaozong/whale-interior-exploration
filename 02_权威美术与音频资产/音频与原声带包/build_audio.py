@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import struct
+import tempfile
 import wave
 from pathlib import Path
 
@@ -16,6 +17,14 @@ SR = 44100
 TAU = 2 * np.pi
 BGM_LUFS = -18.0
 SFX_PEAK = 23197  # -3.00 dBFS at signed PCM16 scale
+# The softer movement cues were mixed at lower peaks for repeated playback.
+MOVEMENT_PEAKS = {
+    'hippo_step_bone': 9175,
+    'hippo_step_flesh': 8519,
+    'hippo_jump': 9830,
+    'hippo_land': 12451,
+    'hippo_push_box': 9830,
+}
 
 # File stem, title, use, trigger, quarter-note BPM, meter numerator, bars, mode, gain.
 SCORES = [
@@ -558,27 +567,30 @@ def anchor_crossing(y):
         segment -= weight*segment[0].copy()
         segment += tangent_weight*(direction*velocity*d-segment)
 
-def pcm_master(y, music):
+def pcm_master(y, music, peak=SFX_PEAK, existing=False):
     y = y.copy()
     if music:
         y -= y.mean(axis=0)
-        y = np.tanh(y*.82)
-        y -= y.mean(axis=0)
+        if not existing:
+            y = np.tanh(y*.82)
+            y -= y.mean(axis=0)
         anchor_crossing(y)
         y *= 10**((BGM_LUFS-loudness(y))/20)
     else:
         t = np.arange(len(y))/SR
         window = edge(t,.0015,min(.026,t[-1]/4))[:,None]
-        y *= window
+        if not existing:
+            y *= window
         y -= window*y.sum(axis=0)/window.sum()
-        y *= (SFX_PEAK/32768)/np.max(abs(y))
+        y *= (peak/32768)/np.max(abs(y))
+    y[[0,-1]] = 0
     integers = np.rint(y*32768).astype(np.int32)
     if np.abs(integers).max() >= 32767:
         raise ValueError("Master exceeds PCM headroom")
     if not music:
         # Cancel the integral quantization residual to exactly zero PCM DC.
         residual = int(integers.sum())
-        candidates = np.flatnonzero((abs(integers[:,0])>2)&(abs(integers[:,0])<SFX_PEAK-1))
+        candidates = np.flatnonzero((abs(integers[:,0])>2)&(abs(integers[:,0])<peak-1))
         if residual:
             selected = candidates[np.linspace(0,len(candidates)-1,abs(residual),dtype=int)]
             np.add.at(integers[:,0],selected,-int(np.sign(residual)))
@@ -617,8 +629,8 @@ def require(condition, message):
     if not condition:
         raise ValueError(message)
 
-def inspect_file(entry):
-    path = ROOT/entry["path"]
+def inspect_file(entry, path=None):
+    path = path if path is not None else ROOT/entry["path"]
     raw = path.read_bytes()
     music = entry["loop"] is not None
     with wave.open(str(path),"rb") as inp:
@@ -669,14 +681,40 @@ def inspect_file(entry):
                        seam_slope_difference_lsb=int(np.max(abs(incoming-outgoing))),
                        seam_window_rms_dbfs=round(db(seam_rms),3))
     else:
-        require(b"smpl" not in chunks and peak==SFX_PEAK and int(p.sum())==0,
+        target_peak = MOVEMENT_PEAKS.get(path.stem, SFX_PEAK)
+        require(b"smpl" not in chunks and peak==target_peak and int(p.sum())==0,
                 "SFX peak normalization, DC or loop mismatch")
     return dict(frames=n,duration_s=round(n/SR,9),channels=channels,
                 sample_rate_hz=SR,encoding="PCM_S16LE",sha256=hashlib.sha256(raw).hexdigest(),qc=metrics)
 
+def finish_master(entry, path):
+    music = entry["loop"] is not None
+    peak = MOVEMENT_PEAKS.get(path.stem)
+    if not music and peak is None:
+        return inspect_file(entry)
+    try:
+        return inspect_file(entry)
+    except (ValueError, KeyError):
+        pass
+    with wave.open(str(path),"rb") as inp:
+        channels = inp.getnchannels()
+        require((inp.getframerate(),inp.getsampwidth(),inp.getcomptype(),channels)==
+                (SR,2,"NONE",2 if music else 1),"unexpected PCM format")
+        frames = inp.getnframes()
+        samples = np.frombuffer(inp.readframes(frames),dtype="<i2").reshape(frames,channels)
+    pcm = pcm_master(samples/32768,music,peak or SFX_PEAK,existing=True)
+    with tempfile.TemporaryDirectory(dir=ROOT,prefix=".audio-master-") as directory:
+        staged = Path(directory)/path.name
+        save_wav(staged,pcm,music)
+        info = inspect_file(entry,staged)
+        staged.replace(path)
+    return info
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--verify",action="store_true",help="verify shipped WAVs and manifest without writing")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--verify",action="store_true",help="verify shipped WAVs and manifest without writing")
+    modes.add_argument("--finish-masters",action="store_true",help="finish the shipped mixes without resynthesizing")
     args = parser.parse_args()
     expected = catalog()
     manifest_path = ROOT/"audio_manifest.json"
@@ -686,12 +724,16 @@ def main():
     for index,entry in enumerate(expected):
         path = ROOT/entry["path"]
         try:
-            if not args.verify:
+            if args.finish_masters:
+                info = finish_master(entry,path)
+            elif args.verify:
+                info = inspect_file(entry)
+            else:
                 path.parent.mkdir(exist_ok=True)
                 music = entry["loop"] is not None
                 y = render_music(index) if music else render_cue(index-len(SCORES))
-                save_wav(path,pcm_master(y,music),music)
-            info = inspect_file(entry)
+                save_wav(path,pcm_master(y,music,MOVEMENT_PEAKS.get(path.stem,SFX_PEAK)),music)
+                info = inspect_file(entry)
             entry.update(info)
             if args.verify:
                 stored = doc["assets"][index]

@@ -4,6 +4,11 @@ signal observed(event: String, data: Dictionary)
 signal channel_unlocked(channel: String)
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Grid := preload("res://scripts/room_grid.gd")
+const Act2FX := preload("res://scripts/act2_mechanism_fx.gd")
+const PropFX := preload("res://scripts/room_prop_fx.gd")
+const EnvironmentFX := preload("res://scripts/room_environment_fx.gd")
+const SkullLanternFX := PropFX.SkullLanternFX
+const HoppingBeanFX := PropFX.HoppingBeanFX
 const FX := preload("res://scripts/pixel_fx.gd")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const BiolumArt := preload("res://scripts/biolum_art.gd")
@@ -16,10 +21,11 @@ const WeightLink := preload("res://scripts/weight_link_fx.gd")
 const BrainMirror := preload("res://scripts/brain_mirror_fx.gd")
 const SoftCrate := preload("res://scripts/soft_crate_fx.gd")
 const SwitchLink := preload("res://scripts/switch_link_fx.gd")
+const PropGlow := preload("res://scripts/prop_glow_fx.gd")
+const AnglerLureNode := preload("res://scripts/angler_lure_fx.gd")
+const DesignNoteMarker := preload("res://scripts/design_note_marker.gd")
+const GateAwareGhost := preload("res://scripts/gate_aware_ghost.gd")
 const KeyChestFX := preload("res://scripts/key_chest_fx.gd")
-const ForegroundArchFX := preload("res://scripts/foreground_arch_fx.gd")
-const SkullLanternFX := preload("res://scripts/skull_lantern_fx.gd")
-const HoppingBeanFX := preload("res://scripts/hopping_bean_fx.gd")
 const DarkOccluderFX := preload("res://scripts/dark_occluder_fx.gd")
 const Aero := preload("res://scripts/frutiger_aero_fx.gd")
 const CavernDecor := preload("res://scripts/cavern_decor.gd")
@@ -28,27 +34,8 @@ const WaterFX := preload("res://scripts/interactive_water.gd")
 const Ghost := preload("res://scripts/whale_ghost.gd")
 const EYE := preload("res://assets/environment/parallax/act5_brain/abyss_eye.tscn")
 const PROPS := preload("res://assets/environment/props/props_sheet.png")
-const EXTRA_PROPS := preload("res://assets/environment/props/extra_props_decor_sheet.png")
 const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 const SHAFT_ENTRY_GRACE := 0.18
-const ACT_BACKDROP_COLORS := [
-	Color("#040712"),
-	Color("#040712"),
-	Color("#050a08"),
-	Color("#040812"),
-	Color("#0a050b"),
-	Color("#050612"),
-	Color("#070812")
-]
-const BACKGROUNDS := [
-	preload("res://assets/environment/parallax/act6_requiem/parallax.tscn"),
-	preload("res://assets/environment/parallax/act1_mouth/parallax.tscn"),
-	preload("res://assets/environment/parallax/act2_stomach/parallax.tscn"),
-	preload("res://assets/environment/parallax/act3_lung/parallax.tscn"),
-	preload("res://assets/environment/parallax/act4_heart/parallax.tscn"),
-	preload("res://assets/environment/parallax/act5_brain/parallax.tscn"),
-	preload("res://assets/environment/parallax/act6_requiem/parallax.tscn")
-]
 const PROP_KIND := {"Crate":"bone_crate","Plate":"bone_platform",
 	"Salt":"salt","AcidRaft":"bone_platform","Orange":"orange","Altar":"altar_white","Spike":"fishbone",
 	"LoosePlug":"spring_plug","HeavyAnchor":"rust_anchor","MirrorBridge":"bone_platform","PurpleCandle":"candle","HoldoutGate":"altar_blood"}
@@ -75,131 +62,8 @@ const FLASH_SECONDS := 0.60
 const FLASH_PEAK_ENERGY := 2.65
 const ACTIVE_PLATE := Color(0.40, 0.98, 0.77, 0.42)
 
-class PropGlow extends Sprite2D:
-	var phase := 0.0
-
-	func _process(dt: float) -> void:
-		phase = fmod(phase + dt * 2.2, TAU)
-		modulate.a = 0.88 + 0.12 * sin(phase)
-
-class AnglerLureNode extends Node2D:
-	var stalk_px := 28.0
-	var angle := 0.0
-	var ang_vel := 0.0
-	var phase := 0.0
-	var bulb: Sprite2D
-
-	func configure(length_px: float, glow_tex: ImageTexture, add_mat: CanvasItemMaterial, in_stomach: bool) -> void:
-		stalk_px = clampf(length_px, 12.0, 72.0)
-		phase = fmod(position.x * 0.07 + position.y * 0.03, TAU)
-		z_index = 2
-		var glow := PropGlow.new()
-		glow.name = "Glow"
-		glow.texture = glow_tex
-		glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		glow.material = add_mat
-		var glow_color := Atmosphere.STOMACH_LURE_LIGHT if in_stomach else Color(0.45, 1.0, 0.90)
-		glow.self_modulate = Color(glow_color, 0.62)
-		glow.scale = Vector2(36.0, 36.0) / glow_tex.get_size()
-		add_child(glow)
-		bulb = Sprite2D.new()
-		bulb.name = "Art"
-		bulb.texture = BiolumArt.lure_texture()
-		bulb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		if in_stomach:
-			bulb.self_modulate = Color("#d5ffac")
-		add_child(bulb)
-		_sync_bulb()
-
-	func kick(impulse: float) -> void:
-		ang_vel = clampf(ang_vel + impulse, -3.5, 3.5)
-
-	func bulb_world_pos() -> Vector2:
-		return position + Vector2(sin(angle) * stalk_px, cos(angle) * stalk_px)
-
-	func _sync_bulb() -> void:
-		var tip := Vector2(roundf(sin(angle) * stalk_px), roundf(cos(angle) * stalk_px))
-		if bulb != null:
-			bulb.position = tip
-		var glow := get_node_or_null("Glow") as Sprite2D
-		if glow != null:
-			glow.position = tip
-
-	func _process(dt: float) -> void:
-		var t := Time.get_ticks_msec() * 0.001
-		var sway := sin(t * 1.35 + phase) * 0.08
-		ang_vel += (-11.0 * (angle - sway) - 2.6 * ang_vel) * dt
-		angle = clampf(angle + ang_vel * dt, -0.75, 0.75)
-		_sync_bulb()
-		queue_redraw()
-
-	func _draw() -> void:
-		var tip := Vector2(sin(angle) * stalk_px, cos(angle) * stalk_px)
-		var steps := maxi(4, int(ceilf(stalk_px / 2.0)))
-		for i in steps:
-			var u := float(i) / float(steps)
-			var bend := sin(u * PI) * angle * stalk_px * 0.22
-			var pt := Vector2(roundf(tip.x * u + bend), roundf(tip.y * u))
-			draw_rect(Rect2(pt, Vector2(1, 2)), Color("#1e4e59") if i < steps - 3 else Color("#4ec9bd"))
-
-# 鲸魂以 Node2D 自行前进。只在配有回落闸的房间约束头部，仍沿用原追逐和受击逻辑。
-class DesignNoteMarker extends Node2D:
-	var box_size := Vector2(16, 16)
-
-	func configure(sz: Vector2) -> void:
-		box_size = sz
-		z_index = 3
-
-	func _draw() -> void:
-		var o := -box_size * 0.5
-		var w := roundi(box_size.x)
-		var h := roundi(box_size.y)
-		var c := Color(0.98, 0.78, 0.34, 0.52)
-		var pin := Color(1.0, 0.90, 0.56, 0.75)
-		for x in range(0, w, 4):
-			var seg := minf(2.0, float(w - x))
-			draw_rect(Rect2(o.x + x, o.y, seg, 1.0), c)
-			draw_rect(Rect2(o.x + x, o.y + h - 1.0, seg, 1.0), c)
-		for y in range(2, h - 1, 4):
-			var seg := minf(2.0, float(h - 1 - y))
-			draw_rect(Rect2(o.x, o.y + y, 1.0, seg), c)
-			draw_rect(Rect2(o.x + w - 1.0, o.y + y, 1.0, seg), c)
-		draw_rect(Rect2(-1.0, -1.0, 2.0, 2.0), pin)
-
-class GateAwareGhost extends Ghost:
-	var gates: Array[StaticBody2D] = []
-	var head_bounds: Rect2
-
-	func _ready() -> void:
-		super._ready()
-		# 合并张口、闭口各帧的头部边界，动画换帧时也不会探过门缝。
-		var half := head.sprite_frames.get_frame_texture(head.animation, 0).get_size() * 0.5
-		for animation in frames.values():
-			for frame in animation.frames:
-				var r: Array = frame.hurtbox_rect
-				var box := Rect2(half.x - r[0] - r[2], r[1] - half.y, r[2], r[3])
-				head_bounds = head_bounds.merge(box) if head_bounds.has_area() else box
-
-	func _chase(feet: Vector2, dt: float) -> void:
-		var previous_x := global_position.x
-		super._chase(feet, dt)
-		for gate in gates:
-			if gate.collision_layer == 0:
-				continue
-			var size: Vector2 = gate.get_meta("size")
-			var barrier := Rect2(gate.global_position - size * 0.5, size)
-			var head_box := global_transform * head_bounds
-			if not barrier.intersects(head_box):
-				continue
-			if previous_x <= barrier.position.x:
-				global_position.x -= head_box.end.x - barrier.position.x
-			elif previous_x >= barrier.end.x:
-				global_position.x += barrier.end.x - head_box.position.x
-
 var precise_wall_texture: Texture2D
 var brain_mirror: BrainMirror
-var phase_rules: RefCounted
-var well_rules: RefCounted
 var visibility_mask: ColorRect
 var dark_canvas: CanvasModulate
 var dark_occluders: DarkOccluderFX = null
@@ -238,7 +102,6 @@ var active_keys: Array = []
 
 var act2_phase_values := {}
 var act2_phase_key_down := false
-const ACT2_PHASE_COLORS := {"orange": Color("#c99567"), "cyan": Color("#77bcb5"), "violet": Color("#ae91ca"), "red": Color("#c68189")}
 
 func update_act2_phases() -> void:
 	for block in by_kind.get("Act2PhaseBlock", []):
@@ -280,16 +143,9 @@ func step_act2_controls(hull: Rect2) -> void:
 					break
 		var plate_art := trigger.get_node_or_null("MechanismArt") as Polygon2D
 		if plate_art != null:
-			plate_art.color = Color("#dce8a1") if active else ACT2_PHASE_COLORS.get(info.channel,Color("#c39b70"))
+			plate_art.color = Color("#dce8a1") if active else Act2FX.PHASE_COLORS.get(info.channel,Color("#c39b70"))
 		if active != act2_phase_values.get(info.channel, false):
 			act2_phase_values[info.channel] = active
-			if well_rules != null and info.channel == "well_gate":
-				if active:
-					well_rules.gate_opened()
-				else:
-					well_rules.opened_at = -1.0
-					well_rules.gate_clock = 2.35
-					well_rules.ejecting = false
 			changed = true
 	if changed:
 		update_act2_phases()
@@ -314,12 +170,6 @@ func step_act2_phases() -> void:
 	act2_phase_key_down = pressed
 
 func clear_contents() -> void:
-	if phase_rules != null:
-		phase_rules.restore()
-		phase_rules = null
-	if well_rules != null:
-		well_rules.restore()
-		well_rules = null
 	act2_phase_values.clear()
 	act2_phase_key_down = false
 	entry_shaft = null
@@ -374,24 +224,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		aero_fx.setup(room_size, settings.aero_tier, str(data.identifier))
 		add_child(aero_fx)
 	else:
-		var act_idx := clampi(int(settings.act), 0, BACKGROUNDS.size() - 1)
-		var fill := ColorRect.new()
-		fill.z_index = -40
-		fill.color = ACT_BACKDROP_COLORS[act_idx]
-		fill.position = Vector2(-160, -160)
-		fill.size = Vector2(float(data.pxWid) + 320.0, float(data.pxHei) + 320.0)
-		add_child(fill)
-		backdrop = BACKGROUNDS[act_idx].instantiate()
-		if backdrop.has_node("Gaze"):
-			backdrop.get_node("Gaze").free() # The editable Entities layer supplies this eye.
-		var repeats := maxi(4, ceili(float(data.pxWid) / 320.0) + 2)
-		for child in backdrop.get_children():
-			if child is Parallax2D:
-				child.scroll_scale.y = 1.0
-				child.repeat_times = repeats
-				if act_idx == 1 and child.name in ["Far", "Mid"]:
-					child.repeat_size = Vector2(320.0, 180.0)
-		add_child(backdrop)
+		backdrop = EnvironmentFX.add_backdrop(self, int(settings.act), room_size)
 	grid = Grid.new()
 	grid.aero_tier = settings.aero_tier if is_aero() else 0
 	grid.broken_cells = broken_cells
@@ -480,34 +313,11 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		dark_occluders = DarkOccluderFX.new()
 		dark_occluders.setup(grid)
 		add_child(dark_occluders)
-		shrimp_flash_light = PointLight2D.new()
-		shrimp_flash_light.name = "ShrimpFlashLight"
-		shrimp_flash_light.texture = Atmosphere.light_texture()
-		shrimp_flash_light.color = Color("#b8f7ff")
-		shrimp_flash_light.energy = 0.0
-		shrimp_flash_light.texture_scale = 2.8
-		shrimp_flash_light.blend_mode = Light2D.BLEND_MODE_ADD
-		shrimp_flash_light.shadow_enabled = true
-		shrimp_flash_light.shadow_color = Color(0.01, 0.015, 0.025, 0.94)
-		shrimp_flash_light.shadow_filter = Light2D.SHADOW_FILTER_PCF5
-		shrimp_flash_light.shadow_filter_smooth = 1.0
-		shrimp_flash_light.enabled = false
-		add_child(shrimp_flash_light)
+		shrimp_flash_light = EnvironmentFX.add_shrimp_flash(self)
 	visibility_mask = null
 	var sight_radius := float(settings.get("sight_radius_tiles", 0.0))
 	if dark_canvas != null and sight_radius > 0.0:
-		visibility_mask = ColorRect.new()
-		visibility_mask.name = "DarkRoomVisibility"
-		visibility_mask.size = Vector2(float(data.pxWid), float(data.pxHei))
-		visibility_mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		visibility_mask.z_index = 100
-		var sight_material := ShaderMaterial.new()
-		sight_material.shader = preload("res://scripts/dark_room_visibility.gdshader")
-		sight_material.set_shader_parameter("room_size", visibility_mask.size)
-		sight_material.set_shader_parameter("radius_px", sight_radius * player.tile)
-		sight_material.set_shader_parameter("hero_center", player.body_rect().get_center())
-		visibility_mask.material = sight_material
-		add_child(visibility_mask)
+		visibility_mask = EnvironmentFX.add_visibility_mask(self, room_size, sight_radius * player.tile, player.body_rect().get_center())
 		dark_canvas.color = Color.WHITE
 		for candle in by_kind.get("PurpleCandle", []):
 			if candle.get_meta("lit", false):
@@ -515,26 +325,11 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 
 	if settings.get("exit_beacon", false) == true:
 		for door in by_kind.get("ExitDoor", []):
-			var beacon := ColorRect.new()
-			beacon.name = "ExitBeacon"
-			beacon.size = Vector2(18, 26)
-			beacon.position = door.position - beacon.size * 0.5
-			beacon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			beacon.z_index = 101
-			var beacon_material := ShaderMaterial.new()
-			beacon_material.shader = preload("res://scripts/exit_beacon.gdshader")
-			beacon.material = beacon_material
-			add_child(beacon)
+			EnvironmentFX.add_exit_beacon(self, door.position)
 
 	if atmosphere != null:
 		add_child(atmosphere)
 	update_act2_phases()
-	if settings.get("well_reference", false):
-		well_rules = preload("res://scripts/well_crossing.gd").new()
-		well_rules.setup(self)
-	if settings.get("phase_reference", false):
-		phase_rules = preload("res://scripts/phase_corridor.gd").new()
-		phase_rules.setup(self)
 
 static func spike_hitbox(size: Vector2, direction: String) -> Dictionary:
 	var facing := direction.to_lower()
@@ -591,69 +386,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"AbyssalEye":
 			node = EYE.instantiate()
 		"DecorProp":
-			var sp_name := str(f.sprite)
-			var is_foreground := bool(f.get("foreground", false)) or sp_name in ["fg_pillar", "fg_bridge"]
-			if sp_name == "skull_lantern":
-				var sl := SkullLanternFX.new()
-				sl.configure(pos, str(f.get("patrol_axis", "x")), float(f.get("patrol_px", 96.0)),
-					float(f.get("patrol_speed", 0.85)), Atmosphere.light_texture(), additive_material())
-				node = sl
-			elif sp_name == "hopping_bean":
-				var bean := HoppingBeanFX.new()
-				bean.configure(pos, Atmosphere.light_texture(), additive_material())
-				node = bean
-			elif sp_name in ["fg_pillar", "fg_bridge"]:
-				var fg := ForegroundArchFX.new()
-				fg.z_index = 6 if is_foreground else -2
-				fg.configure(sp_name, size, int(settings.get("act", 1)), pos)
-				node = fg
-			else:
-				node = Node2D.new()
-				node.z_index = 6 if is_foreground else -2
-				var extra_doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/environment/props/extra_props_decor_sheet.json"))
-				if extra_doc is Dictionary and extra_doc.get("sprites", {}).has(sp_name):
-					var box: Array = extra_doc.sprites[sp_name]
-					var art := Sprite2D.new()
-					art.texture = EXTRA_PROPS
-					art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-					art.region_enabled = true
-					art.region_rect = Rect2(box[0], box[1], box[2], box[3])
-					art.scale = size / Vector2(box[2], box[3])
-					if sp_name in ["shrine_pillar", "ribcage_arch", "moving_platform_l", "moving_platform_m", "moving_platform_r", "depth_ruler", "bone_gate", "human_skeleton"]:
-						var bone_mat := Grid.bone_palette_material(int(settings.get("act", 1)))
-						if bone_mat != null:
-							art.material = bone_mat
-					if sp_name.begins_with("mural_"):
-						art.modulate = Color(0.50, 0.62, 0.76, 0.70)
-					elif is_foreground:
-						art.modulate = Color(0.66, 0.72, 0.76, 1.0)
-					node.add_child(art)
-					if sp_name == "glow_anemone":
-						# 感应式深海微光：默认走近（<=116px）才苏醒；勾选 always_lit 时全屏保持柔和常亮路标。
-						var always_lit := bool(f.get("always_lit", false))
-						var bio_art := Sprite2D.new()
-						bio_art.texture = EXTRA_PROPS
-						bio_art.region_enabled = true
-						bio_art.region_rect = art.region_rect
-						bio_art.scale = art.scale
-						var bio_mat := CanvasItemMaterial.new()
-						bio_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-						bio_art.material = bio_mat
-						bio_art.modulate = Color(0.45, 0.92, 0.96, 0.62 if always_lit else 0.0)
-						var halo := Sprite2D.new()
-						halo.texture = Atmosphere.light_texture()
-						halo.scale = Vector2(0.28, 0.28) if always_lit else Vector2(0.24, 0.24)
-						var halo_mat := CanvasItemMaterial.new()
-						halo_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-						halo_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-						halo.material = halo_mat
-						halo.modulate = Color(0.28, 0.88, 0.94, 0.28 if always_lit else 0.0)
-						node.add_child(halo)
-						node.add_child(bio_art)
-						node.set_meta("bio_art", bio_art)
-						node.set_meta("bio_halo", halo)
-						node.set_meta("bio_always_lit", always_lit)
-						node.set_meta("bio_glow", 1.0 if always_lit else 0.0)
+			node = PropFX.make_decor(f, pos, size, int(settings.act), additive_material)
 		"AeroBubble":
 			var bubble := Aero.AeroBubbleNode.new()
 			bubble.configure(size, float(f.get("respawn_seconds", 2.2)), float(f.get("bounce_boost", 1.22)))
@@ -774,93 +507,14 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		else:
 			node.collision_layer = 1
 			node.collision_mask = 17
-	if kind in ["Act2Solid", "Act2AcidPool", "Act2PhaseBlock", "Act2Platform", "Act2Control"]:
-		var art := Polygon2D.new()
-		art.name = "MechanismArt"
-		var half := size / 2
-		art.polygon = PackedVector2Array([Vector2(-half.x,-half.y),Vector2(half.x,-half.y),half,Vector2(-half.x,half.y)])
-		art.color = Color("#4b3442") if kind == "Act2Solid" else Color("#91b95c") if kind == "Act2AcidPool" else ACT2_PHASE_COLORS.get(f.channel, Color("#c39b70"))
-		if kind == "Act2Solid":
-			grid.solids.append(Rect2(pos-size*0.5,size))
-			if settings.get("textured_solid_art",settings.get("precise_geometry_art",false)):
-				if precise_wall_texture == null:
-					var source_atlas := Grid.TILESET.get_source(0) as TileSetAtlasSource
-					precise_wall_texture = ImageTexture.create_from_image(source_atlas.texture.get_image().get_region(Rect2i(0,0,16,16)))
-				art.texture = precise_wall_texture
-				art.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-				art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				art.uv = PackedVector2Array([Vector2.ZERO,Vector2(size.x,0),size,Vector2(0,size.y)])
-				art.color = Color("#a9bdad")
-			art.visible = f.get("show_art", true)
-			var edge := Line2D.new()
-			edge.points = PackedVector2Array([Vector2(-half.x,-half.y), Vector2(half.x,-half.y)])
-			edge.width = 1.0
-			edge.default_color = Color("#a87e83")
-			edge.visible = f.get("show_art", true)
-			node.add_child(edge)
-		elif kind == "Act2AcidPool":
-			node.add_to_group("acid")
-			grid.acid_bounds.append(Rect2(pos-size*0.5,size))
-		node.add_child(art)
-	elif kind == "Act2AcidDrop":
-		var unshaded := CanvasItemMaterial.new()
-		unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-		var add_mat := CanvasItemMaterial.new()
-		add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		add_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-		var nozzle := Sprite2D.new()
-		nozzle.name = "Nozzle"
-		nozzle.texture = EXTRA_PROPS
-		nozzle.region_enabled = true
-		nozzle.region_rect = Rect2(0, 16, 16, 16)
-		nozzle.position = Vector2(0, -1)
-		nozzle.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		nozzle.material = unshaded
-		nozzle.modulate = Color("#c8f66c")
-		node.add_child(nozzle)
-		var nozzle_halo := Sprite2D.new()
-		nozzle_halo.name = "NozzleHalo"
-		nozzle_halo.texture = Atmosphere.light_texture()
-		nozzle_halo.scale = Vector2(0.24, 0.24)
-		nozzle_halo.position = Vector2(0, 2)
-		nozzle_halo.material = add_mat
-		nozzle_halo.modulate = Color(0.62, 1.0, 0.22, 0.26)
-		node.add_child(nozzle_halo)
-		if f.has("mount_y"):
-			var pipe := Line2D.new()
-			pipe.points = PackedVector2Array([Vector2(0, float(f.mount_y)-pos.y),Vector2(0,-5)])
-			pipe.width = 2
-			pipe.default_color = Color("#9f9262")
-			node.add_child(pipe)
-		var drop := Polygon2D.new()
-		drop.name = "Drop"
-		drop.polygon = PackedVector2Array()
-		drop.color = Color.TRANSPARENT
-		var drop_halo := Sprite2D.new()
-		drop_halo.texture = Atmosphere.light_texture()
-		drop_halo.scale = Vector2(0.26, 0.26)
-		drop_halo.material = add_mat
-		drop_halo.modulate = Color(0.74, 1.0, 0.24, 0.42)
-		drop.add_child(drop_halo)
-		var drop_art := Sprite2D.new()
-		drop_art.texture = EXTRA_PROPS
-		drop_art.region_enabled = true
-		drop_art.region_rect = Rect2(16, 16, 16, 16)
-		drop_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		drop_art.material = unshaded
-		drop_art.modulate = Color("#e8ff64")
-		drop.add_child(drop_art)
-		node.add_child(drop)
-		node.set_meta("offset", float(int(e.iid) % 5) * 0.47)
-		node.set_meta("cycle", -1)
-		node.set_meta("landed", false)
-	elif kind == "Act2PhaseLever":
-		var arm := Line2D.new()
-		arm.name = "Arm"
-		arm.points = PackedVector2Array([Vector2(0,5),Vector2(-5,-6)])
-		arm.width = 2
-		arm.default_color = ACT2_PHASE_COLORS.get(f.channel, Color.WHITE)
-		node.add_child(arm)
+	if kind == "Act2Solid":
+		grid.solids.append(Rect2(pos - size * 0.5, size))
+		if precise_wall_texture == null and settings.get("textured_solid_art", settings.get("precise_geometry_art", false)):
+			precise_wall_texture = Act2FX.wall_texture()
+	elif kind == "Act2AcidPool":
+		node.add_to_group("acid")
+		grid.acid_bounds.append(Rect2(pos - size * 0.5, size))
+	Act2FX.attach(node, kind, f, size, pos, e.iid, precise_wall_texture if settings.get("textured_solid_art", settings.get("precise_geometry_art", false)) else null)
 	add_child(node)
 	if PROP_KIND.has(kind):
 		prop(node,PROP_KIND[kind],str(f.get("direction","")).to_lower() if kind == "Spike" else "",size)
@@ -967,97 +621,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"Plate":
 			if float(f.get("hold_seconds", 0.0)) > 0.0:
 				timed_plate_targets[_plate_target(f)] = true
-			_setup_plate_art(node, size)
-			var art := node.get_node("Art") as Sprite2D
-			var idle_glow: Color = GLOW_COLORS.Plate
-			idle_glow.a = clampf(float(f.get("glow_strength",idle_glow.a)),0.0,1.0)
-			node.set_meta("idle_glow",idle_glow)
-			var plate_glow := node.get_node("Glow") as Sprite2D
-			plate_glow.self_modulate = idle_glow
-			if f.has("glow_strength"):
-				plate_glow.scale = Vector2(size.x+20.0,14.0)/plate_glow.texture.get_size()
-			if f.get("high_visibility",false):
-				art = node.get_node("Art") as Sprite2D
-				node.z_index = 20
-				var bright_material := CanvasItemMaterial.new()
-				bright_material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-				art.material = bright_material
-				art.scale = Vector2(maxf(20.0,size.x)/16.0,1.0)
-				art.position.y = size.y*.5-8.0
-				art.modulate = Color("#ffe26d")
-				idle_glow = Color(1.0,.78,.14,.9)
-				node.set_meta("idle_glow",idle_glow)
-				plate_glow.self_modulate = idle_glow
-				plate_glow.scale = Vector2(42,24)/plate_glow.texture.get_size()
-				var bright_add := CanvasItemMaterial.new()
-				bright_add.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-				bright_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-				plate_glow.material = bright_add
-				var rim := Line2D.new()
-				rim.name = "PlateRim"
-				rim.points = PackedVector2Array([Vector2(-10,2),Vector2(-10,-4),Vector2(10,-4),Vector2(10,2),Vector2(-10,2)])
-				rim.width = 1.0
-				rim.default_color = Color("#fff2a0")
-				rim.material = bright_material
-				node.add_child(rim)
-
-static var _plate_textures: Array[ImageTexture] = []
+			PropFX.setup_plate(node, size, f, GLOW_COLORS.Plate)
 
 static func _plate_tex(pressed: bool) -> ImageTexture:
-	if _plate_textures.is_empty():
-		var rim := Color("#070c1a")
-		var base_d := Color("#16264a")
-		var base_m := Color("#2e4f82")
-		var base_h := Color("#5488b8")
-		var pad_hi := Color("#e8f8ff")
-		var pad_mid := Color("#8bc2de")
-		var pad_sh := Color("#3a5c8a")
-		var amb_hi := Color("#fff4b8")
-		var amb_m := Color("#f2b844")
-		var amb_d := Color("#b86c1c")
-		var cya_hi := Color("#e6fff8")
-		var cya_m := Color("#4ce8c8")
-		var cya_d := Color("#1a8c7c")
-		for state in 2:
-			var is_down := state == 1
-			var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-			img.fill(Color(0, 0, 0, 0))
-			# 1. 底座（紧贴格子最底行 y=13..15，彻底消除悬空！）
-			for x in range(0, 16):
-				img.set_pixel(x, 15, rim)
-				img.set_pixel(x, 14, base_m if (x >= 1 and x <= 14) else rim)
-				img.set_pixel(x, 13, base_h if (x >= 2 and x <= 13) else (base_d if (x == 1 or x == 14) else rim))
-			# 2. 踏板本体（未踩抬起在 y=9..12，踩下物理压沉 2px 到 y=11..13）
-			var py := 11 if is_down else 9
-			for x in range(2, 14):
-				img.set_pixel(x, py, pad_hi if (x >= 3 and x <= 12) else pad_mid)
-				img.set_pixel(x, py + 1, pad_mid if (x >= 3 and x <= 12) else pad_sh)
-				img.set_pixel(x, py + 2, rim)
-			img.set_pixel(1, py + 1, rim)
-			img.set_pixel(14, py + 1, rim)
-			if not is_down:
-				# 抬起态可见底部压缩槽暗影，一眼看出“可踩下”
-				for x in range(3, 13):
-					img.set_pixel(x, 12, base_d if (x % 3 != 0) else rim)
-			# 3. 中央锁芯宝石（未踩暖琥珀金呼应骨锁门，踩下亮起荧光青绿！）
-			var gh := cya_hi if is_down else amb_hi
-			var gm := cya_m if is_down else amb_m
-			var gd := cya_d if is_down else amb_d
-			for x in range(6, 10):
-				img.set_pixel(x, py, gh if (x == 7 or x == 8) else gm)
-				img.set_pixel(x, py + 1, gm if (x == 7 or x == 8) else gd)
-			img.set_pixel(5, py, rim)
-			img.set_pixel(10, py, rim)
-			_plate_textures.append(ImageTexture.create_from_image(img))
-	return _plate_textures[1 if pressed else 0]
-
-func _setup_plate_art(node: Node2D, size: Vector2) -> void:
-	var art := node.get_node("Art") as Sprite2D
-	art.texture = _plate_tex(false)
-	art.region_enabled = false
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	art.scale = Vector2(maxf(1.0, size.x / 16.0), 1.0)
-	art.position = Vector2(0.0, size.y * 0.5 - 8.0)
+	return PropFX.plate_texture(pressed)
 
 func prop(node: Node2D, id: String, state: String, size: Vector2) -> void:
 	var rect := prop_rect(id, state)
@@ -1335,11 +902,7 @@ func on_shot(target: Object, point: Vector2) -> void:
 	if target.get_meta("kind", "") == "Act2Control":
 		var info: Dictionary = target.get_meta("fields")
 		if info.phase == "shot":
-			if well_rules != null and info.channel == "well_gate" and well_rules.ejecting:
-				return
 			act2_phase_values[info.channel] = true
-			if well_rules != null and info.channel == "well_gate":
-				well_rules.gate_opened()
 			update_act2_phases()
 	if target.is_in_group("brittle_rock"):
 		grid.shatter(target)
@@ -1525,30 +1088,10 @@ func _process(dt: float) -> void:
 			var art := fruit.get_node_or_null("Art") as Sprite2D
 			if art != null:
 				art.position.y = roundf(sin(bob_t + float(fruit.get_meta("variant", 1)) * 0.7) * 1.4)
-	if is_instance_valid(player) and grid != null and grid.fake_walls != null and not grid.fake_cells.is_empty():
-		var walls := grid.fake_walls
-		var center: Vector2 = player.body_rect().get_center()
-		var c := walls.local_to_map(walls.to_local(center))
-		var inside := false
-		for dx in [-1, 0, 1]:
-			for dy in [-1, 0, 1]:
-				if grid.fake_cells.has(c + Vector2i(dx, dy)):
-					inside = true
-					break
-			if inside:
-				break
-		var target_alpha := 0.25 if inside else 1.0
-		walls.modulate.a = lerpf(walls.modulate.a, target_alpha, 1.0 - exp(-9.0 * dt))
-	if not is_instance_valid(backdrop) or not level.has("pxHei"):
-		return
-	var cam := get_viewport().get_camera_2d()
-	if cam == null:
-		return
-	var view_h := get_viewport_rect().size.y / maxf(0.01, cam.zoom.y)
-	var bg_scale := maxf(1.0, view_h / 180.0)
-	backdrop.scale = Vector2(bg_scale, bg_scale)
-	var top_y := cam.get_screen_center_position().y - view_h * 0.5
-	backdrop.position.y = floorf(clampf(top_y, 0.0, maxf(0.0, float(level.pxHei) - 180.0 * bg_scale)))
+	if is_instance_valid(player) and grid != null:
+		EnvironmentFX.fade_fake_walls(grid.fake_walls, grid.fake_cells, player.body_rect().get_center(), dt)
+	if level.has("pxHei"):
+		EnvironmentFX.move_backdrop(backdrop, get_viewport(), float(level.pxHei))
 
 func outside_gate_travel(bounds: Rect2) -> bool:
 	for gate in by_kind.get("Act2Platform", []):
@@ -1590,9 +1133,7 @@ func step_act2_platforms(hull: Rect2, dt: float) -> void:
 		var goal := Vector2(raft.position)
 		if fields.channel != "gate_slide" and not str(fields.get("activation","")).is_empty() and not act2_channels_on(fields.activation):
 			continue
-		if fields.channel == "well_ferry" and well_rules != null:
-			goal = well_rules.ferry_step(raft, dt)
-		elif fields.channel == "crush":
+		if fields.channel == "crush":
 			var surface := Rect2(raft.position - size * 0.5, size)
 			var riding := absf(hull.end.y - surface.position.y) <= 3.0 and hull.end.x > surface.position.x and hull.position.x < surface.end.x
 			if riding and not raft.has_meta("started_at"):
@@ -1614,26 +1155,6 @@ func step_act2_platforms(hull: Rect2, dt: float) -> void:
 		elif fields.channel == "gate_slide":
 			var raised := act2_channels_on(str(fields.activation))
 			goal.y = move_toward(raft.position.y, origin.y - (float(fields.range_px) if raised else 0.0), 92.0 * dt)
-		elif fields.channel == "well_ferry":
-			var direction: float = raft.get_meta("direction", 1.0)
-			var hold_left: float = raft.get_meta("hold", 0.0)
-			if hold_left > 0.0:
-				raft.set_meta("hold", maxf(0.0,hold_left-dt))
-			else:
-				goal.x = clampf(raft.position.x + 54.4 * dt * direction, origin.x, origin.x + float(fields.range_px))
-				var barrier := origin.x + 74.0
-				if direction > 0 and not act2_channels_on("well_gate") and goal.x >= barrier:
-					goal.x = barrier
-					var duration: float = raft.get_meta("blocked_for", 0.0) + dt
-					raft.set_meta("blocked_for", duration)
-					if duration > 2.35:
-						for crate in by_kind.get("Crate", []):
-							if absf(crate.position.x - raft.position.x) <= size.x * 0.5:
-								crate.velocity.x = 160.0
-						raft.set_meta("blocked_for", 0.0)
-				if goal.x >= origin.x + float(fields.range_px) or (direction < 0 and goal.x <= origin.x):
-					raft.set_meta("direction", -direction)
-					raft.set_meta("hold", 2.4)
 		elif fields.channel == "ferry" and fields.has("speed_px"):
 			var speed := maxf(1.0, float(fields.speed_px))
 			var wait := maxf(0.0, float(fields.get("wait_seconds", 1.45)))
@@ -1671,20 +1192,10 @@ func step_act2_platforms(hull: Rect2, dt: float) -> void:
 		for crate in by_kind.get("Crate", []):
 			var crate_size: Vector2 = crate.get_meta("size")
 			if absf(crate.position.y + crate_size.y * 0.5 - top) <= 2.0 and absf(crate.position.x - raft.position.x) <= (crate_size.x + size.x) * 0.5:
-				if fields.channel == "well_ferry" and well_rules != null:
-					crate.move_and_collide(displacement)
-				else:
-					crate.position += displacement
-		if fields.channel == "well_ferry" and well_rules != null and absf(hull.end.y-top) <= 3.0 and player.velocity.y >= 0.0 and hull.end.x > raft.position.x-size.x*.5 and hull.position.x < raft.position.x+size.x*.5:
-			player.move_and_collide(displacement)
+				crate.position += displacement
 		raft.position = goal
 
 func step_act2_acid(hull: Rect2, dt: float) -> bool:
-	if phase_rules != null:
-		for pool: Rect2 in grid.acid_bounds:
-			if hull.intersects(pool):
-				player._hurt(2, "acid")
-				return true
 	if settings.get("act2_lethal_acid", false):
 		for pool: Rect2 in grid.acid_bounds:
 			if hull.intersects(pool):
@@ -1692,10 +1203,6 @@ func step_act2_acid(hull: Rect2, dt: float) -> bool:
 				player._die()
 				return true
 	for emitter in by_kind.get("Act2AcidDrop", []):
-		if well_rules != null:
-			if well_rules.acid_step(emitter, hull):
-				return true
-			continue
 		var drop: Polygon2D = emitter.get_node("Drop")
 		var local_time: float = elapsed + emitter.get_meta("offset")
 		var cycle := floori(local_time / 3.2)
@@ -1752,10 +1259,6 @@ func _physics_process(dt: float) -> void:
 		if (bubble as Aero.AeroBubbleNode).tick(dt, player, hull) and water_fx != null:
 			water_fx.disturb_at(bubble.position, 2.0, 34.0, 0.6)
 	step_act2_controls(hull)
-	if phase_rules != null:
-		phase_rules.step()
-	if well_rules != null:
-		well_rules.step()
 	record_crate_safe_positions()
 	step_act2_platforms(hull, dt)
 	if step_act2_acid(hull, dt):
@@ -2187,13 +1690,4 @@ func final_anchor_closed() -> bool:
 	return false
 
 func set_backdrop_shader(mat: ShaderMaterial) -> void:
-	if backdrop == null or not is_instance_valid(backdrop):
-		return
-	var stack: Array[Node] = [backdrop]
-	while not stack.is_empty():
-		var cur: Node = stack.pop_back()
-		if cur is Sprite2D:
-			(cur as Sprite2D).material = mat
-		for child in cur.get_children():
-			stack.append(child)
-
+	EnvironmentFX.set_backdrop_shader(backdrop, mat)

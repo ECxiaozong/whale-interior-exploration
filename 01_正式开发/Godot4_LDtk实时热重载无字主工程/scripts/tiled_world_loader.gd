@@ -268,17 +268,24 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props["shy_occlusion"] = false
 		if kind == "Crate" and not props.has("surface"):
 			props["surface"] = "hard_rough"
-		if kind == "Plate" and not props.has("accepts_echo"):
-			# 旧展厅用对象名标注替身压板，保留机关并补上灯条。
-			props["accepts_echo"] = obj.get("name", "") == "替身压板"
-		if kind == "Plate" and not props.has("show_link"):
-			props["show_link"] = false
-		if kind == "Plate" and props.has("linked_gate_id"):
-			var link: Variant = props.linked_gate_id
-			if not integer(link):
+		if kind == "Plate":
+			var legacy_echo: Variant = props.get("echo_only", false)
+			if not legacy_echo is bool:
 				return []
-			props.erase("linked_gate_id")
-			props["linked_gate"] = {"entityIid": str(int(link))} if link != 0 else null
+			props.erase("echo_only")
+			if legacy_echo:
+				props["accepts_echo"] = true
+			elif not props.has("accepts_echo"):
+				# 旧展厅用对象名标注替身压板。
+				props["accepts_echo"] = obj.get("name", "") == "替身压板"
+			if not props.has("show_link"):
+				props["show_link"] = false
+			if props.has("linked_gate_id"):
+				var link: Variant = props.linked_gate_id
+				if not integer(link):
+					return []
+				props.erase("linked_gate_id")
+				props["linked_gate"] = {"entityIid": str(int(link))} if link != 0 else null
 		var entity := {"__identifier": kind, "iid": str(int(obj.id)), "px": center,
 			"width": obj.width, "height": obj.height, "__pivot": [0.5, 0.5],
 			"fieldInstances": field_instances(props)}
@@ -291,7 +298,7 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 
 func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids: Dictionary) -> Dictionary:
 	var map: Dictionary = cached.map
-	if not valid_visual_theme(meta) or not meta.get("brain_mirror", false) is bool:
+	if not valid_visual_theme(meta) or not valid_room_booleans(meta):
 		return {}
 	if not meta.get("bgm_track") is String or not integer(meta.get("mirror_y")):
 		return {}
@@ -304,8 +311,6 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 	if map.get("tilewidth") != 16 or map.get("tileheight") != 16 or not map.get("layers") is Array:
 		return {}
 	if not integer(map.get("width")) or not integer(map.get("height")) or map.width <= 0 or map.height <= 0:
-		return {}
-	if not meta.get("defer_cross_act", false) is bool or not meta.get("dry_horizontal_wind", false) is bool:
 		return {}
 	var settings := meta.duplicate()
 	settings.erase("id")

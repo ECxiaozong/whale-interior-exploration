@@ -6,7 +6,6 @@ const PERMANENT_SHORTCUT_GATES := {
 	"A2_93": "stomach_lower_shortcut_gate",
 }
 
-var installed: Node
 var decor: Array[Dictionary] = []
 
 func _has_shard(index: int) -> bool:
@@ -23,24 +22,25 @@ func _shard_count() -> int:
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(game) or not is_instance_valid(game.room):
 		return
-	var settings := preload("res://scripts/world_room_format.gd").fields(game.rooms[game.current].get("fieldInstances"))
+	var room: Node = game.room
+	var settings: Dictionary = room.settings
 	var has_crumble := false
-	for raft in game.room.by_kind.get("Act2Platform", []):
+	for raft in room.by_kind.get("Act2Platform", []):
 		if raft.get_meta("fields").has("crumble_delay"):
 			has_crumble = true
 			break
-	if not settings.get("numbered_stomach", false) and not has_crumble:
+	if not settings.numbered_stomach and not has_crumble:
 		return
+	var rebuilt: bool = room.grid.get_instance_id() != last_grid_id
 	super._physics_process(dt)
-	if not settings.get("numbered_stomach", false):
+	if not settings.numbered_stomach:
 		return
-	if installed != game.room:
-		installed = game.room
-		if PERMANENT_SHORTCUT_GATES.has(game.current):
-			installed.channel_unlocked.connect(_keep_shortcut_gate_open)
-		_install_markers()
+	if rebuilt:
+		if PERMANENT_SHORTCUT_GATES.has(game.current) and not room.channel_unlocked.is_connected(_keep_shortcut_gate_open):
+			room.channel_unlocked.connect(_keep_shortcut_gate_open)
+		_install_markers(room)
 	var hero: CharacterBody2D = game.player
-	if settings.get("wall_rebound", false) and hero.is_on_wall() and not hero.is_on_floor() and Input.is_action_just_pressed("wr_jump"):
+	if settings.wall_rebound and hero.is_on_wall() and not hero.is_on_floor() and Input.is_action_just_pressed("wr_jump"):
 		var normal := hero.get_wall_normal()
 		hero.velocity = Vector2(normal.x * 125.0, -236.0)
 	if is_instance_valid(mirror):
@@ -57,14 +57,13 @@ func _physics_process(dt: float) -> void:
 			art.position.y = float(entry.base_y) + sin(elapsed * 1.65 + float(f.phase_offset)) * float(f.travel_px)
 			if hero.body_rect().grow(7.0).has_point(art.global_position):
 				hero._hurt(1, "spike")
-		art.queue_redraw()
 
 func _keep_shortcut_gate_open(channel: String) -> void:
 	if channel == PERMANENT_SHORTCUT_GATES.get(game.current, ""):
 		game.saved_unlocked_channels[game.current + ":" + channel] = true
 
-func _install_markers() -> void:
-	for block in installed.by_kind.get("ToggleBlock", []):
+func _install_markers(room: Node) -> void:
+	for block in room.by_kind.get("ToggleBlock", []):
 		var tint: String = str(block.get_meta("fields").get("room_tint", ""))
 		if tint.is_empty():
 			continue
@@ -79,10 +78,7 @@ func _install_markers() -> void:
 		overlay.tint = Color("#edca48") if tint == "yellow" else Color("#ce424e")
 		block.add_child(overlay)
 	decor.clear()
-	for plate in installed.by_kind.get("Plate", []):
-		if plate.get_meta("fields").get("echo_only", false):
-			plate.collision_mask = 16
-	for marker in installed.by_kind.get("DesignNote", []):
+	for marker in room.by_kind.get("DesignNote", []):
 		var f: Dictionary = marker.get_meta("fields")
 		var art := MarkerArt.new()
 		art.position = marker.position
@@ -97,25 +93,58 @@ func _install_markers() -> void:
 		else:
 			art.free()
 			continue
-		installed.add_child(art)
+		room.add_child(art)
 		decor.append({"art":art,"fields":f,"base_y":art.position.y})
 
 class MarkerArt extends Node2D:
+	const PIXELS := {
+		"shard": [
+			"", ".....ss", ".....shss", ".....shhhsss", "....shhwwhhsss",
+			"....shhhhbbbb", "....shhbbbbbb", "...shhbbbbbs", "...shbbbbbbs",
+			"...sbbbbbbs", "...ssbbbbbs", ".....sbbbs", "......sbbs", "........ss",
+		],
+		"thorn": [
+			".......rr", ".......rr", "..r...rrrr...r", "...rrrrrrrrrr",
+			"....rrddddrr", "...rrddddddrr", "..rrddddddddrr",
+			"rrrrddddddddrrrr", "rrrrddddddddrrrr",
+			"..rrddddddddrr", "...rrddddddrr", "....rrddddrr",
+			"...rrrrrrrrrr", "..r...rrrr...r", ".......rr", ".......rr",
+		],
+		"glyph": [
+			"", "", ".ssssssssssssss", "shhhhhhhhhhhhhhs", "shbbbbddbbbbbbhs",
+			"shbbbbddbbbbbbhs", "shbbbbddbbbbbbhs", "shbbbbddbbbbbbhs",
+			"shbbbbddbbbbbbhs", "shbbbbbbbbbbbbhs", "shbbbbbbbbbbbbhs", "shhhhhhhhhhhhhhs",
+			".ssssssssssssss",
+		],
+	}
+	const INKS := {
+		"shard": {"s": Color("#508db1"), "h": Color("#b7efff"), "b": Color("#9de4ff"), "w": Color.WHITE},
+		"thorn": {"r": Color("#e75c62"), "d": Color("#141527")},
+		"glyph": {"s": Color("#9e723f"), "h": Color("#f9d77a"), "b": Color("#d8b557"), "d": Color("#4b3428")},
+	}
+	static var textures: Dictionary = {}
 	var mode := ""
+	var art_texture: ImageTexture
+
+	func _ready() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art_texture = texture_for(mode)
+
+	static func texture_for(kind: String) -> ImageTexture:
+		if not textures.has(kind):
+			var image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+			var rows: Array = PIXELS[kind]
+			var ink: Dictionary = INKS[kind]
+			for y in rows.size():
+				var row: String = rows[y]
+				for x in row.length():
+					if ink.has(row[x]):
+						image.set_pixel(x, y, ink[row[x]])
+			textures[kind] = ImageTexture.create_from_image(image)
+		return textures[kind]
+
 	func _draw() -> void:
-		match mode:
-			"shard":
-				draw_colored_polygon(PackedVector2Array([Vector2(-5,3),Vector2(-3,-7),Vector2(6,-3),Vector2(2,6)]),Color("#9de4ff"))
-				draw_line(Vector2(-2,-5),Vector2(2,-3),Color.WHITE)
-			"thorn":
-				draw_circle(Vector2.ZERO, 8, Color("#a93344"))
-				draw_circle(Vector2.ZERO, 6.5, Color("#141527"))
-				for i in range(8):
-					var dir := Vector2.RIGHT.rotated(TAU * float(i) / 8.0)
-					draw_line(dir * 6.0, dir * 10.0, Color("#e75c62"),1.5)
-			"glyph":
-				draw_rect(Rect2(-9,-6,18,10),Color("#d8b557"))
-				draw_line(Vector2.ZERO,Vector2(0,-4),Color("#4b3428"),2.0)
+		draw_texture(art_texture, Vector2(-8, -8))
 
 
 class PhaseInk extends Node2D:

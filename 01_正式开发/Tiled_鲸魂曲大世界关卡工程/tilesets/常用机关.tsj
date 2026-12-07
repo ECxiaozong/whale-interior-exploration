@@ -14,8 +14,8 @@
     "width": 1,
     "height": 1
   },
-  "tilecount": 166,
-  "tilewidth": 112,
+  "tilecount": 220,
+  "tilewidth": 208,
   "tileheight": 85,
   "tiles": [
     {
@@ -519,8 +519,8 @@
     {
       "id": 21,
       "image": "../assets/常用机关/Act2AcidDrop-idle-16x16.png",
-      "imagewidth": 16,
-      "imageheight": 21,
+      "imagewidth": 22,
+      "imageheight": 24,
       "properties": [
         {
           "name": "mechanism_kind",
@@ -536,6 +536,16 @@
           "name": "body_height",
           "type": "int",
           "value": 16
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_left_offset",
+          "type": "int",
+          "value": -3
         }
       ]
     },
@@ -2368,8 +2378,8 @@
     {
       "id": 94,
       "image": "../assets/常用机关/ElectricJelly-idle-16x16.png",
-      "imagewidth": 16,
-      "imageheight": 21,
+      "imagewidth": 60,
+      "imageheight": 60,
       "properties": [
         {
           "name": "mechanism_kind",
@@ -2385,6 +2395,21 @@
           "name": "body_height",
           "type": "int",
           "value": 16
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_left_offset",
+          "type": "int",
+          "value": -22
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 17
         }
       ]
     },
@@ -4078,6 +4103,1318 @@
           "name": "body_height",
           "type": "int",
           "value": 16
+        }
+      ]
+    },
+    {
+      "id": 166,
+      "image": "../assets/常用机关/Act2Platform-cyan-32x5.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "cyan"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 167,
+      "image": "../assets/常用机关/Act2Platform-cyan-48x5.png",
+      "imagewidth": 48,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "cyan"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 168,
+      "image": "../assets/常用机关/Act2Platform-idle-32x5.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 169,
+      "image": "../assets/常用机关/Act2Platform-idle-48x5.png",
+      "imagewidth": 48,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 170,
+      "image": "../assets/常用机关/Act2Platform-orange-32x5.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "orange"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 171,
+      "image": "../assets/常用机关/Act2Platform-orange-48x5.png",
+      "imagewidth": 48,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "orange"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 172,
+      "image": "../assets/常用机关/Act2Platform-red-32x5.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "red"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 173,
+      "image": "../assets/常用机关/Act2Platform-red-48x5.png",
+      "imagewidth": 48,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "red"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 174,
+      "image": "../assets/常用机关/Act2Platform-violet-32x5.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "violet"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 175,
+      "image": "../assets/常用机关/Act2Platform-violet-48x5.png",
+      "imagewidth": 48,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Act2Platform"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "violet"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 176,
+      "image": "../assets/常用机关/AnglerLure-12-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 24,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "12"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": 177,
+      "image": "../assets/常用机关/AnglerLure-12_stomach-16x16.png",
+      "imagewidth": 16,
+      "imageheight": 24,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "AnglerLure"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "12_stomach"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "body_bottom_offset",
+          "type": "int",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": 178,
+      "image": "../assets/常用机关/DecorProp-glow_anemone-16x14.4738.png",
+      "imagewidth": 16,
+      "imageheight": 19,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "glow_anemone"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 14.473846153846155
+        }
+      ]
+    },
+    {
+      "id": 179,
+      "image": "../assets/常用机关/Gate-bone-32x10.png",
+      "imagewidth": 32,
+      "imageheight": 15,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Gate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "bone"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": 180,
+      "image": "../assets/常用机关/Gate-energy-32x10.png",
+      "imagewidth": 32,
+      "imageheight": 15,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Gate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "energy"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": 181,
+      "image": "../assets/常用机关/Orange-idle-16x12.1905.png",
+      "imagewidth": 16,
+      "imageheight": 17,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Orange"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "idle"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 12.19047619047619
+        }
+      ]
+    },
+    {
+      "id": 182,
+      "image": "../assets/常用机关/Plate-echo-14x8.png",
+      "imagewidth": 16,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 8
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 14
+        },
+        {
+          "name": "body_left_offset",
+          "type": "int",
+          "value": -1
+        }
+      ]
+    },
+    {
+      "id": 183,
+      "image": "../assets/常用机关/Plate-echo-16x8.png",
+      "imagewidth": 16,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": 184,
+      "image": "../assets/常用机关/Plate-linked-14x8.png",
+      "imagewidth": 16,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 8
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 14
+        },
+        {
+          "name": "body_left_offset",
+          "type": "int",
+          "value": -1
+        }
+      ]
+    },
+    {
+      "id": 185,
+      "image": "../assets/常用机关/Plate-linked-16x8.png",
+      "imagewidth": 16,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": 186,
+      "image": "../assets/常用机关/Plate-linked_echo-14x8.png",
+      "imagewidth": 16,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked_echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 8
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 14
+        },
+        {
+          "name": "body_left_offset",
+          "type": "int",
+          "value": -1
+        }
+      ]
+    },
+    {
+      "id": 187,
+      "image": "../assets/常用机关/Plate-linked_echo-16x8.png",
+      "imagewidth": 16,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "linked_echo"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": 188,
+      "image": "../assets/常用机关/Plate-plain-14x8.png",
+      "imagewidth": 16,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "plain"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 8
+        },
+        {
+          "name": "body_width",
+          "type": "int",
+          "value": 14
+        },
+        {
+          "name": "body_left_offset",
+          "type": "int",
+          "value": -1
+        }
+      ]
+    },
+    {
+      "id": 189,
+      "image": "../assets/常用机关/Plate-plain-16x8.png",
+      "imagewidth": 16,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Plate"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "plain"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": 190,
+      "image": "../assets/常用机关/Spike-down-15x7.2.png",
+      "imagewidth": 15,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "down"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 7.2
+        }
+      ]
+    },
+    {
+      "id": 191,
+      "image": "../assets/常用机关/Spike-down-15.5x16.png",
+      "imagewidth": 15,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "down"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 16.0
+        },
+        {
+          "name": "body_width",
+          "type": "float",
+          "value": 15.5
+        }
+      ]
+    },
+    {
+      "id": 192,
+      "image": "../assets/常用机关/Spike-down-16x12.1905.png",
+      "imagewidth": 16,
+      "imageheight": 17,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "down"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 12.19047619047619
+        }
+      ]
+    },
+    {
+      "id": 193,
+      "image": "../assets/常用机关/Spike-down-18x16.png",
+      "imagewidth": 18,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "down"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 16.0
+        }
+      ]
+    },
+    {
+      "id": 194,
+      "image": "../assets/常用机关/Spike-down-32x7.2.png",
+      "imagewidth": 32,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "down"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 7.2
+        }
+      ]
+    },
+    {
+      "id": 195,
+      "image": "../assets/常用机关/Spike-left-15x7.2.png",
+      "imagewidth": 15,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "left"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 7.2
+        }
+      ]
+    },
+    {
+      "id": 196,
+      "image": "../assets/常用机关/Spike-left-15.5x16.png",
+      "imagewidth": 15,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "left"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 16.0
+        },
+        {
+          "name": "body_width",
+          "type": "float",
+          "value": 15.5
+        }
+      ]
+    },
+    {
+      "id": 197,
+      "image": "../assets/常用机关/Spike-left-16x12.1905.png",
+      "imagewidth": 16,
+      "imageheight": 17,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "left"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 12.19047619047619
+        }
+      ]
+    },
+    {
+      "id": 198,
+      "image": "../assets/常用机关/Spike-left-18x16.png",
+      "imagewidth": 18,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "left"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 16.0
+        }
+      ]
+    },
+    {
+      "id": 199,
+      "image": "../assets/常用机关/Spike-left-32x7.2.png",
+      "imagewidth": 32,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "left"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 7.2
+        }
+      ]
+    },
+    {
+      "id": 200,
+      "image": "../assets/常用机关/Spike-right-15x7.2.png",
+      "imagewidth": 15,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "right"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 7.2
+        }
+      ]
+    },
+    {
+      "id": 201,
+      "image": "../assets/常用机关/Spike-right-15.5x16.png",
+      "imagewidth": 15,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "right"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 16.0
+        },
+        {
+          "name": "body_width",
+          "type": "float",
+          "value": 15.5
+        }
+      ]
+    },
+    {
+      "id": 202,
+      "image": "../assets/常用机关/Spike-right-16x12.1905.png",
+      "imagewidth": 16,
+      "imageheight": 17,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "right"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 12.19047619047619
+        }
+      ]
+    },
+    {
+      "id": 203,
+      "image": "../assets/常用机关/Spike-right-18x16.png",
+      "imagewidth": 18,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "right"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 16.0
+        }
+      ]
+    },
+    {
+      "id": 204,
+      "image": "../assets/常用机关/Spike-right-32x7.2.png",
+      "imagewidth": 32,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "right"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 7.2
+        }
+      ]
+    },
+    {
+      "id": 205,
+      "image": "../assets/常用机关/Spike-up-15x7.2.png",
+      "imagewidth": 15,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "up"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 7.2
+        }
+      ]
+    },
+    {
+      "id": 206,
+      "image": "../assets/常用机关/Spike-up-15.5x16.png",
+      "imagewidth": 15,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "up"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 16.0
+        },
+        {
+          "name": "body_width",
+          "type": "float",
+          "value": 15.5
+        }
+      ]
+    },
+    {
+      "id": 207,
+      "image": "../assets/常用机关/Spike-up-16x12.1905.png",
+      "imagewidth": 16,
+      "imageheight": 17,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "up"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 12.19047619047619
+        }
+      ]
+    },
+    {
+      "id": 208,
+      "image": "../assets/常用机关/Spike-up-18x16.png",
+      "imagewidth": 18,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "up"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 16.0
+        }
+      ]
+    },
+    {
+      "id": 209,
+      "image": "../assets/常用机关/Spike-up-32x7.2.png",
+      "imagewidth": 32,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "Spike"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "up"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 7.2
+        }
+      ]
+    },
+    {
+      "id": 210,
+      "image": "../assets/常用机关/ToggleBlock-0-48x16.png",
+      "imagewidth": 48,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "0"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 211,
+      "image": "../assets/常用机关/ToggleBlock-0-80x16.png",
+      "imagewidth": 80,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "0"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 212,
+      "image": "../assets/常用机关/ToggleBlock-0-208x16.png",
+      "imagewidth": 208,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "0"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 213,
+      "image": "../assets/常用机关/ToggleBlock-1-48x16.png",
+      "imagewidth": 48,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "1"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 214,
+      "image": "../assets/常用机关/ToggleBlock-1-80x16.png",
+      "imagewidth": 80,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "1"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 215,
+      "image": "../assets/常用机关/ToggleBlock-1-208x16.png",
+      "imagewidth": 208,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleBlock"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "1"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 16
+        }
+      ]
+    },
+    {
+      "id": 216,
+      "image": "../assets/常用机关/ToggleSwitch-mirror_flip-16x12.1905.png",
+      "imagewidth": 16,
+      "imageheight": 19,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleSwitch"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "mirror_flip"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 12.19047619047619
+        }
+      ]
+    },
+    {
+      "id": 217,
+      "image": "../assets/常用机关/ToggleSwitch-toggle-16x12.1905.png",
+      "imagewidth": 16,
+      "imageheight": 19,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleSwitch"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "toggle"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 12.19047619047619
+        }
+      ]
+    },
+    {
+      "id": 218,
+      "image": "../assets/常用机关/ToggleSwitch-touch-16x12.1905.png",
+      "imagewidth": 16,
+      "imageheight": 19,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleSwitch"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "touch"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 12.19047619047619
+        }
+      ]
+    },
+    {
+      "id": 219,
+      "image": "../assets/常用机关/ToggleSwitch-unlock-16x12.1905.png",
+      "imagewidth": 16,
+      "imageheight": 19,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "ToggleSwitch"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "unlock"
+        },
+        {
+          "name": "body_height",
+          "type": "float",
+          "value": 12.19047619047619
         }
       ]
     }
