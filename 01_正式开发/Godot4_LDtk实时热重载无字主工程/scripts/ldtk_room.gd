@@ -20,6 +20,7 @@ const KeyChestFX := preload("res://scripts/key_chest_fx.gd")
 const ForegroundArchFX := preload("res://scripts/foreground_arch_fx.gd")
 const SkullLanternFX := preload("res://scripts/skull_lantern_fx.gd")
 const HoppingBeanFX := preload("res://scripts/hopping_bean_fx.gd")
+const DarkOccluderFX := preload("res://scripts/dark_occluder_fx.gd")
 const Aero := preload("res://scripts/frutiger_aero_fx.gd")
 const CavernDecor := preload("res://scripts/cavern_decor.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
@@ -70,7 +71,8 @@ const UNLIT_CANDLE_SCALE := 0.48
 const LIT_CANDLE := Color(0.78, 0.48, 1.0, 0.50)
 const DARK_AMBIENT := Color(0.018, 0.024, 0.038)
 const FLASH_AMBIENT := Color(0.84, 0.91, 0.96)
-const FLASH_SECONDS := 0.55
+const FLASH_SECONDS := 0.60
+const FLASH_PEAK_ENERGY := 2.65
 const ACTIVE_PLATE := Color(0.40, 0.98, 0.77, 0.42)
 
 class PropGlow extends Sprite2D:
@@ -200,6 +202,8 @@ var phase_rules: RefCounted
 var well_rules: RefCounted
 var visibility_mask: ColorRect
 var dark_canvas: CanvasModulate
+var dark_occluders: DarkOccluderFX = null
+var shrimp_flash_light: PointLight2D = null
 var cavern_decor: CavernDecor = null
 var aero_fx: Aero
 
@@ -324,6 +328,8 @@ func clear_contents() -> void:
 	brain_mirror = null
 	grid = null
 	dark_canvas = null
+	dark_occluders = null
+	shrimp_flash_light = null
 	cavern_decor = null
 	aero_fx = null
 	atmosphere = null
@@ -470,6 +476,23 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			cavern_decor.visible = false
 		atmosphere = Atmosphere.new()
 		atmosphere.setup(self, player, int(settings.act), bool(settings.dark_room), Vector2(float(data.pxWid), float(data.pxHei)))
+	if dark_canvas != null and not is_aero():
+		dark_occluders = DarkOccluderFX.new()
+		dark_occluders.setup(grid)
+		add_child(dark_occluders)
+		shrimp_flash_light = PointLight2D.new()
+		shrimp_flash_light.name = "ShrimpFlashLight"
+		shrimp_flash_light.texture = Atmosphere.light_texture()
+		shrimp_flash_light.color = Color("#b8f7ff")
+		shrimp_flash_light.energy = 0.0
+		shrimp_flash_light.texture_scale = 2.8
+		shrimp_flash_light.blend_mode = Light2D.BLEND_MODE_ADD
+		shrimp_flash_light.shadow_enabled = true
+		shrimp_flash_light.shadow_color = Color(0.01, 0.015, 0.025, 0.94)
+		shrimp_flash_light.shadow_filter = Light2D.SHADOW_FILTER_PCF5
+		shrimp_flash_light.shadow_filter_smooth = 1.0
+		shrimp_flash_light.enabled = false
+		add_child(shrimp_flash_light)
 	visibility_mask = null
 	var sight_radius := float(settings.get("sight_radius_tiles", 0.0))
 	if dark_canvas != null and sight_radius > 0.0:
@@ -524,7 +547,6 @@ static func spike_hitbox(size: Vector2, direction: String) -> Dictionary:
 	var h := minf(size.y, maxf(6.0, size.y * 0.45))
 	var y := (size.y - h) * 0.5
 	return {"size": Vector2(w, h), "offset": Vector2(0.0, -y if facing == "down" else y)}
-
 
 func make_entity(e: Dictionary, offset: Vector2) -> void:
 	var kind := str(e.__identifier)
@@ -1270,9 +1292,17 @@ func on_shot(target: Object, point: Vector2) -> void:
 				push_dir = Vector2.RIGHT
 			jelly.set_meta("knock", push_dir * 18.0)
 			jelly.set_meta("zap_left", 0.25)
-	if dark_canvas != null and visibility_mask == null:
+	if dark_canvas != null and visibility_mask == null and shrimp_flash_light != null:
 		flash_left = FLASH_SECONDS
-		dark_canvas.color = FLASH_AMBIENT
+		var hero_c: Vector2 = player.body_rect().get_center()
+		var shot_d: Vector2 = point - hero_c
+		var flash_pos := hero_c
+		if shot_d.length() > 6.0:
+			flash_pos = hero_c + shot_d.normalized() * minf(12.0, shot_d.length() - 4.0)
+		shrimp_flash_light.position = flash_pos
+		shrimp_flash_light.energy = FLASH_PEAK_ENERGY
+		shrimp_flash_light.texture_scale = 2.8
+		shrimp_flash_light.enabled = true
 	var flash: Vector2 = player.body_rect().get_center()
 	if target is Area2D and target.get_meta("kind", "") == "PurpleCandle":
 		flash = point
@@ -1313,6 +1343,8 @@ func on_shot(target: Object, point: Vector2) -> void:
 			update_act2_phases()
 	if target.is_in_group("brittle_rock"):
 		grid.shatter(target)
+		if dark_occluders != null:
+			dark_occluders.rebuild()
 		player.sound("shrimp_break_rock")
 
 func _on_toggle_switch(ch: String, world_pos: Vector2) -> void:
@@ -1705,7 +1737,16 @@ func _physics_process(dt: float) -> void:
 	elapsed += dt
 	if flash_left > 0.0:
 		flash_left = maxf(0.0, flash_left - dt)
-		dark_canvas.color = DARK_AMBIENT.lerp(FLASH_AMBIENT, smoothstep(0.0, FLASH_SECONDS, flash_left))
+		if shrimp_flash_light != null and is_instance_valid(shrimp_flash_light):
+			if flash_left <= 0.0:
+				shrimp_flash_light.energy = 0.0
+				shrimp_flash_light.enabled = false
+			else:
+				var age := FLASH_SECONDS - flash_left
+				var expand := clampf(age / 0.06, 0.0, 1.0)
+				var fade := smoothstep(0.0, FLASH_SECONDS, flash_left)
+				shrimp_flash_light.energy = FLASH_PEAK_ENERGY * fade
+				shrimp_flash_light.texture_scale = lerpf(2.8, 4.8, expand) * lerpf(0.55, 1.0, pow(fade, 0.4))
 	var hull: Rect2 = player.body_rect()
 	for bubble in by_kind.get("AeroBubble", []):
 		if (bubble as Aero.AeroBubbleNode).tick(dt, player, hull) and water_fx != null:

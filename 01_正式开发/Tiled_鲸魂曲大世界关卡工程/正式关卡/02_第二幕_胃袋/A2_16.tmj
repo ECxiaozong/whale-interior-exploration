@@ -29,6 +29,9 @@
         1,
         1,
         1,
+        101,
+        101,
+        101,
         1,
         1,
         1,
@@ -58,6 +61,9 @@
         1,
         1,
         1,
+        101,
+        101,
+        101,
         1,
         1,
         1,
@@ -77,10 +83,8 @@
         1,
         1,
         1,
-        1,
-        1,
-        1,
-        1,
+        0,
+        0,
         0,
         0,
         0,
@@ -95,15 +99,11 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
         1,
         1,
         1,
         1,
-        0,
+        1,
         0,
         0,
         0,
@@ -113,6 +113,10 @@
         1,
         1,
         1,
+        1,
+        1,
+        0,
+        0,
         0,
         0,
         0,
@@ -127,15 +131,11 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
         1,
         1,
         1,
         1,
-        0,
+        1,
         0,
         0,
         0,
@@ -145,6 +145,10 @@
         1,
         1,
         1,
+        1,
+        1,
+        0,
+        0,
         0,
         0,
         0,
@@ -159,15 +163,11 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
         1,
         1,
         1,
         1,
-        0,
+        1,
         0,
         0,
         0,
@@ -182,19 +182,20 @@
         1,
         1,
         1,
+        1,
+        101,
+        101,
+        1,
+        1,
+        0,
+        0,
         0,
         1,
         1,
         1,
         0,
         0,
-        0,
-        0,
         1,
-        1,
-        1,
-        0,
-        0,
         1,
         1,
         1,
@@ -202,20 +203,84 @@
         88,
         88,
         88,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
         88,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        88,
         0,
         0,
         0,
@@ -234,39 +299,8 @@
         0,
         0,
         0,
-        0,
         1,
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        0,
-        0,
-        0,
-        0,
         1,
         1,
         1,
@@ -297,40 +331,8 @@
         0,
         0,
         0,
-        0,
-        0,
         1,
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
         1,
         1,
         1,
@@ -341,9 +343,8 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
+        88,
+        88,
         0,
         0,
         0,
@@ -353,8 +354,7 @@
         1,
         1,
         1,
-        1,
-        1,
+        0,
         0,
         0,
         0,
@@ -380,23 +380,11 @@
         0,
         0,
         0,
-        1,
         0,
         0,
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
         1,
         0,
         0,
@@ -412,12 +400,24 @@
         1,
         0,
         0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        88,
+        88,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         1,
-        0,
-        0,
-        0,
-        0,
-        0,
         0,
         0,
         88,
@@ -439,12 +439,6 @@
         0,
         0,
         0,
-        1,
-        1,
-        1,
-        0,
-        0,
-        1,
         0,
         0,
         0,
@@ -455,10 +449,16 @@
         0,
         0,
         0,
+        1,
         0,
         0,
         0,
         0,
+        0,
+        0,
+        0,
+        0,
+        0,
         1,
         1,
         1,
@@ -476,7 +476,7 @@
         1,
         1,
         1,
-        22,
+        1,
         1,
         0,
         0,
@@ -1193,30 +1193,6 @@
       "visible": true,
       "objects": [
         {
-          "id": 1,
-          "name": "裂壳奇异橘",
-          "type": "SpecialOrange",
-          "x": 64,
-          "y": 80,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "variant",
-              "type": "int",
-              "value": 8
-            },
-            {
-              "name": "orange_id",
-              "type": "string",
-              "value": "special_8"
-            }
-          ],
-          "gid": 620
-        },
-        {
           "id": 7,
           "name": "通往 A2_15",
           "type": "ExitDoor",
@@ -1309,109 +1285,83 @@
           ]
         },
         {
-          "name": "左上脆岩奇异橘暗室",
-          "type": "DarkPocket",
-          "x": 48,
-          "y": 32,
-          "width": 64,
-          "height": 48,
-          "rotation": 0,
+          "id": 32,
+          "name": "通往 A2_S1",
+          "type": "ExitDoor",
           "visible": true,
           "opacity": 1,
-          "properties": [],
-          "id": 11
-        },
-        {
-          "gid": 605,
-          "name": "入口续航红橘",
-          "type": "Orange",
-          "x": 64,
-          "y": 224,
-          "width": 16,
-          "height": 21,
           "rotation": 0,
-          "visible": true,
-          "opacity": 1,
+          "x": 240,
+          "y": 0,
+          "width": 48,
+          "height": 16,
           "properties": [
             {
-              "name": "orange_id",
+              "name": "target_room",
               "type": "string",
-              "value": "a2_16_entry"
+              "value": "A2_S1"
+            },
+            {
+              "name": "target_spawn",
+              "type": "string",
+              "value": "from_A2_16"
+            },
+            {
+              "name": "direction",
+              "type": "string",
+              "value": "up"
             }
-          ],
-          "id": 12
+          ]
         },
         {
-          "gid": 606,
-          "name": "西高台紫烛",
-          "type": "PurpleCandle",
-          "x": 160,
-          "y": 80,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
+          "id": 33,
+          "name": "来路 A2_S1",
+          "type": "Spawn",
           "visible": true,
           "opacity": 1,
+          "rotation": 0,
+          "x": 256,
+          "y": 16,
+          "width": 16,
+          "height": 16,
           "properties": [
             {
-              "name": "channel",
+              "name": "spawn_id",
               "type": "string",
-              "value": "a2_16_candles"
+              "value": "from_A2_S1"
             }
-          ],
-          "id": 13
+          ]
         },
         {
-          "gid": 606,
-          "name": "中穹顶紫烛",
+          "id": 101,
+          "name": "落井高悬独烛",
           "type": "PurpleCandle",
           "x": 272,
-          "y": 80,
+          "y": 148,
           "width": 16,
           "height": 21,
           "rotation": 0,
           "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "channel",
-              "type": "string",
-              "value": "a2_16_candles"
-            }
-          ],
-          "id": 14
-        },
-        {
           "gid": 606,
-          "name": "东棘台紫烛",
-          "type": "PurpleCandle",
-          "x": 432,
-          "y": 80,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
           "properties": [
             {
               "name": "channel",
               "type": "string",
               "value": "a2_16_candles"
             }
-          ],
-          "id": 15
+          ]
         },
         {
-          "gid": 504,
-          "name": "三烛解封骨门",
+          "id": 102,
+          "name": "东落井封口石闸",
           "type": "Gate",
-          "x": 320,
+          "x": 240,
           "y": 224,
           "width": 16,
           "height": 53,
           "rotation": 0,
           "visible": true,
-          "opacity": 1,
+          "gid": 504,
           "properties": [
             {
               "name": "channel",
@@ -1422,21 +1372,71 @@
               "name": "requires_plates",
               "type": "int",
               "value": 0
+            },
+            {
+              "name": "momentary",
+              "type": "bool",
+              "value": false
             }
-          ],
-          "id": 16
+          ]
         },
         {
-          "gid": 595,
-          "name": "西渊梦幻电水母",
-          "type": "ElectricJelly",
-          "x": 208,
-          "y": 144,
+          "id": 103,
+          "name": "盲囊奇异橘子8",
+          "type": "SpecialOrange",
+          "x": 96,
+          "y": 80,
           "width": 16,
           "height": 21,
           "rotation": 0,
           "visible": true,
-          "opacity": 1,
+          "gid": 620,
+          "properties": [
+            {
+              "name": "orange_id",
+              "type": "string",
+              "value": "special_8"
+            },
+            {
+              "name": "variant",
+              "type": "int",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "id": 104,
+          "name": "左上暗龛",
+          "type": "DarkPocket",
+          "x": 80,
+          "y": 32,
+          "width": 64,
+          "height": 48,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "open_side",
+              "type": "string",
+              "value": "down"
+            },
+            {
+              "name": "rehide",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 105,
+          "name": "中庭巡游电水母",
+          "type": "ElectricJelly",
+          "x": 352,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
           "properties": [
             {
               "name": "axis",
@@ -1445,312 +1445,40 @@
             },
             {
               "name": "range_px",
-              "type": "float",
-              "value": 72.0
+              "type": "int",
+              "value": 24
             },
             {
               "name": "speed",
-              "type": "float",
-              "value": 1.15
+              "type": "int",
+              "value": 26
             }
-          ],
-          "id": 17
+          ]
         },
         {
-          "gid": 595,
-          "name": "东棘廊梦幻电水母",
-          "type": "ElectricJelly",
-          "x": 384,
-          "y": 160,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "axis",
-              "type": "string",
-              "value": "x"
-            },
-            {
-              "name": "range_px",
-              "type": "float",
-              "value": 96.0
-            },
-            {
-              "name": "speed",
-              "type": "float",
-              "value": 1.05
-            }
-          ],
-          "id": 18
-        },
-        {
-          "gid": 625,
-          "name": "坑底反冲刺_6",
-          "type": "Spike",
-          "x": 96,
+          "id": 106,
+          "name": "入口补给红橘",
+          "type": "Orange",
+          "x": 64,
           "y": 224,
           "width": 16,
           "height": 21,
           "rotation": 0,
           "visible": true,
-          "opacity": 1,
+          "gid": 605,
           "properties": [
             {
-              "name": "direction",
+              "name": "orange_id",
               "type": "string",
-              "value": "up"
+              "value": "a2_16_entry"
             }
-          ],
-          "id": 19
-        },
-        {
-          "gid": 625,
-          "name": "坑底反冲刺_7",
-          "type": "Spike",
-          "x": 112,
-          "y": 224,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "up"
-            }
-          ],
-          "id": 20
-        },
-        {
-          "gid": 625,
-          "name": "坑底反冲刺_8",
-          "type": "Spike",
-          "x": 128,
-          "y": 224,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "up"
-            }
-          ],
-          "id": 21
-        },
-        {
-          "gid": 625,
-          "name": "坑底反冲刺_12",
-          "type": "Spike",
-          "x": 192,
-          "y": 224,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "up"
-            }
-          ],
-          "id": 22
-        },
-        {
-          "gid": 625,
-          "name": "坑底反冲刺_13",
-          "type": "Spike",
-          "x": 208,
-          "y": 224,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "up"
-            }
-          ],
-          "id": 23
-        },
-        {
-          "gid": 625,
-          "name": "坑底反冲刺_21",
-          "type": "Spike",
-          "x": 336,
-          "y": 224,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "up"
-            }
-          ],
-          "id": 24
-        },
-        {
-          "gid": 625,
-          "name": "坑底反冲刺_22",
-          "type": "Spike",
-          "x": 352,
-          "y": 224,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "up"
-            }
-          ],
-          "id": 25
-        },
-        {
-          "gid": 625,
-          "name": "坑底反冲刺_23",
-          "type": "Spike",
-          "x": 368,
-          "y": 224,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "up"
-            }
-          ],
-          "id": 26
-        },
-        {
-          "gid": 625,
-          "name": "坑底反冲刺_24",
-          "type": "Spike",
-          "x": 384,
-          "y": 224,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "up"
-            }
-          ],
-          "id": 27
-        },
-        {
-          "gid": 625,
-          "name": "坑底反冲刺_25",
-          "type": "Spike",
-          "x": 400,
-          "y": 224,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "up"
-            }
-          ],
-          "id": 28
-        },
-        {
-          "gid": 622,
-          "name": "顶悬反冲刺_22",
-          "type": "Spike",
-          "x": 352,
-          "y": 144,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "down"
-            }
-          ],
-          "id": 29
-        },
-        {
-          "gid": 622,
-          "name": "顶悬反冲刺_23",
-          "type": "Spike",
-          "x": 368,
-          "y": 144,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "down"
-            }
-          ],
-          "id": 30
-        },
-        {
-          "gid": 622,
-          "name": "顶悬反冲刺_24",
-          "type": "Spike",
-          "x": 384,
-          "y": 144,
-          "width": 16,
-          "height": 21,
-          "rotation": 0,
-          "visible": true,
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "down"
-            }
-          ],
-          "id": 31
+          ]
         }
       ]
     }
   ],
   "nextlayerid": 4,
-  "nextobjectid": 11,
+  "nextobjectid": 107,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -1781,12 +1509,12 @@
     {
       "name": "showcase_title",
       "type": "string",
-      "value": "塔冠 · 裂壳果龛"
+      "value": "漆黑盲囊 · 枪火擦烛"
     },
     {
       "name": "showcase_goal",
       "type": "string",
-      "value": "从下层平台仰射裂壳，再借地面反冲登上果龛。西面连通悬箱秤。"
+      "value": "塔冠唯一真漆黑暗室：凭虾炮径向枪火照亮肋腔，腾空下射同时越过水母与擦亮悬空独烛开启东落井，破左上脆岩取奇异橘子#8。"
     },
     {
       "name": "dark_room",
