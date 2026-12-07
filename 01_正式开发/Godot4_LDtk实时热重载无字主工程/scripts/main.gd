@@ -124,6 +124,9 @@ func _ready() -> void:
 	player.died.connect(_request_respawn)
 	player.room_reset_requested.connect(_reset_requested)
 	hud.player = player
+	var stomach_route_rules := preload("res://scripts/stomach_route_rules.gd").new()
+	stomach_route_rules.game = self
+	add_child(stomach_route_rules)
 	_mirror_overlay = MirrorBridgeOverlay.new()
 	_mirror_overlay.setup(self)
 	add_child(_mirror_overlay)
