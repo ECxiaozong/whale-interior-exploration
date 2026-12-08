@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """黑盒回归：真实仓库只读，写入用例仅操作本目录下的临时副本。"""
+from argparse import Namespace
 import hashlib
 import json
 from pathlib import Path
@@ -17,10 +18,8 @@ import sync_assets_to_builds as sync
 HERE = Path(__file__).resolve().parent
 MAP = 'asset_sync_map.json'
 TOOL = 'sync_assets_to_builds.py'
-PHYSICS = '99_历史归档与废弃原型/技术验证_Godot与数值标定/physics_calibrated.json'
 SPRITE = '02_权威美术与音频资产/美术精灵动画帧包/hippo_base_sheet.png'
-LAB = '99_历史归档与废弃原型/Godot4_手感调参实验室'
-SPEC = LAB + '/assets/data/tuning.json'
+FROZEN_COPY = sync.FROZEN / 'Godot4_鲸魂曲原型工程/assets/sprites/hippo_base_sheet.png'
 
 
 def run_cli(directory, *args):
@@ -45,30 +44,21 @@ class SandboxTests(unittest.TestCase):
         for name in (TOOL, MAP):
             shutil.copy(HERE / name, self.tools / name)
         self.mapping = json.loads((HERE / MAP).read_text(encoding='utf-8'))['copies']
-        paths = {SPEC, *self.mapping}
-        for copies in self.mapping.values():
-            paths.update(copies)
-        for rel in paths:
-            path = self.root / rel
+        self.mapping = {SPRITE: self.mapping[SPRITE]}
+        (self.tools / MAP).write_text(json.dumps({'version': 1, 'copies': self.mapping}), encoding='utf-8')
+        self.godot, self.website = [self.root / dest for dest in self.mapping[SPRITE]]
+        for path in (self.root / SPRITE, self.godot, self.website, self.root / FROZEN_COPY):
             path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(HERE.parent.parent / rel, path)
-        self.base = self.root / PHYSICS
-        self.export = self.root / 'physics_tuned.json'
+            shutil.copyfile(HERE.parent.parent / SPRITE, path)
+        self.catalogue = self.root / sync.CATALOGUE
+        self.key = self.godot.relative_to(self.root / sync.GODOT).as_posix()
+        self.catalogue.write_text(json.dumps({self.key: hashlib.sha256(self.godot.read_bytes()).hexdigest()},
+                                             ensure_ascii=False), encoding='utf-8')
 
     def cli(self, *args, code=0):
         run = run_cli(self.tools, *args)
         self.assertEqual(run.returncode, code, run.stdout)
         return run.stdout
-
-    def lab_export(self):
-        data = json.loads(self.base.read_bytes())
-        spec = json.loads((self.root / SPEC).read_bytes())
-        for field, value in spec['defaults'].items():
-            group, key = field.split('.')
-            data.setdefault(group, {})[key] = value
-        data['movement']['walk_speed'] = 8.8
-        data['shrimp']['hitstop_frames'] = 0
-        return data
 
     def test_drift_preview_target_repair(self):
         upstream = self.root / SPRITE
@@ -76,18 +66,19 @@ class SandboxTests(unittest.TestCase):
         changed = original + b'changed in sandbox'
         upstream.write_bytes(changed)
         copies = self.mapping[SPRITE]
-        self.assertEqual(len(copies), 5)
         log = self.cli(code=1)
-        self.assertEqual(log.count('漂移\t'), 5)
+        self.assertEqual(log.count('漂移\t'), 3)
         self.assertIn(hashlib.sha256(changed).hexdigest(), log)
         for dest in copies:
             self.assertIn(dest, log)
         self.cli('--apply', '--dry-run')
         self.assertTrue(all((self.root / d).read_bytes() == original for d in copies))
-        self.cli('--apply', '--target', 'lab')
-        for dest in copies:
-            self.assertEqual((self.root / dest).read_bytes(), changed if dest.startswith(LAB) else original)
-        self.assertEqual(self.cli('--check', code=1).count('漂移\t'), 4)
+        self.cli('--apply', '--target', 'godot')
+        self.assertEqual(self.godot.read_bytes(), changed)
+        self.assertEqual(self.website.read_bytes(), original)
+        self.assertEqual((self.root / FROZEN_COPY).read_bytes(), original)
+        self.assertEqual(json.loads(self.catalogue.read_bytes())[self.key], hashlib.sha256(changed).hexdigest())
+        self.assertEqual(self.cli('--check', code=1).count('漂移\t'), 1)
         self.cli('--apply')
         self.assertIn('SSOT_SYNC_PASS', self.cli('--check'))
         stamps = [(self.root / dest).stat().st_mtime_ns for dest in copies]
@@ -110,92 +101,31 @@ class SandboxTests(unittest.TestCase):
     def test_missing_source_prevents_partial_writes(self):
         src = self.root / SPRITE
         src.unlink()
-        dest = self.root / self.mapping[PHYSICS][0]
-        dest.write_bytes(b'previous')
-        self.assertIn('源缺失', self.cli('--check', code=1))
-        self.cli('--apply', code=1)
-        self.assertEqual(dest.read_bytes(), b'previous')
+        self.godot.write_bytes(b'previous')
+        self.assertIn('源缺失', self.cli('--apply', code=1))
+        self.assertEqual(self.godot.read_bytes(), b'previous')
 
-    def test_tuned_roundtrip(self):
-        original = self.base.read_bytes()
-        tuned = self.lab_export()
-        self.export.write_text(json.dumps(tuned), encoding='utf-8')
-        unrelated = self.root / self.mapping[SPRITE][0]
-        unrelated.write_bytes(b'leave unrelated drift in place')
-        output = self.cli('--from-tuned', self.export, '--dry-run')
-        self.assertIn('movement.walk_speed', output)
-        self.assertIn('预计更新 4 个文件', output)
-        paths = [self.base, *(self.root / d for d in self.mapping[PHYSICS])]
-        self.assertTrue(all(p.read_bytes() == original for p in paths))
-        log = self.cli('--from-tuned', self.export)
-        for field in ('movement.coyote_s', 'boss.chase_speed', 'boss.accel_curve', 'wind.speed'):
-            self.assertIn(field, log)
-        expected = json.loads(original)
-        expected['movement']['walk_speed'] = 8.8
-        expected['shrimp']['hitstop_frames'] = 0
-        self.assertEqual(expected, json.loads(self.base.read_bytes()))
-        self.assertIs(type(json.loads(self.base.read_bytes())['shrimp']['hitstop_frames']), int)
-        self.assertTrue(all(p.read_bytes() == self.base.read_bytes() for p in paths))
-        self.assertEqual(unrelated.read_bytes(), b'leave unrelated drift in place')
-        self.assertIn('预计更新 0 个文件', self.cli('--from-tuned', self.export, '--dry-run'))
-
-    def test_invalid_exports_preserve_all_four_files(self):
-        old = self.base.read_bytes()
-        cases = [('units', None, 'pixels'), ('revision', None, 'stale'),
-                 ('movement', 'walk_speed', True), ('movement', 'walk_speed', '8.8'),
-                 ('movement', 'walk_speed', 100), ('movement', 'gravity', float('nan')),
-                 ('movement', 'walk_speed', float('inf')), ('shrimp', 'hitstop_frames', 1.5),
-                 ('calibration', 'abyss_drop_tiles', [0]), ('movement', 'typo', 6)]
-        inputs = ['[]', '{', '{"movement": {}, "movement": {}}']
-        data = self.lab_export()
-        del data['movement']['jump_speed']
-        inputs.append(json.dumps(data))
-        for key, leaf, value in cases:
-            data = self.lab_export()
-            if leaf:
-                data[key][leaf] = value
-            else:
-                data[key] = value
-            inputs.append(json.dumps(data))
-        for value in inputs:
-            with self.subTest(export=value[:100]):
-                self.export.write_text(value, encoding='utf-8')
-                self.cli('--from-tuned', self.export, code=1)
-                for name in [PHYSICS, *self.mapping[PHYSICS]]:
-                    self.assertEqual((self.root / name).read_bytes(), old)
-        self.cli('--from-tuned', self.export, '--target', 'lab', code=2)
-
-    def test_unchanged_export_preserves_source_format(self):
-        data = json.loads(self.base.read_bytes())
-        data['movement']['size_tiles'] = 1
-        data['calibration']['abyss_drop_tiles'] = [0.0, 2.0, 4.0]
-        self.export.write_text(json.dumps(data), encoding='utf-8')
-        stamp = self.base.stat().st_mtime_ns
-        self.assertIn('0 处差异', self.cli('--from-tuned', self.export))
-        self.assertEqual(self.base.stat().st_mtime_ns, stamp)
-
-    def test_publish_failure_rolls_back_tuned_files(self):
-        old = self.base.read_bytes()
-        missing = self.root / self.mapping[PHYSICS][0]
-        missing.unlink()
-        self.export.write_text(json.dumps(self.lab_export()), encoding='utf-8')
+    def test_publish_failure_rolls_back_targets_and_catalogue(self):
+        upstream = self.root / SPRITE
+        old = upstream.read_bytes()
+        old_catalogue = self.catalogue.read_bytes()
+        self.godot.unlink()
+        upstream.write_bytes(old + b'changed in sandbox')
         replace = sync.os.replace
-        fail_at = self.root / self.mapping[PHYSICS][1]
 
         def fail_one_rename(src, dst):
-            if dst == fail_at:
+            if dst == self.catalogue:
                 raise OSError('模拟替换失败')
             replace(src, dst)
 
         with patch.object(sync, 'ROOT', self.root):
-            pairs = [(Path(PHYSICS), Path(d)) for d in self.mapping[PHYSICS]]
-            replacement = sync.tuned_bytes(self.export)
-            rows = sync.inspect(pairs, replacement)
+            pairs = [(Path(SPRITE), Path(dest)) for dest in self.mapping[SPRITE]]
+            rows = sync.inspect(pairs)
             with patch.object(sync.os, 'replace', fail_one_rename), self.assertRaises(OSError):
-                sync.install(rows, replacement)
-        self.assertFalse(missing.exists())
-        self.assertEqual(old, self.base.read_bytes())
-        self.assertEqual(old, fail_at.read_bytes())
+                sync.install(rows)
+        self.assertFalse(self.godot.exists())
+        self.assertEqual(self.website.read_bytes(), old)
+        self.assertEqual(self.catalogue.read_bytes(), old_catalogue)
         self.assertFalse(list(self.root.rglob('.ssot-*')))
 
     def test_symlink_and_map_boundaries(self):
@@ -207,9 +137,9 @@ class SandboxTests(unittest.TestCase):
         self.assertIn('符号链接', self.cli('--apply', code=1))
         self.assertEqual(sentinel.read_bytes(), b'protected')
         dest.unlink()
-        for invalid in ('../protected.png', '/protected.png', self.mapping[SPRITE][1]):
+        for invalid in ('../protected.png', '/protected.png', self.mapping[SPRITE][1], FROZEN_COPY.as_posix()):
             with self.subTest(path=invalid):
-                manifest = json.loads((HERE / MAP).read_bytes())
+                manifest = {'version': 1, 'copies': {SPRITE: self.mapping[SPRITE].copy()}}
                 manifest['copies'][SPRITE][0] = invalid
                 (self.tools / MAP).write_text(json.dumps(manifest), encoding='utf-8')
                 self.cli('--apply', code=1)
@@ -232,6 +162,34 @@ class SandboxTests(unittest.TestCase):
         with shader.open('a', encoding='utf-8') as f:
             f.write("import sys\nassert sys.argv[1:] == ['--godot', 'engine']\nprint('GODOT_SHADERS_PASS')\n")
         self.assertEqual(ci.check(self.root, ci.SHADERS, sys.executable, None, True, 'engine')['status'], 'PASS')
+
+
+    def test_preview_and_room_design_invocation(self):
+        preview = self.root / ci.TILED_PREVIEW
+        preview.parent.mkdir(parents=True)
+        preview.write_text("import sys\nassert sys.argv[1:] == ['--godot', 'engine']\n")
+        self.assertEqual(ci.check(self.root, ci.TILED_PREVIEW, sys.executable, None, False, None)['status'],
+                         'SKIP')
+        self.assertEqual(ci.check(self.root, ci.TILED_PREVIEW, sys.executable, None, False, 'engine')['status'],
+                         'PASS')
+        default, _ = ci.invocation(ci.ROOM_DESIGN, sys.executable, False, None)
+        strict, _ = ci.invocation(ci.ROOM_DESIGN, sys.executable, False, None, strict=True)
+        self.assertEqual(strict, default + ['--strict'])
+
+    def test_historical_failures_are_reported_without_blocking(self):
+        def row(validator, status):
+            return dict(module=validator.split('/')[0], validator=validator, scope='测试',
+                        status=status, elapsed_ms=0, summary='', output='')
+        checks = [row(ci.SYNC, 'PASS'), row(ci.GOLD, 'FAIL'),
+                  row(ci.A11Y, 'FAIL'), row(ci.LAUNCH, 'FAIL')]
+        args = Namespace(full=False, with_godot=None, json_out=None)
+        with patch.object(ci, 'HERE', self.tools):
+            self.assertEqual(ci.publish(checks, args, 0, sys.executable), 0)
+            report = json.loads((self.tools / 'ci_report.json').read_bytes())
+            self.assertEqual(report['check_counts']['FAIL'], 0)
+            self.assertEqual(report['historical_counts']['FAIL'], 3)
+            checks.append(row(ci.TILED, 'FAIL'))
+            self.assertEqual(ci.publish(checks, args, 0, sys.executable), 1)
 
 
 if __name__ == '__main__':

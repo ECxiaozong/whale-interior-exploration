@@ -1,34 +1,47 @@
 extends RefCounted
-## 玩家从一侧横穿杆轴时拨向行进方向。回程杆向左锁定后放平。
+## 靠近后按 E 拨杆。回程杆开启后锁定并放平。
 const Toggle := preload("res://scripts/toggle_block_fx.gd")
 
 class Lever extends Toggle.ToggleSwitchNode:
 	var latching := false
-	var _previous := Vector2.INF
+	var _in_range := false
+	var _key_was_down := false
+	var _hint_phase := 0.0
 	static var _textures := {}
 
-	func tick_switch(dt: float, player: Node2D, _boxes: Array) -> void:
-		if _pulse > 0.0:
-			_pulse = maxf(0.0, _pulse - dt * 4.2)
-			_sync_light()
+	func _ready() -> void:
+		_key_was_down = Input.is_physical_key_pressed(KEY_E)
+
+	func can_interact(player: Node2D) -> bool:
 		if not is_instance_valid(player) or (latching and phase == 1):
-			return
+			return false
 		var feet := player.global_position - global_position
-		var before := _previous
-		_previous = feet
-		if not before.is_finite() or before.distance_to(feet) > 32.0:
-			return
-		# 两个档位相隔两像素，避免停在轴心时因碰撞微调反复翻档。
-		var direction := -1 if latching or phase == 1 else 1
-		if before.x * direction >= 1.0 or feet.x * direction < 1.0:
-			return
-		var t := (float(direction) - before.x) / (feet.x - before.x)
-		if absf(lerpf(before.y, feet.y, t) - 8.0) > 5.0:
-			return
-		super.trigger_switch(true)
+		var gsign := float(player.get("gravity_sign"))
+		return absf(feet.x) <= 18.0 and absf(feet.y * gsign - 8.0) <= 6.0
+
+	func interact_now(player: Node2D) -> bool:
+		if not can_interact(player):
+			return false
+		if latching:
+			set_phase(1)
+		return super.trigger_switch(true)
+
+	func tick_switch(dt: float, player: Node2D, _boxes: Array) -> void:
+		_pulse = maxf(0.0, _pulse - dt * 4.2)
+		_hint_phase += dt * 5.0
+		var pressed := Input.is_physical_key_pressed(KEY_E)
+		var just_pressed := pressed and not _key_was_down
+		_key_was_down = pressed
+		if just_pressed:
+			interact_now(player)
+		var ready := can_interact(player)
+		if ready or ready != _in_range:
+			_in_range = ready
+			queue_redraw()
+		_sync_light()
 
 	func trigger_switch(_force := false) -> bool:
-		# 炮击或普通触碰不能绕过方向判定。
+		# 炮击与触碰只触发晶体开关。
 		return false
 
 	func _sync_light() -> void:
@@ -43,6 +56,19 @@ class Lever extends Toggle.ToggleSwitchNode:
 		if not _textures.has(state):
 			_textures[state] = _make_texture(state)
 		draw_texture(_textures[state], Vector2(-8, -8))
+		_draw_interaction_hint(false)
+
+	func _draw_interaction_hint(inverted: bool) -> void:
+		if not _in_range:
+			return
+		var dir := 1.0 if inverted else -1.0
+		var y := roundf(dir * (14.0 + sin(_hint_phase) * 1.5))
+		var rim := Color("#ff5b7c")
+		var core := Color("#ffe6ef")
+		draw_rect(Rect2(-2, y - 1, 5, 3), rim)
+		draw_rect(Rect2(-1, y - 2, 3, 5), rim)
+		draw_rect(Rect2(-1, y, 3, 1), core)
+		draw_rect(Rect2(0, y - 1, 1, 3), core)
 
 	static func _make_texture(state: int) -> Texture2D:
 		var grip: Color = [Color("#48defa"), Color("#ff943c"), Color("#f6ce80"), Color("#788aaa")][state]

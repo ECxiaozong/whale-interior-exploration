@@ -502,8 +502,6 @@ func _recoil_step_vx(total_px: float, step_idx: int, total_steps: int, decay: fl
 	return (total_px * weight) / dt
 
 func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
-	if is_instance_valid(room_root) and room_root.get("phase_rules") != null and not air_shot_ready and not is_on_floor():
-		return false
 	var hit := _ray(aim, float(cfg.shrimp.reach_tiles))
 	var target: Object = hit.get("collider")
 	var traits := _material(hit)
@@ -541,12 +539,6 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	if not hard:
 		air_shot_ready = false
 	var distance := float(cfg.shrimp.hard_tiles if hard else cfg.shrimp.air_tiles)
-	if is_instance_valid(room_root) and room_root.get("well_rules") != null and aim.y > 0.4 and is_on_floor() and global_position.x >= 8.25*tile and global_position.x <= 10.0*tile and absf(global_position.y-20.0*tile)<2.0:
-		distance = 5.78
-	if is_instance_valid(room_root) and room_root.get("phase_rules") != null:
-		if aim.y > 0.4:
-			distance = 1.9646
-		air_shot_ready = false
 	if inflated:
 		distance *= float(cfg.puffer.recoil_scale)
 	if wet:
@@ -1008,12 +1000,7 @@ func _hurt(amount: int, cause: String, return_to_ground: bool = true) -> void:
 			_die()
 			return
 	if return_to_ground:
-		if is_instance_valid(room_root) and room_root.get("phase_rules") != null:
-			room_root.phase_rules.recover_player()
-		elif is_instance_valid(room_root) and room_root.get("well_rules") != null:
-			room_root.well_rules.recover_player()
-		else:
-			_respawn_at(last_safe)
+		_respawn_at(last_safe)
 
 func _change_health(value: int, cause: String) -> void:
 	var before := half_hearts

@@ -142,7 +142,8 @@ def validate_sets(path, project):
 def validate_editor(path):
     from sprite_tiles import CREATURES, EFFECTS, HEROES
     project=read(path/build.PROJECT)
-    subset(project,dict(folders=build.PROJECT_FOLDERS,extensionsPath=build.EXTENSIONS,automappingRulesFile=""),"Tiled 项目")
+    normalized_project={**project,"folders":[f for f in project.get("folders",[]) if f!="参考_动物井"]}
+    subset(normalized_project,dict(folders=build.PROJECT_FOLDERS,extensionsPath=build.EXTENSIONS,automappingRulesFile=""),"Tiled 项目")
     classes={t["name"]:t for t in project["propertyTypes"]}
     expected = set(build.OBJECT_LABELS) | set(build.OBJECT_LABELS.values()) | set(build.OBJECT_NAME_ALIASES)
     check(set(classes)==expected and len(project["propertyTypes"])==len(expected),"项目机关类型配色不完整")

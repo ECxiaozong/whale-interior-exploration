@@ -74,23 +74,27 @@ func dark_corridor() -> void:
 			and room.dark_canvas is CanvasModulate and hero.shrimp_unlocked, "暗房、镜头或西侧虾祭坛"):
 		return
 	var dark: float = room.dark_canvas.color.get_luminance()
+	var flash_lt: PointLight2D = room.get_node_or_null("ShrimpFlashLight") as PointLight2D
+	if not check(dark < 0.25 and flash_lt != null and flash_lt.shadow_enabled and not flash_lt.enabled, "暗房初始应保持极暗且径向虾光关闭"):
+		return
 	shoot("wr_up")
 	await ticks(1)
-	var peak: float = room.dark_canvas.color.get_luminance()
-	if not check(dark < 0.25 and peak > dark + 0.5, "出生区开枪未照亮全房"):
+	var peak: float = flash_lt.energy
+	if not check(flash_lt.enabled and peak > 1.5 and is_equal_approx(room.dark_canvas.color.get_luminance(), dark),
+			"出生区开枪应从爆点发射带投影的径向虾光而不均匀拉亮全房"):
 		return
 	var prev := peak
-	for i in range(1, 34):
+	for i in range(1, 38):
 		await physics_frame
-		var light: float = room.dark_canvas.color.get_luminance()
-		if not check(light <= prev and prev - light < 0.06, "闪光未平滑衰减"):
+		var light: float = flash_lt.energy
+		if not check(light <= prev + 0.001 and prev - light < 0.18, "径向虾光未平滑衰减"):
 			return
 		if i == 16:
-			check(light > dark + 0.2 and light < peak - 0.2, "闪光中段亮度")
+			check(light > 0.5 and light < peak - 0.2, "径向虾光中段亮度")
 		if i == 30:
-			check(light > dark, "闪光过早熄灭")
+			check(light > 0.05, "径向虾光过早熄灭")
 		prev = light
-	check(is_equal_approx(prev, dark) and not candle.get_meta("lit", false), "0.55 秒后应恢复暗场，远处紫烛应熄灭")
+	check(prev <= 0.01 and not flash_lt.enabled and not candle.get_meta("lit", false), "闪光结束后应恢复暗场，远处紫烛应熄灭")
 	var health: int = hero.half_hearts
 	if not await walk_to(125):
 		return

@@ -2,6 +2,7 @@ extends Node2D
 const TILESET := preload("res://assets/environment/tilesets/wall_2x2_tileset.tres")
 const PATTERN := preload("res://assets/shaders/colorblind_pattern_overlay.gdshader")
 const FX := preload("res://scripts/pixel_fx.gd")
+const ArchLayer := preload("res://scripts/cavern_tile_variants.gd")
 const GROUPS := ["","hard_bone","brittle_rock","soft_flesh","mucus","one_way","exit_teeth","hard_smooth_wall","one_way"]
 const MATERIALS := ["","hard_rough","hard_smooth","soft_rough","soft_smooth","hard_rough","hard_rough","hard_smooth","hard_rough"]
 const OFFSETS := [Vector2i.UP,Vector2i(1,-1),Vector2i.RIGHT,Vector2i(1,1),
@@ -306,6 +307,9 @@ static func wall_tile(grid: PackedInt32Array, width: int, cell: Vector2i, kind: 
 	return atlas_masks[int(PANEL[kind])*256+mask]
 
 var terrain := TileMapLayer.new()
+var terrain_arch: TileMapLayer = null
+var midground: TileMapLayer = null
+var trim_layer: TileMapLayer = null
 var fluids := TileMapLayer.new()
 var fake_walls: TileMapLayer = null
 var fake_cells: Dictionary = {}
@@ -428,6 +432,28 @@ static func collision(body: CollisionObject2D, size: Vector2, offset := Vector2.
 
 func configure(layer: Dictionary) -> void:
 	index_tiles()
+	if layer.__identifier in ["Midground", "Trim"]:
+		var is_mid: bool = layer.__identifier == "Midground"
+		var vlayer := midground if is_mid else trim_layer
+		if vlayer == null:
+			vlayer = TileMapLayer.new()
+			vlayer.name = "Midground" if is_mid else "Trim"
+			vlayer.collision_enabled = false
+			vlayer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			vlayer.z_index = -2 if is_mid else 1
+			add_child(vlayer)
+			if is_mid:
+				midground = vlayer
+			else:
+				trim_layer = vlayer
+		vlayer.position = Vector2(layer.get("__pxTotalOffsetX", 0), layer.get("__pxTotalOffsetY", 0))
+		ArchLayer.populate_visual_layer(
+			vlayer,
+			PackedInt32Array(layer.get("archCsv", layer.get("intGridCsv", []))),
+			PackedInt32Array(layer.get("flipCsv", [])),
+			int(layer.__cWid)
+		)
+		return
 	if layer.__identifier == "FakeWall":
 		if fake_walls == null:
 			fake_walls = TileMapLayer.new()
@@ -459,17 +485,30 @@ func configure(layer: Dictionary) -> void:
 	add_child(tiles)
 	var width := int(layer.__cWid)
 	var grid := PackedInt32Array(layer.intGridCsv)
+	var arch_csv := PackedInt32Array(layer.get("archCsv", []))
+	var flip_csv := PackedInt32Array(layer.get("flipCsv", []))
 	if ground:
 		# 仅在运行时副本里挖掉仍是脆岩的格子，贴图、碰撞与光照一起重建。
 		for cell: Vector2i in broken_cells.keys():
 			var index := cell.y * width + cell.x
 			if cell.x >= 0 and cell.x < width and cell.y >= 0 and index < grid.size() and grid[index] == 2:
 				grid[index] = 0
+				if index < arch_csv.size():
+					arch_csv[index] = 0
 			else:
 				broken_cells.erase(cell)
 		_terrain_raw = grid.duplicate()
 		_terrain_w = width
 		_terrain_h = int(ceil(float(grid.size()) / float(maxi(1, width))))
+		if not arch_csv.is_empty() and terrain_arch == null:
+			terrain_arch = TileMapLayer.new()
+			terrain_arch.name = "TerrainArch"
+			terrain_arch.tile_set = ArchLayer.ensure_indexed()
+			terrain_arch.collision_enabled = false
+			terrain_arch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			terrain_arch.z_index = 0
+			terrain_arch.position = tiles.position
+			add_child(terrain_arch)
 	for i in grid.size():
 		var kind := grid[i]
 		if kind == 0:
@@ -477,7 +516,13 @@ func configure(layer: Dictionary) -> void:
 		var at := Vector2i(i % width, floori(float(i)/width))
 		if ground:
 			if kind not in [5, 8]:
-				tiles.set_cell(at,0,wall_tile(grid,width,at,kind))
+				var aid := arch_csv[i] if i < arch_csv.size() else 0
+				if aid > 0 and terrain_arch != null:
+					var coord := ArchLayer.terrain_arch_coord(grid, arch_csv, width, at, aid)
+					var fbits := flip_csv[i] if i < flip_csv.size() else 0
+					terrain_arch.set_cell(at, 0, coord, ArchLayer.flip_alt(fbits))
+				else:
+					tiles.set_cell(at,0,wall_tile(grid,width,at,kind))
 		elif kind in [1,2,6]:
 			tiles.set_cell(at,1,Vector2i(0,int(kind == 2)))
 		else:
@@ -532,11 +577,22 @@ func configure(layer: Dictionary) -> void:
 			elif kind in [5, 8]:
 				var plank := Sprite2D.new()
 				plank.name = "OneWayPlank"
-				plank.texture = one_way_plank_texture(kind == 8)
-				plank.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				plank.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-				plank.region_enabled = true
-				plank.region_rect = Rect2(Vector2.ZERO, rect.size)
+				var has_custom_plank := false
+				if kind == 5 and not arch_csv.is_empty():
+					for dx_p in w:
+						if i + dx_p < arch_csv.size() and arch_csv[i + dx_p] > 0:
+							has_custom_plank = true
+							break
+				if has_custom_plank:
+					plank.texture = ArchLayer.plank_strip_texture(arch_csv, i, w, one_way_plank_texture(false))
+					plank.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					body.set_meta("custom_arch_plank", true)
+				else:
+					plank.texture = one_way_plank_texture(kind == 8)
+					plank.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					plank.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+					plank.region_enabled = true
+					plank.region_rect = Rect2(Vector2.ZERO, rect.size)
 				plank.z_index = 1
 				body.add_child(plank)
 			elif kind == 7 and aero_tier == 0:
@@ -581,6 +637,8 @@ func shatter(body: StaticBody2D) -> void:
 	var cell: Vector2i = body.get_meta("cell")
 	broken_cells[cell] = true
 	terrain.erase_cell(cell)
+	if terrain_arch != null:
+		terrain_arch.erase_cell(cell)
 	if _terrain_w > 0:
 		var idx := cell.y * _terrain_w + cell.x
 		if idx >= 0 and idx < _terrain_raw.size():
@@ -682,9 +740,18 @@ func apply_act_cavern_palette(act: int, local_lighting := false) -> void:
 		bone_material.set_shader_parameter("rim", palette[3])
 	terrain.modulate = surf
 	terrain.material = bone_material
+	for extra_layer: TileMapLayer in [terrain_arch, trim_layer]:
+		if extra_layer != null:
+			extra_layer.modulate = surf
+	if midground != null:
+		midground.modulate = Color(surf.r * 0.72, surf.g * 0.76, surf.b * 0.80, 1.0)
 	for body in get_children():
 		if body.is_in_group("one_way"):
-			body.get_node("OneWayPlank").material = bone_material
+			if body.get_meta("custom_arch_plank", false):
+				body.get_node("OneWayPlank").modulate = surf
+				body.get_node("OneWayPlank").material = null
+			else:
+				body.get_node("OneWayPlank").material = bone_material
 		elif body.is_in_group("brittle_rock"):
 			body.get_node("BrittleCrack").material = bone_material
 	if fake_walls != null:

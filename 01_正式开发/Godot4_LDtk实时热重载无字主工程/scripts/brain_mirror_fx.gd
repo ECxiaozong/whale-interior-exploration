@@ -6,33 +6,59 @@ const Grid := preload("res://scripts/room_grid.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
 const CRATE_ONLY_LAYER := 1 << 6 # Outside the player mask; boxes still rest on either face.
 const AXIS_COLOR := Color("#ed566a")
-const SHADE_COLOR := Color("#16142e")
-const SHADE_ALPHA := 0.27
+const SHADE_COLOR := Color("#04030e")
+const SHADE_ALPHA := 0.48
+const BRIGHT_COLOR := Color(0.14, 0.13, 0.28, 1.0)
+
+class BrightVeil extends Node2D:
+	var owner_mirror: Node2D
+
+	func _ready() -> void:
+		var mat := CanvasItemMaterial.new()
+		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = mat
+
+	func _draw() -> void:
+		if owner_mirror == null or owner_mirror.room == null:
+			return
+		var width: float = owner_mirror.room.level.pxWid
+		var axis_y: float = owner_mirror.axis_y
+		for sign_y: float in [1.0, -1.0]:
+			var height: float = axis_y if sign_y > 0.0 else owner_mirror.room.level.pxHei - axis_y
+			var feather := minf(12.0, height)
+			if height <= 0.0:
+				continue
+			var strength: float = owner_mirror.bright_alpha(sign_y)
+			if strength <= 0.005:
+				continue
+			var col := Color(BRIGHT_COLOR.r * strength, BRIGHT_COLOR.g * strength, BRIGHT_COLOR.b * strength, 1.0)
+			var outer_y := 0.0 if sign_y > 0.0 else axis_y + feather
+			draw_rect(Rect2(0.0, outer_y, width, height - feather), col)
+			for row in range(ceili(feather)):
+				var y := axis_y - row - 1.0 if sign_y > 0.0 else axis_y + row
+				var w := smoothstep(0.0, feather, row + 1.0)
+				draw_rect(Rect2(0.0, y, width, 1.0), Color(col.r * w, col.g * w, col.b * w, 1.0))
 
 class FlipLever extends LeverFX.Lever:
 	var mirror: Node2D
 	static var _stamps: Array[ImageTexture] = []
 
-	func tick_switch(dt: float, hero: Node2D, _boxes: Array) -> void:
-		_pulse = maxf(0.0, _pulse - dt * 4.2)
-		_sync_light()
-		var feet := hero.global_position - global_position
-		var before := _previous
-		_previous = feet
-		if mirror == null or not hero.is_on_floor() or not before.is_finite() or before.distance_to(feet) > 32.0:
-			return
-		# Borrow the walk-through gesture from the other levers. Either end can be approached.
-		var direction := signf(feet.x - before.x)
-		if direction == 0.0 or before.x * direction >= 1.0 or feet.x * direction < 1.0:
-			return
-		var t := (direction - before.x) / (feet.x - before.x)
-		if absf(lerpf(before.y, feet.y, t) * hero.gravity_sign - 8.0) <= 5.0:
-			mirror.flip()
+	func is_inverted() -> bool:
+		return mirror != null and global_position.y > mirror.axis_y
+
+	func can_interact(hero: Node2D) -> bool:
+		if not is_instance_valid(mirror) or not super.can_interact(hero) or not hero.is_on_floor():
+			return false
+		return (hero.gravity_sign < 0.0) == is_inverted()
+
+	func interact_now(hero: Node2D) -> bool:
+		return can_interact(hero) and mirror.flip()
 
 	func _sync_light() -> void:
 		if _light != null:
 			_light.color = Color("#ff7589") if phase == 0 else Color("#b595ff")
-			_light.energy = 0.28 + _pulse * 0.30
+			_light.energy = 0.28 + _pulse * 0.30 + (0.16 if _in_range else 0.0)
 
 	static func stamp(phase_index: int) -> ImageTexture:
 		if _stamps.is_empty():
@@ -51,7 +77,10 @@ class FlipLever extends LeverFX.Lever:
 		return _stamps[phase_index]
 
 	func _draw() -> void:
-		draw_texture(stamp(phase), Vector2(-8, -8))
+		var inv := is_inverted()
+		var rect := Rect2(-8, 8, 16, -16) if inv else Rect2(-8, -8, 16, 16)
+		draw_texture_rect(stamp(phase), rect, false)
+		_draw_interaction_hint(inv)
 
 class BridgePair:
 	var upper: StaticBody2D
@@ -73,6 +102,7 @@ var room: Node2D
 var player: CharacterBody2D
 var bridges: Array[BridgePair] = []
 var levers: Array[FlipLever] = []
+var _bright_veil: BrightVeil
 var shade_side := 1.0
 var _flip_frame := -1
 
@@ -88,9 +118,14 @@ func setup(owner_room: Node2D, hero: CharacterBody2D) -> void:
 	var material_unlit := CanvasItemMaterial.new()
 	material_unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = material_unlit
+	_bright_veil = BrightVeil.new()
+	_bright_veil.owner_mirror = self
+	_bright_veil.z_index = -1
+	add_child(_bright_veil)
 	for node in room.by_kind.get("ToggleSwitch", []):
 		if node is FlipLever:
 			node.mirror = self
+			node.queue_redraw()
 			levers.append(node)
 	for bridge in room.by_kind.get("MirrorBridge", []):
 		var pair := BridgePair.new()
@@ -127,7 +162,9 @@ func side_at(y: float) -> float:
 func reset_side(feet: Vector2) -> void:
 	apply_side(side_at(feet.y), true)
 	for lever in levers:
-		lever._previous = Vector2.INF
+		lever._key_was_down = Input.is_physical_key_pressed(KEY_E)
+		lever._in_range = false
+		lever.queue_redraw()
 
 func apply_side(sign_y: float, immediate := false) -> void:
 	player.set_gravity_sign(sign_y)
@@ -156,10 +193,10 @@ func _sync_crate_side(box: CharacterBody2D) -> void:
 		# Gravity changes with the side. Preserve the box's actual vertical momentum.
 		player._box_fall[box] = -float(player._box_fall.get(box, 0.0))
 
-func flip() -> void:
+func flip() -> bool:
 	var frame := Engine.get_physics_frames()
 	if room.exiting or not player.is_on_floor() or _flip_frame == frame:
-		return
+		return false
 	_flip_frame = frame
 	var sign_y: float = -player.gravity_sign
 	player.position = reflect(player.position)
@@ -181,6 +218,7 @@ func flip() -> void:
 		player._box_slides.erase(box)
 	apply_side(sign_y)
 	player.sound("plate_press")
+	return true
 
 func hit_axis(previous_y: float) -> bool:
 	if player.is_on_floor():
@@ -259,10 +297,15 @@ func _move_riders(riders: Array[CharacterBody2D], support: StaticBody2D, motion:
 
 func _process(dt: float) -> void:
 	shade_side = move_toward(shade_side, player.gravity_sign, dt * 6.0)
+	if _bright_veil != null:
+		_bright_veil.queue_redraw()
 	queue_redraw()
 
 func light_alpha(sign_y: float) -> float:
 	return SHADE_ALPHA * (1.0 + sign_y * shade_side) * 0.5
+
+func bright_alpha(sign_y: float) -> float:
+	return (1.0 - sign_y * shade_side) * 0.5
 
 func bridge_reflection(pair: BridgePair) -> Vector2:
 	return pair.face(-player.gravity_sign)

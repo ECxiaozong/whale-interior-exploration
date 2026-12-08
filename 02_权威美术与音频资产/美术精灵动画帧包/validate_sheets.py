@@ -116,7 +116,12 @@ def check_sheet(stem, cell, cols, actions, poster):
                     f"{action} invalid frame geometry {col}")
             require(bounds is not None and alpha.getextrema() == (0, 255), f"{action} blank or filled cell")
             if not is_vfx:
-                require(bounds[3] == anchor[1], f"{action} frame {col} foot baseline")
+                bottom = anchor[1]
+                # The base redraw leaves one extra pixel of ground clearance,
+                # except for the stretched first hurt pose.
+                if stem == "hippo_base_sheet" and (action, col) != ("hurt", 0):
+                    bottom -= 1
+                require(bounds[3] == bottom, f"{action} frame {col} foot baseline")
             else:
                 for py in range(cell):
                     for px in range(cell):
@@ -124,7 +129,8 @@ def check_sheet(stem, cell, cols, actions, poster):
                             radius = math.hypot(px + 0.5 - anchor[0], py + 0.5 - anchor[1])
                             require(radius < cell / 2, f"{action} rotation clearance")
             if action in ("push", "pull_box", "wall_cling_climb"):
-                require(bounds[2] == 31, action + " right contact plane")
+                contact = 30 if stem == "hippo_base_sheet" else 31
+                require(bounds[2] == contact, action + " right contact plane")
             compare_proof(poster, stem, row, col, frame)
             distinct.add(frame.tobytes())
             frame_count += 1

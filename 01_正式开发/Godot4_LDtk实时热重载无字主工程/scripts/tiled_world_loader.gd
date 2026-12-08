@@ -1,6 +1,6 @@
 extends "res://scripts/world_room_format.gd"
 ## Convert Tiled's room-local rectangles and GIDs before the game sees a snapshot.
-const LAYER_NAMES := {"地形墙体": "Terrain", "流体与风道": "Fluids", "机关与实体": "Entities", "伪装假墙": "FakeWall"}
+const LAYER_NAMES := {"地形墙体": "Terrain", "流体与风道": "Fluids", "机关与实体": "Entities", "伪装假墙": "FakeWall", "中景背景墙": "Midground", "前景修饰": "Trim"}
 const MECHANISM_TILESET := "常用机关.tsj"
 
 # A native Tiled save may retain only the displayed class on an object.
@@ -126,12 +126,16 @@ static func material_ids(doc: Dictionary) -> Dictionary:
 	if doc.is_empty() or not doc.get("tiles", []) is Array:
 		return {}
 	# A visual-only TSJ is valid and contributes two empty material maps.
-	var kinds := {"Terrain": {}, "Fluids": {}}
+	var kinds := {"Terrain": {}, "Fluids": {}, "Arch": {}}
 	for tile in doc.get("tiles", []):
 		if not tile is Dictionary or not integer(tile.get("id")) or tile.id < 0:
 			return {}
 		var props := properties(tile.get("properties"))
-		for layer in kinds:
+		if props.has("arch_tile"):
+			if not integer(props["arch_tile"]) or props["arch_tile"] < 0 or props["arch_tile"] >= 200:
+				return {}
+			kinds["Arch"][int(tile.id)] = int(props["arch_tile"]) + 1
+		for layer in ["Terrain", "Fluids"]:
 			var key := "terrain_kind" if layer == "Terrain" else "fluid_kind"
 			if props.has(key):
 				var max_kind := 8 if layer == "Terrain" else 6
@@ -268,17 +272,24 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props["shy_occlusion"] = false
 		if kind == "Crate" and not props.has("surface"):
 			props["surface"] = "hard_rough"
-		if kind == "Plate" and not props.has("accepts_echo"):
-			# 旧展厅用对象名标注替身压板，保留机关并补上灯条。
-			props["accepts_echo"] = obj.get("name", "") == "替身压板"
-		if kind == "Plate" and not props.has("show_link"):
-			props["show_link"] = false
-		if kind == "Plate" and props.has("linked_gate_id"):
-			var link: Variant = props.linked_gate_id
-			if not integer(link):
+		if kind == "Plate":
+			var legacy_echo: Variant = props.get("echo_only", false)
+			if not legacy_echo is bool:
 				return []
-			props.erase("linked_gate_id")
-			props["linked_gate"] = {"entityIid": str(int(link))} if link != 0 else null
+			props.erase("echo_only")
+			if legacy_echo:
+				props["accepts_echo"] = true
+			elif not props.has("accepts_echo"):
+				# 旧展厅用对象名标注替身压板。
+				props["accepts_echo"] = obj.get("name", "") == "替身压板"
+			if not props.has("show_link"):
+				props["show_link"] = false
+			if props.has("linked_gate_id"):
+				var link: Variant = props.linked_gate_id
+				if not integer(link):
+					return []
+				props.erase("linked_gate_id")
+				props["linked_gate"] = {"entityIid": str(int(link))} if link != 0 else null
 		var entity := {"__identifier": kind, "iid": str(int(obj.id)), "px": center,
 			"width": obj.width, "height": obj.height, "__pivot": [0.5, 0.5],
 			"fieldInstances": field_instances(props)}
@@ -291,7 +302,7 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 
 func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids: Dictionary) -> Dictionary:
 	var map: Dictionary = cached.map
-	if not valid_visual_theme(meta) or not meta.get("brain_mirror", false) is bool:
+	if not valid_visual_theme(meta) or not valid_room_booleans(meta):
 		return {}
 	if not meta.get("bgm_track") is String or not integer(meta.get("mirror_y")):
 		return {}
@@ -304,8 +315,6 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 	if map.get("tilewidth") != 16 or map.get("tileheight") != 16 or not map.get("layers") is Array:
 		return {}
 	if not integer(map.get("width")) or not integer(map.get("height")) or map.width <= 0 or map.height <= 0:
-		return {}
-	if not meta.get("defer_cross_act", false) is bool or not meta.get("dry_horizontal_wind", false) is bool:
 		return {}
 	var settings := meta.duplicate()
 	settings.erase("id")
@@ -335,16 +344,30 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 			if src.get("type") != "tilelayer" or not src.get("data") is Array or src.data.size() != int(map.width)*int(map.height):
 				return {}
 			layer.__type = "IntGrid"
-			var gid_table: Dictionary = gids["Terrain"] if name_ == "FakeWall" else gids[name_]
+			var is_arch_layer: bool = name_ in ["Midground", "Trim"]
+			var gid_table: Dictionary = gids["Arch"] if is_arch_layer else (gids["Terrain"] if name_ == "FakeWall" else gids[name_])
+			var arch_table: Dictionary = gids["Arch"]
 			var csv := []
+			var arch_csv := []
+			var flip_csv := []
+			var has_arch := false
 			for raw in src.data:
 				if not integer(raw) or raw < 0 or raw > 0xffffffff:
 					return {}
-				var gid := int(raw) & 0x0fffffff
+				var raw_i := int(raw)
+				var gid := raw_i & 0x0fffffff
 				if not gid_table.has(gid):
 					return {}
 				csv.append(gid_table[gid])
+				var a_val: int = int(arch_table.get(gid, 0))
+				if a_val > 0:
+					has_arch = true
+				arch_csv.append(a_val)
+				flip_csv.append((raw_i >> 29) & 7)
 			layer.intGridCsv = csv
+			if is_arch_layer or has_arch:
+				layer.archCsv = arch_csv
+				layer.flipCsv = flip_csv
 		room.layerInstances.append(layer)
 	return room if found.has_all(["Terrain", "Fluids", "Entities"]) else {}
 
@@ -362,7 +385,7 @@ func assemble_rooms(doc: Dictionary, files: Dictionary, previous_files := {}, pr
 		if reuse:
 			rooms[meta.id] = previous_rooms[meta.id]
 			continue
-		var gids := {"Terrain": {0: 0}, "Fluids": {0: 0}}
+		var gids := {"Terrain": {0: 0}, "Fluids": {0: 0}, "Arch": {0: 0}}
 		for ref in cached.sets:
 			var asset: Dictionary = asset_cache[ref.path]
 			if not asset.has("kinds"):

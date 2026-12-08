@@ -124,6 +124,9 @@ func _ready() -> void:
 	player.died.connect(_request_respawn)
 	player.room_reset_requested.connect(_reset_requested)
 	hud.player = player
+	var stomach_route_rules := preload("res://scripts/stomach_route_rules.gd").new()
+	stomach_route_rules.game = self
+	add_child(stomach_route_rules)
 	_mirror_overlay = MirrorBridgeOverlay.new()
 	_mirror_overlay.setup(self)
 	add_child(_mirror_overlay)
@@ -238,12 +241,6 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		if not current.is_empty():
 			room_puzzles[current] = room.snapshot_puzzle()
 			carried_keys = room.pending_keys()
-		if room.phase_rules != null:
-			room.phase_rules.restore()
-			room.phase_rules = null
-		if room.well_rules != null:
-			room.well_rules.restore()
-			room.well_rules = null
 		player.clear_room_contacts()
 		if reuse:
 			room.clear_contents()
@@ -619,14 +616,6 @@ func _reset_requested() -> void:
 		_request_travel(current,entry)
 
 func _request_respawn() -> void:
-	if is_instance_valid(room) and room.phase_rules != null:
-		player._set_health(player.health_limit)
-		room.phase_rules.recover_player()
-		return
-	if is_instance_valid(room) and room.well_rules != null:
-		player._set_health(player.health_limit)
-		room.well_rules.recover_player()
-		return
 	if death_pending:
 		return
 	death_pending = true

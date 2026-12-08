@@ -17,6 +17,7 @@ python3 ci_verify_all.py --fast
 | 时机 | 命令 | 产出 |
 |---|---|---|
 | 日常改动、提 PR | `python3 ci_verify_all.py --fast` | 全模块静态与离线回归，两份健康报告 |
+| 新房设计验收 | `python3 ci_verify_all.py --strict` | 房间设计警告也计为门禁失败 |
 | 媒体、浏览器或发布前验收 | `python3 ci_verify_all.py --full` | 加入完整解码、浏览器交互、NPC 重建、51 房全收集回放 |
 | 检查引擎导入与运行 | `python3 ci_verify_all.py --full --with-godot "$GODOT_BIN"` | 向支持的模块追加引擎探针，含已就绪的着色器库，也可与 fast 组合 |
 | 留存一次结果 | `python3 ci_verify_all.py --fast --json-out runs/pr-review.json` | 更新默认报告，另存本目录下的指定副本 |
@@ -32,39 +33,16 @@ python3 ci_verify_all.py --fast
 
 ```sh
 ./sync_assets_to_builds.py --check
-./sync_assets_to_builds.py --apply --target world30 --dry-run
-./sync_assets_to_builds.py --apply --target world30
-./sync_assets_to_builds.py --apply
+./sync_assets_to_builds.py --apply --target godot --dry-run
+./sync_assets_to_builds.py --apply --target godot
 python3 -B test_sync_tool.py
 ```
 
-`--target` 接受工程目录全名或下表中的别名。发布前运行一次无过滤的检查，可看见仍待分发的其他工程。
+`--target` 接受 `godot`（正式工程的 `assets/`）、`website`（官网）或相应的仓库相对路径。默认检查两个目标。
 
-| 下游 | 别名 | 已登记副本 |
-|---|---|---:|
-| 六幕原型 | `prototype` | 100 |
-| 30 房灰盒 | `world30` | 75 |
-| 手感调参实验室 | `lab` | 51 |
-| 鲸体关卡工坊 | `workshop` | 19 |
-| 官网与宣发展示页 | `website` | 67 |
+正式工程登记 38 个 WAV、音频清单、八个房间着色器与部分图集。分发时一并更新 `assets/source_sha256.json` 中登记资产的哈希。官网登记发布用素材，包括 GIF、Steam 截图和六幕视差图。官网瓦片图集是发布快照，由官网校验器检查。完整映射见 [asset_sync_map.json](asset_sync_map.json)。
 
-映射表按仓库相对路径登记 **133 个真源、312 条源→副本关系**。其中六幕和实验室各有 38 条 WAV 与音频清单，30 房有 32 条 SFX WAV。官网登记 6 张 GIF、20 张 Steam 截图，以及改名为 `1-far.png` 至 `6-near.png` 的 18 张视差图。登记新副本时，将实际发布路径加入对应源的 `copies` 列表并运行检查。改编码、裁切或重写资源路径的派生文件由各包的构建与验证器负责。[完整映射表](asset_sync_map.json)
-
-`--apply` 预检所选真源，在目标所在目录准备文件并复核 SHA-256，再逐文件原子替换；发布中途遇到替换错误会尝试回滚。重复执行会跳过一致的文件。机器意外中断后重新执行同一命令并运行 `--check`。更新 30 房蓝图后还需要在仓库根目录运行 `python3 Godot4_30房全图灰盒工程/tools/compile_30_rooms.py` 重编场景，再跑统一 CI。
-
-### 从手感实验室回流标定
-
-策划在实验室点 **Export JSON**，从成功提示取绝对路径。下面采用 macOS 默认导出位置。先审阅预览列出的字段、旧值、新值及写入路径，再分发。
-
-```sh
-tuned="$HOME/Library/Application Support/WhaleRequiemMotionLab/physics_tuned.json"
-./sync_assets_to_builds.py --from-tuned "$tuned" --dry-run
-./sync_assets_to_builds.py --from-tuned "$tuned"
-./sync_assets_to_builds.py --check
-python3 ci_verify_all.py --fast
-```
-
-回流以主标定的字段结构和实验室 `assets/data/tuning.json` 的滑块范围为准。工具校验完整导出、版本、单位、数值范围和整数帧，过滤 `movement.coyote_s`、`boss.chase_speed`、`boss.accel_curve`、`wind.speed`，将认可值写入主标定和三份工程副本。版本或非滑块字段不匹配时，请用当前基准重新导出。`test_sync_tool.py` 在真实仓库只运行检查，所有修改、缺失和调参回流用例都在本目录的临时副本中完成并自动清理。
+`--apply` 先核对真源，在目标目录准备文件并复核 SHA-256，再逐文件原子替换。发布途中遇到替换错误会尝试回滚。机器中断后可重跑同一命令并运行 `--check`。历史归档只供参考，原型、灰盒、工坊与手感实验室的副本均已冻结。
 
 ## 运行环境
 
@@ -84,11 +62,15 @@ python3 ci_verify_all.py --fast
 | 路演 PDF、数字专辑、Steam 截图 | 两本 PDF 各渲染 12 页并校验内嵌 ZIP；七曲两种格式逐一解码测响度和校验指纹；20 张截图核对 6 倍像素网格、HUD 区域与接触表 | 同一套原生验收 |
 | 宣传片和六段 GIF | 复用原验证器检查 MP4 faststart、GIF 清单 / 帧数 / 无限循环头、接触表 PNG | 原生 `validate_media_pack.py` 解码音视频、检查 1,800 帧时钟、顿帧、留白、真峰值和接触表对应帧 |
 | 官网与工坊 | 官网 `--static`，工坊物理、图集、媒体、GitHub 同步、热更新、基础通关回放；浏览器专用脚本做语法检查 | 实际启动 Chromium 验证桌面和移动布局、媒体与交互，工坊回放改为全收集 |
-| 瓦片与手柄无障碍 | 复用瓦片脚本的 `static_checks`，实跑已落盘的 `validate_a11y_kit.py` | 两档均可叠加显式引擎探针 |
+| 瓦片与手柄无障碍 | 瓦片原生静态检查，手柄无障碍为历史快照观察项 | 两档均可叠加显式引擎探针 |
 
 扫描会发现可直接执行的 `validate_*.py`、`check_*.py`、`*自动校验.py` 和 `test_*.mjs`。命名特殊或需要参数的入口登记在 `BASELINE` 和 `invocation()` 中。新增的必检入口也应登记，以便删除验证器时能捕获回归。两档均首先在原始快照中运行同步器的 `--check`。着色器验证器尚未落盘时单列 SKIP；入口出现后自动运行，依赖缺失、检查失败或缺少成功标记均计 FAIL。其他已登记必检入口缺失同样计 FAIL。
 
-每个验证器占一行，按顶层目录归为模块。任一子项 FAIL 即模块 FAIL；耗时为子项耗时之和，全程耗时另计复制与清理。退出码 0 表示本档要求的检查均通过或仅有允许的缺席项，1 表示门禁失败，参数错误为 2。两份默认报告对应最近一次运行；比较多次结果请用 `--json-out` 留档。
+门禁验证器按顶层目录归组。默认房间设计检查只有硬错误阻断，完整设计警告保留在 JSON 日志里。Tiled 预览需要 `--with-godot`，未启用时显示 SKIP。
+
+`99_历史归档与废弃原型/` 的验证器以及宣发 Playtest、手柄无障碍套件属于历史快照观察项。报告保留其原始结果和退出码，`--no-frozen` 可跳过整组观察项。CI 退出码取决于门禁项，0 表示门禁通过，1 表示门禁失败，2 表示参数错误。默认报告对应最近一次运行，可用 `--json-out` 留档。
+
+正式 Godot 验证器仍会优先读取原型音频副本。CI 在正式门禁的临时副本中省去那份旧音频，使验证器使用权威源包。历史观察开始前，CI 将冻结音频原样复制进临时副本。
 
 ## 素材检查与提交
 
@@ -102,6 +84,6 @@ python3 ci_verify_all.py --fast
 
 [GitHub Actions 模板](github_actions_ci_template.yml) 在 push、PR 和手动触发时运行 Python 3.12/3.13 × Node 22/24 的四个组合。其中一个运行 full，其余三个运行 fast。PR 另检本次改动的素材。每个组合独立上传 Markdown、JSON 报告，权限为仓库内容只读。
 
-门禁覆盖 **22 个模块、29 个验证项（含已就绪的着色器库）**。本次实跑按档位与日期记录在[全库总报告](00_鲸魂曲_全库资产总目录与晨起收菜总报告.md)，最新结果见 [CI 健康报告](CI_HEALTH_REPORT.md)。
+实际门禁范围及历史观察结果以 [CI 健康报告](CI_HEALTH_REPORT.md) 为准。
 
-`--with-godot` 向主角图集、瓦片、NPC/Boss、VFX/UI、无障碍、着色器库及三个 Godot 工程的入口传入同一可执行文件。主角图集的原验证器只检查 PNG / JSON，CI 另在其副本内导入四份 SpriteFrames，并逐帧对照 JSON 裁切矩形。六幕金版须输出 `STATIC_GOLD_EDITION_PASS`，指定引擎后还须输出 `GODOT_GOLD_EDITION_PASS`。启动失败或跳过引擎探针均计 FAIL。
+`--with-godot` 向主角图集、瓦片、NPC/Boss、VFX/UI、无障碍、着色器库及三个 Godot 工程的入口传入同一可执行文件。主角图集的原验证器只检查 PNG / JSON，CI 另在其副本内导入四份 SpriteFrames，并逐帧对照 JSON 裁切矩形。六幕金版须输出 `STATIC_GOLD_EDITION_PASS`，指定引擎后还须输出 `GODOT_GOLD_EDITION_PASS`。启动失败或跳过已请求的引擎探针会使对应验证项报 FAIL。

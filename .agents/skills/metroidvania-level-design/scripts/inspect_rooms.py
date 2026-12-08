@@ -128,6 +128,11 @@ def parse_room(path: Path, forced_arch: str = "auto") -> dict:
             else:
                 flags["has_altar"] |= kind in ("Altar", "祭坛")
                 flags["has_puzzle"] |= kind in PUZZLE_KINDS
+                ch = str(pr.get("channel", ""))
+                if kind in ("Gate", "闸门") and ch:
+                    flags.setdefault("gates", []).append((ch, gx, gy))
+                elif kind == "PurpleCandle":
+                    flags.setdefault("candles", []).append((ch, gx, gy))
                 if kind in ("SpecialOrange", "奇异橘子"):
                     flags["has_collectible"] = True
                     flags.setdefault("oranges", []).append(str(pr.get("variant", "?")))
@@ -148,12 +153,31 @@ def parse_room(path: Path, forced_arch: str = "auto") -> dict:
         hints.append(f"[基准参考 S03] Lab谜题房空白连通率 {space['free_conn_pct']}%>50%(偏空旷，确认是否实心雕洞)")
     if pj["high_ledges"]:
         hints.append(f"[跳跃可达预检] 高悬平台({', '.join(pj['high_ledges'])})超出L2虾炮高度(确认需河豚/章鱼或由上方落入，否则调低)")
+    if arch in ("Hub", "Lab") and space["chambers"] == 1 and space["row_rhythm"] < 2.3:
+        hints.append(f"[空间造型 S11] 单腔空心洞(腔室=1, 分栏节律={space['row_rhythm']}<2.3)：可参考06分册加中庭骨柱分栏或上层借道分舱")
+    for cch, cx, cy in flags.get("candles", []):
+        for gch, gx, gy in flags.get("gates", []):
+            if cch and cch == gch and abs(cx - gx) + abs(cy - gy) <= 5 and not mprops.get("dark_room", False):
+                hints.append(f"[伪谜题预警 S12] 亮室紫烛({cx},{cy})距同频道门({gx},{gy})仅{abs(cx-gx)+abs(cy-gy)}格，沦为按门铃")
     for y in range(2, h - 1):
         for x in range(1, w - 3):
             if (x - 1, y) in solid and all((x + k, y) in oneway for k in range(3)) and (x + 3, y) in solid:
                 hints.append(f"[核查 S08] ({x}..{x+2},{y})整口满铺===(确认系刻意单向阀而非双向井死锁)")
+    tiled_dir = find_repo_root() / "01_正式开发/Tiled_鲸魂曲大世界关卡工程"
+    if str(tiled_dir) not in sys.path:
+        sys.path.insert(0, str(tiled_dir))
+    try:
+        from hard_room_metrics import evaluate_hard_metrics
+        hard = evaluate_hard_metrics(path, doc, force_hard=True)
+        for err in hard["errors"]:
+            hints.append(f"[硬错误] {err}")
+        for wrn in hard["warnings"]:
+            hints.append(wrn)
+    except Exception:
+        pass
     return {"rid": rid, "path": path, "w": w, "h": h, "cam": mprops.get("camera_mode", "auto"), "arch": arch,
             "space": space, "pj": pj, "doors": doors, "door_structs": door_structs, "spawns": spawns, "notes": notes,
+            "has_candle": bool(flags.get("candles")), "dark": bool(mprops.get("dark_room", False)),
             "oranges": flags.get("oranges", []), "hints": list(dict.fromkeys(hints)), "overlay": overlay}
 
 
@@ -185,12 +209,15 @@ def main():
             items_str = ", ".join(f"#{v}@{rid}({arch})" for rid, arch, v in orange_locs)
             warn = " [提示 S09: 过多藏于Secret暗房，建议60%放必经房做明牌回溯鱼饵]" if sec_cnt > len(orange_locs) * 0.45 else ""
             print(f"  [奇异橘子分布({len(orange_locs)}枚, 暗房占{sec_cnt}枚)]: {items_str}{warn}")
+        candle_rooms = [r["rid"] + ("(暗)" if r["dark"] else "(亮)") for r in records.values() if r["has_candle"]]
+        if len(candle_rooms) >= 3:
+            print(f"  [伪谜题复读预警 S12]: 本片区高达 {len(candle_rooms)} 间房复读点紫烛({', '.join(candle_rooms)})！建议全幕只留 1 间真暗室点烛")
         print()
     if not ns.summary_only:
         print("图例: #硬骨 B脆岩 F柔肉 M黏液 =单向台 S光滑壁 | ~水 a酸 ^<>风 | @出生 D出口 A祭坛 G门 P板/杆 C箱 s盐 R筏 *奇橘 !危险 ?暗道\n")
     for r in records.values():
         sp, pj = r["space"], r["pj"]
-        print(f"=== {r['rid']} [原型:{r['arch']}] ({r['w']}x{r['h']}, cam={r['cam']}) | 空白连通={sp['free_conn_pct']}% 台面跳跃可达(空手L0={pj['l0_pct']:.0f}%/虾风L2={pj['l2_pct']:.0f}%) 死腔={sp['sealed_void_pct']}% 水={sp['water_pct']}% 酸={sp['acid_pct']}% ===")
+        print(f"=== {r['rid']} [原型:{r['arch']}] ({r['w']}x{r['h']}, cam={r['cam']}) | 腔室={sp['chambers']} 分栏节律={sp['row_rhythm']} | 空白连通={sp['free_conn_pct']}% 台面跳跃(L0={pj['l0_pct']:.0f}%/L2={pj['l2_pct']:.0f}%) 水={sp['water_pct']}% 酸={sp['acid_pct']}% ===")
         print(f"  出口({len(r['doors'])}): {', '.join(r['doors']) or '无'} | 实体: {', '.join(r['notes'][:10]) or '无'}")
         if r["hints"]:
             print(f"  提示: {' ; '.join(r['hints'])}")

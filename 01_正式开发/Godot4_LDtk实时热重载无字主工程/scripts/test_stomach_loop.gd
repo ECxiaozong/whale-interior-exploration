@@ -113,9 +113,16 @@ func raise_raft() -> void:
 
 func finish_loop() -> void:
 	await walk(7.6, 0, 80)
+	await walk(10)
+	check(game.room.toggle_phases.get("a2_valve", 0) == 0, "穿过西杆不改变初始相位")
+	check(pull_lever("a2_valve"), "拨西杆放行西闸")
 	await walk(18)
+	await walk(16)
+	check(pull_lever("a2_valve"), "拨中杆放行东闸")
 	await walk(15)
 	await walk(21.8, 1)
+	await walk(24)
+	check(pull_lever("a2_valve"), "拨东杆凝实烛龛跳台")
 	await walk(26.4)
 	await shoot(Vector2.RIGHT)
 	await walk(29.6)

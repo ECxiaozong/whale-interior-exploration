@@ -4,8 +4,8 @@
     "name": "电水母_左右游（触碰扣血）",
     "type": "ElectricJelly",
     "class": "发光水母",
-    "width": 16,
-    "height": 21,
+    "width": 60,
+    "height": 60,
     "gid": 95,
     "properties": [
       {

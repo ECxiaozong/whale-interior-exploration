@@ -1,0 +1,6271 @@
+{
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "type": "tileset",
+  "name": "鲸腔建筑与中景",
+  "tilewidth": 16,
+  "tileheight": 16,
+  "spacing": 0,
+  "margin": 0,
+  "tilecount": 200,
+  "columns": 20,
+  "image": "../assets/cavern_arch_midground_sheet.png",
+  "imagewidth": 320,
+  "imageheight": 160,
+  "tiles": [
+    {
+      "id": 0,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 7
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 8
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 9
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 10
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 11
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 12
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 13
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 14
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 17
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 18
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 19
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 20
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 21
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 22
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 23
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 24
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 25
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 27
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 28
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 29
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 30
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 31
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 32
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 33
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 34
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 35
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 36
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 37
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 38
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 39
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 40
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 41
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 42
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 43
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 44
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 45
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 46
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 47
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 48
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 49
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 50
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 51
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 52
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 53
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 54
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 55
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 56
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 57
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 58
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 59
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 60
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 61
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 62
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 63
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 64
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 65
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 66
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 67
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 68
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 69
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 70
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 71
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 72
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 73
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 74
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 75
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 76
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 77
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 78
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 79
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 81
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 82
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 83
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 84
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 85
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 86
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 87
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 88
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "type": "有机粗骨岩",
+      "class": "有机粗骨岩",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 89
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "巨鲸天然钙化粗骨与裂隙岩壁（硬骨物理，自动混刷 4 种无缝内岩消除重复）"
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 90
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 91
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 92
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 93
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 94
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 95
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 96
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 97
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 98
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "type": "古神白石砖",
+      "class": "古神白石砖",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 99
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "远古神殿精切青白石砖与符文雕石（硬骨物理，局部点缀门框、基座与祭坛）"
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "type": "沉船木铁实梁",
+      "class": "沉船木铁实梁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 100
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船朽木横竖实梁、铆钉铁包桩与古神浮雕过梁（硬骨物理）"
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "type": "沉船木铁实梁",
+      "class": "沉船木铁实梁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 101
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船朽木横竖实梁、铆钉铁包桩与古神浮雕过梁（硬骨物理）"
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "type": "沉船木铁实梁",
+      "class": "沉船木铁实梁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 102
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船朽木横竖实梁、铆钉铁包桩与古神浮雕过梁（硬骨物理）"
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "type": "沉船木铁实梁",
+      "class": "沉船木铁实梁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 103
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船朽木横竖实梁、铆钉铁包桩与古神浮雕过梁（硬骨物理）"
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "type": "沉船木铁实梁",
+      "class": "沉船木铁实梁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 104
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船朽木横竖实梁、铆钉铁包桩与古神浮雕过梁（硬骨物理）"
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "type": "沉船木铁实梁",
+      "class": "沉船木铁实梁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 105
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船朽木横竖实梁、铆钉铁包桩与古神浮雕过梁（硬骨物理）"
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "type": "古神浮雕门楣",
+      "class": "古神浮雕门楣",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 106
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船朽木横竖实梁、铆钉铁包桩与古神浮雕过梁（硬骨物理）"
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "type": "古神浮雕门楣",
+      "class": "古神浮雕门楣",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 107
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船朽木横竖实梁、铆钉铁包桩与古神浮雕过梁（硬骨物理）"
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "type": "古神浮雕门楣",
+      "class": "古神浮雕门楣",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 108
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船朽木横竖实梁、铆钉铁包桩与古神浮雕过梁（硬骨物理）"
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "type": "沉船木铁实梁",
+      "class": "沉船木铁实梁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 109
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船朽木横竖实梁、铆钉铁包桩与古神浮雕过梁（硬骨物理）"
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 110
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 111
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 112
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 113
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 114
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 115
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 116
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 117
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 118
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 119
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "type": "沉船木单向台",
+      "class": "沉船木单向台",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 120
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 10
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船木单向台（上沿 4px 单向站立碰撞，可从下方跳穿）"
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "type": "沉船木单向台",
+      "class": "沉船木单向台",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 121
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 11
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船木单向台（上沿 4px 单向站立碰撞，可从下方跳穿）"
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "type": "沉船木单向台",
+      "class": "沉船木单向台",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 122
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 12
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "沉船木单向台（上沿 4px 单向站立碰撞，可从下方跳穿）"
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "type": "鲸肋骨单向桥",
+      "class": "鲸肋骨单向桥",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 123
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 13
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸肋骨单向桥（上沿 4px 单向站立碰撞，可从下方跳穿）"
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "type": "鲸肋骨单向桥",
+      "class": "鲸肋骨单向桥",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 124
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 14
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸肋骨单向桥（上沿 4px 单向站立碰撞，可从下方跳穿）"
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "type": "鲸肋骨单向桥",
+      "class": "鲸肋骨单向桥",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 125
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "鲸肋骨单向桥（上沿 4px 单向站立碰撞，可从下方跳穿）"
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "type": "锈铁格栅单向台",
+      "class": "锈铁格栅单向台",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 126
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "锈铁格栅单向台（上沿 4px 单向站立碰撞，可从下方跳穿）"
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "type": "锈铁格栅单向台",
+      "class": "锈铁格栅单向台",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 127
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 17
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "锈铁格栅单向台（上沿 4px 单向站立碰撞，可从下方跳穿）"
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "type": "锈铁格栅单向台",
+      "class": "锈铁格栅单向台",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 128
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 18
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "锈铁格栅单向台（上沿 4px 单向站立碰撞，可从下方跳穿）"
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "type": "白石浮雕单向台",
+      "class": "白石浮雕单向台",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 129
+        },
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "arch_style",
+          "type": "int",
+          "value": 19
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "白石浮雕单向台（上沿 4px 单向站立碰撞，可从下方跳穿）"
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 130
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 131
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 132
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 133,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 133
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 134,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 134
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 135,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 135
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 136,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 136
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 137,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 137
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 138,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 138
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 139,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 139
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 140,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 140
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 141,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 141
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 142,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 142
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 143,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 143
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 144,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 144
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 145,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 145
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 146,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 146
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 147,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 147
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 148,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 148
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 149,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 149
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 150,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 150
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 151,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 151
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 152,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 152
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 153,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 153
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 154,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 154
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 155,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 155
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 156,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 156
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 157,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 157
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 158,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 158
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 159,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 159
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 160,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 160
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 161,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 161
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 162,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 162
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 163,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 163
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 164,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 164
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 165,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 165
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 166,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 166
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 167,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 167
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 168,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 168
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 169,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 169
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 170,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 170
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 171,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 171
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 172,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 172
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 173,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 173
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 174,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 174
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 175,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 175
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 176,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 176
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 177,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 177
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 178,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 178
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 179,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 179
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 180,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 180
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 181,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 181
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 182,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 182
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 183,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 183
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 184,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 184
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 185,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 185
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 186,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 186
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 187,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 187
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 188,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 188
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 189,
+      "type": "洞角斜切与结构修饰",
+      "class": "洞角斜切与结构修饰",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 189
+        },
+        {
+          "name": "arch_decor",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "45° 洞顶/墙角斜切块、木铁斜撑、神殿沟槽柱、吊链与矮墙垛顶（放前景修饰或中景背景墙）"
+        }
+      ]
+    },
+    {
+      "id": 190,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 190
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 191,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 191
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 192,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 192
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 193,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 193
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 194,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 194
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 195,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 195
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 196,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 196
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 197,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 197
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 198,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 198
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    },
+    {
+      "id": 199,
+      "type": "室内中景后壁",
+      "class": "室内中景后壁",
+      "properties": [
+        {
+          "name": "arch_tile",
+          "type": "int",
+          "value": 199
+        },
+        {
+          "name": "arch_midground",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "动物井式低对比中景后壁：深渊粗岩、古神暗砖壁龛、镂空鲸肋窗格、沉船木舱壁与抖动残边"
+        }
+      ]
+    }
+  ],
+  "wangsets": [
+    {
+      "name": "有机粗骨岩（70%自然腔体）",
+      "type": "mixed",
+      "tile": 21,
+      "colors": [
+        {
+          "color": "#7c9c82",
+          "name": "有机粗骨岩",
+          "probability": 1,
+          "tile": 21
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 0,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 1,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 2,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 3,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 4,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 5,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 6,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 7,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 8,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 9,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 20,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 21,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 22,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 23,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 24,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 25,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 26,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 27,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 28,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 29,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 40,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 41,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 42,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 43,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 44,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 45,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 46,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 47,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 48,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 49,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 60,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 61,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 62,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 63,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 64,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 65,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 66,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 67,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 68,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 69,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 80,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 81,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 82,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 83,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 84,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 85,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 86,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "古神白石砖（20%遗迹点缀）",
+      "type": "mixed",
+      "tile": 31,
+      "colors": [
+        {
+          "color": "#9ab8cf",
+          "name": "古神白石砖",
+          "probability": 1,
+          "tile": 31
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 10,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 11,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 12,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 13,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 14,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 15,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 16,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 17,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 18,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 19,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 30,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 31,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 32,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 33,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 34,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 35,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 36,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 37,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 38,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 39,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 50,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 51,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 52,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 53,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 54,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 55,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 56,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 57,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 58,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 59,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 70,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 71,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 72,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 73,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 74,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 75,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 76,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 77,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 78,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 79,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 90,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 91,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 92,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 93,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 94,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 95,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 96,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

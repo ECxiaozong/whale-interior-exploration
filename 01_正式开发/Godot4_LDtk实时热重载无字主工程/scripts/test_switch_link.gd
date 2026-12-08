@@ -117,8 +117,11 @@ func run() -> void:
 	Input.action_press("wr_right")
 	await ticks(16)
 	Input.action_release("wr_right")
+	var tide = g.room.by_kind.ToggleSwitch[0]
+	check(tide.phase == 0 and pulses(g.room).is_empty(), "走过换色杆不会拨杆")
+	check(tide.interact_now(g.player), "靠近换色杆后交互")
 	active = pulses(g.room)
-	check(active.is_empty() and g.room.by_kind.ToggleSwitch[0].phase == 1, "拨杆换色不画连线")
+	check(active.is_empty() and tide.phase == 1, "拨杆换色不画连线")
 	var wire = g.room.by_kind.Plate[0].get_node("WeightLink")
 	var before := open_sounds
 	for i in 44:
@@ -152,6 +155,10 @@ func run() -> void:
 	Input.action_press("wr_left")
 	await ticks(12)
 	Input.action_release("wr_left")
+	var back = g.room.by_kind.ToggleSwitch[1]
+	check(back.phase == 0 and pulses(g.room).is_empty(), "走过回程杆不会发出开门信号")
+	check(back.interact_now(g.player), "靠近回程杆后交互")
+	check(not back.interact_now(g.player), "回程杆在同一物理帧内也只能拨动一次")
 	active = pulses(g.room)
 	check(active.size() == 1 and active[0].target == g.room.by_kind.Gate[0]
 		and orthogonal(active[0]), "回程拉杆直接开门，保留直角连线")

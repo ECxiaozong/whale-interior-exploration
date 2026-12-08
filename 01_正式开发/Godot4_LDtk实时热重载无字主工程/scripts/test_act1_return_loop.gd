@@ -39,10 +39,13 @@ func main_path() -> void:
 	await walk(7)
 	hero._jump_requested = true
 	await ticks(44)
-	await walk(9.5)
-	check(game.room.channels.has("a1_05_weight") and game.room.toggle_phases.get("a1_05_tide") == 1, "悬骨落盘，琥珀闸闭合")
-	await walk(5)
-	check(game.room.toggle_phases.get("a1_05_tide") == 0, "反向拨杆让出通路")
+	await walk(8.4)
+	var tide = game.room.by_kind.ToggleSwitch[0]
+	check(tide.phase == 0 and not game.room.channels.has("a1_05_weight"), "走过换色杆不释放悬骨")
+	check(tide.interact_now(hero), "在杆台上拨动换色杆")
+	await ticks(70)
+	check(game.room.channels.has("a1_05_weight") and tide.phase == 1, "悬骨落盘，琥珀闸闭合")
+	check(tide.interact_now(hero) and tide.phase == 0, "原地再拨一次让出通路")
 	await walk(21.9)
 	await walk(25, true)
 	await walk(32)
@@ -50,6 +53,10 @@ func main_path() -> void:
 	await walk(7.58)
 	await walk(10.1, true)
 	await walk(13, true)
+	await walk(14)
+	var screen_lever = game.room.by_kind.ToggleSwitch[0]
+	check(screen_lever.phase == 0, "经过遮板拉杆不自动换相")
+	check(screen_lever.interact_now(hero), "拨出遮板后让回声通过")
 	await walk(18)
 	var echo = game.room.by_kind.EchoMimic[0]
 	Input.action_press("wr_right")

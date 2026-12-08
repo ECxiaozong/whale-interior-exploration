@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""验证 16 项反派大星单洞、反无意义空穴、反弱智伪谜题、零穿帮造景硬指标及 dress_room.py 精装器。"""
+import copy
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT.parents[1] / ".agents/skills/metroidvania-level-design/scripts"))
+
+import dress_room
+import hard_room_metrics as hard
+import validate_room_design as design
+from build_tiled_world import SETS
+
+SHOWCASE = ROOT / "正式关卡/02_第二幕_胃袋/A2_01.tmj"
+STUB_A3 = ROOT / "正式关卡/03_第三幕_肺腔/A3_01.tmj"
+
+
+def make_test_doc():
+    w, h = 32, 18
+    # 构造一间含上下复式实岩隔层 + 中庭分栏墙 + 双腔室的合规骨架房
+    data = [1] * (w * h)
+    for y in range(3, 8):
+        for x in range(4, 15):
+            data[y * w + x] = 0
+        for x in range(18, 28):
+            data[y * w + x] = 0
+    for y in range(10, 15):
+        for x in range(4, 13):
+            data[y * w + x] = 0
+        for x in range(16, 28):
+            data[y * w + x] = 0
+    # 连通竖道与上层单向跳台
+    for y in range(7, 11):
+        for x in (11, 12, 20, 21):
+            data[y * w + x] = 0
+    for x in (11, 12):
+        data[8 * w + x] = 88  # 单向骨台
+    # 打通左右门洞
+    for y in (12, 13, 14):
+        for x in range(0, 4):
+            data[y * w + x] = 0
+        for x in range(28, 32):
+            data[y * w + x] = 0
+    return {
+        "width": w, "height": h, "tilewidth": 16, "tileheight": 16,
+        "properties": [
+            {"name": "id", "type": "string", "value": "T_HARD"},
+            {"name": "act", "type": "int", "value": 3},
+            {"name": "bgm_track", "type": "string", "value": "act3_lung"},
+            {"name": "shader_id", "type": "int", "value": 3},
+            {"name": "mirror_y", "type": "int", "value": -1},
+            {"name": "camera_mode", "type": "string", "value": "lock"},
+        ],
+        "tilesets": [{"firstgid": 1 + i * 256, "source": f"../../tilesets/{s}.tsj"} for i, s in enumerate(SETS)],
+        "layers": [
+            {"id": 1, "name": "地形墙体", "type": "tilelayer", "width": w, "height": h, "data": data},
+            {"id": 2, "name": "流体与风道", "type": "tilelayer", "width": w, "height": h, "data": [0] * (w * h)},
+            {"id": 3, "name": "机关与实体", "type": "objectgroup", "objects": [
+                {"id": 1, "type": "Spawn", "x": 32, "y": 224, "width": 16, "height": 16,
+                 "properties": [{"name": "spawn_id", "type": "string", "value": "start"}]},
+                {"id": 2, "type": "ExitDoor", "x": 0, "y": 192, "width": 16, "height": 48,
+                 "properties": [{"name": "target_room", "type": "string", "value": "A3_01"},
+                                {"name": "target_spawn", "type": "string", "value": "s"},
+                                {"name": "direction", "type": "string", "value": "left"}]},
+                {"id": 3, "type": "ExitDoor", "x": 496, "y": 192, "width": 16, "height": 48,
+                 "properties": [{"name": "target_room", "type": "string", "value": "A3_03"},
+                                {"name": "target_spawn", "type": "string", "value": "s"},
+                                {"name": "direction", "type": "string", "value": "right"}]},
+                {"id": 4, "type": "Orange", "x": 96, "y": 112, "width": 16, "height": 16,
+                 "properties": [{"name": "orange_id", "type": "string", "value": "o1"}]},
+                {"id": 5, "type": "Altar", "x": 400, "y": 96, "width": 32, "height": 32,
+                 "properties": [{"name": "ability", "type": "string", "value": ""}, {"name": "act", "type": "int", "value": 3}]},
+            ]},
+        ],
+    }
+
+
+class HardRoomMetricsTests(unittest.TestCase):
+    def test_showcase_a2_01_passes_all_hard_gates(self):
+        reports = design.scan(SHOWCASE, force_hard=True)
+        self.assertEqual(len(reports), 1)
+        self.assertEqual(reports[0].errors, [])
+        self.assertEqual(reports[0].warnings, [])
+
+    def test_patrick_star_stub_fails_spatial_and_visual_gates_under_hard(self):
+        doc = json.loads(STUB_A3.read_text(encoding="utf-8"))
+        res = hard.evaluate_hard_metrics(STUB_A3, doc, force_hard=True)
+        joined = "\n".join(res["warnings"])
+        for tag in ("G01", "G02", "G03", "G15", "G16"):
+            self.assertIn(tag, joined)
+
+    def test_catches_sealed_bubble_fake_puzzles_and_floating_props(self):
+        doc = make_test_doc()
+        w = doc["width"]
+        # 挖一个 2x2 墙内封闭气泡 (G06)
+        for dx, dy in ((1, 1), (2, 1), (1, 2), (2, 2)):
+            doc["layers"][0]["data"][dy * w + dx] = 0
+        objs = doc["layers"][2]["objects"]
+        # 门把手伪谜题：拉杆/开关紧贴闸门平地白送 (G09)
+        objs.append({"id": 10, "type": "Gate", "x": 288, "y": 192, "width": 16, "height": 48,
+                     "properties": [{"name": "channel", "type": "string", "value": "ez"},
+                                    {"name": "requires_plates", "type": "int", "value": 0}]})
+        objs.append({"id": 11, "type": "ToggleSwitch", "x": 304, "y": 224, "width": 16, "height": 16,
+                     "properties": [{"name": "channel", "type": "string", "value": "ez"}]})
+        # 平地直推弱智推箱 (G10) + 悬空祭坛 (G12)
+        objs.append({"id": 14, "type": "Plate", "x": 320, "y": 232, "width": 16, "height": 8,
+                     "properties": [{"name": "channel", "type": "string", "value": "box_ez"}]})
+        objs.append({"id": 12, "type": "Crate", "x": 368, "y": 224, "width": 16, "height": 16,
+                     "properties": [{"name": "channel", "type": "string", "value": ""}]})
+        objs.append({"id": 13, "type": "Altar", "x": 304, "y": 160, "width": 32, "height": 32,
+                     "properties": [{"name": "ability", "type": "string", "value": ""}, {"name": "act", "type": "int", "value": 3}]})
+        res = hard.evaluate_hard_metrics(SHOWCASE, doc, force_hard=True)
+        joined = "\n".join(res["warnings"])
+        for tag in ("G06", "G09", "G10", "G12"):
+            self.assertIn(tag, joined)
+
+    def test_dress_room_preserves_physics_and_eliminates_glitches(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "正式关卡/03_第三幕_肺腔") as tmp:
+            p = Path(tmp) / "tmp_room.tmj"
+            # tmp 位于 3 层深，调整瓦片相对路径为 ../../../tilesets/
+            doc = copy.deepcopy(make_test_doc())
+            for ref in doc["tilesets"]:
+                ref["source"] = "../" + ref["source"]
+            p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+            before_phys = dress_room.decode_physics_grid(doc, p)
+            info = dress_room.dress_tmj(p)
+            after_doc = json.loads(p.read_text(encoding="utf-8"))
+            for ref in after_doc["tilesets"]:
+                if ref["source"].startswith("../../tilesets/"):
+                    ref["source"] = "../" + ref["source"]
+            p.write_text(json.dumps(after_doc, ensure_ascii=False), encoding="utf-8")
+            self.assertEqual(dress_room.decode_physics_grid(after_doc, p), before_phys)
+            self.assertGreaterEqual(info["distinct_tiles"], 28)
+            res = hard.evaluate_hard_metrics(p, after_doc, force_hard=True)
+            self.assertEqual(res["errors"], [])
+            # 再人为塞入一格悬空斜撑与断头铁链，验证 G13/G14 ERROR 硬拦截
+            arch_first = next(r["firstgid"] for r in after_doc["tilesets"] if "鲸腔建筑与中景" in r["source"])
+            trim_l = next(l for l in after_doc["layers"] if l["name"] == "前景修饰")
+            mid_l = next(l for l in after_doc["layers"] if l["name"] == "中景背景墙")
+            trim_l["data"][11 * 32 + 20] = arch_first + 7 * 20 + 6  # 半空无左墙斜撑
+            mid_l["data"][11 * 32 + 21] = arch_first + 8 * 20 + 6   # 半空断头铁链
+            res_bad = hard.evaluate_hard_metrics(p, after_doc, force_hard=True)
+            self.assertGreaterEqual(len(res_bad["errors"]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

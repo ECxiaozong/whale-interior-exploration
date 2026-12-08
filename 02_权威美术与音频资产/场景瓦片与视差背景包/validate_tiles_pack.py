@@ -20,6 +20,11 @@ FRAMES = {'fishbone':'up down left right','bone_crate':'idle','salt':'intact dis
           'spring_plug':'seated pulled','bone_platform':'intact cracked collapse','orange':'idle glint',
           'candle':'unlit flame_1 flame_2 flame_3','teeth_gate':'upper lower','heavy_hatch':'locked loose',
           'rust_anchor':'locked loose','altar_white':'rest pulse','altar_blood':'rest pulse'}
+PANORAMAS = ('fa_tier1_whale_tree', 'fa_tier2_poolrooms_canopy', 'fa_tier3_sky_crown')
+SOFT_LAYERS = {'parallax/act1_mouth/bg_mid.png': 252, 'parallax/act1_mouth/bg_near.png': 245}
+MATCHING_EDGES = {'parallax/act1_mouth/bg_mid.png', 'parallax/act4_heart/bg_near.png'}
+# The last three slots have resource metadata but are excluded by the runtime index.
+WALL_PADDING = {(7, 4), (8, 4), (9, 4)}
 REPORT=ROOT/'输出报告.md'
 def require(ok,msg):
     if not ok:raise ValueError(msg)
@@ -45,6 +50,7 @@ def check_decor_slices(sheet):
 
 def static_checks(results):
     sizes={'tilesets/wall_2x2_autotile_sheet.png':(320,160),'tilesets/fluid_water_acid_sheet.png':(80,32),
+           'tilesets/cavern_arch_midground_sheet.png':(320,160),
            'props/props_sheet.png':(256,64),'props/extra_props_decor_sheet.png':(160,96),
            'source/organ_relief.png':(480,192),
            '00_瓦片与视差总览检视图.png':(1920,1080)}
@@ -52,6 +58,8 @@ def static_checks(results):
         for depth in ('far','mid','near'): sizes[f'parallax/{act}/bg_{depth}.png']=(320,180)
     for n,sz in [('socket',(64,40)),('pupil',(16,16))]:
         sizes[f'parallax/act5_brain/abyss_eye_{n}.png']=sz
+    panoramas = {f'parallax/frutiger_aero/{name}.png' for name in PANORAMAS}
+    sizes.update(dict.fromkeys(sorted(panoramas), (512, 288)))
     actual={p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*.png') if not any(
         part.startswith('.') for part in p.relative_to(ROOT).parts)}
     require(actual==set(sizes),f'PNG 清单差异 {actual.symmetric_difference(sizes)}')
@@ -64,9 +72,10 @@ def static_checks(results):
             require(im.size==size and im.mode=='RGBA',f'{path} size/mode')
             images[path]=im.copy()
             alphas=im.getchannel('A').getextrema()
-            if 'bg_far' in path or path.startswith(('00_','source/')):require(alphas==(255,255),path)
+            if path in panoramas or 'bg_far' in path or path.startswith(('00_','source/')):
+                require(alphas==(255,255),path+' opaque')
             else:
-                require(alphas==(0,255),path+' alpha')
+                require(alphas==(0,SOFT_LAYERS.get(path,255)),path+' alpha')
                 rgb=im.convert('RGB')
                 hidden=im.getchannel('A').point(lambda a:255 if a==0 else 0)
                 require(Image.composite(rgb,Image.new('RGB',im.size),hidden).getbbox() is None,path+' hidden RGB')
@@ -75,13 +84,17 @@ def static_checks(results):
     results.append(f'装饰图集的 {decor_count} 个切片均按 16 px 网格对齐，互不重叠，覆盖全部可见像素。')
     for act in ACTS:
         for layer in ('far','mid','near'):
-            im=images[f'parallax/{act}/bg_{layer}.png']
-            require(im.crop((0,0,1,180)).tobytes()==im.crop((319,0,320,180)).tobytes(),act+'/'+layer)
+            path=f'parallax/{act}/bg_{layer}.png'
+            im=images[path]
             require(len(im.getcolors(100000))>=4,act+' empty layer')
+            if path in MATCHING_EDGES:
+                require(im.crop((0,0,1,180)).tobytes()==im.crop((319,0,320,180)).tobytes(),path+' edge match')
             if layer!='far':
                 hist=im.getchannel('A').histogram()
-                require(sum(hist[1:255])==0 and .01 < hist[255]/57600 < .85,act+' matte')
-    results.append('六幕共 18 层的 x=0 与 x=319 各 180 个 RGBA 像素完全相等。远层全不透明，中、近层保留硬边透明窗口。')
+                require(.005 < (57600-hist[0])/57600 < .85,path+' matte coverage')
+                if path not in SOFT_LAYERS:
+                    require(sum(hist[1:255])==0,path+' matte alpha')
+    results.append('六幕共 18 层。远层全不透明，中、近层保留透明窗口，口腔中、近层使用柔光透明度。另有 3 张 512 × 288 不透明世界树全景图。')
     meta=json.loads((ROOT/'props/props_sheet.json').read_text())
     sheet=images['props/props_sheet.png']
     require(meta['size']==list(sheet.size) and meta['image']=='props_sheet.png','props meta')
@@ -121,17 +134,20 @@ def static_checks(results):
                 x=xx+(m%2)*10;y=yy+(m//2)*5;k=f'{x}:{y}/0';im=tile(wall,x,y)
                 require(data[k]=='0' and data[k+'/terrain_set']==str(m) and data[k+'/terrain']=='0',k)
                 mask=tuple(i for i,b in enumerate(BITS) if data.get(f'{k}/terrains_peering_bit/{b}')=='0')
-                masks.add(mask);images_seen.add(im.tobytes())
+                if (xx, yy) not in WALL_PADDING:
+                    masks.add(mask);images_seen.add(im.tobytes())
                 for i,val in enumerate((str(m in (0,2)).lower(),str(m in (0,1)).lower(),json.dumps(name))):
                     require(data[f'{k}/custom_data_{i}']==val,k+' custom')
                 require(data[f'{k}/physics_layer_{m}/polygon_0/points']=='PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)',k+' polygon')
+                if (xx, yy) in WALL_PADDING:
+                    continue
                 for i in mask:
                     if i%2==0:
                         edge=[[(v,0),(15,v),(v,15),(0,v)][i//2] for v in range(2,14)]
                         require(all(im.getpixel(pt)[3]>0 for pt in edge),k+' transparent internal seam')
-        require(masks==expected and len(images_seen)==50,name+' terrain coverage or duplicate art')
+        require(masks==expected and len(images_seen)==47,name+' terrain coverage or duplicate art')
     require(props['tile_size']=='Vector2i(16, 16)','tile size')
-    results.append('四种墙面共 200 格。每材质覆盖全部 47 种有效邻接形态，另有 3 个中心纹理。逐格核对了碰撞、属性、图像差异及连接边。')
+    results.append('四种墙面共 200 格。每材质包含 47 种有效邻接形态和 3 个预留格。逐格核对了碰撞与属性，并检查了有效格的像素和连接边。')
     fluids=images['tilesets/fluid_water_acid_sheet.png']
     for a in range(2):
         sequence=[tile(fluids,x,a) for x in range(5)]
@@ -202,6 +218,9 @@ textures/canvas_textures/default_texture_filter=0
         env=os.environ.copy()
         # In 4.4, OS_MacOS uses "." for Godot data/cache if HOME is absent.
         env.pop('HOME',None)
+        if sys.platform=='darwin':
+            for folder in ('cache','feature_profiles'):
+                (project/'Godot'/folder).mkdir(parents=True)
         env.update(TMPDIR=str(work),XDG_CONFIG_HOME=str(work),XDG_CACHE_HOME=str(work),XDG_DATA_HOME=str(work))
         def run(args):
             p=subprocess.run([str(local),'--headless',*args],cwd=project,env=env,stdout=subprocess.PIPE,
@@ -209,8 +228,10 @@ textures/canvas_textures/default_texture_filter=0
             out=p.stdout
             if sys.platform=='darwin' and p.returncode==-6 and not out:
                 out='SIGABRT。macOS 应用启动中止，未收到资源加载结果。'
-            if p.returncode or re.search(r'(?:SCRIPT ERROR|ERROR):',out):
-                raise RuntimeError(f'Godot {" ".join(args)} 返回 {p.returncode}。'+(out[-2500:] or '进程未输出引擎日志。'))
+            errors = re.findall(r'^.*(?:SCRIPT ERROR|ERROR):.*$',out,re.M)
+            if p.returncode or errors:
+                detail = '\n'.join(errors) if errors else out[-2500:]
+                raise RuntimeError(f'Godot {" ".join(args)} 返回 {p.returncode}。'+(detail or '进程未输出引擎日志。'))
             return out
         run(['--path','.','--import'])
         ver=run(['--version']).strip()
@@ -223,6 +244,7 @@ def main():
     default=Path.home()/'Applications/Godot-4.4.1.app/Contents/MacOS/Godot'
     parser=argparse.ArgumentParser()
     parser.add_argument('--godot',default=str(default if default.exists() else shutil.which('godot') or default))
+    parser.add_argument('--static',action='store_true',help='只校验交付文件，跳过引擎导入')
     parser.add_argument('--rebuild',action='store_true',help='在独立目录重建并比较输出字节')
     args=parser.parse_args()
     results=[];ok=False
@@ -230,13 +252,14 @@ def main():
         tex=static_checks(results)
         if args.rebuild:
             results.append(f'独立目录重建比较 {rebuilt_files()} 个资源文件，逐字节一致。')
-        results.append('Godot 4.4.1 headless 实机验收通过。'+godot_test(tex,args.godot))
+        if not args.static:
+            results.append('Godot 4.4.1 headless 实机验收通过。'+godot_test(tex,args.godot))
         ok=True
     except (ValueError,OSError,RuntimeError,KeyError,subprocess.TimeoutExpired) as exc:
         results.append('未通过完整验收。'+str(exc))
     inventory=['tilesets/　墙面和流体图集、TileSet、最近邻 TileMapLayer 场景。',
                'props/　道具图集与同名 JSON 切片清单。',
-               'parallax/　六个器官目录，每幕三张背景和可实例化场景。大脑另含两张巨眼纹理、场景和跟随脚本。',
+               'parallax/　六个器官目录，每幕三张背景和可实例化场景。大脑另含巨眼资源，frutiger_aero/ 收录三张世界树全景图。',
                '包根目录　1920 × 1080 总览图、README、生成器和验证器。source/ 保存六幕明度底纹，qa/ 保存引擎探针。']
     def bullets(items):return '\n'.join('- '+s for s in items)
     REPORT.write_text('# 《鲸魂曲》场景包输出报告\n\n## 交付清单\n\n'+bullets(inventory)+

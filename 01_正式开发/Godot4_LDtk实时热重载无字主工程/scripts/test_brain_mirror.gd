@@ -41,8 +41,14 @@ func write_json(name: String, value: Dictionary) -> void:
 	file.store_string(JSON.stringify(value))
 
 func make_fixture() -> String:
-	fixture_dir = ProjectSettings.globalize_path("user://brain_mirror_probe_%d" % OS.get_process_id())
-	DirAccess.make_dir_recursive_absolute(fixture_dir)
+	var base := OS.get_environment("TMPDIR")
+	if base.is_empty():
+		base = OS.get_environment("TEMP")
+	if base.is_empty():
+		base = OS.get_user_data_dir()
+	fixture_dir = base.path_join("brain_mirror_probe_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()])
+	if DirAccess.make_dir_recursive_absolute(fixture_dir) != OK:
+		return ""
 	write_json("fixture.tsj", {"tiles": [
 		{"id": 0, "properties": properties({"terrain_kind": 1})},
 		{"id": 1, "properties": properties({"fluid_kind": 6})},
@@ -102,9 +108,13 @@ func make_fixture() -> String:
 
 func run() -> void:
 	var baseline := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	var world := make_fixture()
+	if not check(not world.is_empty(), "Could not create the test world directory"):
+		quit(1)
+		return
 	game = MAIN.instantiate()
 	game.save_enabled = false
-	game.source_path = make_fixture()
+	game.source_path = world
 	root.add_child(game)
 	game.watcher.set_process(false)
 	hero = game.player
@@ -155,7 +165,11 @@ func test_mechanism() -> void:
 	check_landing(still, 1.0)
 	check_pair(still, 1.0)
 	check_pair(moving, 1.0)
-	check(mirror.light_alpha(1.0) > mirror.light_alpha(-1.0), "start with upper side dimmed")
+	check(mirror.light_alpha(1.0) > mirror.light_alpha(-1.0)
+		and mirror.bright_alpha(-1.0) > mirror.bright_alpha(1.0), "start with upper side dimmed and lower side bright")
+	var upper_lever = game.room.entities["4"]
+	var lower_lever = game.room.entities["5"]
+	check(not upper_lever.is_inverted() and lower_lever.is_inverted(), "lower-side lever must render inverted")
 	# Move upward from beneath the active face and verify the one-way direction.
 	hero.position = Vector2(80, 115)
 	hero.velocity = Vector2(0, -250)
@@ -164,17 +178,24 @@ func test_mechanism() -> void:
 
 	hero._respawn_at(Vector2(80, 78))
 	await ticks(2)
-	var lever = game.room.entities["4"]
-	hero.position.x = 98.0
-	pull(lever)
-	check(hero.gravity_sign == 1.0, "airborne lever crossing must be ignored")
+	hero.position.x = 96.0
+	pull(upper_lever)
+	check(hero.gravity_sign == 1.0, "airborne lever interact must be ignored")
 	await ticks(20)
 	check_landing(still, 1.0)
+	# Walking past the lever without pressing E must NOT flip!
+	Input.action_press("wr_right")
+	await ticks(8)
+	Input.action_release("wr_right")
+	check(hero.gravity_sign == 1.0, "walking past lever without pressing E must NOT flip")
+	hero.position.x = 96.0
+	await ticks(2)
+	await maybe_shot("upper")
 	var feet_before: Vector2 = hero.position
 	var crates_before := crate_positions()
-	pull(lever)
+	pull(upper_lever)
 	check(hero.position == mirror.reflect(feet_before) and hero.gravity_sign == -1.0
-		and hero.up_direction == Vector2.DOWN and hero.body_sprite.flip_v, "grounded pull reflects feet and inverts gravity")
+		and hero.up_direction == Vector2.DOWN and hero.body_sprite.flip_v, "grounded E interact reflects feet and inverts gravity")
 	check(hero.body_rect().position.y >= hero.position.y and hero.body_rect().end.y > hero.position.y + 15.0,
 		"inverted collider extends below feet")
 	check_crates_flipped(crates_before)
@@ -184,7 +205,9 @@ func test_mechanism() -> void:
 	check(mirror.light_alpha(1.0) > 0.0 and mirror.light_alpha(-1.0) > 0.0, "shade must crossfade after flip")
 	await ticks(20)
 	check_landing(still, -1.0)
-	check(mirror.light_alpha(-1.0) > mirror.light_alpha(1.0), "lower side must end dimmed")
+	await maybe_shot("lower")
+	check(mirror.light_alpha(-1.0) > mirror.light_alpha(1.0)
+		and mirror.bright_alpha(1.0) > mirror.bright_alpha(-1.0), "lower side must end dimmed and upper side bright")
 	var jump := InputEventAction.new()
 	jump.action = "wr_jump"
 	jump.pressed = true
@@ -208,13 +231,17 @@ func test_mechanism() -> void:
 
 	await test_inverted_push()
 
-	# Use the real walk gesture for the return lever.
+	# Walking past lower lever without pressing E must NOT flip; pressing E flips back.
 	hero._respawn_at(Vector2(82, still.face(-1.0).y + 4.0))
 	await ticks(12)
 	Input.action_press("wr_right")
 	await ticks(12)
 	Input.action_release("wr_right")
-	check(hero.gravity_sign == 1.0 and hero.position.y < AXIS, "walk through the lower lever to flip back")
+	check(hero.gravity_sign == -1.0 and hero.position.y > AXIS, "walking past lower lever without E must NOT flip")
+	hero.position.x = 96.0
+	await ticks(2)
+	pull(lower_lever)
+	check(hero.gravity_sign == 1.0 and hero.position.y < AXIS, "pressing E at lower lever flips back")
 	await check_moving(moving, 1.0)
 	await test_line()
 	game.enter("Other")
@@ -225,8 +252,18 @@ func test_mechanism() -> void:
 	check(hero.gravity_sign == 1.0, "restart restores gravity from first room spawn")
 
 func pull(lever) -> void:
-	lever._previous = Vector2(-2.0, hero.position.y - lever.position.y)
-	lever.tick_switch(0.0, hero, [])
+	lever.interact_now(hero)
+
+func maybe_shot(tag: String) -> void:
+	var args := OS.get_cmdline_user_args()
+	var idx := args.find("--shot-prefix")
+	if idx < 0 or idx + 1 >= args.size():
+		return
+	for _i in range(4):
+		await process_frame
+	var img := root.get_texture().get_image()
+	if img != null:
+		img.save_png(args[idx + 1] + "_" + tag + ".png")
 
 func crate_positions() -> Dictionary:
 	var records := {}
@@ -288,8 +325,10 @@ func test_line() -> void:
 		return
 	var box = game.room.entities["12"]
 	box.position = Vector2(462, 135)
+	hero._box_fall[box] = 0.0
 	mirror.set_crate_side(box, 1.0)
-	hero._respawn_at(Vector2(455, 143))
+	await ticks(4)
+	hero._respawn_at(Vector2(455, box.position.y + 8.0))
 	mirror.apply_side(-1.0, true)
 	await ticks(18)
 	if not check(game.room.brain_mirror == mirror and hero.is_on_floor()

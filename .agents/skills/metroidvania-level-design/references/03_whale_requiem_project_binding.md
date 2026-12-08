@@ -1,6 +1,12 @@
 # 《鲸魂曲》（Whale Requiem）工程专属参数与验收绑定
 
 在《鲸魂曲》工作区内新建、修改或评审任何关卡时，必须将通用设计流绑定到以下实测物理标尺与工程门禁。
+- **当前开发重心**：第一、二幕地图已冻结（后续择机精简），新关卡开发集中于 **第 3–6 幕（每幕打磨 5–8 屏精品关卡）**。
+- **机关交互与隐藏技巧统一铁律**：
+  - `ToggleSwitch` 无杆水晶态（`lever_mode=""`）：主角身体触碰 / 骨箱触碰 / 虾炮射线均可触发；
+  - `ToggleSwitch` 实体拉杆态（`lever_mode="toggle" | "unlock" | "mirror_flip"`）：统一为靠近后按 **`E` 键**拨动（走过不误触）；
+  - 替身压板统一使用 `Plate` 的 `accepts_echo=true`（废弃私用 `echo_only`）；`DesignNote` 仅作编辑器策划便签，严禁充当实机机关；
+  - **隐藏蹬墙跳（`wall_rebound`）**：属于刻意保留的高阶隐藏技巧，仅可用于隐藏支线或进阶暗线，**主线通关必须有常规动作走法，严禁将蹬墙跳设为强制必经锁点**。
 
 ---
 
@@ -59,8 +65,11 @@
    python3 "01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_room_design.py" --strict
    python3 "01_正式开发/Godot4_LDtk实时热重载无字主工程/validate_ldtk_godot.py" --godot "$HOME/Applications/Godot-4.4.1.app/Contents/MacOS/Godot"
    ```
-3. **第三层 · 游戏实机渲染画面审视（弥补纯文本盲区）**：
-   运行 `python3 "01_正式开发/团队多人协作工具箱/doctor_all.py" --gallery`（或在编辑器内切屏截图），肉眼/多模态核查：**起跳点能否看清目标台、前景装饰是否遮挡刺/拉杆、两个出口在光影上是否易混淆、水面倒影与暗部层次是否清晰**。
+3. **第三层 · 一键导出实机关卡图并亲眼审视（彻底终结纯看 ASCII 盲区）**：
+   ```bash
+   python3 ".agents/skills/metroidvania-level-design/scripts/render_rooms.py" A2_14 A2_17 A2_18 --world-map --out /tmp/wr_room_renders
+   ```
+   一键产出单房 `1024×576` 实机光影+CRT 截图（无桌面/无 Godot 时自动回退 `.tmj/.tsj` 像素直渲）、带中文标题的拼版对照表 `contact_sheet.png` 及空间大地图 `world_map.png`。**必须用 `read_file` 打开导出的 PNG 亲眼检查**：压板/箱子是否悬空错列、垂须灯是否嵌进实心砖、起跳点能否看清目标台、水面倒影与分舱剪影是否清晰。
 4. **第四层 · 纯按键物理试玩双向回放（验证跳跃曲线与防偷鸡）**：
    ```bash
    "$HOME/Applications/Godot-4.4.1.app/Contents/MacOS/Godot" --headless --path "01_正式开发/Godot4_LDtk实时热重载无字主工程" --script res://scripts/test_stomach_loop.gd

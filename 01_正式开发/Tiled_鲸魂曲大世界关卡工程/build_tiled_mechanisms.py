@@ -258,7 +258,8 @@ def build(binary, out):
         art_dir.mkdir(parents=True, exist_ok=True)
         for image in staged.iterdir():
             shutil.copyfile(image, art_dir / image.name)
-    write_sheet(sheet, tiles)
+    if out != HERE or not sheet.is_file():
+        write_sheet(sheet, tiles)
     return tiles
 
 
@@ -364,12 +365,21 @@ def update_formal(tiles):
             edits.append((instance, body, by_sample[sample]))
         source = os.path.relpath(SHEET, path.parent)
         if edits:
-            first = next((ref["firstgid"] for ref in doc["tilesets"] if ref["source"] == source), None)
-            if first is None:
-                first = max(ref["firstgid"] + max([ref_doc.get("tilecount", 0)] +
-                            [tile["id"] + 1 for tile in ref_doc.get("tiles", [])])
-                            for ref in doc["tilesets"] for ref_doc in [read(path.parent / ref["source"])])
+            ref = next((r for r in doc["tilesets"] if r["source"] == source), None)
+            other_max = max(
+                (r["firstgid"] + max([rd.get("tilecount", 0)] + [t["id"] + 1 for t in rd.get("tiles", [])])
+                 for r in doc["tilesets"] if r["source"] != source
+                 for rd in [read(path.parent / r["source"])]),
+                default=1,
+            )
+            if ref is None:
+                first = other_max
                 doc["tilesets"].append(dict(firstgid=first, source=source))
+            elif any(r["firstgid"] > ref["firstgid"] and ref["firstgid"] + len(tiles) > r["firstgid"] for r in doc["tilesets"]):
+                first = other_max
+                ref["firstgid"] = first
+            else:
+                first = ref["firstgid"]
             for instance, body, tile in edits:
                 updated = tile_geometry(body, tile) | {"gid": first + tile["id"]}
                 if any(instance.get(key) != value for key, value in updated.items()):
@@ -415,3 +425,5 @@ if __name__ == "__main__":
             counts = update_formal(tiles)
             print(f"已刷新 {sum(counts.values())} 个正式地图对象 {dict(sorted(counts.items()))}")
         print(f"已同步 {update_toolbox(tiles)} 个搭图工具箱贴图模板")
+        if args.godot:
+            write_sheet(SHEET, tiles)

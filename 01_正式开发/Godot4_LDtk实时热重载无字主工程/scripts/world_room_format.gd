@@ -20,6 +20,11 @@ const FIELDS := {
 }
 
 const MIRROR_BRIDGE_MOVEMENT := {"move_dx": 0.0, "move_dy": 0.0, "move_speed": 40.0}
+const OPTIONAL_ROOM_BOOLEANS := [
+	"dark_room", "brain_mirror", "dry_horizontal_wind", "defer_cross_act",
+	"numbered_stomach", "wall_rebound", "act2_lethal_acid", "disable_shift",
+	"exit_beacon", "precise_geometry_art", "textured_solid_art", "acid_surface_effect",
+]
 
 static func finite_number(v: Variant) -> bool:
 	return (v is int or v is float) and is_finite(float(v))
@@ -43,6 +48,8 @@ static func room_settings(items: Variant) -> Dictionary:
 	var settings := fields(items)
 	settings["dark_room"] = settings.get("dark_room") is bool and settings.dark_room
 	settings["brain_mirror"] = settings.get("brain_mirror", false)
+	settings["numbered_stomach"] = settings.get("numbered_stomach", false)
+	settings["wall_rebound"] = settings.get("wall_rebound", false)
 	settings["visual_theme"] = settings.get("visual_theme", "")
 	settings["aero_tier"] = int(settings.get("aero_tier", 1))
 	return settings
@@ -51,6 +58,12 @@ static func valid_visual_theme(f: Dictionary) -> bool:
 	var tier: Variant = f.get("aero_tier", 1)
 	var theme: Variant = f.get("visual_theme", "")
 	return theme is String and theme in ["", "frutiger_aero"] and integer(tier) and tier >= 1 and tier <= 3
+
+static func valid_room_booleans(f: Dictionary) -> bool:
+	for key in OPTIONAL_ROOM_BOOLEANS:
+		if f.has(key) and not f[key] is bool:
+			return false
+	return true
 
 # Read once so validation and fingerprinting use exactly the same bytes.
 static func read_file(path: String) -> Dictionary:
@@ -91,7 +104,7 @@ static func valid_level(level: Dictionary) -> bool:
 		return false
 	if not integer(f.get("shader_id")) or f.shader_id < 1 or f.shader_id > 8:
 		return false
-	if not valid_visual_theme(f) or not f.get("dry_horizontal_wind", false) is bool or not f.get("brain_mirror", false) is bool:
+	if not valid_visual_theme(f) or not valid_room_booleans(f):
 		return false
 	if f.has("camera_mode"):
 		if not f.camera_mode is String or str(f.camera_mode).to_lower() not in ["auto", "lock", "snap", "follow"]:
