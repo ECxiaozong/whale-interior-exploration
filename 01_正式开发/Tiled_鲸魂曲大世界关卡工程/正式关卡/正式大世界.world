@@ -405,6 +405,27 @@
       "y": -1440,
       "width": 512,
       "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_05.tmj",
+      "x": 3840,
+      "y": 2880,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_06.tmj",
+      "x": 4352,
+      "y": 2880,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_07.tmj",
+      "x": 4864,
+      "y": 2880,
+      "width": 512,
+      "height": 288
     }
   ],
   "onlyShowAdjacentMaps": false,

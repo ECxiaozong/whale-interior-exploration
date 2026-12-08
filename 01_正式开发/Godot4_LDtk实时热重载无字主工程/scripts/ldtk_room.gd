@@ -14,6 +14,7 @@ const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
 const WeightLink := preload("res://scripts/weight_link_fx.gd")
 const BrainMirror := preload("res://scripts/brain_mirror_fx.gd")
+const WindGate := preload("res://scripts/wind_gate_fx.gd")
 const SoftCrate := preload("res://scripts/soft_crate_fx.gd")
 const SwitchLink := preload("res://scripts/switch_link_fx.gd")
 const KeyChestFX := preload("res://scripts/key_chest_fx.gd")
@@ -405,6 +406,11 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		brain_mirror = BrainMirror.new()
 		add_child(brain_mirror)
 		brain_mirror.setup(self, player)
+
+	if by_kind.get("ToggleBlock", []).any(func(block): return str(block.get_meta("fields").get("channel", "")) == "wind_gate"):
+		var gate := WindGate.new()
+		add_child(gate)
+		gate.setup(self, player)
 
 	if by_kind.has("ToggleBlock") and by_kind.get("EchoMimic", []).any(func(m): return m.shy):
 		grid.reveal_sight_grates(by_kind.ToggleBlock)
