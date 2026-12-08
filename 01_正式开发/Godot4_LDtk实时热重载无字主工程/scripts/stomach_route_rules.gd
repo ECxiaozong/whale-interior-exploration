@@ -7,6 +7,7 @@ const PERMANENT_SHORTCUT_GATES := {
 }
 
 var installed: Node
+var installed_grid: Node
 var decor: Array[Dictionary] = []
 
 func _has_shard(index: int) -> bool:
@@ -27,9 +28,10 @@ func _physics_process(dt: float) -> void:
 	if not settings.get("numbered_stomach", false):
 		return
 	super._physics_process(dt)
-	if installed != game.room:
+	if not is_instance_valid(installed) or installed != game.room or not is_instance_valid(installed_grid) or installed_grid != game.room.grid:
 		installed = game.room
-		if PERMANENT_SHORTCUT_GATES.has(game.current):
+		installed_grid = game.room.grid
+		if PERMANENT_SHORTCUT_GATES.has(game.current) and not installed.channel_unlocked.is_connected(_keep_shortcut_gate_open):
 			installed.channel_unlocked.connect(_keep_shortcut_gate_open)
 		_install_markers()
 	var hero: CharacterBody2D = game.player

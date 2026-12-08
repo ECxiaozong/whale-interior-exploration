@@ -2,6 +2,9 @@ extends Node
 
 var game: Node
 var last_room: Node
+var last_grid: Node
+const JellyNiche := preload("jelly_phase_niche.gd")
+var jelly_niche: JellyNiche
 var elapsed := 0.0
 const MirrorArt := preload("shard_mirror.gd")
 var mirror: Node2D
@@ -11,11 +14,14 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(game) or not is_instance_valid(game.room):
 		return
 	var room: Node = game.room
-	if not is_instance_valid(last_room) or last_room != room:
+	if not is_instance_valid(last_room) or last_room != room or not is_instance_valid(last_grid) or last_grid != room.grid:
 		last_room = room
+		last_grid = room.grid
 		elapsed = 0.0
 		_install_room_art(room)
 	elapsed += dt
+	if is_instance_valid(jelly_niche):
+		jelly_niche.step(dt)
 	var player: Node = game.player
 	var hull: Rect2 = player.body_rect()
 	for raft in room.by_kind.get("Act2Platform", []):
@@ -40,14 +46,22 @@ func _physics_process(dt: float) -> void:
 			var offset := Vector2(float(fields.slide_dx), float(fields.slide_dy)) if open else Vector2.ZERO
 			raft.position = raft.position.move_toward(origin + offset, dt * 70.0)
 	for block in room.by_kind.get("ToggleBlock", []):
+		if is_instance_valid(jelly_niche) and jelly_niche.drives(block):
+			continue
 		var fields: Dictionary = block.get_meta("fields")
 		if not fields.has("beat_seconds"):
 			continue
-		var expected := int(floor(elapsed / float(fields.beat_seconds))) % 2
+		var beat_seconds := float(fields.beat_seconds)
+		var expected := int(floor(elapsed / beat_seconds)) % 2
 		if int(block.get_meta("preview_beat", -1)) != expected:
 			block.set_meta("preview_beat", expected)
 			block.set_phase(expected, player, [], [])
-		block.modulate = Color("#89cbff") if int(fields.phase) == 0 else Color("#c59dfa")
+		var base := Color("#89cbff") if int(fields.phase) == 0 else Color("#c59dfa")
+		var time_left := beat_seconds - fposmod(elapsed, beat_seconds)
+		var warning := 0.0
+		if int(fields.phase) == expected:
+			warning = 1.0 - smoothstep(0.0, 0.32, time_left)
+		block.modulate = base.lerp(base.darkened(0.55), warning)
 	if is_instance_valid(mirror):
 		mirror.queue_redraw()
 	for jet in jets:
@@ -84,6 +98,14 @@ func _draw_bubble(raft: Node) -> void:
 	raft.add_child(art)
 
 func _install_room_art(room: Node) -> void:
+	jelly_niche = null
+	if room.by_kind.has("ElectricJelly"):
+		var niche := JellyNiche.new()
+		if niche.configure(room, game.player):
+			room.add_child(niche)
+			jelly_niche = niche
+		else:
+			niche.free()
 	mirror = null
 	jets.clear()
 	for marker in room.by_kind.get("DesignNote", []):

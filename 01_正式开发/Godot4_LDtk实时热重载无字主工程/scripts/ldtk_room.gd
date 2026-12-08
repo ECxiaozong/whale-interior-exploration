@@ -1164,7 +1164,10 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 			if not fields.has("channel"):
 				continue
 			var ch := str(fields.channel)
-			if (kind == "Gate" and _momentary_gate(node)) or not unlocked.has(room_id + ":" + ch):
+			var unlock_key := room_id + ":" + ch
+			if kind == "Gate":
+				unlock_key = str(fields.get("unlock_key", unlock_key))
+			if (kind == "Gate" and _momentary_gate(node)) or not unlocked.has(unlock_key):
 				continue
 			channels[ch] = true
 			match kind:
@@ -1694,6 +1697,10 @@ func _physics_process(dt: float) -> void:
 			continue
 		if door == entry_shaft and elapsed < SHAFT_ENTRY_GRACE:
 			continue
+		if f.has("blocked_by_gate_id"):
+			var gate = entities.get(str(int(f.blocked_by_gate_id)))
+			if not is_instance_valid(gate) or gate.get_meta("kind", "") != "Gate" or gate.collision_layer != 0:
+				continue
 		if f.target_room == "SEA" and final_anchor_closed():
 			continue
 		var offset := Vector2.ZERO

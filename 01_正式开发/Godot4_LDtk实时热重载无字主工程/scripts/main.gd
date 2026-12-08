@@ -262,6 +262,8 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		player.shot_impact.connect(room.on_shot)
 		player.heavy_released.connect(room.on_anchor)
 		player.plug_pulled.connect(room.on_plug_pulled)
+	if not preserve:
+		broken_rocks.erase(id)
 	room.build(rooms[id],player,collected,saved_special_oranges,broken_rocks.get_or_add(id, {}))
 	room.restore_channels(id, saved_unlocked_channels.merged(temp_unlocked_channels), not room_puzzles.has(id))
 	room.restore_puzzle(room_puzzles.get(id, {}))
@@ -636,6 +638,11 @@ func _request_respawn() -> void:
 
 func _respawn() -> void:
 	if not death_pending:
+		return
+	if room.settings.get("entry_checkpoint", false):
+		enter(current, entry)
+		player.revive_at(player.room_spawn)
+		death_pending = false
 		return
 	temp_collected.clear()
 	temp_unlocked_channels.clear()

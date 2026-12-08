@@ -48,7 +48,15 @@ func run() -> void:
 	await break_rock()
 	game.enter("A1_S2", "from_secret_east")
 	game.enter("A1_01", "from_secret_west")
-	check_rock(false)
+	check_rock(true)
+	await break_rock()
+	var reset := InputEventAction.new()
+	reset.action = &"wr_reset"
+	reset.pressed = true
+	game.player.handle_action(reset)
+	await ticks(4)
+	check_rock(true)
+	await break_rock()
 	game._load_world(game.rooms)
 	check_rock(false)
 	check(Store.read_save(WORLD, slot).get("broken_rocks", {}).is_empty(), "未触坛不能提交")
@@ -64,7 +72,8 @@ func run() -> void:
 	game.free()
 	await start()
 	game.enter("A1_01", "from_east")
-	check_rock(false)
+	check_rock(true)
+	await break_rock()
 	var edited: Dictionary = game.rooms.duplicate(true)
 	for layer in edited.A1_01.layerInstances:
 		if layer.__identifier == "Terrain":
