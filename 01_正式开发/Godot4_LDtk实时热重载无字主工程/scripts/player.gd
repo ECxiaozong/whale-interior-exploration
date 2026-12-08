@@ -209,7 +209,7 @@ func handle_action(event: InputEvent) -> void:
 	elif event.is_action_released("wr_jump"):
 		if event is InputEventKey or event is InputEventJoypadButton:
 			_jump_held_phys = false
-	elif event.is_action_pressed("wr_inflate") and not (event is InputEventKey and event.physical_keycode == KEY_C):
+	elif event.is_action_pressed("wr_inflate"):
 		_toggle_requested = true
 	elif event.is_action_pressed("wr_reset"):
 		_reset_requested = true

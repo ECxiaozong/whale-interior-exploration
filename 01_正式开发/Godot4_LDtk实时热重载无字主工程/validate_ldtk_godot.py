@@ -105,7 +105,7 @@ def check_project():
     actions = dict(re.findall(r"^(\w+)=\{([^}]+)\}", sections["input"], re.M))
     keys = {"wr_left": [65, 4194319], "wr_right": [68, 4194321], "wr_up": [87, 4194320],
             "wr_down": [83, 4194322], "wr_jump": [32, 90], "wr_shoot": [74, 88],
-            "wr_inflate": [75, 67], "wr_cling": [4194325, 76, 86], "wr_reset": [82], "patterns": [67],
+            "wr_inflate": [70, 75, 67], "wr_cling": [4194325, 76, 86], "wr_reset": [82], "patterns": [4194334],
             "room_jump": [4194332], "reload_room": [4194333], "pause_game": [4194305]}
     for action, codes in keys.items():
         actual = set(map(int, re.findall(r'"physical_keycode":(\d+)', actions[action])))

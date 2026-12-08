@@ -92,7 +92,6 @@ class PanViewfinder extends Node2D:
 			draw_line(p, p + (c[1] as Vector2) * arm, col, 2.0)
 			draw_line(p, p + (c[2] as Vector2) * arm, col, 2.0)
 var revision := 0
-var c_pressed := -1
 var closing := false
 var picker: CanvasLayer
 var minimap: Minimap
@@ -860,7 +859,6 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		get_tree().paused = not get_tree().paused
-		c_pressed = -1
 	elif event.is_action_pressed("reload_room"):
 		watcher.refresh(true)
 	elif get_tree().paused or not is_instance_valid(room):
@@ -870,14 +868,8 @@ func _input(event: InputEvent) -> void:
 		ids.sort()
 		enter(str(ids[(ids.find(current)+1)%ids.size()]))
 	elif event.is_action_pressed("patterns"):
-		c_pressed = Time.get_ticks_msec()
-	elif event.is_action_released("patterns") and c_pressed >= 0:
-		if Time.get_ticks_msec()-c_pressed >= 350:
-			patterns = not patterns
-			room.grid.show_patterns(patterns)
-		else:
-			player._toggle_requested = true
-		c_pressed = -1
+		patterns = not patterns
+		room.grid.show_patterns(patterns)
 	else:
 		player.handle_action(event)
 
