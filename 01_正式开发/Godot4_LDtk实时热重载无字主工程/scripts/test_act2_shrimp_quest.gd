@@ -438,11 +438,10 @@ func open_sanctuary() -> void:
 	if not check(game.broken_rocks.A2_12.has(Vector2i(16, 14)), "第一枪击碎封路裂柱"):
 		return
 	await walk(17.4)
-	check(await recoil_peak() > 14.9 * 16, "向左侧柔肉打炮，脚底不离地")
-	await walk(18.45, 1)
-	check(absf(hero.position.y / 16 - 15.0) < 0.1, "普通跳够不到四格骨台")
-	check(await recoil_peak() < 11.0 * 16, "向相邻硬骨打炮，反冲越过骨台")
-	check(absf(hero.position.y / 16 - 11.0) < 0.1, "向脚下硬骨开炮反冲登台")
+	check(await recoil_peak() < 11.0 * 16, "圣堂祭坛旁已为硬骨，获得虾灵后直接向下打炮反冲登台")
+	check(absf(hero.position.y / 16 - 11.0) < 0.1, "硬骨反冲稳稳落到第 11 行上厅")
+	await walk(15.2)
+	check(await recoil_peak() > 10.9 * 16, "上厅壁龛正下方为柔肉，向下打炮被吸收不弹起")
 	await walk(11.5)
 	await walk(11.5, 1)
 	await walk(7.2, 1)
@@ -551,10 +550,8 @@ func verify_a2_09_west_alcove() -> void:
 	var crate: PhysicsBody2D = game.room.by_kind.Crate[0]
 	check(not gate.visible and crate.position.x >= 6.8 * 16, "骨箱推入沉槽长按压板开启顶龛闸门")
 	await walk(7.65, 2)
-	await walk(5.5, 1)
-	await walk(7.5, 1)
 	await walk(8.5, 0, 8)
-	await walk(10.8, 1, 24)
+	await walk(10.8, 2, 24)
 	await walk(15.3, 0, 36)
 	check(game.saved_special_oranges.has("9"), "顶龛收取奇异橘子#9")
 

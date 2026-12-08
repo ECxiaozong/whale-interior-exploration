@@ -2,6 +2,7 @@ extends Node2D
 signal travel(room_id: String, spawn_id: String, direction: Vector2, offset: Vector2)
 signal observed(event: String, data: Dictionary)
 signal channel_unlocked(channel: String)
+signal badge_collected(badge_id: String)
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const Act2FX := preload("res://scripts/act2_mechanism_fx.gd")
@@ -28,6 +29,8 @@ const AnglerLureNode := preload("res://scripts/angler_lure_fx.gd")
 const DesignNoteMarker := preload("res://scripts/design_note_marker.gd")
 const GateAwareGhost := preload("res://scripts/gate_aware_ghost.gd")
 const KeyChestFX := preload("res://scripts/key_chest_fx.gd")
+const GlassWallFX := preload("res://scripts/glass_wall_fx.gd")
+const PelicanBossFX := preload("res://scripts/pelican_boss_fx.gd")
 const DarkOccluderFX := preload("res://scripts/dark_occluder_fx.gd")
 const Aero := preload("res://scripts/frutiger_aero_fx.gd")
 const CavernDecor := preload("res://scripts/cavern_decor.gd")
@@ -95,12 +98,16 @@ var _spike_ink: CanvasItemMaterial
 var ghost: Ghost
 var elapsed := 0.0
 var exiting := false
+var _orange_prompt: Sprite2D
+var _orange_prompt_tex: ImageTexture
 var entry_shaft: Area2D
 var revealed := false
 var collected: Dictionary
 var special_collected := {}
 var toggle_phases := {}
 var active_keys: Array = []
+var badges_owned := {}
+var boss_camera_rect := Rect2()
 
 var act2_phase_values := {}
 var act2_phase_key_down := false
@@ -175,6 +182,8 @@ func clear_contents() -> void:
 	act2_phase_values.clear()
 	act2_phase_key_down = false
 	entry_shaft = null
+	boss_camera_rect = Rect2()
+	_orange_prompt = null
 	for child in get_children():
 		child.free()
 	brain_mirror = null
@@ -194,6 +203,7 @@ func clear_contents() -> void:
 	ghost = null
 	entities.clear()
 	active_keys.clear()
+	badges_owned.clear()
 	by_kind.clear()
 	spawns.clear()
 	channels.clear()
@@ -260,20 +270,32 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 
 	# 计时压板全部登记后再选择门贴图，和碰撞判定共用同一条规则。
 	for gate: StaticBody2D in by_kind.get("Gate", []):
+		var vis := DoorGateFX.GateSlideVisual.new()
+		vis.name = "GateVis_" + str(gate.get_meta("iid"))
+		var art: Node2D
 		if is_aero():
 			var glass := Aero.GlassGate.new()
 			glass.name = "Art"
 			glass.extent = gate.get_meta("size")
 			glass.z_index = 2
-			gate.add_child(glass)
+			art = glass
 		else:
-			var art := DoorGateFX.BoneGateFX.new()
-			art.name = "Art"
-			art.configure(gate.get_meta("size"), _momentary_gate(gate))
-			gate.add_child(art)
+			var b_art := DoorGateFX.BoneGateFX.new()
+			b_art.name = "Art"
+			b_art.configure(gate.get_meta("size"), _momentary_gate(gate), str(gate.get_meta("fields").get("requires_badge", "")))
 			for pocket in by_kind.get("DarkPocket", []):
 				if pocket.room_rect().has_point(gate.position):
-					art.bind_pocket(pocket)
+					b_art.bind_pocket(pocket)
+			art = b_art
+		add_child(vis)
+		vis.setup(gate, art, gate.get_meta("size"))
+		gate.set_meta("slide_visual", vis)
+		if gate.visible and not _momentary_gate(gate) and str(gate.get_meta("fields").get("requires_badge", "")).is_empty():
+			var p_parent: Node = player.get_parent().get_parent() if is_instance_valid(player) and player.get_parent() != null else null
+			var ent_id := str(p_parent.get("entry")) if p_parent != null and p_parent.get("entry") != null else ""
+			if not ent_id.is_empty() and spawns.has(ent_id) and absf(gate.position.x - spawns[ent_id].x) <= 40.0 and absf(gate.position.y - spawns[ent_id].y) <= 40.0:
+				vis.open_t = 1.0
+				vis._apply_anim()
 	for plate in by_kind.get("Plate", []):
 		var fields: Dictionary = plate.get_meta("fields")
 		if not fields.get("show_link", false):
@@ -483,6 +505,16 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var texture := Aero.key_door_texture() if is_aero() else KeyChestFX.door_texture()
 			kd.configure(str(f.get("channel", "key_1")), size, texture)
 			node = kd
+		"GlassWall":
+			var gw := GlassWallFX.new()
+			gw.configure(size, str(f.get("tint", "#8be8ff")))
+			node = gw
+		"PelicanBoss":
+			var pb := PelicanBossFX.new()
+			pb.configure(pos, size, f, player, self, badges_owned.has("pelican"))
+			pb.badge_collected.connect(_on_pelican_badge_collected)
+			boss_camera_rect = Rect2(pos - size * 0.5, size)
+			node = pb
 		_:
 			node = Area2D.new()
 	node.name = kind + "_" + str(e.iid)
@@ -537,8 +569,15 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	match kind:
 		"Gate":
 			node.set_meta("surface","hard_rough")
-		"HeavyAnchor","Crate":
-			node.set_meta("surface",f.get("surface", "hard_rough") if kind == "Crate" else "hard_rough")
+		"HeavyAnchor":
+			node.set_meta("surface", "hard_rough")
+		"Crate":
+			node.set_meta("surface", f.get("surface", "hard_rough"))
+			var req_ch := str(f.get("requires_channel", ""))
+			if not req_ch.is_empty():
+				node.set_meta("requires_channel", req_ch)
+				disable(node)
+				node.collision_mask = 0
 		"Orange":
 			node.add_to_group("orange")
 			if f.get("hide_until_discovered",false):
@@ -611,10 +650,15 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node.add_child(ink)
 		"Spirit":
 			var sprite := AnimatedSprite2D.new()
-			sprite.sprite_frames = SPIRITS.get(str(f.animal).to_lower(),SPIRITS.shrimp)
+			sprite.sprite_frames = SPIRITS.get(str(f.animal).to_lower(), SPIRITS.shrimp)
 			sprite.name = "Spirit"
+			sprite.scale = Vector2(0.55, 0.55)
 			node.add_child(sprite)
 			sprite.play(&"idle")
+			attach_glow(node, "Altar", Vector2(18, 18), Color(0.45, 0.94, 1.0, 0.34))
+			var sp_animal := str(f.get("animal", "")).to_lower()
+			if not bool(f.get("is_mirror_reveal", false)) and sp_animal in SPIRITS and is_instance_valid(player) and bool(player.get(sp_animal + "_unlocked")) and by_kind.get("HoldoutGate", []).is_empty():
+				node.hide()
 		"MirrorBridge":
 			# 镜中隐形桥：空中常隐且单向碰撞常开，水下由 MirrorBridgeOverlay 沿 mirror_y 轴对称绘制发光倒影
 			node.collision_layer = 1
@@ -741,10 +785,25 @@ func snapshot_puzzle() -> Dictionary:
 					state[id]["gravity_sign"] = node.get_meta("gravity_sign")
 			elif (kind == "KeyChest" and node.opened) or (kind == "KeyDoor" and node.unlocked):
 				state[id] = {"kind": kind, "channel": node.channel}
+	if not toggle_phases.is_empty():
+		state["__toggle_phases"] = toggle_phases.duplicate()
 	return state
 
 func restore_puzzle(state: Dictionary) -> void:
+	var saved_tp: Variant = state.get("__toggle_phases")
+	if saved_tp is Dictionary:
+		toggle_phases = saved_tp.duplicate()
+		var boxes: Array = by_kind.get("Crate", []) + by_kind.get("Salt", [])
+		var mimics: Array = by_kind.get("EchoMimic", [])
+		for sw in by_kind.get("ToggleSwitch", []):
+			if is_instance_valid(sw) and sw.has_method("set_phase") and not (sw is BrainMirror.FlipLever):
+				(sw as TogglePuzzle.ToggleSwitchNode).set_phase(int(toggle_phases.get(sw.channel, 0)))
+		for tb in by_kind.get("ToggleBlock", []):
+			if is_instance_valid(tb):
+				(tb as TogglePuzzle.ToggleBlockNode).set_phase(int(toggle_phases.get(tb.channel, 0)), player, boxes, mimics)
 	for id in state:
+		if id == "__toggle_phases":
+			continue
 		var record: Dictionary = state[id]
 		var node = entities.get(id)
 		if node == null or node.get_meta("kind") != record.kind:
@@ -790,6 +849,20 @@ func pending_keys() -> Array[String]:
 	return pending
 
 func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channels := true) -> void:
+	if unlocked.has("badge:pelican") or unlocked.has("A2_13:pelican_badge"):
+		badges_owned["pelican"] = true
+		for pb in by_kind.get("PelicanBoss", []):
+			if is_instance_valid(pb):
+				(pb as PelicanBossFX).set_already_won()
+	for crate in by_kind.get("Crate", []):
+		var req := str(crate.get_meta("requires_channel", ""))
+		if not req.is_empty() and unlocked.has(req):
+			crate.show()
+			crate.collision_layer = 2
+			crate.collision_mask = 1 | 2 | 4
+		elif str(crate.get_meta("fields", {}).get("channel", "")) == "a2_11_crate_drop" and unlocked.has(room_id + ":a2_11_crate_drop"):
+			disable(crate)
+			crate.collision_mask = 0
 	for kind in ["Gate", "LoosePlug", "HeavyAnchor", "PurpleCandle", "KeyChest", "KeyDoor"]:
 		# 旧祭坛记录只有频道，本局已有快照时按实体逐个恢复。
 		if not restore_key_channels and kind in ["KeyChest", "KeyDoor"]:
@@ -808,6 +881,8 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 			match kind:
 				"Gate":
 					disable(node)
+					if node.has_meta("slide_visual"):
+						(node.get_meta("slide_visual") as DoorGateFX.GateSlideVisual).snap_state()
 				"LoosePlug":
 					_set_plug_pulled(node)
 				"HeavyAnchor":
@@ -837,6 +912,11 @@ func consume_key(ch: String) -> Node2D:
 
 func unlock_key_channel(ch: String) -> void:
 	_unlock_channel(ch)
+
+func _on_pelican_badge_collected(ch: String) -> void:
+	badges_owned["pelican"] = true
+	channels[ch] = true
+	badge_collected.emit("pelican")
 
 func _unlock_channel(ch: String) -> void:
 	channels[ch] = true
@@ -1105,6 +1185,7 @@ func _process(dt: float) -> void:
 				art.position.y = roundf(sin(bob_t + float(fruit.get_meta("variant", 1)) * 0.7) * 1.4)
 	if is_instance_valid(player) and grid != null:
 		EnvironmentFX.fade_fake_walls(grid.fake_walls, grid.fake_cells, player.body_rect().get_center(), dt)
+	_update_orange_prompt()
 	if level.has("pxHei"):
 		EnvironmentFX.move_backdrop(backdrop, get_viewport(), float(level.pxHei))
 
@@ -1577,6 +1658,16 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 				player.sound("plate_press")
 			if down and not plate.has_node("WeightLink"):
 				_signal_plate(plate, play_feedback)
+			if down and str(f.get("channel", "")) == "a2_11_crate_drop" and not channels.has("a2_11_crate_drop"):
+				var p_area := Rect2(plate.position - Vector2(plate.get_meta("size")) * 0.5, plate.get_meta("size"))
+				for c_box in by_kind.get("Crate", []):
+					if is_instance_valid(c_box) and c_box.collision_layer != 0 and p_area.intersects(_box_bounds(c_box)):
+						_unlock_channel("a2_11_crate_drop")
+						if play_feedback:
+							pixel_burst(self, c_box.position, Color("#e8b878"), 120.0)
+						disable(c_box)
+						c_box.collision_mask = 0
+						break
 			plate.set_meta("down", down)
 			if plate.has_node("EchoStrip"):
 				plate.get_node("EchoStrip").set_pressed(down)
@@ -1601,6 +1692,18 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			traveling[pulse.target] = int(traveling.get(pulse.target, 0)) + 1
 	for gate in by_kind.get("Gate",[]):
 		var f: Dictionary = gate.get_meta("fields")
+		var req_badge := str(f.get("requires_badge", ""))
+		if not req_badge.is_empty():
+			if gate.visible and (channels.has(str(f.channel)) or (badges_owned.has(req_badge) and (not is_instance_valid(player) or player.body_rect().get_center().distance_to(gate.position) <= 44.0))):
+				if not channels.has(str(f.channel)):
+					_unlock_channel(str(f.channel))
+				disable(gate)
+				if not play_feedback and gate.has_meta("slide_visual"):
+					(gate.get_meta("slide_visual") as DoorGateFX.GateSlideVisual).snap_state()
+				if play_feedback:
+					player.sound("gate_open")
+					pixel_burst(self, gate.position, Color("#ffe98a"), 86.0)
+			continue
 		var count := int(counts.get("gate:"+str(gate.get_meta("iid")),0))+int(counts.get("channel:"+str(f.channel),0))
 		var required := int(f.requires_plates)
 		var enough_plates := required > 0 and count >= required
@@ -1619,6 +1722,8 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			if pending > 0 and (not momentary or count - pending < required):
 				continue
 			disable(gate)
+			if not play_feedback and gate.has_meta("slide_visual"):
+				(gate.get_meta("slide_visual") as DoorGateFX.GateSlideVisual).snap_state()
 			if play_feedback:
 				player.sound("gate_open")
 				pixel_burst(self, gate.position, Color(0.81, 0.93, 0.87, 0.65), 86.0)
@@ -1735,3 +1840,47 @@ func final_anchor_closed() -> bool:
 
 func set_backdrop_shader(mat: ShaderMaterial) -> void:
 	EnvironmentFX.set_backdrop_shader(backdrop, mat)
+
+func _update_orange_prompt() -> void:
+	var near: Area2D = player.nearby_orange() if is_instance_valid(player) and player.has_method("nearby_orange") else null
+	if near == null:
+		if _orange_prompt != null:
+			_orange_prompt.hide()
+		return
+	if _orange_prompt_tex == null:
+		var rows := [
+			".ooooooo.",
+			"oddddddo.",
+			"odHHHHdo.",
+			"odHdddod.",
+			"odHHHHdo.",
+			"odHdddod.",
+			"odHHHHdo.",
+			"oddddddo.",
+			".ooooooo."
+		]
+		var pal := {
+			".": Color(0, 0, 0, 0), "o": Color("#050914"),
+			"d": Color("#1d2e4a"), "H": Color("#fff2b2"),
+		}
+		var img := Image.create(9, 9, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0, 0, 0, 0))
+		for py in 9:
+			var r: String = rows[py]
+			for px in 9:
+				if pal.has(r[px]):
+					img.set_pixel(px, py, pal[r[px]])
+		_orange_prompt_tex = ImageTexture.create_from_image(img)
+	if _orange_prompt == null or not is_instance_valid(_orange_prompt):
+		_orange_prompt = Sprite2D.new()
+		_orange_prompt.name = "OrangeInteractPrompt"
+		_orange_prompt.texture = _orange_prompt_tex
+		_orange_prompt.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_orange_prompt.z_index = 20
+		var mat := CanvasItemMaterial.new()
+		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		_orange_prompt.material = mat
+		add_child(_orange_prompt)
+	var bob := roundf(sin(float(Time.get_ticks_msec()) * 0.008) * 1.5)
+	_orange_prompt.position = near.position + Vector2(0.0, -13.0 + bob)
+	_orange_prompt.show()

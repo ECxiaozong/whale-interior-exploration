@@ -59,8 +59,8 @@ class ToggleSwitchNode extends Area2D:
 			_cd_left = maxf(0.0, _cd_left - dt)
 		if _pulse > 0.0:
 			_pulse = maxf(0.0, _pulse - dt * 3.2)
-			_sync_light()
-			queue_redraw()
+		_sync_light()
+		queue_redraw()
 		var box_rect := Rect2(global_position - Vector2(8.0, 8.0), Vector2(16.0, 16.0))
 		var pressed := false
 		if is_instance_valid(player) and player.has_method("body_rect"):
@@ -77,38 +77,39 @@ class ToggleSwitchNode extends Area2D:
 			trigger_switch(false)
 		_was_pressed = pressed
 
-	static var _sw_tex: Array[ImageTexture] = []
+	var _sw_tex: Array[ImageTexture] = []
 
-	static func _switch_tex(ph: int) -> ImageTexture:
+	func _switch_tex(ph: int) -> ImageTexture:
 		if _sw_tex.is_empty():
+			# 双相切半核心（左侧青 / 右侧橙），激活半边高亮、未激活半边暗透，一眼看懂“双态切换靶心”
 			var rows := [
-				"..oooooooooooo..",
-				".oeeeeeeeeeeeeo.",
-				"oeddddddddddddeo",
-				"oedmmllllllmmdoo",
-				"oedmlooooooImdeo",
-				"oedmloccccolmdoo",
-				"oedmlocHHcolmdoo",
-				"oedmlocHHcolmdoo",
-				"oedmloccccolmdoo",
-				"oedmloooooolmdoo",
-				"oedmmdddddddmdoo",
-				"oeddddddddddddeo",
-				".oeeeeeeeeeeeeo.",
-				"..oooooooooooo..",
-				"....oo....oo....",
-				"...oooo..oooo..."
+				"......oooo......",
+				"....ooAABBoo....",
+				"...oAAABBBAAo...",
+				"..oAAAABBbbbbo..",
+				".oAAcAAbbbbbbo..",
+				".oAcccAbbBbbbo..",
+				"oAAccccbbbbbbbo.",
+				"oAAccccBBBBbbbo.",
+				"oAAccccBBBBbbbo.",
+				"oAAccccbbbbbbbo.",
+				".oAcccAbbBbbbo..",
+				".oAAcAAbbbbbbo..",
+				"..oAAAABBbbbbo..",
+				"...oAAABBBAAo...",
+				"....ooAABBoo....",
+				"......oooo......"
 			]
 			var pals := [
 				{
-					".": Color(0, 0, 0, 0), "o": Color("#060b18"), "d": Color("#13284a"),
-					"m": Color("#214c78"), "l": Color("#3c84b5"), "e": Color("#5ad6f2"),
-					"c": Color("#50e8ff"), "H": Color("#dffcff"), "I": Color("#060b18"),
+					".": Color(0, 0, 0, 0), "o": Color("#070d19"),
+					"A": Color("#38cfff"), "c": Color("#d8ffff"),
+					"B": Color("#5a321c"), "b": Color("#3d2215"),
 				},
 				{
-					".": Color(0, 0, 0, 0), "o": Color("#12080a"), "d": Color("#381818"),
-					"m": Color("#6e2e20"), "l": Color("#a8552a"), "e": Color("#f0a448"),
-					"c": Color("#ffba52"), "H": Color("#fff0c4"), "I": Color("#12080a"),
+					".": Color(0, 0, 0, 0), "o": Color("#140908"),
+					"A": Color("#18485c"), "c": Color("#2a6d85"),
+					"B": Color("#ffe29a"), "b": Color("#ff9d3b"),
 				},
 			]
 			for p in pals:
@@ -124,11 +125,23 @@ class ToggleSwitchNode extends Area2D:
 		return _sw_tex[ph & 1]
 
 	func _draw() -> void:
-		draw_texture(_switch_tex(phase), Vector2(-8.0, -8.0))
+		var t := float(Time.get_ticks_msec()) * 0.004
+		var bob := roundf(sin(t + global_position.x * 0.05) * 1.2)
+		var edge := COLOR_A_EDGE if phase == 0 else COLOR_B_EDGE
+		var ring_a := 0.58 + 0.25 * sin(t * 2.2)
+		var span := 9.0 + roundf(0.5 + 0.5 * sin(t * 2.2))
+		var bcol := Color(edge.r, edge.g, edge.b, ring_a)
+		# 外圈四角瞄准爪环（明确提示“触碰或射击可切换”）
+		for sx in [-1, 1]:
+			for sy in [-1, 1]:
+				var cx := float(sx) * span
+				var cy := float(sy) * span + bob
+				draw_rect(Rect2(cx - (3.0 if sx > 0 else 0.0), cy, 4.0, 1.0), bcol)
+				draw_rect(Rect2(cx, cy - (3.0 if sy > 0 else 0.0), 1.0, 4.0), bcol)
+		draw_texture(_switch_tex(phase), Vector2(-8.0, -8.0 + bob))
 		if _pulse > 0.05:
-			var edge := COLOR_A_EDGE if phase == 0 else COLOR_B_EDGE
 			var pad := roundf((1.0 - _pulse) * 6.0)
-			var c := Color(edge.r, edge.g, edge.b, _pulse * 0.72)
+			var c := Color(edge.r, edge.g, edge.b, _pulse * 0.85)
 			draw_rect(Rect2(-8.0 - pad, -8.0 - pad, 16.0 + pad * 2.0, 1.0), c)
 			draw_rect(Rect2(-8.0 - pad, 7.0 + pad, 16.0 + pad * 2.0, 1.0), c)
 			draw_rect(Rect2(-8.0 - pad, -8.0 - pad, 1.0, 16.0 + pad * 2.0), c)

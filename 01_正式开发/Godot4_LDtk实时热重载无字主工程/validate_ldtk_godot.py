@@ -48,7 +48,7 @@ TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "AeroBubble": "", "DecorProp": "sprite",
                        "GazeEye": "channel", "ShyGate": "", "EchoMimic": "",
                        "ToggleSwitch": "channel", "ToggleBlock": "channel phase",
                        "RollingUrchin": "", "Act5WindUrchin": "", "DarkPocket": "", "Sunbeam": "", "DesignNote": "",
-                      "KeyChest": "channel", "KeyDoor": "channel"}
+                      "KeyChest": "channel", "KeyDoor": "channel", "GlassWall": "", "PelicanBoss": ""}
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
 TILED_ENTITY_FIELDS.update({
     "Act2Solid": "surface", "Act2AcidPool": "",

@@ -42,6 +42,7 @@ const PALETTES := {
 var _pools: Array[Dictionary] = []
 var _hero: Node2D
 var _was_in_pool: Dictionary = {}
+var _splash_cd: Dictionary = {}
 var _was_inflated := false
 var _bubbles: Array[Dictionary] = []
 var _acid_bubble_cd := 0.0
@@ -59,6 +60,7 @@ func setup(pool_defs: Array[Dictionary], hero: Node2D, clear_palette := {}) -> v
 	_hero = hero
 	_pools.clear()
 	_was_in_pool.clear()
+	_splash_cd.clear()
 	_bubbles.clear()
 	var mat := CanvasItemMaterial.new()
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_NORMAL
@@ -199,20 +201,25 @@ func _physics_process(dt: float) -> void:
 	for idx in _pools.size():
 		var p: Dictionary = _pools[idx]
 		var rect: Rect2 = p.rect
+		var cd := maxf(0.0, float(_splash_cd.get(idx, 0.0)) - dt)
+		_splash_cd[idx] = cd
 		if hero_valid:
 			var inside := rect.intersects(hero_rect)
 			var prev: bool = _was_in_pool.get(idx, false)
 			var hx := hero_rect.get_center().x
-			if inside and not prev:
+			if inside and not prev and cd <= 0.0 and absf(hero_vel.y) >= 42.0:
 				var splash := clampf(hero_vel.y * 0.018, 0.95, 3.8)
 				_inject_pool(p, hx, splash, 20.0, 1.0)
-			elif not inside and prev:
+				_splash_cd[idx] = 0.28
+			elif not inside and prev and cd <= 0.0 and absf(hero_vel.y) >= 42.0:
 				_inject_pool(p, hx, -clampf(absf(hero_vel.y) * 0.012, 0.65, 2.4), 16.0, 0.78)
+				_splash_cd[idx] = 0.28
 			elif inside:
 				if absf(hero_vel.x) > 10.0:
 					_inject_pool(p, hx, clampf(sin(t * 14.0) * absf(hero_vel.x) * 0.0055, -1.2, 1.2), 14.0, 0.34)
-				if hero_inflated and not _was_inflated:
+				if hero_inflated and not _was_inflated and cd <= 0.0:
 					_inject_pool(p, hx, -3.2, 28.0, 1.0)
+					_splash_cd[idx] = 0.28
 			_was_in_pool[idx] = inside
 
 		var count: int = p.count

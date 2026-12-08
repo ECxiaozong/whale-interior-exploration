@@ -30,11 +30,32 @@ var _last_played := {}
 var _music_players := {}
 var _pitch_rng := RandomNumberGenerator.new()
 
+const SFX_BUS := &"SFX"
+
 func _ready() -> void:
+	_ensure_sfx_bus()
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 	for clip in catalog.assets:
 		clips[String(clip.path).get_file().get_basename()] = clip
 	set_process(false)
+
+func _ensure_sfx_bus() -> void:
+	if AudioServer.get_bus_index(SFX_BUS) != -1:
+		return
+	var idx := AudioServer.bus_count
+	AudioServer.add_bus(idx)
+	AudioServer.set_bus_name(idx, SFX_BUS)
+	AudioServer.set_bus_volume_db(idx, -8.5)
+	var lpf := AudioEffectLowPassFilter.new()
+	lpf.cutoff_hz = 1750.0
+	lpf.resonance = 0.25
+	AudioServer.add_bus_effect(idx, lpf)
+	var rev := AudioEffectReverb.new()
+	rev.room_size = 0.34
+	rev.damping = 0.72
+	rev.wet = 0.12
+	rev.dry = 0.92
+	AudioServer.add_bus_effect(idx, rev)
 
 func _stream(id: String) -> AudioStreamWAV:
 	var path := MANIFEST.get_base_dir().path_join(String(clips[id].path))
@@ -68,6 +89,7 @@ func _available_voice() -> AudioStreamPlayer:
 	if _voices.size() >= MAX_VOICES:
 		return null
 	var voice := AudioStreamPlayer.new()
+	voice.bus = SFX_BUS
 	add_child(voice)
 	_voices.append(voice)
 	return voice

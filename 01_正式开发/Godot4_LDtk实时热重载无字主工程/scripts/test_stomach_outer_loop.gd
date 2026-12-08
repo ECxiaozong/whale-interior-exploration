@@ -27,10 +27,18 @@ func climb_west_shaft() -> void:
 	await shoot(Vector2.RIGHT)
 	check(game.room.by_kind.Gate[0].visible, "西岸隔闸不能点燃东岸的烛芯")
 	await walk(11.5)
-	for x in [11.5, 14.2, 11.4, 14.0, 11.7, 14.6, 16.4]:
-		await walk(x, 2)
+	await walk(11.5, 2)
+	await walk(6.5, 2)
+	await walk(11.5, 2)
+	await walk(14.5)
+	fire_input(Vector2.DOWN)
+	await ticks(14)
+	fire_input(Vector2.DOWN)
+	await ticks(36)
+	await walk(11.5, 2)
+	await walk(15.5, 1)
 	if game.current == "A2_13":
-		await walk(16.4, 2)
+		await walk(15.5, 1)
 	check(game.current == "A2_14", "沿大腔西井攀上西塔耦合廊")
 	# A2_14 新谜题（一动双效耦合）：借虾炮两拍跃上右岸蓝实台 -> 向左起跳腾空回头向右开虾炮，一枪同时完成反冲左飞与射中东壁水晶凝实左岸橙台！
 	await walk(11.8, 0, 12, 80)

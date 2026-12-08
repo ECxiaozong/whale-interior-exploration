@@ -27,8 +27,15 @@ func return_by_west_wall() -> void:
 	await walk(4.5, 0, 8)
 	jump_input()
 	await ticks(14)
+	var west_gate: StaticBody2D = game.room.by_kind.Gate[0]
 	fire_input(Vector2.LEFT)
-	await ticks(48)
+	await ticks(40)
+	if not check(game.current == "A2_01" and is_instance_valid(west_gate) and west_gate.visible, "无鹈鹕徽章时贲门西侧石柱门无法靠虾炮击碎"):
+		return
+	game.saved_unlocked_channels["badge:pelican"] = true
+	game.room.badges_owned["pelican"] = true
+	await walk(4.0, 1, 16)
+	check(not west_gate.visible, "持鹈鹕徽章靠近石柱门后开启西侧通路")
 	await walk(2.0, 1)
 	await walk(0)
 	check(game.current == "A2_02", "从贲门西口回到旧胃穹")
@@ -41,6 +48,8 @@ func well_round_trip() -> void:
 		await walk(x, 2, 72)
 	await walk(15, 1, 55)
 	await walk(15, 1, 55)
+	if game.current == "A2_02":
+		await walk(15, 1, 55)
 	check(game.current == "A1_05", "南井上行")
 	await walk(14, 2)
 	check(abs(hero.position.y / 16 - 13) < 0.1, "穿过骨台回主路")
@@ -175,8 +184,7 @@ func return_to_throat() -> void:
 	await walk(26, 2)
 	await walk(32)
 	check(game.current == "A2_01", "回贲门")
-	await shoot(Vector2.RIGHT)
-	await walk(3.35)
+	await walk(4.5, 1, 16)
 	await walk(10, 2)
 	await walk(32)
 	check(game.current == "A1_07", "带虾返回井底")

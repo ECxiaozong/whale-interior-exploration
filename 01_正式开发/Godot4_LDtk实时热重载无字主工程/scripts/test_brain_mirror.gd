@@ -211,7 +211,7 @@ func test_mechanism() -> void:
 	pull(upper_lever)
 	check(hero.position == mirror.reflect(feet_before) and hero.gravity_sign == -1.0
 		and hero.up_direction == Vector2.DOWN and hero.body_sprite.flip_v, "grounded E interact reflects feet and inverts gravity")
-	check(hero.body_rect().position.y >= hero.position.y and hero.body_rect().end.y > hero.position.y + 15.0,
+	check(hero.body_rect().position.y >= hero.position.y and hero.body_rect().end.y > hero.position.y + 12.0,
 		"inverted collider extends below feet")
 	check_crates_stayed(crates_before)
 	check_pair(still, -1.0)

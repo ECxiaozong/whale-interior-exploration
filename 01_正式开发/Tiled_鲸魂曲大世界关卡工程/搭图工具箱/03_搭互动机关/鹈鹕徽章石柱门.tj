@@ -1,0 +1,32 @@
+{
+  "type": "template",
+  "object": {
+    "name": "鹈鹕徽章石柱门",
+    "type": "Gate",
+    "class": "闸门",
+    "width": 16,
+    "height": 48,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "a2_01_pelican_gate"
+      },
+      {
+        "name": "requires_badge",
+        "type": "string",
+        "value": "pelican"
+      },
+      {
+        "name": "requires_plates",
+        "type": "int",
+        "value": 0
+      }
+    ],
+    "gid": 4
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
+  }
+}

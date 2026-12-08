@@ -1,0 +1,22 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "透明玻璃墙",
+    "type": "GlassWall",
+    "class": "玻璃墙",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 80,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "tint",
+        "type": "string",
+        "value": "#8be8ff"
+      }
+    ]
+  }
+}

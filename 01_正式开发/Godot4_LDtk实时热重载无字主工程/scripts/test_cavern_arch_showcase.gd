@@ -49,8 +49,9 @@ func run() -> void:
 				"异质单向台须保留自身材质色彩而非被单色绿染覆盖")
 	check(custom_planks == 5, "A2_01 五处单向跳台均应升级为异质像素单向台 (实际=%d)" % custom_planks)
 
-	var brittles := get_nodes_in_group("brittle_rock")
-	check(brittles.size() == 3, "A2_01 西侧捷径 3 格可碎脆岩碰撞体应完整保留 (实际=%d)" % brittles.size())
+	var gates: Array = game.room.by_kind.get("Gate", [])
+	var pelican_gates := gates.filter(func(g): return str(g.get_meta("fields").get("requires_badge", "")) == "pelican")
+	check(pelican_gates.size() == 1, "A2_01 西侧捷径应已改为鹈鹕徽章石柱门 (实际=%d)" % pelican_gates.size())
 
 	# 验证小河马可稳稳站立在东侧古神白石地坪与中央沉船木吊桥上
 	await ticks(14)

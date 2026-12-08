@@ -59,6 +59,7 @@ var shake_left := 0.0
 var shake_duration := 0.0
 var shake_strength := 0.0
 var kick_offset := Vector2.ZERO
+var _boss_cam_blend := 0.0
 var _was_revealed := false
 var camera := Camera2D.new()
 var camera_pan_offset := Vector2.ZERO
@@ -252,6 +253,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		$Source/World.add_child(room)
 		room.travel.connect(_request_travel)
 		room.channel_unlocked.connect(_remember_channel)
+		room.badge_collected.connect(_on_badge_collected)
 		player.shot_impact.connect(room.on_shot)
 		player.heavy_released.connect(room.on_anchor)
 		player.plug_pulled.connect(room.on_plug_pulled)
@@ -302,8 +304,11 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	camera.limit_top = 0
 	reset_camera_pan()
 	_apply_camera_bounds()
+	_boss_cam_blend = 1.0 if (room.boss_camera_rect.has_area() and room.boss_camera_rect.grow(8.0).has_point(player.position)) else 0.0
 	_update_camera(true)
 	minimap._sync()
+	if picker != null:
+		picker.update_room_tag()
 	mount_shader(_effective_shader_id())
 	get_node("/root/AudioManager").change_music(str(room.settings.bgm_track))
 
@@ -509,6 +514,12 @@ func _update_camera(immediate := false) -> void:
 	var rh := float(room.level.pxHei)
 	var mode := effective_camera_mode()
 	var base_pos := _base_camera_position(mode, vw, vh, rw, rh)
+	if room.boss_camera_rect.has_area() and _boss_cam_blend > 0.001:
+		var bc: Vector2 = room.boss_camera_rect.get_center()
+		bc.x = clampf(bc.x, vw * 0.5, maxf(vw * 0.5, rw - vw * 0.5))
+		bc.y = clampf(bc.y, vh * 0.5, maxf(vh * 0.5, rh - vh * 0.5))
+		var w := _boss_cam_blend * _boss_cam_blend * (3.0 - 2.0 * _boss_cam_blend)
+		base_pos = base_pos.lerp(bc, w)
 	camera.position_smoothing_enabled = mode == "follow" and not immediate and camera_pan_offset.length() < 1.0
 	if mode == "follow":
 		camera.position_smoothing_speed = 9.0
@@ -567,6 +578,11 @@ func mount_shader(id: int) -> void:
 		picture.material = mat
 
 func _process(dt: float) -> void:
+	if room != null and is_instance_valid(player) and room.boss_camera_rect.has_area():
+		var in_boss: bool = room.boss_camera_rect.grow(8.0).has_point(player.position)
+		_boss_cam_blend = move_toward(_boss_cam_blend, 1.0 if in_boss else 0.0, dt * 3.0)
+	else:
+		_boss_cam_blend = 0.0
 	_update_camera_pan(dt)
 	_update_camera(false)
 	minimap._process(dt)
@@ -664,6 +680,7 @@ func _reset_progress() -> void:
 	camera.offset = Vector2.ZERO
 	hud.orange_lit = false
 	hud.special_count = 0
+	hud.has_pelican_badge = false
 	minimap.reset_exploration()
 	_apply_crt_mode(1)
 
@@ -704,6 +721,7 @@ func _restore_checkpoint(state: Dictionary) -> void:
 	_sync_special_health_limit(true)
 	hud.special_count = saved_special_oranges.size()
 	hud.orange_lit = not saved_collected.is_empty() or not saved_special_oranges.is_empty()
+	hud.has_pelican_badge = saved_unlocked_channels.has("badge:pelican")
 	_apply_crt_mode(int(state.crt_index))
 	# Build the new world's index before importing cells. The map prunes missing rooms and cells.
 	minimap._sync()
@@ -715,8 +733,29 @@ func _restore_checkpoint(state: Dictionary) -> void:
 
 func _remember_channel(channel: String) -> void:
 	var key := current + ":" + channel
-	if not saved_unlocked_channels.has(key):
+	if channel == "a2_11_crate_drop" or channel.begins_with("perm_"):
+		saved_unlocked_channels[key] = true
+	elif not saved_unlocked_channels.has(key):
 		temp_unlocked_channels[key] = true
+
+func _on_badge_collected(badge_id: String) -> void:
+	var key := "badge:" + badge_id
+	saved_unlocked_channels[key] = true
+	if hud != null:
+		hud.has_pelican_badge = saved_unlocked_channels.has("badge:pelican")
+		hud.flash_left = 0.55
+	if is_instance_valid(player):
+		player.sound("altar_save_chime")
+	shake_camera(2.0, 0.14)
+	if save_enabled and not _world_path.is_empty():
+		var committed := SaveStore.read_save(_world_path, override_path)
+		if rooms.has(committed.get("checkpoint_room", "")):
+			var merged := {}
+			for ch in committed.get("saved_unlocked_channels", []):
+				merged[ch] = true
+			merged[key] = true
+			committed["saved_unlocked_channels"] = merged.keys()
+			_persist(committed)
 
 func _persist(state: Dictionary) -> bool:
 	var err := SaveStore.write_save(_world_path, state, override_path)
@@ -758,6 +797,7 @@ func _altar(area: Area2D) -> void:
 	if save_enabled and not _write_checkpoint(player.altar_spawn, oranges, unlocked, ability):
 		player.altar_spawn = checkpoint_spawn
 		return
+	var newly_granted := (ability in Room.SPIRITS) and not bool(player.get(ability + "_unlocked"))
 	if ability in Room.SPIRITS:
 		player.set(ability + "_unlocked", true)
 	checkpoint_room = current
@@ -769,6 +809,17 @@ func _altar(area: Area2D) -> void:
 	temp_unlocked_channels.clear()
 	Room.FX.play(room,&"altar_white_cleanse",area.position)
 	player.sound("altar_save_chime")
+	if newly_granted:
+		for sp in room.by_kind.get("Spirit", []):
+			var sf: Dictionary = sp.get_meta("fields", {})
+			if str(sf.get("animal", "")).to_lower() == ability and not bool(sf.get("is_mirror_reveal", false)):
+				sp.hide()
+		var ceremony := preload("res://scripts/ability_ceremony_fx.gd").new()
+		ceremony.name = "AbilityCeremonyFX"
+		ceremony.setup(ability, area.position, player)
+		room.add_child(ceremony)
+		hud.flash_left = 0.55
+		shake_camera(2.2, 0.16)
 	area.set_meta("attuned_act",int(f.act))
 	minimap.mark_altar(current)
 
@@ -845,6 +896,11 @@ func _input(event: InputEvent) -> void:
 			camera_pan_pinned = true
 			_pan_peeking = false
 			player.camera_pan_locked = false
+		get_viewport().set_input_as_handled()
+		return
+	if minimap != null and minimap.is_open() and event is InputEventMouse:
+		_pan_rmb_drag = false
+		minimap.handle_mouse_input(event)
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not get_tree().paused:

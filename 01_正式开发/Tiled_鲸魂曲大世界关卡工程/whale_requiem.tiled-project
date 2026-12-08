@@ -4,8 +4,7 @@
     "正式关卡",
     "示例",
     "tilesets",
-    "assets",
-    "参考_动物井"
+    "assets"
   ],
   "extensionsPath": "extensions",
   "automappingRulesFile": "",
@@ -790,17 +789,6 @@
       "members": []
     },
     {
-      "id": 88,
-      "name": "Act5WindUrchin",
-      "type": "class",
-      "color": "#ff7e7e",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
       "id": 46,
       "name": "DarkPocket",
       "type": "class",
@@ -857,380 +845,6 @@
     },
     {
       "id": 51,
-      "name": "Act2Solid",
-      "type": "class",
-      "color": "#94cfc4",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 52,
-      "name": "Act2AcidPool",
-      "type": "class",
-      "color": "#b9e66f",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 53,
-      "name": "Act2PhaseBlock",
-      "type": "class",
-      "color": "#859cff",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 54,
-      "name": "Act2Platform",
-      "type": "class",
-      "color": "#6ecce9",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 55,
-      "name": "Act2Control",
-      "type": "class",
-      "color": "#c4a1ff",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 56,
-      "name": "Act2AcidDrop",
-      "type": "class",
-      "color": "#b9e66f",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 57,
-      "name": "Act2PhaseLever",
-      "type": "class",
-      "color": "#c4a1ff",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 58,
-      "name": "奇异橘子",
-      "type": "class",
-      "color": "#e692ff",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 59,
-      "name": "装饰与补充物",
-      "type": "class",
-      "color": "#81baab",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 60,
-      "name": "弹性骨栓",
-      "type": "class",
-      "color": "#94cfc4",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 61,
-      "name": "发光水母",
-      "type": "class",
-      "color": "#e988fa",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 62,
-      "name": "垂吊鮟鱇灯",
-      "type": "class",
-      "color": "#80e6d6",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 63,
-      "name": "凝视深渊眼",
-      "type": "class",
-      "color": "#e797ae",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 64,
-      "name": "离屏害羞门",
-      "type": "class",
-      "color": "#ff8975",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 65,
-      "name": "镜像替身灵",
-      "type": "class",
-      "color": "#91c8ff",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 66,
-      "name": "交替开关",
-      "type": "class",
-      "color": "#c4a1ff",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 67,
-      "name": "交替方块",
-      "type": "class",
-      "color": "#859cff",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 68,
-      "name": "滚动海胆",
-      "type": "class",
-      "color": "#ff7e7e",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 69,
-      "name": "暗线黑幕区",
-      "type": "class",
-      "color": "#aa9cd4",
-      "drawFill": false,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 70,
-      "name": "丁达尔光柱",
-      "type": "class",
-      "color": "#a3e7f6",
-      "drawFill": false,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 71,
-      "name": "设计备注",
-      "type": "class",
-      "color": "#c9b0dc",
-      "drawFill": false,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 72,
-      "name": "钥匙宝箱",
-      "type": "class",
-      "color": "#ffd36d",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 73,
-      "name": "钥匙锁门",
-      "type": "class",
-      "color": "#ff8975",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 74,
-      "name": "实体地形",
-      "type": "class",
-      "color": "#94cfc4",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 75,
-      "name": "胃酸池",
-      "type": "class",
-      "color": "#b9e66f",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 76,
-      "name": "相位墙",
-      "type": "class",
-      "color": "#859cff",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 77,
-      "name": "移动平台",
-      "type": "class",
-      "color": "#6ecce9",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 78,
-      "name": "胃袋控制件",
-      "type": "class",
-      "color": "#c4a1ff",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 79,
-      "name": "胃酸滴",
-      "type": "class",
-      "color": "#b9e66f",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 80,
-      "name": "相位拉杆",
-      "type": "class",
-      "color": "#c4a1ff",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 81,
-      "name": "设计便签",
-      "type": "class",
-      "color": "#c9b0dc",
-      "drawFill": false,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 82,
-      "name": "备注占位",
-      "type": "class",
-      "color": "#c9b0dc",
-      "drawFill": false,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 83,
-      "name": "宝箱",
-      "type": "class",
-      "color": "#ffd36d",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 84,
-      "name": "钥匙门",
-      "type": "class",
-      "color": "#ff8975",
-      "drawFill": true,
-      "useAs": [
-        "object"
-      ],
-      "members": []
-    },
-    {
-      "id": 85,
       "name": "AeroBubble",
       "type": "class",
       "color": "#70f5ff",
@@ -1252,7 +866,293 @@
       ]
     },
     {
-      "id": 86,
+      "id": 52,
+      "name": "Act2Solid",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 53,
+      "name": "Act2AcidPool",
+      "type": "class",
+      "color": "#b9e66f",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 54,
+      "name": "Act2PhaseBlock",
+      "type": "class",
+      "color": "#859cff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 55,
+      "name": "Act2Platform",
+      "type": "class",
+      "color": "#6ecce9",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 56,
+      "name": "Act2Control",
+      "type": "class",
+      "color": "#c4a1ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 57,
+      "name": "Act2AcidDrop",
+      "type": "class",
+      "color": "#b9e66f",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 58,
+      "name": "Act2PhaseLever",
+      "type": "class",
+      "color": "#c4a1ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 59,
+      "name": "GlassWall",
+      "type": "class",
+      "color": "#8be8ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 60,
+      "name": "PelicanBoss",
+      "type": "class",
+      "color": "#ff7494",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 61,
+      "name": "Act5WindUrchin",
+      "type": "class",
+      "color": "#ff7e7e",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 62,
+      "name": "奇异橘子",
+      "type": "class",
+      "color": "#e692ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 63,
+      "name": "装饰与补充物",
+      "type": "class",
+      "color": "#81baab",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 64,
+      "name": "弹性骨栓",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 65,
+      "name": "发光水母",
+      "type": "class",
+      "color": "#e988fa",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 66,
+      "name": "垂吊鮟鱇灯",
+      "type": "class",
+      "color": "#80e6d6",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 67,
+      "name": "凝视深渊眼",
+      "type": "class",
+      "color": "#e797ae",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 68,
+      "name": "离屏害羞门",
+      "type": "class",
+      "color": "#ff8975",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 69,
+      "name": "镜像替身灵",
+      "type": "class",
+      "color": "#91c8ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 70,
+      "name": "交替开关",
+      "type": "class",
+      "color": "#c4a1ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 71,
+      "name": "交替方块",
+      "type": "class",
+      "color": "#859cff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 72,
+      "name": "滚动海胆",
+      "type": "class",
+      "color": "#ff7e7e",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 73,
+      "name": "暗线黑幕区",
+      "type": "class",
+      "color": "#aa9cd4",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 74,
+      "name": "丁达尔光柱",
+      "type": "class",
+      "color": "#a3e7f6",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 75,
+      "name": "设计备注",
+      "type": "class",
+      "color": "#c9b0dc",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 76,
+      "name": "钥匙宝箱",
+      "type": "class",
+      "color": "#ffd36d",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 77,
+      "name": "钥匙锁门",
+      "type": "class",
+      "color": "#ff8975",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 78,
       "name": "晶泡跳台",
       "type": "class",
       "color": "#70f5ff",
@@ -1274,7 +1174,161 @@
       ]
     },
     {
+      "id": 79,
+      "name": "实体地形",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 80,
+      "name": "胃酸池",
+      "type": "class",
+      "color": "#b9e66f",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 81,
+      "name": "相位墙",
+      "type": "class",
+      "color": "#859cff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 82,
+      "name": "移动平台",
+      "type": "class",
+      "color": "#6ecce9",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 83,
+      "name": "胃袋控制件",
+      "type": "class",
+      "color": "#c4a1ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 84,
+      "name": "胃酸滴",
+      "type": "class",
+      "color": "#b9e66f",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 85,
+      "name": "相位拉杆",
+      "type": "class",
+      "color": "#c4a1ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 86,
+      "name": "玻璃墙",
+      "type": "class",
+      "color": "#8be8ff",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
       "id": 87,
+      "name": "鹈鹕首领",
+      "type": "class",
+      "color": "#ff7494",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 88,
+      "name": "风道海胆",
+      "type": "class",
+      "color": "#ff7e7e",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 89,
+      "name": "设计便签",
+      "type": "class",
+      "color": "#c9b0dc",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 90,
+      "name": "备注占位",
+      "type": "class",
+      "color": "#c9b0dc",
+      "drawFill": false,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 91,
+      "name": "宝箱",
+      "type": "class",
+      "color": "#ffd36d",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 92,
+      "name": "钥匙门",
+      "type": "class",
+      "color": "#ff8975",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 93,
       "name": "鲸脑翻面拉杆",
       "type": "class",
       "color": "#c4a1ff",

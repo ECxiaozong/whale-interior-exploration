@@ -91,6 +91,8 @@ func run() -> void:
 	game.player._set_health(2)
 	game.player._respawn_at(orange.position + Vector2.DOWN * game.player.body_rect().size.y / 2)
 	await ticks()
+	game.player.try_eat_orange()
+	await ticks()
 	check(game.temp_collected.has(FRUIT) and not orange.visible, "实际拾取橘子")
 	game.set_crt_mode(0)
 	var prior := Store.read_save(WORLD, slot)

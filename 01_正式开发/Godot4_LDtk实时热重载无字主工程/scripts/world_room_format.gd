@@ -16,7 +16,8 @@ const FIELDS := {
 	"GazeEye":["channel"], "ShyGate":[], "EchoMimic":[], # 可选 shy_occlusion 见下方校验
 	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"], # 可选 lever_mode 见下方校验
 	"RollingUrchin":[], "Act5WindUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[],
-	"KeyChest":["channel"], "KeyDoor":["channel"], "AeroBubble":[]
+	"KeyChest":["channel"], "KeyDoor":["channel"], "AeroBubble":[],
+	"GlassWall":[], "PelicanBoss":[]
 }
 
 const MIRROR_BRIDGE_MOVEMENT := {"move_dx": 0.0, "move_dy": 0.0, "move_speed": 40.0}
@@ -194,6 +195,19 @@ static func valid_entity(e: Dictionary) -> bool:
 	if e.__identifier == "DarkPocket":
 		var strength: Variant = f.get("reveal_strength", 1.0)
 		if not (strength is int or strength is float) or not is_finite(float(strength)) or strength < 0 or strength > 1:
+			return false
+	if e.__identifier == "Gate":
+		if not f.get("requires_badge", "") is String:
+			return false
+	if e.__identifier == "GlassWall":
+		if not f.get("tint", "#8be8ff") is String:
+			return false
+	if e.__identifier == "PelicanBoss":
+		if not f.get("channel", "pelican_badge") is String:
+			return false
+		if not integer(f.get("fish_needed", 3)) or int(f.get("fish_needed", 3)) < 1:
+			return false
+		if not finite_number(f.get("water_y", 0.0)):
 			return false
 	if e.__identifier == "Plate" and not f.get("accepts_echo", false) is bool:
 		return false

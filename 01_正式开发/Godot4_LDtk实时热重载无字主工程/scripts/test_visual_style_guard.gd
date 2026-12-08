@@ -50,7 +50,9 @@ func run() -> void:
 
 	# 2. 像素机关与极简 HUD 防退化：海胆/红蓝交替块须有预烘焙 16x16 像素贴图，心形须保持紧凑 9x8
 	var urchin_tex := Act1Eco.RollingUrchinNode._get_urchin_tex(0)
-	var sw_tex := TogglePuzzle.ToggleSwitchNode._switch_tex(0)
+	var sw_tmp := TogglePuzzle.ToggleSwitchNode.new()
+	var sw_tex := sw_tmp._switch_tex(0)
+	sw_tmp.free()
 	var blk_tex := TogglePuzzle.ToggleBlockNode._block_tex(0)
 	var heart_tex := WordlessHUD._get_heart(2)
 	check(urchin_tex != null and urchin_tex.get_size() == Vector2(16, 16), "滚动海胆须使用 16x16 像素贴图")

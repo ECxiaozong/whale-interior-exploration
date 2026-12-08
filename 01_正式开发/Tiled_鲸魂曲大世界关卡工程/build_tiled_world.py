@@ -37,6 +37,7 @@ OBJECT_LABELS = NAMES | dict(
     Sunbeam="丁达尔光柱", DesignNote="设计备注", KeyChest="钥匙宝箱", KeyDoor="钥匙锁门",
     AeroBubble="晶泡跳台", Act2Solid="实体地形", Act2AcidPool="胃酸池", Act2PhaseBlock="相位墙", Act2Platform="移动平台",
     Act2Control="胃袋控制件", Act2AcidDrop="胃酸滴", Act2PhaseLever="相位拉杆",
+    GlassWall="玻璃墙", PelicanBoss="鹈鹕首领", Act5WindUrchin="风道海胆",
 )
 OBJECT_NAME_ALIASES = {"设计便签":"DesignNote","备注占位":"DesignNote","宝箱":"KeyChest","钥匙门":"KeyDoor",
                        "鲸脑翻面拉杆":"ToggleSwitch"}
@@ -47,10 +48,11 @@ OBJECT_COLORS = {
     "ToggleBlock":"#859cff", "Act2PhaseBlock":"#859cff", "Act2Platform":"#6ecce9",
     "Orange":"#ffaa63", "SpecialOrange":"#e692ff", "Altar":"#ffe1a2", "KeyChest":"#ffd36d",
     "PurpleCandle":"#dc8bff", "AnglerLure":"#80e6d6", "Sunbeam":"#a3e7f6", "DarkPocket":"#aa9cd4",
-    "Spike":"#ff7e7e", "RollingUrchin":"#ff7e7e", "ElectricJelly":"#e988fa",
+    "Spike":"#ff7e7e", "RollingUrchin":"#ff7e7e", "Act5WindUrchin":"#ff7e7e", "ElectricJelly":"#e988fa",
     "Act2AcidPool":"#b9e66f", "Act2AcidDrop":"#b9e66f", "AcidRaft":"#83dca6",
     "GazeEye":"#e797ae", "AbyssalEye":"#e797ae", "EchoMimic":"#91c8ff",
     "AeroBubble":"#70f5ff", "DecorProp":"#81baab", "DesignNote":"#c9b0dc",
+    "GlassWall":"#8be8ff", "PelicanBoss":"#ff7494",
 }
 IDS = tuple(f"R{i:02}" for i in range(1, 31)) + ("SEA",)
 ACT_DIRS = (

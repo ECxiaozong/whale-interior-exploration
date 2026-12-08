@@ -92,15 +92,17 @@ func run() -> void:
 	start_game()
 	# 1. 初始 2 整心（4 半心）
 	check(hero.health_limit == 4 and hero.half_hearts == 4, "初始应为 2 整心（4 半心）实际 %d/%d" % [hero.half_hearts, hero.health_limit])
-	# 2. 满血触碰普通红橘子不浪费
+	# 2. 需主动按 E 才吃普通红橘子（且满血也能吃，不会一走近就误触发）
 	var red: Area2D = game.room.entities["red_1"]
 	hero._respawn_at(red.position + Vector2.DOWN * 8)
 	await ticks(3)
-	check(red.visible and not game.temp_collected.has("red_1") and hero.half_hearts == 4, "满血不应消耗普通红橘子")
-	# 3. 受伤后吃普通红橘子仅回 0.5 心（+1 半心）
+	check(red.visible and not game.temp_collected.has("red_1") and hero.half_hearts == 4, "贴近普通红橘子不按 E 不应消耗")
+	# 3. 受伤后按 E 吃普通红橘子回 0.5 心（+1 半心）
 	hero._set_health(2)
 	hero._respawn_at(red.position + Vector2.DOWN * 8)
 	await ticks(3)
+	check(hero.try_eat_orange(), "受伤后靠近按 E 应成功吃掉红橘子")
+	await ticks(2)
 	check(not red.visible and game.temp_collected.has("red_1") and hero.half_hearts == 3, "受伤吃红橘子应恰好回半心 2->3，实际 %d" % hero.half_hearts)
 	# 4. 触碰祭坛建档
 	var altar: Area2D = game.room.entities["altar"]

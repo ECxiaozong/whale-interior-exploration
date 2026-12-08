@@ -20,6 +20,14 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		var bean := HoppingBeanFX.new()
 		bean.configure(pos, Atmosphere.light_texture(), additive_material.call())
 		node = bean
+	elif sp_name == "mural_pelican":
+		node = Node2D.new()
+		node.z_index = -1
+		var art := Sprite2D.new()
+		art.texture = preload("res://scripts/pelican_boss_art.gd").mural_pelican_tex()
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.modulate = Color(0.76, 0.88, 0.96, 0.86)
+		node.add_child(art)
 	elif sp_name in ["fg_pillar", "fg_bridge"]:
 		var fg := ForegroundArchFX.new()
 		fg.z_index = 6 if is_foreground else -2

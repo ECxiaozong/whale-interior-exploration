@@ -8,6 +8,8 @@ var player
 var flash_left := 0.0
 var orange_lit := false
 var special_count := 0
+var has_pelican_badge := false
+var _badge_tex: ImageTexture
 
 static var _heart_tex: Array[ImageTexture] = []
 
@@ -81,6 +83,13 @@ func _draw() -> void:
 	for i in 3:
 		var col := Color.WHITE if lit[i] else Color(0.55, 0.65, 0.82, 0.48)
 		icon_sized(Vector2(7 + i * 12, 163), Vector2(11, 11), cells[i] + (Vector2.RIGHT if lit[i] else Vector2.ZERO), col)
+	if has_pelican_badge:
+		if _badge_tex == null:
+			_badge_tex = preload("res://scripts/pelican_boss_art.gd").badge_tex()
+		var b_rect := Rect2(46, 162, 13, 13)
+		draw_rect(b_rect, Color(0.02, 0.04, 0.09, 0.82), true)
+		draw_rect(b_rect, Color("#d89c32"), false, 1.0)
+		draw_texture_rect(_badge_tex, Rect2(47, 163, 11, 11), false)
 
 	# 2. 右下角：迷你心槽 + 奇异橘子 4 格进心点（总高仅 11px，绝不遮挡画面上方奇观）
 	var heart_slots := maxi(1, int(ceil(float(player.health_limit) / 2.0)))

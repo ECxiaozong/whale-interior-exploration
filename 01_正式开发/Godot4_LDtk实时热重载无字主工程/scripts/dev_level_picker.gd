@@ -40,14 +40,19 @@ var zoom_btn: Button
 var cam_btn: Button
 var crt_btn: Button
 var minimap_btn: Button
+var room_tag_btn: Button
+var map_all_btn: Button
 var tune_btn: Button
 var reset_game_btn: Button
 var copy_btn: Button
 var default_cfg: Dictionary = {}
 var tuning_mode := false
+var show_room_tag := false
 var _confirm_reset_game := false
 var active_world_path := ""
 var is_open := false
+var _tag_layer: CanvasLayer
+var _tag_btn: Button
 
 
 func setup(main_node: Node) -> void:
@@ -55,6 +60,90 @@ func setup(main_node: Node) -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	_ensure_tag_overlay()
+
+
+func _ensure_tag_overlay() -> void:
+	if _tag_layer != null or main_ref == null:
+		return
+	_tag_layer = CanvasLayer.new()
+	_tag_layer.name = "DevRoomTagLayer"
+	_tag_layer.layer = 45
+	_tag_layer.visible = false
+	_tag_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	main_ref.add_child(_tag_layer)
+	var bar := HBoxContainer.new()
+	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	bar.offset_top = 4
+	bar.offset_bottom = 28
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	_tag_layer.add_child(bar)
+	_tag_btn = Button.new()
+	_tag_btn.disabled = true
+	_tag_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tag_btn.focus_mode = Control.FOCUS_NONE
+	_tag_btn.add_theme_font_size_override("font_size", 13)
+	_tag_btn.add_theme_color_override("font_disabled_color", Color(0.98, 0.96, 0.82))
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.03, 0.08, 0.14, 0.88)
+	box.border_color = Color(0.45, 0.86, 0.96, 0.95)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(3)
+	box.content_margin_left = 10
+	box.content_margin_right = 10
+	box.content_margin_top = 2
+	box.content_margin_bottom = 2
+	_tag_btn.add_theme_stylebox_override("disabled", box)
+	_tag_btn.add_theme_stylebox_override("normal", box)
+	bar.add_child(_tag_btn)
+
+
+func _process(_delta: float) -> void:
+	if main_ref == null:
+		return
+	var map_open: bool = main_ref.minimap != null and main_ref.minimap.is_open()
+	if show_room_tag or map_open:
+		update_room_tag()
+
+
+func set_room_tag_visible(on: bool) -> void:
+	show_room_tag = on
+	update_room_tag()
+
+
+func _format_room_name(rid: String) -> String:
+	if rid.is_empty() or main_ref == null:
+		return rid
+	var title := _room_title(main_ref.rooms[rid]) if main_ref.rooms.has(rid) else ""
+	return rid if title.is_empty() else ("%s · %s" % [rid, title])
+
+
+func update_room_tag() -> void:
+	_ensure_tag_overlay()
+	if _tag_layer == null or _tag_btn == null or main_ref == null:
+		return
+	var map: Variant = main_ref.get("minimap")
+	var map_open: bool = is_instance_valid(map) and map.is_open()
+	_tag_layer.visible = show_room_tag or map_open
+	if not _tag_layer.visible:
+		return
+	var rid := str(main_ref.current)
+	var cur_text := _format_room_name(rid)
+	if map_open:
+		var hovered := str(map.get("hovered_room")) if map.get("hovered_room") != null else ""
+		if not hovered.is_empty():
+			_tag_btn.text = "当前: %s  |  点击跳转: %s" % [cur_text, _format_room_name(hovered)]
+		else:
+			_tag_btn.text = "当前: %s  |  滚轮缩放 · 右键拖动 · 左键点房跳关" % cur_text
+		return
+	var grid := Vector2i.ONE
+	if is_instance_valid(map) and map._rooms.has(rid):
+		grid = map._rooms[rid].grid
+	var cell_txt := ""
+	if grid.x > 1 or grid.y > 1:
+		cell_txt = " [%d,%d]" % [map._cell.x, map._cell.y]
+	_tag_btn.text = _format_room_name(rid) + cell_txt
 
 
 func _input(event: InputEvent) -> void:
@@ -116,8 +205,11 @@ func _ensure_ui() -> void:
 	world_bar.add_theme_constant_override("separation", 6)
 	root.add_child(world_bar)
 
-	var tools := HBoxContainer.new()
-	tools.add_theme_constant_override("separation", 6)
+	var tools := GridContainer.new()
+	tools.columns = 6
+	tools.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tools.add_theme_constant_override("h_separation", 6)
+	tools.add_theme_constant_override("v_separation", 4)
 	root.add_child(tools)
 
 	unlock_btn = _make_btn("一键全能力", func():
@@ -170,9 +262,19 @@ func _ensure_ui() -> void:
 		close_picker()
 		main_ref.minimap.toggle()
 	)
-	minimap_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	minimap_btn.custom_minimum_size.x = 48
 	tools.add_child(minimap_btn)
+	room_tag_btn = _make_btn("房号浮标:关", func():
+		set_room_tag_visible(not show_room_tag)
+		refresh()
+	)
+	tools.add_child(room_tag_btn)
+	map_all_btn = _make_btn("M图全开:开", func():
+		if main_ref.minimap != null:
+			main_ref.minimap.reveal_all_rooms = not bool(main_ref.minimap.get("reveal_all_rooms"))
+			main_ref.minimap._redraw()
+		refresh()
+	)
+	tools.add_child(map_all_btn)
 	tune_btn = _make_btn("手感调参", func():
 		tuning_mode = not tuning_mode
 		refresh()
@@ -290,6 +392,13 @@ func refresh() -> void:
 	cam_btn.text = ("%s(%s)" % [main_ref.CAMERA_OVERRIDE_LABELS[main_ref.camera_override_index], eff_cam]) if main_ref.camera_override_index == 0 else main_ref.CAMERA_OVERRIDE_LABELS[main_ref.camera_override_index]
 	crt_btn.text = main_ref.CRT_LABELS[main_ref.crt_index]
 	crt_btn.modulate = Color(0.68, 0.96, 0.85) if main_ref.crt_index > 0 else Color.WHITE
+	if room_tag_btn != null:
+		room_tag_btn.text = "房号浮标:开" if show_room_tag else "房号浮标:关"
+		room_tag_btn.modulate = Color(0.55, 0.92, 1.0) if show_room_tag else Color.WHITE
+	if map_all_btn != null and main_ref.minimap != null:
+		var all_map := bool(main_ref.minimap.get("reveal_all_rooms"))
+		map_all_btn.text = "M图全开:开" if all_map else "M图全开:迷雾"
+		map_all_btn.modulate = Color(0.68, 0.96, 0.85) if all_map else Color.WHITE
 	tune_btn.text = "返回选关" if tuning_mode else "手感调参"
 	tune_btn.modulate = Color(0.55, 0.92, 1.0) if tuning_mode else Color.WHITE
 

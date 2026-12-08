@@ -1,0 +1,32 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "鹈鹕首领",
+    "type": "PelicanBoss",
+    "class": "鹈鹕首领",
+    "x": 0,
+    "y": 0,
+    "width": 448,
+    "height": 224,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "pelican_badge"
+      },
+      {
+        "name": "fish_needed",
+        "type": "int",
+        "value": 3
+      },
+      {
+        "name": "water_y",
+        "type": "int",
+        "value": 0
+      }
+    ]
+  }
+}

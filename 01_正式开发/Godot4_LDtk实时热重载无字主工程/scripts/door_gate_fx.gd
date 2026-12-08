@@ -163,11 +163,115 @@ class GateArt extends Node2D:
 				Rect2(slot + Vector2(0, src_y), Vector2(16, src_height)), tint)
 
 
+class GateSlideVisual extends Node2D:
+	var target_gate: StaticBody2D
+	var art_node: Node2D
+	var _clip: Control
+	var box_size := Vector2(16, 48)
+	var open_t := 0.0
+	var horizontal := false
+
+	func setup(gate: StaticBody2D, art: Node2D, sz: Vector2) -> void:
+		target_gate = gate
+		art_node = art
+		box_size = sz
+		horizontal = sz.x > sz.y
+		position = gate.position
+		z_index = 2
+		_clip = Control.new()
+		_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_clip.clip_contents = true
+		_clip.position = -box_size * 0.5
+		_clip.size = box_size
+		add_child(_clip)
+		_clip.add_child(art)
+		snap_state()
+
+	func snap_state() -> void:
+		if not is_instance_valid(target_gate):
+			return
+		open_t = 0.0 if target_gate.visible else 1.0
+		_apply_anim()
+
+	func _process(dt: float) -> void:
+		if not is_instance_valid(target_gate) or not is_instance_valid(art_node):
+			return
+		var goal := 0.0 if target_gate.visible else 1.0
+		if absf(open_t - goal) <= 0.005:
+			if open_t != goal:
+				open_t = goal
+				_apply_anim()
+			return
+		var speed := 4.0 if goal > open_t else 6.8
+		open_t = move_toward(open_t, goal, dt * speed)
+		_apply_anim()
+
+	func _apply_anim() -> void:
+		if _clip == null:
+			return
+		var remain := clampf(1.0 - open_t, 0.0, 1.0)
+		_clip.visible = remain > 0.02
+		if not _clip.visible:
+			return
+		var eased := 1.0 - pow(1.0 - open_t, 2.0)
+		art_node.scale = Vector2.ONE
+		art_node.modulate.a = 1.0
+		if horizontal:
+			_clip.size = Vector2(maxf(1.0, roundf(box_size.x * remain)), box_size.y)
+			art_node.position = Vector2(box_size.x * 0.5 - roundf(box_size.x * eased), box_size.y * 0.5)
+		else:
+			_clip.size = Vector2(box_size.x, maxf(1.0, roundf(box_size.y * remain)))
+			art_node.position = Vector2(box_size.x * 0.5, box_size.y * 0.5 - roundf(box_size.y * eased))
+
+
 class BoneGateFX extends GateArt:
 	var _pockets: Array[Node2D] = []
+	var _badge_req := ""
+	var _pillar_tex: ImageTexture
 
-	func configure(sz: Vector2, is_momentary := false) -> void:
+	func configure(sz: Vector2, is_momentary := false, badge := "") -> void:
+		_badge_req = badge
 		_configure_slot(sz, MOMENTARY_GATE if is_momentary else BONE_GATE)
+
+	func _draw() -> void:
+		if _badge_req == "pelican":
+			_draw_pelican_pillar(self, Color.WHITE)
+		else:
+			draw_art(self, Color.WHITE)
+
+	func _draw_pelican_pillar(canvas: Node2D, tint: Color) -> void:
+		if _pillar_tex == null:
+			var w := 16
+			var h := 48
+			var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+			var out := Color("#070d19")
+			var st_d := Color("#233749")
+			var st_m := Color("#45657d")
+			var st_l := Color("#749eb8")
+			var crest := Color("#d89c32")
+			var crest_h := Color("#ffe98a")
+			for py in h:
+				for px in w:
+					var cap := py < 6 or py >= h - 6
+					var c := out
+					if px == 0 or px == w - 1 or py == 0 or py == h - 1:
+						c = out
+					elif cap:
+						c = st_l if py in [2, h - 5] else (st_m if px < w - 3 else st_d)
+					elif px <= 2 or px >= w - 3:
+						c = st_l if px <= 2 else st_d
+					elif px in [5, 10] and py % 4 == 0:
+						c = st_d
+					else:
+						c = st_m
+					img.set_pixel(px, py, c)
+			for py in range(19, 29):
+				for px in range(4, 12):
+					var d := Vector2(float(px) - 7.5, float(py) - 23.5).length()
+					if d <= 4.2:
+						img.set_pixel(px, py, out if d > 3.2 else (crest_h if py <= 23 else crest))
+			_pillar_tex = ImageTexture.create_from_image(img)
+		canvas.draw_texture_rect(_pillar_tex, Rect2(-box_size.x * 0.5, -box_size.y * 0.5, box_size.x, box_size.y), false, tint)
 
 	func bind_pocket(pocket: Node2D) -> void:
 		_pockets.append(pocket)

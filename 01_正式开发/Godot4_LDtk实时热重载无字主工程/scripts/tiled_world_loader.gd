@@ -17,7 +17,8 @@ const ENTITY_CLASSES := {
 	"滚动海胆": "RollingUrchin", "海胆（05适用）": "Act5WindUrchin", "海胆(05适用)": "Act5WindUrchin",
 	"暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
 	"设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
-	"钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor"
+	"钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor",
+	"玻璃墙": "GlassWall", "鹈鹕首领": "PelicanBoss"
 }
 
 # Retain parsed documents across polls, but fingerprint every reachable file once per poll.
@@ -289,6 +290,12 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props["reveal_strength"] = 1.0
 		if kind == "EchoMimic" and not props.has("shy_occlusion"):
 			props["shy_occlusion"] = false
+		if kind == "Gate" and not props.has("requires_badge"):
+			props["requires_badge"] = ""
+		if kind == "GlassWall" and not props.has("tint"):
+			props["tint"] = "#8be8ff"
+		if kind == "PelicanBoss":
+			props.merge({"channel": "pelican_badge", "fish_needed": 3, "water_y": 0})
 		if kind == "Crate" and not props.has("surface"):
 			props["surface"] = "hard_rough"
 		if kind == "Plate":

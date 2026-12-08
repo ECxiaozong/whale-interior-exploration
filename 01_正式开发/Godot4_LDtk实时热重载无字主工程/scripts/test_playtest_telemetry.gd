@@ -130,6 +130,8 @@ func exercise() -> void:
 	hero._set_health(2)
 	hero.position = fruit.position + Vector2.DOWN * hero.body_rect().size.y / 2
 	await ticks()
+	hero.try_eat_orange()
+	await ticks()
 	game.enter("A1_03")
 	hero.position = game.room.by_kind.Altar[0].get_node("Spawn").global_position
 	await ticks()

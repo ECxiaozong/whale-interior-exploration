@@ -10,6 +10,7 @@ var _main: Node
 var _snapshot := {}
 var _world_key := ""
 var _rooms := {}
+var _thumbs := {} # room id -> instance-owned ImageTexture (never static to avoid exit RID leaks)
 var _visited := {} # room id -> set of local screen coordinates
 var _altars := {}
 var _canvas: MapCanvas
@@ -17,6 +18,11 @@ var _hero: Node2D
 var _here := ""
 var _cell := Vector2i.ZERO
 var _pulse_in := 0.0
+var reveal_all_rooms := true
+var hovered_room := ""
+var user_zoom := 1.0
+var user_pan := Vector2.ZERO
+var _dragging := false
 
 func _init() -> void:
 	name = "WordlessMinimap"
@@ -59,9 +65,21 @@ func toggle() -> void:
 
 func set_open(open: bool) -> void:
 	visible = open
+	hovered_room = ""
+	_dragging = false
 	if open:
+		user_zoom = 1.0
+		user_pan = Vector2.ZERO
 		_sync()
+		if is_instance_valid(_canvas):
+			_canvas.compute_layout(self)
 		_redraw()
+	if is_instance_valid(_main) and _main.get("picker") != null:
+		_main.picker.update_room_tag()
+
+
+func _exit_tree() -> void:
+	_thumbs.clear()
 
 func is_open() -> bool:
 	return visible
@@ -127,11 +145,13 @@ static func _screen_at(pos: Vector2, grid: Vector2i) -> Vector2i:
 
 func _index_rooms(snapshot: Dictionary) -> void:
 	_rooms.clear()
+	_thumbs.clear()
 	for id: String in snapshot:
 		var room: Dictionary = snapshot[id]
 		var bounds := Rect2i(room.worldX, room.worldY, room.pxWid, room.pxHei)
 		var grid := Vector2i((Vector2(bounds.size) / Vector2(SCREEN)).ceil())
 		var act := int(Format.fields(room.get("fieldInstances")).get("act", room.get("act", 1)))
+		var act_idx := clampi(act, 1, 6) - 1
 		var doors := []
 		for group: Dictionary in room.get("layerInstances", []):
 			for entity: Dictionary in group.get("entityInstances", []):
@@ -142,7 +162,10 @@ func _index_rooms(snapshot: Dictionary) -> void:
 				doors.append({"target": fields.target_room, "side": fields.direction,
 					"pos": Vector2(bounds.position) + pos, "cell": _screen_at(pos, grid),
 					"size": Vector2(entity.width, entity.height)})
-		_rooms[id] = {"bounds": bounds, "grid": grid, "act": clampi(act, 1, 6) - 1, "doors": doors}
+		var tw := maxi(1, int(room.pxWid) / 16)
+		var th := maxi(1, int(room.pxHei) / 16)
+		_rooms[id] = {"bounds": bounds, "grid": grid, "act": act_idx, "doors": doors, "tiles": Vector2i(tw, th)}
+		_thumbs[id] = _build_room_thumb(room, act_idx, tw, th)
 	# A live edit may shrink a room or remove it entirely.
 	for id: String in _visited.keys():
 		var valid := Rect2i(Vector2i.ZERO, _rooms[id].grid) if _rooms.has(id) else Rect2i()
@@ -155,6 +178,142 @@ func _index_rooms(snapshot: Dictionary) -> void:
 		if not _rooms.has(id):
 			_altars.erase(id)
 
+
+func _build_room_thumb(room: Dictionary, act_idx: int, tw: int, th: int) -> ImageTexture:
+	var terrain := []
+	var fluids := []
+	var entities := []
+	for layer_data in room.get("layerInstances", []):
+		if not layer_data is Dictionary:
+			continue
+		match str(layer_data.get("__identifier", "")):
+			"Terrain":
+				terrain = layer_data.get("intGridCsv", [])
+			"Fluids":
+				fluids = layer_data.get("intGridCsv", [])
+			"Entities":
+				entities = layer_data.get("entityInstances", [])
+	var ink: Color = INK[act_idx]
+	var cavity := ink.darkened(0.82)
+	var deep_wall := ink.darkened(0.46)
+	var edge_wall := ink.lightened(0.24)
+	var img := Image.create(tw, th, false, Image.FORMAT_RGBA8)
+	var solid := PackedByteArray()
+	solid.resize(tw * th)
+	for i in range(mini(terrain.size(), tw * th)):
+		var tv := int(terrain[i])
+		solid[i] = 1 if tv in [1, 2, 3, 4, 6, 7] else 0
+	for y in th:
+		for x in tw:
+			var idx := y * tw + x
+			var tv := int(terrain[idx]) if idx < terrain.size() else 0
+			var fv := int(fluids[idx]) if idx < fluids.size() else 0
+			var col := cavity
+			if solid[idx] == 1:
+				if tv == 2:
+					col = Color("#e39d42")
+				elif tv == 4:
+					col = Color("#46cc7a")
+				else:
+					var exposed := (x > 0 and solid[idx - 1] == 0) or (x + 1 < tw and solid[idx + 1] == 0) \
+						or (y > 0 and solid[idx - tw] == 0) or (y + 1 < th and solid[idx + tw] == 0)
+					col = edge_wall if exposed else deep_wall
+			elif tv == 5:
+				col = Color("#c8e2d8")
+			elif fv == 1:
+				col = Color("#2368b8")
+			elif fv == 2:
+				col = Color("#86d132")
+			elif fv in [3, 4, 5]:
+				col = cavity.lerp(Color("#69dcff"), 0.35)
+			elif fv == 6:
+				col = Color("#9c72e8")
+			img.set_pixel(x, y, col)
+	for e in entities:
+		if not e is Dictionary:
+			continue
+		var kind := str(e.get("__identifier", ""))
+		var px: Array = e.get("px", [0, 0])
+		var tx := clampi(int(float(px[0]) / 16.0), 0, tw - 1)
+		var ty := clampi(int(float(px[1]) / 16.0), 0, th - 1)
+		if kind == "Spike":
+			img.set_pixel(tx, ty, Color("#e64d5c"))
+		elif kind == "SpecialOrange":
+			img.set_pixel(tx, ty, Color("#ffd257"))
+		elif kind == "Altar":
+			img.set_pixel(tx, ty, Color("#f7f2dc"))
+		elif kind in ["Gate", "KeyDoor", "HoldoutGate", "ShyGate"]:
+			img.set_pixel(tx, ty, Color("#ff9955"))
+		elif kind == "PelicanBoss":
+			for dy in range(2):
+				for dx in range(-1, 2):
+					var bx := clampi(tx + dx, 0, tw - 1)
+					var by := clampi(ty + dy, 0, th - 1)
+					img.set_pixel(bx, by, Color("#ff6b35"))
+	return ImageTexture.create_from_image(img)
+
+
+func room_at_point(pt: Vector2) -> String:
+	if not is_instance_valid(_canvas):
+		return ""
+	_canvas.compute_layout(self)
+	if _canvas.last_chart.has_area() and not _canvas.last_chart.has_point(pt):
+		return ""
+	var candidates := _rooms.keys() if reveal_all_rooms else _visited.keys()
+	for id: String in candidates:
+		if not _rooms.has(id):
+			continue
+		if _canvas.project(_rooms[id].bounds).grow(1.5).has_point(pt):
+			return id
+	return ""
+
+
+func warp_to_room(rid: String) -> bool:
+	if rid.is_empty() or not _rooms.has(rid) or not is_instance_valid(_main):
+		return false
+	set_open(false)
+	_main.enter(rid)
+	return true
+
+
+func handle_mouse_input(event: InputEvent) -> bool:
+	if not visible or not is_instance_valid(_canvas):
+		return false
+	if event is InputEventMouseMotion:
+		var m := event as InputEventMouseMotion
+		if _dragging:
+			user_pan += m.relative
+			_redraw()
+			return true
+		var next_hover := room_at_point(m.position)
+		if next_hover != hovered_room:
+			hovered_room = next_hover
+			_redraw()
+			if is_instance_valid(_main) and _main.get("picker") != null:
+				_main.picker.update_room_tag()
+		return true
+	if event is InputEventMouseButton:
+		var b := event as InputEventMouseButton
+		if b.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and b.pressed:
+			var factor := 1.18 if b.button_index == MOUSE_BUTTON_WHEEL_UP else (1.0 / 1.18)
+			var next_zoom := clampf(user_zoom * factor, 0.75, 5.0)
+			if not is_zero_approx(next_zoom - user_zoom):
+				_canvas.compute_layout(self)
+				var center := _canvas.last_chart.get_center()
+				var rel := b.position - center
+				user_pan = rel - (rel - user_pan) * (next_zoom / user_zoom)
+				user_zoom = next_zoom
+				_redraw()
+			return true
+		if b.button_index in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+			_dragging = b.pressed
+			return true
+		if b.button_index == MOUSE_BUTTON_LEFT and b.pressed:
+			var target := room_at_point(b.position)
+			if not target.is_empty():
+				return warp_to_room(target)
+	return true
+
 func _silhouettes() -> Dictionary:
 	var ghosts := {}
 	for id: String in _visited:
@@ -166,54 +325,83 @@ func _silhouettes() -> Dictionary:
 class MapCanvas extends Control:
 	var zoom := 1.0
 	var origin := Vector2.ZERO
+	var last_frame := Rect2()
+	var last_chart := Rect2()
 
 	func project(rect: Rect2i) -> Rect2:
 		var start := (origin + Vector2(rect.position) * zoom).round()
 		var end := (origin + Vector2(rect.end) * zoom).round()
 		return Rect2(start, (end - start).max(Vector2.ONE))
 
+	func compute_layout(map) -> Rect2:
+		var extent := (size * Vector2(0.90, 0.68)).floor()
+		if extent.x < 72 or extent.y < 56:
+			last_frame = Rect2()
+			last_chart = Rect2()
+			return Rect2()
+		last_frame = Rect2(Vector2(floorf((size.x - extent.x) * 0.5), floorf(size.y * 0.085)), extent)
+		last_chart = last_frame.grow(-10)
+		last_chart.size.y -= 8
+		var bounds := Rect2i()
+		var ids: Array = map._rooms.keys() if map.reveal_all_rooms else (map._visited.keys() + map._silhouettes().keys())
+		for id in ids:
+			if not map._rooms.has(id):
+				continue
+			var room_rect: Rect2i = map._rooms[id].bounds
+			bounds = bounds.merge(room_rect) if bounds.has_area() else room_rect
+		if bounds.has_area():
+			var base_zoom := minf(last_chart.size.x / bounds.size.x, last_chart.size.y / bounds.size.y)
+			zoom = base_zoom * map.user_zoom
+			origin = last_chart.get_center() - (Vector2(bounds.position) + Vector2(bounds.size) * 0.5) * zoom + map.user_pan
+		return last_frame
+
 	func _draw() -> void:
 		var map = get_parent()
-		var extent := (size * Vector2(0.82, 0.57)).floor()
-		if extent.x < 72 or extent.y < 56:
+		var frame := compute_layout(map)
+		if not frame.has_area():
 			return
-		var frame := Rect2(Vector2(floorf((size.x - extent.x) * 0.5), floorf(size.y * 0.12)), extent)
 		draw_rect(frame, Color("#06121def"))
-		outline(frame, Color("#549caa"))
-		outline(frame.grow(-3), Color("#305e73"))
-		var chart := frame.grow(-12)
-		chart.size.y -= 8
+		var chart := last_chart
 		for y in range(int(chart.position.y), int(chart.end.y), 8):
 			for x in range(int(chart.position.x), int(chart.end.x), 8):
 				draw_rect(Rect2(x, y, 1, 1), Color("#193543"))
 		var ghosts: Dictionary = map._silhouettes()
 		var cells_by_room: Dictionary = map._visited
-		var bounds := Rect2i()
-		for id: String in cells_by_room.keys() + ghosts.keys():
-			var room_rect: Rect2i = map._rooms[id].bounds
-			bounds = bounds.merge(room_rect) if bounds.has_area() else room_rect
-		if bounds.has_area():
-			zoom = minf(chart.size.x / bounds.size.x, chart.size.y / bounds.size.y)
-			origin = chart.get_center() - (Vector2(bounds.position) + Vector2(bounds.size) * 0.5) * zoom
-			for id: String in ghosts:
-				outline(project(map._rooms[id].bounds), Color("#294451"))
+		if not map._rooms.is_empty():
+			if map.reveal_all_rooms:
+				for id: String in map._rooms:
+					draw_full_room_dim(map._rooms[id], map._thumbs.get(id))
+			else:
+				for id: String in ghosts:
+					clipped_outline(project(map._rooms[id].bounds), Color("#294451"))
 			for id: String in cells_by_room:
-				draw_room(map._rooms[id], cells_by_room[id])
+				draw_room(map._rooms[id], cells_by_room[id], map._thumbs.get(id))
+			if not map.hovered_room.is_empty() and map._rooms.has(map.hovered_room):
+				var hr := project(map._rooms[map.hovered_room].bounds)
+				clipped_outline(hr.grow(1.0), Color("#fff3a1"))
+				clipped_outline(hr, Color("#ffd166"))
 			var pulse := (1.0 + sin(Time.get_ticks_msec() * 0.005)) * 0.5
 			for id: String in cells_by_room:
 				var cells: Dictionary = cells_by_room[id]
 				var cell: Vector2i = cells.keys()[0]
 				var marker := cell_rect(map._rooms[id].bounds, cell)
 				if map._altars.has(id):
-					diamond((marker.position + marker.size * Vector2(0.26, 0.5)).round(), 2, Color("#f4efdb"))
+					var apt := (marker.position + marker.size * Vector2(0.26, 0.5)).round()
+					if chart.has_point(apt):
+						diamond(apt, 2, Color("#f4efdb"))
 				if is_instance_valid(map._main) and id == map._main.checkpoint_room:
 					var pt := (marker.position + marker.size * Vector2(0.74, 0.5)).round()
-					diamond(pt, 3 + roundi(pulse), Color("#76eddd", 0.25 + 0.35 * pulse), true)
-					diamond(pt, 1, Color("#d4fff2"))
-			if cells_by_room.has(map._here) and cells_by_room[map._here].has(map._cell):
-				var pt := cell_rect(map._rooms[map._here].bounds, map._cell).get_center().floor()
-				draw_rect(Rect2(pt - Vector2(2, 2), Vector2(5, 5)), Color("#8ce3ce", 0.4 + 0.5 * pulse))
-				draw_rect(Rect2(pt - Vector2.ONE, Vector2(3, 3)), Color("#fff7df"))
+					if chart.has_point(pt):
+						diamond(pt, 3 + roundi(pulse), Color("#76eddd", 0.25 + 0.35 * pulse), true)
+						diamond(pt, 1, Color("#d4fff2"))
+			if cells_by_room.has(map._here) and is_instance_valid(map._hero):
+				var hpos: Vector2 = Vector2(map._rooms[map._here].bounds.position) + map._hero.position
+				var pt: Vector2 = (origin + hpos * zoom).floor()
+				if chart.has_point(pt):
+					draw_rect(Rect2(pt - Vector2(2, 2), Vector2(5, 5)), Color("#8ce3ce", 0.4 + 0.5 * pulse))
+					draw_rect(Rect2(pt - Vector2.ONE, Vector2(3, 3)), Color("#fff7df"))
+		outline(frame, Color("#549caa"))
+		outline(frame.grow(-3), Color("#305e73"))
 		draw_progress(frame, map._rooms, cells_by_room)
 		draw_special_shelf(frame, map._main)
 
@@ -226,25 +414,56 @@ class MapCanvas extends Control:
 		draw_rect(Rect2(rect.position, Vector2(1, rect.size.y)), color)
 		draw_rect(Rect2(rect.end - Vector2(1, rect.size.y), Vector2(1, rect.size.y)), color)
 
-	func draw_room(room: Dictionary, cells: Dictionary) -> void:
+	func clipped_outline(rect: Rect2, color: Color) -> void:
+		var clipped := rect.intersection(last_chart)
+		if not clipped.has_area():
+			return
+		if absf(clipped.position.y - rect.position.y) < 0.5:
+			draw_rect(Rect2(clipped.position, Vector2(clipped.size.x, 1)), color)
+		if absf(clipped.end.y - rect.end.y) < 0.5:
+			draw_rect(Rect2(Vector2(clipped.position.x, clipped.end.y - 1), Vector2(clipped.size.x, 1)), color)
+		if absf(clipped.position.x - rect.position.x) < 0.5:
+			draw_rect(Rect2(clipped.position, Vector2(1, clipped.size.y)), color)
+		if absf(clipped.end.x - rect.end.x) < 0.5:
+			draw_rect(Rect2(Vector2(clipped.end.x - 1, clipped.position.y), Vector2(1, clipped.size.y)), color)
+
+	func draw_thumb_clipped(thumb: Texture2D, dst: Rect2, src: Rect2, tint: Color) -> void:
+		if thumb == null or not dst.has_area():
+			return
+		var clipped := dst.intersection(last_chart)
+		if not clipped.has_area():
+			return
+		var rx := (clipped.position.x - dst.position.x) / dst.size.x
+		var ry := (clipped.position.y - dst.position.y) / dst.size.y
+		var rw := clipped.size.x / dst.size.x
+		var rh := clipped.size.y / dst.size.y
+		var sub_src := Rect2(src.position.x + rx * src.size.x, src.position.y + ry * src.size.y, rw * src.size.x, rh * src.size.y)
+		draw_texture_rect_region(thumb, clipped, sub_src, tint)
+
+	func draw_full_room_dim(room: Dictionary, thumb: Texture2D) -> void:
+		var rect := project(room.bounds)
+		if not rect.intersects(last_chart):
+			return
+		var ink: Color = INK[room.act]
+		if thumb != null:
+			draw_thumb_clipped(thumb, rect, Rect2(Vector2.ZERO, Vector2(room.tiles)), Color(0.68, 0.76, 0.86, 0.55))
+		else:
+			draw_rect(rect.intersection(last_chart), ink.darkened(0.82))
+		clipped_outline(rect, ink.darkened(0.45))
+
+	func draw_room(room: Dictionary, cells: Dictionary, thumb: Texture2D = null) -> void:
 		var ink: Color = INK[room.act]
 		var fill := ink.darkened(0.71)
 		for cell: Vector2i in cells:
 			var rect := cell_rect(room.bounds, cell)
-			draw_rect(rect, fill)
-			outline(rect, ink)
-			# Retain only a faint grid line where both sides of a screen seam are lit.
-			for offset: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
-				if cells.has(cell + offset):
-					var along_x := offset.y != 0
-					var start := rect.position
-					if offset.x > 0:
-						start.x = rect.end.x - 1
-					if offset.y > 0:
-						start.y = rect.end.y - 1
-					var span := Vector2(rect.size.x - 2, 1) if along_x else Vector2(1, rect.size.y - 2)
-					if span.x > 0 and span.y > 0:
-						draw_rect(Rect2(start + (Vector2.RIGHT if along_x else Vector2.DOWN), span), fill.lightened(0.08))
+			if not rect.intersects(last_chart):
+				continue
+			if thumb != null:
+				var cell_tiles := Rect2(Vector2(cell * Vector2i(32, 18)), Vector2(mini(32, room.tiles.x - cell.x * 32), mini(18, room.tiles.y - cell.y * 18)))
+				draw_thumb_clipped(thumb, rect, cell_tiles, Color.WHITE)
+			else:
+				draw_rect(rect.intersection(last_chart), fill)
+			clipped_outline(rect, ink)
 		for door: Dictionary in room.doors:
 			if not cells.has(door.cell):
 				continue
@@ -259,7 +478,7 @@ class MapCanvas extends Control:
 			else:
 				var y := rect.position.y if door.side == "up" else rect.end.y - 1
 				gap = Rect2(pt.x - floorf(width / 2), y, width, 1)
-			gap = gap.intersection(rect)
+			gap = gap.intersection(rect).intersection(last_chart)
 			if gap.has_area():
 				draw_rect(gap, fill)
 

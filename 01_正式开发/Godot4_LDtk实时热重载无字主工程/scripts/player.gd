@@ -128,6 +128,10 @@ var _shot_buffer := 0.0
 var _buffered_aim := Vector2.ZERO
 var _peak_fall_vy := 0.0
 var _prev_walk_x := 0
+var _drop_through_left := 0.0
+var _drop_platforms: Array[PhysicsBody2D] = []
+var _nearby_orange: Area2D
+var _e_was_down := false
 
 class AimReticle extends Node2D:
 	var dir := Vector2.ZERO
@@ -282,6 +286,10 @@ func _physics_process(dt: float) -> void:
 	_release_left = maxf(0.0, _release_left - dt)
 	_invulnerable = maxf(0.0, _invulnerable - dt)
 	_air_hang_left = maxf(0.0, _air_hang_left - dt)
+	if _drop_through_left > 0.0:
+		_drop_through_left = maxf(0.0, _drop_through_left - dt)
+		if _drop_through_left <= 0.0:
+			_clear_drop_exceptions()
 	if _toggle_requested and puffer_unlocked:
 		_try_toggle()
 	var move_v := _read_move_vec()
@@ -352,8 +360,6 @@ func _physics_process(dt: float) -> void:
 		_pose(&"landing", 0.11 if heavy_land else 0.08)
 		_squash = Vector2(1.34, 0.70) if heavy_land else Vector2(1.20, 0.82)
 		_spawn_dust(global_position, 8 if heavy_land else 4, water != null)
-		if heavy_land:
-			_kick_cam(-up_direction, 1.8)
 		_peak_fall_vy = 0.0
 	if is_on_floor() and x != 0 and foot_clock <= 0.0:
 		var floor_hit := _ray(-up_direction, 0.15)
@@ -366,6 +372,7 @@ func _physics_process(dt: float) -> void:
 		stable_frames = 0
 	else:
 		_record_safe_floor()
+	_poll_orange_interact()
 	_update_visual()
 
 func _clear_input() -> void:
@@ -391,9 +398,10 @@ func set_gravity_sign(value: float) -> void:
 func _set_size(puff: bool) -> void:
 	inflated = puff
 	var side := _size_tiles() * tile
-	var width := (side - 0.004 * tile) if puff else (side * 0.82)
-	_shape.size = Vector2(width, side - 0.004 * tile)
-	_shape_node.position = up_direction * (side * 0.5)
+	var width := (side - 0.004 * tile) if puff else (side * 0.80)
+	var height := (side - 0.004 * tile) if puff else (side - 0.15 * tile)
+	_shape.size = Vector2(width, height)
+	_shape_node.position = up_direction * (height * 0.5)
 	_update_visual()
 
 func _try_toggle() -> void:
@@ -659,6 +667,11 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 				_transport_vx = cur_pulse_vx
 		# The existing jump curve operates in the direction of gravity. Move in world space afterward.
 		var fall_vy := velocity.y * gravity_sign
+		if jump and coyote > 0.0 and y > 0 and not inflated and not wet and _try_start_drop_through():
+			coyote = 0.0
+			buffer = 0.0
+			jump = false
+			fall_vy = maxf(fall_vy, 2.8 * tile)
 		if jump and coyote > 0.0 and not (wet and inflated):
 			coyote = 0.0
 			buffer = 0.0
@@ -712,10 +725,22 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			velocity.y = wind.y * tile
 	in_wind = wind != Vector2.ZERO
 	var requested_vx := velocity.x
+	var pre_vy := velocity.y
+	var was_rising := (velocity.y * gravity_sign) < -2.0 * tile and not inflated and _surface_dir == Vector2.ZERO
 	if _carry_box != null:
 		_move_with_box(_carry_box)
 	else:
+		if x != 0 and not inflated and _surface_dir == Vector2.ZERO and _drop_through_left <= 0.0:
+			_try_squeeze_nudge(x, requested_vx * dt)
 		move_and_slide()
+		if was_rising and is_on_ceiling():
+			if not _try_head_corner_correction(x, pre_vy):
+				_normal_jump_rising = false
+				_shrimp_rising = false
+				velocity.y = maxf(velocity.y * gravity_sign, 0.0) * gravity_sign
+				_squash = Vector2(1.22, 0.78)
+				_spawn_dust(_center() + up_direction * (_shape.size.y * 0.5), 3, wet)
+				sound("hippo_land", 0.65)
 		if ground_dash and requested_vx * _recoil_total_px > 0.0:
 			_cross_level_lip(before.x + requested_vx * dt, requested_vx, dt)
 		if _grip != null and _grip.is_in_group("loose_plug"):
@@ -735,12 +760,23 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	if wet and inflated and _float_volume == water:
 		var top := _waterline(water)
 		if before.y >= top - EPS and global_position.y <= top and velocity.y < 0.0:
-			var height := minf(float(cfg.water.surface_height_cap_tiles), _float_depth * float(cfg.water.exit_height_per_depth))
-			sound("puffer_water_breach")
-			FX.play(room_root, &"water_breach_spray", Vector2(position.x, top))
 			global_position.y = top
-			velocity.y = -_launch_speed(height, dt) * tile if height > 0.0 else 0.0
+			if _float_depth >= 0.45:
+				var height := minf(float(cfg.water.surface_height_cap_tiles), _float_depth * float(cfg.water.exit_height_per_depth))
+				sound("puffer_water_breach")
+				FX.play(room_root, &"water_breach_spray", Vector2(position.x, top))
+				velocity.y = -_launch_speed(height, dt) * tile if height > 0.0 else 0.0
+			else:
+				velocity.y = 0.0
 			_float_volume = null
+	elif wet and not inflated and velocity.y * gravity_sign < 0.0:
+		var top := _waterline(water)
+		if before.y >= top - 4.0 and global_position.y <= top + 4.0:
+			# 出水跃起只给刚好跃上 1~1.5 格池沿的顺滑推力，绝不超过平地正常跳高度。
+			var breach := -float(cfg.movement.jump_speed) * tile * 0.78 * gravity_sign
+			velocity.y = minf(velocity.y, breach) if (gravity_sign > 0.0 and velocity.y > breach) else breach
+			FX.play(room_root, &"water_breach_spray", Vector2(position.x, top))
+			sound("puffer_water_breach", -4.0)
 	if is_on_floor():
 		air_shot_ready = true
 
@@ -919,15 +955,11 @@ func _process_areas() -> bool:
 				_hurt(2, "electric_jelly", false)
 			return true
 	var altar: Area2D
+	_nearby_orange = null
 	for hit in contacts:
 		var area := hit.collider as Area2D
-		if area.is_in_group("orange") and area.visible and half_hearts < health_limit:
-			area.hide()
-			area.collision_layer = 0
-			_change_health(half_hearts + 1, "orange")
-			sound("hippo_eat_orange")
-			_pose(&"eat_orange", 0.55)
-			orange_taken.emit(area)
+		if area.is_in_group("orange") and area.visible and area.collision_layer != 0:
+			_nearby_orange = area
 		if area.is_in_group("special_orange") and area.visible and area.collision_layer != 0:
 			area.collision_layer = 0
 			_change_health(health_limit, "special_orange")
@@ -936,6 +968,8 @@ func _process_areas() -> bool:
 			special_orange_taken.emit(area)
 		if area.is_in_group("altar"):
 			altar = area
+	if _nearby_orange == null:
+		_nearby_orange = _closest_nearby_orange()
 	# 先结算同一帧接触的所有橘子，再统一提交祭坛存档。
 	if altar != null and altar != _inside_altar:
 		var marker := altar.get_node_or_null("Spawn") as Marker2D
@@ -1067,6 +1101,8 @@ func _respawn_at(feet: Vector2) -> void:
 	_float_volume = null
 	_inside_altar = null
 	_inside_acid = false
+	_nearby_orange = null
+	_clear_drop_exceptions()
 	_pulse_left = 0
 	_pulse_total = 0
 	_recoil_total_px = 0.0
@@ -1203,6 +1239,8 @@ func clear_room_contacts() -> void:
 	_float_volume = null
 	_inside_altar = null
 	_inside_acid = false
+	_nearby_orange = null
+	_clear_drop_exceptions()
 	_surface_dir = Vector2.ZERO
 	last_cling = Vector2.ZERO
 	in_wind = false
@@ -1351,3 +1389,116 @@ func _spawn_dust(world_pos: Vector2, count: int, wet: bool) -> void:
 	p.color = Color(0.58, 0.88, 1.0, 0.78) if wet else Color(0.86, 0.88, 0.92, 0.65)
 	room_root.add_child(p)
 	p.finished.connect(p.queue_free)
+
+func _clear_drop_exceptions() -> void:
+	for body in _drop_platforms:
+		if is_instance_valid(body):
+			remove_collision_exception_with(body)
+	_drop_platforms.clear()
+	_drop_through_left = 0.0
+
+func _try_start_drop_through() -> bool:
+	if not is_on_floor() or _surface_dir != Vector2.ZERO:
+		return false
+	var platforms: Array[PhysicsBody2D] = []
+	for i in get_slide_collision_count():
+		var col := get_slide_collision(i)
+		if col.get_normal().dot(up_direction) <= 0.7:
+			continue
+		var body := col.get_collider() as PhysicsBody2D
+		if body == null or not body.is_in_group("one_way"):
+			return false
+		if not platforms.has(body):
+			platforms.append(body)
+	if platforms.is_empty():
+		return false
+	for body in platforms:
+		add_collision_exception_with(body)
+		_drop_platforms.append(body)
+	_drop_through_left = 0.16
+	global_position += -up_direction * 1.5
+	return true
+
+func _try_head_corner_correction(x_dir: int, pre_vy: float) -> bool:
+	var dirs: Array = [x_dir, -x_dir] if x_dir != 0 else [1, -1]
+	for dist in range(1, 6):
+		for d in dirs:
+			var shift := Vector2(d * dist, 0.0)
+			if test_move(global_transform, shift):
+				continue
+			if not test_move(global_transform.translated(shift), up_direction * 4.0):
+				global_position += shift
+				velocity.y = pre_vy
+				return true
+	return false
+
+func _try_squeeze_nudge(x_dir: int, dx: float) -> void:
+	if absf(velocity.y) > 16.0 * tile:
+		return
+	var step := Vector2(clampf(dx, -2.5, 2.5), 0.0)
+	if absf(step.x) < 0.25:
+		step.x = float(x_dir) * 1.5
+	if not test_move(global_transform, step):
+		return
+	var offsets := [1.0, -1.0, 2.0, -2.0] if is_on_floor() else [-1.0, 1.0, -2.0, 2.0, -3.0, 3.0, -4.0, 4.0, -5.0, 5.0, -6.0, 6.0]
+	for off in offsets:
+		var v := Vector2(0.0, off)
+		if test_move(global_transform, v):
+			continue
+		var shifted := global_transform.translated(v)
+		if test_move(shifted, step):
+			continue
+		var has_ceil := test_move(shifted.translated(step), up_direction * 5.0)
+		var is_tunnel_slot := has_ceil and test_move(shifted.translated(step), -up_direction * 5.0)
+		# 仅在水平前方是低顶窄口/1格隧道时才做 3~6px 对齐吸附，绝不在露天空地白送跳高。
+		if absf(off) > 2.0:
+			if not has_ceil:
+				continue
+		elif not is_on_floor() and not has_ceil:
+			continue
+		if absf(velocity.y) > 2.5 * tile and not is_tunnel_slot and not has_ceil:
+			continue
+		global_position += v
+		if is_tunnel_slot or has_ceil:
+			velocity.y = clampf(velocity.y, -2.0 * tile, 2.0 * tile)
+		return
+
+func _closest_nearby_orange() -> Area2D:
+	if room_root == null or not ("by_kind" in room_root):
+		return null
+	var center := _center()
+	var best: Area2D = null
+	var best_d := 22.0
+	for item in room_root.by_kind.get("Orange", []):
+		var area := item as Area2D
+		if area != null and area.visible and area.collision_layer != 0:
+			var d := area.global_position.distance_to(center)
+			if d <= best_d:
+				best_d = d
+				best = area
+	return best
+
+func nearby_orange() -> Area2D:
+	return _nearby_orange if is_instance_valid(_nearby_orange) and _nearby_orange.visible else null
+
+func try_eat_orange() -> bool:
+	var target := nearby_orange()
+	if target == null:
+		return false
+	target.hide()
+	target.collision_layer = 0
+	if half_hearts < health_limit:
+		_change_health(half_hearts + 1, "orange")
+	else:
+		observed.emit("orange_eaten_full", {})
+	sound("hippo_eat_orange")
+	_pose(&"eat_orange", 0.55)
+	orange_taken.emit(target)
+	_nearby_orange = null
+	return true
+
+func _poll_orange_interact() -> void:
+	var e_down := Input.is_physical_key_pressed(KEY_E)
+	if e_down and not _e_was_down:
+		try_eat_orange()
+	_e_was_down = e_down
