@@ -618,7 +618,7 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	var ground_dash := gravity_sign > 0.0 and _pulse_left > 0 and is_finite(_ground_recoil_y) and not wet and not inflated and _surface_dir == Vector2.ZERO
 	if _surface_dir != Vector2.ZERO:
 		_transport_vx = 0.0
-		var tangent := Vector2(x, 0) if _surface_dir == Vector2.UP else Vector2(0, y)
+		var tangent := Vector2(x, 0) if _surface_dir == up_direction else Vector2(0, y)
 		if tangent != Vector2.ZERO and foot_clock <= 0.0:
 			sound("octo_suction_climb")
 			foot_clock = 0.35
@@ -1123,8 +1123,8 @@ func _update_visual() -> void:
 	if _visual == null:
 		return
 	var inverted := gravity_sign < 0.0
-	var ceiling := not inverted and _surface_dir == Vector2.UP
-	_visual.position = Vector2.UP * _shape.size.y if ceiling else Vector2.ZERO
+	var ceiling := _surface_dir == up_direction
+	_visual.position = up_direction * _shape.size.y if ceiling else Vector2.ZERO
 	_visual.scale = Vector2(_squash.x, _squash.y * (-1.0 if ceiling else 1.0))
 	if _aura_sprite != null:
 		var breath := 0.95 + 0.05 * sin(float(Time.get_ticks_msec()) * 0.004)
@@ -1168,7 +1168,8 @@ func _update_visual() -> void:
 			anim = &"pull_box"
 		elif _surface_dir != Vector2.ZERO:
 			anim = &"wall_cling_climb"
-			facing = int(signf(_surface_dir.x))
+			if not is_zero_approx(_surface_dir.x):
+				facing = int(signf(_surface_dir.x))
 		else:
 			anim = &"hat_pop" if pose_time > 0 and pose == &"hat_pop" else &"hat_idle"
 	elif moving_crate:
@@ -1180,6 +1181,8 @@ func _update_visual() -> void:
 		anim = &"walk"
 	$Visual/Hat.visible = ceiling
 	if ceiling:
+		$Visual/Hat.position.y = 13.0 if inverted else -13.0
+		$Visual/Hat.flip_v = inverted
 		$Visual/Hat.play(&"hat_overlay")
 	body_sprite.sprite_frames = sheet
 	body_sprite.offset = Vector2(-24, -47) if sheet == PUFFER else Vector2(-16, -31)

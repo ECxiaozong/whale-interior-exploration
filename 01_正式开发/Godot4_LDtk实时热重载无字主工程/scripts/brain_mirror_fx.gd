@@ -5,10 +5,13 @@ const Format := preload("res://scripts/world_room_format.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
 const CRATE_ONLY_LAYER := 1 << 6 # Outside the player mask; boxes still rest on either face.
+const OVERLAP_MARGIN := 0.25
 const AXIS_COLOR := Color("#ed566a")
 const SHADE_COLOR := Color("#04030e")
 const SHADE_ALPHA := 0.48
 const BRIGHT_COLOR := Color(0.14, 0.13, 0.28, 1.0)
+const SOLID_KINDS := ["Gate", "KeyDoor", "ToggleBlock", "ShyGate", "HeavyAnchor", "LoosePlug", "AcidRaft", "Act2Platform", "Act2PhaseBlock"]
+const PICKUP_OR_HAZARD_KINDS := ["Orange", "SpecialOrange", "ElectricJelly", "RollingUrchin", "AeroBubble"]
 
 class BrightVeil extends Node2D:
 	var owner_mirror: Node2D
@@ -105,6 +108,7 @@ var levers: Array[FlipLever] = []
 var _bright_veil: BrightVeil
 var shade_side := 1.0
 var _flip_frame := -1
+var _blocked_flash := 0.0
 
 static func enabled(settings: Dictionary, switches: Array) -> bool:
 	return int(settings.get("mirror_y", -1)) >= 0 and (settings.get("brain_mirror", false)
@@ -193,29 +197,102 @@ func _sync_crate_side(box: CharacterBody2D) -> void:
 		# Gravity changes with the side. Preserve the box's actual vertical momentum.
 		player._box_fall[box] = -float(player._box_fall.get(box, 0.0))
 
+func attached_crate() -> CharacterBody2D:
+	if not player._hat:
+		return null
+	if is_instance_valid(player._carry_box) and player._carry_box.get_meta("kind", "") == "Crate":
+		return player._carry_box
+	if is_instance_valid(player._grip) and player._grip is CharacterBody2D and player._grip.get_meta("kind", "") == "Crate":
+		return player._grip as CharacterBody2D
+	return null
+
+func _target_hero_rect(target_sign: float) -> Rect2:
+	var new_feet := reflect(player.position)
+	var hs: Vector2 = player.body_rect().size
+	var top_y := new_feet.y - hs.y if target_sign > 0.0 else new_feet.y
+	return Rect2(new_feet.x - hs.x * 0.5, top_y, hs.x, hs.y)
+
+func _target_crate_rect(box: CharacterBody2D) -> Rect2:
+	var bs: Vector2 = room._box_bounds(box).size
+	return Rect2(reflect(box.position) - bs * 0.5, bs)
+
+func is_blocked(target_rect: Rect2, target_sign: float, ignore_crate: CharacterBody2D = null) -> bool:
+	var test := target_rect.grow(-OVERLAP_MARGIN)
+	if not Rect2(0.0, 0.0, room.level.pxWid, room.level.pxHei).encloses(test):
+		return true
+	for wall: Rect2 in room.grid.solids:
+		if wall.intersects(test):
+			return true
+	for pair in bridges:
+		var c := pair.body(target_sign).position
+		if Rect2(c - pair.size * 0.5, pair.size).intersects(test):
+			return true
+	for kind in ["Crate", "Salt"]:
+		for node in room.by_kind.get(kind, []):
+			if node != ignore_crate and node.visible and room._box_bounds(node).intersects(test):
+				return true
+	for kind in SOLID_KINDS:
+		for node in room.by_kind.get(kind, []):
+			if node.visible and node.collision_layer != 0:
+				var sz: Vector2 = node.get_meta("size")
+				if Rect2(node.position - sz * 0.5, sz).intersects(test):
+					return true
+	for node in room.by_kind.get("KeyChest", []):
+		if node.visible:
+			var sz: Vector2 = node.get_meta("size")
+			if Rect2(node.position - sz * 0.5, sz).intersects(test):
+				return true
+	for node in room.by_kind.get("Spike", []):
+		if node.visible:
+			var sz: Vector2 = node.get_meta("size")
+			var dir := str(node.get_meta("fields").get("direction", "up"))
+			var hb: Dictionary = room.spike_hitbox(sz, dir)
+			if Rect2(node.position + Vector2(hb.offset) - Vector2(hb.size) * 0.5, Vector2(hb.size)).intersects(test):
+				return true
+	for kind in PICKUP_OR_HAZARD_KINDS:
+		for node in room.by_kind.get(kind, []):
+			if node.visible and (not (node is CollisionObject2D) or node.collision_layer != 0):
+				var sz: Vector2 = node.get_meta("size")
+				if Rect2(node.position - sz * 0.5, sz).intersects(test):
+					return true
+	return false
+
 func flip() -> bool:
 	var frame := Engine.get_physics_frames()
 	if room.exiting or not player.is_on_floor() or _flip_frame == frame:
 		return false
-	_flip_frame = frame
 	var sign_y: float = -player.gravity_sign
+	var held_crate := attached_crate()
+	if is_blocked(_target_hero_rect(sign_y), sign_y, held_crate):
+		_blocked_flash = 0.26
+		player.sound("shrimp_shoot_soft_muffled", -1.0)
+		queue_redraw()
+		return false
+	if held_crate != null and is_blocked(_target_crate_rect(held_crate), sign_y, held_crate):
+		_blocked_flash = 0.26
+		player.sound("shrimp_shoot_soft_muffled", -1.0)
+		queue_redraw()
+		return false
+	_flip_frame = frame
 	player.position = reflect(player.position)
 	player.reset_physics_interpolation()
 	player.velocity.y = -player.velocity.y
 	player.coyote = 0.0
 	player.buffer = 0.0
 	player._surface_dir = Vector2.ZERO
-	player._grip = null
-	player._carry_box = null
-	for box in room.by_kind.get("Crate", []):
-		_sync_crate_side(box)
-		box.position = reflect(box.position)
-		box.reset_physics_interpolation()
-		box.velocity.y = -box.velocity.y
-		set_crate_side(box, -float(box.get_meta("gravity_sign")))
-		box.set_meta("last_safe", box.position)
-		player._box_fall[box] = 0.0
-		player._box_slides.erase(box)
+	if held_crate != null:
+		_sync_crate_side(held_crate)
+		held_crate.position = reflect(held_crate.position)
+		held_crate.reset_physics_interpolation()
+		held_crate.velocity.y = -held_crate.velocity.y
+		set_crate_side(held_crate, -float(held_crate.get_meta("gravity_sign")))
+		held_crate.set_meta("last_safe", held_crate.position)
+		player._box_fall[held_crate] = 0.0
+		player._box_slides.erase(held_crate)
+		player._grip_direction.y = -player._grip_direction.y
+	else:
+		player._grip = null
+		player._carry_box = null
 	apply_side(sign_y)
 	player.sound("plate_press")
 	return true
@@ -297,6 +374,7 @@ func _move_riders(riders: Array[CharacterBody2D], support: StaticBody2D, motion:
 
 func _process(dt: float) -> void:
 	shade_side = move_toward(shade_side, player.gravity_sign, dt * 6.0)
+	_blocked_flash = maxf(0.0, _blocked_flash - dt)
 	if _bright_veil != null:
 		_bright_veil.queue_redraw()
 	queue_redraw()
@@ -325,7 +403,8 @@ func _draw() -> void:
 		for row in range(ceili(feather)):
 			var y := axis_y - row - 1.0 if sign_y > 0.0 else axis_y + row
 			draw_rect(Rect2(0.0, y, width, 1.0), Color(SHADE_COLOR, alpha * smoothstep(0.0, feather, row + 1.0)))
-	draw_rect(Rect2(0.0, axis_y, width, 1.0), AXIS_COLOR)
+	var axis_tint := AXIS_COLOR.lerp(Color("#ffb0bc"), clampf(_blocked_flash / 0.26, 0.0, 1.0) * 0.75)
+	draw_rect(Rect2(0.0, axis_y, width, 1.0), axis_tint)
 	for pair in bridges:
 		var reflection := bridge_reflection(pair)
 		var sign_y: float = player.gravity_sign
