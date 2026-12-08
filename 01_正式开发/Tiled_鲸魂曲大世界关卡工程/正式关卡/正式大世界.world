@@ -468,6 +468,62 @@
       "y": 2880,
       "width": 512,
       "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_08.tmj",
+      "x": 5376,
+      "y": 2880,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_09.tmj",
+      "x": 5888,
+      "y": 2880,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_10.tmj",
+      "x": 6400,
+      "y": 2880,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_11.tmj",
+      "x": 6912,
+      "y": 2880,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_12.tmj",
+      "x": 7424,
+      "y": 2880,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_13.tmj",
+      "x": 7936,
+      "y": 2880,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_14.tmj",
+      "x": 7424,
+      "y": 3168,
+      "width": 1024,
+      "height": 288
+    },
+    {
+      "fileName": "05_第五幕_鲸脑/A5_15.tmj",
+      "x": 6912,
+      "y": 3168,
+      "width": 512,
+      "height": 288
     }
   ],
   "onlyShowAdjacentMaps": false,

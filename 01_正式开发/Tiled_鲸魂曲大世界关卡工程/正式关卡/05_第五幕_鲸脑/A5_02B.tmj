@@ -13,9 +13,9 @@
             22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 23, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 68, 23, 0, 0, 0, 0, 0, 0, 0,
             22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 23, 0, 0, 0, 0, 0, 21, 22, 22, 22, 22, 22, 23, 0, 0, 0, 0, 0, 0, 0,
             22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 23, 0, 0, 0, 0, 0, 21, 22, 22, 22, 22, 22, 87, 2, 2, 2, 2, 2, 2, 2,
-            22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 23, 0, 0, 0, 0, 0, 41, 42, 42, 84, 22, 86, 42, 42, 42, 42, 42, 42, 84, 22,
-            42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 43, 0, 0, 0, 0, 0, 0, 0, 0, 21, 22, 23, 0, 0, 0, 0, 0, 0, 21, 22,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 41, 42, 43, 0, 0, 0, 0, 0, 0, 21, 22,
+            22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 23, 0, 0, 0, 0, 0, 41, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 84, 22,
+            42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 43, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 22,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 22,
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 22,
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 22, 22, 22, 22, 22, 22, 22, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 22,
             2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 68, 22, 22, 22, 22, 22, 22, 22, 23, 0, 0, 0, 0, 0, 1, 2, 2, 2, 68, 22,
@@ -70,7 +70,7 @@
          "objects":[
                 {
                  "height":0,
-                 "id":13,
+                 "id":34,
                  "name":"",
                  "opacity":1,
                  "polyline":[
@@ -90,6 +90,12 @@
                  "y":144
                 }],
          "opacity":0.85,
+         "properties":[
+                {
+                 "name":"\u7ffb\u9762\u5149\u7167",
+                 "type":"string",
+                 "value":"\u5c0f\u6cb3\u9a6c\u6240\u5728\u4fa7\u7565\u6697\uff0c\u5bf9\u4fa7\u5012\u5f71\u6e05\u6670\u3002\u4e0a\u5c42\u884c\u8d70\u65f6\u4e0a\u6697\u4e0b\u4eae\uff0c\u4e0b\u5c42\u5012\u6302\u65f6\u4e0b\u6697\u4e0a\u4eae\uff1b\u62e8\u6746\u7ffb\u9762\u65f6\u4ea4\u6362\u660e\u6697\u3002"
+                }],
          "type":"objectgroup",
          "visible":true,
          "x":0,
@@ -284,29 +290,6 @@
                  "y":270
                 }, 
                 {
-                 "height":16,
-                 "id":14,
-                 "name":"\u4e0a\u5c42\u8fd4\u8eab\u62c9\u6746",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"channel",
-                         "type":"string",
-                         "value":"brain_mirror"
-                        }, 
-                        {
-                         "name":"lever_mode",
-                         "type":"string",
-                         "value":"mirror_flip"
-                        }],
-                 "rotation":0,
-                 "type":"ToggleSwitch",
-                 "visible":true,
-                 "width":16,
-                 "x":304,
-                 "y":96
-                }, 
-                {
                  "gid":591,
                  "height":21,
                  "id":16,
@@ -322,7 +305,7 @@
                  "type":"\u9aa8\u7bb1",
                  "visible":true,
                  "width":16,
-                 "x":416,
+                 "x":304,
                  "y":192
                 }, 
                 {
@@ -341,12 +324,12 @@
                         {
                          "name":"channel",
                          "type":"string",
-                         "value":"brain_right"
+                         "value":"brain_lower"
                         }, 
                         {
                          "name":"linked_gate_id",
                          "type":"object",
-                         "value":9
+                         "value":22
                         }],
                  "rotation":0,
                  "type":"\u538b\u529b\u677f",
@@ -365,12 +348,12 @@
                         {
                          "name":"channel",
                          "type":"string",
-                         "value":"brain_lower"
+                         "value":"brain_right"
                         }, 
                         {
                          "name":"linked_gate_id",
                          "type":"object",
-                         "value":22
+                         "value":9
                         }],
                  "rotation":0,
                  "type":"\u538b\u529b\u677f",
@@ -414,41 +397,55 @@
                  "y":192
                 }, 
                 {
-                 "height":16,
-                 "id":26,
-                 "name":"\u4e0a\u5c42\u8fd4\u8eab\u62c9\u6746",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"channel",
-                         "type":"string",
-                         "value":"brain_mirror"
-                        }, 
-                        {
-                         "name":"lever_mode",
-                         "type":"string",
-                         "value":"mirror_flip"
-                        }],
-                 "rotation":0,
-                 "type":"ToggleSwitch",
-                 "visible":true,
-                 "width":16,
-                 "x":448,
-                 "y":176
-                }, 
-                {
                  "id":27,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u7ffb\u9762\u62c9\u6746(\u7ad9\u7a33\u62e8\u52a8).tj",
                  "x":80,
                  "y":96
                 }, 
                 {
-                     "gid": 1073742575,
-                     "id": 29,
-                     "template": "../../搭图工具箱/03_搭互动机关/鲸脑镜像套装/鲸脑翻面拉杆(站稳拨动).tj",
-                     "x": 80,
-                     "y": 203
-                 }],
+                 "id":30,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/05_\u5b58\u6863\u4e0e\u89e3\u9501\u80fd\u529b\/\u796d\u575b_\u666e\u901a\u5b58\u6863\u70b9.tj",
+                 "x":48,
+                 "y":96
+                }, 
+                {
+                 "height":16,
+                 "id":33,
+                 "name":"\u843d\u811a\u70b9_start",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"spawn_id",
+                         "type":"string",
+                         "value":"start"
+                        }],
+                 "rotation":0,
+                 "type":"\u51fa\u751f\u70b9",
+                 "visible":true,
+                 "width":16,
+                 "x":32,
+                 "y":192
+                }, 
+                {
+                 "id":35,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u7ffb\u9762\u62c9\u6746(\u7ad9\u7a33\u62e8\u52a8).tj",
+                 "x":320,
+                 "y":112
+                }, 
+                {
+                 "id":36,
+                 "rotation":180,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u7ffb\u9762\u62c9\u6746(\u7ad9\u7a33\u62e8\u52a8).tj",
+                 "x":416,
+                 "y":176
+                }, 
+                {
+                 "id":37,
+                 "rotation":180,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u7ffb\u9762\u62c9\u6746(\u7ad9\u7a33\u62e8\u52a8).tj",
+                 "x":96,
+                 "y":192
+                }],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
@@ -456,7 +453,7 @@
          "y":0
         }],
  "nextlayerid":5,
- "nextobjectid":30,
+ "nextobjectid":38,
  "orientation":"orthogonal",
  "properties":[
         {
@@ -538,6 +535,10 @@
         {
          "firstgid":586,
          "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
+        }, 
+        {
+         "firstgid":806,
+         "source":"..\/..\/tilesets\/\u9cb8\u8154\u5efa\u7b51\u4e0e\u4e2d\u666f.tsj"
         }],
  "tilewidth":16,
  "type":"map",

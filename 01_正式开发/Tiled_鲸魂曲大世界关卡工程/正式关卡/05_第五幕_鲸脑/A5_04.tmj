@@ -10,7 +10,7 @@
             86, 42, 42, 43, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 22,
             43, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 22,
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 22,
-            2, 2, 2, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 88, 88, 88, 88, 1, 2, 3, 88, 88, 21, 22,
+            2, 2, 2, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 0, 0, 88, 0, 1, 2, 3, 88, 88, 21, 22,
             22, 22, 22, 22, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 22, 23, 0, 0, 0, 0, 21, 22, 87, 2, 2, 68, 22,
             22, 22, 22, 22, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 22, 23, 0, 0, 0, 0, 21, 22, 22, 22, 22, 22, 22,
             42, 42, 42, 42, 43, 0, 0, 0, 0, 0, 0, 6, 27, 0, 0, 0, 0, 0, 41, 42, 43, 0, 0, 0, 0, 41, 42, 42, 84, 22, 22, 22,
@@ -65,11 +65,12 @@
          "color":"#ee667c",
          "draworder":"topdown",
          "id":4,
+         "locked":true,
          "name":"\u955c\u8f74\u53c2\u8003\u7ebf\uff08\u7b2c9\u683c\uff09",
          "objects":[
                 {
                  "height":0,
-                 "id":29,
+                 "id":61,
                  "name":"",
                  "opacity":1,
                  "polyline":[
@@ -88,7 +89,13 @@
                  "x":0,
                  "y":144
                 }],
-         "opacity":1,
+         "opacity":0.85,
+         "properties":[
+                {
+                 "name":"\u7ffb\u9762\u5149\u7167",
+                 "type":"string",
+                 "value":"\u5c0f\u6cb3\u9a6c\u6240\u5728\u4fa7\u7565\u6697\uff0c\u5bf9\u4fa7\u5012\u5f71\u6e05\u6670\u3002\u4e0a\u5c42\u884c\u8d70\u65f6\u4e0a\u6697\u4e0b\u4eae\uff0c\u4e0b\u5c42\u5012\u6302\u65f6\u4e0b\u6697\u4e0a\u4eae\uff1b\u62e8\u6746\u7ffb\u9762\u65f6\u4ea4\u6362\u660e\u6697\u3002"
+                }],
          "type":"objectgroup",
          "visible":true,
          "x":0,
@@ -225,42 +232,42 @@
                          "name":"baffle_phase",
                          "type":"int",
                          "value":1
-                        },
+                        }, 
                         {
                          "name":"channel",
                          "type":"string",
                          "value":"wind_gate"
-                        },
+                        }, 
                         {
                          "name":"despawn_x",
                          "type":"float",
                          "value":80
-                        },
+                        }, 
                         {
                          "name":"lane_bottom_y",
                          "type":"float",
                          "value":104
-                        },
+                        }, 
                         {
                          "name":"lane_top_y",
                          "type":"float",
                          "value":88
-                        },
+                        }, 
                         {
                          "name":"loop_rect",
                          "type":"string",
                          "value":"400,48,80,64"
-                        },
+                        }, 
                         {
                          "name":"max_loop_count",
                          "type":"int",
                          "value":5
-                        },
+                        }, 
                         {
                          "name":"spawn_interval",
                          "type":"float",
                          "value":6
-                        },
+                        }, 
                         {
                          "name":"speed",
                          "type":"float",
@@ -374,8 +381,8 @@
                  "id":39,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u5bf9\u79f0\u9690\u5f62\u5e73\u53f0(\u9759\u6b62).tj",
                  "width":16,
-                 "x":208,
-                 "y":128
+                 "x":224,
+                 "y":144
                 }, 
                 {
                  "height":16,
@@ -469,56 +476,77 @@
                  "y":112
                 }, 
                 {
-                 "gid":1073742575,
-                 "id":52,
-                 "rotation":0,
+                 "id":54,
+                 "name":"\u4e34\u65f6\u51fa\u53e3_\u53bbA5_05",
+                 "properties":[
+                        {
+                         "name":"direction",
+                         "type":"string",
+                         "value":"right"
+                        }, 
+                        {
+                         "name":"target_room",
+                         "type":"string",
+                         "value":"A5_05"
+                        }, 
+                        {
+                         "name":"target_spawn",
+                         "type":"string",
+                         "value":"start"
+                        }, 
+                        {
+                         "name":"use_authored_spawn",
+                         "type":"bool",
+                         "value":true
+                        }],
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/02_\u8bbe\u51fa\u751f\u70b9\u4e0e\u51fa\u53e3\/\u51fa\u53e3_\u5411\u53f3\u53bb\u9694\u58c1(3\u683c\u9ad8).tj",
+                 "x":448,
+                 "y":64
+                }, 
+                {
+                 "id":55,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/04_\u653e\u4f24\u5bb3\u969c\u788d\/\u6d77\u80c6\uff0805\u9002\u7528\uff09.tj",
+                 "x":416,
+                 "y":96
+                }, 
+                {
+                 "id":57,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u7ffb\u9762\u62c9\u6746(\u7ad9\u7a33\u62e8\u52a8).tj",
-                 "x":288,
-                 "y":187
-                },
-             {
-                 "id": 53,
-                 "name": "临时落脚点_brain",
-                 "template": "../../搭图工具箱/02_设出生点与出口/出生点(默认start).tj",
-                 "x": 40,
-                 "y": 104,
-                 "properties": [
-                     {
-                         "name": "spawn_id",
-                         "type": "string",
-                         "value": "brain"
-                     }
-                 ]
-             },
-             {
-                 "id": 54,
-                 "name": "临时出口_去A5_05",
-                 "template": "../../搭图工具箱/02_设出生点与出口/出口_向右去隔壁(3格高).tj",
-                 "x": 448,
-                 "y": 64,
-                 "properties": [
-                     {
-                         "name": "target_room",
-                         "type": "string",
-                         "value": "A5_05"
-                     },
-                     {
-                         "name": "target_spawn",
-                         "type": "string",
-                         "value": "start"
-                     },
-                     {
-                         "name": "direction",
-                         "type": "string",
-                         "value": "right"
-                     },
-                     {
-                         "name": "use_authored_spawn",
-                         "type": "bool",
-                         "value": true
-                     }
-                 ]
-             }],
+                 "x":48,
+                 "y":112
+                }, 
+                {
+                 "id":58,
+                 "rotation":180,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u7ffb\u9762\u62c9\u6746(\u7ad9\u7a33\u62e8\u52a8).tj",
+                 "x":64,
+                 "y":176
+                }, 
+                {
+                 "id":59,
+                 "rotation":180,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u7ffb\u9762\u62c9\u6746(\u7ad9\u7a33\u62e8\u52a8).tj",
+                 "x":304,
+                 "y":176
+                }, 
+                {
+                 "height":16,
+                 "id":60,
+                 "name":"\u843d\u811a\u70b9_brain",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"spawn_id",
+                         "type":"string",
+                         "value":"brain"
+                        }],
+                 "rotation":0,
+                 "type":"\u51fa\u751f\u70b9",
+                 "visible":true,
+                 "width":16,
+                 "x":368,
+                 "y":16
+                }],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
@@ -526,7 +554,7 @@
          "y":0
         }],
  "nextlayerid":6,
- "nextobjectid":55,
+ "nextobjectid":62,
  "orientation":"orthogonal",
  "properties":[
         {
