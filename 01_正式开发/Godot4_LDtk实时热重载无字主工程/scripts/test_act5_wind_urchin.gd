@@ -115,12 +115,19 @@ func test_urchin() -> void:
 	check(ctrl.loop_urchin_count() == 5 and ctrl.urchins.size() == 5,
 		"right chamber caps strictly at 5 urchins (got %d)" % ctrl.loop_urchin_count())
 
-	# Re-opening wind_gate releases looped urchins back into leftward wind.
+	# Re-opening wind_gate keeps high-orbit urchins looping until descending to corridor height (y >= 80).
+	var high_u = ctrl.urchins[0]
+	high_u.position = Vector2(420.0, 56.0)
+	high_u.mode = "loop"
 	sw.trigger_switch(true)
 	await ticks(2)
 	check(not ctrl.is_baffle_closed(), "toggling switch reopens wind_gate")
 	ctrl.tick_controller(0.1, hero)
-	check(ctrl.urchins.all(func(u): return u.mode == "left"), "reopening releases all looped urchins left")
+	check(high_u.mode == "loop" and high_u.position.x >= 400.0,
+		"high-orbit urchin stays looping until reaching corridor height")
+	for _s in 30:
+		ctrl.tick_controller(0.1, hero)
+	check(ctrl.urchins.all(func(u): return u.mode == "left"), "all looped urchins release left after reaching corridor")
 
 	# Player contact deals urchin poke damage.
 	var probe = ctrl.urchins[0]

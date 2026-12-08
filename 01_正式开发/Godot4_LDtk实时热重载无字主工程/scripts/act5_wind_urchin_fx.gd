@@ -141,7 +141,7 @@ class Act5WindUrchinController extends Node2D:
 				continue
 			if closed and u.mode == "left" and u.position.x >= loop_rect.position.x:
 				u.mode = "loop"
-			elif not closed and u.mode == "loop":
+			elif not closed and u.mode == "loop" and u.position.y >= minf(lane_top_y, lane_bottom_y) - 8.0:
 				u.mode = "left"
 				u.lane_y = lane_top_y if absf(u.position.y - lane_top_y) <= absf(u.position.y - lane_bottom_y) else lane_bottom_y
 			if u.mode == "left":
