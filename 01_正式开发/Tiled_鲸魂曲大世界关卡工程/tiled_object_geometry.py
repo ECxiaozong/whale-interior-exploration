@@ -19,16 +19,26 @@ def read_object_data(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 def body_geometry(obj, tile=None):
-    """Decode into a top-left body rectangle, including scaled legacy tile objects."""
+    """Decode into a top-left body rectangle, including scaled or flipped tile objects."""
     x, y, w, h = (obj[key] for key in ("x", "y", "width", "height"))
+    raw_gid = int(obj.get("gid", 0))
     if tile:
         props = properties(tile)
-        sx, sy = w / tile["imagewidth"], h / tile["imageheight"]
-        x -= props.get("body_left_offset", 0) * sx
-        y -= props.get("body_bottom_offset", 0) * sy
-        w = props.get("body_width", tile["imagewidth"]) * sx
-        h = props["body_height"] * sy
-    return dict(x=x, y=y - h if int(obj.get("gid", 0)) & 0x0fffffff else y, width=w, height=h)
+        art_w, art_h = tile["imagewidth"], tile["imageheight"]
+        body_w, body_h = props.get("body_width", art_w), props["body_height"]
+        left, bottom = props.get("body_left_offset", 0), props.get("body_bottom_offset", 0)
+        sx, sy = w / art_w, h / art_h
+        if raw_gid & 0x80000000:
+            x += (art_w + left - body_w) * sx
+        else:
+            x -= left * sx
+        if raw_gid & 0x40000000:
+            offset_y = tile.get("_tile_offset_y", 5)
+            y += offset_y + (offset_y + bottom + body_h - art_h) * sy
+        else:
+            y -= bottom * sy
+        w, h = body_w * sx, body_h * sy
+    return dict(x=x, y=y - h if raw_gid & 0x0fffffff else y, width=w, height=h)
 
 
 def tile_geometry(body, tile):
@@ -64,7 +74,9 @@ def resolve_object(owner, instance, bindings):
         sets = bindings if "gid" in instance else template_binding
         first, path = max((entry for entry in sets if entry[0] <= gid), default=(0, None))
         if path is not None and path.name == MECHANISM_TILESET:
-            tile = next(t for t in read_object_data(path)["tiles"] if t["id"] == gid - first)
+            sheet = read_object_data(path)
+            tile = next(t for t in sheet["tiles"] if t["id"] == gid - first)
+            tile = dict(tile, _tile_offset_y=(sheet.get("tileoffset") or {}).get("y", 0))
             obj.setdefault("width", tile["imagewidth"])
             obj.setdefault("height", tile["imageheight"])
     return obj, properties(base) | properties(instance), tile

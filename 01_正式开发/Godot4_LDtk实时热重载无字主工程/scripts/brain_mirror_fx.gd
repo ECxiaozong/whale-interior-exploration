@@ -81,8 +81,11 @@ class FlipLever extends LeverFX.Lever:
 
 	func _draw() -> void:
 		var inv := is_inverted()
-		var rect := Rect2(-8, 8, 16, -16) if inv else Rect2(-8, -8, 16, 16)
-		draw_texture_rect(stamp(phase), rect, false)
+		if inv:
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, -1.0))
+		draw_texture_rect(stamp(phase), Rect2(-8, -8, 16, 16), false)
+		if inv:
+			draw_set_transform(Vector2.ZERO)
 		_draw_interaction_hint(inv)
 
 class BridgePair:

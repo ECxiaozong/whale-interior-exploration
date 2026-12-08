@@ -95,3 +95,23 @@ class TiledReferenceTests(unittest.TestCase):
         manual = (ROOT / "搭图工具箱/00_机关与灯光说明书.md").read_text(encoding="utf-8")
         for key in sprites:
             self.assertIn("`" + key + "`", manual, "装饰速查表遗漏 " + key)
+
+    def test_vflip_mechanism_body_geometry(self):
+        from tiled_object_geometry import body_geometry
+
+        lever_tile = {"imagewidth": 16, "imageheight": 21, "_tile_offset_y": 5,
+                      "properties": [{"name": "body_height", "value": 16}]}
+        self.assertEqual(
+            body_geometry({"x": 336, "y": 187, "width": 16, "height": 21, "gid": 0x40000000 | 166}, lever_tile),
+            {"x": 336, "y": 176, "width": 16, "height": 16},
+        )
+        self.assertEqual(
+            body_geometry({"x": 80, "y": 112, "width": 16, "height": 21, "gid": 166}, lever_tile),
+            {"x": 80, "y": 96, "width": 16, "height": 16},
+        )
+        angler_tile = {"imagewidth": 16, "imageheight": 28, "_tile_offset_y": 5,
+                       "properties": [{"name": "body_height", "value": 16}, {"name": "body_bottom_offset", "value": 7}]}
+        self.assertEqual(
+            body_geometry({"x": 100, "y": 187, "width": 16, "height": 28, "gid": 0x40000000 | 26}, angler_tile),
+            {"x": 100, "y": 176, "width": 16, "height": 16},
+        )

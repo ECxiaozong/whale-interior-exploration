@@ -53,6 +53,10 @@ func make_fixture() -> String:
 		{"id": 0, "properties": properties({"terrain_kind": 1})},
 		{"id": 1, "properties": properties({"fluid_kind": 6})},
 	]})
+	write_json("常用机关.tsj", {"tileoffset": {"x": 0, "y": 5}, "tiles": [
+		{"id": 0, "imagewidth": 16, "imageheight": 21,
+			"properties": properties({"mechanism_kind": "ToggleSwitch", "mechanism_variant": "mirror_flip", "body_height": 16})},
+	]})
 	var maps := []
 	for room_id in ["Brain", "Other", "Flag", "NoAxis"]:
 		var index := maps.size()
@@ -66,6 +70,9 @@ func make_fixture() -> String:
 		for x in range(W):
 			cells[(H - 1) * W + x] = 1
 		cells[3 * W + 3] = 1
+		if room_id == "Brain":
+			for cx in [18, 19, 20]:
+				cells[10 * W + cx] = 1
 		var start := Vector2(82, 96) if room_id == "Brain" else Vector2(368, 208)
 		var objects := [entity(1, "Spawn", start, Vector2.ONE * 16, {"spawn_id": "start"})]
 		if room_id == "Brain":
@@ -89,6 +96,8 @@ func make_fixture() -> String:
 				entity(14, "Orange", Vector2(176, 198), Vector2.ONE * 16, {"orange_id": "brain_test_orange"}),
 				entity(15, "DecorProp", Vector2(96, 200), Vector2.ONE * 16, {"sprite": "shrine_pillar"}),
 				entity(16, "Act2Solid", Vector2(156, 88), Vector2(16, 16), {"surface": "hard_rough"}),
+				{"id": 17, "type": "ToggleSwitch", "x": 304, "y": 187, "width": 16, "height": 21,
+					"gid": 0x40000000 | 10, "properties": properties({"channel": "flip", "lever_mode": "mirror_flip"})},
 			])
 		else:
 			objects.append(entity(7, "Crate", Vector2(208, 264), Vector2.ONE * 16, {"channel": "other"}))
@@ -96,7 +105,7 @@ func make_fixture() -> String:
 				objects.append(entity(4, "ToggleSwitch", Vector2(96, 88), Vector2.ONE * 16,
 					{"channel": "flip", "lever_mode": "mirror_flip"}))
 		write_json(path, {"width": W, "height": H, "tilewidth": 16, "tileheight": 16,
-			"tilesets": [{"firstgid": 1, "source": "fixture.tsj"}],
+			"tilesets": [{"firstgid": 1, "source": "fixture.tsj"}, {"firstgid": 10, "source": "常用机关.tsj"}],
 			"properties": properties({"id": room_id, "act": 5, "bgm_track": "act5_brain",
 				"mirror_y": {"NoAxis": -1, "Flag": 144}.get(room_id, 9), "shader_id": 5,
 				"brain_mirror": room_id in ["Flag", "NoAxis"]}),
@@ -172,7 +181,10 @@ func test_mechanism() -> void:
 		and mirror.bright_alpha(-1.0) > mirror.bright_alpha(1.0), "start with upper side dimmed and lower side bright")
 	var upper_lever = game.room.entities["4"]
 	var lower_lever = game.room.entities["5"]
+	var flipped_lever = game.room.entities["17"]
 	check(not upper_lever.is_inverted() and lower_lever.is_inverted(), "lower-side lever must render inverted")
+	check(flipped_lever.position.is_equal_approx(Vector2(312.0, 184.0)) and flipped_lever.is_inverted(),
+		"vflipped mechanism stamp must align flush below ceiling")
 	# Move upward from beneath the active face and verify the one-way direction.
 	hero.position = Vector2(80, 115)
 	hero.velocity = Vector2(0, -250)
@@ -248,6 +260,12 @@ func test_mechanism() -> void:
 	await ticks(2)
 	pull(lower_lever)
 	check(hero.gravity_sign == 1.0 and hero.position.y < AXIS, "pressing E at lower lever flips back")
+	mirror.apply_side(-1.0, true)
+	hero._respawn_at(Vector2(312.0, 180.0))
+	await ticks(8)
+	check(hero.is_on_floor() and absf(hero.position.y - 176.0) < 0.3 and flipped_lever.can_interact(hero)
+		and flipped_lever.interact_now(hero) and hero.gravity_sign == 1.0 and hero.position.y < AXIS,
+		"vflipped lever interacts cleanly when grounded on ceiling")
 	await check_moving(moving, 1.0)
 	await test_line()
 	await test_rules_and_octopus()

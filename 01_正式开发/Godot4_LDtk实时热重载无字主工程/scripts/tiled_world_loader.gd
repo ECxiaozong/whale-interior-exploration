@@ -159,6 +159,8 @@ func tile_defaults(gid: int, binding: Dictionary) -> Dictionary:
 				"class": tile.get("type") if tile.get("type") else tile.get("class")}
 			if binding.path.get_file() == MECHANISM_TILESET:
 				defaults["body"] = properties(tile.get("properties"))
+				var tile_offset: Variant = doc.get("tileoffset", {})
+				defaults["tile_offset_y"] = float(tile_offset.get("y", 0.0)) if tile_offset is Dictionary else 0.0
 			return defaults
 	if doc.has("image") and integer(doc.get("tilecount")) and local_id < doc.tilecount:
 		return {"width": doc.get("tilewidth"), "height": doc.get("tileheight")}
@@ -194,7 +196,10 @@ func expand_object(instance: Dictionary, cached: Dictionary) -> Dictionary:
 	if obj.has("gid"):
 		if not integer(obj.gid) or obj.gid < 0 or obj.gid > 0xffffffff:
 			return {}
-		var gid := int(obj.gid) & 0x0fffffff
+		var raw_gid := int(obj.gid)
+		var gid := raw_gid & 0x0fffffff
+		var hflip := (raw_gid & 0x80000000) != 0
+		var vflip := (raw_gid & 0x40000000) != 0
 		if gid > 0:
 			# An inherited gid belongs to the template. An explicit gid belongs to the map.
 			if instance.has("gid"):
@@ -224,11 +229,18 @@ func expand_object(instance: Dictionary, cached: Dictionary) -> Dictionary:
 						return {}
 					var sx := float(obj.width) / float(art_width)
 					var sy := float(obj.height) / float(art_height)
-					# The PNG may extend past the trigger rectangle on either axis.
-					if left != 0 and (obj.get("x") is float or obj.get("x") is int):
-						obj.x -= left * sx
-					if bottom != 0 and (obj.get("y") is float or obj.get("y") is int):
-						obj.y -= bottom * sy
+					# The PNG may extend past the trigger rectangle on either axis, and flipped stamps mirror those margins.
+					if obj.get("x") is float or obj.get("x") is int:
+						if hflip:
+							obj.x += (float(art_width) + float(left) - float(body_width)) * sx
+						elif left != 0:
+							obj.x -= left * sx
+					if obj.get("y") is float or obj.get("y") is int:
+						if vflip:
+							var offset_y := float(defaults.get("tile_offset_y", 0.0))
+							obj.y += offset_y + (offset_y + float(bottom) + float(body_height) - float(art_height)) * sy
+						elif bottom != 0:
+							obj.y -= bottom * sy
 					obj.width = body_width * sx
 					obj.height = body_height * sy
 	return obj
