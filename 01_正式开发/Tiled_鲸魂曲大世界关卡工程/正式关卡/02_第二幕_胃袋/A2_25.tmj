@@ -18,8 +18,8 @@
         1,
         1,
         1,
-        22,
-        22,
+        0,
+        0,
         1,
         6,
         3,
@@ -28,42 +28,10 @@
         1,
         1,
         1,
-        0,
-        0,
-        0,
-        22,
-        22,
-        22,
-        8,
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        3,
+        3,
+        3,
         0,
         0,
         8,
@@ -77,6 +45,7 @@
         1,
         1,
         1,
+        1,
         0,
         0,
         0,
@@ -92,10 +61,41 @@
         0,
         0,
         0,
-        88,
-        88,
-        88,
-        88,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         0,
         0,
         8,
@@ -119,8 +119,8 @@
         0,
         0,
         0,
-        0,
-        0,
+        4,
+        4,
         1,
         1,
         1,
@@ -340,8 +340,8 @@
         0,
         0,
         0,
-        0,
-        0,
+        44,
+        44,
         4,
         4,
         4,
@@ -431,8 +431,8 @@
         0,
         0,
         0,
-        0,
-        0,
+        44,
+        44,
         0,
         0,
         0,
@@ -482,7 +482,7 @@
         0,
         0,
         0,
-        0,
+        8,
         1,
         1,
         1,
@@ -508,10 +508,10 @@
         3,
         3,
         3,
+        8,
         0,
-        88,
-        88,
         0,
+        89,
         4,
         1,
         1,
@@ -540,8 +540,8 @@
         1,
         1,
         1,
-        0,
-        0,
+        8,
+        8,
         0,
         0,
         4,
@@ -573,7 +573,7 @@
         1,
         1,
         1,
-        0,
+        3,
         0,
         0,
         1,
@@ -1203,8 +1203,8 @@
           "type": "DesignNote",
           "visible": true,
           "width": 16,
-          "x": 73.3333333333333,
-          "y": 201.333333333333
+          "x": 72.3333333333333,
+          "y": 165.333333333333
         },
         {
           "height": 16,
@@ -1218,6 +1218,11 @@
               "value": "down"
             },
             {
+              "name": "target_room",
+              "type": "string",
+              "value": "A2_24"
+            },
+            {
               "name": "target_spawn",
               "type": "string",
               "value": "from_23"
@@ -1225,19 +1230,14 @@
             {
               "name": "use_authored_spawn",
               "type": "bool",
-              "value": true
-            },
-            {
-              "name": "target_room",
-              "type": "string",
-              "value": "A2_24"
+              "value": false
             }
           ],
           "rotation": 0,
           "type": "ExitDoor",
           "visible": true,
-          "width": 48,
-          "x": 384,
+          "width": 32,
+          "x": 400,
           "y": 272
         },
         {
@@ -1256,8 +1256,8 @@
           "type": "Spawn",
           "visible": true,
           "width": 16,
-          "x": 388,
-          "y": 224
+          "x": 416.666666666667,
+          "y": 222.666666666667
         },
         {
           "height": 16,
@@ -1271,6 +1271,11 @@
               "value": "up"
             },
             {
+              "name": "target_room",
+              "type": "string",
+              "value": "A2_26"
+            },
+            {
               "name": "target_spawn",
               "type": "string",
               "value": "from_23"
@@ -1279,18 +1284,13 @@
               "name": "use_authored_spawn",
               "type": "bool",
               "value": true
-            },
-            {
-              "name": "target_room",
-              "type": "string",
-              "value": "A2_26"
             }
           ],
           "rotation": 0,
           "type": "ExitDoor",
           "visible": true,
           "width": 48,
-          "x": 368,
+          "x": 432,
           "y": 0
         },
         {
@@ -1309,161 +1309,240 @@
           "type": "Spawn",
           "visible": true,
           "width": 16,
-          "x": 372,
-          "y": 16
+          "x": 448,
+          "y": 32
         },
         {
           "id": 9,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 65.3333333333333,
-          "y": 270.666666666667,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "x": 64,
+          "y": 272,
+          "properties": []
         },
         {
           "id": 10,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 81.3333333333333,
-          "y": 270,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "x": 80,
+          "y": 272,
+          "properties": []
         },
         {
           "id": 11,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 97.3333333333333,
-          "y": 271.333333333333,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "x": 96,
+          "y": 272,
+          "properties": []
         },
         {
           "id": 12,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 113.333333333333,
-          "y": 270,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "x": 112,
+          "y": 272,
+          "properties": []
         },
         {
           "id": 13,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 129.333333333333,
+          "x": 128,
           "y": 272,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "properties": []
         },
         {
           "id": 14,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 145.333333333333,
-          "y": 254.666666666667,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "x": 144,
+          "y": 256,
+          "properties": []
         },
         {
           "id": 15,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 163.333333333333,
-          "y": 255.333333333333,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "x": 160,
+          "y": 256,
+          "properties": []
         },
         {
           "id": 16,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 180,
+          "x": 176,
           "y": 256,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "properties": []
         },
         {
           "id": 17,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 195.333333333333,
-          "y": 255.333333333333,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "x": 192,
+          "y": 256,
+          "properties": []
         },
         {
           "id": 18,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 213.333333333333,
+          "x": 208,
           "y": 256,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "properties": []
         },
         {
           "id": 19,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 225.333333333333,
-          "y": 255.333333333333,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "x": 224,
+          "y": 256,
+          "properties": []
         },
         {
           "id": 20,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 239.333333333333,
-          "y": 239.333333333333,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "x": 240,
+          "y": 240,
+          "properties": []
         },
         {
           "id": 21,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 260.666666666667,
-          "y": 238.666666666667,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "x": 256,
+          "y": 240,
+          "properties": []
         },
         {
           "id": 23,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 277.333333333333,
-          "y": 238.666666666667,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "x": 272,
+          "y": 240,
+          "properties": []
         },
         {
           "id": 24,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 291.333333333333,
-          "y": 239.333333333333,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "x": 288,
+          "y": 240,
+          "properties": []
         },
         {
           "id": 25,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 304.666666666667,
+          "x": 304,
           "y": 240,
-          "width": 16,
-          "height": 21,
-          "gid": 625
+          "properties": []
         },
         {
           "id": 26,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
           "x": 320,
-          "y": 239.333333333333,
+          "y": 240,
+          "properties": []
+        },
+        {
+          "height": 16,
+          "id": 27,
+          "name": "密道落点",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "spawn_id",
+              "type": "string",
+              "value": "lower_93"
+            }
+          ],
+          "rotation": 0,
+          "type": "Spawn",
+          "visible": true,
+          "width": 16,
+          "x": 216,
+          "y": 24
+        },
+        {
+          "height": 40,
+          "id": 28,
+          "name": "密道至 A2_93",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "blocked_by_gate_id",
+              "type": "object",
+              "value": 33
+            },
+            {
+              "name": "direction",
+              "type": "string",
+              "value": "up"
+            },
+            {
+              "name": "target_room",
+              "type": "string",
+              "value": "A2_93"
+            },
+            {
+              "name": "target_spawn",
+              "type": "string",
+              "value": "lower_23"
+            },
+            {
+              "name": "use_authored_spawn",
+              "type": "bool",
+              "value": true
+            }
+          ],
+          "rotation": 0,
+          "type": "ExitDoor",
+          "visible": true,
+          "width": 32,
+          "x": 208,
+          "y": 0
+        },
+        {
+          "id": 29,
+          "x": 110.5,
+          "y": 146,
+          "type": "Orange",
+          "name": "回血红橘子",
+          "gid": 605,
           "width": 16,
           "height": 21,
-          "gid": 625
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "orange_id",
+              "type": "string",
+              "value": "a2_23_orange_29"
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "template": "../../搭图工具箱/05_存档与解锁能力/祭坛_普通存档点.tj",
+          "x": 439,
+          "y": 240,
+          "properties": []
+        },
+        {
+          "height": 8,
+          "id": 33,
+          "name": "密道回程闸门 · 由 A2_93 压板解锁",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "stomach_lower_shortcut_return"
+            },
+            {
+              "name": "requires_plates",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "unlock_key",
+              "type": "string",
+              "value": "A2_93:stomach_lower_shortcut_gate"
+            }
+          ],
+          "rotation": 0,
+          "type": "Gate",
+          "visible": true,
+          "width": 32,
+          "x": 208,
+          "y": 8
         }
       ],
       "opacity": 1,
@@ -1474,7 +1553,7 @@
     }
   ],
   "nextlayerid": 4,
-  "nextobjectid": 29,
+  "nextobjectid": 34,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -1493,9 +1572,24 @@
       "value": "lock"
     },
     {
+      "name": "entry_checkpoint",
+      "type": "bool",
+      "value": true
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "value": "A2_25"
+    },
+    {
       "name": "mirror_y",
       "type": "int",
       "value": -1
+    },
+    {
+      "name": "numbered_stomach",
+      "type": "bool",
+      "value": true
     },
     {
       "name": "shader_id",
@@ -1506,16 +1600,6 @@
       "name": "showcase_title",
       "type": "string",
       "value": "5.jpg · 刺井碎镜"
-    },
-    {
-      "name": "numbered_stomach",
-      "type": "bool",
-      "value": true
-    },
-    {
-      "name": "id",
-      "type": "string",
-      "value": "A2_25"
     }
   ],
   "renderorder": "right-down",

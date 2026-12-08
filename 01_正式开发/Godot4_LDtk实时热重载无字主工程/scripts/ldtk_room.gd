@@ -799,7 +799,10 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 			if not fields.has("channel"):
 				continue
 			var ch := str(fields.channel)
-			if (kind == "Gate" and _momentary_gate(node)) or not unlocked.has(room_id + ":" + ch):
+			var unlock_key := room_id + ":" + ch
+			if kind == "Gate":
+				unlock_key = str(fields.get("unlock_key", unlock_key))
+			if (kind == "Gate" and _momentary_gate(node)) or not unlocked.has(unlock_key):
 				continue
 			channels[ch] = true
 			match kind:
@@ -1286,6 +1289,10 @@ func _physics_process(dt: float) -> void:
 			continue
 		if door == entry_shaft and elapsed < SHAFT_ENTRY_GRACE:
 			continue
+		if f.has("blocked_by_gate_id"):
+			var gate = entities.get(str(int(f.blocked_by_gate_id)))
+			if not is_instance_valid(gate) or gate.get_meta("kind", "") != "Gate" or gate.collision_layer != 0:
+				continue
 		if f.target_room == "SEA" and final_anchor_closed():
 			continue
 		var offset := Vector2.ZERO
@@ -1645,42 +1652,64 @@ func doorway_spawn(id: String, from_room: String, direction: Vector2, offset: Ve
 	var reference := marker
 	var nearest := INF
 	var return_door: Area2D
+	var outer_y: float = (float(level.pxHei) - 2.0) if direction == Vector2.UP else (size.y + 2.0)
+	var border_y: float = (float(level.pxHei) - 14.0) if direction == Vector2.UP else (size.y + 2.0)
+	var marker_open_border: bool = direction.y != 0.0 and id != "start" and (
+		clear_at(Vector2(marker.x, outer_y), size) or clear_at(Vector2(marker.x, border_y), size)
+	)
 	for door: Area2D in by_kind.get("ExitDoor", []):
 		var fields: Dictionary = door.get_meta("fields")
 		if fields.target_room != from_room or DOOR_DIRECTIONS.get(str(fields.direction).to_lower()) != -direction:
 			continue
-		# A daylight seam can have independent ascent and descent mouths on the same wall.
-		if is_aero() and direction.y != 0.0:
-			var aperture: Vector2 = door.get_meta("size")
-			if absf(marker.x - door.position.x) >= aperture.x * 0.5:
-				continue
+		# 同一条墙面上有双井/单向井（marker 所在物理边界本身已开口）或双水平通道时，不串到隔壁口。
+		var aperture: Vector2 = door.get_meta("size")
+		if marker_open_border and absf(marker.x - door.position.x) > maxf(aperture.x * 0.5 + 8.0, 32.0):
+			continue
+		if direction.x != 0.0 and absf(marker.y - door.position.y) > maxf(aperture.y * 0.5 + 16.0, 40.0):
+			continue
 		var distance := marker.distance_squared_to(door.position)
 		if distance < nearest:
 			return_door = door
 			reference = door.position
 			nearest = distance
 	if direction.y != 0.0:
-		# One-way shafts use their authored arrival marker as the mouth center.
+		# 竖井严格从物理边界最外一格切入（上进优先 r17 顶口 H-14，若 r16 有单向板则落 r17 底口 H-2；下进出顶边 r00）。
 		var mouth_width: float = 48.0
-		var feet_y: float = marker.y
+		var y_candidates: Array = [border_y, outer_y] if direction == Vector2.UP else [outer_y]
 		if return_door != null:
 			entry_shaft = return_door
 			var mouth_size: Vector2 = return_door.get_meta("size")
 			mouth_width = mouth_size.x
 			var mouth_top: float = reference.y - mouth_size.y * 0.5
 			# The player origin is at the feet. Leave the toes (up) or head (down) inside the opening.
-			feet_y = mouth_top + 2.0
+			var door_y: float = mouth_top + 2.0
 			if direction == Vector2.DOWN:
-				feet_y += size.y
-		feet_y = clampf(feet_y, size.y + 2.0, float(level.pxHei) - 2.0)
+				door_y += size.y
+			y_candidates = [door_y]
 		var margin: float = maxf(0.0, (mouth_width - size.x) * 0.5)
-		var shaft_feet: Vector2 = Vector2(reference.x + clampf(offset.x, -margin, margin), feet_y)
-		if clear_at(shaft_feet, size):
-			return shaft_feet
-		shaft_feet.x = reference.x
-		return shaft_feet if clear_at(shaft_feet, size) else safe_spawn(id, size)
-	# The spawn sets the entry depth. Paired openings define the transverse offset.
+		for cand_y in y_candidates:
+			var fy: float = clampf(cand_y, size.y + 2.0, float(level.pxHei) - 2.0)
+			var shaft_feet: Vector2 = Vector2(reference.x + clampf(offset.x, -margin, margin), fy)
+			if clear_at(shaft_feet, size):
+				return shaft_feet
+			shaft_feet.x = reference.x
+			if clear_at(shaft_feet, size):
+				return shaft_feet
+		var fallback_feet := Vector2(reference.x, clampf(marker.y, size.y + 2.0, float(level.pxHei) - 2.0))
+		return fallback_feet if clear_at(fallback_feet, size) else safe_spawn(id, size)
+	# 水平过门严格从物理边界最外一格切入（右进出最左一格 x≈12，左进出最右一格 x≈W-12），
+	# 纵坐标与对侧门洞/落脚点对齐，不瞬移到房间腹地。
+	var edge_x: float = 12.0 if direction.x > 0.0 else (float(level.pxWid) - 12.0)
+	if return_door != null:
+		var door_size: Vector2 = return_door.get_meta("size")
+		if direction.x > 0.0:
+			edge_x = return_door.position.x - door_size.x * 0.5 + 12.0
+		else:
+			edge_x = return_door.position.x + door_size.x * 0.5 - 12.0
 	var feet := marker + (reference - marker).slide(direction) + offset
+	var edge_feet := Vector2(clampf(edge_x, size.x * 0.5, float(level.pxWid) - size.x * 0.5), feet.y)
+	if clear_at(edge_feet, size):
+		return edge_feet
 	return feet if clear_at(feet, size) else safe_spawn(id, size)
 
 func safe_spawn(id: String, size := Vector2(16,16)) -> Vector2:

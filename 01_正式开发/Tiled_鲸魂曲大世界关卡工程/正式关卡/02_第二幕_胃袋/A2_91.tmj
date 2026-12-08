@@ -113,21 +113,6 @@
         1,
         1,
         1,
-        1,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1,
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
         0,
         0,
         0,
@@ -136,27 +121,10 @@
         1,
         1,
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        0,
-        0,
         0,
         0,
         0,
         1,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
         0,
         0,
         0,
@@ -174,7 +142,7 @@
         1,
         1,
         1,
-        0,
+        1,
         0,
         0,
         0,
@@ -197,14 +165,14 @@
         0,
         0,
         1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
         0,
         0,
         0,
@@ -255,7 +223,39 @@
         0,
         0,
         0,
-        668,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
         1,
         1,
         1,
@@ -329,7 +329,7 @@
         1,
         1,
         1,
-        0,
+        4,
         0,
         0,
         0,
@@ -361,7 +361,7 @@
         1,
         1,
         1,
-        0,
+        4,
         0,
         0,
         0,
@@ -395,9 +395,9 @@
         1,
         1,
         1,
-        1,
-        1,
-        1,
+        6,
+        6,
+        0,
         0,
         0,
         0,
@@ -429,7 +429,7 @@
         1,
         1,
         1,
-        1,
+        6,
         0,
         0,
         0,
@@ -462,7 +462,7 @@
         1,
         1,
         1,
-        0,
+        4,
         1,
         0,
         0,
@@ -474,7 +474,7 @@
         0,
         1,
         0,
-        1,
+        0,
         1,
         4,
         4,
@@ -495,19 +495,19 @@
         1,
         1,
         1,
+        4,
+        0,
         88,
-        88,
+        1,
+        0,
         0,
         1,
+        0,
+        0,
         1,
+        0,
+        0,
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        665,
         4,
         1,
         1,
@@ -527,9 +527,9 @@
         1,
         1,
         1,
+        4,
         0,
         0,
-        0,
         1,
         1,
         1,
@@ -559,7 +559,7 @@
         1,
         1,
         1,
-        0,
+        4,
         0,
         0,
         1,
@@ -1199,6 +1199,11 @@
               "value": "down"
             },
             {
+              "name": "target_room",
+              "type": "string",
+              "value": "A2_22"
+            },
+            {
               "name": "target_spawn",
               "type": "string",
               "value": "from_91"
@@ -1207,11 +1212,6 @@
               "name": "use_authored_spawn",
               "type": "bool",
               "value": true
-            },
-            {
-              "name": "target_room",
-              "type": "string",
-              "value": "A2_22"
             }
           ],
           "rotation": 0,
@@ -1237,7 +1237,7 @@
           "type": "Spawn",
           "visible": true,
           "width": 16,
-          "x": 164,
+          "x": 192,
           "y": 224
         },
         {
@@ -1252,6 +1252,11 @@
               "value": "left"
             },
             {
+              "name": "target_room",
+              "type": "string",
+              "value": "A2_95"
+            },
+            {
               "name": "target_spawn",
               "type": "string",
               "value": "from_91"
@@ -1259,12 +1264,7 @@
             {
               "name": "use_authored_spawn",
               "type": "bool",
-              "value": true
-            },
-            {
-              "name": "target_room",
-              "type": "string",
-              "value": "A2_95"
+              "value": false
             }
           ],
           "rotation": 0,
@@ -1290,11 +1290,11 @@
           "type": "Spawn",
           "visible": true,
           "width": 16,
-          "x": 32,
+          "x": 4,
           "y": 128
         },
         {
-          "height": 21,
+          "height": 16,
           "id": 120,
           "name": "黄桥 / 红梯",
           "opacity": 1,
@@ -1315,11 +1315,10 @@
           "visible": true,
           "width": 16,
           "x": 96,
-          "y": 192,
-          "gid": 873
+          "y": 176
         },
         {
-          "height": 21,
+          "height": 16,
           "id": 121,
           "name": "黄相",
           "opacity": 1,
@@ -1345,11 +1344,10 @@
           "visible": true,
           "width": 208,
           "x": 144,
-          "y": 208,
-          "gid": 1077
+          "y": 192
         },
         {
-          "height": 69,
+          "height": 64,
           "id": 122,
           "name": "黄相",
           "opacity": 1,
@@ -1375,11 +1373,10 @@
           "visible": true,
           "width": 16,
           "x": 416,
-          "y": 112,
-          "gid": 994
+          "y": 48
         },
         {
-          "height": 21,
+          "height": 16,
           "id": 127,
           "name": "红相",
           "opacity": 1,
@@ -1405,11 +1402,10 @@
           "visible": true,
           "width": 48,
           "x": 304,
-          "y": 128,
-          "gid": 1078
+          "y": 112
         },
         {
-          "height": 21,
+          "height": 16,
           "id": 128,
           "name": "红相",
           "opacity": 1,
@@ -1435,11 +1431,10 @@
           "visible": true,
           "width": 80,
           "x": 208,
-          "y": 128,
-          "gid": 1079
+          "y": 112
         },
         {
-          "height": 21,
+          "height": 16,
           "id": 129,
           "name": "红相",
           "opacity": 1,
@@ -1465,51 +1460,52 @@
           "visible": true,
           "width": 80,
           "x": 112,
-          "y": 144,
-          "gid": 1079
+          "y": 128
         },
         {
-          "height": 12,
+          "id": 130,
+          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
+          "x": 337.5,
+          "y": 254,
+          "properties": []
+        },
+        {
+          "id": 132,
+          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
+          "x": 224.5,
+          "y": 255.5,
+          "properties": []
+        },
+        {
+          "id": 152,
+          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
+          "x": 240,
+          "y": 256.5,
+          "properties": []
+        },
+        {
           "id": 133,
-          "name": "骨刺",
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "up"
-            }
-          ],
-          "rotation": 0,
-          "type": "Spike",
-          "visible": true,
-          "width": 32,
+          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
           "x": 272,
-          "y": 240,
-          "gid": 1074
+          "y": 255,
+          "properties": []
         },
         {
-          "height": 12,
+          "id": 153,
+          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
+          "x": 289,
+          "y": 254,
+          "properties": []
+        },
+        {
           "id": 134,
-          "name": "骨刺",
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "up"
-            }
-          ],
-          "rotation": 0,
-          "type": "Spike",
-          "visible": true,
-          "width": 15,
-          "x": 320,
-          "y": 240,
-          "gid": 1070
+          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
+          "x": 320.5,
+          "y": 257,
+          "properties": []
         },
         {
-          "height": 60,
+          "height": 16,
           "id": 135,
           "name": "右侧发光水母",
           "opacity": 1,
@@ -1533,10 +1529,9 @@
           "rotation": 0,
           "type": "ElectricJelly",
           "visible": true,
-          "width": 60,
-          "x": 375.6,
-          "y": 101,
-          "gid": 959
+          "width": 16,
+          "x": 397.6,
+          "y": 68
         },
         {
           "height": 16,
@@ -1558,7 +1553,7 @@
           "y": 96
         },
         {
-          "height": 24,
+          "height": 16,
           "id": 137,
           "name": "碎片侧光",
           "opacity": 1,
@@ -1574,11 +1569,10 @@
           "visible": true,
           "width": 16,
           "x": 464,
-          "y": 67,
-          "gid": 1042
+          "y": 48
         },
         {
-          "height": 60,
+          "height": 16,
           "id": 138,
           "name": "右侧发光水母",
           "opacity": 1,
@@ -1602,13 +1596,12 @@
           "rotation": 0,
           "type": "ElectricJelly",
           "visible": true,
-          "width": 60,
-          "x": 204,
-          "y": 208.333333333333,
-          "gid": 959
+          "width": 16,
+          "x": 226,
+          "y": 175.333333333333
         },
         {
-          "height": 21,
+          "height": 16,
           "id": 139,
           "name": "红相",
           "opacity": 1,
@@ -1634,121 +1627,119 @@
           "visible": true,
           "width": 48,
           "x": 365.333333333333,
-          "y": 172,
-          "gid": 1078
+          "y": 156
         },
         {
-          "id": 146,
-          "type": "ExitDoor",
-          "name": "密道至 A2_95",
-          "x": 0,
-          "y": 16,
-          "width": 16,
           "height": 48,
-          "rotation": 0,
-          "visible": true,
+          "id": 146,
+          "name": "密道至 A2_95",
+          "opacity": 1,
           "properties": [
-            {
-              "name": "target_spawn",
-              "type": "string",
-              "value": "tunnel_91"
-            },
             {
               "name": "direction",
               "type": "string",
               "value": "left"
             },
             {
-              "name": "use_authored_spawn",
-              "type": "bool",
-              "value": true
-            },
-            {
               "name": "target_room",
               "type": "string",
               "value": "A2_95"
-            }
-          ]
-        },
-        {
-          "id": 147,
-          "type": "Spawn",
-          "name": "密道落点",
-          "x": 0,
-          "y": 48,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "spawn_id",
-              "type": "string",
-              "value": "tunnel_95"
-            }
-          ]
-        },
-        {
-          "id": 148,
-          "type": "ExitDoor",
-          "name": "密道至 A2_92",
-          "x": 496,
-          "y": 16,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
+            },
             {
               "name": "target_spawn",
               "type": "string",
               "value": "tunnel_91"
             },
             {
+              "name": "use_authored_spawn",
+              "type": "bool",
+              "value": true
+            }
+          ],
+          "rotation": 0,
+          "type": "ExitDoor",
+          "visible": true,
+          "width": 16,
+          "x": 0,
+          "y": 16
+        },
+        {
+          "height": 16,
+          "id": 147,
+          "name": "密道落点",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "spawn_id",
+              "type": "string",
+              "value": "tunnel_95"
+            }
+          ],
+          "rotation": 0,
+          "type": "Spawn",
+          "visible": true,
+          "width": 16,
+          "x": 0,
+          "y": 48
+        },
+        {
+          "height": 16,
+          "id": 148,
+          "name": "密道至 A2_92",
+          "opacity": 1,
+          "properties": [
+            {
               "name": "direction",
               "type": "string",
               "value": "right"
             },
             {
-              "name": "use_authored_spawn",
-              "type": "bool",
-              "value": true
-            },
-            {
               "name": "target_room",
               "type": "string",
               "value": "A2_92"
+            },
+            {
+              "name": "target_spawn",
+              "type": "string",
+              "value": "tunnel_91"
+            },
+            {
+              "name": "use_authored_spawn",
+              "type": "bool",
+              "value": true
             }
-          ]
+          ],
+          "rotation": 0,
+          "type": "ExitDoor",
+          "visible": true,
+          "width": 16,
+          "x": 496,
+          "y": 16
         },
         {
-          "id": 149,
-          "type": "Spawn",
-          "name": "密道落点",
-          "x": 480,
-          "y": 16,
-          "width": 16,
           "height": 16,
-          "rotation": 0,
-          "visible": true,
+          "id": 149,
+          "name": "密道落点",
+          "opacity": 1,
           "properties": [
             {
               "name": "spawn_id",
               "type": "string",
               "value": "tunnel_92"
             }
-          ]
+          ],
+          "rotation": 0,
+          "type": "Spawn",
+          "visible": true,
+          "width": 16,
+          "x": 480,
+          "y": 16
         },
         {
+          "height": 48,
           "id": 150,
-          "type": "Gate",
           "name": "心形房近道闸门",
-          "x": 16,
-          "y": 64,
-          "width": 16,
-          "height": 53,
-          "rotation": 0,
-          "visible": true,
+          "opacity": 1,
           "properties": [
             {
               "name": "channel",
@@ -1761,28 +1752,28 @@
               "value": 1
             }
           ],
-          "gid": 868
+          "rotation": 0,
+          "type": "Gate",
+          "visible": true,
+          "width": 16,
+          "x": 16,
+          "y": 16
         },
         {
+          "height": 8,
           "id": 151,
-          "type": "Plate",
           "name": "近道常开压板",
-          "x": 48,
-          "y": 64,
-          "width": 16,
-          "height": 13,
-          "rotation": 0,
-          "visible": true,
+          "opacity": 1,
           "properties": [
-            {
-              "name": "channel",
-              "type": "string",
-              "value": "heart_roof_gate"
-            },
             {
               "name": "accepts_echo",
               "type": "bool",
               "value": false
+            },
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "heart_roof_gate"
             },
             {
               "name": "linked_gate_id",
@@ -1790,7 +1781,31 @@
               "value": 150
             }
           ],
-          "gid": 1054
+          "rotation": 0,
+          "type": "Plate",
+          "visible": true,
+          "width": 16,
+          "x": 48,
+          "y": 56
+        },
+        {
+          "id": 154,
+          "x": 64,
+          "y": 157,
+          "type": "Orange",
+          "name": "回血红橘子",
+          "gid": 605,
+          "width": 16,
+          "height": 21,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "orange_id",
+              "type": "string",
+              "value": "a2_91_orange_154"
+            }
+          ]
         }
       ],
       "opacity": 1,
@@ -1801,7 +1816,7 @@
     }
   ],
   "nextlayerid": 4,
-  "nextobjectid": 152,
+  "nextobjectid": 155,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -1820,9 +1835,24 @@
       "value": "follow"
     },
     {
+      "name": "entry_checkpoint",
+      "type": "bool",
+      "value": true
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "value": "A2_91"
+    },
+    {
       "name": "mirror_y",
       "type": "int",
       "value": -1
+    },
+    {
+      "name": "numbered_stomach",
+      "type": "bool",
+      "value": true
     },
     {
       "name": "shader_id",
@@ -1833,16 +1863,6 @@
       "name": "showcase_title",
       "type": "string",
       "value": "2上隐藏房间.png · 黄牌上室"
-    },
-    {
-      "name": "numbered_stomach",
-      "type": "bool",
-      "value": true
-    },
-    {
-      "name": "id",
-      "type": "string",
-      "value": "A2_91"
     }
   ],
   "renderorder": "right-down",
@@ -1882,12 +1902,8 @@
       "source": "../../tilesets/特效与UI图标.tsj"
     },
     {
-      "firstgid": 865,
+      "firstgid": 501,
       "source": "../../tilesets/常用机关.tsj"
-    },
-    {
-      "firstgid": 665,
-      "source": "../../tilesets/墙面2x2材质.tsj"
     }
   ],
   "tilewidth": 16,

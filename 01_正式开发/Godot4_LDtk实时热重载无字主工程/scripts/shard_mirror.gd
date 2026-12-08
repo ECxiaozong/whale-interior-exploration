@@ -21,7 +21,7 @@ func _ready() -> void:
 
 func set_shard_count(value: int, delta: float) -> void:
 	count = clampi(value, 0, SHARD_COUNT)
-	reveal = move_toward(reveal, 1.0 if count == SHARD_COUNT else 0.0, delta * 1.7)
+	reveal = move_toward(reveal, 1.0 if count == SHARD_COUNT else 0.0, delta * 1.15)
 	queue_redraw()
 
 func _draw() -> void:
@@ -38,6 +38,37 @@ func _draw() -> void:
 			_draw_reflection(glass)
 		draw_rect(glass, Color(0.66, 0.88, 1.0, (1.0 - reveal) * .68))
 	_draw_tally(frame)
+	_draw_heart_reflection(frame, reveal)
+	if count == SHARD_COUNT and reveal < 1.0:
+		_draw_frame_sweep(frame)
+
+func _draw_heart_reflection(frame: Rect2, amount: float) -> void:
+	var center := Vector2(0, frame.end.y + 11).round()
+	var intensity := smoothstep(0.64, 1.0, amount)
+	var fill := Color("#191a2e").lerp(Color("#41324d"), intensity)
+	var rim := Color("#3b344c").lerp(Color("#d0afe3"), intensity)
+	# Crisp 1:1 pixel heart silhouette matching teammate proportions (no anti-aliased polygon).
+	var spans := [[-6, 1, 2], [-5, 2, 4], [-4, 1, 6], [-3, 1, 7], [-2, 1, 8], [-1, 1, 9],
+		[0, 1, 10], [1, 1, 10], [2, 1, 10], [3, 1, 9], [4, 2, 8], [5, 2, 7], [6, 4, 6]]
+	for s in spans:
+		draw_rect(Rect2(center + Vector2(-float(s[2]), float(s[0])), Vector2(float(s[2]) * 2.0, 1.0)), fill)
+	draw_rect(Rect2(center + Vector2(-7, -2), Vector2(1, 3)), rim)
+	draw_rect(Rect2(center + Vector2(6, -2), Vector2(1, 3)), rim)
+
+func _draw_frame_sweep(frame: Rect2) -> void:
+	var corners := [frame.position, Vector2(frame.end.x, frame.position.y),
+		frame.end, Vector2(frame.position.x, frame.end.y), frame.position]
+	for side in range(4):
+		var start: Vector2 = corners[side]
+		var finish: Vector2 = corners[side + 1]
+		var head := clampf(reveal * 4.0 - side, 0.0, 1.0)
+		var tail := clampf(reveal * 4.0 - side - 0.42, 0.0, 1.0)
+		if head > tail:
+			var a := start.lerp(finish, tail).round()
+			var b := start.lerp(finish, head).round()
+			var pos := Vector2(minf(a.x, b.x), minf(a.y, b.y))
+			var sz := (b - a).abs().max(Vector2(2.0, 2.0))
+			draw_rect(Rect2(pos, sz), Color("#e0f5ff"))
 
 func _draw_shards(glass: Rect2) -> void:
 	if count == 0:

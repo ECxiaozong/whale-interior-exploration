@@ -24,6 +24,7 @@ const OPTIONAL_ROOM_BOOLEANS := [
 	"dark_room", "brain_mirror", "dry_horizontal_wind", "defer_cross_act",
 	"numbered_stomach", "wall_rebound", "act2_lethal_acid", "disable_shift",
 	"exit_beacon", "precise_geometry_art", "textured_solid_art", "acid_surface_effect",
+	"entry_checkpoint",
 ]
 
 static func finite_number(v: Variant) -> bool:

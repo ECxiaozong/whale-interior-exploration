@@ -70,8 +70,8 @@
         1,
         1,
         1,
-        88,
-        88,
+        0,
+        0,
         0,
         0,
         0,
@@ -287,7 +287,7 @@
         0,
         0,
         0,
-        668,
+        4,
         8,
         1,
         1,
@@ -296,9 +296,9 @@
         1,
         1,
         1,
-        670,
-        670,
-        670,
+        6,
+        6,
+        6,
         0,
         0,
         0,
@@ -319,7 +319,7 @@
         0,
         0,
         0,
-        668,
+        4,
         8,
         1,
         1,
@@ -345,6 +345,70 @@
         0,
         0,
         6,
+        6,
+        8,
+        0,
+        0,
+        0,
+        0,
+        101,
+        6,
+        6,
+        6,
+        6,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        8,
+        0,
+        0,
+        0,
+        0,
+        101,
+        6,
+        6,
+        6,
+        6,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
         6,
         8,
         0,
@@ -379,76 +443,12 @@
         0,
         6,
         8,
-        0,
-        0,
-        0,
-        0,
-        101,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        668,
-        668,
-        668,
-        0,
-        0,
-        0,
-        0,
-        6,
         8,
+        671,
         0,
         0,
-        0,
-        0,
-        101,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        6,
-        8,
-        8,
-        0,
-        0,
-        0,
-        668,
-        668,
+        4,
+        4,
         1,
         1,
         1,
@@ -476,10 +476,10 @@
         6,
         8,
         8,
+        671,
         0,
         0,
-        0,
-        670,
+        6,
         8,
         1,
         1,
@@ -492,9 +492,9 @@
         1,
         1,
         1,
-        22,
-        22,
-        22,
+        0,
+        0,
+        0,
         1,
         1,
         1,
@@ -508,25 +508,25 @@
         1,
         1,
         1,
+        671,
+        0,
+        0,
+        6,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
         88,
-        88,
-        0,
-        22,
-        22,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        22,
-        22,
-        22,
+        5,
         1,
         1,
         1,
@@ -540,26 +540,10 @@
         1,
         1,
         1,
+        671,
         0,
         0,
-        0,
-        670,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        22,
-        22,
-        22,
-        1,
+        6,
         1,
         1,
         1,
@@ -574,8 +558,24 @@
         1,
         0,
         0,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        671,
         0,
-        670,
+        0,
+        6,
         1,
         1,
         1,
@@ -1067,6 +1067,8 @@
         0,
         0,
         0,
+        206,
+        206,
         0,
         0,
         0,
@@ -1097,6 +1099,8 @@
         0,
         0,
         0,
+        206,
+        206,
         0,
         0,
         0,
@@ -1127,6 +1131,8 @@
         0,
         0,
         0,
+        206,
+        206,
         0,
         0,
         0,
@@ -1157,14 +1163,8 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        206,
+        206,
         0,
         0,
         0,
@@ -1247,6 +1247,11 @@
               "value": "down"
             },
             {
+              "name": "target_room",
+              "type": "string",
+              "value": "A2_25"
+            },
+            {
               "name": "target_spawn",
               "type": "string",
               "value": "from_24"
@@ -1255,18 +1260,13 @@
               "name": "use_authored_spawn",
               "type": "bool",
               "value": true
-            },
-            {
-              "name": "target_room",
-              "type": "string",
-              "value": "A2_25"
             }
           ],
           "rotation": 0,
           "type": "ExitDoor",
           "visible": true,
           "width": 48,
-          "x": 368,
+          "x": 112,
           "y": 272
         },
         {
@@ -1285,61 +1285,8 @@
           "type": "Spawn",
           "visible": true,
           "width": 16,
-          "x": 372,
-          "y": 224
-        },
-        {
-          "height": 16,
-          "id": 7,
-          "name": "通往 A2_13",
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "up"
-            },
-            {
-              "name": "target_room",
-              "type": "string",
-              "value": "A2_13"
-            },
-            {
-              "name": "target_spawn",
-              "type": "string",
-              "value": "from_A2_26"
-            },
-            {
-              "name": "use_authored_spawn",
-              "type": "bool",
-              "value": true
-            }
-          ],
-          "rotation": 0,
-          "type": "ExitDoor",
-          "visible": true,
-          "width": 48,
-          "x": 16,
-          "y": 0
-        },
-        {
-          "height": 16,
-          "id": 8,
-          "name": "来路 A2_13",
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "spawn_id",
-              "type": "string",
-              "value": "from_A2_13"
-            }
-          ],
-          "rotation": 0,
-          "type": "Spawn",
-          "visible": true,
-          "width": 16,
-          "x": 20,
-          "y": 16
+          "x": 135.5,
+          "y": 237.5
         },
         {
           "height": 48,
@@ -1353,6 +1300,11 @@
               "value": "left"
             },
             {
+              "name": "target_room",
+              "type": "string",
+              "value": "A2_93"
+            },
+            {
               "name": "target_spawn",
               "type": "string",
               "value": "from_24"
@@ -1360,12 +1312,7 @@
             {
               "name": "use_authored_spawn",
               "type": "bool",
-              "value": true
-            },
-            {
-              "name": "target_room",
-              "type": "string",
-              "value": "A2_93"
+              "value": false
             }
           ],
           "rotation": 0,
@@ -1391,151 +1338,143 @@
           "type": "Spawn",
           "visible": true,
           "width": 16,
-          "x": 32,
+          "x": 4,
           "y": 208
-        },
-        {
-          "height": 48,
-          "id": 11,
-          "name": "通往 A2_94",
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "right"
-            },
-            {
-              "name": "target_spawn",
-              "type": "string",
-              "value": "from_24"
-            },
-            {
-              "name": "use_authored_spawn",
-              "type": "bool",
-              "value": true
-            },
-            {
-              "name": "target_room",
-              "type": "string",
-              "value": "A2_94"
-            }
-          ],
-          "rotation": 0,
-          "type": "ExitDoor",
-          "visible": true,
-          "width": 16,
-          "x": 496,
-          "y": 160
-        },
-        {
-          "height": 16,
-          "id": 12,
-          "name": "来自 A2_94",
-          "opacity": 1,
-          "properties": [
-            {
-              "name": "spawn_id",
-              "type": "string",
-              "value": "from_94"
-            }
-          ],
-          "rotation": 0,
-          "type": "Spawn",
-          "visible": true,
-          "width": 16,
-          "x": 464,
-          "y": 192
-        },
-        {
-          "id": 13,
-          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 317,
-          "y": 130,
-          "width": 16,
-          "height": 21,
-          "gid": 999
-        },
-        {
-          "id": 14,
-          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 334,
-          "y": 129,
-          "width": 16,
-          "height": 21,
-          "gid": 999
         },
         {
           "id": 15,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
           "x": 288,
-          "y": 236,
-          "width": 16,
-          "height": 21,
-          "gid": 999
+          "y": 240,
+          "properties": []
         },
         {
           "id": 16,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 269,
-          "y": 239,
-          "width": 16,
-          "height": 21,
-          "gid": 999
+          "x": 272,
+          "y": 240,
+          "properties": []
         },
         {
           "id": 17,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 305,
+          "x": 304,
           "y": 240,
-          "width": 16,
-          "height": 21,
-          "gid": 999
+          "properties": []
         },
         {
           "id": 18,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 249,
-          "y": 239,
-          "width": 16,
-          "height": 21,
-          "gid": 999
+          "x": 256,
+          "y": 240,
+          "properties": []
         },
         {
           "id": 19,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 228,
-          "y": 237,
-          "width": 16,
-          "height": 21,
-          "gid": 999
+          "x": 224,
+          "y": 240,
+          "properties": []
         },
         {
           "id": 20,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 209,
-          "y": 237,
-          "width": 16,
-          "height": 21,
-          "gid": 999
+          "x": 208,
+          "y": 240,
+          "properties": []
         },
         {
           "height": 21,
           "id": 21,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "width": 18,
-          "x": 188,
-          "y": 237,
-          "gid": 1083
+          "width": 16,
+          "x": 192,
+          "y": 240,
+          "properties": []
         },
         {
           "id": 22,
           "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
-          "x": 172.5,
-          "y": 237,
+          "x": 176,
+          "y": 240,
+          "properties": []
+        },
+        {
+          "id": 23,
+          "x": 325,
+          "y": 124,
+          "type": "Orange",
+          "name": "回血红橘子",
+          "gid": 605,
           "width": 16,
           "height": 21,
-          "gid": 999
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "orange_id",
+              "type": "string",
+              "value": "a2_24_orange_23"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
+          "x": 240,
+          "y": 239.5,
+          "properties": []
+        },
+        {
+          "id": 26,
+          "name": "通往 A2_13",
+          "type": "ExitDoor",
+          "x": 16,
+          "y": 0,
+          "width": 48,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "direction",
+              "type": "string",
+              "value": "up"
+            },
+            {
+              "name": "target_room",
+              "type": "string",
+              "value": "A2_13"
+            },
+            {
+              "name": "target_spawn",
+              "type": "string",
+              "value": "from_A2_26"
+            },
+            {
+              "name": "use_authored_spawn",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "来路 A2_13",
+          "type": "Spawn",
+          "x": 20,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "spawn_id",
+              "type": "string",
+              "value": "from_A2_13"
+            }
+          ]
         }
       ],
       "opacity": 1,
@@ -1546,7 +1485,7 @@
     }
   ],
   "nextlayerid": 4,
-  "nextobjectid": 23,
+  "nextobjectid": 28,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -1565,9 +1504,24 @@
       "value": "lock"
     },
     {
+      "name": "entry_checkpoint",
+      "type": "bool",
+      "value": true
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "value": "A2_26"
+    },
+    {
       "name": "mirror_y",
       "type": "int",
       "value": -1
+    },
+    {
+      "name": "numbered_stomach",
+      "type": "bool",
+      "value": true
     },
     {
       "name": "shader_id",
@@ -1578,16 +1532,6 @@
       "name": "showcase_title",
       "type": "string",
       "value": "6.png · 双暗口"
-    },
-    {
-      "name": "numbered_stomach",
-      "type": "bool",
-      "value": true
-    },
-    {
-      "name": "id",
-      "type": "string",
-      "value": "A2_26"
     }
   ],
   "renderorder": "right-down",
@@ -1627,16 +1571,12 @@
       "source": "../../tilesets/特效与UI图标.tsj"
     },
     {
-      "firstgid": 875,
+      "firstgid": 501,
       "source": "../../tilesets/常用机关.tsj"
     },
     {
-      "firstgid": 665,
+      "firstgid": 666,
       "source": "../../tilesets/墙面2x2材质.tsj"
-    },
-    {
-      "firstgid": 865,
-      "source": "../../tilesets/流体与风道.tsj"
     }
   ],
   "tilewidth": 16,

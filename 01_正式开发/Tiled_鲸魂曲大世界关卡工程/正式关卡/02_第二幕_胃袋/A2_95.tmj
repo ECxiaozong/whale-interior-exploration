@@ -289,10 +289,10 @@
         0,
         0,
         4,
-        6,
-        6,
-        6,
-        6,
+        0,
+        0,
+        0,
+        0,
         1,
         1,
         1,
@@ -301,6 +301,9 @@
         1,
         0,
         0,
+        88,
+        88,
+        88,
         0,
         0,
         0,
@@ -311,12 +314,9 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        88,
+        88,
+        88,
         0,
         0,
         1,
@@ -1208,11 +1208,11 @@
           "type": "DesignNote",
           "visible": true,
           "width": 96,
-          "x": 208,
-          "y": 96
+          "x": 208.666666666667,
+          "y": 105.333333333333
         },
         {
-          "height": 24,
+          "height": 16,
           "id": 2,
           "name": "生物微光",
           "opacity": 1,
@@ -1228,8 +1228,7 @@
           "visible": true,
           "width": 16,
           "x": 160,
-          "y": 115,
-          "gid": 678
+          "y": 96
         },
         {
           "height": 48,
@@ -1243,6 +1242,11 @@
               "value": "right"
             },
             {
+              "name": "target_room",
+              "type": "string",
+              "value": "A2_91"
+            },
+            {
               "name": "target_spawn",
               "type": "string",
               "value": "from_95"
@@ -1250,12 +1254,7 @@
             {
               "name": "use_authored_spawn",
               "type": "bool",
-              "value": true
-            },
-            {
-              "name": "target_room",
-              "type": "string",
-              "value": "A2_91"
+              "value": false
             }
           ],
           "rotation": 0,
@@ -1281,59 +1280,144 @@
           "type": "Spawn",
           "visible": true,
           "width": 16,
-          "x": 464,
-          "y": 96
+          "x": 492,
+          "y": 128
         },
         {
-          "id": 11,
-          "type": "ExitDoor",
-          "name": "密道至 A2_91",
-          "x": 496,
-          "y": 16,
-          "width": 16,
           "height": 16,
-          "rotation": 0,
-          "visible": true,
+          "id": 11,
+          "name": "密道至 A2_91",
+          "opacity": 1,
           "properties": [
-            {
-              "name": "target_spawn",
-              "type": "string",
-              "value": "tunnel_95"
-            },
             {
               "name": "direction",
               "type": "string",
               "value": "right"
             },
             {
-              "name": "use_authored_spawn",
-              "type": "bool",
-              "value": true
-            },
-            {
               "name": "target_room",
               "type": "string",
               "value": "A2_91"
+            },
+            {
+              "name": "target_spawn",
+              "type": "string",
+              "value": "tunnel_95"
+            },
+            {
+              "name": "use_authored_spawn",
+              "type": "bool",
+              "value": true
             }
-          ]
+          ],
+          "rotation": 0,
+          "type": "ExitDoor",
+          "visible": true,
+          "width": 16,
+          "x": 496.545454545455,
+          "y": 48
         },
         {
-          "id": 12,
-          "type": "Spawn",
-          "name": "密道落点",
-          "x": 480,
-          "y": 16,
-          "width": 16,
           "height": 16,
-          "rotation": 0,
-          "visible": true,
+          "id": 12,
+          "name": "密道落点",
+          "opacity": 1,
           "properties": [
             {
               "name": "spawn_id",
               "type": "string",
               "value": "tunnel_91"
             }
+          ],
+          "rotation": 0,
+          "type": "Spawn",
+          "visible": true,
+          "width": 16,
+          "x": 480.181818181818,
+          "y": 48.1818181818182
+        },
+        {
+          "height": 21,
+          "id": 13,
+          "name": "镜室橘子 1",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "orange_id",
+              "type": "string",
+              "value": "a2_95_mirror_1"
+            }
+          ],
+          "rotation": 0,
+          "type": "Orange",
+          "visible": true,
+          "width": 16,
+          "x": 143.666666666667,
+          "y": 144,
+          "gid": 605
+        },
+        {
+          "height": 21,
+          "id": 15,
+          "name": "镜室橘子 3",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "orange_id",
+              "type": "string",
+              "value": "a2_95_mirror_3"
+            }
+          ],
+          "rotation": 0,
+          "type": "Orange",
+          "visible": true,
+          "width": 16,
+          "x": 351.916666666667,
+          "y": 144.083333333333,
+          "gid": 605
+        },
+        {
+          "id": 16,
+          "x": 248.333333333333,
+          "y": 240.666666666667,
+          "type": "SpecialOrange",
+          "name": "03_胃酸荧光橘(第二幕胃袋)",
+          "gid": 615,
+          "width": 16,
+          "height": 21,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "orange_id",
+              "type": "string",
+              "value": "special_03_acid"
+            },
+            {
+              "name": "variant",
+              "type": "int",
+              "value": 3
+            }
           ]
+        },
+        {
+          "height": 16,
+          "id": 17,
+          "name": "生物微光",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "stalk_px",
+              "type": "int",
+              "value": 10
+            }
+          ],
+          "rotation": 0,
+          "type": "AnglerLure",
+          "visible": true,
+          "width": 16,
+          "x": 335,
+          "y": 96.6666666666667
         }
       ],
       "opacity": 1,
@@ -1344,7 +1428,7 @@
     }
   ],
   "nextlayerid": 4,
-  "nextobjectid": 13,
+  "nextobjectid": 18,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -1363,9 +1447,24 @@
       "value": "follow"
     },
     {
+      "name": "entry_checkpoint",
+      "type": "bool",
+      "value": true
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "value": "A2_95"
+    },
+    {
       "name": "mirror_y",
       "type": "int",
       "value": -1
+    },
+    {
+      "name": "numbered_stomach",
+      "type": "bool",
+      "value": true
     },
     {
       "name": "shader_id",
@@ -1376,16 +1475,6 @@
       "name": "showcase_title",
       "type": "string",
       "value": "镜子彩蛋房 · 拼镜彩蛋"
-    },
-    {
-      "name": "numbered_stomach",
-      "type": "bool",
-      "value": true
-    },
-    {
-      "name": "id",
-      "type": "string",
-      "value": "A2_95"
     }
   ],
   "renderorder": "right-down",
