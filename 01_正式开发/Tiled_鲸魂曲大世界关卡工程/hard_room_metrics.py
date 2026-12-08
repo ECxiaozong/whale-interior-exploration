@@ -236,7 +236,7 @@ def _check_anti_patrick_and_cavities(
 
     # Domain A: 反「派大星他家」多层多舱硬指标（豁免显式声明的 boss / sanctuary 释放大厅与超窄纯竖井）
     rtype = str(props.get("room_type", props.get("room_archetype", ""))).lower()
-    if rtype in ("boss", "sanctuary", "释放厅"):
+    if rtype in ("boss", "sanctuary", "释放厅") or props.get("visual_theme") == "frutiger_aero":
         return warns
 
     # G01: 最大无遮挡纯空大肚腩上限 (不允许 >= 12x7 且面积 >= 96 格无实墙/无跳台/无水面的大空洞)
@@ -499,7 +499,7 @@ def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False) 
     is_unbuilt_act36_stub = (formal and act in (3, 4, 5, 6) and door_count == 0 and arch_first is None
                              and rid in ("A3_01", "A4_01", "A5_01", "A6_01"))
     enforce = force_hard or (arch_first is not None) or (formal and act in (3, 4, 5, 6) and not is_unbuilt_act36_stub)
-    if enforce:
+    if enforce and props.get("visual_theme") != "frutiger_aero":
         warns.extend(_check_visual_richness(layers, phys, arch_first))
 
     solid_wall = {(i % w, i // w) for i, k in enumerate(phys) if k in (1, 3, 4, 6, 7)}

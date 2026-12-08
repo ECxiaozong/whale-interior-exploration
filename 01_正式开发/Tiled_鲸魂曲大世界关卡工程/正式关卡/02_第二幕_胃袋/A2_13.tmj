@@ -590,9 +590,9 @@
         1,
         1,
         1,
-        0,
-        0,
-        0,
+        1,
+        1,
+        1,
         0,
         0,
         0,
@@ -654,9 +654,9 @@
         1,
         1,
         1,
-        0,
-        0,
-        0,
+        1,
+        1,
+        1,
         0,
         0,
         0,
@@ -718,9 +718,9 @@
         1,
         1,
         1,
-        0,
-        0,
-        0,
+        1,
+        1,
+        1,
         0,
         0,
         0,
@@ -4797,52 +4797,6 @@
           "gid": 605
         },
         {
-          "id": 8,
-          "name": "通往 A2_10",
-          "type": "ExitDoor",
-          "x": 0,
-          "y": 144,
-          "width": 16,
-          "height": 48,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "target_room",
-              "type": "string",
-              "value": "A2_10"
-            },
-            {
-              "name": "target_spawn",
-              "type": "string",
-              "value": "from_A2_13"
-            },
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "left"
-            }
-          ]
-        },
-        {
-          "id": 9,
-          "name": "来路 A2_10",
-          "type": "Spawn",
-          "x": 32,
-          "y": 176,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "spawn_id",
-              "type": "string",
-              "value": "from_A2_10"
-            }
-          ]
-        },
-        {
           "id": 10,
           "name": "通往 A2_12",
           "type": "ExitDoor",
@@ -5005,11 +4959,6 @@
               "name": "target_spawn",
               "type": "string",
               "value": "from_A2_13"
-            },
-            {
-              "name": "use_authored_spawn",
-              "type": "bool",
-              "value": true
             }
           ]
         },

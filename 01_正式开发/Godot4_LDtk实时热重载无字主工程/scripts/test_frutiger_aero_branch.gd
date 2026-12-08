@@ -32,7 +32,7 @@ func _initialize() -> void:
 func check(ok: bool, message: String) -> bool:
 	if not ok:
 		failures += 1
-		printerr("FRUTIGER_AERO_FAIL ", message)
+		printerr("FRUTIGER_AERO_FAIL ", message, " [", game.current, " ", hero.position, "]")
 	return ok
 
 func ticks(count: int) -> void:
@@ -58,6 +58,13 @@ func walk(to_x: float, limit := 180) -> void:
 			break
 	Input.action_release(key)
 	await ticks(2)
+
+func set_lever_key(pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_E
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 func jump(after := 2) -> void:
 	action(&"wr_jump", true)
@@ -203,6 +210,8 @@ func check_room_seams(row: Array) -> void:
 		var size: Vector2 = door.get_meta("size")
 		var corner := origin + Vector2i(door.position - size * 0.5)
 		var aperture := int(size.x if direction.y != 0 else size.y) / 16
+		if direction.x != 0:
+			check(aperture >= 6 and aperture <= 12, id + " → " + target + " 开放地平线接缝")
 		var tangent := Vector2i.RIGHT if direction.y != 0 else Vector2i.DOWN
 		if not check(aperture >= 3, id + " → " + target + " 接缝净空至少三格"):
 			continue
@@ -231,13 +240,131 @@ func branch_rooms() -> void:
 		if i > 0:
 			await ticks(2)
 			check_theme(TIERS[i - 1])
-	game.enter("FA_09", "from_FA_08")
-	game.enter("FA_12", "from_FA_09", false, Vector2.UP)
-	check(absf(hero.position.x - 192.0) < 1.0, "上行从西侧玻璃台入圣殿")
-	await ticks(40)
-	check(game.current == "FA_12" and hero.is_on_floor(), "上行平台承接后不能原竖孔掉返")
-	game.enter("FA_09", "from_FA_12", false, Vector2.DOWN)
-	check(absf(hero.position.x - 384.0) < 1.0, "圣殿回程进入东侧独立落口")
+
+func horizon_round_trip() -> void:
+	game.enter("FA_01", "from_FA_02")
+	await ticks(5)
+	await walk(514)
+	if not check(game.current == "FA_02" and hero.position.x < 25.0, "沿草坡越过开放接缝进入 FA_02"):
+		return
+	await walk(-2)
+	check(game.current == "FA_01" and hero.position.x > 486.0 and hero.is_on_floor(),
+		"反向走回同层草坡")
+	game.enter("FA_03", "start")
+	await ticks(6)
+	check(not game.room.grid.water_pools.is_empty() and game.room.by_kind.ElectricJelly.size() == 1
+		and game.room.by_kind.Orange.size() == 1, "空中水池含巡游水母与补给")
+	game.enter("FA_01", "start")
+	await ticks(8)
+	# Drop beside the grass terrace, west of the authored return shaft.
+	var previous_room: int = game.room.get_instance_id()
+	await walk(250)
+	await ticks(70)
+	check(game.current == "FA_01" and game.room.get_instance_id() != previous_room
+		and hero.is_on_floor(), "从无出口的云隙坠落后本房安全重置")
+
+func trunk_crate_route() -> void:
+	game.enter("FA_06", "from_FA_05")
+	await ticks(5)
+	await walk(276)
+	await ticks(100)
+	if not check(game.current == "FA_06" and game.room.by_kind.Gate[0].visible,
+		"未解锁时晶泡撞上升井闸，无法直接登顶"):
+		return
+	game.enter("FA_06", "from_FA_05")
+	await ticks(5)
+	await walk(33)
+	await jump()
+	await ticks(35)
+	check(hero.is_on_floor() and absf(hero.position.y - 176.0) < 1.0, "从西端登上玻璃踏板")
+	await jump(9)
+	await walk(80)
+	await ticks(26)
+	check(hero.is_on_floor() and absf(hero.position.y - 144.0) < 1.0, "跳上承载推箱的浮岛")
+	var box = game.room.by_kind.Crate[0]
+	var original_y: float = box.position.y
+	await walk(150, 85)
+	await ticks(35)
+	check(box.position.y > original_y + 48.0 and game.room.by_kind.Plate[0].get_meta("down"),
+		"从高岛推落骨箱，骨箱留在低岛压板上")
+	check(game.room.by_kind.Gate[0].visible, "单块板保持升井关闭")
+	await walk(201)
+	await ticks(50)
+	if not check(game.room.channels.has("fa_trunk") and not game.room.by_kind.Gate[0].visible,
+		"骨箱保持低板，玩家补踩第二块板解锁"):
+		return
+	await walk(276)
+	await ticks(100)
+	check(game.current == "FA_09" and hero.is_on_floor(), "从解锁后的树干升井登上晶冠层")
+
+func window_bridge_route() -> void:
+	game.enter("FA_07", "from_FA_06")
+	await ticks(5)
+	await walk(88)
+	await jump()
+	await walk(125)
+	await ticks(30)
+	check(hero.is_on_floor() and absf(hero.position.y - 176.0) < 1.0, "先登蓝相玻璃桥")
+	await jump()
+	await walk(171)
+	await ticks(35)
+	check(game.room.toggle_phases.get("fa_window_bridge") == 1, "越过间隙时触发相位水晶")
+	check(hero.is_on_floor() and absf(hero.position.y - 144.0) < 1.0, "红相玻璃桥接住落点")
+	await jump()
+	await walk(210)
+	await ticks(30)
+	check(hero.is_on_floor() and absf(hero.position.y - 128.0) < 1.0, "抵达远端解锁浮岛")
+	check(game.room.by_kind.Gate[0].visible, "走到拉杆时升井仍关闭")
+	set_lever_key(true)
+	await ticks(2)
+	set_lever_key(false)
+	await ticks(60)
+	check(game.room.channels.has("fa_window") and not game.room.by_kind.Gate[0].visible,
+		"拨远端拉杆打开视窗升井")
+	await walk(406)
+	await ticks(55)
+	await jump()
+	await ticks(115)
+	check(game.current == "FA_10" and hero.is_on_floor(), "沿解锁后的视窗升井登上棱镜塔")
+
+func gaze_to_crown() -> void:
+	game.enter("FA_09", "from_FA_10")
+	await ticks(55)
+	check(game.room.by_kind.Gate[0].visible, "远端尚未进入凝视范围")
+	await walk(382)
+	await jump()
+	await walk(350)
+	await ticks(35)
+	check(game.room.by_kind.Gate[0].visible, "落脚后背对水晶眼，升井保持关闭")
+	await walk(369)
+	await ticks(55)
+	if not check(game.room.channels.has("fa_gaze") and not game.room.by_kind.Gate[0].visible,
+		"站在对面玻璃窗台朝向水晶眼，持续凝视后解锁"):
+		return
+	await walk(275)
+	await ticks(70)
+	await walk(188)
+	await ticks(90)
+	check(game.current == "FA_12" and hero.is_on_floor(), "借晶泡经过西侧升井抵达树冠")
+
+func crown_route() -> void:
+	game.enter("FA_12", "start")
+	await ticks(7)
+	await jump()
+	await walk(196)
+	await ticks(38)
+	check(game.room.pending_keys().has("fa_crown_key"), "跃上晶冠花瓣取得宝箱钥匙")
+	await walk(231)
+	await jump(17)
+	await walk(275)
+	await ticks(55)
+	check(hero.is_on_floor() and absf(hero.position.y - 96.0) < 1.0, "晶泡送达露天树冠祭坛")
+	await walk(244)
+	await ticks(44)
+	await walk(375)
+	await ticks(115)
+	check(game.current == "FA_09" and hero.position.x > 352.0 and hero.is_on_floor(),
+		"钥匙解锁直落闸，安全落回 FA_09 东侧")
 
 func puzzle_routes() -> void:
 	game.enter("FA_05", "from_FA_06")
@@ -246,60 +373,86 @@ func puzzle_routes() -> void:
 	await ticks(6)
 	check(game.room.toggle_phases.get("fa_pool") == 1 and not game.room.by_kind.ToggleBlock[0].is_solid,
 		"泳池相位切换为另一组玻璃块")
-
-	game.enter("FA_06", "from_FA_05")
-	await ticks(5)
-	await walk(137)
-	await jump()
-	await walk(185)
-	await ticks(42)
-	await walk(271)
-	await ticks(45)
-	check(game.room.channels.has("fa_trunk"), "推箱压板并踩另一块，开启树干中门")
-
-	game.enter("FA_07", "from_FA_06")
-	await ticks(5)
-	await walk(265)
-	await ticks(42)
-	check(game.room.channels.has("fa_echo") and not game.room.by_kind.EchoMimic[0].in_sight(),
-		"玩家和遮挡中的替身同时踩板")
-
-	game.enter("FA_09", "from_FA_12")
-	await ticks(60)
-	await walk(357)
-	await jump()
-	await walk(320)
-	await ticks(45)
-	check(game.room.channels.has("fa_gaze"), "锁屏下停步面向凝视眼，打开白瓷门")
+	await trunk_crate_route()
+	await window_bridge_route()
+	await gaze_to_crown()
 
 	game.enter("FA_10", "start")
 	await ticks(6)
-	await walk(174)
-	await jump()
-	await ticks(70)
+	await walk(203)
+	await jump(15)
+	await walk(162)
+	await ticks(55)
 	check(game.room.toggle_phases.get("fa_prism") == 1, "借晶泡够到彩虹塔的高位相位钮")
-	await walk(375)
-	await ticks(20)
+	await jump()
+	await walk(369)
+	await ticks(25)
+	await shoot(&"wr_down", 40)
+	await walk(360)
 	await shoot(&"wr_down", 60)
 	check(game.current == "FA_07" and game.broken_rocks.FA_10.has(Vector2i(23, 14)),
 		"切相后破开晶岩井盖，落回视窗迷廊")
 
-	game.enter("FA_12", "start")
-	await ticks(7)
+	await crown_route()
+
+func other_ascents() -> void:
+	game.enter("FA_02", "from_FA_03")
+	await ticks(6)
+	await walk(365)
 	await jump()
-	await walk(167)
-	await ticks(35)
+	await walk(331)
+	await ticks(47)
+	await walk(416)
 	await jump()
-	await walk(193)
-	await ticks(42)
-	check(game.room.pending_keys().has("fa_crown_key"), "攀上晶冠台获得宝箱奖励")
-	await walk(325, 135)
-	await ticks(70)
-	check(game.room.by_kind.KeyDoor[0].unlocked, "宝箱钥匙开启直落闸")
-	await walk(386, 35)
-	await ticks(45)
-	check(game.current == "FA_09" and hero.position.x > 352.0 and hero.is_on_floor(),
-		"直落捷径返回白瓷廊且安全落地")
+	await walk(424)
+	await ticks(95)
+	check(game.current == "FA_07" and hero.is_on_floor(), "草坪远端晶泡接力上达视窗")
+
+	game.enter("FA_04", "from_FA_01")
+	await ticks(6)
+	await walk(337)
+	await jump()
+	await walk(280)
+	await ticks(25)
+	await walk(202)
+	# This route carries the late-game puffer through the mirror pool and updraft.
+	hero.puffer_unlocked = true
+	action(&"wr_inflate", true)
+	await ticks(2)
+	action(&"wr_inflate", false)
+	await ticks(150)
+	check(game.current == "FA_05" and hero.is_on_floor(), "镜池风柱上达悬空渡槽")
+
+	game.enter("FA_05", "from_FA_06")
+	await ticks(6)
+	await walk(404)
+	await jump()
+	await ticks(110)
+	check(game.current == "FA_08" and hero.is_on_floor(), "渡槽晶泡接力上达双水母池")
+
+	game.enter("FA_08", "from_FA_09")
+	await ticks(6)
+	await walk(445)
+	await jump()
+	await walk(370)
+	await ticks(36)
+	await jump()
+	await walk(327)
+	await ticks(11)
+	await walk(248)
+	await ticks(18)
+	await walk(176)
+	await ticks(100)
+	if check(game.current == "FA_11" and hero.is_on_floor(), "双水母池玻璃踏板通向镜池祭坛"):
+		await jump()
+		await walk(204)
+		await ticks(50)
+		await walk(342)
+		await ticks(14)
+		await jump()
+		await walk(495)
+		await ticks(60)
+		check(game.current == "FA_12" and hero.is_on_floor(), "从祭坛沿镜池水岸登上树冠")
 
 func deep_sea_restored() -> void:
 	game.enter("A1_01", "start")
@@ -327,7 +480,9 @@ func run() -> void:
 		await trunk_loop()
 		await bubble_cycle()
 		await branch_rooms()
+		await horizon_round_trip()
 		await puzzle_routes()
+		await other_ascents()
 		await deep_sea_restored()
 	game.free()
 	root.get_node("AudioManager").stop_all()

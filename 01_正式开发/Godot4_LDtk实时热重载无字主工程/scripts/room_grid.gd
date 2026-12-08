@@ -394,6 +394,14 @@ void fragment() {
 			rgb = p.y == 0.0 ? bevel : vec3(0.61, 0.91, 0.97);
 		}
 	}
+	if (!glass_plank && kind != 0.0 && p.y >= 13.0 &&
+			material_at(cell + vec2(0.0, 1.0)) == 0.0) {
+		if (p.y == 13.0) {
+			rgb = mix(rgb, vec3(0.79, 0.99, 1.0), 0.84);
+		} else {
+			rgb = p.y == 14.0 ? vec3(0.43, 0.84, 0.92) : vec3(0.35, 0.68, 0.81);
+		}
+	}
 	if (glass_plank) {
 		vec4 plank = texture(TEXTURE, UV);
 		alpha = plank.a * 0.93;

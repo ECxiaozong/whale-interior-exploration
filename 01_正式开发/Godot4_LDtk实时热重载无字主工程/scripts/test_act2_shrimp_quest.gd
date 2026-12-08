@@ -103,7 +103,7 @@ func quest_sections() -> Array[Callable]:
 
 func route_sections() -> Array[Callable]:
 	var sections := quest_sections()
-	sections.append_array([open_east_door, return_via_north])
+	sections.append_array([open_east_door, return_via_north, verify_a2_09_west_alcove])
 	return sections
 
 func result_name() -> String:
@@ -148,7 +148,7 @@ func enter_outer_hall() -> void:
 	if not check(game.current == "A2_09", "从贲门落进裂墙下厅"):
 		return
 	await walk(0, 0, 12, 60)
-	check(hero.position.x >= 5 * 16 and game.broken_rocks.A2_09.is_empty(), "西侧裂墙挡住空手玩家")
+	check(hero.position.x >= 4.8 * 16 and game.broken_rocks.A2_09.is_empty(), "西侧裂墙和骨箱挡住空手玩家")
 	await walk(8.7)
 	await walk(12.4, 1)
 	jump_input()
@@ -168,10 +168,9 @@ func enter_outer_hall() -> void:
 	var lamps: Array = game.room.by_kind.get("AnglerLure", [])
 	check(lamps.size() == 2 and lamps.any(func(lamp): return lamp.position.x < 16 * 16),
 		"落管左岸与井口各有一盏垂须灯")
-	await walk(17.6)
-	await walk(18.75, 0, 0)
+	await walk(16.5)
 	await walk(26, 1, 48, 65)
-	check(game.current == "A2_10" and hero.position.x < 25 * 16, "土狼跳也够不到东岸")
+	check(game.current == "A2_10" and hero.position.x < 25 * 16, "东侧已封死，土狼跳不到旧东口")
 	await walk(22.5, 0, 100)
 	if not check(game.current == "A2_12" and game.entry == "from_A2_10" and not hero.shrimp_unlocked, "空手绕不过落管，进入圣堂外厅"):
 		return
@@ -197,41 +196,45 @@ func enter_outer_hall() -> void:
 	check(game.current == "A2_20" and game.entry == "from_A2_12", "外厅沿南井下潜")
 
 func cross_folds() -> void:
-	await walk(25.5, 0, 95)
-	await walk(30.0, 0, 12, 70)
-	check(game.current == "A2_20" and hero.position.x < 28 * 16 and game.broken_rocks.A2_20.is_empty(),
-		"东口脆岩挡住空手玩家，无法误入后期胃底区")
+	await walk(23.5, 0, 36)
+	await walk(19.5, 0, 36)
+	await walk(21.5, 0, 60)
+	await walk(25.8, 0, 24)
+	check(game.current == "A2_20" and hero.position.x < 26 * 16 and absf(hero.position.y / 16.0 - 12.0) < 0.25, "落入A2_20一楼且东壁已封死")
 	var blocks: Array = game.room.by_kind.ToggleBlock
 	var crate: PhysicsBody2D = game.room.by_kind.Crate[0]
 	var gate: StaticBody2D = game.room.by_kind.Gate[0]
-	# 1. 贪心验证：未触碰一楼换相水晶直接登二楼推箱，被蓝相竖闸死死挡住
-	await walk(22.6)
-	await walk(21.6, 1)
-	await walk(21.6, 1)
-	await walk(19.6, 1)
+	# 1. 贪心验证：未拨动一楼实体拉杆直接登二楼推箱，被蓝相竖闸死死挡住
+	await walk(24.5, 1)
+	await walk(24.5, 1)
+	await walk(23.5, 1)
+	await walk(19.5, 1)
 	await walk(16.6, 0, 24, 90)
 	check(blocks[0].is_solid and not blocks[1].is_solid and crate.position.x > 17.0 * 16,
 		"贪心直推二楼骨箱被蓝相挡闸锁住，且前方橙桥为虚影")
-	# 2. 防跳关验证：落回一楼先踩门前单板，双板闸门保持紧闭
-	await walk(24.5, 0, 72)
-	await walk(16.8)
-	await walk(13.2, 1)
-	await walk(11.4)
-	await walk(7.0, 1)
-	check(gate.visible and gate.collision_layer != 0, "仅人踩门前单板无法开启双板骨闸")
-	# 3. 顿悟正解：触碰一楼换相水晶架实四格橙桥并收起蓝闸 -> 登二楼推骨箱落槽压住底板 -> 人踩门前板常开西门
+	# 2. 单长按压板验证：走过一楼拉杆不自动触发；自己踩下压板虽开门，但松开走近门即复闭
+	await walk(21.5, 0, 72)
+	await walk(13.2)
+	check(blocks[0].is_solid and not blocks[1].is_solid, "走过一楼换相骨杆不自动换相")
+	await walk(9.8)
+	check(not gate.visible, "单人踩住长按压板时西闸开启")
+	await walk(6.8, 1)
+	check(gate.visible and gate.collision_layer != 0, "离开长按压板后西闸立即关闭")
+	# 3. 正解：靠近一楼拉杆按交互键拨动 -> 二楼橙桥凝实且蓝闸收起 -> 推骨箱落槽长按压板开西门
 	await walk(8.3)
-	await walk(11.8, 1)
-	await walk(15.8)
-	check(not blocks[0].is_solid and blocks[1].is_solid, "触碰一楼水晶后蓝闸收起、二楼四格橙桥凝实")
-	await walk(22.6)
-	await walk(21.6, 1)
-	await walk(21.6, 1)
-	await walk(19.8, 1)
+	await walk(12.2, 1)
+	await walk(15.5)
+	check(pull_lever("deep_fold"), "靠近一楼换相骨杆后手动拨动")
+	await ticks(24)
+	check(not blocks[0].is_solid and blocks[1].is_solid, "拨动拉杆后蓝闸收起、二楼四格橙桥凝实")
+	await walk(24.5, 1)
+	await walk(24.5, 1)
+	await walk(23.5, 1)
+	await walk(19.5, 1)
 	await walk(11.2, 0, 80, 260)
-	check(crate.position.y > 12.5 * 16 and crate.position.x < 11.2 * 16, "骨箱越过橙桥精准坠入一楼承重深槽")
+	check(crate.position.y > 12.5 * 16 and crate.position.x < 11.2 * 16, "骨箱越过橙桥坠入一楼承重深槽")
 	await walk(6.8, 0, 60)
-	check(game.room.channels.has("a2_west_fold_return") and not gate.visible, "人箱双板同踩永久开启西门")
+	check(not gate.visible, "骨箱持续压住唯一压板，保持西口长按骨闸开启")
 	await walk(0)
 	check(game.current == "A2_19" and not hero.shrimp_unlocked, "空手解开双舱架桥落箱谜题进入肋窗双升井")
 
@@ -364,89 +367,55 @@ func wait_drop_index(idx: int) -> bool:
 	return false
 
 func climb_return_wells() -> void:
-	if game.current == "A2_23":
-		await climb_to_west_shaft()
-		await walk(8.5, 2, 36)
-		await climb_left_stairs(true)
-		return
-	# A2_19 新谜题：借右副井蓝实踏台跃过中轴肋骨窗触碰水晶，显形左主井橙台折返攀升！
+	# A2_19：先登东夹层拨动实体拉杆使西井橙台凝实 -> 攀橙台登中台悬石 -> 轻跳碰水晶切换蓝台登顶入 A2_18
 	var blocks: Array = game.room.by_kind.ToggleBlock
-	check(blocks[0].is_solid and not blocks[1].is_solid, "进入双升井时右蓝台为实、左橙台为虚")
-	await walk(21.4)
-	await walk(19.6, 1)
-	await walk(17.8, 1)
-	await walk(15.6, 1)
-	await walk(10.0, 1, 56)
-	check(not blocks[0].is_solid and blocks[1].is_solid and blocks[2].is_solid, "穿过中轴肋骨窗触碰水晶后左主井双级橙梯同时凝实")
-	if not hero.shrimp_unlocked:
-		await walk(8.0, 0, 56)
-		check(game.current == "A2_19" and absf(hero.position.y / 16 - 12.0) < 0.25 and game.broken_rocks.A2_19.is_empty(),
-			"归井底口脆岩井盖稳稳托住空手玩家")
-	else:
-		await walk(6.5, 0, 40)
-	await climb_left_stairs()
-
-func climb_left_stairs(returning := false) -> void:
-	await walk(4.5)
-	await walk(5.8, 1, 24)
-	await walk(6.8, 0, 12)
-	if returning:
-		# 返程可借第二拍反冲升到晶体高度，并在下落时横射换相。
-		await walk(9.6, 2, 0)
-		if game.room.toggle_phases.get("a2_19_ladder", 0) == 0:
-			var crystal: Node2D = game.room.by_kind.ToggleSwitch[0]
-			for i in 30:
-				if absf(hero.body_rect().get_center().y - crystal.position.y) <= 8.0 and hero._cooldown == 0:
-					fire_input(Vector2.RIGHT)
-					break
-				await physics_frame
-		await ticks(42)
-		var blocks: Array = game.room.by_kind.ToggleBlock
-		check(not blocks[0].is_solid and blocks[1].is_solid and blocks[2].is_solid,
-			"沿归井返程时可射中晶体并踩实橙梯")
-	else:
-		await walk(9.6, 1, 24)
-	await walk(9.2, 0, 12)
-	await walk(6.2, 1, 24)
-	await walk(6.8, 0, 12)
-	await walk(8.6, 1, 24)
-	await walk(8.2, 0, 12)
-	await walk(6.8, 1, 36)
+	check(not blocks[0].is_solid and not blocks[1].is_solid and blocks[2].is_solid, "初始西井橙台为虚、高处蓝台为实")
+	await walk(18.0)
+	await walk(18.0, 1)
+	await walk(20.0, 1)
+	await walk(22.0, 1)
+	await walk(27.2)
+	check(not blocks[0].is_solid, "走过东层换相骨杆不自动换相")
+	check(pull_lever("a2_19_phase"), "靠近东层换相骨杆后手动拨动")
+	await ticks(24)
+	check(blocks[0].is_solid and blocks[1].is_solid and not blocks[2].is_solid, "拨杆后西井下中双级橙台凝实、高层蓝台虚化")
+	await walk(18.5, 0, 24)
+	await walk(21.0, 0, 48)
+	await walk(11.4)
+	await walk(9.2, 1, 32)
+	await walk(6.0, 1, 32)
+	await walk(11.2, 1, 32)
+	await walk(12.5)
+	await walk(12.5, 1, 48)
+	check(not blocks[0].is_solid and blocks[2].is_solid and blocks[3].is_solid, "登中台触碰水晶后切换相位，高层蓝台凝实")
+	await walk(10.0, 1, 24)
+	await walk(9.2)
+	await walk(6.8, 1, 24)
+	await walk(6.8, 1, 24)
 	if game.current == "A2_19":
-		await walk(7.4, 1, 40)
-	check(game.current == "A2_18" and game.entry == "from_A2_19", "借显形的双级橙梯一气折返攀上观潮下厅")
+		await walk(7.2, 1, 40)
+	check(game.current == "A2_18" and game.entry == "from_A2_19", "借蓝橙双相折返攀上观潮下厅")
 
 func reach_shrine() -> void:
-	# A2_18 下厅新谜题：先沿池面骨柱验证双门封路，再登观瀑露台踩限时压板，飞跃瀑布冲进气闸舱拨下常驻近道杆！
-	await walk(10.0, 1, 28)
-	await walk(19.5, 1, 24)
-	await walk(21.1)
-	var rush_gate: StaticBody2D = game.room.by_kind.Gate[0]
-	var perm_gate: StaticBody2D = game.room.by_kind.Gate[1]
-	if not check(rush_gate.visible and perm_gate.visible and hero.position.x < rush_gate.position.x,
-		"未踩限时压板前潮汐能量闸与圣堂门均关闭"):
-		return
-	await walk(12.5, 0, 12, 150)
-	await walk(10.2, 1, 28)
-	await walk(7.8, 1, 28)
-	await walk(7.8, 1, 28)
-	await walk(11.8, 1, 28)
-	check(not rush_gate.visible, "登上观瀑露台踩下限时压板打开潮汐能量闸")
-	await walk(15.3, 0, 24)
+	# A2_18 下厅：经西蓝桥上中心礁石 -> 跳起触碰上方水晶 -> 东橙桥凝实同时东门蓝相光闸消散 -> 横跨入圣堂
+	var blocks: Array = game.room.by_kind.ToggleBlock
+	check(blocks[0].is_solid and not blocks[1].is_solid and blocks[2].is_solid, "触碰水晶前西蓝桥实、东橙桥虚、东口蓝闸封路")
+	await walk(10.0, 0, 24)
+	await walk(12.0, 1, 24)
+	await walk(15.4, 1, 28)
+	check(not blocks[1].is_solid and blocks[2].is_solid, "登上中心礁石时尚未触碰水晶，东橙桥仍虚")
+	await walk(16.3)
+	await walk(16.3, 1, 48)
+	check(blocks[1].is_solid and not blocks[2].is_solid, "触碰池心水晶后东橙桥凝实、东门蓝闸同时消散")
+	await walk(17.6)
 	await walk(20.0, 1, 24)
-	await walk(25.2, 1, 48)
-	await walk(24.5, 0, 24)
-	check(perm_gate.visible and not game.room.channels.has("a2_tide_gallery"), "走过气闸舱拉杆不开近道")
-	check(pull_lever("a2_tide_gallery"), "在气闸舱内靠近拉杆后拨动")
-	await ticks(24)
-	check(game.room.channels.has("a2_tide_gallery") and not perm_gate.visible, "限时内跃瀑踏浪冲入气闸舱拨开圣堂常驻近道")
+	await walk(23.8, 1, 24)
 	await walk(32)
 	if not check(game.current == "A2_12" and game.entry == "from_A2_18_service" and not hero.shrimp_unlocked,
-		"下厅近道通往虾灵内殿"):
+		"下厅桥廊通往虾灵内殿"):
 		return
 	await walk(14)
 	check(hero.shrimp_unlocked and game.checkpoint_room == "A2_12", "抵达祭坛获得虾灵并存档")
-	check(game.saved_unlocked_channels.has("A2_18:a2_tide_gallery"), "祭坛保存观潮廊近道")
 
 func open_sanctuary() -> void:
 	await walk(0, 0, 0, 135)
@@ -474,10 +443,13 @@ func open_sanctuary() -> void:
 	check(absf(hero.position.y / 16 - 15.0) < 0.1, "普通跳够不到四格骨台")
 	check(await recoil_peak() < 11.0 * 16, "向相邻硬骨打炮，反冲越过骨台")
 	check(absf(hero.position.y / 16 - 11.0) < 0.1, "向脚下硬骨开炮反冲登台")
-	await walk(15.1)
+	await walk(11.5)
+	await walk(11.5, 1)
+	await walk(7.2, 1)
 	check(not game.room.channels.has("a2_shrimp_grille"), "登上高台经过骨杆不自动开栅")
 	check(pull_lever("a2_shrimp_grille"), "靠近高台骨杆后拨动")
 	check(game.room.channels.has("a2_shrimp_grille"), "高台骨杆开启外厅")
+	await walk(14.0, 0, 40)
 	await walk(21.65)
 	check(hero.position.x > 21.5 * 16 and absf(hero.position.y / 16 - 13.0) < 0.1, "从内殿穿过骨栅返回外厅")
 	await walk(18.45)
@@ -493,24 +465,19 @@ func recoil_peak() -> float:
 	return peak
 
 func return_via_gallery() -> void:
-	await walk(11.1, 1)
-	await walk(8.55)
-	await walk(6.4, 1)
-	await walk(4.6)
-	await walk(0, 1)
+	await walk(11.5)
+	await walk(11.5, 1)
+	await walk(7.2, 1)
+	await walk(4.2, 1)
+	await walk(0)
 	if not check(game.current == "A2_18" and game.entry == "from_A2_12", "沿内殿返程台进入观潮上廊"):
 		return
-	await walk(28.15)
-	await walk(21.6, 1, 48, 70)
-	check(hero.position.x > 22 * 16 and absf(hero.position.y / 16 - 10.0) < 0.1, "普通跳落在干槽")
-	await walk(21.5, 2, 48, 65)
-	check(hero.position.x > 22 * 16 and hero.position.y > 8 * 16, "干槽软底无法向下开炮跳上左岸")
-	await walk(27.6)
-	for _step in 3:
-		await walk(28.6, 1)
+	await walk(28.5)
+	await walk(28.5, 1)
+	await walk(28.5, 1)
 	await walk(28.15)
 	await recoil_cross_left(20.6)
-	check(hero.position.x < 22.8 * 16 and hero.position.y <= 4.2 * 16, "第二拍背身横射飞越六格断崖")
+	check(hero.position.x < 22.8 * 16 and hero.position.y <= 4.2 * 16, "第二拍背身横射飞越断崖")
 	await walk(20.0, 2, 80)
 	check(game.current == "A2_09" and game.broken_rocks.A2_09.is_empty(), "观潮上廊单向返程，主井盖仍封闭")
 	await walk(20.2, 2)
@@ -523,11 +490,10 @@ func open_east_door() -> void:
 	await walk(22.5, 0, 100)
 	if not check(game.current == "A2_12" and game.room.channels.has("a2_shrimp_grille"), "重进外厅时骨栅持续开启"):
 		return
-	await walk(27.1)
-	await walk(28.48, 2)
+	await walk(27.2, 1)
 	await shoot(Vector2.RIGHT)
 	await walk(32)
-	check(game.current == "A2_13", "破开东口裂岩进入回流大腔")
+	check(game.current == "A2_13", "破开第28列东口裂岩进入回流大腔")
 
 func return_via_north() -> void:
 	await walk(0)
@@ -548,17 +514,49 @@ func return_via_north() -> void:
 			await physics_frame
 	if not check(game.current == "A2_10", "虾炮反冲攀出圣堂北管"):
 		return
-	await walk(21.6)
-	await walk(16, 2)
+	await walk(21.4, 2)
+	await walk(19.5, 0, 12)
+	fire_input(Vector2.DOWN)
+	await ticks(4)
+	await walk(21.5, 0, 36)
+	await walk(21.5, 1)
+	await walk(16.5, 1)
 	await walk(0)
 	if not check(game.current == "A2_09", "经落管西岸回到裂墙下厅"):
 		return
 	await cross_front_acid_west()
+	await walk(6.5)
+	await shoot(Vector2.LEFT)
+	check(not game.broken_rocks.A2_09.has(Vector2i(4, 11)), "A2_09东侧开枪被骨箱挡住，打不到西向脆岩")
 	await walk(6.8)
-	for x in [7.65, 5.5, 5.5, 5.5, 5.5]:
-		if game.current == "A2_09":
-			await walk(x, 2)
+	await walk(7.65, 2)
+	await walk(5.5, 1)
+	await walk(5.5, 1)
+	await walk(5.5, 1)
+	await walk(5.5, 2)
+	if game.current == "A2_09":
+		await walk(5.5, 2)
 	check(game.current == "A2_01", "从裂墙下厅攀回贲门")
+
+func verify_a2_09_west_alcove() -> void:
+	game.enter("A2_09", "from_A2_11")
+	await ticks(12)
+	await walk(3.0, 0, 8)
+	await shoot(Vector2.RIGHT)
+	check(game.broken_rocks.A2_09.has(Vector2i(4, 11)), "从A2_11西侧击碎c04脆岩")
+	await walk(6.8, 0, 48)
+	if not check(game.current == "A2_09", "推箱未退出西门"):
+		return
+	var gate: StaticBody2D = game.room.by_kind.Gate[0]
+	var crate: PhysicsBody2D = game.room.by_kind.Crate[0]
+	check(not gate.visible and crate.position.x >= 6.8 * 16, "骨箱推入沉槽长按压板开启顶龛闸门")
+	await walk(7.65, 2)
+	await walk(5.5, 1)
+	await walk(7.5, 1)
+	await walk(8.5, 0, 8)
+	await walk(10.8, 1, 24)
+	await walk(15.3, 0, 36)
+	check(game.saved_special_oranges.has("9"), "顶龛收取奇异橘子#9")
 
 func cross_front_acid_west() -> void:
 	await walk(15.48)

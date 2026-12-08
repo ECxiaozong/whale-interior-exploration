@@ -1226,11 +1226,6 @@
               "name": "target_spawn",
               "type": "string",
               "value": "from_trial"
-            },
-            {
-              "name": "use_authored_spawn",
-              "type": "bool",
-              "value": true
             }
           ],
           "rotation": 0,

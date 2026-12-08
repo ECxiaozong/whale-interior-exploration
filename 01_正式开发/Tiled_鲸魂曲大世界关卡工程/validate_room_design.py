@@ -202,13 +202,18 @@ def inspect_room(doc, report, force_hard=False):
     air = {(x, y) for y in range(h) for x in range(w)} - solid
     ratio = len(air) / (w * h)
     report.area = f"{len(air)}/{w*h} 格，开放 {ratio:.2%}"
-    # 单屏大厅可用 room_type=hall/boss 标记；多屏默认采用大厅范围。
-    standard = single and props.get("room_type") not in ("hall", "boss", "大厅", "Boss")
-    upper = 0.40 if standard else 0.60
-    if standard and ratio > 0.55:
-        report.warnings.append("开放面积超过 55%，疑似空方盒")
-    elif not 0.25 <= ratio <= upper:
-        report.warnings.append(f"开放面积超出建议范围 25%–{upper:.0%}")
+    open_sky = props.get("visual_theme") == "frutiger_aero"
+    if open_sky:
+        if ratio < 0.60:
+            report.warnings.append("开放天空面积低于 60%")
+    else:
+        # 单屏大厅可用 room_type=hall/boss 标记；多屏默认采用大厅范围。
+        standard = single and props.get("room_type") not in ("hall", "boss", "大厅", "Boss")
+        upper = 0.40 if standard else 0.60
+        if standard and ratio > 0.55:
+            report.warnings.append("开放面积超过 55%，疑似空方盒")
+        elif not 0.25 <= ratio <= upper:
+            report.warnings.append(f"开放面积超出建议范围 25%–{upper:.0%}")
     shadows = set()
     entities = layers["机关与实体"]
     rewards, doors, spawns = set(), set(), set()
@@ -225,9 +230,10 @@ def inspect_room(doc, report, force_hard=False):
             spawns.update(cells)
         if kind in ("DarkPocket", "暗线黑幕区"):
             shadows.update(cells)
-    thin = thin_edges(solid, w, h, shadows)
-    if thin:
-        report.warnings.append(f"{'、'.join(thin)}侧为一格薄框")
+    if not open_sky:
+        thin = thin_edges(solid, w, h, shadows)
+        if thin:
+            report.warnings.append(f"{'、'.join(thin)}侧为一格薄框")
 
     for lip, base in critical_steps(solid, w, h, doors):
         report.warnings.append(f"疑似 {base[1]-lip[1]} 格临界台 {base} → {lip}（格坐标）")
