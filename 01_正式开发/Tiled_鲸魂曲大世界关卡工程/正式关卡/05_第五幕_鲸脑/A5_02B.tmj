@@ -119,6 +119,42 @@
                  "y":226
                 }, 
                 {
+                 "height":8,
+                 "id":27,
+                 "name":"\u843d\u811a\u70b9_start",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"spawn_id",
+                         "type":"string",
+                         "value":"start"
+                        }],
+                 "rotation":0,
+                 "type":"\u51fa\u751f\u70b9",
+                 "visible":true,
+                 "width":8,
+                 "x":44,
+                 "y":198
+                }, 
+                {
+                 "height":8,
+                 "id":28,
+                 "name":"\u843d\u811a\u70b9_east",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"spawn_id",
+                         "type":"string",
+                         "value":"east"
+                        }],
+                 "rotation":0,
+                 "type":"\u51fa\u751f\u70b9",
+                 "visible":true,
+                 "width":8,
+                 "x":440,
+                 "y":104
+                }, 
+                {
                  "height":48,
                  "id":4,
                  "name":"\u901a\u5f80_A5_02",
