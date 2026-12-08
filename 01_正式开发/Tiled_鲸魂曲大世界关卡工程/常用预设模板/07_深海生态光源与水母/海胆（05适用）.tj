@@ -1,0 +1,31 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "海胆（05适用）",
+    "type": "Act5WindUrchin",
+    "class": "Act5WindUrchin",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 21,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      { "name": "channel", "type": "string", "value": "wind_gate" },
+      { "name": "baffle_phase", "type": "int", "value": 1 },
+      { "name": "spawn_interval", "type": "float", "value": 6.0 },
+      { "name": "speed", "type": "float", "value": 46.0 },
+      { "name": "despawn_x", "type": "float", "value": 80.0 },
+      { "name": "lane_top_y", "type": "float", "value": 88.0 },
+      { "name": "lane_bottom_y", "type": "float", "value": 104.0 },
+      { "name": "loop_rect", "type": "string", "value": "400,48,80,64" },
+      { "name": "max_loop_count", "type": "int", "value": 5 }
+    ],
+    "gid": 107
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../tilesets/常用机关.tsj"
+  }
+}

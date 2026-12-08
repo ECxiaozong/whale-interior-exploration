@@ -14,7 +14,8 @@ const ENTITY_CLASSES := {
 	"凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
 	"交替开关": "ToggleSwitch", "鲸脑翻面拉杆": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
 	"鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
-	"滚动海胆": "RollingUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
+	"滚动海胆": "RollingUrchin", "海胆（05适用）": "Act5WindUrchin", "海胆(05适用)": "Act5WindUrchin",
+	"暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
 	"设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
 	"钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor"
 }
@@ -266,6 +267,12 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props.merge(MIRROR_BRIDGE_MOVEMENT)
 		if kind == "AeroBubble":
 			props.merge({"respawn_seconds": 2.2, "bounce_boost": 1.22})
+		if kind == "Act5WindUrchin":
+			props.merge({
+				"channel": "wind_gate", "baffle_phase": 1, "spawn_interval": 6.0, "speed": 46.0,
+				"despawn_x": 80.0, "lane_top_y": 88.0, "lane_bottom_y": 104.0,
+				"loop_rect": "400,48,80,64", "max_loop_count": 5
+			})
 		if kind == "DarkPocket" and not props.has("reveal_strength"):
 			props["reveal_strength"] = 1.0
 		if kind == "EchoMimic" and not props.has("shy_occlusion"):

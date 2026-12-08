@@ -20,6 +20,7 @@ const LeverFX := preload("res://scripts/lever_fx.gd")
 const WeightLink := preload("res://scripts/weight_link_fx.gd")
 const BrainMirror := preload("res://scripts/brain_mirror_fx.gd")
 const WindGate := preload("res://scripts/wind_gate_fx.gd")
+const Act5WindUrchinFX := preload("res://scripts/act5_wind_urchin_fx.gd")
 const SoftCrate := preload("res://scripts/soft_crate_fx.gd")
 const SwitchLink := preload("res://scripts/switch_link_fx.gd")
 const PropGlow := preload("res://scripts/prop_glow_fx.gd")
@@ -251,6 +252,9 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		add_child(gate)
 		gate.setup(self, player)
 
+	for ctrl in by_kind.get("Act5WindUrchin", []):
+		ctrl.configure(self, ctrl.get_meta("fields"))
+
 	if by_kind.has("ToggleBlock") and by_kind.get("EchoMimic", []).any(func(m): return m.shy):
 		grid.reveal_sight_grates(by_kind.ToggleBlock)
 
@@ -454,6 +458,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var ur := Act1Eco.RollingUrchinNode.new()
 			ur.configure(float(f.get("speed", 42.0)), float(f.get("dir", 1.0)), bool(f.get("fall_off_ledge", true)))
 			node = ur
+		"Act5WindUrchin":
+			node = Act5WindUrchinFX.Act5WindUrchinController.new()
 		"DarkPocket":
 			var dp := Act1Eco.DarkPocketNode.new()
 			dp.position = pos
@@ -1364,6 +1370,9 @@ func _physics_process(dt: float) -> void:
 	for ur in by_kind.get("RollingUrchin", []):
 		if is_instance_valid(ur):
 			(ur as Act1Eco.RollingUrchinNode).tick_urchin(dt, player)
+	for ctrl in by_kind.get("Act5WindUrchin", []):
+		if is_instance_valid(ctrl):
+			ctrl.tick_controller(dt, player)
 	for dp in by_kind.get("DarkPocket", []):
 		if is_instance_valid(dp):
 			(dp as Act1Eco.DarkPocketNode).tick_pocket(dt, player)

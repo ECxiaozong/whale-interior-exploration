@@ -287,7 +287,7 @@ func _physics_process(dt: float) -> void:
 	var move_v := _read_move_vec()
 	var x := int(signf(move_v.x))
 	var y := int(signf(move_v.y))
-	_aim_lock = Input.is_physical_key_pressed(KEY_SHIFT) and not (is_instance_valid(room_root) and room_root.get("settings") is Dictionary and room_root.settings.get("disable_shift", false))
+	_aim_lock = Input.is_physical_key_pressed(KEY_ALT) and not (is_instance_valid(room_root) and room_root.get("settings") is Dictionary and room_root.settings.get("disable_shift", false))
 	_poll_arrow_fire(dt)
 	if _shot_aim != Vector2.ZERO:
 		_buffered_aim = _shot_aim

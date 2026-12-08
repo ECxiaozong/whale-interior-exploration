@@ -790,6 +790,17 @@
       "members": []
     },
     {
+      "id": 88,
+      "name": "Act5WindUrchin",
+      "type": "class",
+      "color": "#ff7e7e",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
       "id": 46,
       "name": "DarkPocket",
       "type": "class",

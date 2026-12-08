@@ -15,7 +15,7 @@ const FIELDS := {
 	"ElectricJelly":["axis","range_px","speed"], "AnglerLure":["stalk_px"],
 	"GazeEye":["channel"], "ShyGate":[], "EchoMimic":[], # 可选 shy_occlusion 见下方校验
 	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"], # 可选 lever_mode 见下方校验
-	"RollingUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[],
+	"RollingUrchin":[], "Act5WindUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[],
 	"KeyChest":["channel"], "KeyDoor":["channel"], "AeroBubble":[]
 }
 
@@ -175,6 +175,20 @@ static func valid_entity(e: Dictionary) -> bool:
 		return false
 	if e.__identifier == "AeroBubble":
 		if not positive_dimension(f.get("respawn_seconds", 2.2)) or not positive_dimension(f.get("bounce_boost", 1.22)):
+			return false
+	if e.__identifier == "RollingUrchin":
+		pass
+	if e.__identifier == "Act5WindUrchin":
+		if not positive_dimension(f.get("spawn_interval", 6.0)) or not positive_dimension(f.get("speed", 46.0)):
+			return false
+		for num_key in ["despawn_x", "lane_top_y", "lane_bottom_y"]:
+			if not finite_number(f.get(num_key, 0.0)):
+				return false
+		if not integer(f.get("max_loop_count", 5)) or int(f.get("max_loop_count", 5)) < 1:
+			return false
+		if not integer(f.get("baffle_phase", 1)):
+			return false
+		if not f.get("channel", "wind_gate") is String or not f.get("loop_rect", "400,48,80,64") is String:
 			return false
 	if e.__identifier == "DarkPocket":
 		var strength: Variant = f.get("reveal_strength", 1.0)

@@ -47,7 +47,7 @@ TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "AeroBubble": "", "DecorProp": "sprite",
                        "ElectricJelly": "axis range_px speed", "AnglerLure": "stalk_px",
                        "GazeEye": "channel", "ShyGate": "", "EchoMimic": "",
                        "ToggleSwitch": "channel", "ToggleBlock": "channel phase",
-                       "RollingUrchin": "", "DarkPocket": "", "Sunbeam": "", "DesignNote": "",
+                       "RollingUrchin": "", "Act5WindUrchin": "", "DarkPocket": "", "Sunbeam": "", "DesignNote": "",
                       "KeyChest": "channel", "KeyDoor": "channel"}
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
 TILED_ENTITY_FIELDS.update({
@@ -105,7 +105,7 @@ def check_project():
     actions = dict(re.findall(r"^(\w+)=\{([^}]+)\}", sections["input"], re.M))
     keys = {"wr_left": [65, 4194319], "wr_right": [68, 4194321], "wr_up": [87, 4194320],
             "wr_down": [83, 4194322], "wr_jump": [32, 90], "wr_shoot": [74, 88],
-            "wr_inflate": [75, 67], "wr_cling": [76, 86], "wr_reset": [82], "patterns": [67],
+            "wr_inflate": [75, 67], "wr_cling": [4194325, 76, 86], "wr_reset": [82], "patterns": [67],
             "room_jump": [4194332], "reload_room": [4194333], "pause_game": [4194305]}
     for action, codes in keys.items():
         actual = set(map(int, re.findall(r'"physical_keycode":(\d+)', actions[action])))
@@ -435,7 +435,7 @@ def check_tiled_world(path, required_rooms=()):
         "凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
         "交替开关": "ToggleSwitch", "鲸脑翻面拉杆": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
         "鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
-        "滚动海胆": "RollingUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
+        "滚动海胆": "RollingUrchin", "海胆（05适用）": "Act5WindUrchin", "海胆(05适用)": "Act5WindUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
         "设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
         "钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor",
     }
