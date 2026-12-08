@@ -86,6 +86,9 @@ func make_fixture() -> String:
 				entity(11, "Act2Solid", Vector2(469, 147), Vector2(4, 8), {"surface": "hard_rough"}),
 				entity(12, "Crate", Vector2(462, 135), Vector2.ONE * 16, {"channel": "line"}),
 				entity(13, "Act2Solid", Vector2(352, 79), Vector2(48, 12), {"surface": "hard_rough"}),
+				entity(14, "Orange", Vector2(176, 198), Vector2.ONE * 16, {"orange_id": "brain_test_orange"}),
+				entity(15, "DecorProp", Vector2(96, 200), Vector2.ONE * 16, {"sprite": "shrine_pillar"}),
+				entity(16, "Act2Solid", Vector2(156, 88), Vector2(16, 16), {"surface": "hard_rough"}),
 			])
 		else:
 			objects.append(entity(7, "Crate", Vector2(208, 264), Vector2.ONE * 16, {"channel": "other"}))
@@ -198,7 +201,7 @@ func test_mechanism() -> void:
 		and hero.up_direction == Vector2.DOWN and hero.body_sprite.flip_v, "grounded E interact reflects feet and inverts gravity")
 	check(hero.body_rect().position.y >= hero.position.y and hero.body_rect().end.y > hero.position.y + 15.0,
 		"inverted collider extends below feet")
-	check_crates_flipped(crates_before)
+	check_crates_stayed(crates_before)
 	check_pair(still, -1.0)
 	check_pair(moving, -1.0)
 	await ticks(2)
@@ -222,6 +225,9 @@ func test_mechanism() -> void:
 
 	await check_moving(moving, -1.0)
 	var movable = game.room.entities["7"]
+	movable.position = moving.face(-1.0) + Vector2(31.0, 8.0)
+	mirror.set_crate_side(movable, -1.0)
+	await ticks(4)
 	var box_local: Vector2 = movable.position - moving.face(-1.0)
 	var last_face: Vector2 = moving.face(-1.0)
 	await ticks(16)
@@ -244,6 +250,7 @@ func test_mechanism() -> void:
 	check(hero.gravity_sign == 1.0 and hero.position.y < AXIS, "pressing E at lower lever flips back")
 	await check_moving(moving, 1.0)
 	await test_line()
+	await test_rules_and_octopus()
 	game.enter("Other")
 	check(game.room.entities["7"].position.is_equal_approx(other_box), "flip mutated another room's crate snapshot")
 	game.enter("Brain")
@@ -271,11 +278,10 @@ func crate_positions() -> Dictionary:
 		records[box.get_meta("iid")] = box.position
 	return records
 
-func check_crates_flipped(positions: Dictionary) -> void:
+func check_crates_stayed(positions: Dictionary) -> void:
 	for box in game.room.by_kind.Crate:
 		var before: Vector2 = positions[box.get_meta("iid")]
-		check(box.position == mirror.reflect(before) and box.get_meta("gravity_sign") == mirror.side_at(box.position.y)
-			and box.up_direction == Vector2.UP * mirror.side_at(box.position.y), "crate missed exact flip or gravity change")
+		check(box.position.is_equal_approx(before), "unattached crate must stay in original spot")
 
 func check_pair(pair, side: float) -> void:
 	var active: StaticBody2D = pair.body(side)
@@ -305,6 +311,8 @@ func check_moving(pair, side: float) -> void:
 
 func test_inverted_push() -> void:
 	var box = game.room.entities["8"]
+	box.position = Vector2(352, 223.0)
+	mirror.set_crate_side(box, -1.0)
 	hero._respawn_at(Vector2(330, 215))
 	await ticks(6)
 	var before: Vector2 = box.position
@@ -355,6 +363,105 @@ func test_line() -> void:
 	await ticks(12)
 	check(not game.death_pending and hero.half_hearts == hero.health_limit and hero.gravity_sign == 1.0
 		and hero.position.distance_to(hero.room_spawn) < 1.0, "airborne red-line crossing must kill and respawn")
+
+func test_rules_and_octopus() -> void:
+	mirror = game.room.brain_mirror
+	var still = mirror.bridges[0]
+	var upper_lever = game.room.entities["4"]
+	var lower_lever = game.room.entities["5"]
+	var spike = game.room.entities["6"]
+	var crate = game.room.entities["7"]
+	var other = game.room.entities["8"]
+	var orange = game.room.entities["14"]
+	hero.octopus_unlocked = true
+
+	var orange_origin: Vector2 = orange.position
+	orange.position = Vector2(96, 200)
+	hero._respawn_at(Vector2(96, 96))
+	await ticks(4)
+	check(not upper_lever.interact_now(hero) and hero.gravity_sign == 1.0 and hero.position.y < AXIS,
+		"uncollected orange at target must block flip")
+	game.room.disable(orange)
+	await ticks(2)
+	check(upper_lever.interact_now(hero) and hero.gravity_sign == -1.0,
+		"collected orange must not block flip")
+	await ticks(4)
+	lower_lever.interact_now(hero)
+	orange.position = orange_origin
+
+	var spike_origin: Vector2 = spike.position
+	spike.position = Vector2(96, 200)
+	hero._respawn_at(Vector2(96, 96))
+	await ticks(4)
+	check(not upper_lever.interact_now(hero) and hero.gravity_sign == 1.0,
+		"spike at target must block flip")
+	spike.position = spike_origin
+
+	crate.position = Vector2(96, 200)
+	mirror.set_crate_side(crate, -1.0)
+	hero._box_fall[crate] = 0.0
+	await ticks(4)
+	check(not upper_lever.interact_now(hero) and hero.gravity_sign == 1.0,
+		"unattached crate at target must block flip")
+
+	other.position = Vector2(352, 64)
+	mirror.set_crate_side(other, 1.0)
+	crate.position = Vector2(114, 88)
+	mirror.set_crate_side(crate, 1.0)
+	hero._box_fall[crate] = 0.0
+	hero._respawn_at(Vector2(99, 96))
+	await ticks(4)
+	Input.action_press("wr_cling")
+	await ticks(3)
+	check(hero._hat and mirror.attached_crate() == crate, "octopus cling attaches adjacent crate")
+	var other_before: Vector2 = other.position
+	check(upper_lever.interact_now(hero) and hero.gravity_sign == -1.0
+		and crate.position.is_equal_approx(Vector2(114, 200)) and crate.get_meta("gravity_sign") == -1.0
+		and mirror.attached_crate() == crate and other.position.is_equal_approx(other_before),
+		"clung crate flips and stays gripped while other crates stay put")
+	Input.action_release("wr_cling")
+	await ticks(2)
+
+	crate.position = Vector2(142.2, 202)
+	mirror.set_crate_side(crate, -1.0)
+	hero._box_fall[crate] = 0.0
+	await ticks(2)
+	hero._respawn_at(Vector2(126.0, still.face(-1.0).y + 4.0))
+	await ticks(10)
+	Input.action_press("wr_cling")
+	await ticks(3)
+	check(hero.is_on_floor() and mirror.attached_crate() == crate and not mirror.flip()
+		and hero.gravity_sign == -1.0 and hero.position.y > AXIS and crate.position.y > AXIS,
+		"blocked held crate keeps both hero and crate on original side")
+
+	crate.position = Vector2(140.2, 200)
+	await ticks(1)
+	hero._respawn_at(Vector2(124.5, still.face(-1.0).y + 4.0))
+	await ticks(10)
+	check(hero.is_on_floor() and mirror.attached_crate() == crate and mirror.flip()
+		and hero.gravity_sign == 1.0 and hero.position.y < AXIS
+		and crate.position.y < AXIS and mirror.attached_crate() == crate,
+		"flush edge contact must allow flip")
+	await ticks(10)
+	check(hero.is_on_floor() and mirror.flip() and hero.gravity_sign == -1.0, "flip back to lower side")
+	await ticks(10)
+	Input.action_release("wr_cling")
+	crate.position = Vector2(142.2, 200)
+	await ticks(3)
+	check(hero.is_on_floor() and mirror.flip() and hero.gravity_sign == 1.0 and hero.position.y < AXIS and crate.position.y > AXIS,
+		"after releasing blocked crate hero flips alone")
+
+	mirror.apply_side(-1.0, true)
+	hero._respawn_at(Vector2(200, 255.9))
+	await ticks(2)
+	Input.action_press("wr_cling")
+	Input.action_press("wr_right")
+	await ticks(10)
+	check(hero._surface_dir == Vector2.DOWN and hero.position.x > 202.0 and hero.facing != 0,
+		"inverted gravity octopus cling crawls horizontally with non-zero facing")
+	Input.action_release("wr_right")
+	Input.action_release("wr_cling")
+	await ticks(2)
 
 func test_k13() -> void:
 	game.watcher.watch(ProjectSettings.globalize_path("res://" + SHOWCASE))
