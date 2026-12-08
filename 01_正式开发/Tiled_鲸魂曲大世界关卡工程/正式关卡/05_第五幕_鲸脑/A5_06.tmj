@@ -67,116 +67,6 @@
          "name":"\u673a\u5173\u4e0e\u5b9e\u4f53",
          "objects":[
                 {
-                 "height":16,
-                 "id":1,
-                 "name":"\u72ec\u7acb\u8bd5\u73a9\u8d77\u70b9",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"spawn_id",
-                         "type":"string",
-                         "value":"start"
-                        }],
-                 "rotation":0,
-                 "type":"Spawn",
-                 "visible":true,
-                 "width":16,
-                 "x":64,
-                 "y":72
-                }, 
-                {
-                 "height":16,
-                 "id":4,
-                 "name":"\u8d77\u70b9\u7ffb\u9762",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"channel",
-                         "type":"string",
-                         "value":"a506_flip"
-                        }, 
-                        {
-                         "name":"lever_mode",
-                         "type":"string",
-                         "value":"mirror_flip"
-                        }],
-                 "rotation":0,
-                 "type":"ToggleSwitch",
-                 "visible":true,
-                 "width":16,
-                 "x":128,
-                 "y":80
-                }, 
-                {
-                 "height":16,
-                 "id":5,
-                 "name":"\u8d77\u70b9\u7ffb\u9762",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"channel",
-                         "type":"string",
-                         "value":"a506_flip"
-                        }, 
-                        {
-                         "name":"lever_mode",
-                         "type":"string",
-                         "value":"mirror_flip"
-                        }],
-                 "rotation":0,
-                 "type":"ToggleSwitch",
-                 "visible":true,
-                 "width":16,
-                 "x":128,
-                 "y":192
-                }, 
-                {
-                 "height":16,
-                 "id":6,
-                 "name":"\u7ec8\u70b9\u8fd4\u56de\u4e0a\u5c42",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"channel",
-                         "type":"string",
-                         "value":"a506_flip"
-                        }, 
-                        {
-                         "name":"lever_mode",
-                         "type":"string",
-                         "value":"mirror_flip"
-                        }],
-                 "rotation":0,
-                 "type":"ToggleSwitch",
-                 "visible":true,
-                 "width":16,
-                 "x":400,
-                 "y":80
-                }, 
-                {
-                 "height":16,
-                 "id":7,
-                 "name":"\u7ec8\u70b9\u8fd4\u56de\u4e0a\u5c42",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"channel",
-                         "type":"string",
-                         "value":"a506_flip"
-                        }, 
-                        {
-                         "name":"lever_mode",
-                         "type":"string",
-                         "value":"mirror_flip"
-                        }],
-                 "rotation":0,
-                 "type":"ToggleSwitch",
-                 "visible":true,
-                 "width":16,
-                 "x":400,
-                 "y":192
-                }, 
-                {
                  "height":96,
                  "id":21,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/07_\u6446\u7eaf\u88c5\u9970\/\u58c1\u753b\u4e0e\u9057\u8ff9\/\u53d9\u4e8b\u58c1\u753b02_\u4e09\u7075\u62a4\u9cb8\u751f\u6001.tj",
@@ -243,7 +133,68 @@
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/05_\u5b58\u6863\u4e0e\u89e3\u9501\u80fd\u529b\/\u796d\u575b_\u666e\u901a\u5b58\u6863\u70b9.tj",
                  "x":256,
                  "y":224
-                }],
+                }, 
+                {
+                 "id":32,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u7ffb\u9762\u62c9\u6746(\u7ad9\u7a33\u62e8\u52a8).tj",
+                 "x":112,
+                 "y":96
+                }, 
+                {
+                 "id":33,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u7ffb\u9762\u62c9\u6746(\u7ad9\u7a33\u62e8\u52a8).tj",
+                 "x":400,
+                 "y":96
+                }, 
+                {
+                 "gid":1073742575,
+                 "id":34,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u7ffb\u9762\u62c9\u6746(\u7ad9\u7a33\u62e8\u52a8).tj",
+                 "x":112,
+                 "y":203
+                }, 
+                {
+                 "gid":1073742575,
+                 "id":35,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u7ffb\u9762\u62c9\u6746(\u7ad9\u7a33\u62e8\u52a8).tj",
+                 "x":400,
+                 "y":203
+                }, 
+                {
+                 "id":36,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/02_\u8bbe\u51fa\u751f\u70b9\u4e0e\u51fa\u53e3\/\u51fa\u751f\u70b9(\u9ed8\u8ba4start).tj",
+                 "x":64,
+                 "y":80
+                },
+             {
+                 "id": 37,
+                 "name": "临时出口_去A5_07",
+                 "template": "../../搭图工具箱/02_设出生点与出口/出口_向右去隔壁(3格高).tj",
+                 "x": 496,
+                 "y": 48,
+                 "properties": [
+                     {
+                         "name": "target_room",
+                         "type": "string",
+                         "value": "A5_07"
+                     },
+                     {
+                         "name": "target_spawn",
+                         "type": "string",
+                         "value": "start"
+                     },
+                     {
+                         "name": "direction",
+                         "type": "string",
+                         "value": "right"
+                     },
+                     {
+                         "name": "use_authored_spawn",
+                         "type": "bool",
+                         "value": true
+                     }
+                 ]
+             }],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
@@ -251,7 +202,7 @@
          "y":0
         }],
  "nextlayerid":4,
- "nextobjectid":32,
+ "nextobjectid":38,
  "orientation":"orthogonal",
  "properties":[
         {
@@ -341,7 +292,7 @@
          "source":"..\/..\/tilesets\/\u7279\u6548\u4e0eUI\u56fe\u6807.tsj"
         }, 
         {
-         "firstgid":501,
+         "firstgid":586,
          "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
         }],
  "tilewidth":16,

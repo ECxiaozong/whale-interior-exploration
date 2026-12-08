@@ -120,24 +120,6 @@
                 }, 
                 {
                  "height":8,
-                 "id":27,
-                 "name":"\u843d\u811a\u70b9_start",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"spawn_id",
-                         "type":"string",
-                         "value":"start"
-                        }],
-                 "rotation":0,
-                 "type":"\u51fa\u751f\u70b9",
-                 "visible":true,
-                 "width":8,
-                 "x":44,
-                 "y":198
-                }, 
-                {
-                 "height":8,
                  "id":28,
                  "name":"\u843d\u811a\u70b9_east",
                  "opacity":1,
@@ -188,30 +170,7 @@
                  "y":192
                 }, 
                 {
-                 "height":16,
-                 "id":5,
-                 "name":"\u4e0b\u5c42\u8fd4\u8eab\u62c9\u6746",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"channel",
-                         "type":"string",
-                         "value":"brain_mirror"
-                        }, 
-                        {
-                         "name":"lever_mode",
-                         "type":"string",
-                         "value":"mirror_flip"
-                        }],
-                 "rotation":0,
-                 "type":"ToggleSwitch",
-                 "visible":true,
-                 "width":16,
-                 "x":80,
-                 "y":192
-                }, 
-                {
-                 "gid":506,
+                 "gid":591,
                  "height":21,
                  "id":7,
                  "name":"\u7bb1\u5b50",
@@ -226,11 +185,11 @@
                  "type":"\u9aa8\u7bb1",
                  "visible":true,
                  "width":16,
-                 "x":128,
+                 "x":112,
                  "y":208
                 }, 
                 {
-                 "gid":516,
+                 "gid":601,
                  "height":85,
                  "id":9,
                  "name":"\u4e0a\u53e3\u9aa8\u95f8",
@@ -348,7 +307,7 @@
                  "y":96
                 }, 
                 {
-                 "gid":506,
+                 "gid":591,
                  "height":21,
                  "id":16,
                  "name":"\u4e0a\u5c42\u8fdc\u5cb8\u9aa8\u7bb1",
@@ -373,7 +332,7 @@
                  "y":112
                 }, 
                 {
-                 "gid":661,
+                 "gid":746,
                  "height":12,
                  "id":20,
                  "name":"\u538b\u529b\u677f1\uff08\u63a7\u5236\u53f3\u95e8\uff09",
@@ -397,7 +356,7 @@
                  "y":96
                 }, 
                 {
-                 "gid":661,
+                 "gid":746,
                  "height":12,
                  "id":21,
                  "name":"\u538b\u529b\u677f2\uff08\u63a7\u5236\u4e0b\u95e8\uff09",
@@ -476,7 +435,20 @@
                  "width":16,
                  "x":448,
                  "y":176
-                }],
+                }, 
+                {
+                 "id":27,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u7ffb\u9762\u62c9\u6746(\u7ad9\u7a33\u62e8\u52a8).tj",
+                 "x":80,
+                 "y":96
+                }, 
+                {
+                     "gid": 1073742575,
+                     "id": 29,
+                     "template": "../../搭图工具箱/03_搭互动机关/鲸脑镜像套装/鲸脑翻面拉杆(站稳拨动).tj",
+                     "x": 80,
+                     "y": 203
+                 }],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
@@ -484,7 +456,7 @@
          "y":0
         }],
  "nextlayerid":5,
- "nextobjectid":27,
+ "nextobjectid":30,
  "orientation":"orthogonal",
  "properties":[
         {
@@ -564,7 +536,7 @@
          "source":"..\/..\/tilesets\/\u7279\u6548\u4e0eUI\u56fe\u6807.tsj"
         }, 
         {
-         "firstgid":501,
+         "firstgid":586,
          "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
         }],
  "tilewidth":16,
