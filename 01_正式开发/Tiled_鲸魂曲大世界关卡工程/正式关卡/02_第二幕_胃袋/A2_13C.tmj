@@ -2575,7 +2575,7 @@
         },
         {
           "id": 10,
-          "name": "通往 A2_26",
+          "name": "通往 A2_21",
           "type": "ExitDoor",
           "x": 464,
           "y": 272,
@@ -2592,7 +2592,7 @@
             {
               "name": "target_room",
               "type": "string",
-              "value": "A2_26"
+              "value": "A2_21"
             },
             {
               "name": "target_spawn",
@@ -2608,7 +2608,7 @@
         },
         {
           "id": 11,
-          "name": "来路 A2_26",
+          "name": "来路 A2_21",
           "type": "Spawn",
           "x": 480,
           "y": 240,
@@ -2620,7 +2620,7 @@
             {
               "name": "spawn_id",
               "type": "string",
-              "value": "from_A2_26"
+              "value": "from_A2_21"
             }
           ]
         }
