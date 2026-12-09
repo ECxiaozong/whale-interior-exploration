@@ -1,0 +1,32 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "虾炮受击开关（只认射击）",
+    "type": "ToggleSwitch",
+    "class": "ToggleSwitch",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 21,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "shot1"
+      },
+      {
+        "name": "shot_only",
+        "type": "bool",
+        "value": true
+      }
+    ],
+    "gid": 137
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
+  }
+}

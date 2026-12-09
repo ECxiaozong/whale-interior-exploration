@@ -18,6 +18,7 @@ class ToggleSwitchNode extends Area2D:
 	var channel := "default"
 	var phase := 0
 	var cooldown := 0.30
+	var shot_only := false
 	var _cd_left := 0.0
 	var _pulse := 0.0
 	var _was_pressed := false
@@ -47,6 +48,12 @@ class ToggleSwitchNode extends Area2D:
 		_light.energy = 0.45 + _pulse * 0.45
 
 	func trigger_switch(force := false) -> bool:
+		return false if shot_only else _commit_trigger(force)
+
+	func trigger_from_shot() -> bool:
+		return shot_only and _commit_trigger(false)
+
+	func _commit_trigger(force: bool) -> bool:
 		if not force and _cd_left > 0.0:
 			return false
 		_cd_left = cooldown
@@ -61,6 +68,8 @@ class ToggleSwitchNode extends Area2D:
 			_pulse = maxf(0.0, _pulse - dt * 3.2)
 		_sync_light()
 		queue_redraw()
+		if shot_only:
+			return
 		var box_rect := Rect2(global_position - Vector2(8.0, 8.0), Vector2(16.0, 16.0))
 		var pressed := false
 		if is_instance_valid(player) and player.has_method("body_rect"):
@@ -139,6 +148,14 @@ class ToggleSwitchNode extends Area2D:
 				draw_rect(Rect2(cx - (3.0 if sx > 0 else 0.0), cy, 4.0, 1.0), bcol)
 				draw_rect(Rect2(cx, cy - (3.0 if sy > 0 else 0.0), 1.0, 4.0), bcol)
 		draw_texture(_switch_tex(phase), Vector2(-8.0, -8.0 + bob))
+		if shot_only:
+			# A fixed, pale crosshair distinguishes the target from touch crystals.
+			var center := Vector2(0.0, bob)
+			var reticle := Color("#fff3b9")
+			for axis in [Vector2.RIGHT, Vector2.DOWN]:
+				draw_line(center - axis * 6.0, center - axis * 3.0, reticle)
+				draw_line(center + axis * 3.0, center + axis * 6.0, reticle)
+			draw_rect(Rect2(center - Vector2.ONE, Vector2(2, 2)), reticle)
 		if _pulse > 0.05:
 			var pad := roundf((1.0 - _pulse) * 6.0)
 			var c := Color(edge.r, edge.g, edge.b, _pulse * 0.85)

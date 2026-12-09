@@ -460,8 +460,11 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			if sw_ch == "":
 				sw_ch = "default"
 			var sw_ph := int(toggle_phases.get(sw_ch, 0))
+			sw.shot_only = mode.is_empty() and bool(f.get("shot_only", false))
 			sw.configure(sw_ch, sw_ph)
-			if mode == "unlock":
+			if sw.shot_only:
+				sw.toggled.connect(_on_shot_only_switch)
+			elif mode == "unlock":
 				sw.toggled.connect(_on_return_lever)
 			elif mode != "mirror_flip":
 				sw.toggled.connect(_on_toggle_switch)
@@ -962,6 +965,20 @@ func _dissolve_salt(salt: CharacterBody2D) -> void:
 	FX.play(self, &"acid_splash_bubble", salt.position)
 	player.sound("salt_dissolve")
 
+# Distance to the first hit on a target's fixed 16px face, or INF on a miss.
+static func _shot_target_distance(origin: Vector2, end: Vector2, center: Vector2) -> float:
+	var hitbox := Rect2(center - Vector2(8, 8), Vector2(16, 16))
+	if hitbox.has_point(origin):
+		return 0.0
+	var corners := [hitbox.position, Vector2(hitbox.end.x, hitbox.position.y),
+		hitbox.end, Vector2(hitbox.position.x, hitbox.end.y)]
+	var distance := INF
+	for i in 4:
+		var hit: Variant = Geometry2D.segment_intersects_segment(origin, end, corners[i], corners[(i + 1) % 4])
+		if hit is Vector2:
+			distance = minf(distance, origin.distance_squared_to(hit))
+	return distance
+
 func on_shot(target: Object, point: Vector2) -> void:
 	# 实际射线只碰实体。旧调用方可直接传紫烛和贴近它的闪光坐标。
 	if atmosphere != null:
@@ -1014,15 +1031,28 @@ func on_shot(target: Object, point: Vector2) -> void:
 		var rhit := get_world_2d().direct_space_state.intersect_ray(rq)
 		if not rhit.is_empty():
 			beam_end = rhit.position
+		var shot_switch: TogglePuzzle.ToggleSwitchNode
+		# A hit on a solid wins a tie: a crystal behind a flush wall/box stays off.
+		var target_distance := origin.distance_squared_to(point) - 0.05 if is_instance_valid(target) else INF
 		for sw in switches:
 			if not is_instance_valid(sw):
 				continue
 			if sw is LeverFX.Lever:
 				continue
 			var sw_pos: Vector2 = (sw as Node2D).global_position
+			if sw.shot_only:
+				# Unlike legacy crystals, a shot-only target has no proximity forgiveness
+				# and uses the real shot endpoint (solid wall/box or range limit).
+				var distance := _shot_target_distance(origin, point, sw_pos)
+				if distance < target_distance:
+					target_distance = distance
+					shot_switch = sw
+				continue
 			var closest := Geometry2D.get_closest_point_to_segment(sw_pos, origin, beam_end)
 			if closest.distance_to(sw_pos) <= 14.0 or point.distance_to(sw_pos) <= 18.0:
 				(sw as TogglePuzzle.ToggleSwitchNode).trigger_switch(false)
+		if shot_switch != null:
+			shot_switch.trigger_from_shot()
 	if not is_instance_valid(target):
 		return
 	if target.get_meta("kind", "") == "Act2Control":
@@ -1035,6 +1065,20 @@ func on_shot(target: Object, point: Vector2) -> void:
 		if dark_occluders != null:
 			dark_occluders.rebuild()
 		player.sound("shrimp_break_rock")
+
+func _on_shot_only_switch(ch: String, world_pos: Vector2) -> void:
+	_on_toggle_switch(ch, world_pos)
+	var first := true
+	if not channels.has(ch):
+		for gate in by_kind.get("Gate", []):
+			var fields: Dictionary = gate.get_meta("fields")
+			if not gate.visible or fields.channel != ch or int(fields.requires_plates) != 0 \
+					or _momentary_gate(gate) or not str(fields.get("requires_badge", "")).is_empty():
+				continue
+			_send_link(to_local(world_pos), gate, SwitchLink.AMBER, first)
+			first = false
+		if not first:
+			_unlock_channel(ch)
 
 func _on_toggle_switch(ch: String, world_pos: Vector2) -> void:
 	var next_phase := (int(toggle_phases.get(ch, 0)) + 1) & 1
