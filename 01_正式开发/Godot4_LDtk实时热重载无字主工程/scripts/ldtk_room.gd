@@ -16,6 +16,7 @@ const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const BiolumArt := preload("res://scripts/biolum_art.gd")
 const CamPuzzle := preload("res://scripts/camera_puzzle_fx.gd")
 const TogglePuzzle := preload("res://scripts/toggle_block_fx.gd")
+const ShrimpDrop := preload("res://scripts/shrimp_drop_platform.gd")
 const Act1Eco := preload("res://scripts/act1_ecology_fx.gd")
 const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
@@ -412,6 +413,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"Act2Platform":
 			node = AnimatableBody2D.new()
 			node.sync_to_physics = false
+		"ShrimpDropPlatform":
+			node = ShrimpDrop.new()
 		"AcidRaft":
 			node = AnimatableBody2D.new()
 			size.x = maxf(32,size.x)
@@ -534,7 +537,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	if not by_kind.has(kind):
 		by_kind[kind] = []
 	by_kind[kind].append(node)
-	if node is CollisionObject2D and kind not in ["RollingUrchin", "KeyDoor", "EchoMimic"]:
+	if node is CollisionObject2D and kind not in ["RollingUrchin", "KeyDoor", "EchoMimic", "ShrimpDropPlatform"]:
 		var col_size := size
 		var col_offset := Vector2.ZERO
 		if kind in ["Crate", "Salt"]:
@@ -564,6 +567,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		grid.acid_bounds.append(Rect2(pos - size * 0.5, size))
 	Act2FX.attach(node, kind, f, size, pos, e.iid, precise_wall_texture if settings.get("textured_solid_art", settings.get("precise_geometry_art", false)) else null)
 	add_child(node)
+	if kind == "ShrimpDropPlatform":
+		(node as ShrimpDrop).configure(size, float(f.drop_px))
 	if PROP_KIND.has(kind):
 		prop(node,PROP_KIND[kind],str(f.get("direction","")).to_lower() if kind == "Spike" else "",size)
 	if kind == "Crate" and f.get("surface", "hard_rough") != "hard_rough":
@@ -797,6 +802,10 @@ func snapshot_puzzle() -> Dictionary:
 					state[id]["gravity_sign"] = node.get_meta("gravity_sign")
 			elif (kind == "KeyChest" and node.opened) or (kind == "KeyDoor" and node.unlocked):
 				state[id] = {"kind": kind, "channel": node.channel}
+	for node: ShrimpDrop in by_kind.get("ShrimpDropPlatform", []):
+		if node.has_released():
+			state[node.get_meta("iid")] = {"kind": "ShrimpDropPlatform", "origin": node.get_meta("origin"),
+				"size": node.get_meta("size"), "fields": node.get_meta("fields")}
 	if not toggle_phases.is_empty():
 		state["__toggle_phases"] = toggle_phases.duplicate()
 	return state
@@ -820,7 +829,11 @@ func restore_puzzle(state: Dictionary) -> void:
 		var node = entities.get(id)
 		if node == null or node.get_meta("kind") != record.kind:
 			continue
-		if record.kind in ["Crate", "Salt"]:
+		if record.kind == "ShrimpDropPlatform":
+			if node.get_meta("origin") == record.origin and node.get_meta("size") == record.size \
+					and node.get_meta("fields") == record.fields:
+				(node as ShrimpDrop).restore_released()
+		elif record.kind in ["Crate", "Salt"]:
 			if node.get_meta("origin") != record.origin:
 				continue
 			var bounds := _box_bounds(node)
@@ -1070,6 +1083,9 @@ func on_shot(target: Object, point: Vector2) -> void:
 
 func _on_shot_only_switch(ch: String, world_pos: Vector2) -> void:
 	_on_toggle_switch(ch, world_pos)
+	for platform: ShrimpDrop in by_kind.get("ShrimpDropPlatform", []):
+		if str(platform.get_meta("fields").channel) == ch:
+			platform.trigger()
 	var first := true
 	if not channels.has(ch):
 		for gate in by_kind.get("Gate", []):
