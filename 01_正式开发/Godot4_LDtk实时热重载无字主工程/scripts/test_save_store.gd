@@ -36,6 +36,8 @@ func attune(id: String) -> Vector2:
 	var feet: Vector2 = game.room.by_kind.Altar[0].get_node("Spawn").global_position
 	game.player._respawn_at(feet)
 	await ticks()
+	game.player.try_interact_altar()
+	await ticks()
 	check(game.checkpoint_room == id and game.checkpoint_spawn == feet, "实际触碰祭坛 " + id)
 	return feet
 

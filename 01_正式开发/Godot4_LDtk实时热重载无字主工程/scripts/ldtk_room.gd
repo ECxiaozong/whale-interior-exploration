@@ -518,7 +518,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		_:
 			node = Area2D.new()
 	node.name = kind + "_" + str(e.iid)
-	node.position = pos
+	node.position = Vector2.ZERO if kind == "PelicanBoss" else pos
 	node.set_meta("origin",pos)
 	node.set_meta("kind",kind)
 	node.set_meta("iid",e.iid)
@@ -632,6 +632,13 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"Altar":
 			if is_aero():
 				Aero.apply_altar(node)
+			elif str(f.ability).to_lower() == "shrimp":
+				var shrine_art := node.get_node_or_null("Art") as Sprite2D
+				var s_tex: Texture2D = load("res://assets/environment/props/shrine_shrimp.png")
+				if shrine_art != null and s_tex != null:
+					shrine_art.texture = s_tex
+					shrine_art.scale = Vector2(0.78, 0.78)
+					shrine_art.position = Vector2(0.0, size.y * 0.5 - 48.0 * 0.78 * 0.5)
 			node.add_to_group("altar")
 			var marker := Marker2D.new()
 			marker.name = "Spawn"
@@ -1646,6 +1653,19 @@ func _on_gaze_activated(ch: String, eye: Node2D = null) -> void:
 func update_gates(dt := 0.0, play_feedback := true) -> void:
 	var counts := {}
 	var boxes: Array = by_kind.get("Crate", []) + by_kind.get("Salt", [])
+	if not channels.has("a2_11_crate_drop"):
+		for c_box in by_kind.get("Crate", []):
+			if not is_instance_valid(c_box) or c_box.collision_layer == 0:
+				continue
+			var cf: Dictionary = c_box.get_meta("fields", {})
+			if str(cf.get("channel", "")) == "a2_11_crate_drop" and c_box.position.y >= float(level.get("pxHei", 288)) - 16.0:
+				_unlock_channel("a2_11_crate_drop")
+				if play_feedback:
+					player.sound("hippo_push_box")
+					pixel_burst(self, c_box.position, Color("#e8b878"), 120.0)
+				disable(c_box)
+				c_box.collision_mask = 0
+				break
 	for plate in by_kind.get("Plate",[]):
 		var f: Dictionary = plate.get_meta("fields")
 		var pressed := false
@@ -1872,45 +1892,31 @@ func set_backdrop_shader(mat: ShaderMaterial) -> void:
 	EnvironmentFX.set_backdrop_shader(backdrop, mat)
 
 func _update_orange_prompt() -> void:
-	var near: Area2D = player.nearby_orange() if is_instance_valid(player) and player.has_method("nearby_orange") else null
+	var near: Area2D = null
+	var y_off := -14.0
+	if is_instance_valid(player):
+		if player.has_method("nearby_altar"):
+			near = player.nearby_altar()
+			if near != null:
+				y_off = -float(near.get_meta("size", Vector2(32, 32)).y) * 0.5 - 10.0
+		if near == null and player.has_method("nearby_orange"):
+			near = player.nearby_orange()
 	if near == null:
 		if _orange_prompt != null:
 			_orange_prompt.hide()
 		return
 	if _orange_prompt_tex == null:
-		var rows := [
-			".ooooooo.",
-			"oddddddo.",
-			"odHHHHdo.",
-			"odHdddod.",
-			"odHHHHdo.",
-			"odHdddod.",
-			"odHHHHdo.",
-			"oddddddo.",
-			".ooooooo."
-		]
-		var pal := {
-			".": Color(0, 0, 0, 0), "o": Color("#050914"),
-			"d": Color("#1d2e4a"), "H": Color("#fff2b2"),
-		}
-		var img := Image.create(9, 9, false, Image.FORMAT_RGBA8)
-		img.fill(Color(0, 0, 0, 0))
-		for py in 9:
-			var r: String = rows[py]
-			for px in 9:
-				if pal.has(r[px]):
-					img.set_pixel(px, py, pal[r[px]])
-		_orange_prompt_tex = ImageTexture.create_from_image(img)
+		_orange_prompt_tex = preload("res://scripts/pixel_keycap_fx.gd").make_keycap_texture("E", Color("#ffe26d"))
 	if _orange_prompt == null or not is_instance_valid(_orange_prompt):
 		_orange_prompt = Sprite2D.new()
 		_orange_prompt.name = "OrangeInteractPrompt"
 		_orange_prompt.texture = _orange_prompt_tex
 		_orange_prompt.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		_orange_prompt.z_index = 20
+		_orange_prompt.z_index = 22
 		var mat := CanvasItemMaterial.new()
 		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 		_orange_prompt.material = mat
 		add_child(_orange_prompt)
 	var bob := roundf(sin(float(Time.get_ticks_msec()) * 0.008) * 1.5)
-	_orange_prompt.position = near.position + Vector2(0.0, -13.0 + bob)
+	_orange_prompt.position = near.position + Vector2(0.0, y_off + bob)
 	_orange_prompt.show()

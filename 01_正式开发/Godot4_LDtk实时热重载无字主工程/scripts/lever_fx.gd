@@ -1,6 +1,7 @@
 extends RefCounted
 ## 靠近后按 E 拨杆。回程杆开启后锁定并放平。
 const Toggle := preload("res://scripts/toggle_block_fx.gd")
+const Keycaps := preload("res://scripts/pixel_keycap_fx.gd")
 
 class Lever extends Toggle.ToggleSwitchNode:
 	var latching := false
@@ -62,13 +63,9 @@ class Lever extends Toggle.ToggleSwitchNode:
 		if not _in_range:
 			return
 		var dir := 1.0 if inverted else -1.0
-		var y := roundf(dir * (14.0 + sin(_hint_phase) * 1.5))
-		var rim := Color("#ff5b7c")
-		var core := Color("#ffe6ef")
-		draw_rect(Rect2(-2, y - 1, 5, 3), rim)
-		draw_rect(Rect2(-1, y - 2, 3, 5), rim)
-		draw_rect(Rect2(-1, y, 3, 1), core)
-		draw_rect(Rect2(0, y - 1, 1, 3), core)
+		var y := roundf(dir * (18.0 + sin(_hint_phase) * 1.5))
+		var sz := Keycaps.keycap_size("E", 1.0)
+		Keycaps.draw_keycap(self, Vector2(-roundf(sz.x * 0.5), y - roundf(sz.y * 0.5)), "E", 1.0, Color("#ffe26d"))
 
 	static func _make_texture(state: int) -> Texture2D:
 		var grip: Color = [Color("#48defa"), Color("#ff943c"), Color("#f6ce80"), Color("#788aaa")][state]

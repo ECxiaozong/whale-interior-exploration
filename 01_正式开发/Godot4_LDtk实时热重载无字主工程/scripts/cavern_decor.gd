@@ -101,7 +101,10 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = nul
 	_arch_layer.configure(w, h, raw, offset, pal, clamped_act, blocked)
 	add_child(_arch_layer)
 
-	_setup_waterfalls(w, h, raw, offset, grid.water_pools, clamped_act)
+	var forced_col := -2
+	if room != null and ("settings" in room) and room.settings is Dictionary and room.settings.has("waterfall_col"):
+		forced_col = int(room.settings.get("waterfall_col", -2))
+	_setup_waterfalls(w, h, raw, offset, grid.water_pools, clamped_act, forced_col)
 
 	var hidden_rects: Array[Rect2] = []
 	var dark_pockets: Array = []
@@ -160,10 +163,12 @@ func ecology_layer() -> Node2D:
 func canopy_layer() -> Node2D:
 	return _canopy_layer
 
-func _setup_waterfalls(w: int, h: int, raw: PackedInt32Array, offset: Vector2, pools: Array, act: int) -> void:
+## forced_col：房间可选属性 waterfall_col（-2=自动取中间列，-1=本房不生成落水帘，≥0=指定列），
+## 供 Boss 房等英雄房把水帘挪开视觉焦点。
+func _setup_waterfalls(w: int, h: int, raw: PackedInt32Array, offset: Vector2, pools: Array, act: int, forced_col := -2) -> void:
 	_waterfall_count = 0
 	_waterfall_plunges.clear()
-	if pools.is_empty() or act == 5:
+	if pools.is_empty() or act == 5 or forced_col == -1:
 		return # 第五幕大脑保留静谧镜面水，不加落水帘
 	for p in pools:
 		var kind: int = int(p.kind)
@@ -184,6 +189,11 @@ func _setup_waterfalls(w: int, h: int, raw: PackedInt32Array, offset: Vector2, p
 		if candidates.is_empty():
 			continue
 		var picked: Dictionary = candidates[candidates.size() / 2]
+		if forced_col >= 0:
+			var hit := candidates.filter(func(c): return int(c.x) == forced_col)
+			if hit.is_empty():
+				continue
+			picked = hit[0]
 		var wf := ColorRect.new()
 		wf.name = "CavernWaterfall_%d" % _waterfall_count
 		wf.z_index = -2

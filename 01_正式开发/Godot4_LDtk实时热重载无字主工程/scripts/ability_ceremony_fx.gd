@@ -1,51 +1,27 @@
 extends Node2D
-## 无字动物灵授能仪式（#11）：首次触碰能力祭坛时播放纯像素吸收光环，并在头顶展示无字方向图标引导。
+## 动物灵授能仪式（#8 / #10）：聚光吸入双环 + 全清晰像素键帽教学卡（彻底告别抽象暗号）。
 
 const ICONS := preload("res://assets/ui/hud_icons_sheet.png")
+const Keycaps := preload("res://scripts/pixel_keycap_fx.gd")
+const SHRIMP_TEX := preload("res://assets/environment/props/shrine_shrimp.png")
 
 var ability := "shrimp"
 var altar_pos := Vector2.ZERO
 var player: Node2D
 var timer := 0.0
-var cue_left := 4.8
+var cue_left := 7.0
 var dismissed := false
-var _glyph_tex: ImageTexture
-
-func _get_arrow_glyph() -> ImageTexture:
-	# 9x9 无字像素十字方向键小徽标（纯像素图，无文本）
-	var rows := [
-		"....H....",
-		"...HHH...",
-		"..H.H.H..",
-		".H..c..H.",
-		"HHccWccHH",
-		".H..c..H.",
-		"..H.H.H..",
-		"...HHH...",
-		"....H...."
-	]
-	var pal := {
-		".": Color(0, 0, 0, 0),
-		"H": Color("#7ef4ff"),
-		"c": Color("#38a8cc"),
-		"W": Color("#ffffff"),
-	}
-	var img := Image.create(9, 9, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for y in 9:
-		var r: String = rows[y]
-		for x in 9:
-			if pal.has(r[x]):
-				img.set_pixel(x, y, pal[r[x]])
-	return ImageTexture.create_from_image(img)
+var _mat: CanvasItemMaterial
 
 func setup(ab: String, a_pos: Vector2, p: Node2D) -> void:
 	ability = ab.to_lower()
 	altar_pos = a_pos
 	player = p
-	z_index = 25
+	z_index = 26
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_glyph_tex = _get_arrow_glyph()
+	_mat = CanvasItemMaterial.new()
+	_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = _mat
 	if is_instance_valid(player) and player.has_signal("shot_fired"):
 		player.shot_fired.connect(_on_ability_used)
 
@@ -61,8 +37,8 @@ func _process(dt: float) -> void:
 		elif ability == "octopus" and player.get("_hat"):
 			dismissed = true
 	if dismissed:
-		cue_left = minf(cue_left, 0.25)
-	if timer > 1.1:
+		cue_left = minf(cue_left, 0.45)
+	if timer > 1.55:
 		cue_left -= dt
 	if cue_left <= 0.0:
 		queue_free()
@@ -71,60 +47,54 @@ func _process(dt: float) -> void:
 
 func _icon_cell() -> Vector2:
 	match ability:
-		"puffer":
-			return Vector2(4, 1)
-		"octopus":
-			return Vector2(1, 2)
-		_:
-			return Vector2(1, 1)
+		"puffer": return Vector2(4, 1)
+		"octopus": return Vector2(1, 2)
+		_: return Vector2(1, 1)
 
 func _tint_color() -> Color:
 	match ability:
-		"puffer":
-			return Color("#ffd36b")
-		"octopus":
-			return Color("#cf8dff")
-		_:
-			return Color("#6cf5ff")
+		"puffer": return Color("#ffd36b")
+		"octopus": return Color("#cf8dff")
+		_: return Color("#6cf5ff")
 
 func _draw() -> void:
 	if not is_instance_valid(player):
 		return
 	var p_center := player.global_position + Vector2(0.0, -14.0)
 	var col := _tint_color()
-	if timer <= 1.15:
-		var k := clampf(timer / 1.15, 0.0, 1.0)
-		var ring_r := lerpf(34.0, 4.0, k * k)
-		var alpha := sin(k * PI) * 0.9
-		for i in 12:
-			var ang := float(i) * TAU / 12.0 + timer * 6.2
-			var pt := p_center.lerp(altar_pos, maxf(0.0, 1.0 - k * 1.3)) + Vector2(cos(ang), sin(ang)) * ring_r
-			draw_rect(Rect2(roundf(pt.x - 1.0), roundf(pt.y - 1.0), 2.0, 2.0), Color(col.r, col.g, col.b, alpha))
-		var spirit_pos := altar_pos.lerp(p_center, clampf(k * 1.15, 0.0, 1.0)) + Vector2(0.0, -sin(k * PI) * 14.0)
-		var s := 1.0 + 0.35 * sin(k * PI)
-		draw_texture_rect_region(
-			ICONS,
-			Rect2(spirit_pos - Vector2(8.0 * s, 8.0 * s), Vector2(16.0 * s, 16.0 * s)),
-			Rect2(_icon_cell() * 16.0, Vector2(16.0, 16.0)),
-			Color(1, 1, 1, clampf(1.2 - k * 0.4, 0.0, 1.0))
-		)
+	if timer <= 1.55:
+		var k := clampf(timer / 1.55, 0.0, 1.0)
+		var pulse_r := lerpf(38.0, 6.0, k * k)
+		var ring_a := sin(k * PI) * 0.92
+		var halo := roundf(lerpf(6.0, 40.0, k))
+		draw_rect(Rect2(altar_pos.x - halo, altar_pos.y - 10.0 - halo, halo * 2.0, halo * 2.0), Color(col.r, col.g, col.b, (1.0 - k) * 0.16))
+		for i in 16:
+			var ang := float(i) * TAU / 16.0 + timer * 6.8
+			var pt := altar_pos.lerp(p_center, clampf(k * 1.15, 0.0, 1.0)) + Vector2(cos(ang), sin(ang)) * pulse_r
+			draw_rect(Rect2(roundf(pt.x - 1.0), roundf(pt.y - 1.0), 2.0, 2.0), Color(col.r, col.g, col.b, ring_a))
+		var sp := altar_pos.lerp(p_center, smoothstep(0.1, 0.95, k)) + Vector2(0.0, -sin(k * PI) * 18.0)
+		var sc := 1.15 + 0.4 * sin(k * PI)
+		draw_texture_rect_region(ICONS, Rect2(sp - Vector2(8 * sc, 8 * sc), Vector2(16 * sc, 16 * sc)),
+			Rect2(_icon_cell() * 16.0, Vector2(16, 16)), Color(1, 1, 1, clampf(1.3 - k * 0.35, 0.0, 1.0)))
 	else:
 		var fade := clampf(cue_left / 0.45, 0.0, 1.0)
-		var bob := roundf(sin(timer * 5.0) * 1.5)
-		var anchor := p_center + Vector2(0.0, -18.0 + bob)
-		draw_rect(Rect2(anchor - Vector2(19, 9), Vector2(38, 17)), Color(0.03, 0.06, 0.13, 0.86 * fade))
-		draw_rect(Rect2(anchor - Vector2(19, 9), Vector2(38, 17)), Color(col.r, col.g, col.b, 0.78 * fade), false, 1.0)
-		draw_texture_rect_region(
-			ICONS,
-			Rect2(anchor - Vector2(16, 6), Vector2(12, 12)),
-			Rect2(_icon_cell() * 16.0, Vector2(16, 16)),
-			Color(1, 1, 1, fade)
-		)
-		if _glyph_tex != null:
-			draw_texture(_glyph_tex, anchor + Vector2(-2, -5), Color(1, 1, 1, fade))
-		# 若为虾灵，附加“发射水炮箭头 + 反向反冲”无字微动画
+		var bob := roundf(sin(timer * 4.5) * 1.5)
+		var anchor := p_center + Vector2(0.0, -24.0 + bob)
+		var pw := 68.0 if ability == "shrimp" else 52.0
+		var box := Rect2(anchor.x - pw * 0.5, anchor.y - 11.0, pw, 22.0)
+		draw_rect(box, Color(0.03, 0.06, 0.13, 0.92 * fade))
+		draw_rect(box, Color(col.r, col.g, col.b, 0.85 * fade), false, 1.0)
+		draw_texture_rect_region(ICONS, Rect2(box.position + Vector2(4, 3), Vector2(14, 14)),
+			Rect2(_icon_cell() * 16.0, Vector2(16, 16)), Color(1, 1, 1, fade))
 		if ability == "shrimp":
-			var phase := fmod(timer * 2.6, 1.0)
-			var bx := anchor.x + 10.0 + roundf(phase * 5.0)
-			draw_rect(Rect2(bx, anchor.y - 1.0, 3.0, 2.0), Color(col.r, col.g, col.b, (1.0 - phase) * fade))
-			draw_rect(Rect2(anchor.x + 10.0, anchor.y - 1.0, 2.0, 2.0), Color(1.0, 1.0, 1.0, fade))
+			var pressed_j := fmod(timer, 1.0) < 0.25
+			Keycaps.draw_keycap(self, box.position + Vector2(21, 5), "WASD", 1.0, Color("#a5f4ff"), false, fade)
+			Keycaps.draw_glyph(self, box.position + Vector2(47, 8), "+", 1.0, Color(col.r, col.g, col.b, fade))
+			Keycaps.draw_keycap(self, box.position + Vector2(52, 5), "J", 1.0, Color("#ffe26d"), pressed_j, fade)
+		elif ability == "puffer":
+			var pressed_k := fmod(timer, 1.2) < 0.35
+			Keycaps.draw_keycap(self, box.position + Vector2(22, 5), "K", 1.0, Color("#ffd36b"), pressed_k, fade)
+			Keycaps.draw_keycap(self, box.position + Vector2(36, 5), "F", 1.0, Color("#ffd36b"), pressed_k, fade)
+		else:
+			var held := fmod(timer, 1.4) < 0.9
+			Keycaps.draw_keycap(self, box.position + Vector2(21, 5), "SHIFT", 1.0, Color("#cf8dff"), held, fade)

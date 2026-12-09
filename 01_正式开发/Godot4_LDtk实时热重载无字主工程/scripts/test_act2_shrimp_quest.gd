@@ -283,6 +283,8 @@ func descend_to_altar() -> void:
 		"无伤穿过滴酸落入沉井"):
 		return
 	await walk(15)
+	check(hero.try_interact_altar(), "靠近沉井祭坛按 E 保存")
+	await ticks(12)
 	check(game.checkpoint_room == "A2_26" and hero.half_hearts == hero.health_limit, "沉井祭坛保存并补满血")
 	await walk(8.3)
 	await walk(5.5, 1)
@@ -414,7 +416,10 @@ func reach_shrine() -> void:
 	if not check(game.current == "A2_12" and game.entry == "from_A2_18_service" and not hero.shrimp_unlocked,
 		"下厅桥廊通往虾灵内殿"):
 		return
-	await walk(14)
+	await walk(13.2)
+	check(not hero.shrimp_unlocked, "走到虾灵神龛旁不按 E 不可自动解锁")
+	check(hero.try_interact_altar(), "按 E 触碰虾灵神龛开启授能仪式")
+	await ticks(12)
 	check(hero.shrimp_unlocked and game.checkpoint_room == "A2_12", "抵达祭坛获得虾灵并存档")
 
 func open_sanctuary() -> void:

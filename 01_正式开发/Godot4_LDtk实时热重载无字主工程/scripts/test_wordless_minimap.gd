@@ -123,6 +123,9 @@ func exercise(map: Minimap, game: Node) -> void:
 	game.player.set_physics_process(true)
 	for tick in 4:
 		await physics_frame
+	check(map._altars.is_empty(), "踩上祭坛不按 E 不可触发点亮与存档")
+	check(game.player.try_interact_altar(), "在祭坛旁按 E 应激活祭坛")
+	await physics_frame
 	check(map._altars == {"A1_01": true} and game.checkpoint_spawn == feet
 		and FileAccess.file_exists(game.override_path), "触坛须存档并点亮地图")
 	game.save_enabled = false

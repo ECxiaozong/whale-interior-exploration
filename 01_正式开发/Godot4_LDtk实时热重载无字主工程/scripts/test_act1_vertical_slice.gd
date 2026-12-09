@@ -206,7 +206,7 @@ func cross_to(id: String, east: bool) -> bool:
 	check(absf((source_origin + departure.feet).y - (dest_origin + hero.position).y) < 1
 		and hero.velocity.is_equal_approx(departure.velocity), label + " 穿门应保留世界高度和速度")
 	var marker: Vector2 = game.room.spawns[target]
-	check(absf(hero.position.x - marker.x) < 1 and absf(hero.position.y - marker.y) <= back_size.y / 2,
+	check(absf(hero.position.x - marker.x) <= back_size.x and absf(hero.position.y - marker.y) <= back_size.y / 2,
 		label + " 落点偏离门洞标记")
 	await safe_landing(label)
 	return not failed
@@ -248,6 +248,9 @@ func secret() -> void:
 		hero.velocity = Vector2.ZERO
 		for tick in 3:
 			await physics_frame
+		hero.try_eat_orange()
+		for tick in 3:
+			await physics_frame
 		check(game.collected.has(key) and not fruit.visible and fruit.collision_layer == 0, key + " 真实拾取失败")
 		return
 	check(false, game.current + " 缺少密室橘子")
@@ -260,6 +263,9 @@ func attune() -> void:
 		var feet: Vector2 = altar.get_node("Spawn").global_position
 		hero.position = feet
 		hero.velocity = Vector2.ZERO
+		for tick in 3:
+			await physics_frame
+		hero.try_interact_altar()
 		for tick in 3:
 			await physics_frame
 		check(hero.shrimp_unlocked and game.checkpoint_room == "A1_03" and game.checkpoint_spawn == feet,

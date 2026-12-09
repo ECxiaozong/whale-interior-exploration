@@ -20,13 +20,16 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		var bean := HoppingBeanFX.new()
 		bean.configure(pos, Atmosphere.light_texture(), additive_material.call())
 		node = bean
-	elif sp_name == "mural_pelican":
+	elif sp_name in ["mural_pelican", "mural_shrimp_grant"]:
 		node = Node2D.new()
 		node.z_index = -1
 		var art := Sprite2D.new()
-		art.texture = preload("res://scripts/pelican_boss_art.gd").mural_pelican_tex()
+		art.texture = load("res://assets/environment/props/mural_shrimp_grant.png")
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		art.modulate = Color(0.76, 0.88, 0.96, 0.86)
+		var tw := float(art.texture.get_width()) if art.texture != null else 80.0
+		var th := float(art.texture.get_height()) if art.texture != null else 48.0
+		art.scale = Vector2(minf(size.x / tw, size.y / th), minf(size.x / tw, size.y / th)) * 1.15
+		art.modulate = Color(0.84, 0.92, 0.98, 0.90)
 		node.add_child(art)
 	elif sp_name in ["fg_pillar", "fg_bridge"]:
 		var fg := ForegroundArchFX.new()

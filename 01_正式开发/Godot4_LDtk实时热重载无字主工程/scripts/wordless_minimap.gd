@@ -2,6 +2,7 @@ extends CanvasLayer
 
 const Format := preload("res://scripts/world_room_format.gd")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
+const Keycaps := preload("res://scripts/pixel_keycap_fx.gd")
 const SCREEN := Vector2i(512, 288)
 const INK := [Color("#51c1ae"), Color("#acd56b"), Color("#72c6ee"),
 	Color("#db6a83"), Color("#ab87df"), Color("#e4b865")]
@@ -68,18 +69,48 @@ func set_open(open: bool) -> void:
 	hovered_room = ""
 	_dragging = false
 	if open:
-		user_zoom = 1.0
-		user_pan = Vector2.ZERO
 		_sync()
 		if is_instance_valid(_canvas):
 			_canvas.compute_layout(self)
+			focus_room(_here, 2.6)
 		_redraw()
 	if is_instance_valid(_main) and _main.get("picker") != null:
 		_main.picker.update_room_tag()
 
+func focus_room(rid: String, zoom_val := 2.6) -> void:
+	user_zoom = clampf(zoom_val, 0.85, 6.0)
+	user_pan = Vector2.ZERO
+	if not is_instance_valid(_canvas) or not _rooms.has(rid):
+		return
+	_canvas.compute_layout(self)
+	var b := _canvas.last_bounds
+	if not b.has_area() or not _canvas.last_chart.has_area():
+		return
+	var base_zoom := minf(_canvas.last_chart.size.x / b.size.x, _canvas.last_chart.size.y / b.size.y)
+	var z := base_zoom * user_zoom
+	var world_center := Vector2(b.position) + Vector2(b.size) * 0.5
+	var room_center := Vector2(_rooms[rid].bounds.position) + Vector2(_rooms[rid].bounds.size) * 0.5
+	user_pan = (world_center - room_center) * z
+	_canvas.compute_layout(self)
+
+func set_map_zoom(next_zoom: float, pivot: Vector2 = Vector2(-1, -1)) -> void:
+	var clamped := clampf(next_zoom, 0.85, 6.0)
+	if is_zero_approx(clamped - user_zoom):
+		return
+	if is_instance_valid(_canvas):
+		_canvas.compute_layout(self)
+		var center := _canvas.last_chart.get_center()
+		var p := center if pivot.x < 0.0 else pivot
+		var rel := p - center
+		user_pan = rel - (rel - user_pan) * (clamped / user_zoom)
+	user_zoom = clamped
+	_redraw()
+
 
 func _exit_tree() -> void:
 	_thumbs.clear()
+	if is_instance_valid(_canvas):
+		_canvas._pelican_badge_tex = null
 
 func is_open() -> bool:
 	return visible
@@ -279,6 +310,27 @@ func warp_to_room(rid: String) -> bool:
 func handle_mouse_input(event: InputEvent) -> bool:
 	if not visible or not is_instance_valid(_canvas):
 		return false
+	if event is InputEventMagnifyGesture:
+		var mg := event as InputEventMagnifyGesture
+		set_map_zoom(user_zoom * mg.factor, mg.position)
+		return true
+	if event is InputEventPanGesture:
+		var pg := event as InputEventPanGesture
+		user_pan -= pg.delta * 14.0
+		_redraw()
+		return true
+	if event is InputEventKey and event.pressed:
+		var kc := (event as InputEventKey).keycode
+		if kc in [KEY_EQUAL, KEY_KP_ADD, KEY_BRACKETRIGHT]:
+			set_map_zoom(user_zoom * 1.25)
+			return true
+		if kc in [KEY_MINUS, KEY_KP_SUBTRACT, KEY_BRACKETLEFT]:
+			set_map_zoom(user_zoom / 1.25)
+			return true
+		if kc == KEY_0 or kc == KEY_HOME:
+			focus_room(_here, 2.6)
+			_redraw()
+			return true
 	if event is InputEventMouseMotion:
 		var m := event as InputEventMouseMotion
 		if _dragging:
@@ -295,20 +347,24 @@ func handle_mouse_input(event: InputEvent) -> bool:
 	if event is InputEventMouseButton:
 		var b := event as InputEventMouseButton
 		if b.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and b.pressed:
-			var factor := 1.18 if b.button_index == MOUSE_BUTTON_WHEEL_UP else (1.0 / 1.18)
-			var next_zoom := clampf(user_zoom * factor, 0.75, 5.0)
-			if not is_zero_approx(next_zoom - user_zoom):
-				_canvas.compute_layout(self)
-				var center := _canvas.last_chart.get_center()
-				var rel := b.position - center
-				user_pan = rel - (rel - user_pan) * (next_zoom / user_zoom)
-				user_zoom = next_zoom
-				_redraw()
+			var factor := 1.22 if b.button_index == MOUSE_BUTTON_WHEEL_UP else (1.0 / 1.22)
+			set_map_zoom(user_zoom * factor, b.position)
 			return true
 		if b.button_index in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 			_dragging = b.pressed
 			return true
 		if b.button_index == MOUSE_BUTTON_LEFT and b.pressed:
+			for tag in ["plus", "minus", "home"]:
+				var br: Rect2 = _canvas.zoom_btns.get(tag, Rect2())
+				if br.has_area() and br.grow(2.0).has_point(b.position):
+					if tag == "plus":
+						set_map_zoom(user_zoom * 1.35)
+					elif tag == "minus":
+						set_map_zoom(user_zoom / 1.35)
+					else:
+						focus_room(_here, 2.6 if user_zoom < 1.5 else 1.0)
+						_redraw()
+					return true
 			var target := room_at_point(b.position)
 			if not target.is_empty():
 				return warp_to_room(target)
@@ -327,6 +383,9 @@ class MapCanvas extends Control:
 	var origin := Vector2.ZERO
 	var last_frame := Rect2()
 	var last_chart := Rect2()
+	var last_bounds := Rect2i()
+	var zoom_btns := {}
+	var _pelican_badge_tex: ImageTexture
 
 	func project(rect: Rect2i) -> Rect2:
 		var start := (origin + Vector2(rect.position) * zoom).round()
@@ -350,6 +409,7 @@ class MapCanvas extends Control:
 			var room_rect: Rect2i = map._rooms[id].bounds
 			bounds = bounds.merge(room_rect) if bounds.has_area() else room_rect
 		if bounds.has_area():
+			last_bounds = bounds
 			var base_zoom := minf(last_chart.size.x / bounds.size.x, last_chart.size.y / bounds.size.y)
 			zoom = base_zoom * map.user_zoom
 			origin = last_chart.get_center() - (Vector2(bounds.position) + Vector2(bounds.size) * 0.5) * zoom + map.user_pan
@@ -403,7 +463,25 @@ class MapCanvas extends Control:
 		outline(frame, Color("#549caa"))
 		outline(frame.grow(-3), Color("#305e73"))
 		draw_progress(frame, map._rooms, cells_by_room)
+		draw_zoom_controls(chart)
 		draw_special_shelf(frame, map._main)
+
+	func draw_zoom_controls(chart: Rect2) -> void:
+		zoom_btns.clear()
+		if not chart.has_area():
+			return
+		var px := 2.0 if chart.size.x >= 480.0 else 1.0
+		var gap := 4.0 * px * 0.5
+		var keys := [["minus", "-"], ["home", "HOME"], ["plus", "+"]]
+		var cursor_x := chart.end.x - 6.0
+		for i in range(keys.size() - 1, -1, -1):
+			var k: Array = keys[i]
+			var sz := Keycaps.keycap_size(k[1], px)
+			cursor_x -= sz.x
+			var p := Vector2(cursor_x, chart.end.y - sz.y - 4.0)
+			Keycaps.draw_keycap(self, p, k[1], px, Color("#7bf4ff"), false, 0.92)
+			zoom_btns[k[0]] = Rect2(p, sz)
+			cursor_x -= gap
 
 	func cell_rect(bounds: Rect2i, cell: Vector2i) -> Rect2:
 		return project(bounds.intersection(Rect2i(bounds.position + cell * SCREEN, SCREEN)))
@@ -508,6 +586,7 @@ class MapCanvas extends Control:
 
 	func draw_special_shelf(frame: Rect2, main_node: Node) -> void:
 		var collected_specials: Dictionary = main_node.saved_special_oranges if is_instance_valid(main_node) else {}
+		var has_pelican := is_instance_valid(main_node) and bool(main_node.saved_unlocked_channels.has("badge:pelican"))
 		var count := collected_specials.size()
 		var shelf_h := clampf(floorf(size.y * 0.16), 28.0, 52.0)
 		var shelf_y := frame.end.y + 6.0
@@ -522,8 +601,8 @@ class MapCanvas extends Control:
 		var gap := 3.0
 		var before_heart := 5.0
 		var after_heart := 11.0
-		var slot := clampf(floorf(minf((shelf.size.x - 36.0 - 9.0 * gap - 3.0 * (before_heart + heart_w) - 2.0 * after_heart) / 12.0, shelf.size.y - 10.0)), 16.0, 32.0)
-		var total_w := 12.0 * slot + 9.0 * gap + 3.0 * (before_heart + heart_w) + 2.0 * after_heart
+		var slot := clampf(floorf(minf((shelf.size.x - 36.0 - 9.0 * gap - 3.0 * (before_heart + heart_w) - 3.0 * after_heart) / 13.0, shelf.size.y - 10.0)), 16.0, 32.0)
+		var total_w := 13.0 * slot + 9.0 * gap + 3.0 * (before_heart + heart_w) + 3.0 * after_heart
 		var cursor_x := floorf(shelf.get_center().x - total_w * 0.5)
 		var slot_y := floorf(shelf.get_center().y - slot * 0.5)
 		var icon_size := 24.0 if slot >= 28.0 else (16.0 if slot >= 18.0 else maxf(12.0, slot - 2.0))
@@ -542,9 +621,20 @@ class MapCanvas extends Control:
 			if idx % 4 == 0:
 				var heart_center := Vector2(cursor_x + before_heart + heart_w * 0.5, shelf.get_center().y).floor()
 				draw_mini_heart(heart_center, count >= idx, heart_scale)
-				cursor_x += before_heart + heart_w + (after_heart if idx < SpecialArt.COUNT else 0.0)
+				cursor_x += before_heart + heart_w + after_heart
 			else:
 				cursor_x += gap
+		var badge_box := Rect2(cursor_x, slot_y, slot, slot)
+		draw_rect(badge_box, Color("#241b0a") if has_pelican else Color("#081724"))
+		outline(badge_box, Color("#e8b84b") if has_pelican else Color("#285166"))
+		if has_pelican:
+			if _pelican_badge_tex == null:
+				_pelican_badge_tex = preload("res://scripts/pelican_boss_art.gd").badge_tex()
+			var bpos := (badge_box.get_center() - Vector2(icon_size, icon_size) * 0.5).floor()
+			draw_texture_rect(_pelican_badge_tex, Rect2(bpos, Vector2(icon_size, icon_size)), false)
+		else:
+			var bdot := badge_box.get_center().floor()
+			draw_rect(Rect2(bdot - Vector2(2, 2), Vector2(4, 4)), Color("#2b3847"))
 
 	func draw_mini_heart(center: Vector2, lit: bool, px_scale := 1.0) -> void:
 		var rim := Color("#6b162a") if lit else Color("#3e6e85")

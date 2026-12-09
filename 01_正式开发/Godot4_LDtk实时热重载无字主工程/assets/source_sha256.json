@@ -123,5 +123,8 @@
   "assets/vfx/vfx_combat_impact_sheet.png": "5ee287718205f15260987798e256ebd69bc052413c9c74f67139781d5f187c26",
   "assets/vfx/vfx_world_magic.json": "9d9ba7a0db53d67c33a610e3443a32fcad491bd91aea1916ed1852469cde413c",
   "assets/vfx/vfx_world_magic.tres": "116e1359e655d75041edc7464a4a049def0397a7ce37c1b22710c8466a9cd14f",
-  "assets/vfx/vfx_world_magic_sheet.png": "8557974f276dcd86916c0a6bfecd74e2d62195efc115f87a54e1cba6736d386d"
+  "assets/vfx/vfx_world_magic_sheet.png": "8557974f276dcd86916c0a6bfecd74e2d62195efc115f87a54e1cba6736d386d",
+  "assets/environment/props/shrine_shrimp.png": "af3b98362be7974f4142a527ca4d0a1f93ff642b7282a0cf305f52b07b4c464e",
+  "assets/environment/props/mural_shrimp_grant.png": "dea9ec4e4d3a0c0e03a82a8a20fe8fb6945d4136d01057fad30319cbaa422176",
+  "assets/npc/pelican_boss/pelican_body_part.png": "d2144e42c55c50974427bb3923c62760d4cccd1adeaa580f9d641bd0c178135b"
 }

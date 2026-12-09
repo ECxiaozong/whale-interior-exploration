@@ -47,7 +47,7 @@ const SURFACES := {
 }
 const GRIP_DIRECTIONS: Array[Vector2] = [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]
 const BASE_HEALTH_LIMIT := 4
-const MAX_HEALTH_LIMIT := 10
+const MAX_HEALTH_LIMIT := 12
 const FULL_HEALTH := BASE_HEALTH_LIMIT
 const EPS := 0.001
 
@@ -131,6 +131,7 @@ var _prev_walk_x := 0
 var _drop_through_left := 0.0
 var _drop_platforms: Array[PhysicsBody2D] = []
 var _nearby_orange: Area2D
+var _nearby_altar: Area2D
 var _e_was_down := false
 
 class AimReticle extends Node2D:
@@ -956,6 +957,7 @@ func _process_areas() -> bool:
 			return true
 	var altar: Area2D
 	_nearby_orange = null
+	_nearby_altar = null
 	for hit in contacts:
 		var area := hit.collider as Area2D
 		if area.is_in_group("orange") and area.visible and area.collision_layer != 0:
@@ -970,12 +972,7 @@ func _process_areas() -> bool:
 			altar = area
 	if _nearby_orange == null:
 		_nearby_orange = _closest_nearby_orange()
-	# 先结算同一帧接触的所有橘子，再统一提交祭坛存档。
-	if altar != null and altar != _inside_altar:
-		var marker := altar.get_node_or_null("Spawn") as Marker2D
-		altar_spawn = marker.global_position if marker != null else last_safe
-		_change_health(health_limit, "altar")
-		altar_touched.emit(altar)
+	_nearby_altar = altar if altar != null else _closest_nearby_altar()
 	_inside_altar = altar
 	# 复位后是本体。免酸河豚站过的酸池底也不能作为本体的安全点。
 	_inside_acid = touching_acid
@@ -1497,8 +1494,37 @@ func try_eat_orange() -> bool:
 	_nearby_orange = null
 	return true
 
+func _closest_nearby_altar() -> Area2D:
+	if room_root == null or not ("by_kind" in room_root):
+		return null
+	var center := _center()
+	var best: Area2D = null
+	var best_d := 24.0
+	for item in room_root.by_kind.get("Altar", []):
+		var area := item as Area2D
+		if area != null and area.visible:
+			var d := area.global_position.distance_to(center)
+			if d <= best_d:
+				best_d = d
+				best = area
+	return best
+
+func nearby_altar() -> Area2D:
+	return _nearby_altar if is_instance_valid(_nearby_altar) and _nearby_altar.visible else null
+
+func try_interact_altar() -> bool:
+	var altar := nearby_altar()
+	if altar == null:
+		return false
+	var marker := altar.get_node_or_null("Spawn") as Marker2D
+	altar_spawn = marker.global_position if marker != null else last_safe
+	_change_health(health_limit, "altar")
+	altar_touched.emit(altar)
+	return true
+
 func _poll_orange_interact() -> void:
 	var e_down := Input.is_physical_key_pressed(KEY_E)
 	if e_down and not _e_was_down:
-		try_eat_orange()
+		if not try_interact_altar():
+			try_eat_orange()
 	_e_was_down = e_down

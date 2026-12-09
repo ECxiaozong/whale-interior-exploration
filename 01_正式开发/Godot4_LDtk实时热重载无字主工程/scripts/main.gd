@@ -4,6 +4,7 @@ const Room := preload("res://scripts/ldtk_room.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
 const Picker := preload("res://scripts/dev_level_picker.gd")
 const Minimap := preload("res://scripts/wordless_minimap.gd")
+const PauseMenu := preload("res://scripts/pause_menu_fx.gd")
 const MirrorBridgeOverlay := preload("res://scripts/mirror_bridge_fx.gd")
 const HERO := preload("res://scenes/player.tscn")
 const SHADERS := [
@@ -59,6 +60,11 @@ var shake_left := 0.0
 var shake_duration := 0.0
 var shake_strength := 0.0
 var kick_offset := Vector2.ZERO
+var _zoom_punch_boost := 0.0
+var _zoom_punch_hold := 0.0
+var _zoom_punch_dur := 0.35
+var _zoom_punch_left := 0.0
+var _zoom_punch_focus := Vector2.ZERO
 var _boss_cam_blend := 0.0
 var _was_revealed := false
 var camera := Camera2D.new()
@@ -96,6 +102,7 @@ var revision := 0
 var closing := false
 var picker: CanvasLayer
 var minimap: Minimap
+var pause_menu: CanvasLayer
 var telemetry: Node
 var _mirror_overlay: Node2D
 @onready var source: SubViewport = $Source
@@ -143,6 +150,9 @@ func _ready() -> void:
 	picker = Picker.new()
 	add_child(picker)
 	picker.setup(self)
+	pause_menu = PauseMenu.new()
+	add_child(pause_menu)
+	pause_menu.setup(self)
 	_setup_playtest_telemetry()
 	watcher.world_ready.connect(_load_world)
 	watcher.watch(source_path if not source_path.is_empty() else Loader.path_for_session())
@@ -377,6 +387,16 @@ func kick_camera(dir: Vector2, px := 3.2) -> void:
 	if dir.length() > 0.05:
 		kick_offset = (kick_offset + dir.normalized() * px).limit_length(6.5)
 
+func punch_camera_zoom(focus_world_pos: Vector2, boost := 0.26, hold := 0.11, recover := 0.36) -> void:
+	_zoom_punch_focus = focus_world_pos
+	_zoom_punch_boost = clampf(boost, 0.0, 0.65)
+	_zoom_punch_hold = maxf(0.0, hold)
+	_zoom_punch_dur = maxf(0.05, recover)
+	_zoom_punch_left = _zoom_punch_dur
+	var base_z: float = ZOOM_PRESETS[zoom_index]
+	camera.zoom = Vector2(base_z + _zoom_punch_boost, base_z + _zoom_punch_boost)
+	_apply_camera_bounds()
+
 func effective_camera_mode() -> String:
 	var mode := "auto"
 	if camera_override_index > 0:
@@ -520,6 +540,11 @@ func _update_camera(immediate := false) -> void:
 		bc.y = clampf(bc.y, vh * 0.5, maxf(vh * 0.5, rh - vh * 0.5))
 		var w := _boss_cam_blend * _boss_cam_blend * (3.0 - 2.0 * _boss_cam_blend)
 		base_pos = base_pos.lerp(bc, w)
+	if _zoom_punch_boost > 0.001 and (_zoom_punch_hold > 0.0 or _zoom_punch_left > 0.0):
+		var p_ratio := 1.0 if _zoom_punch_hold > 0.0 else clampf(_zoom_punch_left / maxf(0.05, _zoom_punch_dur), 0.0, 1.0)
+		var f_pos := Vector2(clampf(_zoom_punch_focus.x, vw * 0.5, maxf(vw * 0.5, rw - vw * 0.5)),
+			clampf(_zoom_punch_focus.y, vh * 0.5, maxf(vh * 0.5, rh - vh * 0.5)))
+		base_pos = base_pos.lerp(f_pos, 0.24 * p_ratio)
 	camera.position_smoothing_enabled = mode == "follow" and not immediate and camera_pan_offset.length() < 1.0
 	if mode == "follow":
 		camera.position_smoothing_speed = 9.0
@@ -578,6 +603,18 @@ func mount_shader(id: int) -> void:
 		picture.material = mat
 
 func _process(dt: float) -> void:
+	if _zoom_punch_hold > 0.0:
+		_zoom_punch_hold = maxf(0.0, _zoom_punch_hold - dt)
+	elif _zoom_punch_left > 0.0:
+		_zoom_punch_left = maxf(0.0, _zoom_punch_left - dt)
+		var base_z: float = ZOOM_PRESETS[zoom_index]
+		var ease_t := _zoom_punch_left / maxf(0.05, _zoom_punch_dur)
+		var z_now := base_z + _zoom_punch_boost * ease_t * ease_t
+		if _zoom_punch_left <= 0.0:
+			z_now = base_z
+			_zoom_punch_boost = 0.0
+		camera.zoom = Vector2(z_now, z_now)
+		_apply_camera_bounds()
 	if room != null and is_instance_valid(player) and room.boss_camera_rect.has_area():
 		var in_boss: bool = room.boss_camera_rect.grow(8.0).has_point(player.position)
 		_boss_cam_blend = move_toward(_boss_cam_blend, 1.0 if in_boss else 0.0, dt * 3.0)
@@ -744,6 +781,7 @@ func _remember_channel(channel: String) -> void:
 func _on_badge_collected(badge_id: String) -> void:
 	var key := "badge:" + badge_id
 	saved_unlocked_channels[key] = true
+	_sync_special_health_limit(true)
 	if hud != null:
 		hud.has_pelican_badge = saved_unlocked_channels.has("badge:pelican")
 		hud.flash_left = 0.55
@@ -828,6 +866,8 @@ func _altar(area: Area2D) -> void:
 
 func _sync_special_health_limit(refill := false) -> void:
 	var bonus_hearts := int(saved_special_oranges.size() / SPECIAL_ORANGES_PER_HEART)
+	if saved_unlocked_channels.has("badge:pelican") or saved_unlocked_channels.has("A2_13:pelican_badge") or saved_unlocked_channels.has("A2_13C:pelican_badge"):
+		bonus_hearts += 1
 	player.set_health_limit(player.BASE_HEALTH_LIMIT + bonus_hearts * 2, refill)
 
 func _special_orange(area: Area2D) -> void:
@@ -901,7 +941,11 @@ func _input(event: InputEvent) -> void:
 			player.camera_pan_locked = false
 		get_viewport().set_input_as_handled()
 		return
-	if minimap != null and minimap.is_open() and event is InputEventMouse:
+	if pause_menu != null and pause_menu.is_open():
+		if pause_menu.handle_input(event):
+			get_viewport().set_input_as_handled()
+		return
+	if minimap != null and minimap.is_open() and (event is InputEventMouse or event is InputEventGesture or (event is InputEventKey and event.pressed and (event as InputEventKey).keycode in [KEY_EQUAL, KEY_MINUS, KEY_KP_ADD, KEY_KP_SUBTRACT, KEY_BRACKETLEFT, KEY_BRACKETRIGHT, KEY_0, KEY_HOME])):
 		_pan_rmb_drag = false
 		minimap.handle_mouse_input(event)
 		get_viewport().set_input_as_handled()
@@ -924,7 +968,10 @@ func _input(event: InputEvent) -> void:
 			minimap.set_open(false)
 			get_viewport().set_input_as_handled()
 			return
-		get_tree().paused = not get_tree().paused
+		if pause_menu != null:
+			pause_menu.toggle()
+		else:
+			get_tree().paused = not get_tree().paused
 	elif event.is_action_pressed("reload_room"):
 		watcher.refresh(true)
 	elif get_tree().paused or not is_instance_valid(room):

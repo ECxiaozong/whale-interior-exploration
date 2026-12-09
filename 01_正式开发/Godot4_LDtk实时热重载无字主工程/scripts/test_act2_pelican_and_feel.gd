@@ -74,10 +74,10 @@ func _test_a2_10_squeeze_and_glass() -> void:
 	Input.action_release("wr_right")
 	check(hero.global_position.x > 8.6 * 16.0 and hero.global_position.y <= 7.5 * 16.0,
 		"A2_10 左上 1 格缝应能真实跃上并水平挤过，当前=%s" % str(hero.global_position))
-	# 从 A2_13 左上角密室门切入 A2_10 玻璃密室
-	game.enter("A2_13")
+	# 从 A2_13A 左上角密室门切入 A2_10 玻璃密室
+	game.enter("A2_13A")
 	await ticks(2)
-	check(str(game.room.settings.get("camera_mode", "")) == "snap", "A2_13 相机模式应为 snap")
+	check(str(game.room.settings.get("camera_mode", "")) == "lock", "A2_13A 相机模式应为 lock")
 	hero._respawn_at(Vector2(2.0 * 16.0, 6.0 * 16.0))
 	await ticks(4)
 	Input.action_press("wr_left")
@@ -86,7 +86,7 @@ func _test_a2_10_squeeze_and_glass() -> void:
 		if game.current == "A2_10":
 			break
 	Input.action_release("wr_left")
-	check(game.current == "A2_10" and game.entry == "from_A2_13_secret", "应从 A2_13 左上密室门进入 A2_10 隐藏房")
+	check(game.current == "A2_10" and game.entry == "from_A2_13_secret", "应从 A2_13A 左上密室门进入 A2_10 隐藏房")
 
 func _test_a2_09_drop_through() -> void:
 	game.enter("A2_09")
@@ -135,10 +135,10 @@ func _test_a2_18_water_exit_and_orange_full() -> void:
 	check(hero.nearby_orange() == nook_o and hero.try_eat_orange() and not nook_o.visible, "满血靠近按 E 可吃掉普通红橘子")
 
 func _test_pelican_boss_and_a2_01_gate() -> void:
-	game.enter("A2_13")
+	game.enter("A2_13C")
 	await ticks(2)
 	var bosses: Array = game.room.by_kind.get("PelicanBoss", [])
-	if not check(bosses.size() == 1, "A2_13 应存在 1 个 PelicanBoss"):
+	if not check(bosses.size() == 1, "A2_13C 应存在 1 个 PelicanBoss"):
 		return
 	var boss = bosses[0]
 	hero.shrimp_unlocked = true
@@ -151,8 +151,9 @@ func _test_pelican_boss_and_a2_01_gate() -> void:
 		boss.eat_fish(fish)
 		await ticks(1)
 	check(boss.state == "satisfied" and boss.badge_active, "喂饱 3 条鱼后鹈鹕退回管道并掉落徽章")
+	boss._hitstop_t = 0.0
 	hero._respawn_at(boss.badge_pos + Vector2.DOWN * 6.0)
-	await ticks(3)
+	await ticks(4)
 	check(game.saved_unlocked_channels.has("badge:pelican") and game.hud.has_pelican_badge, "拾取鹈鹕徽章应写入存档并亮起 HUD 图标")
 	# 带徽章回到 A2_01 接近西侧石柱门自动解锁 + 触发滑动关动画
 	game.enter("A2_01")
@@ -168,8 +169,8 @@ func _test_pelican_boss_and_a2_01_gate() -> void:
 
 
 func _test_a2_18b_crate_dash_and_boss_cam() -> void:
-	# 1. 验证 A2_13 Boss 区居中平滑相机
-	game.enter("A2_13")
+	# 1. 验证 A2_13C Boss 区居中平滑相机
+	game.enter("A2_13C")
 	await ticks(2)
 	var b_center: Vector2 = game.room.boss_camera_rect.get_center()
 	hero._respawn_at(Vector2(b_center.x + 24.0, game.room.by_kind["PelicanBoss"][0].water_y - 4.0))
@@ -196,7 +197,7 @@ func _test_a2_18b_crate_dash_and_boss_cam() -> void:
 	game.enter("A2_11")
 	await ticks(2)
 	var chute_crate: PhysicsBody2D = game.room.by_kind["Crate"][0]
-	chute_crate.global_position = game.room.by_kind["Plate"][0].global_position + Vector2(0.0, -6.0)
+	chute_crate.global_position = Vector2(296.0, 276.0)
 	await ticks(4)
 	check(game.saved_unlocked_channels.has("A2_11:a2_11_crate_drop"), "A2_11 推箱落井应永久记录 a2_11_crate_drop")
 

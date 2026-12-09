@@ -29,8 +29,17 @@ var _voices: Array[AudioStreamPlayer] = []
 var _last_played := {}
 var _music_players := {}
 var _pitch_rng := RandomNumberGenerator.new()
+var bgm_volume := 1.0
+var sfx_volume := 1.0
 
 const SFX_BUS := &"SFX"
+const CUE_SOFT_TRIM_DB := {
+	"hippo_step_bone": -3.5, "hippo_step_flesh": -3.5,
+	"hippo_land": -2.0, "hippo_jump": -1.5,
+	"shrimp_shoot_air": -1.5, "shrimp_shoot_hard": -1.5,
+	"shrimp_shoot_soft_muffled": -2.0, "shrimp_shoot_water": -2.0,
+	"puffer_water_breach": -3.0, "plate_press": -2.0,
+}
 
 func _ready() -> void:
 	_ensure_sfx_bus()
@@ -45,17 +54,36 @@ func _ensure_sfx_bus() -> void:
 	var idx := AudioServer.bus_count
 	AudioServer.add_bus(idx)
 	AudioServer.set_bus_name(idx, SFX_BUS)
-	AudioServer.set_bus_volume_db(idx, -8.5)
+	_apply_sfx_bus_gain()
 	var lpf := AudioEffectLowPassFilter.new()
-	lpf.cutoff_hz = 1750.0
-	lpf.resonance = 0.25
+	lpf.cutoff_hz = 1550.0
+	lpf.resonance = 0.22
 	AudioServer.add_bus_effect(idx, lpf)
 	var rev := AudioEffectReverb.new()
-	rev.room_size = 0.34
-	rev.damping = 0.72
-	rev.wet = 0.12
-	rev.dry = 0.92
+	rev.room_size = 0.36
+	rev.damping = 0.76
+	rev.wet = 0.14
+	rev.dry = 0.90
 	AudioServer.add_bus_effect(idx, rev)
+
+func _apply_sfx_bus_gain() -> void:
+	var idx := AudioServer.get_bus_index(SFX_BUS)
+	if idx == -1:
+		return
+	var db := SILENCE_DB if sfx_volume <= 0.01 else (-11.5 + linear_to_db(sfx_volume))
+	AudioServer.set_bus_volume_db(idx, db)
+
+func set_sfx_volume(v: float) -> void:
+	sfx_volume = clampf(v, 0.0, 1.0)
+	_apply_sfx_bus_gain()
+
+func set_bgm_volume(v: float) -> void:
+	bgm_volume = clampf(v, 0.0, 1.0)
+	for id: String in _music_players.keys():
+		if id == current_track:
+			var voice: AudioStreamPlayer = _music_players[id]
+			var base_gain := db_to_linear(float(clips[id].recommended_gain_db)) * bgm_volume
+			voice.volume_db = SILENCE_DB if base_gain <= 0.0001 else linear_to_db(base_gain)
 
 func _stream(id: String) -> AudioStreamWAV:
 	var path := MANIFEST.get_base_dir().path_join(String(clips[id].path))
@@ -125,7 +153,7 @@ func _process(dt: float) -> void:
 	var fading := false
 	for id: String in _music_players.keys():
 		var voice: AudioStreamPlayer = _music_players[id]
-		var gain := db_to_linear(float(clips[id].recommended_gain_db))
+		var gain := db_to_linear(float(clips[id].recommended_gain_db)) * bgm_volume
 		var target := gain if id == current_track else 0.0
 		var next := move_toward(db_to_linear(voice.volume_db), target, gain * dt / FADE_SECONDS)
 		if next <= db_to_linear(SILENCE_DB) and target == 0.0:

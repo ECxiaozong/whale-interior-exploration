@@ -104,9 +104,12 @@ func run() -> void:
 	check(hero.try_eat_orange(), "受伤后靠近按 E 应成功吃掉红橘子")
 	await ticks(2)
 	check(not red.visible and game.temp_collected.has("red_1") and hero.half_hearts == 3, "受伤吃红橘子应恰好回半心 2->3，实际 %d" % hero.half_hearts)
-	# 4. 触碰祭坛建档
+	# 4. 靠近祭坛按 E 建档与回满血
 	var altar: Area2D = game.room.entities["altar"]
 	hero._respawn_at(altar.position + Vector2.DOWN * 8)
+	await ticks(3)
+	check(hero.half_hearts == 3, "未按 E 不应自动在祭坛回血")
+	check(hero.try_interact_altar(), "靠近祭坛按 E 触发回满血与存档")
 	await ticks(3)
 	check(hero.half_hearts == 4, "祭坛回满血")
 	# 5. 收集 1..12 枚奇异橘子：残血立满 + 每 4 枚永久 +1 心 + 虚影残留 + 死亡不丢失
