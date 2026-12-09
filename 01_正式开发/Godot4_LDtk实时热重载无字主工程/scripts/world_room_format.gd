@@ -213,6 +213,9 @@ static func valid_entity(e: Dictionary) -> bool:
 		return false
 	if e.__identifier == "Plate" and not f.get("show_link", false) is bool:
 		return false
+	if e.__identifier == "PurpleCandle":
+		if not f.get("indicator_only", false) is bool or not f.get("sync_key", "") is String:
+			return false
 	if e.__identifier == "DecorProp":
 		if not f.get("always_lit", false) is bool or not f.get("foreground", false) is bool:
 			return false

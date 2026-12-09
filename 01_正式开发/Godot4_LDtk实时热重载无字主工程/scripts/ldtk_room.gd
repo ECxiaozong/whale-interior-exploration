@@ -875,6 +875,13 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 			var unlock_key := room_id + ":" + ch
 			if kind == "Gate":
 				unlock_key = str(fields.get("unlock_key", unlock_key))
+			if kind == "PurpleCandle":
+				var sync_key := str(fields.get("sync_key", ""))
+				var indicator := bool(fields.get("indicator_only", false))
+				var lit_by_sync := not sync_key.is_empty() and unlocked.has("candle_sync:" + sync_key)
+				if lit_by_sync or (not indicator and unlocked.has(unlock_key)):
+					_set_candle_lit(node)
+				continue
 			if (kind == "Gate" and _momentary_gate(node)) or not unlocked.has(unlock_key):
 				continue
 			channels[ch] = true
@@ -896,6 +903,21 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 					(node as KeyChestFX.KeyChestNode).set_opened(true)
 				"KeyDoor":
 					(node as KeyChestFX.KeyDoorNode).set_unlocked()
+	var synced_channels := {}
+	for candle in by_kind.get("PurpleCandle", []):
+		var cf: Dictionary = candle.get_meta("fields", {})
+		if not str(cf.get("sync_key", "")).is_empty():
+			synced_channels[str(cf.get("channel", ""))] = true
+	for ch_key in synced_channels:
+		if ch_key.is_empty() or channels.has(ch_key):
+			continue
+		var all_lit := true
+		for candle in by_kind.get("PurpleCandle", []):
+			if str(candle.get_meta("fields", {}).get("channel", "")) == ch_key and not candle.get_meta("lit", false):
+				all_lit = false
+				break
+		if all_lit:
+			_unlock_channel(ch_key)
 
 func grant_key(ch: String, start_pos: Vector2, following := false) -> void:
 	var k := KeyChestFX.FollowerKeyNode.new()
@@ -969,6 +991,8 @@ func on_shot(target: Object, point: Vector2) -> void:
 	if target is Area2D and target.get_meta("kind", "") == "PurpleCandle":
 		flash = point
 	for candle: Area2D in by_kind.get("PurpleCandle", []):
+		if bool(candle.get_meta("fields", {}).get("indicator_only", false)):
+			continue
 		var distance := flash.distance_to(candle.global_position)
 		var radius: float = player.tile * CANDLE_RADIUS_TILES
 		if not candle.get_meta("lit", false) and (distance <= radius or is_equal_approx(distance, radius)):
@@ -1052,8 +1076,14 @@ func _set_candle_lit(candle: Area2D) -> void:
 	candle.get_node("Art").region_rect = prop_rect("candle", "flame_1")
 
 func light_candle(candle: Area2D) -> void:
-	var ch := str(candle.get_meta("fields").channel)
+	var fields: Dictionary = candle.get_meta("fields")
+	if bool(fields.get("indicator_only", false)):
+		return
+	var ch := str(fields.channel)
+	var sync_key := str(fields.get("sync_key", ""))
 	_set_candle_lit(candle)
+	if not sync_key.is_empty():
+		channel_unlocked.emit("candle_sync:" + sync_key)
 	_signal_gates(candle.position, ch, Color("#c293ff"))
 	pixel_burst(candle, candle.get_node("Glow").position, LIT_CANDLE, -12.0)
 	player.sound("shrimp_ignite_candle")

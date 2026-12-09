@@ -732,6 +732,9 @@ func _restore_checkpoint(state: Dictionary) -> void:
 		minimap.mark_altar(id)
 
 func _remember_channel(channel: String) -> void:
+	if channel.begins_with("candle_sync:"):
+		saved_unlocked_channels[channel] = true
+		return
 	var key := current + ":" + channel
 	if channel == "a2_11_crate_drop" or channel.begins_with("perm_"):
 		saved_unlocked_channels[key] = true

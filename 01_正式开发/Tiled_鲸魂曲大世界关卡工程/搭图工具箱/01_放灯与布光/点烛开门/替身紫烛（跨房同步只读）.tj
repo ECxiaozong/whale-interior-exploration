@@ -1,0 +1,32 @@
+{
+  "type": "template",
+  "object": {
+    "name": "替身紫烛（跨房同步只读）",
+    "type": "PurpleCandle",
+    "class": "紫烛",
+    "width": 16,
+    "height": 21,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "candle1"
+      },
+      {
+        "name": "indicator_only",
+        "type": "bool",
+        "value": true
+      },
+      {
+        "name": "sync_key",
+        "type": "string",
+        "value": "a5_candle_1"
+      }
+    ],
+    "gid": 106
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
+  }
+}
