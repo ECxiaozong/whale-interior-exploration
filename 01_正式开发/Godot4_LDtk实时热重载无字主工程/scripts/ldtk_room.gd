@@ -595,7 +595,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			if collected.has(f.orange_id):
 				disable(node)
 		"SpecialOrange":
-			var variant := SpecialArt.clamp_variant(int(f.get("variant", 1)))
+			var variant := SpecialArt.variant_id(int(f.get("variant", 1)))
 			var art := Sprite2D.new()
 			art.name = "Art"
 			art.texture = SpecialArt.texture_for(variant)

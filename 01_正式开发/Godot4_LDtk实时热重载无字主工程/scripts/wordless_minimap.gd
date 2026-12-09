@@ -11,6 +11,8 @@ var _main: Node
 var _snapshot := {}
 var _world_key := ""
 var _rooms := {}
+var _orange_ids := {}
+var _orange_page := 0
 var _thumbs := {} # room id -> instance-owned ImageTexture (never static to avoid exit RID leaks)
 var _visited := {} # room id -> set of local screen coordinates
 var _altars := {}
@@ -72,6 +74,7 @@ func set_open(open: bool) -> void:
 		_sync()
 		if is_instance_valid(_canvas):
 			_canvas.compute_layout(self)
+			_orange_page = 0
 			focus_room(_here, 2.6)
 		_redraw()
 	if is_instance_valid(_main) and _main.get("picker") != null:
@@ -176,6 +179,7 @@ static func _screen_at(pos: Vector2, grid: Vector2i) -> Vector2i:
 
 func _index_rooms(snapshot: Dictionary) -> void:
 	_rooms.clear()
+	_orange_ids.clear()
 	_thumbs.clear()
 	for id: String in snapshot:
 		var room: Dictionary = snapshot[id]
@@ -186,6 +190,9 @@ func _index_rooms(snapshot: Dictionary) -> void:
 		var doors := []
 		for group: Dictionary in room.get("layerInstances", []):
 			for entity: Dictionary in group.get("entityInstances", []):
+				if entity.__identifier == "SpecialOrange":
+					var orange_fields := Format.fields(entity.fieldInstances)
+					_orange_ids[SpecialArt.variant_id(int(orange_fields.get("variant", 1)))] = true
 				if entity.__identifier != "ExitDoor":
 					continue
 				var fields := Format.fields(entity.fieldInstances)
@@ -307,6 +314,23 @@ func warp_to_room(rid: String) -> bool:
 	return true
 
 
+func orange_catalog(collected: Dictionary) -> Array:
+	var ids := _orange_ids.duplicate()
+	for raw in collected:
+		var key := str(raw)
+		if key.is_valid_int() and int(key) > 0:
+			ids[int(key)] = true
+	var result := ids.keys()
+	result.sort()
+	return result
+
+
+func change_orange_page(step: int) -> void:
+	if is_instance_valid(_canvas):
+		_orange_page = clampi(_orange_page + step, 0, _canvas.orange_pages - 1)
+		_redraw()
+
+
 func handle_mouse_input(event: InputEvent) -> bool:
 	if not visible or not is_instance_valid(_canvas):
 		return false
@@ -321,6 +345,9 @@ func handle_mouse_input(event: InputEvent) -> bool:
 		return true
 	if event is InputEventKey and event.pressed:
 		var kc := (event as InputEventKey).keycode
+		if kc in [KEY_PAGEUP, KEY_PAGEDOWN] and _canvas.orange_pages > 1:
+			change_orange_page(1 if kc == KEY_PAGEDOWN else -1)
+			return true
 		if kc in [KEY_EQUAL, KEY_KP_ADD, KEY_BRACKETRIGHT]:
 			set_map_zoom(user_zoom * 1.25)
 			return true
@@ -354,6 +381,10 @@ func handle_mouse_input(event: InputEvent) -> bool:
 			_dragging = b.pressed
 			return true
 		if b.button_index == MOUSE_BUTTON_LEFT and b.pressed:
+			for step in _canvas.orange_btns:
+				if _canvas.orange_btns[step].has_point(b.position):
+					change_orange_page(step)
+					return true
 			for tag in ["plus", "minus", "home"]:
 				var br: Rect2 = _canvas.zoom_btns.get(tag, Rect2())
 				if br.has_area() and br.grow(2.0).has_point(b.position):
@@ -385,6 +416,8 @@ class MapCanvas extends Control:
 	var last_chart := Rect2()
 	var last_bounds := Rect2i()
 	var zoom_btns := {}
+	var orange_btns := {}
+	var orange_pages := 1
 	var _pelican_badge_tex: ImageTexture
 
 	func project(rect: Rect2i) -> Rect2:
@@ -464,7 +497,7 @@ class MapCanvas extends Control:
 		outline(frame.grow(-3), Color("#305e73"))
 		draw_progress(frame, map._rooms, cells_by_room)
 		draw_zoom_controls(chart)
-		draw_special_shelf(frame, map._main)
+		draw_special_shelf(frame, map)
 
 	func draw_zoom_controls(chart: Rect2) -> void:
 		zoom_btns.clear()
@@ -584,78 +617,63 @@ class MapCanvas extends Control:
 				bar.size.x = maxf(1, roundf(width * seen[act] / totals[act]))
 				draw_rect(bar, INK[act])
 
-	func draw_special_shelf(frame: Rect2, main_node: Node) -> void:
-		var collected_specials: Dictionary = main_node.saved_special_oranges if is_instance_valid(main_node) else {}
+	func draw_special_shelf(frame: Rect2, map: Node) -> void:
+		orange_btns.clear()
+		orange_pages = 1
+		var main_node: Node = map._main
+		var collected: Dictionary = main_node.saved_special_oranges if is_instance_valid(main_node) else {}
 		var has_pelican := is_instance_valid(main_node) and bool(main_node.saved_unlocked_channels.has("badge:pelican"))
-		var count := collected_specials.size()
+		var ids: Array = map.orange_catalog(collected)
 		var shelf_h := clampf(floorf(size.y * 0.16), 28.0, 52.0)
-		var shelf_y := frame.end.y + 6.0
-		if shelf_y + shelf_h > size.y - 4.0:
+		var shelf := Rect2(frame.position.x, frame.end.y + 6.0, frame.size.x, shelf_h)
+		if shelf.end.y > size.y - 4.0:
 			return
-		var shelf := Rect2(frame.position.x, shelf_y, frame.size.x, shelf_h)
 		draw_rect(shelf, Color("#05101bf2"))
 		outline(shelf, Color("#549caa"))
 		outline(shelf.grow(-3), Color("#2a5366"))
-		var heart_scale := 2.0 if shelf_h >= 38.0 else 1.0
-		var heart_w := 7.0 * heart_scale
 		var gap := 3.0
-		var before_heart := 5.0
-		var after_heart := 11.0
-		var slot := clampf(floorf(minf((shelf.size.x - 36.0 - 9.0 * gap - 3.0 * (before_heart + heart_w) - 3.0 * after_heart) / 13.0, shelf.size.y - 10.0)), 16.0, 32.0)
-		var total_w := 13.0 * slot + 9.0 * gap + 3.0 * (before_heart + heart_w) + 3.0 * after_heart
-		var cursor_x := floorf(shelf.get_center().x - total_w * 0.5)
+		var slot := clampf(floorf(shelf_h - 14.0), 12.0, 26.0)
+		# Fixed-size cells plus pages: sparse IDs and arbitrarily many rooms do not overflow the viewport.
+		var page_size := maxi(1, floori((shelf.size.x - 52.0) / (slot + gap)) - 1)
+		orange_pages = maxi(1, ceili(float(ids.size()) / page_size))
+		map._orange_page = clampi(map._orange_page, 0, orange_pages - 1)
+		var begin: int = map._orange_page * page_size
+		var end := mini(begin + page_size, ids.size())
+		var total_cells := end - begin + 1 # reserve the separate pelican badge
+		var cursor_x := floorf(shelf.get_center().x - (total_cells * (slot + gap) - gap) * 0.5)
 		var slot_y := floorf(shelf.get_center().y - slot * 0.5)
-		var icon_size := 24.0 if slot >= 28.0 else (16.0 if slot >= 18.0 else maxf(12.0, slot - 2.0))
-		for idx in range(1, SpecialArt.COUNT + 1):
+		var icon_size := maxf(8.0, slot - 4.0)
+		for item in range(begin, end):
+			var idx: int = ids[item]
 			var box := Rect2(cursor_x, slot_y, slot, slot)
-			var got := collected_specials.has(str(idx))
+			var got := collected.has(str(idx))
 			draw_rect(box, Color("#102c40") if got else Color("#081724"))
 			outline(box, Color("#7fdccb") if got else Color("#285166"))
 			if got:
-				var icon_pos := (box.get_center() - Vector2(icon_size, icon_size) * 0.5).floor()
-				draw_texture_rect(SpecialArt.texture_for(idx), Rect2(icon_pos, Vector2(icon_size, icon_size)), false)
+				var icon_pos := (box.get_center() - Vector2.ONE * icon_size * 0.5).floor()
+				draw_texture_rect(SpecialArt.texture_for(idx), Rect2(icon_pos, Vector2.ONE * icon_size), false)
 			else:
-				var dot := box.get_center().floor()
-				draw_rect(Rect2(dot - Vector2(2, 2), Vector2(4, 4)), Color("#1d3e52"))
-			cursor_x += slot
-			if idx % 4 == 0:
-				var heart_center := Vector2(cursor_x + before_heart + heart_w * 0.5, shelf.get_center().y).floor()
-				draw_mini_heart(heart_center, count >= idx, heart_scale)
-				cursor_x += before_heart + heart_w + after_heart
-			else:
-				cursor_x += gap
+				draw_rect(Rect2(box.get_center().floor() - Vector2(2, 2), Vector2(4, 4)), Color("#1d3e52"))
+			cursor_x += slot + gap
 		var badge_box := Rect2(cursor_x, slot_y, slot, slot)
 		draw_rect(badge_box, Color("#241b0a") if has_pelican else Color("#081724"))
 		outline(badge_box, Color("#e8b84b") if has_pelican else Color("#285166"))
 		if has_pelican:
 			if _pelican_badge_tex == null:
 				_pelican_badge_tex = preload("res://scripts/pelican_boss_art.gd").badge_tex()
-			var bpos := (badge_box.get_center() - Vector2(icon_size, icon_size) * 0.5).floor()
-			draw_texture_rect(_pelican_badge_tex, Rect2(bpos, Vector2(icon_size, icon_size)), false)
+			var bpos := (badge_box.get_center() - Vector2.ONE * icon_size * 0.5).floor()
+			draw_texture_rect(_pelican_badge_tex, Rect2(bpos, Vector2.ONE * icon_size), false)
 		else:
-			var bdot := badge_box.get_center().floor()
-			draw_rect(Rect2(bdot - Vector2(2, 2), Vector2(4, 4)), Color("#2b3847"))
-
-	func draw_mini_heart(center: Vector2, lit: bool, px_scale := 1.0) -> void:
-		var rim := Color("#6b162a") if lit else Color("#3e6e85")
-		var fill := Color("#ff617b") if lit else Color("#163142")
-		# 7x6 清晰描边像素心，暗态与亮态都一目了然。
-		var pattern := [
-			".rr.rr.",
-			"rffrffr",
-			"rfffffr",
-			".rfffr.",
-			"..rfr..",
-			"...r..."
-		]
-		var top_left := (center - Vector2(3.5, 3.0) * px_scale).floor()
-		for y in pattern.size():
-			var row: String = pattern[y]
-			for x in row.length():
-				var ch := row[x]
-				if ch == ".":
-					continue
-				var col := rim if ch == "r" else fill
-				draw_rect(Rect2(top_left + Vector2(x, y) * px_scale, Vector2(px_scale, px_scale)), col)
-		if lit:
-			draw_rect(Rect2(top_left + Vector2(2, 1) * px_scale, Vector2(px_scale, px_scale)), Color("#ffe0e6"))
+			draw_rect(Rect2(badge_box.get_center().floor() - Vector2(2, 2), Vector2(4, 4)), Color("#2b3847"))
+		if orange_pages > 1:
+			for step in [-1, 1]:
+				var x := shelf.position.x + 5.0 if step < 0 else shelf.end.x - 22.0
+				var box := Rect2(x, shelf.get_center().y - 8.0, 17.0, 16.0)
+				var active: bool = map._orange_page + step >= 0 and map._orange_page + step < orange_pages
+				if active:
+					orange_btns[step] = box
+				outline(box, Color("#549caa") if active else Color("#285166"))
+				var c := box.get_center().floor()
+				draw_colored_polygon(PackedVector2Array([c + Vector2(4 * step, 0),
+					c + Vector2(-3 * step, -4), c + Vector2(-3 * step, 4)]),
+					Color("#a4dedb") if active else Color("#285166"))

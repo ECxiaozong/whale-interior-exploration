@@ -872,7 +872,7 @@ func _sync_special_health_limit(refill := false) -> void:
 
 func _special_orange(area: Area2D) -> void:
 	var f: Dictionary = area.get_meta("fields")
-	var variant := Room.SpecialArt.clamp_variant(int(f.get("variant", 1)))
+	var variant := Room.SpecialArt.variant_id(int(f.get("variant", 1)))
 	var key := str(variant)
 	var before_bonus := int(saved_special_oranges.size() / SPECIAL_ORANGES_PER_HEART)
 	saved_special_oranges[key] = true

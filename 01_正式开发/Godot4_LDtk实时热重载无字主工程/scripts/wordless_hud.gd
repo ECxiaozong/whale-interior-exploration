@@ -141,8 +141,9 @@ func _draw() -> void:
 		draw_texture(_get_heart(hp), Vector2(rx + i * 10, 166))
 
 	var show_lit := orange_lit or special_count > 0
-	var filled_pips := 4 if special_count >= 12 else (special_count % 4)
-	var pip_lit_color := Color("#ffe66b") if special_count >= 12 else Color("#ffad4d")
+	var at_health_limit: bool = player.health_limit >= player.MAX_HEALTH_LIMIT
+	var filled_pips := 4 if at_health_limit else (special_count % 4)
+	var pip_lit_color := Color("#ffe66b") if at_health_limit else Color("#ffad4d")
 	var pips_x := rx - 21
 	for p in 4:
 		var px := pips_x + p * 4

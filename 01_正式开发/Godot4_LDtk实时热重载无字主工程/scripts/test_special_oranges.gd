@@ -1,10 +1,11 @@
 extends SceneTree
-## 验收：2 整心起步、红橘子满血保留且受伤回 0.5 心、12 枚奇异橘子满血+每4枚+1心+永久虚影+落盘恢复+无字12槽像素唯一性。
+## 验收：2 整心起步、红橘子满血保留且受伤回 0.5 心、编号超过12的奇异橘独立收集、奖励、陈列和存档恢复。
 
 const MAIN := preload("res://scenes/main.tscn")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
 const FLOOR_Y := 144.0
+const VARIANTS := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 33]
 
 var game
 var hero
@@ -54,10 +55,11 @@ func make_world() -> Dictionary:
 		entity("Altar", "altar", 64, 128, {"ability": "", "act": 1}),
 		entity("Orange", "red_1", 96, 128, {"orange_id": "red_1"})
 	]
-	for i in range(1, 13):
-		ents.append(entity("SpecialOrange", "sp_%02d" % i, 128 + (i - 1) * 28, 128, {
-			"orange_id": "special_%02d" % i,
-			"variant": i
+	for i in VARIANTS.size():
+		var variant: int = VARIANTS[i]
+		ents.append(entity("SpecialOrange", "sp_%02d" % variant, 128 + i * 22, 128, {
+			"orange_id": "special_%02d" % variant,
+			"variant": variant
 		}))
 	return {"S01": level(ents)}
 
@@ -78,7 +80,7 @@ func ticks(count: int) -> void:
 
 func verify_art() -> void:
 	var sigs := {}
-	for v in range(1, 13):
+	for v in VARIANTS:
 		var tex := SpecialArt.texture_for(v)
 		var img := tex.get_image()
 		check(img.get_width() == 16 and img.get_height() == 16, "奇异橘子 #%d 尺寸须为 16x16" % v)
@@ -112,13 +114,15 @@ func run() -> void:
 	check(hero.try_interact_altar(), "靠近祭坛按 E 触发回满血与存档")
 	await ticks(3)
 	check(hero.half_hearts == 4, "祭坛回满血")
-	# 5. 收集 1..12 枚奇异橘子：残血立满 + 每 4 枚永久 +1 心 + 虚影残留 + 死亡不丢失
-	for i in range(1, 13):
+	# 5. 逐一收集 1..16 与 33 号奇异橘子：残血立满 + 每 4 枚永久 +1 心 + 虚影残留 + 死亡不丢失
+	for i in range(1, VARIANTS.size() + 1):
+		var variant: int = VARIANTS[i - 1]
 		hero._set_health(1)
-		var sp: Area2D = game.room.entities["sp_%02d" % i]
+		var sp: Area2D = game.room.entities["sp_%02d" % variant]
 		hero._respawn_at(sp.position + Vector2.DOWN * 8)
 		await ticks(3)
-		var expected_limit := 4 + int(i / 4) * 2
+		var expected_limit := mini(hero.MAX_HEALTH_LIMIT, 4 + int(i / 4) * 2)
+		check(game.saved_special_oranges.has(str(variant)), "收集编号 #%d 不得被折到 #12" % variant)
 		var art := sp.get_node_or_null("Art") as Sprite2D
 		var glow := sp.get_node_or_null("Glow") as Sprite2D
 		check(hero.health_limit == expected_limit and hero.half_hearts == expected_limit,
@@ -133,19 +137,20 @@ func run() -> void:
 			await ticks(3)
 			check(game.saved_special_oranges.size() == 5 and hero.health_limit == 6 and hero.half_hearts == 6,
 				"致死复活应保留已收集奇异橘子与 3 心上限")
-	# 6. 打开 M 键无字小地图（渲染 12 槽陈列架零报错）
+	# 6. 陈列架按世界与存档的数据列出所有收藏（包含稀疏高编号）。
 	game.minimap.set_open(true)
+	check(game.minimap.orange_catalog(game.saved_special_oranges) == VARIANTS, "陈列编号应保留 #13 和 #33，不填充不存在的编号")
 	await ticks(2)
 	game.minimap.set_open(false)
 	game.free()
-	# 7. 重启读档完整恢复 12 枚奇异橘子与 5 整心上限
+	# 7. 重启读档恢复独立编号和原有血量上限。
 	start_game()
-	check(game.saved_special_oranges.size() == 12 and hero.health_limit == 10
-		and hero.half_hearts == 10 and game.hud.special_count == 12,
-		"重启读档应恢复 12 枚奇异橘子与 5 心上限，实际 count=%d limit=%d" % [game.saved_special_oranges.size(), hero.health_limit])
-	for i in range(1, 13):
-		var sp: Area2D = game.room.entities["sp_%02d" % i]
-		check(sp.collision_layer == 0, "读档后奇异橘子 #%d 应保持已收集虚影状态" % i)
+	check(game.saved_special_oranges.size() == VARIANTS.size() and hero.health_limit == 12
+		and hero.half_hearts == 12 and game.hud.special_count == VARIANTS.size(),
+		"重启读档应恢复全部奇异橘子与现有 6 心上限，实际 count=%d limit=%d" % [game.saved_special_oranges.size(), hero.health_limit])
+	for variant in VARIANTS:
+		var sp: Area2D = game.room.entities["sp_%02d" % variant]
+		check(sp.collision_layer == 0 and game.saved_special_oranges.has(str(variant)), "读档后奇异橘子 #%d 应保持已收集虚影状态" % variant)
 	game.free()
 	if FileAccess.file_exists(slot):
 		check(DirAccess.remove_absolute(slot) == OK, "清理测试存档")

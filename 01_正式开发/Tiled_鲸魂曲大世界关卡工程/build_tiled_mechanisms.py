@@ -72,7 +72,9 @@ def variant_for(obj, fields, act, timed_targets=(), gate_targets=None):
     elif kind == "ToggleBlock":
         variant = str(int(fields.get("phase", 0)) & 1)
     elif kind == "SpecialOrange":
-        variant = str(max(1, min(12, int(fields.get("variant", 1)))))
+        # The editor atlas has 12 legacy thumbnails; the runtime variant remains unrestricted.
+        orange_id = int(fields.get("variant", 1))
+        variant = str(orange_id if 1 <= orange_id <= 12 else 1)
     elif kind == "Spike":
         direction = str(fields.get("direction", "up")).lower()
         variant = direction if direction in ("up", "down", "left", "right") else "up"

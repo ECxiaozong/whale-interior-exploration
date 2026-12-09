@@ -1,7 +1,5 @@
 extends RefCounted
-## 12 枚全图唯一奇异橘子（16x16 锐利像素艺术 + 专属强光晕色，程序化生成零外部贴图冲突）。
-
-const COUNT := 12
+## 可扩展奇异橘子（16x16 锐利像素艺术 + 专属强光晕色，程序化生成零外部贴图冲突）。
 
 const META := [
 	{"id": 1, "slug": "pearl", "name": "潮汐珍珠橘", "act": 1, "glow": Color(0.56, 0.96, 0.94, 0.72),
@@ -27,7 +25,9 @@ const META := [
 	{"id": 11, "slug": "fossil", "name": "鲸骨化石橘", "act": 6, "glow": Color(0.98, 0.91, 0.70, 0.72),
 		"pal": {".": Color(0,0,0,0), "o": Color("#2b251e"), "d": Color("#85755c"), "m": Color("#ccc0a1"), "l": Color("#f2ead1"), "h": Color("#fffdf2"), "s": Color("#595043"), "a": Color("#a3947b")}},
 	{"id": 12, "slug": "sunrise", "name": "破晓金橘", "act": 6, "glow": Color(1.0, 0.88, 0.36, 0.82),
-		"pal": {".": Color(0,0,0,0), "o": Color("#471d0a"), "d": Color("#cc6618"), "m": Color("#fab528"), "l": Color("#ffe66b"), "h": Color("#fffed6"), "s": Color("#ff6e52"), "a": Color("#ffffff")}}
+		"pal": {".": Color(0,0,0,0), "o": Color("#471d0a"), "d": Color("#cc6618"), "m": Color("#fab528"), "l": Color("#ffe66b"), "h": Color("#fffed6"), "s": Color("#ff6e52"), "a": Color("#ffffff")}},
+	{"id": 13, "slug": "bean", "name": "跳豆芽橘", "act": 2, "glow": Color("#ffb678bb"),
+		"pal": {".": Color.TRANSPARENT, "o": Color("#432329"), "d": Color("#b9583e"), "m": Color("#ed8a52"), "l": Color("#ffc286"), "h": Color("#fff1bf"), "s": Color("#71c78a"), "a": Color("#ffd9a7")}}
 ]
 
 const PATTERNS := {
@@ -246,26 +246,56 @@ const PATTERNS := {
 		"...ooddddddoo...",
 		"....oooooooo....",
 		"................"
+	],
+	13: [ # 跳豆芽橘：暖杏色，歪向一边的嫩芽，双色亮斑。
+		"................",
+		".........osoo...",
+		".......osssso...",
+		"......osssoo....",
+		".....ooosoo.....",
+		"....olhlllmo....",
+		"...olhhllllmo...",
+		"..olhllmlmmddo..",
+		"..ollmmammdddo..",
+		"..olmmmammdddo..",
+		"..ommmamdadddo..",
+		"...ommddddddo...",
+		"....ooddddoo....",
+		"......oooo......",
+		"................",
+		"................"
 	]
 }
 
 static var _cache := {}
 
-static func clamp_variant(variant: int) -> int:
-	return clampi(variant, 1, COUNT)
+static func variant_id(variant: int) -> int:
+	return maxi(1, variant)
 
 static func info(variant: int) -> Dictionary:
-	return META[clamp_variant(variant) - 1]
+	var idx := variant_id(variant)
+	if idx <= META.size():
+		return META[idx - 1]
+	# Art is a presentation choice, not the collectible's identity.
+	var template: Dictionary = META[(idx - 1) % META.size()]
+	var shift := fposmod(float(idx % 1009) * 0.6180339887, 1.0)
+	var pal: Dictionary = {}
+	for key in template.pal:
+		var c: Color = template.pal[key]
+		pal[key] = Color.from_hsv(fposmod(c.h + shift, 1.0), c.s, c.v, c.a)
+	var glow: Color = template.glow
+	return {"id": idx, "slug": "orange_%d" % idx, "pal": pal,
+		"glow": Color.from_hsv(fposmod(glow.h + shift, 1.0), glow.s, glow.v, glow.a)}
 
 static func glow_color(variant: int) -> Color:
 	return info(variant).glow
 
 static func texture_for(variant: int) -> ImageTexture:
-	var idx := clamp_variant(variant)
+	var idx := variant_id(variant)
 	if _cache.has(idx):
 		return _cache[idx]
-	var pal: Dictionary = META[idx - 1].pal
-	var rows: Array = PATTERNS[idx]
+	var pal: Dictionary = info(idx).pal
+	var rows: Array = PATTERNS[(idx - 1) % META.size() + 1]
 	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	for y in mini(16, rows.size()):
