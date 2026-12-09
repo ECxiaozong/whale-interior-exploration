@@ -92,6 +92,7 @@ class BridgePair:
 	var upper: StaticBody2D
 	var lower: StaticBody2D
 	var origin: Vector2
+	var initial_side := -1.0
 	var travel: Vector2
 	var speed: float
 	var distance := 0.0
@@ -110,6 +111,7 @@ var bridges: Array[BridgePair] = []
 var levers: Array[FlipLever] = []
 var _bright_veil: BrightVeil
 var shade_side := 1.0
+var initial_player_side := 1.0
 var _flip_frame := -1
 var _blocked_flash := 0.0
 
@@ -138,6 +140,7 @@ func setup(owner_room: Node2D, hero: CharacterBody2D) -> void:
 		var pair := BridgePair.new()
 		pair.upper = bridge
 		pair.origin = bridge.position
+		pair.initial_side = side_at(pair.origin.y)
 		pair.size = bridge.get_meta("size")
 		var fields := Format.MIRROR_BRIDGE_MOVEMENT.merged(bridge.get_meta("fields"), true)
 		pair.travel = Vector2(fields.move_dx, fields.move_dy)
@@ -167,7 +170,8 @@ func side_at(y: float) -> float:
 	return -1.0 if y > axis_y else 1.0
 
 func reset_side(feet: Vector2) -> void:
-	apply_side(side_at(feet.y), true)
+	initial_player_side = side_at(feet.y)
+	apply_side(initial_player_side, true)
 	for lever in levers:
 		lever._key_was_down = Input.is_physical_key_pressed(KEY_E)
 		lever._in_range = false
@@ -388,8 +392,12 @@ func light_alpha(sign_y: float) -> float:
 func bright_alpha(sign_y: float) -> float:
 	return (1.0 - sign_y * shade_side) * 0.5
 
+func bridge_display_side(pair: BridgePair) -> float:
+	var flipped := -1.0 if player.gravity_sign != initial_player_side else 1.0
+	return pair.initial_side * flipped
+
 func bridge_reflection(pair: BridgePair) -> Vector2:
-	return pair.face(-player.gravity_sign)
+	return pair.face(bridge_display_side(pair))
 
 func _draw() -> void:
 	if room == null:
@@ -410,17 +418,17 @@ func _draw() -> void:
 	draw_rect(Rect2(0.0, axis_y, width, 1.0), axis_tint)
 	for pair in bridges:
 		var reflection := bridge_reflection(pair)
-		var sign_y: float = player.gravity_sign
-		var reflected_y := axis_y + sign_y * roundf(absf(reflection.y - axis_y))
+		var draw_dir := -bridge_display_side(pair)
+		var reflected_y := axis_y + draw_dir * roundf(absf(reflection.y - axis_y))
 		var left := roundf(reflection.x) - pair.size.x * 0.5
-		var face_y := reflected_y if sign_y < 0.0 else reflected_y - 1.0
+		var face_y := reflected_y if draw_dir < 0.0 else reflected_y - 1.0
 		for tile in range(int(pair.size.x / 16.0)):
 			var x := left + tile * 16.0
 			draw_rect(Rect2(x + 1, face_y, 14, 1), Color("#dcd0ff"))
-			draw_rect(Rect2(x + 2, face_y - sign_y, 12, 1), Color("#9979df"))
-			draw_rect(Rect2(x + 5, face_y - 2 * sign_y, 6, 1), Color("#68519c"))
+			draw_rect(Rect2(x + 2, face_y - draw_dir, 12, 1), Color("#9979df"))
+			draw_rect(Rect2(x + 5, face_y - 2 * draw_dir, 6, 1), Color("#68519c"))
 		var pulse: float = pair.upper.get_meta("step_pulse")
 		if pulse > 0.02:
 			var foot := roundf(float(pair.upper.get_meta("step_foot_x")))
-			var foot_y := 2.0 * axis_y - reflected_y
+			var foot_y := roundf(pair.face(player.gravity_sign).y)
 			draw_rect(Rect2(foot - 3, foot_y, 7, 1), Color(0.88, 0.78, 1.0, pulse * 0.52))

@@ -94,13 +94,13 @@
         42,
         42,
         42,
-        42,
-        42,
-        42,
-        42,
-        42,
-        42,
-        42,
+        84,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
         22,
         22,
         23,
@@ -126,13 +126,13 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        21,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
         22,
         22,
         23,
@@ -158,13 +158,13 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        21,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
         22,
         22,
         23,
@@ -190,13 +190,13 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        21,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
         22,
         22,
         23,
@@ -222,13 +222,13 @@
         0,
         0,
         0,
-        1,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
+        21,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
         22,
         22,
         87,
@@ -386,9 +386,9 @@
         42,
         42,
         42,
-        84,
-        22,
-        22,
+        42,
+        42,
+        42,
         0,
         0,
         0,
@@ -418,9 +418,6 @@
         0,
         0,
         0,
-        21,
-        22,
-        22,
         0,
         0,
         0,
@@ -450,12 +447,6 @@
         0,
         0,
         0,
-        21,
-        22,
-        22,
-        2,
-        2,
-        3,
         0,
         0,
         0,
@@ -482,12 +473,18 @@
         0,
         0,
         0,
-        21,
-        22,
-        22,
-        22,
-        22,
-        87,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         2,
         2,
         2,
@@ -514,9 +511,12 @@
         2,
         2,
         2,
-        68,
-        22,
-        22,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
         22,
         22,
         22,
@@ -1290,14 +1290,14 @@
               "value": "a507_exit"
             },
             {
-              "name": "requires_plates",
-              "type": "int",
-              "value": 2
-            },
-            {
               "name": "momentary",
               "type": "bool",
               "value": true
+            },
+            {
+              "name": "requires_plates",
+              "type": "int",
+              "value": 2
             }
           ],
           "rotation": 0,
@@ -1305,7 +1305,7 @@
           "visible": true,
           "width": 16,
           "x": 448,
-          "y": 48
+          "y": 192
         },
         {
           "height": 4,
@@ -1362,7 +1362,7 @@
           "y": 112
         },
         {
-          "gid": 1073742575,
+          "gid": 1073742490,
           "id": 11,
           "template": "../../搭图工具箱/03_搭互动机关/鲸脑镜像套装/鲸脑翻面拉杆(站稳拨动).tj",
           "x": 336,
@@ -1375,33 +1375,96 @@
           "y": 176
         },
         {
-          "id": 13,
-          "template": "../../搭图工具箱/02_设出生点与出口/出口_向右去隔壁(3格高).tj",
-          "x": 496,
-          "y": 48,
-          "name": "临时出口_返回A5_02",
+          "height": 64,
+          "id": 16,
+          "name": "通往_A5_18",
           "properties": [
+            {
+              "name": "direction",
+              "type": "string",
+              "value": "left"
+            },
             {
               "name": "target_room",
               "type": "string",
-              "value": "A5_02"
+              "value": "A5_18"
             },
             {
               "name": "target_spawn",
               "type": "string",
-              "value": "start"
-            },
+              "value": "from_A5_07"
+            }
+          ],
+          "rotation": 0,
+          "type": "ExitDoor",
+          "visible": true,
+          "width": 16,
+          "x": 0,
+          "y": 176
+        },
+        {
+          "height": 48,
+          "id": 17,
+          "name": "通往_A5_02B",
+          "properties": [
             {
               "name": "direction",
               "type": "string",
               "value": "right"
             },
             {
-              "name": "use_authored_spawn",
-              "type": "bool",
-              "value": true
+              "name": "target_room",
+              "type": "string",
+              "value": "A5_02B"
+            },
+            {
+              "name": "target_spawn",
+              "type": "string",
+              "value": "from_A5_07"
             }
-          ]
+          ],
+          "rotation": 0,
+          "type": "ExitDoor",
+          "visible": true,
+          "width": 16,
+          "x": 496,
+          "y": 192
+        },
+        {
+          "height": 16,
+          "id": 18,
+          "name": "落脚点_from_A5_18",
+          "properties": [
+            {
+              "name": "spawn_id",
+              "type": "string",
+              "value": "from_A5_18"
+            }
+          ],
+          "rotation": 0,
+          "type": "Spawn",
+          "visible": true,
+          "width": 16,
+          "x": 32,
+          "y": 224
+        },
+        {
+          "height": 16,
+          "id": 19,
+          "name": "落脚点_from_A5_02B",
+          "properties": [
+            {
+              "name": "spawn_id",
+              "type": "string",
+              "value": "from_A5_02B"
+            }
+          ],
+          "rotation": 0,
+          "type": "Spawn",
+          "visible": true,
+          "width": 16,
+          "x": 464,
+          "y": 224
         }
       ],
       "opacity": 1,
@@ -1412,7 +1475,7 @@
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 15,
+  "nextobjectid": 20,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -1503,7 +1566,7 @@
       "source": "../../tilesets/特效与UI图标.tsj"
     },
     {
-      "firstgid": 586,
+      "firstgid": 501,
       "source": "../../tilesets/常用机关.tsj"
     }
   ],

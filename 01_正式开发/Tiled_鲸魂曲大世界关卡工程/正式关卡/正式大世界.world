@@ -1,538 +1,524 @@
 {
-  "maps": [
-    {
-      "fileName": "01_第一幕_口腔/A1_S2.tmj",
-      "x": -512,
-      "y": 0,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_01.tmj",
-      "x": 0,
-      "y": 0,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_02.tmj",
-      "x": 512,
-      "y": 0,
-      "width": 1024,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_03.tmj",
-      "x": 512,
-      "y": -288,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_S1.tmj",
-      "x": 1024,
-      "y": -288,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_04.tmj",
-      "x": 512,
-      "y": 288,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_05.tmj",
-      "x": 1536,
-      "y": 0,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_05B.tmj",
-      "x": 2048,
-      "y": 0,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_06.tmj",
-      "x": 2560,
-      "y": 0,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_07.tmj",
-      "x": 2560,
-      "y": 288,
-      "width": 512,
-      "height": 576
-    },
-    {
-      "fileName": "01_第一幕_口腔/A1_S3.tmj",
-      "x": 3072,
-      "y": 0,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "03_第三幕_肺腔/A3_01.tmj",
-      "x": 768,
-      "y": 1056,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "04_第四幕_心脏/A4_01.tmj",
-      "x": 1536,
-      "y": 2304,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_01.tmj",
-      "x": 2304,
-      "y": 2304,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_02.tmj",
-      "x": 2304,
-      "y": 2592,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_02B.tmj",
-      "x": 2816,
-      "y": 2592,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_03.tmj",
-      "x": 3328,
-      "y": 2592,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_04.tmj",
-      "x": 2816,
-      "y": 2880,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "06_第六幕_逃亡与海面/A6_01.tmj",
-      "x": 3072,
-      "y": 2304,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_01.tmj",
-      "width": 512,
-      "height": 288,
-      "x": 2048,
-      "y": 576
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_01B.tmj",
-      "width": 512,
-      "height": 288,
-      "x": 2048,
-      "y": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_02.tmj",
-      "width": 512,
-      "height": 576,
-      "x": 1536,
-      "y": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_03.tmj",
-      "width": 512,
-      "height": 288,
-      "x": 1024,
-      "y": 576
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_04.tmj",
-      "width": 512,
-      "height": 288,
-      "x": 512,
-      "y": 576
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_05.tmj",
-      "width": 512,
-      "height": 576,
-      "x": 0,
-      "y": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_06.tmj",
-      "width": 512,
-      "height": 288,
-      "x": -512,
-      "y": 576
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_07.tmj",
-      "width": 512,
-      "height": 288,
-      "x": -512,
-      "y": 864
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_08.tmj",
-      "width": 512,
-      "height": 288,
-      "x": 0,
-      "y": 864
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_09.tmj",
-      "x": 2048,
-      "y": 864,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_11.tmj",
-      "x": 1536,
-      "y": 864,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_10.tmj",
-      "x": 2560,
-      "y": 864,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_12.tmj",
-      "x": 2560,
-      "y": 1152,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_13.tmj",
-      "x": 3072,
-      "y": 864,
-      "width": 1024,
-      "height": 576
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_14.tmj",
-      "x": 3072,
-      "y": 576,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_15.tmj",
-      "x": 3584,
-      "y": 576,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_16.tmj",
-      "x": 3584,
-      "y": 288,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_17.tmj",
-      "x": 3072,
-      "y": 288,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_18.tmj",
-      "x": 2048,
-      "y": 1152,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_19.tmj",
-      "x": 2048,
-      "y": 1440,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_20.tmj",
-      "x": 2560,
-      "y": 1440,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "00_终极隐藏_鲸背世界树/FA_01.tmj",
-      "x": 1024,
-      "y": -576,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "00_终极隐藏_鲸背世界树/FA_02.tmj",
-      "x": 1536,
-      "y": -576,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "00_终极隐藏_鲸背世界树/FA_03.tmj",
-      "x": 2048,
-      "y": -576,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "00_终极隐藏_鲸背世界树/FA_04.tmj",
-      "x": 512,
-      "y": -576,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "00_终极隐藏_鲸背世界树/FA_05.tmj",
-      "x": 512,
-      "y": -864,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "00_终极隐藏_鲸背世界树/FA_06.tmj",
-      "x": 1024,
-      "y": -864,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "00_终极隐藏_鲸背世界树/FA_07.tmj",
-      "x": 1536,
-      "y": -864,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "00_终极隐藏_鲸背世界树/FA_08.tmj",
-      "x": 512,
-      "y": -1152,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "00_终极隐藏_鲸背世界树/FA_09.tmj",
-      "x": 1024,
-      "y": -1152,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "00_终极隐藏_鲸背世界树/FA_10.tmj",
-      "x": 1536,
-      "y": -1152,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "00_终极隐藏_鲸背世界树/FA_11.tmj",
-      "x": 512,
-      "y": -1440,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "00_终极隐藏_鲸背世界树/FA_12.tmj",
-      "x": 1024,
-      "y": -1440,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_S1.tmj",
-      "x": 3584,
-      "y": 0,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_21.tmj",
-      "x": 1728,
-      "y": 2016,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_22.tmj",
-      "x": 2240,
-      "y": 2016,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_23.tmj",
-      "x": 2752,
-      "y": 2016,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_24.tmj",
-      "x": 3264,
-      "y": 2016,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_25.tmj",
-      "x": 3264,
-      "y": 1728,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_26.tmj",
-      "x": 3584,
-      "y": 1440,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_91.tmj",
-      "x": 2240,
-      "y": 1728,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_92.tmj",
-      "x": 2752,
-      "y": 1728,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_93.tmj",
-      "x": 3072,
-      "y": 1440,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_94.tmj",
-      "x": 4096,
-      "y": 1440,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_95.tmj",
-      "x": 1728,
-      "y": 1728,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_05.tmj",
-      "x": 3840,
-      "y": 2880,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_06.tmj",
-      "x": 4352,
-      "y": 2880,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_07.tmj",
-      "x": 4864,
-      "y": 2880,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_08.tmj",
-      "x": 5376,
-      "y": 2880,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_09.tmj",
-      "x": 5888,
-      "y": 2880,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_10.tmj",
-      "x": 6400,
-      "y": 2880,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_11.tmj",
-      "x": 6912,
-      "y": 2880,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_12.tmj",
-      "x": 7424,
-      "y": 2880,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_13.tmj",
-      "x": 7936,
-      "y": 2880,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_14.tmj",
-      "x": 7424,
-      "y": 3168,
-      "width": 1024,
-      "height": 288
-    },
-    {
-      "fileName": "05_第五幕_鲸脑/A5_15.tmj",
-      "x": 6912,
-      "y": 3168,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "02_第二幕_胃袋/A2_18B.tmj",
-      "x": 1536,
-      "y": 1152,
-      "width": 512,
-      "height": 576
-    }
-  ],
-  "onlyShowAdjacentMaps": false,
-  "type": "world"
+    "maps": [
+        {
+            "fileName": "01_第一幕_口腔/A1_S2.tmj",
+            "height": 288,
+            "width": 512,
+            "x": -512,
+            "y": 0
+        },
+        {
+            "fileName": "01_第一幕_口腔/A1_01.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 0,
+            "y": 0
+        },
+        {
+            "fileName": "01_第一幕_口腔/A1_02.tmj",
+            "height": 288,
+            "width": 1024,
+            "x": 512,
+            "y": 0
+        },
+        {
+            "fileName": "01_第一幕_口腔/A1_03.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 512,
+            "y": -288
+        },
+        {
+            "fileName": "01_第一幕_口腔/A1_S1.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1024,
+            "y": -288
+        },
+        {
+            "fileName": "01_第一幕_口腔/A1_04.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 512,
+            "y": 288
+        },
+        {
+            "fileName": "01_第一幕_口腔/A1_05.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1536,
+            "y": 0
+        },
+        {
+            "fileName": "01_第一幕_口腔/A1_05B.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2048,
+            "y": 0
+        },
+        {
+            "fileName": "01_第一幕_口腔/A1_06.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2560,
+            "y": 0
+        },
+        {
+            "fileName": "01_第一幕_口腔/A1_07.tmj",
+            "height": 576,
+            "width": 512,
+            "x": 2560,
+            "y": 288
+        },
+        {
+            "fileName": "01_第一幕_口腔/A1_S3.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3072,
+            "y": 0
+        },
+        {
+            "fileName": "03_第三幕_肺腔/A3_01.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 768,
+            "y": 1056
+        },
+        {
+            "fileName": "04_第四幕_心脏/A4_01.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1536,
+            "y": 2304
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_01.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2336,
+            "y": 2304
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_02.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2304,
+            "y": 2592
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_02B.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 4352,
+            "y": 2752
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_03.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2816,
+            "y": 2592
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_04.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 4688,
+            "y": 3328
+        },
+        {
+            "fileName": "06_第六幕_逃亡与海面/A6_01.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3072,
+            "y": 2304
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_01.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2048,
+            "y": 576
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_01B.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2048,
+            "y": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_02.tmj",
+            "height": 576,
+            "width": 512,
+            "x": 1536,
+            "y": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_03.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1024,
+            "y": 576
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_04.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 512,
+            "y": 576
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_05.tmj",
+            "height": 576,
+            "width": 512,
+            "x": 0,
+            "y": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_06.tmj",
+            "height": 288,
+            "width": 512,
+            "x": -512,
+            "y": 576
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_07.tmj",
+            "height": 288,
+            "width": 512,
+            "x": -512,
+            "y": 864
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_08.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 0,
+            "y": 864
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_09.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2048,
+            "y": 864
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_11.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1536,
+            "y": 864
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_10.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2560,
+            "y": 864
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_12.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2560,
+            "y": 1152
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_13.tmj",
+            "height": 576,
+            "width": 1024,
+            "x": 3072,
+            "y": 864
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_14.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3072,
+            "y": 576
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_15.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3584,
+            "y": 576
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_16.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3584,
+            "y": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_17.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3072,
+            "y": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_18.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2048,
+            "y": 1152
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_19.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2048,
+            "y": 1440
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_20.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2560,
+            "y": 1440
+        },
+        {
+            "fileName": "00_终极隐藏_鲸背世界树/FA_01.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1024,
+            "y": -576
+        },
+        {
+            "fileName": "00_终极隐藏_鲸背世界树/FA_02.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1536,
+            "y": -576
+        },
+        {
+            "fileName": "00_终极隐藏_鲸背世界树/FA_03.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2048,
+            "y": -576
+        },
+        {
+            "fileName": "00_终极隐藏_鲸背世界树/FA_04.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 512,
+            "y": -576
+        },
+        {
+            "fileName": "00_终极隐藏_鲸背世界树/FA_05.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 512,
+            "y": -864
+        },
+        {
+            "fileName": "00_终极隐藏_鲸背世界树/FA_06.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1024,
+            "y": -864
+        },
+        {
+            "fileName": "00_终极隐藏_鲸背世界树/FA_07.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1536,
+            "y": -864
+        },
+        {
+            "fileName": "00_终极隐藏_鲸背世界树/FA_08.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 512,
+            "y": -1152
+        },
+        {
+            "fileName": "00_终极隐藏_鲸背世界树/FA_09.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1024,
+            "y": -1152
+        },
+        {
+            "fileName": "00_终极隐藏_鲸背世界树/FA_10.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1536,
+            "y": -1152
+        },
+        {
+            "fileName": "00_终极隐藏_鲸背世界树/FA_11.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 512,
+            "y": -1440
+        },
+        {
+            "fileName": "00_终极隐藏_鲸背世界树/FA_12.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1024,
+            "y": -1440
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_S1.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3584,
+            "y": 0
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_21.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1728,
+            "y": 2016
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_22.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2240,
+            "y": 2016
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_23.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2752,
+            "y": 2016
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_24.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3264,
+            "y": 2016
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_25.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3264,
+            "y": 1728
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_26.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3584,
+            "y": 1440
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_91.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2240,
+            "y": 1728
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_92.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 2752,
+            "y": 1728
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_93.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3072,
+            "y": 1440
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_94.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 4096,
+            "y": 1440
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_95.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1728,
+            "y": 1728
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_06.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3664,
+            "y": 3040
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_07.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3840,
+            "y": 2752
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_18B.tmj",
+            "height": 576,
+            "width": 512,
+            "x": 1536,
+            "y": 1152
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_16.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 4688,
+            "y": 3040
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_17.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 1792,
+            "y": 2592
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_18.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3328,
+            "y": 2752
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_19.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 4176,
+            "y": 3328
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_20.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 3664,
+            "y": 3328
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_21.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 4176,
+            "y": 3040
+        },
+        {
+            "fileName": "05_第五幕_鲸脑/A5_22.tmj",
+            "height": 288,
+            "width": 512,
+            "x": 4864,
+            "y": 2752
+        }
+    ],
+    "onlyShowAdjacentMaps": false,
+    "type": "world"
 }

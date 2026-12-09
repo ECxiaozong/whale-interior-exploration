@@ -306,8 +306,10 @@ func check_pair(pair, side: float) -> void:
 	var other: StaticBody2D = pair.body(-side)
 	check(active.collision_layer & hero.collision_mask != 0 and other.collision_layer & hero.collision_mask == 0,
 		"only active face should collide with the player")
-	check(mirror.bridge_reflection(pair).is_equal_approx(mirror.reflect(pair.face(side)))
-		and (mirror.bridge_reflection(pair).y - AXIS) * side > 0.0, "reflection must show only on the opposite side")
+	var expected_side: float = pair.initial_side if side == mirror.initial_player_side else -pair.initial_side
+	check(mirror.bridge_reflection(pair).is_equal_approx(pair.face(expected_side))
+		and (mirror.bridge_reflection(pair).y - AXIS) * expected_side < 0.0,
+		"reflection must show on authored side initially and opposite side when flipped")
 
 func check_landing(pair, side: float) -> void:
 	check(hero.is_on_floor() and absf(hero.position.y - pair.face(side).y) < 0.5, "failed to land on face %s at %s" % [pair.face(side), hero.position])
