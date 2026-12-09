@@ -4,12 +4,12 @@ import argparse
 import json
 import math
 import re
-from collections import deque
+from collections import Counter, deque
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from hard_room_metrics import evaluate_hard_metrics
-from tiled_object_geometry import terrain_tint, body_geometry, map_bindings, resolve_object
+from hard_room_metrics import evaluate_hard_metrics, parse_design_exemptions
+from tiled_object_geometry import properties as obj_props, terrain_tint, body_geometry, map_bindings, resolve_object
 
 DEFAULT_WORLD = Path(__file__).resolve().parent / "正式关卡/正式大世界.world"
 SIZES = {(32, 18), (64, 18), (96, 18), (32, 36), (64, 36)}
@@ -152,12 +152,15 @@ def object_cells(obj, layer, tw, th):
     return {(i, j) for j in range(top, bottom) for i in range(left, right)}
 
 
-def inspect_room(doc, report, force_hard=False):
+def inspect_room(doc, report, force_hard=False, whitebox=False):
     w, h, tw, th = (doc[k] for k in ("width", "height", "tilewidth", "tileheight"))
     if any(type(v) is not int or v <= 0 for v in (w, h, tw, th)):
         raise ValueError("房间或瓦片尺寸无效")
     report.pixels = w * tw, h * th
     props = {v["name"]: v["value"] for v in doc.get("properties", [])}
+    exempts, ex_errs = parse_design_exemptions(props.get("design_exemptions", ""))
+    if not report.path.is_file():
+        report.errors.extend(ex_errs)
     rid = props.get("id")
     if isinstance(rid, str) and rid.strip():
         report.rid = rid
@@ -172,7 +175,7 @@ def inspect_room(doc, report, force_hard=False):
     mode = props.get("camera_mode", "auto")
     if mode not in ("auto", "lock", "follow", "snap"):
         report.errors.append(f"未知 camera_mode {mode}")
-    elif mode != "auto" and ((single and mode != "lock") or (not single and mode == "lock")):
+    elif mode != "auto" and ((single and mode != "lock") or (not single and mode == "lock")) and "camera_mode" not in exempts:
         report.warnings.append(f"镜头 {mode}，此房建议使用 {'lock' if single else 'snap 或 follow'}")
 
     refs = doc.get("tilesets")
@@ -203,47 +206,64 @@ def inspect_room(doc, report, force_hard=False):
     ratio = len(air) / (w * h)
     report.area = f"{len(air)}/{w*h} 格，开放 {ratio:.2%}"
     open_sky = props.get("visual_theme") == "frutiger_aero"
-    if open_sky:
-        if ratio < 0.60:
-            report.warnings.append("开放天空面积低于 60%")
-    else:
-        # 单屏大厅可用 room_type=hall/boss 标记；多屏默认采用大厅范围。
-        standard = single and props.get("room_type") not in ("hall", "boss", "大厅", "Boss")
-        upper = 0.40 if standard else 0.60
-        if standard and ratio > 0.55:
-            report.warnings.append("开放面积超过 55%，疑似空方盒")
-        elif not 0.25 <= ratio <= upper:
-            report.warnings.append(f"开放面积超出建议范围 25%–{upper:.0%}")
+    if "open_area" not in exempts:
+        if open_sky:
+            if ratio < 0.60:
+                report.warnings.append("开放天空面积低于 60%")
+        else:
+            # 单屏大厅可用 room_type=hall/boss 标记；多屏默认采用大厅范围。
+            standard = single and props.get("room_type") not in ("hall", "boss", "大厅", "Boss")
+            upper = 0.40 if standard else 0.60
+            if standard and ratio > 0.55:
+                report.warnings.append("开放面积超过 55%，疑似空方盒")
+            elif not 0.25 <= ratio <= upper:
+                report.warnings.append(f"开放面积超出建议范围 25%–{upper:.0%}")
     shadows = set()
     entities = layers["机关与实体"]
     rewards, doors, spawns = set(), set(), set()
+    spawn_ids, door_sigs = Counter(), Counter()
     bindings = map_bindings(report.path, doc)
     for instance in entities["objects"]:
         obj, _, tile = resolve_object(report.path, instance, bindings)
         kind = obj.get("type") or obj.get("class")
-        cells = object_cells(body_geometry(obj, tile), entities, tw, th)
+        geom = body_geometry(obj, tile)
+        op = obj_props(obj)
+        cells = object_cells(geom, entities, tw, th)
         if kind in REWARDS:
             rewards.update(cells)
         if kind in ("ExitDoor", "出口"):
             doors.update(cells)
+            sig = (int(round(geom["x"])), int(round(geom["y"])), int(round(geom["width"])), int(round(geom["height"])),
+                   str(op.get("direction", "")), str(op.get("target_room", "")))
+            door_sigs[sig] += 1
         if kind in ("Spawn", "出生点"):
             spawns.update(cells)
+            sid = str(op.get("spawn_id", "")).strip()
+            if sid:
+                spawn_ids[sid] += 1
         if kind in ("DarkPocket", "暗线黑幕区"):
             shadows.update(cells)
-    if not open_sky:
+    for (dx, dy, _dw, _dh, ddir, dtarget), cnt in sorted(door_sigs.items()):
+        if cnt > 1:
+            report.errors.append(f"重复堆叠的出口 ExitDoor ({ddir} -> {dtarget}) @({dx},{dy})（共 {cnt} 份重叠，请清理冗余对象）")
+    for sid, cnt in sorted(spawn_ids.items()):
+        if cnt > 1:
+            report.errors.append(f"重复的出生点 spawn_id '{sid}'（共 {cnt} 处重复，请保持唯一）")
+    if not open_sky and "thin_edge" not in exempts:
         thin = thin_edges(solid, w, h, shadows)
         if thin:
             report.warnings.append(f"{'、'.join(thin)}侧为一格薄框")
 
-    for lip, base in critical_steps(solid, w, h, doors):
-        report.warnings.append(f"疑似 {base[1]-lip[1]} 格临界台 {base} → {lip}（格坐标）")
+    if "critical_step" not in exempts:
+        for lip, base in critical_steps(solid, w, h, doors):
+            report.warnings.append(f"疑似 {base[1]-lip[1]} 格临界台 {base} → {lip}（格坐标）")
     if "伪装假墙" in layers:
         fake = tile_cells(layers["伪装假墙"], w, h)
         for coord in empty_secrets(fake, air, rewards, spawns):
             report.warnings.append(f"K14 假墙 {coord} 附近或墙后缺少回报")
 
     if report.path.is_file():
-        hard = evaluate_hard_metrics(report.path, doc, force_hard=force_hard)
+        hard = evaluate_hard_metrics(report.path, doc, force_hard=force_hard, whitebox=whitebox)
         report.errors.extend(hard["errors"])
         report.act = int(hard["act"]) if isinstance(hard["act"], int) else 0
         report.chambers = hard["chambers"]
@@ -269,7 +289,7 @@ def check_world(path):
 INPUT_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError)
 
 
-def scan(target, force_hard=False):
+def scan(target, force_hard=False, whitebox=False):
     target = target.resolve()
     worlds = []
     paths = set()
@@ -302,7 +322,7 @@ def scan(target, force_hard=False):
     for path in sorted(paths):
         report = reports[path] = Report(path)
         try:
-            inspect_room(read_json(path), report, force_hard=force_hard)
+            inspect_room(read_json(path), report, force_hard=force_hard, whitebox=whitebox)
         except INPUT_ERRORS as exc:
             report.errors.append(f"无法解析房间（{exc}）")
         if report.rid:
@@ -344,19 +364,22 @@ def scan(target, force_hard=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", nargs="?", type=Path, default=DEFAULT_WORLD, help="房间、目录或 .world")
+    parser.add_argument("targets", nargs="*", type=Path, help="房间、目录或 .world（可传多个）")
     parser.add_argument("--strict", action="store_true", help="设计警告也返回非零退出码")
     parser.add_argument("--hard", action="store_true", help="对任意旧幕房间也强制启用全部 16 项反派大星/空穴/伪谜题/造景硬指标")
+    parser.add_argument("--whitebox", action="store_true", help="白模结构核销阶段：跳过 G15/G16 视觉精装门禁，仅严查空间几何/伪谜题/穿帮硬伤")
     args = parser.parse_args(argv)
+    targets = args.targets or [DEFAULT_WORLD]
     failed = False
-    for report in scan(args.target, force_hard=args.hard):
-        status = "FAIL" if report.errors else "WARN" if report.warnings else "PASS"
-        print(f"[{status}] {report.rid or report.path.name}  {report.area}")
-        for issue in report.errors:
-            print(f"  错误  {issue}")
-        for issue in report.warnings:
-            print(f"  警告  {issue}")
-        failed |= bool(report.errors or (args.strict and report.warnings))
+    for t in targets:
+        for report in scan(t, force_hard=args.hard, whitebox=args.whitebox):
+            status = "FAIL" if report.errors else "WARN" if report.warnings else "PASS"
+            print(f"[{status}] {report.rid or report.path.name}  {report.area}")
+            for issue in report.errors:
+                print(f"  错误  {issue}")
+            for issue in report.warnings:
+                print(f"  警告  {issue}")
+            failed |= bool(report.errors or (args.strict and report.warnings))
     return int(failed)
 
 

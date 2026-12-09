@@ -701,6 +701,13 @@ def main():
             check_tiled_world(source)
         else:
             check_world(source)
+    pt_checker = ROOT / "validate_playthrough_tests.py"
+    if pt_checker.is_file():
+        for gd in sorted((ROOT / "scripts").glob("test_*.gd")):
+            if "## @playthrough_test" in gd.read_text(encoding="utf-8"):
+                proc = subprocess.run([sys.executable, str(pt_checker), "--require-tag", str(gd)],
+                                      capture_output=True, text=True)
+                require(proc.returncode == 0, f"关卡实走测试反瞬移检查未通过:\n{proc.stdout}{proc.stderr}")
     print("STATIC_LDTK_GODOT_PASS", flush=True)
     if args.godot:
         godot_probe(args.godot.expanduser().resolve(), source)

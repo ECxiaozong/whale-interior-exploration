@@ -40,11 +40,21 @@ description: Design, review, block out, or polish 2D Metroidvania and Animal Wel
 4. **评审 / 诊断现有房间（「看看这几间房怎么样」）** → **必先运行** [inspect_rooms.py](scripts/inspect_rooms.py) 导出剖面、真拓扑与 `G01–G16` 硬指标违规清单，**并运行** [render_rooms.py](scripts/render_rooms.py) 导出实机 PNG 用多模态 `read_file` 亲眼看图 → 读 [04_level_smells_and_critique_rubric.md](references/04_level_smells_and_critique_rubric.md) 与 [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md) 开刀。
 5. **场景造景 / 光影与隐藏区打磨** → 参考黄金样板间 `正式关卡/02_第二幕_胃袋/A2_01.tmj` 与 [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md) → 调用 [dress_room.py](scripts/dress_room.py) 生成三层景深（前景多材质+45°洞角 / 中景背景墙 / 远景视差窗）并完成双遍 PNG 盲审与 `--strict --hard` 校验。
 
-### 单房四步硬门禁流水线（所有新建/重修房唯一完成判据）
-1. **复式多舱雕刻（封杀「派大星单洞房」与「无意义空穴」）**：用实心隔层楼板、垂挂中庭岩柱或跨屏借道副舱切分 `32×18` 空间，确保无 `≥96` 格纯空大肚腩（`G01`）、叠层列 `≥35%` 且实岩隔层列 `≥16%`（`G02`）、多栏行 `≥42%`（`G03`）、独立腔室 `≥2` 或内生实岩 `≥14` 格（`G04`），且零墙内死泡/零脆岩空洞/零深 `≥5` 格无回报死胡同（`G06–G08`）。
-2. **语义分区精装（严禁手算 `.tmj` 视觉 GID）**：运行 `python3 <skill目录>/scripts/dress_room.py <房号或.tmj> --auto`（或 `--recipe <分区配方.json>`），确定性生成 `~70% 有机粗骨岩 × ~20% 古神白石砖 × ~10% 沉船木铁梁`、异质单向台、`18%–70%` 占空腔的 `中景背景墙`（带 Bayer 抖动残边与实顶吊链）及零穿帮 `前景修饰` 45° 斜切角（去重图块 `≥28` 种，`G13–G16`）。
-3. **双遍实机看图挑刺（Two-Pass Render Audit）**：运行 `render_rooms.py <房号>` 后用 `read_file` 逐项核查：① 吊链顶端是否锚入实心洞顶；② 45° 斜撑/石拱角是否贴实墙无反弯悬空；③ 中景后壁边缘是否抖动自然无生硬黑方框；④ 是否留出镂空肋窗透出远景视差；⑤ 压板/祭坛/箱子是否严丝合缝贴地。发现任何瑕疵立即修配方并重导第二遍 PNG。
-4. **16 项硬指标门禁通关（不过不准交活）**：运行 `python3 01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_room_design.py --strict --hard <目标.tmj>`，**必须输出 `[PASS]`（0 错误、0 警告）** 方可视为单房完工。
+### 单房构建与草图还原铁律（防讨好校验器魔改玩法 & 防跳过白模整套返工）
+
+- **优先级最高准则：「用户设计合同 > 经验造型基准」**
+  动工前先提炼 3–5 条 **`[不可妥协设计合同]`**（例：`柔肉章鱼井内严禁放单向台`、`上下房落箱洞口必须同 X 物理真贯通`、`右侧折线通道净空必须=1格`）。若 `validate_room_design.py` 的经验造型指标（`G01–G05`、`G08–G11`、`critical_step`、`open_area`、`thin_edge`、`camera_mode`）与合同冲突，**严禁私自塞单向台或改假机关讨好校验器**！必须在 `.tmj` 房间 `properties` 登记带具体理由的合法豁免，如 `design_exemptions = "G02:章鱼专属柔肉攀爬锁井禁塞单向台; critical_step:防虾炮贴边偷鸡锁高"`（冒号后须 `≥4` 个汉字说明意图；真损坏 `ERROR` 如重复门、`G06/G07/G12/G13/G14` 严禁豁免）。
+- **有用户草图 / 指定机关结构的房间：强制走「两阶段白模断点」（且禁止与引擎/Boss 系统代码大杂烩混包！）**
+  - **阶段 A（白模结构核销 Gate —— 严禁跑 `dress_room.py`、严禁 `git push`！）**：只搭纯物理材质白模（硬骨/柔肉/脆岩/黏液/单向台一目了然）+ 核心机关 → 运行 `validate_room_design.py --strict --hard --whitebox <房间.tmj>` + `inspect_rooms.py` + `render_rooms.py`（多屏房自动拼出 `100%` 全房全景大图，严禁只看半屏！）→ 规划与执行代理**必须亲眼用 `read_file` 查看全房 PNG 与字符矩阵，逐条核销草图结构清单**并交用户确认白模对味。
+  - **阶段 B（精装 + 双向纯按键实走 + 推送）**：白模确认后，依次执行下方 1–4 步完工。
+
+### 单房完工四步硬门禁（无具体草图的常规新建房直接执行；草图房在阶段 A 确认后执行）
+1. **复式多舱雕刻（封杀「派大星单洞房」与「无意义空穴」）**：用实心隔层楼板、垂挂中庭岩柱或跨屏借道副舱切分空间，满足 `G01–G08`（特殊锁点用 `design_exemptions` 显式声明理由），且无重复堆叠的 `ExitDoor`/`Spawn`。
+2. **语义分区精装（严禁手算 `.tmj` 视觉 GID）**：运行 `python3 <skill目录>/scripts/dress_room.py <房号或.tmj> --auto`（或 `--recipe <分区配方.json>`），确定性生成 `~70% 有机粗骨岩 × ~20% 古神白石砖 × ~10% 沉船木铁梁`、异质单向台、`18%–70%` 占空腔的 `中景背景墙` 及零穿帮 `前景修饰` 45° 斜切角（`G13–G16`）。
+3. **全房全景看图双检（几何结构核销 + 美术零穿帮）**：运行 `render_rooms.py <房号>`（`32×36` / `64×18` 等多屏房会自动输出完整拼接全景图），用 `read_file` **同时核查几何意图**（通道净空、锁点材质、无多余跳台、跨房洞口对齐）**与美术穿帮**（吊链锚实顶、45°角贴实墙、中景抖动收口、贴地机关不悬空）。
+4. **双校验器绿灯（地形门禁 + 反瞬移实走门禁）**：
+   - 运行 `python3 01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_room_design.py --strict --hard <目标.tmj>` 拿 **`[PASS]`**；
+   - 核心谜题/能力锁房必须编写文件头带 `## @playthrough_test` 的无头测试，同时包含「纯按键正解走通」与 `# ANTI_CHEESE:` 标记的「缺能力/缺前置偷鸡必败断言」，通过 **`python3 01_正式开发/Godot4_LDtk实时热重载无字主工程/validate_playthrough_tests.py --require-tag <测试脚本.gd>`**（静态拦截一切 `_respawn_at` / `.position =` 瞬移摆拍）及 Godot 实跑。
 
 ---
 
@@ -58,7 +68,9 @@ description: Design, review, block out, or polish 2D Metroidvania and Animal Wel
 - **盲审与纯看 ASCII 急停**：评审、新建或重雕 `.tmj` 时，严禁只盯着 ASCII 字符串脑补交差！必先跑 `python3 <skill目录>/scripts/inspect_rooms.py <目标> --graph` 拿客观拓扑，**并跑 `python3 <skill目录>/scripts/render_rooms.py <房号或目录> --world-map --out <输出目录>` 一键导出真实关卡 PNG / 区域拼图，用 `read_file` 亲眼审视画面**（抓出机关悬空、装饰嵌墙、视线遮挡与光影死黑）。
 - **门把手伪谜题急停**：如果你设计的机关「开关/蜡烛就贴在门旁、平地推两步就开、同房机械重复三次同款拨杆、或同一种点烛开门在一幕连塞 ≥3 间」——**立刻停手**，这是弱智跑腿不是谜题！回 `02` 分册按「贪心必败 + 四大真谜题母体」重构。
 - **贴补丁式防偷鸡急停**：当发现谜题可被偷鸡跳过时，优先重构空间高低差与动线结构，而非机械把整间房涂满禁跳材质毁掉构图。
-- **瞬移假测急停**：实机回放测试严禁直接改写角色坐标（`position = ...`），只认纯按键输入。
+- **讨好校验器魔改设计急停**：当 `validate_room_design.py` 的经验指标与用户草图/能力锁意图冲突时，**严禁为了消警告往锁井里塞跳台或把物理落洞改成假信号开关**！必须用房间属性 `design_exemptions = "TAG:不少于4字的具体设计理由"` 声明豁免，或停手向用户汇报冲突。
+- **子代理文字汇报盲信急停**：主代理验收子代理/脚本改出的关卡时，**严禁只看文字 `PASS` 就放行**！必须亲自运行 `render_rooms.py`（确认多屏房为 `1024×1152` / `2048×576` 全景完整图）并用 `read_file` 对照原草图逐项核销。
+- **瞬移假测急停**：关卡实走验收脚本头部必须标注 `## @playthrough_test` 并通过 [validate_playthrough_tests.py](scripts/validate_playthrough_tests.py) `--require-tag` 静态检查（零 `_respawn_at` / 零 `.global_position =` 瞬移角色或推箱，且必含 `# ANTI_CHEESE:` 反向防偷鸡必败断言）。
 
 ---
 

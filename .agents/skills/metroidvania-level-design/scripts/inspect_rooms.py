@@ -169,6 +169,8 @@ def parse_room(path: Path, forced_arch: str = "auto") -> dict:
     try:
         from hard_room_metrics import evaluate_hard_metrics
         hard = evaluate_hard_metrics(path, doc, force_hard=True)
+        for tag, reason in hard.get("exemptions", {}).items():
+            hints.append(f"[已登记意图豁免 {tag}] {reason}")
         for err in hard["errors"]:
             hints.append(f"[硬错误] {err}")
         for wrn in hard["warnings"]:

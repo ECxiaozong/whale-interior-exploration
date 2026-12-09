@@ -14,6 +14,7 @@ var crt := 1
 var compare := ""
 var count := 0
 var tiled_preview := false
+var full_room := false
 var preview_maps: Array[Dictionary] = []
 var preview_objects: Array[Dictionary] = []
 
@@ -34,6 +35,7 @@ func parse_options() -> String:
 			"--rooms": rooms = value.split(",")
 			"--crt-compare": compare = value
 			"--tiled": tiled_preview = value == "1"
+			"--full-room": full_room = value == "1"
 			"--crt":
 				if value not in ["0", "1", "2"]:
 					return "--crt 只支持 0、1、2"
@@ -219,6 +221,46 @@ func write_json(path: String, data: Dictionary) -> String:
 
 func save_frame(rid: String, mode: int, basename_: String) -> String:
 	main.set_crt_mode(mode)
+	var level: Dictionary = main.rooms[rid]
+	var rw := int(level.get("pxWid", 512))
+	var rh := int(level.get("pxHei", 288))
+	if full_room and (rw > 512 or rh > 288):
+		var cols_s := ceili(float(rw) / 512.0)
+		var rows_s := ceili(float(rh) / 288.0)
+		var out_img := Image.create(maxi(SIZE.x, rw * 2), maxi(SIZE.y, rh * 2), false, Image.FORMAT_RGBA8)
+		var was_proc: bool = main.is_processing()
+		main.set_process(false)
+		main.hud.hide()
+		main.camera.zoom = Vector2(2.0, 2.0)
+		main._apply_camera_bounds()
+		main.camera.position_smoothing_enabled = false
+		main.camera.offset = Vector2.ZERO
+		for sy in rows_s:
+			var wy0 := mini(sy * 288, maxi(0, rh - 288))
+			for sx in cols_s:
+				var wx0 := mini(sx * 512, maxi(0, rw - 512))
+				main.camera.position = Vector2(float(wx0) + 256.0, float(wy0) + 144.0)
+				main.camera.reset_smoothing()
+				main.camera.force_update_scroll()
+				for frame in 4:
+					await RenderingServer.frame_post_draw
+				if main.current != rid:
+					main.hud.show()
+					main.set_process(was_proc)
+					return "截图期间房间发生切换 " + rid
+				var tile_img: Image = main.get_viewport().get_texture().get_image()
+				if tile_img == null or tile_img.get_size() != SIZE:
+					main.hud.show()
+					main.set_process(was_proc)
+					return "多屏分块视口读回失败 " + rid
+				out_img.blit_rect(tile_img, Rect2i(Vector2i.ZERO, SIZE), Vector2i(wx0 * 2, wy0 * 2))
+		main.hud.show()
+		main.set_process(was_proc)
+		var full_path := out.path_join(basename_ + ".png")
+		var ferr := out_img.save_png(full_path)
+		if ferr != OK:
+			return "保存失败 %s (%s)" % [full_path, error_string(ferr)]
+		return ""
 	for frame in 4:
 		await RenderingServer.frame_post_draw
 	if main.current != rid:

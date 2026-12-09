@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT.parents[1] / ".agents/skills/metroidvania-level-desi
 
 import dress_room
 import hard_room_metrics as hard
+import validate_playthrough_tests as pt_check
 import validate_room_design as design
 from build_tiled_world import SETS
 
@@ -146,6 +147,51 @@ class HardRoomMetricsTests(unittest.TestCase):
             mid_l["data"][11 * 32 + 21] = arch_first + 8 * 20 + 6   # 半空断头铁链
             res_bad = hard.evaluate_hard_metrics(p, after_doc, force_hard=True)
             self.assertGreaterEqual(len(res_bad["errors"]), 2)
+
+    def test_duplicate_doors_spawns_and_design_exemptions(self):
+        doc = make_test_doc()
+        # 叠加重复 ExitDoor 与重复 Spawn 必须报 ERROR
+        objs = doc["layers"][2]["objects"]
+        objs.append(copy.deepcopy(objs[0]))
+        objs[-1]["id"] = 98
+        objs.append(copy.deepcopy(objs[1]))
+        objs[-1]["id"] = 99
+        rep = design.Report(SHOWCASE)
+        design.inspect_room(doc, rep, force_hard=True, whitebox=True)
+        err_text = "\n".join(rep.errors)
+        self.assertIn("重复堆叠的出口", err_text)
+        self.assertIn("重复的出生点", err_text)
+
+        # 校验 design_exemptions：合法中文理由可豁免经验指标，敷衍理由或试图豁免 G12 硬伤必报 ERROR
+        stub = json.loads(STUB_A3.read_text(encoding="utf-8"))
+        stub["properties"].append({"name": "design_exemptions", "type": "string",
+                                   "value": "G01:章鱼专属大竖井空间锁; G02:全柔肉章鱼井禁放单向台"})
+        res_ok = hard.evaluate_hard_metrics(STUB_A3, stub, force_hard=True, whitebox=True)
+        self.assertEqual(res_ok["errors"], [])
+        w_ok = "\n".join(res_ok["warnings"])
+        self.assertNotIn("G01]", w_ok)
+        self.assertNotIn("G02]", w_ok)
+        self.assertNotIn("G15]", w_ok)  # whitebox=True 跳过视觉精装检查
+        self.assertIn("G03]", w_ok)     # 未声明豁免的指标照常生效
+
+        stub["properties"][-1]["value"] = "G02:太短; G12:企图豁免悬空机关硬伤"
+        res_abuse = hard.evaluate_hard_metrics(STUB_A3, stub, force_hard=True)
+        self.assertEqual(len(res_abuse["errors"]), 2)
+
+    def test_playthrough_anti_teleport_checker(self):
+        stomach = ROOT.parent / "Godot4_LDtk实时热重载无字主工程/scripts/test_stomach_loop.gd"
+        self.assertEqual(pt_check.check_test_file(stomach, require_tag=True), [])
+        with tempfile.NamedTemporaryFile("w", suffix=".gd", delete=False, encoding="utf-8") as tf:
+            tf.write("## @playthrough_test\nfunc run():\n\thero._respawn_at(Vector2(10, 20))\n\tcrate.global_position = Vector2.ZERO\n")
+            bad_p = Path(tf.name)
+        try:
+            issues = pt_check.check_test_file(bad_p, require_tag=True)
+            joined = "\n".join(issues)
+            self.assertIn("_respawn_at", joined)
+            self.assertIn("修改角色/箱子", joined)
+            self.assertIn("反向防偷鸡证明", joined)
+        finally:
+            bad_p.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

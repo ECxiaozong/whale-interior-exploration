@@ -75,8 +75,10 @@
      - 严禁建刚好 3 / 6 / 8 格的临界台。
    - **隐藏蹬墙跳（`wall_rebound`）**：保留给隐藏支线或进阶暗线。主线必须能用常规动作通关，严禁把蹬墙跳设为强制必经锁点。
    - 新建房间后将其条目（`fileName`、`x`、`y`、`width`、`height`）加入 `正式关卡/正式大世界.world`，确保零重叠。
-7. **改完必须自检（含双遍实机看图 + 16 项硬指标门禁）**：
-   - **新建/重修任意单房或第 3–6 幕关卡**：必先跑 `dress_room.py` 精装 → `python3 .agents/skills/metroidvania-level-design/scripts/render_rooms.py <房号>` 导出实机 PNG 并用 `read_file` 亲眼挑刺（查悬空斜撑、断头吊链、中景硬切方框、机关悬空）→ 运行 **`python3 01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_room_design.py --strict --hard <目标房间或幕目录>`** 必须拿 `[PASS]`（0 错误 0 警告）！全世界检查运行 `validate_room_design.py` 及 `doctor_all.py`。
+7. **改完必须自检（用户设计合同优先 + 草图白模断点 + 全景看图 + 反瞬移实走门禁）**：
+   - **用户草图/指定结构关卡强制两步走（严禁与系统代码大杂烩混包一口气推上 `main`！）**：
+     1. **先交白模结构确认**：先不跑 `dress_room.py` 与 `git push`，跑 `validate_room_design.py --strict --hard --whitebox <目标.tmj>` + `render_rooms.py <房号>`（多屏房自动拼接完整全景图）交用户确认通道宽度、跨房真洞口与锁点结构；若经验造型指标（`G01–G05, G08–G11, critical_step, open_area, thin_edge, camera_mode`）与设计意图冲突，**严禁私自塞单向台魔改玩法凑指标**，应在房间 `properties` 填 `design_exemptions = "G02:章鱼专属柔肉攀爬锁井禁塞单向台"`（冒号后须写 `≥4` 字中文理由；重复 `ExitDoor`/`Spawn` 与 `G06/G07/G12/G13/G14` 真错误不可豁免）；
+     2. **白模确认后再精装与实走验收**：跑 `dress_room.py` 精装 → `render_rooms.py` 导出全景 PNG 并用 `read_file` 亲眼复核几何与零穿帮 → 运行 **`python3 01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_room_design.py --strict --hard <目标房间或幕目录>`** 拿 `[PASS]`；谜题/能力锁测试脚本须加 `## @playthrough_test` 头标记与 `# ANTI_CHEESE:` 反向必败断言，并通过 **`python3 01_正式开发/Godot4_LDtk实时热重载无字主工程/validate_playthrough_tests.py --require-tag <测试脚本.gd>`**（严禁 `_respawn_at` 或直接改角色/箱子坐标瞬移假测！）。全世界检查运行 `validate_room_design.py` 及 `doctor_all.py`。
    - 校验正式大世界格式：运行 `python3 -c 'import sys; from pathlib import Path; sys.path.insert(0, "01_正式开发/Godot4_LDtk实时热重载无字主工程"); import validate_ldtk_godot as v; v.check_tiled_world(Path("01_正式开发/Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"), required_rooms=False)'`
    - 若改动了 Godot 代码或示例大世界，必须跑全套验收：
      - `python3 "01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_tiled_world.py" --要求可步行接缝`

@@ -1,4 +1,5 @@
 extends "res://scripts/test_act2_shrimp_quest.gd"
+## @playthrough_test
 ## 先完成正式授虾路线，再验证旧胃穹内环与两处返程。
 func result_name() -> String:
 	return "STOMACH"
@@ -30,6 +31,7 @@ func return_by_west_wall() -> void:
 	var west_gate: StaticBody2D = game.room.by_kind.Gate[0]
 	fire_input(Vector2.LEFT)
 	await ticks(40)
+	# ANTI_CHEESE: 未击败鹈鹕取得徽章前，单靠虾炮绝不可强破贲门西侧石柱门
 	if not check(game.current == "A2_01" and is_instance_valid(west_gate) and west_gate.visible, "无鹈鹕徽章时贲门西侧石柱门无法靠虾炮击碎"):
 		return
 	game.saved_unlocked_channels["badge:pelican"] = true

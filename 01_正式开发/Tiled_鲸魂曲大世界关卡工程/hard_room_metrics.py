@@ -9,10 +9,45 @@ D. 反「满屏单一麻将砖与造景穿帮」：45°斜切角/斜撑悬空反
 """
 import json
 import math
+import re
 from collections import Counter, deque
 from pathlib import Path
 
 from tiled_object_geometry import body_geometry, map_bindings, properties, resolve_object
+
+ALLOWED_EXEMPT_TAGS = {
+    "G01", "G02", "G03", "G04", "G05", "G08", "G09", "G10", "G11", "G15", "G16",
+    "critical_step", "open_area", "thin_edge", "camera_mode", "whitebox",
+}
+
+
+def parse_design_exemptions(raw_val) -> tuple[dict[str, str], list[str]]:
+    """解析房间属性 design_exemptions='G02:章鱼专属柔肉井禁放单向台; critical_step:刻意防偷鸡高差'。
+    返回 (合法豁免表 {tag: reason}, 格式或越权错误列表)。严禁空理由或豁免真 Bug (G06/G07/G12/G13/G14)！
+    """
+    if raw_val is None or raw_val == "":
+        return {}, []
+    if not isinstance(raw_val, str):
+        return {}, ["design_exemptions 须为字符串（格式 '指标代号:不少于4字的具体设计理由'）"]
+    exempts, errs = {}, []
+    parts = [p.strip() for p in re.split(r"[;；\n]+", raw_val) if p.strip()]
+    if len(parts) > 4:
+        errs.append(f"design_exemptions 单房最多允许豁免 4 项（当前 {len(parts)} 项，禁止滥用豁免掩盖偷懒）")
+    for item in parts:
+        sep = ":" if ":" in item else ("：" if "：" in item else "")
+        if not sep:
+            errs.append(f"design_exemptions 条目 '{item}' 缺少冒号与具体设计理由（格式 TAG:中文设计意图）")
+            continue
+        tag, reason = [s.strip() for s in item.split(sep, 1)]
+        if tag not in ALLOWED_EXEMPT_TAGS:
+            errs.append(f"design_exemptions 不允许豁免 '{tag}'（硬伤错误 G06/G07/G12/G13/G14 严禁豁免；允许项: {sorted(ALLOWED_EXEMPT_TAGS)}）")
+            continue
+        cjk_chars = re.findall(r"[\u4e00-\u9fff]", reason)
+        if len(cjk_chars) < 4:
+            errs.append(f"design_exemptions 条目 '{tag}' 的理由过于敷衍（须写明 ≥4 个汉字的具体关卡设计意图）")
+            continue
+        exempts[tag] = reason
+    return exempts, errs
 
 DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 REWARD_KINDS = {"Orange", "SpecialOrange", "Altar", "Spirit", "KeyChest", "橘子", "奇异橘子", "祭坛", "动物灵", "钥匙宝箱", "宝箱"}
@@ -399,6 +434,19 @@ def _check_puzzles_and_flow(
         if len(pts) >= 3 and (max(y for _, y in pts) - min(y for _, y in pts)) <= 1:
             warns.append(f"[伪谜题硬指标 G11] 机械重复点名：同频道 {len(pts)} 个 {tk}[{ch}] 排在同一水平线毫无空间层次")
 
+    # G12b: 门闸/交替方块/收集物嵌墙穿帮检测 (允许 <=3.5px 贴地接触，严禁插入实心墙体)
+    clip_kinds = {"ToggleBlock", "交替方块", "红蓝块", "Gate", "闸门", "GlassWall", "玻璃墙", "Orange", "橘子", "SpecialOrange", "奇异橘子"}
+    for e in entities:
+        if e["kind"] not in clip_kinds or "geom" not in e:
+            continue
+        gm = e["geom"]
+        x0, y0 = math.floor((gm["x"] + 3.5) / 16.0), math.floor((gm["y"] + 3.5) / 16.0)
+        x1, y1 = math.floor((gm["x"] + gm["w"] - 3.5) / 16.0), math.floor((gm["y"] + gm["h"] - 3.5) / 16.0)
+        hits = [(cx, cy) for cy in range(max(0, y0), min(h - 1, y1) + 1)
+                for cx in range(max(0, x0), min(w - 1, x1) + 1) if (cx, cy) in solid_wall]
+        if hits:
+            warns.append(f"[流程硬指标 G12] {e['kind']}#{e['id']} 物理体嵌入实心墙体穿帮 {hits[:3]}（须调整尺寸或移入空腔）")
+
     return warns
 
 
@@ -441,7 +489,21 @@ def _check_visual_richness(layers: dict, phys: list[int], arch_first: int | None
     return warns
 
 
-def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False) -> dict:
+def _filter_exempt_warnings(warns: list[str], exempts: dict[str, str], whitebox: bool = False) -> list[str]:
+    active_tags = set(exempts.keys())
+    if whitebox or "whitebox" in active_tags:
+        active_tags.update({"G15", "G16"})
+    if not active_tags:
+        return warns
+    kept = []
+    for w in warns:
+        if any(f" {tag}]" in w for tag in active_tags):
+            continue
+        kept.append(w)
+    return kept
+
+
+def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False, whitebox: bool = False) -> dict:
     w, h = doc["width"], doc["height"]
     tw, th = doc["tilewidth"], doc["tileheight"]
     props = properties(doc)
@@ -474,7 +536,10 @@ def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False) 
         cells = _obj_cells(geom, ox, oy, tw, th, w, h)
         cx = max(0, min(w - 1, int((geom["x"] + ox + geom["width"] * 0.5) // tw)))
         cy = max(0, min(h - 1, int((geom["y"] + oy + geom["height"] * 0.5) // th)))
-        parsed_entities.append({"id": inst.get("id", 0), "kind": kind, "props": eprops, "cells": cells, "center": (cx, cy)})
+        parsed_entities.append({
+            "id": inst.get("id", 0), "kind": kind, "props": eprops, "cells": cells, "center": (cx, cy),
+            "geom": {"x": geom["x"] + ox, "y": geom["y"] + oy, "w": geom["width"], "h": geom["height"]},
+        })
         if kind in ("Spawn", "出生点"):
             spawns.update(cells)
         elif kind in ("ExitDoor", "出口"):
@@ -490,7 +555,8 @@ def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False) 
             if kind in ("Gate", "闸门"):
                 gate_cells.update(cells)
 
-    errors = _check_trim_and_chains(layers, phys, w, h, arch_first)
+    exempts, ex_errs = parse_design_exemptions(props.get("design_exemptions", ""))
+    errors = ex_errs + _check_trim_and_chains(layers, phys, w, h, arch_first)
     warns = []
     warns.extend(_check_anti_patrick_and_cavities(w, h, phys, fluids, props, spawns, doors, rewards, puzzles, dark_rects, gate_cells))
     warns.extend(_check_puzzles_and_flow(w, h, phys, fluids, props, parsed_entities, spawns, doors))
@@ -502,9 +568,10 @@ def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False) 
     if enforce and props.get("visual_theme") != "frutiger_aero":
         warns.extend(_check_visual_richness(layers, phys, arch_first))
 
+    warns = _filter_exempt_warnings(warns, exempts, whitebox=whitebox)
     solid_wall = {(i % w, i // w) for i, k in enumerate(phys) if k in (1, 3, 4, 6, 7)}
     brittle = {(i % w, i // w) for i, k in enumerate(phys) if k == 2}
     open_pre = {(x, y) for y in range(h) for x in range(w)} - solid_wall - brittle - gate_cells
     chambers = len([c for c in _components(open_pre) if len(c) >= 6])
-    return {"errors": errors, "warnings": warns, "enforce": enforce, "chambers": chambers,
+    return {"errors": errors, "warnings": warns, "exemptions": exempts, "enforce": enforce, "chambers": chambers,
             "act": act, "formal": formal, "is_stub": is_unbuilt_act36_stub}

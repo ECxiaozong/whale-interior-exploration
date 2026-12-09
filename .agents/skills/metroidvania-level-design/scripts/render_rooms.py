@@ -112,7 +112,7 @@ def load_cjk_font(size: int = 14):
 
 
 def build_sheets(paths: list[Path], out_dir: Path, world_path: Path, make_world_map: bool):
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageDraw, ImageOps
     items = []
     for p in paths:
         doc = json.loads(p.read_text(encoding="utf-8"))
@@ -120,25 +120,32 @@ def build_sheets(paths: list[Path], out_dir: Path, world_path: Path, make_world_
         rid = pr.get("id", p.stem)
         png = out_dir / f"{rid}.png"
         if png.is_file():
-            items.append((rid, pr.get("showcase_title", rid), p, Image.open(png).convert("RGB")))
+            items.append((rid, pr.get("showcase_title", rid), p, doc["width"], doc["height"], Image.open(png).convert("RGB")))
     if len(items) >= 2:
         cols = 2 if len(items) <= 4 else 3
         rows = (len(items) + cols - 1) // cols
-        cw, ch, pad, bar = 512, 288, 16, 28
+        has_tall = any(th > 18 for *_, tw, th, _ in items)
+        has_wide = any(tw > 32 for *_, tw, th, _ in items)
+        cw = 768 if has_wide else 512
+        ch = 576 if has_tall else 288
+        pad, bar = 16, 28
         sheet = Image.new("RGB", (pad + cols * (cw + pad), pad + rows * (ch + bar + pad)), (14, 18, 28))
         dr = ImageDraw.Draw(sheet)
         font = load_cjk_font(14)
-        for i, (rid, title, _, im) in enumerate(items):
+        for i, (rid, title, _, tw, th, im) in enumerate(items):
             x, y = pad + (i % cols) * (cw + pad), pad + (i // cols) * (ch + bar + pad)
-            sheet.paste(im.resize((cw, ch), Image.Resampling.NEAREST), (x, y))
-            dr.text((x + 6, y + ch + 5), f"{rid} | {title}", fill=(210, 235, 255), font=font)
+            dr.rectangle((x, y, x + cw - 1, y + ch - 1), fill=(7, 10, 18), outline=(34, 46, 66))
+            fitted = ImageOps.contain(im, (cw, ch), Image.Resampling.NEAREST)
+            sheet.paste(fitted, (x + (cw - fitted.width) // 2, y + (ch - fitted.height) // 2))
+            scr_tag = f"{max(1, tw // 32)}x{max(1, th // 18)}屏"
+            dr.text((x + 6, y + ch + 5), f"{rid} ({scr_tag}) | {title}", fill=(210, 235, 255), font=font)
         cs = out_dir / "contact_sheet.png"
         sheet.save(cs)
         print(f"CONTACT_SHEET: {cs}")
     if make_world_map and world_path.is_file():
         wdoc = json.loads(world_path.read_text(encoding="utf-8"))
         coords = {(world_path.parent / m["fileName"]).resolve(): m for m in wdoc.get("maps", [])}
-        placed = [(coords[p], im) for _, _, p, im in items if p in coords]
+        placed = [(coords[p], im) for _, _, p, _, _, im in items if p in coords]
         if placed:
             min_x = min(m["x"] for m, _ in placed)
             min_y = min(m["y"] for m, _ in placed)
@@ -159,6 +166,7 @@ def main():
     ap.add_argument("--mode", choices=["auto", "godot", "tiled"], default="auto", help="godot=实机光影截图, tiled=瓦片直渲")
     ap.add_argument("--crt", choices=["0", "1"], default="1", help="Godot 截图是否开启 CRT 滤镜 (默认 1)")
     ap.add_argument("--world-map", action="store_true", help="按 .world 真实空间坐标无缝拼接区域大地图")
+    ap.add_argument("--single-screen", action="store_true", help="仅截取出生点单屏（默认自动拼接 100%% 多屏全房大图）")
     ap.add_argument("--godot", default="", help="指定 Godot 4.4.1 可执行路径")
     ns = ap.parse_args()
 
@@ -175,12 +183,19 @@ def main():
     if godot_bin and (engine / "scripts/capture_formal_gallery.gd").is_file() and world.is_file():
         cmd = [godot_bin, "--audio-driver", "Dummy", "--path", str(engine), "--script",
                "res://scripts/capture_formal_gallery.gd", "--", "--out", str(out_dir),
-               "--world", str(world), "--rooms", ",".join(rids), "--crt", ns.crt]
+               "--world", str(world), "--rooms", ",".join(rids), "--crt", ns.crt,
+               "--full-room", "0" if ns.single_screen else "1"]
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
         if proc.returncode == 0 and "GALLERY_CAPTURE_PASS" in proc.stdout:
+            from PIL import Image
             used_godot = True
             for rid in rids:
-                print(f"GODOT_PNG: {out_dir / (rid + '.png')}")
+                png_p = out_dir / (rid + ".png")
+                sz_str = ""
+                if png_p.is_file():
+                    with Image.open(png_p) as im_chk:
+                        sz_str = f" ({im_chk.width}x{im_chk.height})"
+                print(f"GODOT_PNG: {png_p}{sz_str}")
         elif ns.mode == "godot":
             sys.exit(f"Godot 截图失败:\n{proc.stdout}\n{proc.stderr}")
 

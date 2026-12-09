@@ -89,3 +89,18 @@ python3 .agents/skills/metroidvania-level-design/scripts/dress_room.py A3_02 --r
 | **`G14`** | 吊链/椎骨索锚固 | **ERROR 零容忍**：链顶正上方一格必须是实心洞顶 | 铁链顶端插进空气竖井断头悬空 |
 | **`G15`** | 图块种类与材质配比 | 去重图块 `≥ 28` 种，单一前景墙材质 `≤ 86%` | 满屏只刷同一种横排绿麻将砖 |
 | **`G16`** | 中景背景墙呼吸度 | 覆盖空腔 `18% – 70%`（禁 `<18%` 缺失或 `>70%` 糊死视差） | 无室内中景层次，或整屏糊死挡光 |
+
+
+### 3. 合法设计意图豁免（`design_exemptions`）与草图白模检查（`--whitebox`）
+
+- **白模先行自检（未跑 `dress_room.py` 前）**：
+  ```bash
+  python3 01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_room_design.py --strict --hard --whitebox A2_18.tmj A2_18B.tmj
+  ```
+  自动跳过 `G15/G16` 视觉精装指标，专查空间几何、空穴、伪谜题、重复门与悬空机关。
+- **特殊锁点合法豁免（严禁为消警告往锁井塞单向台魔改设计！）**：
+  当明确的能力锁/特殊房型与经验指标冲突时，在房间 `properties` 添加 `string` 属性 `design_exemptions`（分号分隔，每项必须写明 `≥4` 个汉字的具体设计意图，单房最多 4 项）：
+  ```text
+  G02:全柔肉章鱼攀爬锁井严禁放单向台; critical_step:防虾炮贴右墙偷鸡锁高
+  ```
+  允许豁免的经验指标：`G01..G05`、`G08..G11`、`G15..G16`、`critical_step`、`open_area`、`thin_edge`、`camera_mode`、`whitebox`。真损坏（重复 `ExitDoor`/`Spawn`、`G06/G07` 空死泡、`G12` 悬空/死门/断路、`G13/G14` 几何穿帮）严禁豁免。
