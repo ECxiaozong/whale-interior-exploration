@@ -288,6 +288,7 @@ def editor_files(out, definitions):
     classes = []
     members_by_kind = {
         "AeroBubble": [prop("respawn_seconds", 2.2), prop("bounce_boost", 1.22)],
+        "ToggleSwitch": [prop("shot_only", False)],
         "ShrimpDropPlatform": [prop("channel", "shrimp_drop_1"), prop("drop_px", 64.0)],
     }
     for idx,e in enumerate(definitions,1):

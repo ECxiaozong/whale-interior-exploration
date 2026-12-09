@@ -784,7 +784,13 @@
       "useAs": [
         "object"
       ],
-      "members": []
+      "members": [
+        {
+          "name": "shot_only",
+          "type": "bool",
+          "value": false
+        }
+      ]
     },
     {
       "id": 44,
@@ -1092,7 +1098,13 @@
       "useAs": [
         "object"
       ],
-      "members": []
+      "members": [
+        {
+          "name": "shot_only",
+          "type": "bool",
+          "value": false
+        }
+      ]
     },
     {
       "id": 71,
@@ -1356,7 +1368,13 @@
       "useAs": [
         "object"
       ],
-      "members": []
+      "members": [
+        {
+          "name": "shot_only",
+          "type": "bool",
+          "value": false
+        }
+      ]
     },
     {
       "id": 94,

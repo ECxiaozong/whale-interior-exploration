@@ -91,6 +91,15 @@ func run() -> void:
 	check(not Format.valid_entity(data), "阻止超出吊台行程范围的 Tiled 数据")
 	data.fieldInstances[1].__value = 0
 	check(not Format.valid_entity(data), "阻止没有落差的 Tiled 数据")
+	var switch := {"iid":"2", "__identifier":"ToggleSwitch", "px":[0,0],
+		"fieldInstances":[{"__identifier":"channel", "__value":"pod"},
+			{"__identifier":"shot_only", "__value":true}]}
+	check(Format.valid_entity(switch), "可载入仅射击开关")
+	switch.fieldInstances.append({"__identifier":"lever_mode", "__value":"unlock"})
+	check(not Format.valid_entity(switch), "实体拉杆不可以混用仅射击触发")
+	switch.fieldInstances.pop_back()
+	switch.fieldInstances[1].__value = "true"
+	check(not Format.valid_entity(switch), "shot_only 不是字符串属性")
 	if failures == 0:
 		print("SHRIMP_DROP_PLATFORM_PASS")
 	quit(1 if failures else 0)
