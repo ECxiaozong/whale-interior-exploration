@@ -48,7 +48,8 @@ TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "AeroBubble": "", "DecorProp": "sprite",
                        "GazeEye": "channel", "ShyGate": "", "EchoMimic": "",
                        "ToggleSwitch": "channel", "ToggleBlock": "channel phase",
                        "RollingUrchin": "", "Act5WindUrchin": "", "DarkPocket": "", "Sunbeam": "", "DesignNote": "",
-                      "KeyChest": "channel", "KeyDoor": "channel", "GlassWall": "", "PelicanBoss": ""}
+                      "KeyChest": "channel", "KeyDoor": "channel", "GlassWall": "", "PelicanBoss": "",
+                      "ShrimpDropPlatform": "channel drop_px"}
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
 TILED_ENTITY_FIELDS.update({
     "Act2Solid": "surface", "Act2AcidPool": "",
@@ -437,7 +438,7 @@ def check_tiled_world(path, required_rooms=()):
         "鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
         "滚动海胆": "RollingUrchin", "海胆（05适用）": "Act5WindUrchin", "海胆(05适用)": "Act5WindUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
         "设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
-        "钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor",
+        "钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor", "虾炮吊台": "ShrimpDropPlatform",
     }
     materials, spawns, exits = {}, {}, []
     cache = {}
@@ -516,6 +517,15 @@ def check_tiled_world(path, required_rooms=()):
                         all(type(obj.get(k)) in (int, float) and math.isfinite(obj[k]) and obj[k] > 0
                             for k in ("width", "height")), f"{rel}: invalid entity {oid}")
                 objects[oid] = kind
+                if kind == "ToggleSwitch":
+                    shot_only = fields.get("shot_only", False)
+                    require(type(shot_only) is bool and (not shot_only or fields.get("lever_mode", "") == ""),
+                            f"{rel}: shot_only must be a boolean on a non-lever switch")
+                if kind == "ShrimpDropPlatform":
+                    distance = fields.get("drop_px")
+                    channel = fields.get("channel")
+                    require(type(distance) in (int, float) and math.isfinite(distance) and 0 < distance <= 384
+                            and type(channel) in (str, int) and bool(str(channel).strip()), f"{rel}: invalid shrimp drop platform")
                 if kind == "AeroBubble":
                     check_aero_bubble(fields, rel)
                 if kind == "EchoMimic":

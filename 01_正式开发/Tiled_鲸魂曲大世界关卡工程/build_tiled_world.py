@@ -36,7 +36,7 @@ OBJECT_LABELS = NAMES | dict(
     ToggleSwitch="交替开关", ToggleBlock="交替方块", RollingUrchin="滚动海胆", DarkPocket="暗线黑幕区",
     Sunbeam="丁达尔光柱", DesignNote="设计备注", KeyChest="钥匙宝箱", KeyDoor="钥匙锁门",
     AeroBubble="晶泡跳台", Act2Solid="实体地形", Act2AcidPool="胃酸池", Act2PhaseBlock="相位墙", Act2Platform="移动平台",
-    Act2Control="胃袋控制件", Act2AcidDrop="胃酸滴", Act2PhaseLever="相位拉杆",
+    ShrimpDropPlatform="虾炮吊台", Act2Control="胃袋控制件", Act2AcidDrop="胃酸滴", Act2PhaseLever="相位拉杆",
     GlassWall="玻璃墙", PelicanBoss="鹈鹕首领", Act5WindUrchin="风道海胆",
 )
 OBJECT_NAME_ALIASES = {"设计便签":"DesignNote","备注占位":"DesignNote","宝箱":"KeyChest","钥匙门":"KeyDoor",
@@ -45,7 +45,7 @@ OBJECT_COLORS = {
     "Spawn":"#a9b9cb", "ExitDoor":"#7eafff", "Crate":"#75d5e9", "Plate":"#ffd36d",
     "Gate":"#ff8975", "HoldoutGate":"#ff8975", "ShyGate":"#ff8975", "KeyDoor":"#ff8975",
     "ToggleSwitch":"#c4a1ff", "Act2PhaseLever":"#c4a1ff", "Act2Control":"#c4a1ff",
-    "ToggleBlock":"#859cff", "Act2PhaseBlock":"#859cff", "Act2Platform":"#6ecce9",
+    "ToggleBlock":"#859cff", "Act2PhaseBlock":"#859cff", "Act2Platform":"#6ecce9", "ShrimpDropPlatform":"#a58968",
     "Orange":"#ffaa63", "SpecialOrange":"#e692ff", "Altar":"#ffe1a2", "KeyChest":"#ffd36d",
     "PurpleCandle":"#dc8bff", "AnglerLure":"#80e6d6", "Sunbeam":"#a3e7f6", "DarkPocket":"#aa9cd4",
     "Spike":"#ff7e7e", "RollingUrchin":"#ff7e7e", "Act5WindUrchin":"#ff7e7e", "ElectricJelly":"#e988fa",
@@ -286,7 +286,10 @@ def make_map(level, lookups, ids):
 
 def editor_files(out, definitions):
     classes = []
-    members_by_kind = {"AeroBubble": [prop("respawn_seconds", 2.2), prop("bounce_boost", 1.22)]}
+    members_by_kind = {
+        "AeroBubble": [prop("respawn_seconds", 2.2), prop("bounce_boost", 1.22)],
+        "ShrimpDropPlatform": [prop("channel", "shrimp_drop_1"), prop("drop_px", 64.0)],
+    }
     for idx,e in enumerate(definitions,1):
         kind = e["identifier"]
         label = NAMES[kind]

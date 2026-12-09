@@ -1357,6 +1357,50 @@
         "object"
       ],
       "members": []
+    },
+    {
+      "id": 94,
+      "name": "ShrimpDropPlatform",
+      "type": "class",
+      "color": "#a58968",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "shrimp_drop_1"
+        },
+        {
+          "name": "drop_px",
+          "type": "float",
+          "value": 64.0
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "name": "虾炮吊台",
+      "type": "class",
+      "color": "#a58968",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "shrimp_drop_1"
+        },
+        {
+          "name": "drop_px",
+          "type": "float",
+          "value": 64.0
+        }
+      ]
     }
   ]
 }

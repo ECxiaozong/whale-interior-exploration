@@ -1,0 +1,15 @@
+{
+  "type": "template",
+  "object": {
+    "name": "虾炮吊台",
+    "type": "ShrimpDropPlatform",
+    "height": 8,
+    "width": 48,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      { "name": "channel", "type": "string", "value": "shrimp_drop_1" },
+      { "name": "drop_px", "type": "float", "value": 64.0 }
+    ]
+  }
+}

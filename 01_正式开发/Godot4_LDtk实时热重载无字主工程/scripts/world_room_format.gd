@@ -17,7 +17,7 @@ const FIELDS := {
 	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"], # 可选 lever_mode 见下方校验
 	"RollingUrchin":[], "Act5WindUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[],
 	"KeyChest":["channel"], "KeyDoor":["channel"], "AeroBubble":[],
-	"GlassWall":[], "PelicanBoss":[]
+	"GlassWall":[], "PelicanBoss":[], "ShrimpDropPlatform":["channel","drop_px"]
 }
 
 const MIRROR_BRIDGE_MOVEMENT := {"move_dx": 0.0, "move_dy": 0.0, "move_speed": 40.0}
@@ -163,8 +163,14 @@ static func valid_entity(e: Dictionary) -> bool:
 	var f := fields(e.get("fieldInstances"))
 	if not f.has_all(FIELDS[e.__identifier]):
 		return false
-	if e.__identifier == "ToggleSwitch" and f.get("lever_mode", "") not in ["", "toggle", "unlock", "mirror_flip"]:
-		return false
+	if e.__identifier == "ToggleSwitch":
+		var mode: Variant = f.get("lever_mode", "")
+		var shot_only: Variant = f.get("shot_only", false)
+		if mode not in ["", "toggle", "unlock", "mirror_flip"] or not shot_only is bool or (shot_only and mode != ""):
+			return false
+	if e.__identifier == "ShrimpDropPlatform":
+		if not positive_dimension(f.drop_px) or float(f.drop_px) > 384.0 or str(f.channel).strip_edges().is_empty():
+			return false
 	if e.__identifier == "MirrorBridge":
 		for key in MIRROR_BRIDGE_MOVEMENT:
 			if not finite_number(f.get(key, MIRROR_BRIDGE_MOVEMENT[key])):
@@ -233,7 +239,7 @@ static func valid_entity(e: Dictionary) -> bool:
 		elif key == "phase" and str(e.__identifier).begins_with("Act2"):
 			if not value is String:
 				return false
-		elif key in ["requires_plates","act","range_px","width_tiles","radius_px","speed","variant","stalk_px","phase"]:
+		elif key in ["requires_plates","act","range_px","drop_px","width_tiles","radius_px","speed","variant","stalk_px","phase"]:
 			if not (value is int or value is float):
 				return false
 		elif key in ["is_final","is_mirror_reveal"]:
