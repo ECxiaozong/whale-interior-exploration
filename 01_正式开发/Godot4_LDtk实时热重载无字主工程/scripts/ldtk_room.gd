@@ -11,6 +11,7 @@ const EnvironmentFX := preload("res://scripts/room_environment_fx.gd")
 const SkullLanternFX := PropFX.SkullLanternFX
 const HoppingBeanFX := PropFX.HoppingBeanFX
 const FX := preload("res://scripts/pixel_fx.gd")
+const JellyFeedback := preload("res://scripts/electric_jelly_feedback.gd")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const BiolumArt := preload("res://scripts/biolum_art.gd")
 const CamPuzzle := preload("res://scripts/camera_puzzle_fx.gd")
@@ -620,6 +621,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node.add_child(dream)
 			node.z_index = 2
 			attach_glow(node, "ElectricJelly", size, Color(0.36, 0.90, 1.0, 0.62))
+			node.collision_layer |= JellyFeedback.SHOT_LAYER
 			node.add_to_group("electric_jelly")
 			node.set_meta("phase", fmod(pos.x * 0.05 + pos.y * 0.03, TAU))
 			node.set_meta("zap_left", 0.0)

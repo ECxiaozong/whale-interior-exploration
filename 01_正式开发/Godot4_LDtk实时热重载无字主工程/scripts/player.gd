@@ -9,6 +9,7 @@ signal slipped
 signal died
 signal respawned_at_altar
 const FX := preload("res://scripts/pixel_fx.gd")
+const JellyFeedback := preload("res://scripts/electric_jelly_feedback.gd")
 const ShrimpFX := preload("res://scripts/shrimp_recoil_fx.gd")
 const BASE := preload("res://assets/sprites/hippo_base_sheet.tres")
 const PUFFER := preload("res://assets/sprites/hippo_puffer_sheet.tres")
@@ -430,11 +431,13 @@ func _try_toggle() -> void:
 		_surface_dir = Vector2.ZERO
 		_carry_box = null
 
-func _ray(direction: Vector2, extra_tiles: float) -> Dictionary:
+func _ray_end(direction: Vector2, extra_tiles: float) -> Vector2:
 	# 射程从矩形侧边/角的交点起算；射线从中心出发，避免贴面时穿透墙体。
 	var radius := _size_tiles() * tile * 0.5 / maxf(absf(direction.x), absf(direction.y))
-	var end := _center() + direction * (radius + extra_tiles * tile)
-	var query := PhysicsRayQueryParameters2D.create(_center(), end, collision_mask, [get_rid()])
+	return _center() + direction * (radius + extra_tiles * tile)
+
+func _ray(direction: Vector2, extra_tiles: float) -> Dictionary:
+	var query := PhysicsRayQueryParameters2D.create(_center(), _ray_end(direction, extra_tiles), collision_mask, [get_rid()])
 	return get_world_2d().direct_space_state.intersect_ray(query)
 
 func _material(hit: Dictionary) -> Array:
@@ -511,8 +514,16 @@ func _recoil_step_vx(total_px: float, step_idx: int, total_steps: int, decay: fl
 	return (total_px * weight) / dt
 
 func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
-	var hit := _ray(aim, float(cfg.shrimp.reach_tiles))
+	var reach := float(cfg.shrimp.reach_tiles)
+	var hit := _ray(aim, reach)
 	var target: Object = hit.get("collider")
+	var jelly: Area2D = null
+	if is_instance_valid(room_root):
+		var jelly_ray_end := _ray_end(aim, reach)
+		if target != null:
+			jelly_ray_end = (hit.position as Vector2) - aim * 0.01
+		if (jelly_ray_end - _center()).dot(aim) > 0.02:
+			jelly = JellyFeedback.find_hit(get_world_2d().direct_space_state, _center(), jelly_ray_end)
 	var traits := _material(hit)
 	var hard := target != null and bool(traits[0])
 	var surface := "air"
@@ -544,6 +555,7 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 			_squash = Vector2(0.90, 1.10) if absf(aim.y) >= absf(aim.x) else Vector2(1.10, 0.90)
 			_shake(1.1, 0.05)
 		shot_fired.emit(aim, target, false)
+		_apply_jelly_shot_feedback(jelly, aim)
 		return false
 	if not hard:
 		air_shot_ready = false
@@ -603,7 +615,17 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	_surface_dir = Vector2.ZERO
 	_release_left = float(cfg.octopus.release_seconds)
 	shot_fired.emit(aim, target, true)
+	_apply_jelly_shot_feedback(jelly, aim)
 	return true
+
+func _apply_jelly_shot_feedback(jelly: Area2D, aim: Vector2) -> void:
+	if not is_instance_valid(jelly):
+		return
+	jelly.set_meta("knock", aim * 18.0)
+	jelly.set_meta("zap_left", 0.30)
+	JellyFeedback.flash_between(room_root, jelly.global_position, _center())
+	if _invulnerable <= 0.0:
+		_hurt(1, "electric_jelly_shot", false)
 
 func bounce_from_aero(boost: float) -> void:
 	var launch := -float(cfg.movement.jump_speed) * tile * boost
