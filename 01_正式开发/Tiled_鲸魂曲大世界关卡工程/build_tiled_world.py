@@ -301,6 +301,8 @@ def editor_files(out, definitions):
             else:
                 value = f["defaultOverride"]["params"][0]
                 members.append(prop(f["identifier"], float(value) if f["__type"]=="Float" else value))
+        if kind == "PurpleCandle":
+            members.extend([prop("indicator_only", False), prop("sync_key", "")])
         members_by_kind[kind] = members
         classes.append(object_class(idx,label,kind,members))
         w,h = (16,48) if kind=="ExitDoor" else (14,4) if kind=="Plate" else (e["width"],e["height"])

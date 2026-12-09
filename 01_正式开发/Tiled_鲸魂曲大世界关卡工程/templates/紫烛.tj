@@ -10,6 +10,16 @@
         "name": "channel",
         "type": "string",
         "value": "candles"
+      },
+      {
+        "name": "indicator_only",
+        "type": "bool",
+        "value": false
+      },
+      {
+        "name": "sync_key",
+        "type": "string",
+        "value": ""
       }
     ],
     "gid": 18
