@@ -4,6 +4,7 @@ extends Node2D
 const WATERFALL_SHADER := preload("res://scripts/cavern_waterfall.gdshader")
 const ArchLayer := preload("res://scripts/cavern_arch_layer.gd")
 const FloraLayer := preload("res://scripts/cavern_flora_layer.gd")
+const Act5DreamFloraLayer := preload("res://scripts/act5_dream_flora_layer.gd")
 const EcologyLayer := preload("res://scripts/cavern_ecology_layer.gd")
 const CanopyLayer := preload("res://scripts/cavern_canopy_layer.gd")
 const NeonRimLayer := preload("res://scripts/cavern_neon_rim.gd")
@@ -121,11 +122,18 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = nul
 					var dsz: Vector2 = dec.get_meta("size", Vector2(16, 32))
 					tendril_rects.append(Rect2((dec as Node2D).position - dsz * 0.5, dsz))
 
-	_flora_layer = FloraLayer.new()
-	_flora_layer.name = "EdgeFloraAndTrim"
-	_flora_layer.z_index = 1
-	_flora_layer.configure(w, h, raw, offset, pal, hero, blocked, water_rects, dark_pockets, tendril_rects)
-	add_child(_flora_layer)
+	if clamped_act == 5:
+		_flora_layer = Act5DreamFloraLayer.new()
+		_flora_layer.name = "EdgeFloraAndTrim"
+		_flora_layer.z_index = 1
+		_flora_layer.configure(w, h, raw, offset, pal, hero, blocked, water_rects, room)
+		add_child(_flora_layer)
+	else:
+		_flora_layer = FloraLayer.new()
+		_flora_layer.name = "EdgeFloraAndTrim"
+		_flora_layer.z_index = 1
+		_flora_layer.configure(w, h, raw, offset, pal, hero, blocked, water_rects, dark_pockets, tendril_rects)
+		add_child(_flora_layer)
 
 	_neon_layer = NeonRimLayer.new()
 	_neon_layer.name = "NeonRimAndFireflies"

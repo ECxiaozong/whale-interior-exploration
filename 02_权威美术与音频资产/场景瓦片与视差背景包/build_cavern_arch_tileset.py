@@ -745,7 +745,8 @@ def draw_midground_panel(sheet: Image.Image):
 
 
 def main():
-    sheet = Image.new("RGBA", (320, 160), (0, 0, 0, 0))
+    from act5_mirror_moon_tiles import draw_act5_mirror_moon_band
+    sheet = Image.new("RGBA", (320, 320), (0, 0, 0, 0))
     # Panel 0 (0..9, 0..4): 有机粗骨岩 47-tile + (7..9, 4) 3 块无缝内岩变体
     for idx, mask in enumerate(SHAPES):
         gx, gy = PLACES[idx]
@@ -764,6 +765,7 @@ def main():
 
     draw_wood_and_platforms(sheet)
     draw_midground_panel(sheet)
+    draw_act5_mirror_moon_band(sheet, carve_47_tile, SHAPES, PLACES)
 
     # 铁律：所有 alpha==0 透明像素的 RGB 必须清零，通过 validate_tiles_pack.py hidden RGB 检查
     px = sheet.load()

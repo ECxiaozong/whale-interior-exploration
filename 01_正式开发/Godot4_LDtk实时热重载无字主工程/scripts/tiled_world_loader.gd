@@ -134,7 +134,7 @@ static func material_ids(doc: Dictionary) -> Dictionary:
 			return {}
 		var props := properties(tile.get("properties"))
 		if props.has("arch_tile"):
-			if not integer(props["arch_tile"]) or props["arch_tile"] < 0 or props["arch_tile"] >= 200:
+			if not integer(props["arch_tile"]) or props["arch_tile"] < 0 or props["arch_tile"] >= 800:
 				return {}
 			kinds["Arch"][int(tile.id)] = int(props["arch_tile"]) + 1
 		for layer in ["Terrain", "Fluids"]:

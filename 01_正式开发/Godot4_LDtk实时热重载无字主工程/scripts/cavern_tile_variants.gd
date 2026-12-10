@@ -30,7 +30,7 @@ static func ensure_indexed() -> TileSet:
 	var src := TileSetAtlasSource.new()
 	src.texture = SHEET
 	src.texture_region_size = Vector2i(16, 16)
-	for y in 10:
+	for y in maxi(10, _sheet_img.get_height() / 16):
 		for x in 20:
 			src.create_tile(Vector2i(x, y))
 	ts.add_source(src, 0)
@@ -86,13 +86,13 @@ static func style_of(arch_id: int) -> int:
 		return 0
 	var tid := arch_id - 1
 	var gx := tid % 20
-	var gy := tid / 20
+	var gy := (tid / 20) % 10
 	if gy < 5 and gx < 10:
-		return 1 # 有机粗骨岩
+		return 1 # 有机粗骨岩 / 第五幕墨玉冥岩
 	if gy < 5 and gx >= 10:
-		return 2 # 古神白石砖
+		return 2 # 古神白石砖 / 第五幕水月青白玉砖
 	if gy == 5 and gx < 10:
-		return 3 # 沉船木铁实梁 / 浮雕门楣
+		return 3 # 沉船木铁实梁 / 第五幕朱砂古亭梁与门楣
 	if gy == 6 and gx < 10:
 		return 10 # 异质单向台
 	return 20
@@ -112,6 +112,8 @@ static func terrain_arch_coord(grid: PackedInt32Array, arch_csv: PackedInt32Arra
 	var tid := arch_id - 1
 	var gx := tid % 20
 	var gy := tid / 20
+	var band_off := Vector2i(0, (gy / 10) * 10)
+	var ly := gy % 10
 	var st := style_of(arch_id)
 	if st not in [1, 2]:
 		return Vector2i(gx, gy)
@@ -134,14 +136,14 @@ static func terrain_arch_coord(grid: PackedInt32Array, arch_csv: PackedInt32Arra
 	if st == 1:
 		if mask == 255:
 			var h := ((cell.x * 73) ^ (cell.y * 151)) & 3
-			return ORG_INNER[h]
-		return _org_masks.get(mask, Vector2i(1, 1))
+			return ORG_INNER[h] + band_off
+		return _org_masks.get(mask, Vector2i(1, 1)) + band_off
 	if mask == 255:
-		if gy == 4 and gx >= 17:
+		if ly == 4 and gx >= 17:
 			return Vector2i(gx, gy)
 		var th := posmod(cell.x * 37 + cell.y * 91, 7)
-		return TMP_INNER[th - 3] if th >= 4 else TMP_INNER[0]
-	return _tmp_masks.get(mask, Vector2i(11, 1))
+		return (TMP_INNER[th - 3] if th >= 4 else TMP_INNER[0]) + band_off
+	return _tmp_masks.get(mask, Vector2i(11, 1)) + band_off
 
 static func populate_visual_layer(layer: TileMapLayer, arch_csv: PackedInt32Array, flip_csv: PackedInt32Array, width: int) -> void:
 	layer.tile_set = ensure_indexed()

@@ -748,15 +748,16 @@ func apply_act_cavern_palette(act: int, local_lighting := false) -> void:
 		bone_material.set_shader_parameter("rim", palette[3])
 	terrain.modulate = surf
 	terrain.material = bone_material
+	var arch_surf := Color(0.95, 0.96, 1.0, 1.0) if _act_theme == 5 else surf
 	for extra_layer: TileMapLayer in [terrain_arch, trim_layer]:
 		if extra_layer != null:
-			extra_layer.modulate = surf
+			extra_layer.modulate = arch_surf
 	if midground != null:
-		midground.modulate = Color(surf.r * 0.72, surf.g * 0.76, surf.b * 0.80, 1.0)
+		midground.modulate = Color(0.76, 0.78, 0.88, 1.0) if _act_theme == 5 else Color(surf.r * 0.72, surf.g * 0.76, surf.b * 0.80, 1.0)
 	for body in get_children():
 		if body.is_in_group("one_way"):
 			if body.get_meta("custom_arch_plank", false):
-				body.get_node("OneWayPlank").modulate = surf
+				body.get_node("OneWayPlank").modulate = arch_surf
 				body.get_node("OneWayPlank").material = null
 			else:
 				body.get_node("OneWayPlank").material = bone_material

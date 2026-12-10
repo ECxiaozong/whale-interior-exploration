@@ -478,7 +478,7 @@ def check_tiled_world(path, required_rooms=()):
                     require(type(tile["id"]) is int and tile["id"] >= 0, f"{source}: tile id")
                     props = tiled_properties(tile)
                     if "arch_tile" in props:
-                        require(type(props["arch_tile"]) is int and 0 <= props["arch_tile"] < 200, f"{source}: arch_tile")
+                        require(type(props["arch_tile"]) is int and 0 <= props["arch_tile"] < 800, f"{source}: arch_tile")
                         kinds["Arch"].add(tile["id"])
                     for layer, key, maximum in (("Terrain", "terrain_kind", 8), ("Fluids", "fluid_kind", 6)):
                         if key in props:

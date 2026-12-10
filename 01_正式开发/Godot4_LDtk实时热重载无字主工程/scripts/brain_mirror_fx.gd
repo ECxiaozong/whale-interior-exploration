@@ -486,7 +486,13 @@ func _draw() -> void:
 			var y := axis_y - row - 1.0 if sign_y > 0.0 else axis_y + row
 			draw_rect(Rect2(0.0, y, width, 1.0), Color(SHADE_COLOR, alpha * smoothstep(0.0, feather, row + 1.0)))
 	var axis_tint := AXIS_COLOR.lerp(Color("#ffb0bc"), clampf(_blocked_flash / 0.26, 0.0, 1.0) * 0.75)
-	draw_rect(Rect2(0.0, axis_y, width, 1.0), axis_tint)
+	draw_rect(Rect2(0.0, axis_y, width, 1.0), Color(axis_tint, 0.72))
+	var t_sec := float(Time.get_ticks_msec()) * 0.001
+	for gx in range(16, int(width) - 16, 28):
+		var sw := 6.0 + roundf(sin(t_sec * 1.8 + float(gx) * 0.07) * 3.0)
+		var ox := roundf(cos(t_sec * 1.3 + float(gx) * 0.05) * 4.0)
+		draw_rect(Rect2(float(gx) + ox, axis_y, sw, 1.0), Color("#ffd6e4", 0.52))
+		draw_rect(Rect2(float(gx) - ox + 4.0, axis_y + 1.0, maxf(3.0, sw - 3.0), 1.0), Color("#9cb8ff", 0.26))
 	for pair in bridges:
 		var reflection := bridge_reflection(pair)
 		var draw_dir := -bridge_display_side(pair)

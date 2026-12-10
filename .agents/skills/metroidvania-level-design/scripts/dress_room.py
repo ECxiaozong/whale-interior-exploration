@@ -113,8 +113,45 @@ def in_rects(x: int, y: int, rects: list) -> bool:
     return any(r[0] <= x < r[0] + r[2] and r[1] <= y < r[1] + r[3] for r in rects)
 
 
-def auto_recipe(w: int, h: int, phys: list[int], anchors: dict) -> dict:
-    """当未传 recipe.json 时，按房内祭坛、门框、脆岩与跳台自动规划 70/20/10 材质分区与中景叙事区。"""
+def act5_mirror_moon_recipe(w: int, h: int, phys: list[int], anchors: dict, mirror_y: int) -> dict:
+    """第五幕·鲸脑「镜花水月」专属留白对称配方：自动搜寻上层最开阔净空悬挂 3x3 满月圆洞窗，0% 沉船木，留足呼吸感。"""
+    my = mirror_y if 4 <= mirror_y <= h - 4 else h // 2
+    # 扫描实境上层 (y=2..my-2) 最宽连续无遮挡净空区，防止满月圆窗被中庭立柱挡住！
+    check_y = max(2, my - 4)
+    best_x0, best_span, cur_x0 = w // 2 - 4, 0, None
+    for cx in range(2, w - 1):
+        open_col = (cx < w - 2) and all(phys[ry * w + cx] == 0 for ry in range(max(1, check_y - 1), min(h - 1, check_y + 2)))
+        if open_col:
+            if cur_x0 is None:
+                cur_x0 = cx
+        elif cur_x0 is not None:
+            if cx - cur_x0 > best_span:
+                best_x0, best_span = cur_x0, cx - cur_x0
+            cur_x0 = None
+    mw_w = min(9, max(7, best_span - 1)) if best_span >= 6 else 9
+    mw_x = (best_x0 + (best_span - mw_w) // 2) if best_span >= 6 else (w // 2 - 4)
+    mw_y = max(2, my - 6)
+
+    temple_rects = [[w // 3, max(1, my - 3), w // 3 + 2, 6]]
+    lacquer_rects = [[2, max(1, my - 2), 6, 4]]
+    mid_zones = [
+        {"rect": [3, max(2, my - 3), w - 6, 3], "theme": "balustrade"},
+        {"rect": [3, min(h - 5, my + 3), w - 6, 3], "theme": "balustrade"},
+        {"rect": [mw_x, mw_y, mw_w, 5], "theme": "moon_window"},
+        {"rect": [mw_x, min(h - 6, my + 1), mw_w, 4], "theme": "rib_window"},
+    ]
+    for sx, sy in anchors["shrines"]:
+        temple_rects.append([max(0, sx - 3), max(0, sy - 3), 7, 6])
+        mid_zones.append({"rect": [max(1, sx - 3), max(1, sy - 3), 6, 4], "theme": "temple"})
+    for mx, my_m in anchors["mechs"][:2]:
+        lacquer_rects.append([max(0, mx - 2), max(0, my_m - 1), 5, 3])
+    return {"temple_rects": temple_rects, "wood_rects": lacquer_rects, "mid_zones": mid_zones}
+
+
+def auto_recipe(w: int, h: int, phys: list[int], anchors: dict, act: int = 1, mirror_y: int = -1) -> dict:
+    """当未传 recipe.json 时，按幕次与房内锚点自动规划分幕多材质与中景叙事区。"""
+    if act == 5:
+        return act5_mirror_moon_recipe(w, h, phys, anchors, mirror_y)
     temple_rects, wood_rects, mid_zones = [], [], []
     for sx, sy in anchors["shrines"]:
         temple_rects.append([max(0, sx - 5), max(0, sy - 4), min(w, 11), min(h, 8)])
@@ -143,13 +180,17 @@ def auto_recipe(w: int, h: int, phys: list[int], anchors: dict) -> dict:
 def dress_tmj(tmj_path: Path, recipe: dict | None = None) -> dict:
     doc = json.loads(tmj_path.read_text(encoding="utf-8"))
     w, h = doc["width"], doc["height"]
+    mprops = props_dict(doc)
+    act = int(mprops.get("act", 1))
+    mirror_y = int(mprops.get("mirror_y", -1))
+    row_base = 10 if act == 5 else 0
     arch_first = ensure_arch_firstgid(doc, tmj_path)
     phys = decode_physics_grid(doc, tmj_path)
     anchors = extract_anchors(doc, tmj_path)
-    cfg = recipe if recipe else auto_recipe(w, h, phys, anchors)
+    cfg = recipe if recipe else auto_recipe(w, h, phys, anchors, act=act, mirror_y=mirror_y)
 
     def agid(gx: int, gy: int) -> int:
-        return arch_first + gy * 20 + gx
+        return arch_first + (row_base + gy) * 20 + gx
 
     def is_solid(cx: int, cy: int) -> bool:
         return 0 <= cx < w and 0 <= cy < h and phys[cy * w + cx] in (1, 2, 7)
@@ -248,6 +289,25 @@ def dress_tmj(tmj_path: Path, recipe: dict | None = None) -> dict:
                         set_mid(x, y, 14 + (x & 3), 5)
                         if y - 1 >= 0 and phys[(y - 1) * w + x] == 0:
                             set_mid(x, y - 1, 4 + (x & 3), 9)
+                elif theme == "moon_window":
+                    cx0 = rx + (rw - 3) // 2
+                    cy0 = ry + max(1, (rh - 3) // 2)
+                    if cx0 <= x < cx0 + 3 and cy0 <= y < cy0 + 3:
+                        set_mid(x, y, 15 + (x - cx0), 6 + (y - cy0))
+                    elif on_l:
+                        set_mid(x, y, 16, 9)
+                    elif on_r:
+                        set_mid(x, y, 17, 9)
+                    elif on_t:
+                        set_mid(x, y, 14, 9)
+                    elif on_b:
+                        set_mid(x, y, 15, 9)
+                    elif x in (rx + 1, rx + rw - 2) and cy0 <= y < cy0 + 3:
+                        set_mid(x, y, 18 + (x & 1), 5 + ((y - cy0) % 3))
+                    elif (x + y) % 4 == 0:
+                        set_mid(x, y, 14, 7)
+                    else:
+                        set_mid(x, y, 14 + ((x * 2 + y) & 3), 5)
                 elif theme == "rib_window":
                     if on_l:
                         set_mid(x, y, 12, 9)

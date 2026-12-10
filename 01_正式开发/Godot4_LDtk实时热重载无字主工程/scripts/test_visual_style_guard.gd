@@ -117,7 +117,8 @@ func run() -> void:
 		check(not sprites.is_empty(), "A2_02 缺少 %s" % entry[1])
 		for body in sprites:
 			var art := body.get_node_or_null(entry[1]) as Sprite2D
-			check(art != null and art.material == bone_palette, "%s 须与地形共用胃袋色板" % entry[1])
+			var ok_mat := (art != null) and (art.material == null if body.get_meta("custom_arch_plank", false) else art.material == bone_palette)
+			check(ok_mat, "%s 须与地形共用胃袋色板或使用精装异质单向台贴图" % entry[1])
 	var stomach_core := grid.get_node_or_null("CavernCoreShade") as Sprite2D
 	check(stomach_core != null and stomach_core.texture.get_image().get_pixel(0, 0).to_html(false) == "040d0a",
 		"胃袋岩芯须使用同幕极暗绿")

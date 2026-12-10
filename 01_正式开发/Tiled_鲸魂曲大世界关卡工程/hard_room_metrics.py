@@ -149,10 +149,10 @@ def _check_trim_and_chains(layers: dict, phys_grid: list[int], w: int, h: int, a
         tdata = layers["前景修饰"].get("data", [])
         for idx, raw in enumerate(tdata):
             gid = int(raw) & 0x0FFFFFFF
-            if gid < arch_first or gid >= arch_first + 200:
+            if gid < arch_first or gid >= arch_first + 400:
                 continue
             tid = gid - arch_first
-            gx, gy = tid % 20, tid // 20
+            gx, gy = tid % 20, (tid // 20) % 10
             x, y = idx % w, idx // w
             if (gx, gy) in ((0, 7), (4, 7)) and not (is_solid(x, y - 1) and is_solid(x - 1, y)):
                 errors.append(f"前景修饰穿帮 ({x},{y})：左上 45° 斜切/石拱角必须同时贴紧上方与左侧实心墙")
@@ -178,9 +178,9 @@ def _check_trim_and_chains(layers: dict, phys_grid: list[int], w: int, h: int, a
         chain_cells = set()
         for idx, raw in enumerate(ldata):
             gid = int(raw) & 0x0FFFFFFF
-            if arch_first <= gid < arch_first + 200:
+            if arch_first <= gid < arch_first + 400:
                 tid = gid - arch_first
-                if (tid % 20, tid // 20) in ((6, 8), (7, 8)):
+                if (tid % 20, (tid // 20) % 10) in ((6, 8), (7, 8)):
                     chain_cells.add((idx % w, idx // w))
         for cx, cy in sorted(chain_cells):
             if (cx, cy - 1) not in chain_cells and cy > 0 and not is_solid(cx, cy - 1):
@@ -465,9 +465,9 @@ def _check_visual_richness(layers: dict, phys: list[int], arch_first: int | None
     for idx, k in enumerate(phys):
         if k == 1 and idx < len(tdata):
             gid = int(tdata[idx]) & 0x0FFFFFFF
-            if arch_first is not None and arch_first <= gid < arch_first + 200:
+            if arch_first is not None and arch_first <= gid < arch_first + 400:
                 tid = gid - arch_first
-                gx, gy = tid % 20, tid // 20
+                gx, gy = tid % 20, (tid // 20) % 10
                 st = "organic" if (gy < 5 and gx < 10) else ("temple" if (gy < 5 and gx >= 10) else "wood")
             else:
                 st = "legacy_brick"
