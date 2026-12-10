@@ -1,26 +1,195 @@
 extends "res://scripts/test_act2_shrimp_quest.gd"
 ## @playthrough_test
-## 验证第2幕深胃闭环（A2_13C -> A2_21..26 / 91..95 -> A2_93 -> A2_27/28/29 -> A2_03）真实连通、机关与防偷鸡。
+
+const JellyNiche := preload("res://scripts/jelly_phase_niche.gd")
 
 func result_name() -> String:
 	return "ACT2_DEEP_STOMACH_LOOP"
 
 func route_sections() -> Array[Callable]:
-	return [
-		wait_world_ready,
-		test_anti_cheese_a2_03_cap,
-		test_boss_descent_and_wings,
-		test_lower_loop_and_hub,
-		test_sanctuary_and_western_ascent,
-	]
+	return [locked_shortcuts, enter_deep_stomach, cross_pool, cross_switchbacks,
+		cross_ribs, climb_rebound_well, climb_shard_well, open_west_exit,
+		open_side_shortcuts, jelly_beats, test_anti_cheese_a2_03_cap, western_ascent]
 
-func wait_world_ready() -> void:
-	for _i in 240:
-		if game.current == "A1_01" and is_instance_valid(game.room):
-			break
-		await physics_frame
-	await ticks(6)
-	check(game.rooms.has("A2_27") and game.rooms.has("A2_28") and game.rooms.has("A2_29"), "正式大世界已加载新建 A2_27/28/29")
+func locked_shortcuts() -> void:
+	hero.shrimp_unlocked = true
+	# ANTI_CHEESE: 三处回程口均从背面用移动和虾炮尝试穿门。
+	game.enter("A2_27", "from_26")
+	await ticks(5)
+	await walk(64, 2, 30)
+	check(game.current == "A2_27" and hero.position.x < 62 * 16, "回环侧的闸挡住首次反走")
+	game.enter("A2_25", "lower_93")
+	await ticks(5)
+	await walk(17.5, 2, 40)
+	check(game.current == "A2_25" and game.room.by_kind.Gate[0].visible, "刺井顶口挡住反向虾跳")
+	game.enter("A2_91", "tunnel_95")
+	await ticks(5)
+	await walk(28, 0, 32)
+	check(game.current == "A2_91" and hero.position.x > 31 * 16 and game.room.by_kind.Gate[0].visible,
+		"从拼镜侧进顶道时，闸门把玩家和压板隔开")
+
+func enter_deep_stomach() -> void:
+	hero.shrimp_unlocked = true
+	game.saved_unlocked_channels["badge:pelican"] = true
+	game.enter("A2_13C", "from_A2_21")
+	await ticks(5)
+	await walk(29.5, 0, 35)
+	check(game.current == "A2_21" and hero.half_hearts == hero.health_limit, "无伤进入 A2_21")
+	await walk(38.0, 0, 48, 480)
+	check(game.current == "A2_31" and hero.half_hearts == hero.health_limit, "无伤进入 A2_31")
+	await walk(5.5, 0, 55)
+	await walk(0, 0, 28)
+	check(game.current == "A2_30" and hero.half_hearts == hero.health_limit, "无伤进入 A2_30")
+
+func cross_pool() -> void:
+	await walk(28.5, 0, 15)
+	await walk(25.0, 1, 24)
+	await walk(20.5, 2, 24)
+	await walk(16.2, 1, 24)
+	await walk(15.5, 0, 24)
+	Input.action_press(&"wr_left")
+	jump_input()
+	await ticks(16)
+	fire_input(Vector2.RIGHT)
+	await ticks(22)
+	Input.action_release(&"wr_left")
+	await ticks(20)
+	await walk(1.5, 1, 12)
+	await walk(0, 1, 25)
+	await walk(0, 1, 30)
+	check(game.current == "A2_22" and hero.half_hearts == hero.health_limit, "无伤进入 A2_22")
+
+func cross_switchbacks() -> void:
+	await walk(28.8, 0, 24)
+	await walk(27.5, 1, 24)
+	await walk(25.5, 1, 24)
+	await walk(22.5, 2, 24)
+	await walk(19.6, 0, 35)
+	await walk(15.5, 2, 30)
+	Input.action_press(&"wr_left")
+	await ticks(20)
+	fire_input(Vector2.RIGHT)
+	await ticks(32)
+	Input.action_release(&"wr_left")
+	await ticks(24)
+	await walk(0, 1, 30)
+	check(game.current == "A2_23" and hero.half_hearts == hero.health_limit, "无伤进入 A2_23")
+
+func cross_ribs() -> void:
+	await walk(0, 0, 30)
+	await walk(28.3, 1, 32)
+	Input.action_press(&"wr_left")
+	jump_input()
+	await ticks(18)
+	fire_input(Vector2.RIGHT)
+	await ticks(37)
+	Input.action_release(&"wr_left")
+	await ticks(24)
+	await walk(13.0, 2, 30)
+	await walk(8.4, 2, 20)
+	await walk(2.0, 2, 26)
+	await walk(0, 1, 32)
+	check(game.current == "A2_24" and hero.half_hearts == hero.health_limit, "无伤进入 A2_24")
+
+func climb_rebound_well() -> void:
+	await walk(21.75, 0, 24)
+	await walk(15.0, 2, 26)
+	await walk(14.5, 1, 24)
+	await walk(12.9, 0, 24)
+	Input.action_press(&"wr_left")
+	fire_input(Vector2.RIGHT)
+	await ticks(25)
+	Input.action_release(&"wr_left")
+	await ticks(35)
+	await walk(5.6, 0, 24)
+	fire_input(Vector2.DOWN)
+	await ticks(10)
+	await ticks(7)
+	fire_input(Vector2.DOWN)
+	await ticks(8)
+	await walk(6.5, 0, 32)
+	await walk(5.6, 2, 24)
+	fire_input(Vector2.DOWN)
+	await ticks(16)
+	fire_input(Vector2.DOWN)
+	check(game.current == "A2_25" and hero.half_hearts == hero.health_limit, "无伤进入 A2_25")
+	await ticks(20)
+
+func climb_shard_well() -> void:
+	await walk(9.6, 1, 24)
+	await walk(12.7, 2, 36)
+	await walk(14.5, 1, 24)
+	await walk(18.1, 2, 32)
+	await walk(17.0, 0, 24)
+	Input.action_press(&"wr_left")
+	jump_input()
+	await ticks(14)
+	fire_input(Vector2.RIGHT)
+	await ticks(27)
+	Input.action_release(&"wr_left")
+	await ticks(28)
+	await walk(3.7, 0, 24)
+	await walk(3.7, 2, 42)
+	check(game.current == "A2_26" and hero.half_hearts == hero.health_limit, "无伤进入 A2_26")
+
+func open_west_exit() -> void:
+	await walk(21.4, 1, 24)
+	await walk(17.7, 2, 24)
+	await walk(16.3, 0, 24)
+	await walk(11.4, 2, 44)
+	await walk(8.3, 1, 38)
+	await shoot(Vector2.LEFT)
+	await walk(8.45, 0, 24)
+	Input.action_press(&"wr_left")
+	jump_input()
+	await ticks(13)
+	fire_input(Vector2.LEFT)
+	await ticks(11)
+	fire_input(Vector2.LEFT)
+	await ticks(15)
+	Input.action_release(&"wr_left")
+	await ticks(32)
+	Input.action_press(&"wr_left")
+	jump_input()
+	await ticks(5)
+	fire_input(Vector2.LEFT)
+	await ticks(42)
+	Input.action_release(&"wr_left")
+	await ticks(12)
+	await walk(3.8, 0, 24)
+	await walk(0, 0, 40)
+	check(game.current == "A2_27" and hero.half_hearts == hero.health_limit, "无伤进入 A2_27")
+	check(game.saved_unlocked_channels.has("A2_26:perm_deep_west"), "双暗口内侧压板永久开启回环门")
+	await walk(64, 0, 40)
+	check(game.current == "A2_26", "开闸后从圣殿东口实走返回双暗口")
+
+func open_side_shortcuts() -> void:
+	game.enter("A2_91", "tunnel_92")
+	await ticks(5)
+	await walk(29, 0, 25, 350)
+	check(game.saved_unlocked_channels.has("A2_91:heart_roof_gate"), "从顶道内侧踩板开门")
+	await walk(32, 0, 35)
+	check(game.current == "A2_95", "开闸后从顶道进入拼镜室")
+	game.enter("A2_93", "lower_23")
+	await ticks(5)
+	await walk(9.4, 0, 18)
+	check(game.saved_unlocked_channels.has("A2_93:stomach_lower_shortcut_gate"), "从碎镜侧踩板开通刺井")
+	game.enter("A2_25", "lower_93")
+	await ticks(5)
+	await walk(17.5, 2, 35)
+	check(game.current == "A2_93", "开门后同一虾跳可以通过刺井回程口")
+
+func jelly_beats() -> void:
+	for pair in [["A2_92", "from_21"], ["A2_94", "from_93"]]:
+		game.enter(pair[0], pair[1])
+		await ticks(5)
+		var niche = game.room.get_children().filter(func(node): return node is JellyNiche)
+		if not check(niche.size() == 1, "%s 的水母节奏机关已加载" % pair[0]):
+			return
+		var phase: int = niche[0].active
+		await ticks(120)
+		check(niche[0].active == 1 - phase and niche[0].banks.size() >= 2,
+			"%s 的水母两秒换相，驱动同频道踏板" % pair[0])
 
 func test_anti_cheese_a2_03_cap() -> void:
 	game.enter("A2_03", "from_next", false)
@@ -40,75 +209,9 @@ func test_anti_cheese_a2_03_cap() -> void:
 	await ticks(48)
 	check(game.current == "A2_29", "获虾炮向下击碎 A2_03 脆岩盖可直接落入 A2_29")
 
-func test_boss_descent_and_wings() -> void:
-	game.enter("A2_13C", "from_A2_21", false)
-	await ticks(10)
-	await walk(29.4, 0, 36)
-	check(game.current == "A2_21", "Boss 房 A2_13C 底部出口落入逻辑起点 A2_21")
-	game.enter("A2_21", "from_95", false)
+func western_ascent() -> void:
+	game.enter("A2_27", "from_26")
 	await ticks(8)
-	await walk(0.2, 0, 24)
-	check(game.current == "A2_95" and game.room.by_kind.SpecialOrange.size() == 1, "A2_21 西口连通心形拼镜圣殿 A2_95（含奇异橘子 #3）")
-	await walk(31.2, 0, 24)
-	check(game.current == "A2_21", "A2_95 东口回连 A2_21")
-	game.enter("A2_21", "from_22", false)
-	await ticks(8)
-	await walk(7.5, 0, 12)
-	Input.action_press(&"wr_down")
-	jump_input()
-	await ticks(28)
-	Input.action_release(&"wr_down")
-	check(game.current == "A2_22", "A2_21 底口直落 A2_22")
-	game.enter("A2_22", "from_91", false)
-	await ticks(8)
-	await walk(31.2, 0, 24)
-	check(game.current == "A2_91" and game.room.by_kind.ToggleSwitch.size() >= 1 and game.room.by_kind.ElectricJelly.size() >= 1, "A2_22 东口连通 A2_91 黄红换相室")
-	await walk(0.2, 0, 24)
-	check(game.current == "A2_22", "A2_91 西口回连 A2_22")
-	game.enter("A2_22", "from_92", false)
-	await ticks(8)
-	await walk(0.2, 0, 24)
-	check(game.current == "A2_92", "A2_22 西口连通 A2_92 蓝紫顶井")
-	game.enter("A2_22", "from_23", false)
-	await ticks(8)
-	await walk(15.5, 0, 8)
-	Input.action_press(&"wr_down")
-	jump_input()
-	await ticks(36)
-	Input.action_release(&"wr_down")
-	check(game.current == "A2_23", "A2_22 底口直落 A2_23")
-
-func test_lower_loop_and_hub() -> void:
-	game.enter("A2_23", "from_24", false)
-	await ticks(8)
-	await walk(0.2, 0, 24)
-	check(game.current == "A2_24", "A2_23 西口连通 A2_24")
-	game.enter("A2_24", "from_25", false)
-	await ticks(8)
-	await walk(0.2, 0, 24)
-	check(game.current == "A2_25", "A2_24 西口连通 A2_25")
-	game.enter("A2_25", "from_26", false)
-	await ticks(8)
-	await walk(7.5, 2, 36)
-	check(game.current == "A2_26", "A2_25 顶口回升连通逻辑终点枢纽 A2_26")
-	game.enter("A2_26", "from_93", false)
-	await ticks(8)
-	await walk(0.2, 0, 24)
-	check(game.current == "A2_93", "A2_26 西口连通 A2_93 左暗室")
-	# ANTI_CHEESE: 未踩 A2_93 压板前，A2_94 顶井回程闸门保持锁闭
-	game.enter("A2_94", "from_25", false)
-	await ticks(16)
-	var ret_gate: Node2D = game.room.by_kind.Gate[0]
-	check(is_instance_valid(ret_gate) and ret_gate.visible, "未踩 A2_93 压板前 A2_94 顶井回程闸门不可开启")
-	check(game.room.by_kind.ElectricJelly.size() >= 1 and game.room.by_kind.ToggleBlock.size() == 4, "A2_94 电水母蓝紫相位室正常加载")
-	await walk(31.2, 0, 24)
-	check(game.current == "A2_25", "A2_94 东口回连 A2_25")
-
-func test_sanctuary_and_western_ascent() -> void:
-	game.enter("A2_93", "from_27", false)
-	await ticks(8)
-	await walk(0.2, 0, 24)
-	check(game.current == "A2_27", "A2_93 西口接入新建深胃蓝泪圣殿 A2_27")
 	await walk(23.5, 0, 12, 500)
 	await walk(20.5, 1, 24, 260)
 	check(hero.try_interact_altar(), "抵达并交互 A2_27 深胃古神祭坛")

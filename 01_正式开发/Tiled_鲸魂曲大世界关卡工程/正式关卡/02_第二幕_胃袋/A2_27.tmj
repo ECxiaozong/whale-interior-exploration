@@ -4671,7 +4671,7 @@
         {
           "height": 48,
           "id": 1,
-          "name": "通往 A2_93",
+          "name": "通往 A2_26",
           "properties": [
             {
               "name": "direction",
@@ -4681,12 +4681,17 @@
             {
               "name": "target_room",
               "type": "string",
-              "value": "A2_93"
+              "value": "A2_26"
             },
             {
               "name": "target_spawn",
               "type": "string",
               "value": "from_27"
+            },
+            {
+              "name": "blocked_by_gate_id",
+              "type": "int",
+              "value": 19
             }
           ],
           "rotation": 0,
@@ -4699,12 +4704,12 @@
         {
           "height": 16,
           "id": 2,
-          "name": "来自 A2_93",
+          "name": "来自 A2_26",
           "properties": [
             {
               "name": "spawn_id",
               "type": "string",
-              "value": "from_93"
+              "value": "from_26"
             }
           ],
           "rotation": 0,
@@ -5026,6 +5031,34 @@
           "width": 44,
           "x": 712,
           "y": 149
+        },
+        {
+          "id": 19,
+          "type": "Gate",
+          "name": "西侧回环门 · 从双暗口解锁",
+          "x": 992,
+          "y": 160,
+          "width": 16,
+          "height": 48,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "deep_west_return"
+            },
+            {
+              "name": "requires_plates",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "unlock_key",
+              "type": "string",
+              "value": "A2_26:perm_deep_west"
+            }
+          ]
         }
       ],
       "opacity": 1,
@@ -5036,7 +5069,7 @@
     }
   ],
   "nextlayerid": 13,
-  "nextobjectid": 19,
+  "nextobjectid": 20,
   "orientation": "orthogonal",
   "properties": [
     {
