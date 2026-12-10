@@ -1419,6 +1419,28 @@
           "value": 64.0
         }
       ]
+    },
+    {
+      "id": 96,
+      "name": "Act5Downwind",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 97,
+      "name": "向下风（第五幕专用）",
+      "type": "class",
+      "color": "#94cfc4",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
     }
   ]
 }

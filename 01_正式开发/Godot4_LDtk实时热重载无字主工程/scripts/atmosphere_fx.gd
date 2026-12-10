@@ -192,7 +192,8 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 			var lit: bool = candle.get_meta("lit", false)
 			var c_energy := (0.0 if lit else 0.24) if dark_room else (0.72 if lit else 0.24)
 			var c_scale := (0.80) if dark_room else (2.20 if lit else 0.95)
-			var lt := _spawn_light(candle.position + Vector2(0, -6), Color("#cc7eff"), c_energy, c_scale)
+			var flame_offset := Vector2(0, 6) if candle.get_meta("mirror_inverted", false) else Vector2(0, -6)
+			var lt := _spawn_light(candle.position + flame_offset, Color("#cc7eff"), c_energy, c_scale)
 			if lt != null:
 				_prop_lights.append({"node": candle, "light": lt, "base": 0.72, "phase": candle.position.x * 0.05, "candle": true})
 	for decor in by_kind.get("DecorProp", []):

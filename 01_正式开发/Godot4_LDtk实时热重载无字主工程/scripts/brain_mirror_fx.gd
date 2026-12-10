@@ -12,6 +12,7 @@ const SHADE_ALPHA := 0.48
 const BRIGHT_COLOR := Color(0.14, 0.13, 0.28, 1.0)
 const SOLID_KINDS := ["Gate", "KeyDoor", "ToggleBlock", "ShyGate", "HeavyAnchor", "LoosePlug", "AcidRaft", "Act2Platform", "Act2PhaseBlock"]
 const PICKUP_OR_HAZARD_KINDS := ["Orange", "SpecialOrange", "ElectricJelly", "RollingUrchin", "AeroBubble"]
+const INVERTED_PROP_KINDS := ["Altar", "Orange", "SpecialOrange", "Plate", "PurpleCandle", "ToggleSwitch", "KeyChest", "Spirit"]
 
 class BrightVeil extends Node2D:
 	var owner_mirror: Node2D
@@ -157,8 +158,78 @@ func setup(owner_room: Node2D, hero: CharacterBody2D) -> void:
 		bridges.append(pair)
 	for box in room.by_kind.get("Crate", []):
 		set_crate_side(box, side_at(box.position.y))
+	_align_and_invert_lower_props()
 	# Transport riders before their own movement and floor checks.
 	process_physics_priority = -1
+
+func _align_and_invert_lower_props() -> void:
+	for kind in INVERTED_PROP_KINDS:
+		for node in room.by_kind.get(kind, []):
+			if not is_instance_valid(node) or node.position.y <= axis_y:
+				continue
+			_snap_to_ceiling(node)
+			_invert_prop(node, kind)
+
+func _snap_to_ceiling(node: Node2D) -> void:
+	var size: Vector2 = node.get_meta("size", Vector2(16.0, 16.0))
+	var max_y: float = node.position.y + size.y * 0.5 + 2.0
+	var ceiling_y := -INF
+	for wall: Rect2 in room.grid.solids:
+		if node.position.x > wall.position.x and node.position.x < wall.end.x:
+			if wall.end.y >= axis_y + 1.0 and wall.end.y <= max_y and wall.end.y > ceiling_y:
+				ceiling_y = wall.end.y
+	if ceiling_y > axis_y:
+		node.position.y = ceiling_y + size.y * 0.5
+		node.set_meta("origin", node.position)
+
+func _invert_prop(node: Node2D, kind: String) -> void:
+	node.set_meta("mirror_inverted", true)
+	match kind:
+		"Altar":
+			var art := node.get_node_or_null("Art") as Sprite2D
+			if art != null:
+				art.flip_v = true
+				art.position.y = -art.position.y
+			var marker := node.get_node_or_null("Spawn") as Marker2D
+			if marker != null:
+				var size: Vector2 = node.get_meta("size", Vector2(16.0, 16.0))
+				marker.position.y = -size.y * 0.5
+		"Orange", "SpecialOrange":
+			var art := node.get_node_or_null("Art") as Sprite2D
+			if art != null:
+				art.flip_v = true
+		"Plate":
+			var art := node.get_node_or_null("Art") as Sprite2D
+			if art != null:
+				art.flip_v = true
+				art.position.y = -art.position.y
+			var glow := node.get_node_or_null("Glow") as Node2D
+			if glow != null:
+				glow.position.y = -glow.position.y
+			var rim := node.get_node_or_null("PlateRim") as Node2D
+			if rim != null:
+				rim.scale.y = -absf(rim.scale.y)
+		"PurpleCandle":
+			var art := node.get_node_or_null("Art") as Sprite2D
+			if art != null:
+				art.flip_v = true
+			var glow := node.get_node_or_null("Glow") as Node2D
+			if glow != null:
+				glow.position.y = -glow.position.y
+		"ToggleSwitch":
+			if node is FlipLever:
+				node.queue_redraw()
+			elif node is LeverFX.Lever:
+				node.inverted = true
+				node.queue_redraw()
+		"KeyChest":
+			var art: Sprite2D = node.get("_art") as Sprite2D
+			if art != null:
+				art.flip_v = true
+		"Spirit":
+			var sprite := node.get_node_or_null("Spirit") as AnimatedSprite2D
+			if sprite != null:
+				sprite.flip_v = true
 
 func reflect(point: Vector2) -> Vector2:
 	return Vector2(point.x, 2.0 * axis_y - point.y)

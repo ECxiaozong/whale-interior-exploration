@@ -14,7 +14,7 @@ const ENTITY_CLASSES := {
 	"凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
 	"交替开关": "ToggleSwitch", "鲸脑翻面拉杆": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
 	"鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
-	"滚动海胆": "RollingUrchin", "海胆（05适用）": "Act5WindUrchin", "海胆(05适用)": "Act5WindUrchin",
+	"向下风（第五幕专用）": "Act5Downwind", "滚动海胆": "RollingUrchin", "海胆（05适用）": "Act5WindUrchin", "海胆(05适用)": "Act5WindUrchin",
 	"暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
 	"设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
 	"钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor",

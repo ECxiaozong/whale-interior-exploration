@@ -22,6 +22,7 @@ const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
 const WeightLink := preload("res://scripts/weight_link_fx.gd")
 const BrainMirror := preload("res://scripts/brain_mirror_fx.gd")
+const Act5Downwind := preload("res://scripts/act5_downwind_fx.gd")
 const WindGate := preload("res://scripts/wind_gate_fx.gd")
 const Act5WindUrchinFX := preload("res://scripts/act5_wind_urchin_fx.gd")
 const SoftCrate := preload("res://scripts/soft_crate_fx.gd")
@@ -389,6 +390,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node = Marker2D.new()
 			pos = Vector2(e.px[0],e.px[1]) + offset
 			spawns[str(f.spawn_id)] = pos
+		"Act5Downwind":
+			if int(settings.act) != 5:
+				return
+			node = Act5Downwind.new()
 		"Act2Solid":
 			node = StaticBody2D.new()
 			node.set_meta("surface", f.surface)
@@ -567,6 +572,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		grid.acid_bounds.append(Rect2(pos - size * 0.5, size))
 	Act2FX.attach(node, kind, f, size, pos, e.iid, precise_wall_texture if settings.get("textured_solid_art", settings.get("precise_geometry_art", false)) else null)
 	add_child(node)
+	if kind == "Act5Downwind":
+		(node as Act5Downwind).configure(size)
 	if kind == "ShrimpDropPlatform":
 		(node as ShrimpDrop).configure(size, float(f.drop_px))
 	if PROP_KIND.has(kind):

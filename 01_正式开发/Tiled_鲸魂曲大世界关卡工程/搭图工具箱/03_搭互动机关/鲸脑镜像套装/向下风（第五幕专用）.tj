@@ -1,0 +1,10 @@
+{
+  "type": "template",
+  "object": {
+    "name": "向下风（第五幕专用）",
+    "type": "Act5Downwind",
+    "class": "向下风（第五幕专用）",
+    "width": 32,
+    "height": 160
+  }
+}

@@ -5,6 +5,7 @@ const Keycaps := preload("res://scripts/pixel_keycap_fx.gd")
 
 class Lever extends Toggle.ToggleSwitchNode:
 	var latching := false
+	var inverted := false
 	var _in_range := false
 	var _key_was_down := false
 	var _hint_phase := 0.0
@@ -56,8 +57,12 @@ class Lever extends Toggle.ToggleSwitchNode:
 		var state := (2 if latching else 0) + phase
 		if not _textures.has(state):
 			_textures[state] = _make_texture(state)
+		if inverted:
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, -1.0))
 		draw_texture(_textures[state], Vector2(-8, -8))
-		_draw_interaction_hint(false)
+		if inverted:
+			draw_set_transform(Vector2.ZERO)
+		_draw_interaction_hint(inverted)
 
 	func _draw_interaction_hint(inverted: bool) -> void:
 		if not _in_range:
