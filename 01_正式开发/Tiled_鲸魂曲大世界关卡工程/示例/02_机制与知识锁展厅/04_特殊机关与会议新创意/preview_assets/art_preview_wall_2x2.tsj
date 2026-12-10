@@ -1,0 +1,6131 @@
+{
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "type": "tileset",
+  "name": "美术预览_48x48墙面2x2",
+  "tilewidth": 16,
+  "tileheight": 16,
+  "columns": 20,
+  "tilecount": 200,
+  "imagewidth": 320,
+  "imageheight": 160,
+  "image": "art_preview_48x48_wall_sheet.png",
+  "margin": 0,
+  "spacing": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "type": "硬骨墙",
+      "class": "硬骨墙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "硬骨墙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "type": "单向骨台",
+      "class": "单向骨台",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "单向骨台的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "type": "单向骨台",
+      "class": "单向骨台",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "单向骨台的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "type": "单向骨台",
+      "class": "单向骨台",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "单向骨台的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "type": "柔肉",
+      "class": "柔肉",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "柔肉的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "type": "单向骨台",
+      "class": "单向骨台",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "单向骨台的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "type": "封口门牙",
+      "class": "封口门牙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "封口门牙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "type": "封口门牙",
+      "class": "封口门牙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "封口门牙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 133,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 134,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 135,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 136,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 137,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 138,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 139,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 140,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 141,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 142,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 143,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 144,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 145,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 146,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 147,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 148,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 149,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 150,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 151,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 152,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 153,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 154,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 155,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 156,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 157,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 158,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 159,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 160,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 161,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 162,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 163,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 164,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 165,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 166,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 167,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 168,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 169,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 170,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 171,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 172,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 173,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 174,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 175,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 176,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 177,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 178,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 179,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 180,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 181,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 182,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 183,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 184,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 185,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 186,
+      "type": "脆岩",
+      "class": "脆岩",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "脆岩的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 187,
+      "type": "封口门牙",
+      "class": "封口门牙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "封口门牙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 188,
+      "type": "封口门牙",
+      "class": "封口门牙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "封口门牙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 189,
+      "type": "封口门牙",
+      "class": "封口门牙",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "封口门牙的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 190,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 191,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 192,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 193,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 194,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 195,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 196,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "黏液的自动接边图块"
+        }
+      ]
+    },
+    {
+      "id": 197,
+      "type": "黏液",
+      "class": "黏液",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "兼容旧地图的材质图块"
+        }
+      ]
+    },
+    {
+      "id": 198,
+      "type": "下沿单向骨台",
+      "class": "下沿单向骨台",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 8
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "位于格子下沿的单向骨台，可从下方跳穿，不遮挡害羞鬼视线"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "单向骨台_下"
+        }
+      ]
+    },
+    {
+      "id": 199,
+      "type": "不碎光滑硬壁",
+      "class": "不碎光滑硬壁",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 7
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "虾炮反冲五格，墙体不碎，章鱼无法吸附"
+        }
+      ]
+    }
+  ],
+  "wangsets": [
+    {
+      "name": "硬骨墙",
+      "type": "mixed",
+      "tile": 21,
+      "colors": [
+        {
+          "name": "硬骨墙",
+          "color": "#dfdcc0",
+          "probability": 1,
+          "tile": 21
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 0,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 1,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 2,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 3,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 4,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 5,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 6,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 7,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 8,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 9,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 20,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 21,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 22,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 23,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 24,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 25,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 26,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 27,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 28,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 29,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 40,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 41,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 42,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 43,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 44,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 45,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 46,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 47,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 48,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 49,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 60,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 61,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 62,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 63,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 64,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 65,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 66,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 67,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 68,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 69,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 80,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 81,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 82,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 83,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 84,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 85,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 86,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "脆岩",
+      "type": "mixed",
+      "tile": 121,
+      "colors": [
+        {
+          "name": "脆岩",
+          "color": "#89b9dc",
+          "probability": 1,
+          "tile": 121
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 100,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 101,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 102,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 103,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 104,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 105,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 106,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 107,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 108,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 109,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 120,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 121,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 122,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 123,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 124,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 125,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 126,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 127,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 128,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 129,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 140,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 141,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 142,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 143,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 144,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 145,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 146,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 147,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 148,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 149,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 160,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 161,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 162,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 163,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 164,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 165,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 166,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 167,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 168,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 169,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 180,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 181,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 182,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 183,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 184,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 185,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 186,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "柔肉",
+      "type": "mixed",
+      "tile": 31,
+      "colors": [
+        {
+          "name": "柔肉",
+          "color": "#d37987",
+          "probability": 1,
+          "tile": 31
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 10,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 11,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 12,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 13,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 14,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 15,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 16,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 17,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 18,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 19,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 30,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 31,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 32,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 33,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 34,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 35,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 36,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 37,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 38,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 39,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 50,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 51,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 52,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 53,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 54,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 55,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 56,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 57,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 58,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 59,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 70,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 71,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 72,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 73,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 74,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 75,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 76,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 77,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 78,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 79,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 90,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 91,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 92,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 93,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 94,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 95,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 96,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "黏液",
+      "type": "mixed",
+      "tile": 131,
+      "colors": [
+        {
+          "name": "黏液",
+          "color": "#8fa576",
+          "probability": 1,
+          "tile": 131
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 110,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 111,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 112,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 113,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 114,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 115,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 116,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 117,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 118,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 119,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 130,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 131,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 132,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 133,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 134,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 135,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 136,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 137,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 138,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 139,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 150,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 151,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 152,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 153,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 154,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 155,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 156,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 157,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 158,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 159,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 170,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 171,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 172,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 173,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 174,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 175,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 176,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 177,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 178,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 179,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 190,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 191,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 192,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 193,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 194,
+          "wangid": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 195,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 196,
+          "wangid": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "单向骨台",
+      "type": "mixed",
+      "tile": 87,
+      "colors": [
+        {
+          "name": "单向骨台",
+          "color": "#d1b788",
+          "probability": 1,
+          "tile": 87
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 87,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 88,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 89,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 97,
+          "wangid": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "封口门牙",
+      "type": "mixed",
+      "tile": 187,
+      "colors": [
+        {
+          "name": "封口门牙",
+          "color": "#f1baac",
+          "probability": 1,
+          "tile": 187
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 98,
+          "wangid": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 99,
+          "wangid": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "tileid": 187,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tileid": 188,
+          "wangid": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tileid": 189,
+          "wangid": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "下沿单向骨台",
+      "type": "mixed",
+      "tile": 198,
+      "colors": [
+        {
+          "name": "下沿单向骨台",
+          "color": "#d1b788",
+          "probability": 1,
+          "tile": 198
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 198,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "不碎光滑硬壁",
+      "type": "mixed",
+      "tile": 199,
+      "colors": [
+        {
+          "name": "不碎光滑硬壁",
+          "color": "#96cce0",
+          "probability": 1,
+          "tile": 199
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 199,
+          "wangid": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -35,6 +35,7 @@ const KeyChestFX := preload("res://scripts/key_chest_fx.gd")
 const GlassWallFX := preload("res://scripts/glass_wall_fx.gd")
 const PelicanBossFX := preload("res://scripts/pelican_boss_fx.gd")
 const DarkOccluderFX := preload("res://scripts/dark_occluder_fx.gd")
+const PreviewOverlayFX := preload("res://scripts/preview_overlay_fx.gd")
 const Aero := preload("res://scripts/frutiger_aero_fx.gd")
 const CavernDecor := preload("res://scripts/cavern_decor.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
@@ -375,6 +376,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	if atmosphere != null:
 		add_child(atmosphere)
 	update_act2_phases()
+	PreviewOverlayFX.attach(self, str(data.identifier))
 
 static func spike_hitbox(size: Vector2, direction: String) -> Dictionary:
 	var facing := direction.to_lower()
