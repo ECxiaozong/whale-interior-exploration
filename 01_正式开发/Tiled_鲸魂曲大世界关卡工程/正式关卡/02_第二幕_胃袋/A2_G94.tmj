@@ -1,0 +1,586 @@
+{
+  "compressionlevel": -1,
+  "height": 18,
+  "infinite": false,
+  "layers": [
+    {
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1,
+        1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1,
+        1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1,
+        1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1,
+        1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1,
+        1, 1, 0, 4, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 1, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
+        1, 1, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
+        1, 1, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 1, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
+        1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 4, 0, 0, 0, 0, 0,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+      ],
+      "height": 18,
+      "id": 1,
+      "name": "地形墙体",
+      "opacity": 1,
+      "tintcolor": "#4dff52",
+      "type": "tilelayer",
+      "visible": true,
+      "width": 32,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "data": [
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 201, 201, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 201, 201, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+      ],
+      "height": 18,
+      "id": 2,
+      "name": "流体与风道",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 32,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 3,
+      "name": "机关与实体",
+      "objects": [
+        {
+          "height": 16,
+          "id": 1,
+          "name": "蓝相",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "beat_seconds",
+              "type": "float",
+              "value": 2
+            },
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "右室蓝紫"
+            },
+            {
+              "name": "phase",
+              "type": "int",
+              "value": 0
+            }
+          ],
+          "rotation": 0,
+          "type": "ToggleBlock",
+          "visible": true,
+          "width": 48,
+          "x": 352,
+          "y": 192
+        },
+        {
+          "height": 16,
+          "id": 2,
+          "name": "紫相",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "beat_seconds",
+              "type": "float",
+              "value": 2
+            },
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "右室蓝紫"
+            },
+            {
+              "name": "phase",
+              "type": "int",
+              "value": 1
+            }
+          ],
+          "rotation": 0,
+          "type": "ToggleBlock",
+          "visible": true,
+          "width": 48,
+          "x": 304,
+          "y": 160
+        },
+        {
+          "height": 16,
+          "id": 3,
+          "name": "蓝相",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "beat_seconds",
+              "type": "float",
+              "value": 2
+            },
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "右室蓝紫"
+            },
+            {
+              "name": "phase",
+              "type": "int",
+              "value": 0
+            }
+          ],
+          "rotation": 0,
+          "type": "ToggleBlock",
+          "visible": true,
+          "width": 48,
+          "x": 224,
+          "y": 160
+        },
+        {
+          "height": 16,
+          "id": 4,
+          "name": "紫相",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "beat_seconds",
+              "type": "float",
+              "value": 2
+            },
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "右室蓝紫"
+            },
+            {
+              "name": "phase",
+              "type": "int",
+              "value": 1
+            }
+          ],
+          "rotation": 0,
+          "type": "ToggleBlock",
+          "visible": true,
+          "width": 48,
+          "x": 176,
+          "y": 128
+        },
+        {
+          "height": 16,
+          "id": 5,
+          "name": "蓝相",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "beat_seconds",
+              "type": "float",
+              "value": 2
+            },
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "右室蓝紫"
+            },
+            {
+              "name": "phase",
+              "type": "int",
+              "value": 0
+            }
+          ],
+          "rotation": 0,
+          "type": "ToggleBlock",
+          "visible": true,
+          "width": 48,
+          "x": 96,
+          "y": 112
+        },
+        {
+          "height": 16,
+          "id": 9,
+          "name": "镜片 5",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "mirror_shard",
+              "type": "int",
+              "value": 5
+            }
+          ],
+          "rotation": 0,
+          "type": "DesignNote",
+          "visible": true,
+          "width": 16,
+          "x": 56,
+          "y": 78.6666666666667
+        },
+        {
+          "height": 48,
+          "id": 10,
+          "name": "通往 A2_G93",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "direction",
+              "type": "string",
+              "value": "right"
+            },
+            {
+              "name": "target_room",
+              "type": "string",
+              "value": "A2_G93"
+            },
+            {
+              "name": "target_spawn",
+              "type": "string",
+              "value": "from_94"
+            },
+            {
+              "name": "use_authored_spawn",
+              "type": "bool",
+              "value": false
+            }
+          ],
+          "rotation": 0,
+          "type": "ExitDoor",
+          "visible": true,
+          "width": 16,
+          "x": 496,
+          "y": 192
+        },
+        {
+          "height": 16,
+          "id": 11,
+          "name": "来自 A2_93",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "spawn_id",
+              "type": "string",
+              "value": "from_93"
+            }
+          ],
+          "rotation": 0,
+          "type": "Spawn",
+          "visible": true,
+          "width": 16,
+          "x": 468.5,
+          "y": 224.5
+        },
+        {
+          "id": 13,
+          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
+          "x": 384.5,
+          "y": 239.5
+        },
+        {
+          "id": 14,
+          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
+          "x": 367,
+          "y": 239
+        },
+        {
+          "id": 16,
+          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
+          "x": 351.5,
+          "y": 240.5
+        },
+        {
+          "id": 18,
+          "template": "../../搭图工具箱/04_放伤害障碍/鱼骨刺_朝上(地刺).tj",
+          "x": 145.333333333333,
+          "y": 127.333333333333
+        },
+        {
+          "id": 19,
+          "name": "电水母 · 岩龛静伏",
+          "properties": [
+            {
+              "name": "axis",
+              "type": "string",
+              "value": "x"
+            },
+            {
+              "name": "jelly_niche_channel",
+              "type": "string",
+              "value": "右室蓝紫"
+            },
+            {
+              "name": "range_px",
+              "type": "float",
+              "value": 0
+            },
+            {
+              "name": "speed",
+              "type": "float",
+              "value": 0
+            }
+          ],
+          "template": "../../搭图工具箱/01_放灯与布光/危险光源/电水母_左右游（触碰扣血）.tj",
+          "x": 440,
+          "y": 72
+        },
+        {
+          "height": 10,
+          "id": 20,
+          "name": "左端骨缝 · 蓝相",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "jelly_phase",
+              "type": "int",
+              "value": 0
+            }
+          ],
+          "rotation": 0,
+          "type": "DesignNote",
+          "visible": true,
+          "width": 4,
+          "x": 428,
+          "y": 59
+        },
+        {
+          "height": 10,
+          "id": 21,
+          "name": "右端骨缝 · 紫相",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "jelly_phase",
+              "type": "int",
+              "value": 1
+            }
+          ],
+          "rotation": 0,
+          "type": "DesignNote",
+          "visible": true,
+          "width": 4,
+          "x": 464,
+          "y": 59
+        },
+        {
+          "height": 3,
+          "id": 22,
+          "name": "倒计时灯 1",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "countdown_index",
+              "type": "int",
+              "value": 0
+            }
+          ],
+          "rotation": 0,
+          "type": "DesignNote",
+          "visible": true,
+          "width": 4,
+          "x": 434,
+          "y": 76
+        },
+        {
+          "height": 3,
+          "id": 23,
+          "name": "倒计时灯 2",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "countdown_index",
+              "type": "int",
+              "value": 1
+            }
+          ],
+          "rotation": 0,
+          "type": "DesignNote",
+          "visible": true,
+          "width": 4,
+          "x": 442,
+          "y": 76
+        },
+        {
+          "height": 3,
+          "id": 24,
+          "name": "倒计时灯 3",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "countdown_index",
+              "type": "int",
+              "value": 2
+            }
+          ],
+          "rotation": 0,
+          "type": "DesignNote",
+          "visible": true,
+          "width": 4,
+          "x": 450,
+          "y": 76
+        },
+        {
+          "height": 3,
+          "id": 25,
+          "name": "倒计时灯 4",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "countdown_index",
+              "type": "int",
+              "value": 3
+            }
+          ],
+          "rotation": 0,
+          "type": "DesignNote",
+          "visible": true,
+          "width": 4,
+          "x": 458,
+          "y": 76
+        },
+        {
+          "gid": 605,
+          "height": 21,
+          "id": 26,
+          "name": "回血红橘子",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "orange_id",
+              "type": "string",
+              "value": "gelsey_a2_94_orange_26"
+            }
+          ],
+          "rotation": 0,
+          "type": "Orange",
+          "visible": true,
+          "width": 16,
+          "x": 43,
+          "y": 223.333333333333
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "nextlayerid": 4,
+  "nextobjectid": 27,
+  "orientation": "orthogonal",
+  "properties": [
+    {
+      "name": "act",
+      "type": "int",
+      "value": 2
+    },
+    {
+      "name": "bgm_track",
+      "type": "string",
+      "value": "act2_stomach"
+    },
+    {
+      "name": "camera_mode",
+      "type": "string",
+      "value": "lock"
+    },
+    {
+      "name": "entry_checkpoint",
+      "type": "bool",
+      "value": true
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "value": "A2_G94"
+    },
+    {
+      "name": "mirror_y",
+      "type": "int",
+      "value": -1
+    },
+    {
+      "name": "numbered_stomach",
+      "type": "bool",
+      "value": true
+    },
+    {
+      "name": "shader_id",
+      "type": "int",
+      "value": 2
+    },
+    {
+      "name": "showcase_title",
+      "type": "string",
+      "value": "6右侧隐藏房间.png · 右相位室"
+    },
+    {
+      "name": "mirror_shard_room",
+      "type": "string",
+      "value": "A2_G95"
+    }
+  ],
+  "renderorder": "right-down",
+  "tiledversion": "1.12.2",
+  "tileheight": 16,
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../../tilesets/墙面2x2材质.tsj"
+    },
+    {
+      "firstgid": 201,
+      "source": "../../tilesets/流体与风道.tsj"
+    },
+    {
+      "firstgid": 211,
+      "source": "../../tilesets/机关道具.tsj"
+    },
+    {
+      "firstgid": 275,
+      "source": "../../tilesets/主角与形态参考.tsj"
+    },
+    {
+      "firstgid": 278,
+      "source": "../../tilesets/NPC与Boss精灵.tsj"
+    },
+    {
+      "firstgid": 291,
+      "source": "../../tilesets/主角像素帧.tsj"
+    },
+    {
+      "firstgid": 335,
+      "source": "../../tilesets/NPC与Boss图集.tsj"
+    },
+    {
+      "firstgid": 431,
+      "source": "../../tilesets/特效与UI图标.tsj"
+    },
+    {
+      "firstgid": 501,
+      "source": "../../tilesets/常用机关.tsj"
+    }
+  ],
+  "tilewidth": 16,
+  "type": "map",
+  "version": "1.11",
+  "width": 32
+}

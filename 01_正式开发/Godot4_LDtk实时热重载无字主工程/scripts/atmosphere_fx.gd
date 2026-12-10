@@ -5,6 +5,8 @@ const MIST_SHADER := preload("res://scripts/atmos_mist.gdshader")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const NeonRim := preload("res://scripts/cavern_neon_rim.gd")
 const MAX_LIGHTS := 16
+const DARK_BACKDROP := Color(0.28, 0.34, 0.40, 1.0)
+const TWILIGHT_BACKDROP := Color(0.56, 0.62, 0.68, 1.0)
 const POCKET_AMBIENT_TINT := Color(0.035, 0.075, 0.14)
 const STOMACH_LURE_LIGHT := Color("#7dff8e")
 
@@ -45,12 +47,17 @@ const ACT_HERO_LIGHT := {
 }
 
 static var _light_tex: ImageTexture = null
+static var _flat_fill_tex: ImageTexture
 static var _shaft_tex: ImageTexture = null
 
 var _room: Node2D
 var _hero: Node2D
 var _act := 1
 var _dark_room := false
+var _dark_candles: Array[Node2D] = []
+var _candle_clear_fill: PointLight2D
+var _candles_initialized := false
+var _all_candles_lit_progress := 0.0
 var _ambient: CanvasModulate = null
 var _hall_light: PointLight2D
 var _pockets: Array = []
@@ -78,6 +85,13 @@ static func light_texture() -> ImageTexture:
 			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, clampf(stepped, 0.0, 1.0)))
 	_light_tex = ImageTexture.create_from_image(img)
 	return _light_tex
+
+static func _flat_fill_texture() -> ImageTexture:
+	if _flat_fill_tex == null:
+		var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+		img.fill(Color.WHITE)
+		_flat_fill_tex = ImageTexture.create_from_image(img)
+	return _flat_fill_tex
 
 static func shaft_texture() -> ImageTexture:
 	if _shaft_tex != null:
@@ -126,9 +140,23 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	if dark_room:
 		# 暗室保留 ldtk_room 既有的极暗 dark_canvas 与 0.55s 虾光闪亮逻辑，同时压暗背景并激活随身微光与移动点光源。
 		if "backdrop" in room and is_instance_valid(room.backdrop):
-			room.backdrop.modulate = Color(0.28, 0.34, 0.40, 1.0)
+			room.backdrop.modulate = DARK_BACKDROP
+		for candle in room.by_kind.get("PurpleCandle", []):
+			if not bool(candle.get_meta("fields", {}).get("indicator_only", false)):
+				_dark_candles.append(candle)
+		var multi_candle_room := _dark_candles.size() >= 2
 		_hero_light = _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.32, 0.68)
-		_setup_pocket_lights()
+		_setup_pocket_lights(1 if multi_candle_room else 0)
+		if multi_candle_room:
+			var tint: Color = ACT_AMBIENT[_act].lerp(Color("#b698ff"), 0.28) * 0.54
+			_candle_clear_fill = _spawn_light(bounds * 0.5, tint, 0.0, 1.0)
+			_candle_clear_fill.name = "CandleClearFillLight"
+			_candle_clear_fill.enabled = false
+			if _pockets.is_empty():
+				_candle_clear_fill.texture = _flat_fill_texture()
+				_candle_clear_fill.scale = (bounds + Vector2(96, 96)) / 4.0
+			else:
+				_apply_hall_mask(_candle_clear_fill, bounds, true)
 	else:
 		var preset_name := ""
 		if "settings" in room and room.settings is Dictionary:
@@ -250,6 +278,14 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 		_spawn_shaft(Vector2(span.x, span.top), float(span.h), ACT_SHAFT[_act], 0.19 if _act in [1, 3, 6] else 0.14, float(i) * 1.9)
 
 func _setup_hall_light(bounds: Vector2, tint: Color) -> void:
+	_ambient.color = tint * POCKET_AMBIENT_TINT
+	var fill_tint := tint - _ambient.color
+	fill_tint.a = 1.0
+	_hall_light = _spawn_light(bounds * 0.5, fill_tint, 1.0, 1.0)
+	_hall_light.name = "HallFillLight"
+	_apply_hall_mask(_hall_light, bounds)
+
+func _apply_hall_mask(light: PointLight2D, bounds: Vector2, exclude_pocket_interior := false) -> void:
 	# 房间静态补光纹理每 4 个世界像素采样一次。只在暗室附近改写纹理。
 	const STEP := 4
 	var size := Vector2i((bounds / STEP).ceil())
@@ -271,14 +307,14 @@ func _setup_hall_light(bounds: Vector2, tint: Color) -> void:
 				# 石壁哪一面朝向有光的洞腔，由两侧空气格的距离决定。
 				var hall := smoothstep(-8.0, 18.0, to_chamber - sqrt(nearest_sq))
 				hall = maxf(hall, smoothstep(36.0, 64.0, to_chamber))
+				if exclude_pocket_interior:
+					# Keep the inner edge transparent even between linearly filtered samples.
+					hall *= smoothstep(float(STEP), 12.0, to_chamber)
 				img.set_pixel(x, y, Color(1, 1, 1, minf(img.get_pixel(x, y).a, hall)))
-	_ambient.color = tint * POCKET_AMBIENT_TINT
-	var fill_tint := tint - _ambient.color
-	fill_tint.a = 1.0
-	_hall_light = _spawn_light(Vector2(size) * STEP * 0.5, fill_tint, 1.0, STEP)
-	_hall_light.name = "HallFillLight"
-	_hall_light.texture = ImageTexture.create_from_image(img)
-	_hall_light.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	light.position = Vector2(size) * STEP * 0.5
+	light.texture_scale = STEP
+	light.texture = ImageTexture.create_from_image(img)
+	light.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 func _lit_air_near(area: Rect2) -> Array[Rect2]:
 	var cells: Array[Rect2] = []
@@ -299,8 +335,10 @@ func _lit_air_near(area: Rect2) -> Array[Rect2]:
 			cells.append(cell)
 	return cells
 
-func _setup_pocket_lights() -> void:
+func _setup_pocket_lights(reserved_lights := 0) -> void:
 	for pocket in _pockets:
+		if _light_count >= MAX_LIGHTS - reserved_lights:
+			break
 		var light := _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.0, 1.0, pocket)
 		if light != null:
 			light.name = "PocketRevealLight"
@@ -357,8 +395,38 @@ func pulse_muzzle(world_pos: Vector2) -> void:
 	_muzzle_light.energy = 1.35
 	_muzzle_left = 0.15
 
+func _all_dark_candles_lit() -> bool:
+	for candle in _dark_candles:
+		if not is_instance_valid(candle) or not bool(candle.get_meta("lit", false)):
+			return false
+	return not _dark_candles.is_empty()
+
+func _update_candle_fill(dt: float) -> float:
+	if _candle_clear_fill == null:
+		return 0.0
+	var progress := 0.0
+	if _all_dark_candles_lit():
+		progress = minf(1.0, _all_candles_lit_progress + dt / 0.85) if _candles_initialized else 1.0
+	_candles_initialized = true
+	if progress == _all_candles_lit_progress:
+		return _candle_clear_fill.energy
+	_all_candles_lit_progress = progress
+	var eased := 1.0 - pow(1.0 - progress, 3.0)
+	_candle_clear_fill.enabled = eased > 0.001
+	_candle_clear_fill.energy = eased
+	if is_instance_valid(_room.backdrop):
+		_room.backdrop.modulate = DARK_BACKDROP.lerp(TWILIGHT_BACKDROP, eased)
+	for candle in _dark_candles:
+		if is_instance_valid(candle) and candle.get_meta("lit", false):
+			var halo := candle.get_node_or_null("CandleLight") as PointLight2D
+			if halo != null:
+				halo.energy = lerpf(1.0, 1.24, eased)
+				halo.scale = Vector2.ONE * lerpf(1.0, 1.38, eased)
+	return eased
+
 func _process(dt: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
+	var candle_glow := _update_candle_fill(dt)
 	var pocket_focus := 0.0
 	var hero_focus := 0.0
 	if _hall_light != null:
@@ -370,9 +438,8 @@ func _process(dt: float) -> void:
 		var center: Vector2 = _hero.body_rect().get_center() if _hero.has_method("body_rect") else _hero.position + Vector2(0, -8)
 		_hero_light.position = center
 		if _dark_room:
-			# 暗室里仅保留贴身 1 格微光，让玩家看得清自己的小河马落脚位置而不破坏漆黑氛围。
-			_hero_light.texture_scale = 0.68
-			_hero_light.energy = 0.34 + 0.03 * sin(t * 2.1)
+			_hero_light.texture_scale = lerpf(0.68, 0.92, candle_glow)
+			_hero_light.energy = lerpf(0.34, 0.44, candle_glow) + 0.03 * sin(t * 2.1)
 		else:
 			_hero_light.texture_scale = lerpf(1.05, 1.32, hero_focus)
 			_hero_light.energy = lerpf(0.38, 0.56, hero_focus) + 0.03 * sin(t * 2.1)

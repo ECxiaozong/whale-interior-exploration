@@ -3,6 +3,7 @@ const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Room := preload("res://scripts/ldtk_room.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
 const Picker := preload("res://scripts/dev_level_picker.gd")
+const RoomTransitionFX := preload("res://scripts/room_transition_fx.gd")
 const Minimap := preload("res://scripts/wordless_minimap.gd")
 const PauseMenu := preload("res://scripts/pause_menu_fx.gd")
 const MirrorBridgeOverlay := preload("res://scripts/mirror_bridge_fx.gd")
@@ -104,6 +105,7 @@ var picker: CanvasLayer
 var minimap: Minimap
 var pause_menu: CanvasLayer
 var telemetry: Node
+var transition_fx: RoomTransitionFX
 var _mirror_overlay: Node2D
 @onready var source: SubViewport = $Source
 @onready var picture: TextureRect = $Picture
@@ -138,6 +140,10 @@ func _ready() -> void:
 	_mirror_overlay.setup(self)
 	add_child(_mirror_overlay)
 	move_child(_mirror_overlay, hud.get_index())
+	transition_fx = RoomTransitionFX.new()
+	add_child(transition_fx)
+	move_child(transition_fx, hud.get_index())
+	transition_fx.setup(picture)
 	_setup_crt_post()
 	_pan_viewfinder = PanViewfinder.new()
 	_pan_viewfinder.name = "CameraPanViewfinder"
@@ -193,6 +199,13 @@ func mouse_aim_vector(origin_world: Vector2) -> Vector2:
 	var world_mouse := source.get_canvas_transform().affine_inverse() * vp_pos
 	return world_mouse - origin_world
 
+func _cli_start_room() -> String:
+	for arg in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+		if arg.begins_with("--start-room="):
+			return arg.trim_prefix("--start-room=").strip_edges()
+	return ""
+
+
 func _load_world(snapshot: Dictionary) -> void:
 	var live := room != null
 	rooms = snapshot.duplicate()
@@ -207,7 +220,11 @@ func _load_world(snapshot: Dictionary) -> void:
 			level = {"worldX": next_x, "worldY": 0}.merged(level, true)
 			rooms[id] = level
 		next_x = maxi(next_x, int(level.worldX) + int(level.pxWid))
-	_first_room = "R01" if rooms.has("R01") else str(sorted_ids[0])
+	var cli_room := _cli_start_room()
+	if not cli_room.is_empty() and rooms.has(cli_room):
+		_first_room = cli_room
+	else:
+		_first_room = "R01" if rooms.has("R01") else str(sorted_ids[0])
 	var world_path := SaveStore.normalize_world(watcher.path)
 	var new_world := _world_path != world_path
 	if new_world:
@@ -216,7 +233,7 @@ func _load_world(snapshot: Dictionary) -> void:
 		_reset_progress()
 		if save_enabled:
 			_restore_checkpoint(SaveStore.read_save(_world_path, override_path))
-	var resume := new_world and rooms.has(checkpoint_room)
+	var resume := new_world and rooms.has(checkpoint_room) and (cli_room.is_empty() or not rooms.has(cli_room))
 	var next := current if rooms.has(current) else _first_room
 	enter(checkpoint_room if resume else next, entry, live and next == current,
 		Vector2.ZERO, Vector2.ZERO, resume)
@@ -232,6 +249,8 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		if room != null:
 			room.exiting = false
 		return
+	transition_fx.finish()
+	var slide := room != null and transition_fx.capture(source, direction)
 	var feet: Vector2 = player.position
 	var puff: bool = player.inflated
 	var hull: Vector2 = player.body_rect().size
@@ -288,8 +307,16 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		# The same moving body crosses the seam. Room contacts and the local safe floor change.
 		player.position = room.doorway_spawn(spawn_id, previous_id, direction, offset, hull)
 		player.sync_spawn_gravity(player.position)
-		if direction == Vector2.UP:
-			player.velocity.y = minf(player.velocity.y, -240.0)
+		if direction.x != 0.0:
+			room.arrival_velocity_x = player.velocity.x
+		elif direction == Vector2.UP:
+			# Preserve faster ascents and give a spent jump enough lift to clear the receiving sill.
+			var gravity: float = player.cfg.movement.gravity
+			if player._shrimp_rising:
+				gravity *= float(player.cfg.shrimp.recoil_gravity_mult)
+			var rise := room.shaft_rise_tiles(player.position, hull, spawn_id)
+			var launch: float = player._launch_speed_g(rise, gravity, get_physics_process_delta_time())
+			player.velocity.y = minf(player.velocity.y, -launch * player.tile)
 		elif direction == Vector2.DOWN:
 			player.velocity.y = minf(player.velocity.y, 260.0)
 		player.reset_physics_interpolation()
@@ -320,6 +347,8 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	if picker != null:
 		picker.update_room_tag()
 	mount_shader(_effective_shader_id())
+	if slide:
+		transition_fx.start(direction, player, room)
 	get_node("/root/AudioManager").change_music(str(room.settings.bgm_track))
 
 func _effective_shader_id() -> int:

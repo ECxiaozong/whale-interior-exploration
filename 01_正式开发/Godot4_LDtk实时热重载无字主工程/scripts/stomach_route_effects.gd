@@ -27,7 +27,7 @@ func _physics_process(dt: float) -> void:
 	for raft in room.by_kind.get("Act2Platform", []):
 		var fields: Dictionary = raft.get_meta("fields")
 		if fields.has("crumble_delay"):
-			_crumble(raft, fields, hull)
+			_crumble(raft, fields, hull, dt)
 		elif fields.has("bubble_height"):
 			var t := fposmod(elapsed + float(fields.get("phase_offset", 0.0)), float(fields.cycle_seconds)) / float(fields.cycle_seconds)
 			var origin: Vector2 = raft.get_meta("origin")
@@ -74,45 +74,67 @@ func _physics_process(dt: float) -> void:
 			if hull.intersects(Rect2(hitbox.global_position - size * 0.5, size)) and player.half_hearts > 0:
 				player._hurt(player.half_hearts, "spike")
 
-func _crumble(raft: Node, fields: Dictionary, hull: Rect2) -> void:
+func _crumble(raft: Node2D, fields: Dictionary, hull: Rect2, dt: float) -> void:
 	var extent: Vector2 = raft.get_meta("size")
 	var surface := Rect2(raft.global_position - extent * 0.5, extent)
+	var art: Sprite2D = raft.get_node("MechanismArt")
 	var started := float(raft.get_meta("crumble_started", -1.0))
 	if started < 0.0:
-		if absf(hull.end.y - surface.position.y) < 3.5 and hull.end.x > surface.position.x and hull.position.x < surface.end.x:
+		if raft.has_meta("crumble_reform_flash"):
+			var remaining := maxf(0.0, float(raft.get_meta("crumble_reform_flash")) - dt)
+			art.modulate = Color.WHITE.lerp(Color(1.30, 1.18, 0.93), remaining / 0.22)
+			if remaining <= 0.0:
+				raft.remove_meta("crumble_reform_flash")
+			else:
+				raft.set_meta("crumble_reform_flash", remaining)
+		var touches_top := absf(hull.end.y - surface.position.y) < 3.5
+		var overlaps := hull.end.x > surface.position.x and hull.position.x < surface.end.x
+		if game.player.is_on_floor() and touches_top and overlaps:
 			raft.set_meta("crumble_started", elapsed)
+			raft.remove_meta("crumble_reform_flash")
 		return
 	var age := elapsed - started
-	var delay := float(fields.crumble_delay)
-	var reset_sec := float(fields.get("reset_seconds", 1.8))
-	var solid := age < delay
-	var blocking := hull.intersects(surface.grow(3.0))
-	if not solid and age >= delay + reset_sec and not blocking:
-		raft.remove_meta("crumble_started")
-		raft.set_meta("crumble_reform_flash", 0.22)
-		solid = true
-	raft.collision_layer = 1 if solid else 0
-	raft.visible = true
-	var art: Node2D = raft.get_node_or_null("MechanismArt")
-	var ghost: CrumbleGhost = raft.get_node_or_null("CrumbleGhost")
+	var delay := maxf(float(fields.crumble_delay), 1.25)
+	if age < delay:
+		var warning_time := age - delay * 0.45
+		if warning_time < 0.0:
+			art.position = Vector2.DOWN if fmod(age, 0.24) < 0.05 else Vector2.ZERO
+			art.modulate = Color.WHITE
+		else:
+			var beat := floori(warning_time * 12)
+			art.position = Vector2.LEFT if beat % 2 == 0 else Vector2.RIGHT
+			art.modulate = Color("#ffc298") if beat % 2 == 0 else Color.WHITE
+			art.get_node("Cracks").visible = beat % 2 == 0
+			var dust_beat := beat / 3
+			if dust_beat != int(raft.get_meta("dust_beat", -1)):
+				raft.set_meta("dust_beat", dust_beat)
+				var x := roundf(extent.x * (-0.25 if dust_beat % 2 == 0 else 0.25))
+				game.room.pixel_burst(raft, Vector2(x, ceilf(extent.y * 0.5)), Color("#b9a17d"), 110.0)
+		return
+	var ghost := raft.get_node_or_null("CrumbleGhost") as CrumbleGhost
 	if ghost == null:
 		ghost = CrumbleGhost.new()
 		ghost.name = "CrumbleGhost"
 		ghost.extent = extent
 		raft.add_child(ghost)
-	if art != null:
-		art.visible = solid
-		if not raft.has_meta("crumble_started"):
-			art.position = Vector2.ZERO
-			var flash := maxf(0.0, float(raft.get_meta("crumble_reform_flash", 0.0)) - (1.0 / 60.0))
-			raft.set_meta("crumble_reform_flash", flash)
-			art.modulate = Color.WHITE.lerp(Color(1.25, 1.15, 0.92, 1.0), flash / 0.22) if flash > 0.0 else Color.WHITE
-		else:
-			art.position = Vector2(roundf(sin(age * 55.0)), 0.0)
-			art.modulate = Color(1.0, 0.72, 0.56, 0.78 + 0.22 * cos(age * 32.0))
-	ghost.visible = not solid
-	if not solid:
-		ghost.progress = clampf((age - delay) / maxf(0.05, reset_sec), 0.0, 1.0)
+	if art.visible:
+		art.get_node("Cracks").hide()
+		art.hide()
+		art.position = Vector2.ZERO
+		raft.collision_layer = 0
+		game.room.pixel_burst(raft, Vector2.ZERO, Color("#e0c9a6"), 150.0)
+	var reset_sec := maxf(0.05, float(fields.get("reset_seconds", 1.8)))
+	ghost.progress = clampf((age - delay) / reset_sec, 0.0, 1.0)
+	if ghost.progress >= 1.0 and not hull.intersects(surface.grow(3.0)):
+		raft.remove_meta("crumble_started")
+		raft.remove_meta("dust_beat")
+		raft.set_meta("crumble_reform_flash", 0.22)
+		raft.collision_layer = 1
+		art.modulate = Color(1.30, 1.18, 0.93)
+		art.show()
+		ghost.hide()
+	else:
+		ghost.show()
 		ghost.queue_redraw()
 
 class CrumbleGhost extends Node2D:

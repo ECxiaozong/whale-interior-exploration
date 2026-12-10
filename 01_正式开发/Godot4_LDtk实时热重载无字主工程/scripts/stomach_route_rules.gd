@@ -1,6 +1,5 @@
 extends "stomach_route_effects.gd"
 
-const SHARD_CHANNEL_PREFIX := "A2_95:mirror_shard_"
 const PERMANENT_SHORTCUT_GATES := {
 	"A2_91": "heart_roof_gate",
 	"A2_93": "stomach_lower_shortcut_gate",
@@ -8,8 +7,11 @@ const PERMANENT_SHORTCUT_GATES := {
 
 var decor: Array[Dictionary] = []
 
+func _shard_key(index: int) -> String:
+	return "%s:mirror_shard_%d" % [game.room.settings.get("mirror_shard_room", "A2_95"), index]
+
 func _has_shard(index: int) -> bool:
-	var key := SHARD_CHANNEL_PREFIX + str(index)
+	var key := _shard_key(index)
 	return game.saved_unlocked_channels.has(key) or game.temp_unlocked_channels.has(key)
 
 func _shard_count() -> int:
@@ -50,7 +52,7 @@ func _physics_process(dt: float) -> void:
 		var f: Dictionary = entry.fields
 		if art.mode == "shard" and art.visible:
 			if hero.body_rect().grow(2.0).has_point(art.global_position):
-				game.saved_unlocked_channels[SHARD_CHANNEL_PREFIX + str(int(f.mirror_shard))] = true
+				game.saved_unlocked_channels[_shard_key(int(f.mirror_shard))] = true
 				art.hide()
 				hero.sound("plate_press")
 		elif art.mode == "thorn":

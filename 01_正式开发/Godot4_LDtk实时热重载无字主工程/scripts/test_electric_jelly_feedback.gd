@@ -75,6 +75,12 @@ func run() -> void:
 		"contact": fixture(Vector2i(136, 152), false)
 	})
 	var player = game.player
+	var zaps: Array[String] = []
+	var audio := root.get_node("AudioManager")
+	audio.effect_played.connect(func(id: String):
+		if id == "electric_shock":
+			zaps.append(id)
+	)
 	for id in ["direct", "guarded", "near_miss", "blocked", "beyond"]:
 		game.enter(id, "start")
 		player.shrimp_unlocked = true
@@ -86,6 +92,7 @@ func run() -> void:
 		if id == "guarded":
 			player._invulnerable = 0.5
 		var hp: int = player.half_hearts
+		var before_zaps := zaps.size()
 		var shots := [0]
 		var count_shot := func(_direction, _target, _recoil): shots[0] += 1
 		player.shot_fired.connect(count_shot)
@@ -100,6 +107,16 @@ func run() -> void:
 			check(player.half_hearts == hp - 1, "direct visible shot causes half-heart feedback")
 			check(arc != null and arc.points.size() == 6, "direct hit draws a return arc")
 			check(float(jelly.get_meta("zap_left")) > 0.0, "direct hit visibly charges jelly")
+			check(game.room.has_node("JellyShockBurst") and player.has_node("HeroShockArcs"),
+				"direct hit draws jelly and hero sparks")
+			check(player._shock_left > 0.0 and player.body_sprite.offset != Vector2.ZERO,
+				"direct hit starts hero jitter")
+			check(zaps.size() == before_zaps + 1, "direct hit plays one electric zap")
+			var first_path := arc.points if arc else PackedVector2Array()
+			var first_color: Color = player.body_sprite.modulate
+			await ticks(3)
+			check(is_instance_valid(arc) and arc.points != first_path, "counter-arc changes shape")
+			check(player.body_sprite.modulate != first_color, "hero changes shock color")
 		elif id == "guarded":
 			check(arc != null and player.half_hearts == hp, "return arc may not bypass existing invulnerability")
 		else:
@@ -108,20 +125,39 @@ func run() -> void:
 				"%s may not conduct (hp=%s, before=%s)" % [id, player.half_hearts, hp])
 			if id in ["near_miss", "blocked"]:
 				check(float(jelly.get_meta("zap_left")) > 0.0, "%s preserves existing ambient disturbance" % id)
-		await ticks(25)
+		if id != "direct":
+			check(zaps.size() == before_zaps and player._shock_left == 0.0,
+				"%s does not trigger a damaging zap" % id)
+		await ticks(30)
+		check(player._shock_left == 0.0 and player.body_sprite.offset == Vector2.ZERO
+			and player.body_sprite.modulate == Color.WHITE, "%s restores hero sprite" % id)
+		check(not game.room.has_node("JellyShotCounterArc") and not game.room.has_node("JellyShockBurst")
+			and not player.has_node("HeroShockArcs"), "%s removes transient shock nodes" % id)
+		check(float(jelly.get_meta("zap_left")) <= 0.0, "%s finishes the jelly charge" % id)
 	game.enter("contact", "start")
 	player._set_health(player.health_limit)
 	player._invulnerable = 0.0
 	await ticks(16)
 	var contact_hp: int = player.half_hearts
+	var contact_zaps := zaps.size()
+	var saw_impact := false
 	Input.action_press("wr_right")
-	await ticks(22)
+	for i in 22:
+		await physics_frame
+		if not saw_impact and player.half_hearts < contact_hp:
+			saw_impact = true
+			check(player._hitstop > 0 and player._shock_left > 0.0, "body contact starts hitstop and strobe")
+			check(game.room.has_node("JellyShockBurst") and player.has_node("HeroShockArcs"),
+				"body contact creates both shock effects")
 	Input.action_release("wr_right")
 	check(player.half_hearts == contact_hp - 2, "ordinary contact still costs one whole heart")
+	check(saw_impact and zaps.size() == contact_zaps + 1, "body contact plays one electric zap")
 	game.free()
 	root.get_node("AudioManager").stop_all()
 	await create_timer(0.25, true, false, true).timeout
-	check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphans, "no orphan nodes after cleanup")
+	var orphan_delta := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) - orphans
+	print("orphan_delta=", orphan_delta)
+	check(orphan_delta == 0.0, "no orphan nodes after cleanup")
 	if failures == 0:
 		print("JELLY_FEEDBACK_PASS")
 	quit(0 if failures == 0 else 1)

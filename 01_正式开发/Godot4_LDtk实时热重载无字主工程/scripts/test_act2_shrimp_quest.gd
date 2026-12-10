@@ -199,23 +199,24 @@ func cross_folds() -> void:
 	await walk(23.5, 0, 36)
 	await walk(19.5, 0, 36)
 	await walk(21.5, 0, 60)
-	await walk(25.8, 0, 24)
-	check(game.current == "A2_20" and hero.position.x < 26 * 16 and absf(hero.position.y / 16.0 - 12.0) < 0.25, "落入A2_20一楼且东壁已封死")
-	var blocks: Array = game.room.by_kind.ToggleBlock
-	var crate: PhysicsBody2D = game.room.by_kind.Crate[0]
-	var gate: StaticBody2D = game.room.by_kind.Gate[0]
+	check(game.current == "A2_20" and absf(hero.position.y / 16.0 - 12.0) < 0.1, "从北井落到东侧平箱道")
+	var upper_stop = game.room.entities["106"]
+	var bridge = game.room.entities["107"]
+	var lower_stop = game.room.entities["121"]
+	var crate: PhysicsBody2D = game.room.entities["105"]
+	var gate: StaticBody2D = game.room.entities["101"]
 	# 1. 贪心验证：未拨动一楼实体拉杆直接登二楼推箱，被蓝相竖闸死死挡住
-	await walk(24.5, 1)
-	await walk(24.5, 1)
-	await walk(23.5, 1)
-	await walk(19.5, 1)
+	await walk(20.65, 1)
+	await walk(23.55, 1)
+	await walk(20.2, 1)
 	await walk(16.6, 0, 24, 90)
-	check(blocks[0].is_solid and not blocks[1].is_solid and crate.position.x > 17.0 * 16,
+	check(upper_stop.is_solid and lower_stop.is_solid and not bridge.is_solid and absf(crate.position.x - 17.5 * 16) < 1,
 		"贪心直推二楼骨箱被蓝相挡闸锁住，且前方橙桥为虚影")
 	# 2. 单长按压板验证：走过一楼拉杆不自动触发；自己踩下压板虽开门，但松开走近门即复闭
 	await walk(21.5, 0, 72)
-	await walk(13.2)
-	check(blocks[0].is_solid and not blocks[1].is_solid, "走过一楼换相骨杆不自动换相")
+	await walk(20.8)
+	await walk(13.2, 1)
+	check(upper_stop.is_solid and lower_stop.is_solid and not bridge.is_solid, "走过一楼换相骨杆不自动换相")
 	await walk(9.8)
 	check(not gate.visible, "单人踩住长按压板时西闸开启")
 	await walk(6.8, 1)
@@ -226,15 +227,15 @@ func cross_folds() -> void:
 	await walk(15.5)
 	check(pull_lever("deep_fold"), "靠近一楼换相骨杆后手动拨动")
 	await ticks(24)
-	check(not blocks[0].is_solid and blocks[1].is_solid, "拨动拉杆后蓝闸收起、二楼四格橙桥凝实")
-	await walk(24.5, 1)
-	await walk(24.5, 1)
-	await walk(23.5, 1)
-	await walk(19.5, 1)
+	check(not upper_stop.is_solid and not lower_stop.is_solid and bridge.is_solid, "拨动拉杆后两处蓝块收起、二楼四格橙桥凝实")
+	await walk(21.6)
+	await walk(20.65, 1)
+	await walk(23.55, 1)
+	await walk(20.2, 1)
 	await walk(11.2, 0, 80, 260)
 	check(crate.position.y > 12.5 * 16 and crate.position.x < 11.2 * 16, "骨箱越过橙桥坠入一楼承重深槽")
 	await walk(6.8, 0, 60)
-	check(not gate.visible, "骨箱持续压住唯一压板，保持西口长按骨闸开启")
+	check(not gate.visible, "骨箱持续压住西槽压板，保持西口长按骨闸开启")
 	await walk(0)
 	check(game.current == "A2_19" and not hero.shrimp_unlocked, "空手解开双舱架桥落箱谜题进入肋窗双升井")
 

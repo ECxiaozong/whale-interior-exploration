@@ -104,6 +104,7 @@ var exiting := false
 var _orange_prompt: Sprite2D
 var _orange_prompt_tex: ImageTexture
 var entry_shaft: Area2D
+var arrival_velocity_x := 0.0
 var revealed := false
 var collected: Dictionary
 var special_collected := {}
@@ -185,6 +186,7 @@ func clear_contents() -> void:
 	act2_phase_values.clear()
 	act2_phase_key_down = false
 	entry_shaft = null
+	arrival_velocity_x = 0.0
 	boss_camera_rect = Rect2()
 	_orange_prompt = null
 	for child in get_children():
@@ -241,6 +243,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	else:
 		backdrop = EnvironmentFX.add_backdrop(self, int(settings.act), room_size)
 	grid = Grid.new()
+	grid.custom_wall_sheet_path = str(settings.get("custom_wall_sheet", ""))
 	grid.aero_tier = settings.aero_tier if is_aero() else 0
 	grid.broken_cells = broken_cells
 	add_child(grid)
@@ -316,6 +319,13 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			var strip := preload("res://scripts/echo_plate_strip.gd").new()
 			strip.setup(plate)
 			plate.add_child(strip)
+		for pocket in by_kind.get("DarkPocket", []):
+			if pocket.room_rect().has_point(plate.position):
+				plate.set_meta("dark_pocket", pocket)
+				# 暗龛接管透明度，防止子节点的常规呼吸动画在同帧覆写。
+				plate.get_node("Glow").set_process(false)
+				_update_pocket_plate(plate, 0.0)
+				break
 
 	if settings.get("precise_geometry_art", false):
 		grid.visible = false
@@ -881,11 +891,13 @@ func pending_keys() -> Array[String]:
 	return pending
 
 func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channels := true) -> void:
-	if unlocked.has("badge:pelican") or unlocked.has("A2_13:pelican_badge"):
+	if unlocked.has("badge:pelican") or unlocked.has("A2_13:pelican_badge") or unlocked.has("A2_13C:pelican_badge"):
 		badges_owned["pelican"] = true
-		for pb in by_kind.get("PelicanBoss", []):
+		for pb: PelicanBossFX in by_kind.get("PelicanBoss", []):
 			if is_instance_valid(pb):
-				(pb as PelicanBossFX).set_already_won()
+				pb.set_already_won()
+				if not pb.channel.is_empty():
+					channels[pb.channel] = true
 	for crate in by_kind.get("Crate", []):
 		var req := str(crate.get_meta("requires_channel", ""))
 		if not req.is_empty() and unlocked.has(req):
@@ -895,6 +907,7 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 		elif str(crate.get_meta("fields", {}).get("channel", "")) == "a2_11_crate_drop" and unlocked.has(room_id + ":a2_11_crate_drop"):
 			disable(crate)
 			crate.collision_mask = 0
+	var candle_channels := {}
 	for kind in ["Gate", "LoosePlug", "HeavyAnchor", "PurpleCandle", "KeyChest", "KeyDoor"]:
 		# 旧祭坛记录只有频道，本局已有快照时按实体逐个恢复。
 		if not restore_key_channels and kind in ["KeyChest", "KeyDoor"]:
@@ -911,10 +924,14 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 				var sync_key := str(fields.get("sync_key", ""))
 				var indicator := bool(fields.get("indicator_only", false))
 				var lit_by_sync := not sync_key.is_empty() and unlocked.has("candle_sync:" + sync_key)
-				if lit_by_sync or (not indicator and unlocked.has(unlock_key)):
+				var lit_individually := unlocked.has(room_id + ":" + _candle_persist_key(node))
+				if lit_by_sync or lit_individually or (not indicator and unlocked.has(unlock_key)):
 					_set_candle_lit(node)
+				candle_channels[ch] = true
 				continue
-			if (kind == "Gate" and _momentary_gate(node)) or not unlocked.has(unlock_key):
+			if not unlocked.has(unlock_key) and not (kind == "Gate" and channels.has(ch)):
+				continue
+			if kind == "Gate" and _momentary_gate(node):
 				continue
 			channels[ch] = true
 			match kind:
@@ -929,27 +946,13 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 					node.collision_mask = 0
 					if fields.is_final:
 						_open_final_exit(true)
-				"PurpleCandle":
-					_set_candle_lit(node)
 				"KeyChest":
 					(node as KeyChestFX.KeyChestNode).set_opened(true)
 				"KeyDoor":
 					(node as KeyChestFX.KeyDoorNode).set_unlocked()
-	var synced_channels := {}
-	for candle in by_kind.get("PurpleCandle", []):
-		var cf: Dictionary = candle.get_meta("fields", {})
-		if not str(cf.get("sync_key", "")).is_empty():
-			synced_channels[str(cf.get("channel", ""))] = true
-	for ch_key in synced_channels:
-		if ch_key.is_empty() or channels.has(ch_key):
-			continue
-		var all_lit := true
-		for candle in by_kind.get("PurpleCandle", []):
-			if str(candle.get_meta("fields", {}).get("channel", "")) == ch_key and not candle.get_meta("lit", false):
-				all_lit = false
-				break
-		if all_lit:
-			_unlock_channel(ch_key)
+	for ch in candle_channels:
+		if not ch.is_empty() and not channels.has(ch) and _candle_channel_complete(ch):
+			_unlock_channel(ch)
 
 func grant_key(ch: String, start_pos: Vector2, following := false) -> void:
 	var k := KeyChestFX.FollowerKeyNode.new()
@@ -969,7 +972,8 @@ func unlock_key_channel(ch: String) -> void:
 
 func _on_pelican_badge_collected(ch: String) -> void:
 	badges_owned["pelican"] = true
-	channels[ch] = true
+	if not ch.is_empty():
+		_unlock_channel(ch)
 	badge_collected.emit("pelican")
 
 func _unlock_channel(ch: String) -> void:
@@ -1124,6 +1128,25 @@ func _on_toggle_switch(ch: String, world_pos: Vector2) -> void:
 		player.sound("plate_press")
 	observed.emit("toggle_phase", {"channel": ch, "phase": next_phase})
 
+func _candle_persist_key(candle: Area2D) -> String:
+	return "candle_lit:%d_%d" % [roundi(candle.position.x), roundi(candle.position.y)]
+
+func _candle_channel_complete(ch: String) -> bool:
+	var has_local := false
+	var indicators_lit := true
+	for candle in by_kind.PurpleCandle:
+		var fields: Dictionary = candle.get_meta("fields")
+		if str(fields.channel) != ch:
+			continue
+		if fields.get("indicator_only", false):
+			indicators_lit = indicators_lit and candle.get_meta("lit", false)
+		else:
+			has_local = true
+			if not candle.get_meta("lit", false):
+				return false
+	# 只有替身烛的频道等全部跨房同步；有本地烛的频道只由本地烛开门。
+	return has_local or indicators_lit
+
 func _set_candle_lit(candle: Area2D) -> void:
 	if candle.get_meta("lit", false):
 		return
@@ -1158,15 +1181,14 @@ func light_candle(candle: Area2D) -> void:
 	var ch := str(fields.channel)
 	var sync_key := str(fields.get("sync_key", ""))
 	_set_candle_lit(candle)
+	channel_unlocked.emit(_candle_persist_key(candle))
 	if not sync_key.is_empty():
 		channel_unlocked.emit("candle_sync:" + sync_key)
 	_signal_gates(candle.position, ch, Color("#c293ff"))
 	pixel_burst(candle, candle.get_node("Glow").position, LIT_CANDLE, -12.0)
 	player.sound("shrimp_ignite_candle")
-	for other in by_kind.PurpleCandle:
-		if str(other.get_meta("fields").channel) == ch and not other.get_meta("lit", false):
-			return
-	_unlock_channel(ch)
+	if _candle_channel_complete(ch):
+		_unlock_channel(ch)
 
 func _set_plug_pulled(plug: PhysicsBody2D) -> void:
 	plug.collision_layer = 0
@@ -1278,11 +1300,23 @@ func update_hidden_oranges() -> void:
 			fruit.set_meta("discovered",true)
 		fruit.visible = fruit.get_meta("discovered",false)
 
+func _update_pocket_plate(plate: Node2D, illumination: float) -> void:
+	plate.get_node("Art").modulate = Color.WHITE * lerpf(0.04, 1.0, illumination)
+	plate.get_node("Glow").modulate.a = illumination
+	for detail in [&"PlateRim", &"EchoStrip"]:
+		var accent := plate.get_node_or_null(NodePath(detail)) as CanvasItem
+		if accent != null:
+			accent.modulate.a = illumination
+
 func _process(dt: float) -> void:
 	update_hidden_oranges()
 	for plate in by_kind.get("Plate",[]):
+		var illumination := 1.0
+		if plate.has_meta("dark_pocket"):
+			illumination = float(plate.get_meta("dark_pocket").illumination)
+			_update_pocket_plate(plate, illumination)
 		if plate.get_meta("fields").get("high_visibility",false):
-			plate.get_node("Glow").modulate.a = .65+.35*(.5+.5*sin(Time.get_ticks_msec()*.004))
+			plate.get_node("Glow").modulate.a = illumination * (.65+.35*(.5+.5*sin(Time.get_ticks_msec()*.004)))
 	var bob_t := Time.get_ticks_msec() * 0.0036
 	for fruit in by_kind.get("SpecialOrange", []):
 		if is_instance_valid(fruit) and fruit.collision_layer != 0:
@@ -1440,6 +1474,12 @@ func step_act2_acid(hull: Rect2, dt: float) -> bool:
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(player) or exiting:
 		return
+	# The player ticks first. Releasing movement during the cut otherwise discards the
+	# carried stride before it moves at all. Held input and recoil already moved the body.
+	if arrival_velocity_x != 0.0:
+		if player.is_physics_processing() and is_zero_approx(player.velocity.x) and is_zero_approx(player.get_position_delta().x):
+			player.move_and_collide(Vector2(arrival_velocity_x * dt, 0.0))
+		arrival_velocity_x = 0.0
 	if visibility_mask != null:
 		visibility_mask.material.set_shader_parameter("hero_center", player.body_rect().get_center())
 	step_act2_phases()
@@ -1473,6 +1513,10 @@ func _physics_process(dt: float) -> void:
 		var direction: Vector2 = DOOR_DIRECTIONS.get(str(f.direction).to_lower(), Vector2.ZERO)
 		# Moving into the destination room cannot activate its return door.
 		if direction != Vector2.ZERO and direction.dot(player.velocity) <= 0.0:
+			continue
+		# Commit an upward crossing once the body center enters the ceiling tile.
+		# The leading edge alone can brush the trigger while a jump is still being aimed below it.
+		if direction == Vector2.UP and hull.get_center().y > door.position.y + size.y * 0.5:
 			continue
 		if door == entry_shaft and elapsed < SHAFT_ENTRY_GRACE:
 			continue
@@ -1793,7 +1837,8 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			plate.get_node("Glow").self_modulate = ACTIVE_PLATE if down else plate.get_meta("idle_glow",GLOW_COLORS.Plate)
 			var p_art := plate.get_node("Art") as Sprite2D
 			p_art.texture = _plate_tex(down)
-			p_art.modulate = (Color("#a5edc7") if down else Color("#ffe26d")) if f.get("high_visibility",false) else Color.WHITE
+			if not plate.has_meta("dark_pocket"):
+				p_art.modulate = (Color("#a5edc7") if down else Color("#ffe26d")) if f.get("high_visibility",false) else Color.WHITE
 		var link := plate.get_node_or_null("WeightLink") as WeightLink
 		if link != null and not link.tick(down, dt, play_feedback, boxes):
 			continue
@@ -1876,8 +1921,13 @@ func doorway_spawn(id: String, from_room: String, direction: Vector2, offset: Ve
 	var reference := marker
 	var nearest := INF
 	var return_door: Area2D
-	var outer_y: float = (float(level.pxHei) - 2.0) if direction == Vector2.UP else (size.y + 2.0)
-	var border_y: float = (float(level.pxHei) - 14.0) if direction == Vector2.UP else (size.y + 2.0)
+	var height := float(level.pxHei)
+	var border := height if direction == Vector2.UP else 0.0
+	var inverted_edge := brain_mirror != null and brain_mirror.side_at(border) < 0.0
+	var outer_y := height - 2.0 if direction == Vector2.UP else size.y + 2.0
+	if inverted_edge:
+		outer_y -= size.y
+	var border_y := outer_y - 12.0 if direction == Vector2.UP else outer_y
 	var marker_open_border: bool = direction.y != 0.0 and id != "start" and (
 		clear_at(Vector2(marker.x, outer_y), size) or clear_at(Vector2(marker.x, border_y), size)
 	)
@@ -1897,44 +1947,78 @@ func doorway_spawn(id: String, from_room: String, direction: Vector2, offset: Ve
 			reference = door.position
 			nearest = distance
 	if direction.y != 0.0:
-		# 竖井严格从物理边界最外一格切入（上进优先 r17 顶口 H-14，若 r16 有单向板则落 r17 底口 H-2；下进出顶边 r00）。
-		var mouth_width: float = 48.0
-		var y_candidates: Array = [border_y, outer_y] if direction == Vector2.UP else [outer_y]
+		var mouth_width := 48.0
 		if return_door != null:
 			entry_shaft = return_door
 			var mouth_size: Vector2 = return_door.get_meta("size")
 			mouth_width = mouth_size.x
-			var mouth_top: float = reference.y - mouth_size.y * 0.5
-			# The player origin is at the feet. Leave the toes (up) or head (down) inside the opening.
-			var door_y: float = mouth_top + 2.0
-			if direction == Vector2.DOWN:
-				door_y += size.y
-			y_candidates = [door_y]
-		var margin: float = maxf(0.0, (mouth_width - size.x) * 0.5)
-		for cand_y in y_candidates:
-			var fy: float = clampf(cand_y, size.y + 2.0, float(level.pxHei) - 2.0)
-			var shaft_feet: Vector2 = Vector2(reference.x + clampf(offset.x, -margin, margin), fy)
-			if clear_at(shaft_feet, size):
-				return shaft_feet
-			shaft_feet.x = reference.x
-			if clear_at(shaft_feet, size):
-				return shaft_feet
-		var fallback_feet := Vector2(reference.x, clampf(marker.y, size.y + 2.0, float(level.pxHei) - 2.0))
-		return fallback_feet if clear_at(fallback_feet, size) else safe_spawn(id, size)
-	# 水平过门严格从物理边界最外一格切入（右进出最左一格 x≈12，左进出最右一格 x≈W-12），
-	# 纵坐标与对侧门洞/落脚点对齐，不瞬移到房间腹地。
-	var edge_x: float = 12.0 if direction.x > 0.0 else (float(level.pxWid) - 12.0)
+		var margin := maxf(0.0, (mouth_width - size.x) * 0.5)
+		var mouth_x := reference.x + clampf(offset.x, -margin, margin)
+		var heights := [outer_y]
+		if direction == Vector2.UP:
+			# A sill can intersect the hull at the bottom lip. Try its upper face.
+			heights.append_array([border_y, float(level.pxHei) - 32.0])
+		for y: float in heights:
+			var first_clear: Variant = null
+			for x: float in [mouth_x, reference.x, reference.x - margin, reference.x + margin]:
+				var candidate := Vector2(x, y)
+				if not clear_at(candidate, size):
+					continue
+				if direction != Vector2.UP or _shaft_has_headroom(candidate, size):
+					return candidate
+				if first_clear == null:
+					first_clear = candidate
+			if first_clear != null:
+				return first_clear
+		return safe_spawn(id, size)
+
+	# Keep the whole hull inside the incoming aperture (also for an inflated player).
+	var half_width := maxf(12.0, size.x * 0.5)
+	var edge_x := half_width if direction.x > 0.0 else float(level.pxWid) - half_width
+	var above_feet := 0.0 if brain_mirror != null and brain_mirror.side_at(reference.y + offset.y) < 0.0 else size.y
+	var below_feet := size.y - above_feet
+	var low := above_feet
+	var high := height - below_feet
 	if return_door != null:
 		var door_size: Vector2 = return_door.get_meta("size")
-		if direction.x > 0.0:
-			edge_x = return_door.position.x - door_size.x * 0.5 + 12.0
-		else:
-			edge_x = return_door.position.x + door_size.x * 0.5 - 12.0
-	var feet := marker + (reference - marker).slide(direction) + offset
-	var edge_feet := Vector2(clampf(edge_x, size.x * 0.5, float(level.pxWid) - size.x * 0.5), feet.y)
-	if clear_at(edge_feet, size):
-		return edge_feet
-	return feet if clear_at(feet, size) else safe_spawn(id, size)
+		low = maxf(low, reference.y - door_size.y * 0.5 + above_feet)
+		high = minf(high, reference.y + door_size.y * 0.5 - below_feet)
+	var feet_y := clampf(reference.y + offset.y, low, high)
+	for y: float in [feet_y, feet_y + 2.0, feet_y + 4.0, feet_y - 2.0, feet_y - 4.0, marker.y]:
+		var feet := Vector2(edge_x, clampf(y, low, high))
+		if clear_at(feet, size):
+			return feet
+	# A stepped lintel or floor can leave only part of the mouth open.
+	if return_door != null:
+		for y in range(ceili(low), floori(high) + 1):
+			var feet := Vector2(edge_x, y)
+			if clear_at(feet, size):
+				return feet
+	return safe_spawn(id, size)
+
+# A wide mouth can narrow one tile above the lip. Prefer a lane the hero can rise through.
+func _shaft_has_headroom(feet: Vector2, size: Vector2) -> bool:
+	var rise := Rect2(feet - Vector2(size.x * 0.5, size.y + 48.0), size + Vector2(0, 48.0)).grow(-0.035)
+	for body in grid.get_children():
+		if body is StaticBody2D and body.has_meta("bounds") and not body.is_in_group("one_way"):
+			if rise.intersects(body.get_meta("bounds")):
+				return false
+	return true
+
+# Match the receiving shaft's first one-way landing within a normal jump/recoil's reach.
+func shaft_rise_tiles(feet: Vector2, size: Vector2, spawn_id: String) -> float:
+	var nearest := INF
+	for solid: Rect2 in grid.solids:
+		# The grid stores the four-pixel collision strip of a one-way plank.
+		var rise := feet.y - solid.position.y
+		if solid.size.y != 4.0 or rise <= 0 or rise > 5.0 * player.tile:
+			continue
+		if feet.x + size.x * 0.5 > solid.position.x and feet.x - size.x * 0.5 < solid.end.x:
+			nearest = minf(nearest, rise)
+	if is_inf(nearest):
+		var marker: Vector2 = spawns.get(spawn_id, feet)
+		nearest = feet.y - marker.y
+	return clampf((nearest + 2.0) / player.tile, 3.0, 5.0)
 
 func safe_spawn(id: String, size := Vector2(16,16)) -> Vector2:
 	var origin: Vector2 = spawns.get(id,spawns.get("start",spawns.values().front() if not spawns.is_empty() else Vector2(8,16)))

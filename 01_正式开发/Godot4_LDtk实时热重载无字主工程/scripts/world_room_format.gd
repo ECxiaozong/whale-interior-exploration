@@ -111,6 +111,8 @@ static func valid_level(level: Dictionary) -> bool:
 	if f.has("camera_mode"):
 		if not f.camera_mode is String or str(f.camera_mode).to_lower() not in ["auto", "lock", "snap", "follow"]:
 			return false
+	if f.has("custom_wall_sheet") and not f.custom_wall_sheet is String:
+		return false
 	var found := {}
 	var entity_ids := {}
 	var has_spawn := false

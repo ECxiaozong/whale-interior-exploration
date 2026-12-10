@@ -2414,7 +2414,7 @@
               "value": "foregut_underflow"
             }
           ],
-          "gid": 508
+          "gid": 606
         },
         {
           "id": 3,
@@ -2598,11 +2598,6 @@
               "name": "target_spawn",
               "type": "string",
               "value": "from_A2_13"
-            },
-            {
-              "name": "use_authored_spawn",
-              "type": "bool",
-              "value": true
             }
           ]
         },
@@ -2623,12 +2618,36 @@
               "value": "from_A2_21"
             }
           ]
+        },
+        {
+          "id": 12,
+          "name": "鹈鹕背羽奇异橘",
+          "type": "SpecialOrange",
+          "x": 80,
+          "y": 192,
+          "width": 16,
+          "height": 21,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "orange_id",
+              "type": "string",
+              "value": "special_16_pelican"
+            },
+            {
+              "name": "variant",
+              "type": "int",
+              "value": 16
+            }
+          ],
+          "gid": 615
         }
       ]
     }
   ],
   "nextlayerid": 43,
-  "nextobjectid": 12,
+  "nextobjectid": 13,
   "orientation": "orthogonal",
   "properties": [
     {

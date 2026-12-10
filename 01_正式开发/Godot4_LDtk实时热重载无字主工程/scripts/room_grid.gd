@@ -325,6 +325,8 @@ var _terrain_w := 0
 var _terrain_h := 0
 var _cavern_core: Sprite2D = null
 var _act_theme := 1
+var custom_wall_sheet_path := ""
+static var _custom_tilesets := {}
 var aero_tier := 0
 var _aero_cells: ImageTexture
 static var _aero_shader: Shader
@@ -438,6 +440,30 @@ static func collision(body: CollisionObject2D, size: Vector2, offset := Vector2.
 	part.one_way_collision = one_way
 	body.add_child(part)
 
+func _wall_tileset() -> TileSet:
+	if custom_wall_sheet_path.is_empty() or not FileAccess.file_exists(custom_wall_sheet_path):
+		return TILESET
+	var mtime := FileAccess.get_modified_time(custom_wall_sheet_path)
+	var bytes := FileAccess.get_file_as_bytes(custom_wall_sheet_path)
+	if bytes.is_empty():
+		return TILESET
+	var key := [custom_wall_sheet_path, mtime, hash(bytes)]
+	if _custom_tilesets.has(key):
+		return _custom_tilesets[key]
+	var img := Image.new()
+	if img.load_png_from_buffer(bytes) != OK or img.is_empty():
+		return TILESET
+	var ts := TILESET.duplicate(true) as TileSet
+	var src := ts.get_source(0) as TileSetAtlasSource
+	if src == null:
+		return TILESET
+	src.texture = ImageTexture.create_from_image(img)
+	if _custom_tilesets.size() >= 8:
+		_custom_tilesets.erase(_custom_tilesets.keys()[0])
+	_custom_tilesets[key] = ts
+	return ts
+
+
 func configure(layer: Dictionary) -> void:
 	index_tiles()
 	if layer.__identifier in ["Midground", "Trim"]:
@@ -466,7 +492,7 @@ func configure(layer: Dictionary) -> void:
 		if fake_walls == null:
 			fake_walls = TileMapLayer.new()
 			fake_walls.name = "FakeWall"
-			fake_walls.tile_set = TILESET
+			fake_walls.tile_set = _wall_tileset()
 			fake_walls.collision_enabled = false
 			fake_walls.z_index = 1
 			add_child(fake_walls)
@@ -486,7 +512,7 @@ func configure(layer: Dictionary) -> void:
 	var ground: bool = layer.__identifier == "Terrain"
 	var tiles := terrain if ground else fluids
 	tiles.name = "Terrain" if ground else "Fluids"
-	tiles.tile_set = TILESET
+	tiles.tile_set = _wall_tileset()
 	tiles.collision_enabled = false
 	tiles.z_index = 0 if ground else -1
 	tiles.position = Vector2(layer.get("__pxTotalOffsetX",0), layer.get("__pxTotalOffsetY",0))
@@ -603,7 +629,7 @@ func configure(layer: Dictionary) -> void:
 					plank.region_rect = Rect2(Vector2.ZERO, rect.size)
 				plank.z_index = 1
 				body.add_child(plank)
-			elif kind == 7 and aero_tier == 0:
+			elif kind == 7 and aero_tier == 0 and custom_wall_sheet_path.is_empty():
 				var glaze := Sprite2D.new()
 				glaze.name = "SmoothGlaze"
 				glaze.texture = smooth_enamel_texture()
@@ -667,7 +693,7 @@ func show_patterns(enabled: bool) -> void:
 			var kind := (2 if atlas.y >= 5 else 0) + (1 if atlas.x >= 10 else 0)
 			if not patterns.has(kind):
 				var layer := TileMapLayer.new()
-				layer.tile_set = TILESET
+				layer.tile_set = _wall_tileset()
 				layer.collision_enabled = false
 				layer.position = terrain.position
 				var mat := ShaderMaterial.new()

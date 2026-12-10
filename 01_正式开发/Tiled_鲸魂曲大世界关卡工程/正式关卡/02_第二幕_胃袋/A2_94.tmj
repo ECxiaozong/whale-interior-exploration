@@ -2383,11 +2383,6 @@
               "name": "target_spawn",
               "type": "string",
               "value": "from_94"
-            },
-            {
-              "name": "use_authored_spawn",
-              "type": "bool",
-              "value": true
             }
           ],
           "rotation": 0,
@@ -2462,11 +2457,6 @@
               "name": "target_spawn",
               "type": "string",
               "value": "from_94"
-            },
-            {
-              "name": "use_authored_spawn",
-              "type": "bool",
-              "value": true
             }
           ],
           "rotation": 0,

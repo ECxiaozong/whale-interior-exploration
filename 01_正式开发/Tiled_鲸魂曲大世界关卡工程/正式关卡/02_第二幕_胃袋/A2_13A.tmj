@@ -2589,12 +2589,67 @@
               "value": "stomach_13a_east"
             }
           ]
+        },
+        {
+          "gid": 504,
+          "width": 16,
+          "height": 53,
+          "name": "东捷径单向闸",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "a2_13a_east_shortcut"
+            },
+            {
+              "name": "requires_plates",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "momentary",
+              "type": "bool",
+              "value": false
+            }
+          ],
+          "rotation": 0,
+          "type": "Gate",
+          "visible": true,
+          "x": 400,
+          "y": 240,
+          "id": 52
+        },
+        {
+          "gid": 510,
+          "width": 16,
+          "height": 21,
+          "name": "东捷径解锁拉杆",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "a2_13a_east_shortcut"
+            },
+            {
+              "name": "lever_mode",
+              "type": "string",
+              "value": "unlock"
+            }
+          ],
+          "rotation": 0,
+          "type": "ToggleSwitch",
+          "visible": true,
+          "x": 448,
+          "y": 240,
+          "id": 53
         }
       ]
     }
   ],
   "nextlayerid": 39,
-  "nextobjectid": 52,
+  "nextobjectid": 54,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -2640,7 +2695,7 @@
     {
       "name": "design_exemptions",
       "type": "string",
-      "value": "G01:右下整屏为巨型鹈鹕Boss深水池战区; critical_step:Boss前置整备与左翼既有高差保持原样"
+      "value": "G01:右下整屏为巨型鹈鹕Boss深水池战区; critical_step:Boss前置整备与左翼既有高差保持原样; G09:东廊回程拉杆须绕行暗室从闸东侧开启"
     }
   ],
   "renderorder": "right-down",

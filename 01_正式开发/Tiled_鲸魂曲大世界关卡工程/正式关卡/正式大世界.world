@@ -559,6 +559,83 @@
             "width": 512,
             "x": 1024,
             "y": 864
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_G19.tmj",
+            "x": 6144,
+            "y": 4320,
+            "width": 512,
+            "height": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_G20.tmj",
+            "x": 6656,
+            "y": 4320,
+            "width": 512,
+            "height": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_G21.tmj",
+            "x": 7168,
+            "y": 4320,
+            "width": 512,
+            "height": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_G22.tmj",
+            "x": 7680,
+            "y": 4320,
+            "width": 512,
+            "height": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_G23.tmj",
+            "x": 7680,
+            "y": 4032,
+            "width": 512,
+            "height": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_G24.tmj",
+            "x": 8000,
+            "y": 3744,
+            "width": 512,
+            "height": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_G91.tmj",
+            "x": 6656,
+            "y": 4032,
+            "width": 512,
+            "height": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_G92.tmj",
+            "x": 7168,
+            "y": 4032,
+            "width": 512,
+            "height": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_G93.tmj",
+            "x": 7488,
+            "y": 3744,
+            "width": 512,
+            "height": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_G94.tmj",
+            "x": 6976,
+            "y": 3744,
+            "width": 512,
+            "height": 288
+        },
+        {
+            "fileName": "02_第二幕_胃袋/A2_G95.tmj",
+            "x": 6144,
+            "y": 4032,
+            "width": 512,
+            "height": 288
         }
     ],
     "onlyShowAdjacentMaps": false,

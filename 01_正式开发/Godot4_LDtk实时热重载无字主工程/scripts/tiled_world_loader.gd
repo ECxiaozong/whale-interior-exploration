@@ -24,6 +24,7 @@ const ENTITY_CLASSES := {
 # Retain parsed documents across polls, but fingerprint every reachable file once per poll.
 var map_cache := {}
 var asset_cache := {}
+var _world_dir := ""
 
 static func relative_file(value: Variant) -> bool:
 	return value is String and not value.is_empty() and not value.is_absolute_path()
@@ -81,6 +82,7 @@ func read_asset(path: String, world_dir: String, assets: Dictionary, files: Dict
 
 func read_dependencies(doc: Dictionary, world_path: String) -> Dictionary:
 	var world_dir := world_path.get_base_dir()
+	_world_dir = world_dir
 	var files := {}
 	var maps := {}
 	var assets := {}
@@ -344,6 +346,13 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 		return {}
 	var settings := meta.duplicate()
 	settings.erase("id")
+	if meta.has("custom_wall_sheet"):
+		if not meta.custom_wall_sheet is String:
+			return {}
+		var custom_rel := str(meta.custom_wall_sheet).strip_edges()
+		if not custom_rel.is_empty():
+			var tmj_dir := _world_dir.path_join(str(entry.fileName)).get_base_dir()
+			settings["custom_wall_sheet"] = tmj_dir.path_join(custom_rel).simplify_path()
 	var room := {"identifier": meta.id, "iid": meta.id, "worldX": entry.x, "worldY": entry.y,
 		"pxWid": int(map.width)*16, "pxHei": int(map.height)*16,
 		"fieldInstances": field_instances(settings), "layerInstances": []}

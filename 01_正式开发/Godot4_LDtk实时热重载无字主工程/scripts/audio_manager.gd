@@ -46,6 +46,7 @@ func _ready() -> void:
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 	for clip in catalog.assets:
 		clips[String(clip.path).get_file().get_basename()] = clip
+	clips["electric_shock"] = {"recommended_gain_db": -1.0, "loop": null}
 	set_process(false)
 
 func _ensure_sfx_bus() -> void:
@@ -85,10 +86,39 @@ func set_bgm_volume(v: float) -> void:
 			var base_gain := db_to_linear(float(clips[id].recommended_gain_db)) * bgm_volume
 			voice.volume_db = SILENCE_DB if base_gain <= 0.0001 else linear_to_db(base_gain)
 
+func _electric_shock_stream() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := roundi(0.16 * rate)
+	var pcm := PackedByteArray()
+	pcm.resize(samples * 2)
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 0x5A9
+	var phase := 0.0
+	for i in samples:
+		var t := float(i) / rate
+		# Pitch dives through the underwater SFX filter; two short restrikes
+		# keep the crackle distinct from the shrimp report and hurt cue.
+		phase += TAU * (210.0 + 2100.0 * exp(-42.0 * t)) / rate
+		var crackle := exp(-160.0 * t)
+		for onset in [0.035, 0.074]:
+			if t >= onset:
+				crackle += 0.75 * exp(-180.0 * (t - onset))
+		var buzz := sin(phase) + 0.32 * sin(3.0 * phase)
+		var sample := 0.55 * buzz * exp(-26.0 * t) + 0.50 * noise.randf_range(-1.0, 1.0) * crackle
+		var release := clampf((samples - 1 - i) / (0.008 * rate), 0.0, 1.0)
+		pcm.encode_s16(i * 2, roundi(32767.0 * clampf(sample * release, -1.0, 1.0)))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.data = pcm
+	return stream
+
 func _stream(id: String) -> AudioStreamWAV:
-	var path := MANIFEST.get_base_dir().path_join(String(clips[id].path))
 	if not streams.has(id):
-		streams[id] = load(path)
+		if id == "electric_shock":
+			streams[id] = _electric_shock_stream()
+		else:
+			streams[id] = load(MANIFEST.get_base_dir().path_join(String(clips[id].path)))
 	return streams[id] as AudioStreamWAV
 
 func effect(id: String, trim_db := 0.0) -> void:

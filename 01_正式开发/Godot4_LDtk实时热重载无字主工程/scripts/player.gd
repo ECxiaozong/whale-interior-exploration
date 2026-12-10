@@ -94,6 +94,7 @@ var _transport_vx := 0.0
 var _pulse_left := 0
 var _cooldown := 0
 var _hitstop := 0
+var _shock_left := 0.0
 var _release_left := 0.0
 var _invulnerable := 0.0
 var _float_depth := 0.0
@@ -188,6 +189,7 @@ func _ready() -> void:
 	_shape_node.shape = _shape
 	_carry_shape_owner = create_shape_owner(self)
 	_visual = get_node_or_null("Visual") as Node2D
+	body_sprite.offset = Vector2.ZERO
 
 	flash_layer = Sprite2D.new()
 	body_sprite.add_child(flash_layer)
@@ -244,7 +246,7 @@ func _notification(what: int) -> void:
 		pad_trigger_down = false
 
 func _sync_flash() -> void:
-	flash_layer.visible = flash_ticks > 0
+	flash_layer.visible = flash_ticks > 0 or _shock_left > 0.0
 	if flash_layer.visible:
 		var frames := body_sprite.sprite_frames
 		if not frames.has_animation(body_sprite.animation) or body_sprite.frame >= frames.get_frame_count(body_sprite.animation):
@@ -259,10 +261,45 @@ func _sync_flash() -> void:
 
 func _impact_flash(mode: int, frames: int) -> void:
 	flash_ticks = frames
-	flash_layer.material.set_shader_parameter("flash_mode", mode)
+	# During electrocution the white silhouette takes its tint from the body.
+	flash_layer.material.set_shader_parameter("flash_mode", 1 if _shock_left > 0.0 else mode)
 	_sync_flash()
 
+func _trigger_shock_fx(duration: float) -> void:
+	_shock_left = duration
+	_hitstop = maxi(_hitstop, roundi(0.045 * Engine.physics_ticks_per_second))
+	_update_shock_sprite()
+
+func _update_shock_sprite() -> void:
+	if _shock_left <= 0.0:
+		body_sprite.modulate = Color.WHITE
+		body_sprite.offset = Vector2.ZERO
+	else:
+		match ceili(_shock_left * 24.0) % 3:
+			1:
+				body_sprite.modulate = Color(2.2, 2.5, 2.8, 1.0)
+				body_sprite.offset = Vector2(-2, 1)
+			0:
+				body_sprite.modulate = Color(2.4, 2.2, 0.7, 1.0)
+				body_sprite.offset = Vector2(2, -2)
+			2:
+				body_sprite.modulate = Color(0.18, 0.28, 0.45, 1.0)
+				body_sprite.offset = Vector2(-1, -1)
+	_sync_flash()
+
+func _clear_shock_fx() -> void:
+	if _shock_left > 0.0:
+		_shock_left = 0.0
+		flash_ticks = 0
+		_update_shock_sprite()
+	var sparks := get_node_or_null("HeroShockArcs")
+	if sparks != null:
+		sparks.free()
+
 func _physics_process(dt: float) -> void:
+	if _shock_left > 0.0:
+		_shock_left = maxf(0.0, _shock_left - dt)
+		_update_shock_sprite()
 	if flash_ticks > 0:
 		flash_ticks -= 1
 		_sync_flash()
@@ -622,9 +659,13 @@ func _apply_jelly_shot_feedback(jelly: Area2D, aim: Vector2) -> void:
 	if not is_instance_valid(jelly):
 		return
 	jelly.set_meta("knock", aim * 18.0)
-	jelly.set_meta("zap_left", 0.30)
+	jelly.set_meta("zap_left", 0.36)
 	JellyFeedback.flash_between(room_root, jelly.global_position, _center())
+	JellyFeedback.shock_burst(room_root, jelly.global_position, _center(), false)
+	JellyFeedback.attach_body_sparks(self, 0.28)
 	if _invulnerable <= 0.0:
+		_trigger_shock_fx(0.28)
+		sound("electric_shock")
 		_hurt(1, "electric_jelly_shot", false)
 
 func bounce_from_aero(boost: float) -> void:
@@ -973,7 +1014,11 @@ func _process_areas() -> bool:
 				if away.length() < 0.1:
 					away = Vector2(-facing, -0.5).normalized()
 				velocity = away * (tile * 9.5) + Vector2(0.0, -tile * 5.0)
-				area.set_meta("zap_left", 0.30)
+				area.set_meta("zap_left", 0.38)
+				JellyFeedback.shock_burst(room_root, area.global_position, _center(), true)
+				JellyFeedback.attach_body_sparks(self, 0.38)
+				_trigger_shock_fx(0.38)
+				sound("electric_shock")
 				# 发光电水母无视河豚膨胀减伤，统一扣 1 整心（2 半心）以制约水下河豚。
 				_hurt(2, "electric_jelly", false)
 			return true
@@ -1108,6 +1153,7 @@ func _reset_objects() -> void:
 			_box_fall[box] = 0.0
 
 func _respawn_at(feet: Vector2) -> void:
+	_clear_shock_fx()
 	_clear_input()
 	coyote = 0.0
 	buffer = 0.0
@@ -1240,10 +1286,12 @@ func _update_visual() -> void:
 		$Visual/Hat.flip_v = inverted
 		$Visual/Hat.play(&"hat_overlay")
 	body_sprite.sprite_frames = sheet
-	body_sprite.offset = Vector2(-24, -47) if sheet == PUFFER else Vector2(-16, -31)
+	# Anchor the sheet at the feet. The draw offset is reserved for shock jitter.
+	var anchor := Vector2(-24, -47) if sheet == PUFFER else Vector2(-16, -31)
 	if inverted:
 		# flip_v flips the texture within its draw rectangle. Reflect the rectangle about the feet too.
-		body_sprite.offset.y = -body_sprite.offset.y - (48.0 if sheet == PUFFER else 32.0)
+		anchor.y = -anchor.y - (48.0 if sheet == PUFFER else 32.0)
+	body_sprite.position = anchor * body_sprite.scale
 	body_sprite.flip_v = inverted
 	body_sprite.flip_h = facing < 0
 	body_sprite.play(anim)
@@ -1253,6 +1301,7 @@ func _update_visual() -> void:
 	_sync_flash()
 
 func clear_room_contacts() -> void:
+	_clear_shock_fx()
 	_grip = null
 	_carry_box = null
 	_float_volume = null
