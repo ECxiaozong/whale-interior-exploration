@@ -2222,9 +2222,9 @@
         811,
         812,
         813,
-        927,
-        928,
-        929,
+        812,
+        812,
+        812,
         811,
         812,
         812,
@@ -2254,9 +2254,9 @@
         831,
         900,
         833,
-        0,
-        0,
-        0,
+        898,
+        900,
+        832,
         831,
         898,
         900,
@@ -2286,9 +2286,9 @@
         831,
         900,
         833,
-        927,
-        929,
-        0,
+        898,
+        900,
+        832,
         831,
         898,
         900,
@@ -2318,9 +2318,9 @@
         831,
         900,
         833,
-        0,
-        0,
-        0,
+        898,
+        900,
+        832,
         831,
         898,
         900,
@@ -4921,7 +4921,7 @@
         },
         {
           "id": 12,
-          "name": "通往 A2_06",
+          "name": "西门 · 通往肺腔",
           "type": "ExitDoor",
           "x": 0,
           "y": 448,
@@ -4933,23 +4933,28 @@
             {
               "name": "target_room",
               "type": "string",
-              "value": "A2_06"
+              "value": "A3_01"
             },
             {
               "name": "target_spawn",
               "type": "string",
-              "value": "start"
+              "value": "from_A2_05"
             },
             {
               "name": "direction",
               "type": "string",
               "value": "left"
+            },
+            {
+              "name": "blocked_by_gate_id",
+              "type": "int",
+              "value": 3
             }
           ]
         },
         {
           "id": 13,
-          "name": "落脚点 from_next",
+          "name": "落脚点 from_A3_01",
           "type": "Spawn",
           "x": 32,
           "y": 480,
@@ -4961,53 +4966,7 @@
             {
               "name": "spawn_id",
               "type": "string",
-              "value": "from_next"
-            }
-          ]
-        },
-        {
-          "id": 14,
-          "name": "通往 A2_08",
-          "type": "ExitDoor",
-          "x": 304,
-          "y": 560,
-          "width": 48,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "target_room",
-              "type": "string",
-              "value": "A2_08"
-            },
-            {
-              "name": "target_spawn",
-              "type": "string",
-              "value": "from_loop"
-            },
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "down"
-            }
-          ]
-        },
-        {
-          "id": 15,
-          "name": "落脚点 from_loop",
-          "type": "Spawn",
-          "x": 320,
-          "y": 528,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "spawn_id",
-              "type": "string",
-              "value": "from_loop"
+              "value": "from_A3_01"
             }
           ]
         },
@@ -5305,12 +5264,12 @@
     {
       "name": "showcase_title",
       "type": "string",
-      "value": "盲囊 · 双烛回廊"
+      "value": "水母圣井"
     },
     {
       "name": "showcase_goal",
       "type": "string",
-      "value": "东侧祭坛休整。上行找高烛，下行找暗烛。两烛亮起开西门。底部骨台可从环路末端穿回。"
+      "value": "在东岸祭坛休整，登上井顶、探入下层暗龛，点亮双紫烛打开西侧肺门。"
     },
     {
       "name": "dark_room",
