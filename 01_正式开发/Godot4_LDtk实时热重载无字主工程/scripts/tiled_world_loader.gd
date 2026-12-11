@@ -11,7 +11,7 @@ const ENTITY_CLASSES := {
 	"断后门": "HoldoutGate", "镜中桥": "MirrorBridge", "紫烛": "PurpleCandle",
 	"装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
 	"晶泡跳台": "AeroBubble", "发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
-	"凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
+	"猩红潜伏眼": "LurkingEye", "凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
 	"交替开关": "ToggleSwitch", "鲸脑翻面拉杆": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
 	"鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
 	"向下风（第五幕专用）": "Act5Downwind", "滚动海胆": "RollingUrchin", "海胆（05适用）": "Act5WindUrchin", "海胆(05适用)": "Act5WindUrchin",

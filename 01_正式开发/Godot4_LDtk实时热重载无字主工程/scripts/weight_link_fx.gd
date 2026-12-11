@@ -80,7 +80,7 @@ func wire_strength() -> float:
 func _draw() -> void:
 	var strength := wire_strength()
 	var head := floori(elapsed / TRAVEL * (_path.size() - 1))
-	for i in _path.size() if strength > 0.0 else 0:
+	for i in _path.size() if strength > 0.0 and not gate.has_meta("plate_wiring") else 0:
 		var color := Color("#55465b")
 		if down and i <= head:
 			color = Color("#58a99c") if i % 8 == 0 else Color("#285764")

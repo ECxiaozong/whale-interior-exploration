@@ -1,9 +1,5 @@
 extends Node2D
-## 第五幕·鲸脑「镜花水月」专属意境生态层（z=1，100% 纯像素 ImageTexture + 1px 像素点，零矢量抗锯齿）：
-## 彻底取代胃袋钟乳石/海草/蘑菇，呈现：
-## 1. 虚实双生彼岸花（实界：绯红曼珠沙华；mirror_y 倒影虚界：冷月幻白彼岸花），走过/开炮时轻柔摇曳；
-## 2. 洞檐斜探墨枝残樱 & 寒晶冰棱（按房间气候自动切换「落樱镜庭」或「寒渊雪殿」）；
-## 3. 极克制的呼吸感落樱花瓣 / 寂静微雪粒子，触碰 mirror_y 水月镜线时漾开 1px 银红水月涟漪。
+## 月白花与血棘共享摇曳，微尘沿各自重力显露桥面。
 
 var preview_time := -1.0
 var _hero: Node2D
@@ -15,6 +11,11 @@ var _boughs: Array[Dictionary] = []
 var _petals: Array[Dictionary] = []
 var _ripples: Array[Dictionary] = []
 var _bounds := Rect2(0, 0, 512, 288)
+
+var _room: Node
+var _providers: Array[Callable] = []
+var _rng := RandomNumberGenerator.new()
+var _spawn_cells := {1.0: [], -1.0: []}
 
 static var _tex_cache := {}
 
@@ -31,8 +32,8 @@ static func _bake(rows: Array, pal: Dictionary) -> ImageTexture:
 				img.set_pixel(x, y, pal[ch])
 	return ImageTexture.create_from_image(img)
 
-static func lily_tex(moon_ghost := false, tall := true) -> ImageTexture:
-	var key := "lily_%d_%d" % [int(moon_ghost), int(tall)]
+static func lily_tex(moon_ghost := false, tall := true, bend := 0) -> ImageTexture:
+	var key := "lily_%d_%d_%d" % [int(moon_ghost), int(tall), bend]
 	if _tex_cache.has(key):
 		return _tex_cache[key]
 	# 17x15 像素曼珠沙华（彼岸花）：修长舒卷的放射状凤凰花丝与反卷绯红花瓣
@@ -64,21 +65,26 @@ static func lily_tex(moon_ghost := false, tall := true) -> ImageTexture:
 	var pal := {
 		".": Color(0, 0, 0, 0),
 		"o": Color("#0b1326") if moon_ghost else Color("#1c0712"),
-		"t": Color("#e8f7ff") if moon_ghost else Color("#ffdce6"),
-		"W": Color("#ffffff") if moon_ghost else Color("#fff0f5"),
-		"H": Color("#b5dcff") if moon_ghost else Color("#ff88a2"),
-		"B": Color("#70a6e8") if moon_ghost else Color("#ed3458"),
-		"R": Color("#4672b5") if moon_ghost else Color("#b51d3c"),
+		"t": Color("#e8f5ff") if moon_ghost else Color("#ff5474"),
+		"W": Color("#ffffff") if moon_ghost else Color("#ff5474"),
+		"H": Color("#b5dcff") if moon_ghost else Color("#ed3458"),
+		"B": Color("#e8f5ff") if moon_ghost else Color("#ed3458"),
+		"R": Color("#b5dcff") if moon_ghost else Color("#9c1632"),
 		"r": Color("#7fb2f0") if moon_ghost else Color("#ff5474"),
 		"d": Color("#253f6e") if moon_ghost else Color("#661124"),
-		"s": Color("#1d364d") if moon_ghost else Color("#1c3d3f"),
-		"S": Color("#345f82") if moon_ghost else Color("#2f6360"),
+		"s": Color("#1d364d") if moon_ghost else Color("#4d0d1d"),
+		"S": Color("#345f82") if moon_ghost else Color("#9c1632"),
 	}
+	# Shift whole pixel rows, keeping the stem rooted during sway.
+	for y in rows.size():
+		var t := 1.0 - float(y) / (rows.size() - 1)
+		var shift := roundi(bend * t * t)
+		rows[y] = ".".repeat(4 + shift) + rows[y] + ".".repeat(4 - shift)
 	_tex_cache[key] = _bake(rows, pal)
 	return _tex_cache[key]
 
-static func sakura_bough_tex(flip_variant := false) -> ImageTexture:
-	var key := "bough_%d" % int(flip_variant)
+static func sakura_bough_tex(corrupt := false) -> ImageTexture:
+	var key := "bough_%d" % int(corrupt)
 	if _tex_cache.has(key):
 		return _tex_cache[key]
 	# 32x18 洞顶斜垂苍劲墨樱花枝（从上檐探入夜空留白区，缀满柔粉与月白樱簇）
@@ -101,18 +107,19 @@ static func sakura_bough_tex(flip_variant := false) -> ImageTexture:
 	var pal := {
 		".": Color(0, 0, 0, 0),
 		"o": Color("#090a1a"),
-		"b": Color("#3b284a"),
-		"B": Color("#6e5382"),
-		"p": Color("#c95d86"),
-		"P": Color("#ffa8c6"),
-		"W": Color("#fff2f7"),
+		"b": Color("#4d0d1d") if corrupt else Color("#657897"),
+		"B": Color("#9c1632") if corrupt else Color("#a2b7ca"),
+		"p": Color("#9c1632") if corrupt else Color("#b5dcff"),
+		"P": Color("#ed3458") if corrupt else Color("#e8f5ff"),
+		"W": Color("#ff5474") if corrupt else Color("#ffffff"),
 	}
 	_tex_cache[key] = _bake(rows, pal)
 	return _tex_cache[key]
 
-static func frost_prism_tex() -> ImageTexture:
-	if _tex_cache.has("prism"):
-		return _tex_cache["prism"]
+static func frost_prism_tex(corrupt := false) -> ImageTexture:
+	var key := "prism_%d" % int(corrupt)
+	if _tex_cache.has(key):
+		return _tex_cache[key]
 	var rows := [
 		".ooooo.",
 		".oCWWCo",
@@ -123,18 +130,20 @@ static func frost_prism_tex() -> ImageTexture:
 		"...oWo.",
 		"...oo..",
 	]
-	var pal := {".": Color(0, 0, 0, 0), "o": Color("#0b162e"), "C": Color("#5c93c9"), "W": Color("#e3f7ff")}
-	_tex_cache["prism"] = _bake(rows, pal)
-	return _tex_cache["prism"]
+	var pal := {".": Color(0, 0, 0, 0), "o": Color("#0b162e"), "C": Color("#9c1632") if corrupt else Color("#b5dcff"), "W": Color("#ff5474") if corrupt else Color("#e8f5ff")}
+	_tex_cache[key] = _bake(rows, pal)
+	return _tex_cache[key]
 
-static func petal_tex(snow := false, small := false) -> ImageTexture:
-	var key := "pt_%d_%d" % [int(snow), int(small)]
+static func petal_tex(snow := false, small := false, corrupt := false) -> ImageTexture:
+	var key := "pt_%d_%d_%d" % [int(snow), int(small), int(corrupt)]
 	if _tex_cache.has(key):
 		return _tex_cache[key]
 	var rows := (["W"] if small else [".W.", "WCW", ".W."]) if snow else ([".p", "PW"] if small else [".pp.", "pPWp", ".oo."])
 	var pal := {
-		".": Color(0, 0, 0, 0), "o": Color("#361326"),
-		"p": Color("#e87a9f"), "P": Color("#ffb8d0"), "W": Color("#eef9ff"), "C": Color("#94ccf2"),
+		".": Color(0, 0, 0, 0), "o": Color("#4d0d1d") if corrupt else Color("#657897"),
+		"p": Color("#c92848") if corrupt else Color("#b5dcff"),
+		"P": Color("#ff4f70") if corrupt else Color("#ffffff"),
+		"W": Color("#ff4f70") if corrupt else Color("#e8f5ff"), "C": Color("#94ccf2"),
 	}
 	_tex_cache[key] = _bake(rows, pal)
 	return _tex_cache[key]
@@ -143,12 +152,6 @@ func _cell(w: int, h: int, raw: PackedInt32Array, x: int, y: int) -> int:
 	if x < 0 or x >= w or y < 0 or y >= h:
 		return 1
 	return raw[y * w + x]
-
-func _hits_rect(pt: Vector2, rects: Array[Rect2], pad: float) -> bool:
-	for r in rects:
-		if r.grow(pad).has_point(pt):
-			return true
-	return false
 
 func drip_anchors() -> Array[Vector2]:
 	return []
@@ -174,7 +177,11 @@ func configure(
 	blocked_rects: Array[Rect2], water_rects: Array[Rect2],
 	room: Node = null
 ) -> void:
+	_room = room
 	_hero = hero
+	process_physics_priority = 1
+	for cells in _spawn_cells.values():
+		cells.clear()
 	_bounds = Rect2(offset, Vector2(float(w) * 16.0, float(h) * 16.0))
 	_mirror_y = room.mirror_y_px() if (room != null and room.has_method("mirror_y_px")) else -1.0
 	var rid := str(room.level.get("identifier", "")) if (room != null and ("level" in room)) else ""
@@ -189,146 +196,232 @@ func configure(
 	unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = unshaded
 
-	for y in range(1, h - 1):
-		for x in range(1, w - 1):
-			if raw[y * w + x] != 0:
+	var exclusions := blocked_rects + water_rects
+	var bough_anchors: Array[Vector2] = []
+	for y in h:
+		for x in w:
+			if _cell(w, h, raw, x, y) != 0:
+				continue
+			var corner := offset + Vector2(x, y) * 16.0
+			var cell := Rect2(corner, Vector2(16, 16))
+			var lower := _mirror_y > 0.0 and cell.position.y >= _mirror_y
+			if lower or _mirror_y <= 0.0 or cell.end.y <= _mirror_y:
+				_spawn_cells[-1.0 if lower else 1.0].append(corner)
+			if lower or (_mirror_y > 0.0 and cell.end.y > _mirror_y):
+				continue
+			var floor_flower := y + 1 < h and _cell(w, h, raw, x, y + 1) == 1
+			var ceiling := y > 0 and _cell(w, h, raw, x, y - 1) == 1
+			if not floor_flower and not ceiling:
 				continue
 			var hv := absi(x * 73856093 ^ y * 19349663 ^ (w * 83492791))
-			var up := _cell(w, h, raw, x, y - 1)
-			var down := _cell(w, h, raw, x, y + 1)
-			var left := _cell(w, h, raw, x - 1, y)
-			var right := _cell(w, h, raw, x + 1, y)
-			var wx := offset.x + float(x) * 16.0
-			var wy := offset.y + float(y) * 16.0
-			var center := Vector2(wx + 8.0, wy + 8.0)
-			if _hits_rect(center, blocked_rects, 12.0) or _hits_rect(center, water_rects, 2.0):
+			if hv % 7 > (1 if floor_flower else 0):
 				continue
+			var anchor := corner + Vector2(8, 16 if floor_flower else 0)
+			var footprint := cell
+			if not floor_flower and not _snow_mode:
+				if bough_anchors.size() >= 4 or bough_anchors.any(func(p): return absf(p.x - corner.x) < 72.0):
+					continue
+				footprint.size.x = 32
+				anchor.x = corner.x
+				if x + 1 >= w or _cell(w, h, raw, x + 1, y) != 0:
+					continue
+			if _excluded(footprint, exclusions):
+				continue
+			if _mirror_y > 0.0:
+				var ym := roundi(2.0 * ((_mirror_y - offset.y) / 16.0) - y - 1.0)
+				if not is_equal_approx(offset.y + ym * 16.0, 2.0 * _mirror_y - cell.end.y):
+					continue
+				var support := ym + (-1 if floor_flower else 1)
+				if support < 0 or support >= h or _cell(w, h, raw, x, ym) != 0 or _cell(w, h, raw, x, support) != 1:
+					continue
+				if footprint.size.x > 16 and _cell(w, h, raw, x + 1, ym) != 0:
+					continue
+				footprint.position.y = 2.0 * _mirror_y - footprint.end.y
+				if is_equal_approx(anchor.y, _mirror_y) or _excluded(footprint, exclusions):
+					continue
+			if not floor_flower and not _snow_mode:
+				bough_anchors.append(anchor)
+			var pair_id := _lilies.size()
+			for inv in ([false, true] if _mirror_y > 0.0 else [false]):
+				var pos := Vector2(anchor.x, 2.0 * _mirror_y - anchor.y if inv else anchor.y)
+				if floor_flower:
+					_lilies.append({"pos": pos, "ghost": not inv, "inv": inv, "tall": hv % 3 != 0,
+						"phase": float(hv % 628) * 0.01, "lean": 0.0, "vel": 0.0, "pair_id": pair_id})
+				else:
+					_boughs.append({"pos": pos, "inv": inv, "prism": _snow_mode})
 
-			var in_mirror := (_mirror_y > 0.0 and center.y > _mirror_y + 2.0)
-			# 1. 实界石台生长绯红彼岸花（稀疏留白 ~26% 密度，偶有高低双株相伴）
-			if not in_mirror and down == 1 and up == 0 and (hv % 7 in [0, 1]):
-				var lx := wx + 5.0 + float(hv % 6)
-				_lilies.append({
-					"pos": Vector2(lx, wy + 16.0), "ghost": false, "inv": false,
-					"tall": (hv % 3 != 0), "lean": 0.0, "vel": 0.0, "phase": float(hv % 628) * 0.01,
-				})
-				if hv % 14 == 0 and right == 0:
-					_lilies.append({
-						"pos": Vector2(lx + 9.0, wy + 16.0), "ghost": false, "inv": false,
-						"tall": false, "lean": 0.0, "vel": 0.0, "phase": float((hv + 90) % 628) * 0.01,
-					})
-			# 2. 水月虚界（mirror_y 下方）：倒悬或台面绽放冷月幻白彼岸花（虚实红白对映！）
-			elif in_mirror and up == 1 and down == 0 and (hv % 8 in [0, 1]):
-				_lilies.append({
-					"pos": Vector2(wx + 5.0 + float(hv % 6), wy), "ghost": true, "inv": true,
-					"tall": (hv % 2 == 0), "lean": 0.0, "vel": 0.0, "phase": float(hv % 628) * 0.01,
-				})
-			elif in_mirror and down == 1 and up == 0 and (hv % 9 == 0):
-				_lilies.append({
-					"pos": Vector2(wx + 6.0 + float(hv % 5), wy + 16.0), "ghost": true, "inv": false,
-					"tall": false, "lean": 0.0, "vel": 0.0, "phase": float(hv % 628) * 0.01,
-				})
+	for i in (24 if _snow_mode else 20):
+		var pt := {"side": -1.0 if _mirror_y > 0.0 and i % 2 else 1.0}
+		if not _spawn_cells[pt.side].is_empty():
+			_respawn(pt)
+			_petals.append(pt)
 
-			# 3. 实境上层洞顶斜垂墨枝残樱（落樱庭，每房克制点缀 2~4 枝）或寒渊冰棱（飞雪殿）
-			if not in_mirror and up == 1 and down == 0 and _cell(w, h, raw, x, y + 2) == 0:
-				if not _snow_mode and _boughs.size() < 4 and ((left == 1 or right == 1) or (hv % 8 == 0)) and _cell(w, h, raw, x + 1, y + 1) == 0:
-					var too_near := false
-					for eb in _boughs:
-						if absf(float(eb.pos.x) - wx) < 72.0:
-							too_near = true
-							break
-					if not too_near:
-						var do_flip := (right == 1) or (left != 1 and (hv % 2 == 1))
-						_boughs.append({"pos": Vector2(wx + (16.0 if do_flip else 0.0), wy), "flip": do_flip, "prism": false})
-				elif _snow_mode and (hv % 6 == 0):
-					_boughs.append({"pos": Vector2(wx + 5.0 + float(hv % 6), wy), "flip": false, "prism": true})
-
-	# 4. 22 枚慢速呼吸感落樱 / 寂雪微粒（分层景深，触碰水月镜线化作涟漪）
-	var count := 24 if _snow_mode else 20
-	for i in count:
-		var px := _bounds.position.x + 18.0 + fmod(float(i) * 41.0 + float((i % 5) * 13), maxf(32.0, _bounds.size.x - 36.0))
-		var py := _bounds.position.y + 16.0 + fmod(float(i) * 29.0 + float((i % 3) * 17), maxf(32.0, _bounds.size.y - 32.0))
-		_petals.append({
-			"pos": Vector2(px, py), "small": (i % 3 == 0),
-			"spd": (11.0 + float(i % 4) * 3.5) if _snow_mode else (13.0 + float(i % 3) * 4.0),
-			"drift": (-8.5 - float(i % 3) * 3.0) if not _snow_mode else (sin(float(i)) * 3.5),
-			"phase": float(i) * 1.37,
-		})
+func _excluded(rect: Rect2, exclusions: Array[Rect2]) -> bool:
+	for obstacle in exclusions:
+		if obstacle.intersects(rect):
+			return true
+	return false
 
 func disturb(world_pos: Vector2, radius := 46.0, impulse := 64.0) -> void:
 	for l in _lilies:
-		var d: float = (l.pos as Vector2).distance_to(world_pos)
+		var d: float = l.pos.distance_to(world_pos)
 		if d < radius:
 			var dir := signf(float(l.pos.x) - world_pos.x)
-			l.vel = float(l.vel) + (dir if dir != 0.0 else 1.0) * (impulse * 0.035) * (1.0 - d / radius)
+			_lilies[l.pair_id].vel += (dir if dir != 0.0 else 1.0) * impulse * 0.035 * (1.0 - d / radius)
+
+func _update_flowers(dt: float) -> void:
+	for l in _lilies:
+		var primary := _lilies[int(l.pair_id)]
+		if is_instance_valid(_hero) and "velocity" in _hero and l.pos.distance_to(_hero.position) < 16.0:
+			primary.vel += clampf(_hero.velocity.x * 0.018, -2.2, 2.2)
+	for l in _lilies:
+		if l.inv:
+			l.lean = _lilies[l.pair_id].lean
+			continue
+		var target := sin(_time * 1.4 + float(l.phase)) * 0.10
+		l.vel = (float(l.vel) + (target - float(l.lean)) * 18.0 * dt) * exp(-5.0 * dt)
+		l.lean = clampf(float(l.lean) + float(l.vel) * dt * 8.0, -0.45, 0.45)
+
+func register_surface_provider(provider: Callable) -> void:
+	if provider.is_valid() and not _providers.has(provider):
+		_providers.append(provider)
+
+func _surface(rect: Rect2, node: Node2D) -> Dictionary:
+	return {"rect": rect, "node": node, "side": -1.0 if _mirror_y > 0.0 and rect.get_center().y > _mirror_y else 1.0}
+
+# Providers return additional platform nodes. Rectangles use the flora layer's coordinates.
+func collect_landing_surfaces(room: Node) -> Array[Dictionary]:
+	var surfaces: Array[Dictionary] = []
+	if not is_instance_valid(room):
+		return surfaces
+	for rect: Rect2 in room.grid.solids:
+		surfaces.append(_surface(rect, null))
+	var nodes := {}
+	for kind in ["MirrorBridge", "Act2Platform", "AcidRaft", "ToggleBlock", "Act2PhaseBlock", "Act2Solid"]:
+		for node in room.by_kind.get(kind, []):
+			nodes[node] = true
+	if is_instance_valid(room.brain_mirror):
+		for pair in room.brain_mirror.bridges:
+			nodes[pair.upper] = true
+			nodes[pair.lower] = true
+	if room.is_inside_tree():
+		for group in ["invisible_platform", "dust_surface"]:
+			for node in room.get_tree().get_nodes_in_group(group):
+				if room.is_ancestor_of(node):
+					nodes[node] = true
+	for provider in _providers:
+		if provider.is_valid():
+			for node in provider.call():
+				nodes[node] = true
+	for node in nodes:
+		if not is_instance_valid(node) or not node is Node2D or node.is_queued_for_deletion():
+			continue
+		var has_shape := false
+		for part in node.get_children():
+			if part is CollisionShape2D and part.shape is RectangleShape2D:
+				var size: Vector2 = part.shape.size
+				var transform_to_layer := global_transform.affine_inverse() * (part as Node2D).global_transform
+				surfaces.append(_surface(transform_to_layer * Rect2(-size * 0.5, size), node))
+				has_shape = true
+		if not has_shape and node.has_meta("size"):
+			var size: Vector2 = node.get_meta("size")
+			surfaces.append(_surface(Rect2(to_local(node.global_position) - size * 0.5, size), node))
+	return surfaces
+
+func _respawn(pt: Dictionary) -> void:
+	var cells: Array = _spawn_cells[pt.side]
+	var corner: Vector2 = cells[_rng.randi_range(0, cells.size() - 1)]
+	pt.pos = corner + Vector2(_rng.randf_range(2, 13), _rng.randf_range(2, 13))
+	pt.spd = _rng.randf_range(11, 22)
+	pt.drift = _rng.randf_range(-8, 8)
+	pt.phase = _rng.randf_range(0, TAU)
+	pt.small = _rng.randf() < 0.4
+	pt.landed = false
+	pt.linger = 0.0
+	pt.node = null
+
+func _advance(pt: Dictionary, dt: float, surfaces: Array[Dictionary]) -> void:
+	var side: float = pt.side
+	if pt.landed:
+		if is_instance_valid(pt.node):
+			var now := to_local(pt.node.global_position)
+			pt.pos += now - Vector2(pt.prev_node_pos)
+			pt.prev_node_pos = now
+		pt.linger -= dt
+		if _mirror_y > 0.0 and (_mirror_y - pt.pos.y) * side <= 0.0:
+			_hit_axis(pt, pt.pos.x)
+		elif pt.linger <= 0.0:
+			_respawn(pt)
+		return
+
+	var start: Vector2 = pt.pos
+	var end := start + Vector2(pt.drift + sin(_time * 1.6 + pt.phase) * 5.5, side * pt.spd) * dt
+	var best := INF
+	var hit := {}
+	var axis_hit := _mirror_y > 0.0 and (_mirror_y - end.y) * side <= 0.0
+	if axis_hit:
+		best = inverse_lerp(start.y, end.y, _mirror_y)
+	for surface in surfaces:
+		var rect: Rect2 = surface.rect
+		var face := rect.position.y if side > 0 else rect.end.y
+		if (face - start.y) * side < 0 or (end.y - face) * side < 0 or end.y == start.y:
+			continue
+		var fraction := inverse_lerp(start.y, end.y, face)
+		var x := lerpf(start.x, end.x, fraction)
+		if fraction < best and x >= rect.position.x and x <= rect.end.x:
+			best = fraction
+			hit = surface
+	if not hit.is_empty():
+		pt.pos = start.lerp(end, best)
+		pt.landed = true
+		pt.linger = 1.5
+		pt.node = hit.node
+		if is_instance_valid(pt.node):
+			pt.prev_node_pos = to_local(pt.node.global_position)
+	elif axis_hit:
+		_hit_axis(pt, lerpf(start.x, end.x, best))
+	elif _bounds.has_point(end):
+		pt.pos = end
+	else:
+		_respawn(pt)
+
+func _hit_axis(pt: Dictionary, x: float) -> void:
+	_ripples.append({"x": x, "side": pt.side, "life": 0.65})
+	_respawn(pt)
 
 func _physics_process(dt: float) -> void:
 	_time += dt
-	var hpos := _hero.position if is_instance_valid(_hero) else Vector2(-9999.0, -9999.0)
-	var hvel_x := float(_hero.velocity.x) if (is_instance_valid(_hero) and ("velocity" in _hero)) else 0.0
-	for l in _lilies:
-		if (l.pos as Vector2).distance_to(hpos) < 16.0 and absf(hvel_x) > 8.0:
-			l.vel = float(l.vel) + clampf(hvel_x * 0.018, -2.2, 2.2)
-		var target_lean := sin(_time * 1.4 + float(l.phase)) * 0.10
-		l.vel = (float(l.vel) + (target_lean - float(l.lean)) * 18.0 * dt) * exp(-5.0 * dt)
-		l.lean = clampf(float(l.lean) + float(l.vel) * dt * 8.0, -0.45, 0.45)
-
+	_update_flowers(dt)
+	for i in range(_ripples.size() - 1, -1, -1):
+		_ripples[i].life -= dt
+		if _ripples[i].life <= 0.0:
+			_ripples.remove_at(i)
+	var surfaces := collect_landing_surfaces(_room)
 	for pt in _petals:
-		var prev_y := float(pt.pos.y)
-		var sway := sin(_time * (1.6 if _snow_mode else 2.2) + float(pt.phase)) * (5.5 if _snow_mode else 11.0)
-		pt.pos.x = float(pt.pos.x) + (float(pt.drift) + sway) * dt
-		pt.pos.y = prev_y + float(pt.spd) * dt
-		# 镜花水月点睛：花瓣/雪晶触碰 mirror_y 水月镜线瞬间，漾开一圈微光涟漪！
-		if _mirror_y > 0.0 and prev_y < _mirror_y and float(pt.pos.y) >= _mirror_y and _ripples.size() < 6:
-			_ripples.append({"x": float(pt.pos.x), "life": 0.65, "max_life": 0.65})
-		if float(pt.pos.y) > _bounds.end.y - 12.0:
-			pt.pos.y = _bounds.position.y + 14.0
-		if float(pt.pos.x) < _bounds.position.x + 12.0:
-			pt.pos.x = _bounds.end.x - 14.0
-		elif float(pt.pos.x) > _bounds.end.x - 12.0:
-			pt.pos.x = _bounds.position.x + 14.0
-
-	var r_idx := _ripples.size() - 1
-	while r_idx >= 0:
-		_ripples[r_idx].life = float(_ripples[r_idx].life) - dt
-		if float(_ripples[r_idx].life) <= 0.0:
-			_ripples.remove_at(r_idx)
-		r_idx -= 1
+		_advance(pt, dt, surfaces)
 	queue_redraw()
 
 func _draw() -> void:
 	for b in _boughs:
-		if bool(b.prism):
-			draw_texture(frost_prism_tex(), (b.pos as Vector2).round() - Vector2(3.0, 0.0), Color(0.88, 0.94, 1.0, 0.88))
-		else:
-			var btex := sakura_bough_tex(bool(b.flip))
-			var sx := -1.0 if bool(b.flip) else 1.0
-			draw_set_transform((b.pos as Vector2).round(), 0.0, Vector2(sx, 1.0))
-			draw_texture(btex, Vector2.ZERO, Color(0.92, 0.88, 0.95, 0.90))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
+		var tex := frost_prism_tex(b.inv) if b.prism else sakura_bough_tex(b.inv)
+		draw_set_transform(b.pos.round(), 0.0, Vector2(1, -1 if b.inv else 1))
+		draw_texture(tex, Vector2(-3 if b.prism else 0, 0))
+	draw_set_transform(Vector2.ZERO)
 	for l in _lilies:
-		var ltex := lily_tex(bool(l.ghost), bool(l.tall))
-		var sy := -1.0 if bool(l.inv) else 1.0
-		var rot := float(l.lean) * sy
-		draw_set_transform((l.pos as Vector2).round(), rot, Vector2(1.0, sy))
-		var l_col := Color(0.76, 0.86, 1.0, 0.72) if bool(l.ghost) else Color(0.95, 0.88, 0.92, 0.92)
-		draw_texture(ltex, Vector2(-8.0, -float(ltex.get_height())), l_col)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
+		var tex := lily_tex(l.ghost, l.tall, roundi(l.lean * 8.0))
+		var sy := -1.0 if l.inv else 1.0
+		draw_set_transform(l.pos.round(), 0.0, Vector2(1, sy))
+		draw_texture(tex, Vector2(-12, -tex.get_height()))
+	draw_set_transform(Vector2.ZERO)
 	for pt in _petals:
-		var ppos := (pt.pos as Vector2).round()
-		var in_mirror := (_mirror_y > 0.0 and ppos.y > _mirror_y)
-		var ptex := petal_tex(_snow_mode, bool(pt.small))
-		var tint := Color(0.68, 0.80, 1.0, 0.55) if in_mirror else Color(1.0, 1.0, 1.0, 0.86)
-		draw_texture(ptex, ppos, tint)
-
-	# mirror_y 镜花水月触水微光波纹（1px 纯像素涟漪线）
-	if _mirror_y > 0.0:
-		for rp in _ripples:
-			var u := 1.0 - float(rp.life) / float(rp.max_life)
-			var half_w := roundf(2.0 + u * 9.0)
-			var a := (1.0 - u) * 0.65
-			var col := Color("#dceeff", a) if _snow_mode else Color("#ffb8cc", a)
-			draw_rect(Rect2(roundf(float(rp.x) - half_w), roundf(_mirror_y - 1.0), half_w * 2.0, 1.0), col)
-			draw_rect(Rect2(roundf(float(rp.x) - half_w * 0.6), roundf(_mirror_y + 1.0), half_w * 1.2, 1.0), Color("#9cc4ff", a * 0.7))
+		var tex := petal_tex(pt.side > 0 and _snow_mode, pt.small, pt.side < 0)
+		var pos: Vector2 = pt.pos.round()
+		if pt.side > 0:
+			pos.y -= tex.get_height()
+		var alpha := clampf(float(pt.linger) / 0.4, 0, 1) if pt.landed else 1.0
+		draw_texture(tex, pos, Color(Color.WHITE, alpha * 0.86))
+	for rp in _ripples:
+		var remaining := float(rp.life) / 0.65
+		var radius := roundf(11.0 - 9.0 * remaining)
+		var tint := Color("#dceeff") if rp.side > 0 else Color("#9c1632")
+		draw_rect(Rect2(roundf(rp.x) - radius, roundf(_mirror_y), radius * 2, 1), Color(tint, remaining * 0.65))

@@ -13,7 +13,7 @@ const FIELDS := {
 	"Act2Control":["channel","phase"], "Act2Platform":["channel","range_px"], "Act2AcidDrop":["channel"], "Act2PhaseLever":["channel"], "Act2PhaseBlock":["channel","phase"],
 	"PurpleCandle":["channel"], "DecorProp":["sprite"],
 	"ElectricJelly":["axis","range_px","speed"], "AnglerLure":["stalk_px"],
-	"GazeEye":["channel"], "ShyGate":[], "EchoMimic":[], # 可选 shy_occlusion 见下方校验
+	"GazeEye":["channel"], "LurkingEye": [], "ShyGate":[], "EchoMimic":[], # 可选 shy_occlusion 见下方校验
 	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"], # 可选 lever_mode 见下方校验
 	"RollingUrchin":[], "Act5Downwind":[], "Act5WindUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[],
 	"KeyChest":["channel"], "KeyDoor":["channel"], "AeroBubble":[],

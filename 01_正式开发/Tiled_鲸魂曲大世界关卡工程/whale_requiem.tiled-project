@@ -1441,6 +1441,28 @@
         "object"
       ],
       "members": []
+    },
+    {
+      "id": 98,
+      "name": "猩红潜伏眼",
+      "type": "class",
+      "color": "#ae425a",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 99,
+      "name": "LurkingEye",
+      "type": "class",
+      "color": "#ae425a",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
     }
   ]
 }

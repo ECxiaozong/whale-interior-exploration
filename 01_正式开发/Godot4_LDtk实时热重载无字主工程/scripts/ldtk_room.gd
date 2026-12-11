@@ -20,6 +20,8 @@ const ShrimpDrop := preload("res://scripts/shrimp_drop_platform.gd")
 const Act1Eco := preload("res://scripts/act1_ecology_fx.gd")
 const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
+const LurkingEyeFX := preload("res://scripts/lurking_eye_fx.gd")
+const PlateGateWiringFX := preload("res://scripts/plate_gate_wiring_fx.gd")
 const WeightLink := preload("res://scripts/weight_link_fx.gd")
 const BrainMirror := preload("res://scripts/brain_mirror_fx.gd")
 const Act5Downwind := preload("res://scripts/act5_downwind_fx.gd")
@@ -297,6 +299,15 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		add_child(vis)
 		vis.setup(gate, art, gate.get_meta("size"))
 		gate.set_meta("slide_visual", vis)
+		var required := int(gate.get_meta("fields").requires_plates)
+		if required > 0:
+			var keys := ["gate:" + str(gate.get_meta("iid")), "channel:" + str(gate.get_meta("fields").channel)]
+			var inputs: Array = by_kind.get("Plate", []).filter(func(p): return _plate_target(p.get_meta("fields")) in keys)
+			if not inputs.is_empty():
+				var wiring := PlateGateWiringFX.new()
+				add_child(wiring)
+				wiring.setup(gate, inputs, required, grid.solids, by_kind.get("DarkPocket", []), mirror_y_px())
+				gate.set_meta("plate_wiring", wiring)
 		if gate.visible and not _momentary_gate(gate) and str(gate.get_meta("fields").get("requires_badge", "")).is_empty():
 			var p_parent: Node = player.get_parent().get_parent() if is_instance_valid(player) and player.get_parent() != null else null
 			var ent_id := str(p_parent.get("entry")) if p_parent != null and p_parent.get("entry") != null else ""
@@ -436,6 +447,9 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node = AnimatableBody2D.new()
 			size.x = maxf(32,size.x)
 			size.y = minf(6,size.y)
+		"LurkingEye":
+			node = LurkingEyeFX.new()
+			pos = pos.round()
 		"AbyssalEye":
 			node = EYE.instantiate()
 		"DecorProp":
@@ -1008,6 +1022,8 @@ static func _shot_target_distance(origin: Vector2, end: Vector2, center: Vector2
 	return distance
 
 func on_shot(target: Object, point: Vector2) -> void:
+	for eye: LurkingEyeFX in by_kind.get("LurkingEye", []):
+		eye.spook(1.2)
 	# 实际射线只碰实体。旧调用方可直接传紫烛和贴近它的闪光坐标。
 	if atmosphere != null:
 		atmosphere.pulse_muzzle(point)
@@ -1660,6 +1676,8 @@ func _physics_process(dt: float) -> void:
 			pulse = maxf(0.0, pulse - dt * 2.8)
 		bridge.set_meta("step_pulse", pulse)
 	var my_px := mirror_y_px()
+	for eye: LurkingEyeFX in by_kind.get("LurkingEye", []):
+		eye.track(dt, to_local(player.global_position), my_px)
 	if brain_mirror == null and not revealed and my_px >= 0.0 and player.position.y >= my_px:
 		reveal()
 	for spirit in by_kind.get("Spirit",[]):
@@ -1748,6 +1766,9 @@ func _signal_plate(plate: Area2D, feedback: bool) -> void:
 		if not sustained and (not gate.visible or channels.has(str(f.channel)) or not feedback):
 			continue
 		var pulse := _send_link(origin, gate, SwitchLink.MINT, first and feedback)
+		if gate.has_meta("plate_wiring"):
+			gate.get_meta("plate_wiring").bind_pulse(plate, pulse)
+			pulse.hide()
 		if sustained:
 			pulse.sustain(plate, feedback)
 		first = false
@@ -1885,7 +1906,7 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			if not momentary and not channels.has(str(f.channel)):
 				_unlock_channel(str(f.channel))
 			var pending := int(traveling.get(gate, 0))
-			if pending > 0 and (not momentary or count - pending < required):
+			if pending > 0 and (required == 0 or count - pending < required):
 				continue
 			disable(gate)
 			if not play_feedback and gate.has_meta("slide_visual"):
@@ -1893,6 +1914,10 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			if play_feedback:
 				player.sound("gate_open")
 				pixel_burst(self, gate.position, Color(0.81, 0.93, 0.87, 0.65), 86.0)
+
+	for gate in by_kind.get("Gate", []):
+		if gate.has_meta("plate_wiring"):
+			gate.get_meta("plate_wiring").tick(dt, play_feedback)
 
 	# 骨箱压板、回程拉杆或存档恢复都以同一扇门的解锁状态为准。
 	for sw in by_kind.get("ToggleSwitch", []):

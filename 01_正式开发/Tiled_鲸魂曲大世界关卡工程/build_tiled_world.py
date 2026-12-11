@@ -32,7 +32,7 @@ NAMES = dict(Spawn="出生点", ExitDoor="出口", Crate="骨箱", Plate="压力
              MirrorBridge="镜中桥", PurpleCandle="紫烛", Salt="盐块", AcidRaft="酸液浮台")
 OBJECT_LABELS = NAMES | dict(
     SpecialOrange="奇异橘子", DecorProp="装饰与补充物", LoosePlug="弹性骨栓", ElectricJelly="发光水母",
-    AnglerLure="垂吊鮟鱇灯", GazeEye="凝视深渊眼", ShyGate="离屏害羞门", EchoMimic="镜像替身灵",
+    AnglerLure="垂吊鮟鱇灯", GazeEye="凝视深渊眼", LurkingEye="猩红潜伏眼", ShyGate="离屏害羞门", EchoMimic="镜像替身灵",
     ToggleSwitch="交替开关", ToggleBlock="交替方块", RollingUrchin="滚动海胆", DarkPocket="暗线黑幕区",
     Sunbeam="丁达尔光柱", DesignNote="设计备注", KeyChest="钥匙宝箱", KeyDoor="钥匙锁门",
     AeroBubble="晶泡跳台", Act2Solid="实体地形", Act2AcidPool="胃酸池", Act2PhaseBlock="相位墙", Act2Platform="移动平台",
@@ -50,7 +50,7 @@ OBJECT_COLORS = {
     "PurpleCandle":"#dc8bff", "AnglerLure":"#80e6d6", "Sunbeam":"#a3e7f6", "DarkPocket":"#aa9cd4",
     "Spike":"#ff7e7e", "RollingUrchin":"#ff7e7e", "Act5WindUrchin":"#ff7e7e", "ElectricJelly":"#e988fa",
     "Act2AcidPool":"#b9e66f", "Act2AcidDrop":"#b9e66f", "AcidRaft":"#83dca6",
-    "GazeEye":"#e797ae", "AbyssalEye":"#e797ae", "EchoMimic":"#91c8ff",
+    "GazeEye":"#e797ae", "LurkingEye":"#ae425a", "AbyssalEye":"#e797ae", "EchoMimic":"#91c8ff",
     "AeroBubble":"#70f5ff", "DecorProp":"#81baab", "DesignNote":"#c9b0dc",
     "GlassWall":"#8be8ff", "PelicanBoss":"#ff7494",
 }

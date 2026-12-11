@@ -177,8 +177,12 @@ func test_mechanism() -> void:
 	check_landing(still, 1.0)
 	check_pair(still, 1.0)
 	check_pair(moving, 1.0)
-	check(mirror.light_alpha(1.0) > mirror.light_alpha(-1.0)
-		and mirror.bright_alpha(-1.0) > mirror.bright_alpha(1.0), "start with upper side dimmed and lower side bright")
+	check(mirror.light_alpha(1.0) >= 0.14 and mirror.light_alpha(1.0) <= 0.20
+		and mirror.light_alpha(-1.0) == 0.0, "only the hero side gets mist")
+	check(not mirror.has_method("bright_alpha"), "additive brightening removed")
+	for child in mirror.get_children():
+		if child is CanvasItem and child.material is CanvasItemMaterial:
+			check(child.material.blend_mode != CanvasItemMaterial.BLEND_MODE_ADD, "no additive veil")
 	var upper_lever = game.room.entities["4"]
 	var lower_lever = game.room.entities["5"]
 	var flipped_lever = game.room.entities["17"]
@@ -216,13 +220,16 @@ func test_mechanism() -> void:
 	check_crates_stayed(crates_before)
 	check_pair(still, -1.0)
 	check_pair(moving, -1.0)
-	await ticks(2)
+	mirror._process(0.15)
+	check(is_equal_approx(mirror.shade_side, 0.0), "halfway through 0.30s flip")
 	check(mirror.light_alpha(1.0) > 0.0 and mirror.light_alpha(-1.0) > 0.0, "shade must crossfade after flip")
+	mirror._process(0.15)
+	check(mirror.light_alpha(1.0) == 0.0, "crossfade completes at 0.30s")
 	await ticks(20)
 	check_landing(still, -1.0)
 	await maybe_shot("lower")
-	check(mirror.light_alpha(-1.0) > mirror.light_alpha(1.0)
-		and mirror.bright_alpha(1.0) > mirror.bright_alpha(-1.0), "lower side must end dimmed and upper side bright")
+	check(mirror.light_alpha(-1.0) >= 0.14 and mirror.light_alpha(-1.0) <= 0.20
+		and mirror.light_alpha(1.0) == 0.0, "mist settles on the lower side")
 	var jump := InputEventAction.new()
 	jump.action = "wr_jump"
 	jump.pressed = true

@@ -78,8 +78,11 @@ func advance(dt: float) -> void:
 		queue_redraw()
 
 func exposure(at: Vector2) -> float:
+	return pocket_exposure(at, pockets)
+
+static func pocket_exposure(at: Vector2, zones: Array) -> float:
 	var amount := 1.0
-	for pocket in pockets:
+	for pocket in zones:
 		var rect: Rect2 = pocket.room_rect()
 		var distance := at.distance_to(at.clamp(rect.position, rect.end))
 		amount = minf(amount, lerpf(pocket.illumination, 1.0, smoothstep(0, 14, distance)))

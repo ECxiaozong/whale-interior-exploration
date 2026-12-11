@@ -7,42 +7,11 @@ const LeverFX := preload("res://scripts/lever_fx.gd")
 const CRATE_ONLY_LAYER := 1 << 6 # Outside the player mask; boxes still rest on either face.
 const OVERLAP_MARGIN := 0.25
 const AXIS_COLOR := Color("#ed566a")
-const SHADE_COLOR := Color("#04030e")
-const SHADE_ALPHA := 0.48
-const BRIGHT_COLOR := Color(0.14, 0.13, 0.28, 1.0)
+const SHADE_COLOR := Color("#2c3048")
+const SHADE_ALPHA := 0.17
 const SOLID_KINDS := ["Gate", "KeyDoor", "ToggleBlock", "ShyGate", "HeavyAnchor", "LoosePlug", "AcidRaft", "Act2Platform", "Act2PhaseBlock"]
 const PICKUP_OR_HAZARD_KINDS := ["Orange", "SpecialOrange", "ElectricJelly", "RollingUrchin", "AeroBubble"]
 const INVERTED_PROP_KINDS := ["Altar", "Orange", "SpecialOrange", "Plate", "PurpleCandle", "ToggleSwitch", "KeyChest", "Spirit"]
-
-class BrightVeil extends Node2D:
-	var owner_mirror: Node2D
-
-	func _ready() -> void:
-		var mat := CanvasItemMaterial.new()
-		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		material = mat
-
-	func _draw() -> void:
-		if owner_mirror == null or owner_mirror.room == null:
-			return
-		var width: float = owner_mirror.room.level.pxWid
-		var axis_y: float = owner_mirror.axis_y
-		for sign_y: float in [1.0, -1.0]:
-			var height: float = axis_y if sign_y > 0.0 else owner_mirror.room.level.pxHei - axis_y
-			var feather := minf(12.0, height)
-			if height <= 0.0:
-				continue
-			var strength: float = owner_mirror.bright_alpha(sign_y)
-			if strength <= 0.005:
-				continue
-			var col := Color(BRIGHT_COLOR.r * strength, BRIGHT_COLOR.g * strength, BRIGHT_COLOR.b * strength, 1.0)
-			var outer_y := 0.0 if sign_y > 0.0 else axis_y + feather
-			draw_rect(Rect2(0.0, outer_y, width, height - feather), col)
-			for row in range(ceili(feather)):
-				var y := axis_y - row - 1.0 if sign_y > 0.0 else axis_y + row
-				var w := smoothstep(0.0, feather, row + 1.0)
-				draw_rect(Rect2(0.0, y, width, 1.0), Color(col.r * w, col.g * w, col.b * w, 1.0))
 
 class FlipLever extends LeverFX.Lever:
 	var mirror: Node2D
@@ -110,7 +79,6 @@ var room: Node2D
 var player: CharacterBody2D
 var bridges: Array[BridgePair] = []
 var levers: Array[FlipLever] = []
-var _bright_veil: BrightVeil
 var shade_side := 1.0
 var initial_player_side := 1.0
 var _flip_frame := -1
@@ -128,10 +96,6 @@ func setup(owner_room: Node2D, hero: CharacterBody2D) -> void:
 	var material_unlit := CanvasItemMaterial.new()
 	material_unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = material_unlit
-	_bright_veil = BrightVeil.new()
-	_bright_veil.owner_mirror = self
-	_bright_veil.z_index = -1
-	add_child(_bright_veil)
 	for node in room.by_kind.get("ToggleSwitch", []):
 		if node is FlipLever:
 			node.mirror = self
@@ -451,17 +415,12 @@ func _move_riders(riders: Array[CharacterBody2D], support: StaticBody2D, motion:
 		actor.remove_collision_exception_with(support)
 
 func _process(dt: float) -> void:
-	shade_side = move_toward(shade_side, player.gravity_sign, dt * 6.0)
+	shade_side = move_toward(shade_side, player.gravity_sign, dt * (2.0 / 0.30))
 	_blocked_flash = maxf(0.0, _blocked_flash - dt)
-	if _bright_veil != null:
-		_bright_veil.queue_redraw()
 	queue_redraw()
 
 func light_alpha(sign_y: float) -> float:
 	return SHADE_ALPHA * (1.0 + sign_y * shade_side) * 0.5
-
-func bright_alpha(sign_y: float) -> float:
-	return (1.0 - sign_y * shade_side) * 0.5
 
 func bridge_display_side(pair: BridgePair) -> float:
 	var flipped := -1.0 if player.gravity_sign != initial_player_side else 1.0
@@ -480,6 +439,8 @@ func _draw() -> void:
 		if height <= 0.0:
 			continue
 		var alpha := light_alpha(sign_y)
+		if alpha == 0.0:
+			continue
 		var outer_y := 0.0 if sign_y > 0.0 else axis_y + feather
 		draw_rect(Rect2(0.0, outer_y, width, height - feather), Color(SHADE_COLOR, alpha))
 		for row in range(ceili(feather)):
