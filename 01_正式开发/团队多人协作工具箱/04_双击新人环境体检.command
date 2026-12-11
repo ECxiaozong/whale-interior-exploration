@@ -6,8 +6,8 @@ finish() {
   read -r "?按回车关闭窗口。"
   exit "$result"
 }
-if ! command -v python3 >/dev/null || ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))'; then
-  print '请先安装 Python 3.9 或更新版本，再双击此文件。'
+if ! command -v python3 >/dev/null || ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))'; then
+  print '请先安装 Python 3.10 或更新版本，再双击此文件。'
   finish 1
 fi
 python3 "$tool" doctor

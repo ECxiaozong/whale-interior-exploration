@@ -1,0 +1,263 @@
+"""仓库根目录执行 ./whale 或 python3 whale.py。"""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from inspect_rooms import parse_room
+from . import checks, storage, sandbox, intent, reach, regression
+from .entities import catalog, describe
+from .build import build
+from .room import Room
+from .tiles import MATERIALS, FLUIDS
+from .world import connect, register, world, OPPOSITE
+
+
+def coords(n, separator=","):
+    def parse(value):
+        items = tuple(map(int, value.split(separator)))
+        if len(items) != n:
+            raise argparse.ArgumentTypeError(f"需要 {n} 个整数，用 {separator} 分隔")
+        return items
+    return parse
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ValueError(f"{self.prog}: {message}")
+
+
+def parser():
+    root = Parser(description=__doc__)
+    root.add_argument("--json", action="store_true", help="结构化输出，也可放在命令末尾")
+    root.add_argument("--sandbox", metavar="NAME", help="读写独立沙盒，放在 room/entity/world/intent 前")
+    groups = root.add_subparsers(dest="group", required=True)
+    rooms = groups.add_parser("room", help="房间读写、白模和验收").add_subparsers(dest="cmd", required=True)
+    entities = groups.add_parser("entity", help="模板和机关").add_subparsers(dest="cmd", required=True)
+    worlds = groups.add_parser("world", help="世界注册、格式与拓扑").add_subparsers(dest="cmd", required=True)
+
+    boxes = groups.add_parser("sandbox", help="隔离施工和选择性合入").add_subparsers(dest="cmd", required=True)
+    designs = groups.add_parser("intent", help="房间设计意图与路线检查").add_subparsers(dest="cmd", required=True)
+
+    def command(group, name, help_text, room=True, write=False):
+        p = group.add_parser(name, help=help_text, description=help_text)
+        if room:
+            p.add_argument("rid", help="正式房号")
+        if write:
+            p.add_argument("--dry-run", action="store_true", help="仅预览，不写文件")
+            p.add_argument("--diff", action="store_true", help="列出逐格和对象变化，搭配 --dry-run 预览")
+        return p
+
+    for op, desc in (("create", "复制 Tiled 数据到独立沙盒"), ("status", "检查变更和冲突"),
+                     ("apply", "合入所列房间，默认只预览")):
+        p = command(boxes, op, desc, False)
+        p.add_argument("name")
+        if op == "apply":
+            p.add_argument("ids", nargs="+")
+            p.add_argument("--write", action="store_true", help="明确写入正式区")
+            p.add_argument("--diff", action="store_true")
+    command(designs, "init", "创建可编辑的 .intent.json", write=True)
+    command(designs, "set", "从文件导入并校验意图", write=True).add_argument("file", type=Path)
+    command(designs, "show", "读取设计意图")
+    command(designs, "check", "检查意图中的可达与禁止路线")
+    p = command(rooms, "reachability", "从指定出生点估算能力可达格和轨迹")
+    p.add_argument("--ability", default="all", help="base、all 或 shrimp,puffer,octopus 的组合")
+    p.add_argument("--spawn")
+    p.add_argument("--target", help="机关 ID 或 x,y，默认检查出口")
+    p.add_argument("--out", type=Path)
+    p = command(rooms, "cheese", "检查意图中的路线，或试探指定目标是否能被越过")
+    p.add_argument("--ability", default="base")
+    p.add_argument("--spawn")
+    p.add_argument("--target", help="机关 ID 或 x,y，给定时预期不可达")
+    command(worlds, "regressions", "比较设计问题和缺图块引用基线", False)
+    command(rooms, "examples", "只读设计案例与路线断言", False)
+    command(rooms, "list", "列出房间和世界位置", False).add_argument("--act", type=int)
+    command(rooms, "inspect", "分析拓扑、空间和跳跃").add_argument("--ascii", action="store_true")
+    p = command(rooms, "build", "按 JSON 批量施工，默认预览，--write 才落盘")
+    p.add_argument("file", help="施工文件，- 从标准输入读取")
+    p.add_argument("--diff", action="store_true")
+    p.add_argument("--write", action="store_true")
+    p = command(rooms, "review", "汇总严格检查、全景截图和可选的实走证据")
+    p.add_argument("--whitebox", action="store_true")
+    p.add_argument("--mode", choices=("auto", "godot", "tiled"), default="auto")
+    p.add_argument("--out", type=Path)
+    p.add_argument("--godot", default="")
+    p.add_argument("--playtest", action="store_true", help="运行唯一匹配的实走脚本并记录轨迹")
+    p.add_argument("--script", help="指定实走脚本，隐含 --playtest")
+    p = command(rooms, "create", "建立未注册白模，默认填满硬骨", write=True)
+    p.add_argument("--size", type=coords(2, "x"), default=(32, 18))
+    p.add_argument("--fill", choices=MATERIALS, default="hard")
+    p.add_argument("--camera", choices=("lock", "snap", "follow", "auto"))
+    for name, desc in [("carve", "挖空"), ("paint", "刷墙"), ("water", "刷流体或风道")]:
+        p = command(rooms, name, desc, write=True)
+        p.add_argument("--rect", type=coords(4), required=True, metavar="X,Y,W,H")
+        if name == "paint":
+            p.add_argument("--material", choices=MATERIALS, required=True)
+        if name == "water":
+            p.add_argument("--fluid", choices=FLUIDS, default="water")
+    p = command(rooms, "stamp", "导入 ASCII 白模，- 读取标准输入", write=True)
+    p.add_argument("file")
+    p.add_argument("--at", type=coords(2), default=(0, 0))
+    p = command(rooms, "connect", "同幕双向连接，at 从第一间房左侧或顶部数", write=True)
+    p.add_argument("target")
+    p.add_argument("--side", choices=OPPOSITE, required=True)
+    p.add_argument("--at", type=int, required=True)
+    p.add_argument("--depth", type=int, default=2)
+    p = command(rooms, "check", "严格设计检查，警告也失败")
+    p.add_argument("--whitebox", action="store_true")
+    p.add_argument("--strict", action="store_true", help="默认启用 strict + hard")
+    p = command(rooms, "dress", "整房重铺视觉层，草图房先确认白模", write=True)
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--auto", action="store_true")
+    mode.add_argument("--recipe", type=Path)
+    p = command(rooms, "render", "全景截图")
+    p.add_argument("--mode", choices=("auto", "godot", "tiled"), default="auto")
+    p.add_argument("--out", type=Path)
+    p.add_argument("--godot", default="")
+    p = command(rooms, "playtest", "检查并运行已有的 Godot 实走测试")
+    p.add_argument("--trace", type=Path, help="输出实际物理帧记录与 PNG 轨迹的目录")
+    p.add_argument("--script", help="scripts 下的测试文件名")
+    p.add_argument("--godot", default="")
+    command(worlds, "graph", "分析已注册房间的门与环路", False)
+    p = command(worlds, "check", "校验正式大世界加载格式与重叠", False)
+    p.add_argument("--seams", action="store_true", help="同时检查可步行接缝")
+    p = command(worlds, "register", "按左上角世界格坐标登记房间", write=True)
+    p.add_argument("--at", type=coords(2), required=True)
+    command(entities, "list", "列出模板类型，指定房号则列出实例", False).add_argument("rid", nargs="?")
+    command(entities, "describe", "查询模板与默认字段", False).add_argument("kind")
+    for name, desc in [("add", "放置机关"), ("update", "移动或修改机关"), ("remove", "按 ID 移除机关")]:
+        p = command(entities, name, desc, write=True)
+        if name == "add":
+            p.add_argument("kind")
+            p.add_argument("--template", help="模板文件名，去掉 .tj")
+        else:
+            p.add_argument("oid", type=int)
+        if name != "remove":
+            p.add_argument("--at", type=coords(2), required=name == "add", help="碰撞体左上角格坐标")
+            p.add_argument("--size", type=coords(2, "x"))
+            p.add_argument("--channel")
+            p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+    return root
+
+
+def fields(args):
+    result = {}
+    for pair in args.set:
+        key, sep, value = pair.partition("=")
+        if not key or not sep:
+            raise ValueError("字段需要 KEY=VALUE")
+        try:
+            result[key] = json.loads(value)
+        except json.JSONDecodeError:
+            result[key] = value
+    if args.channel is not None:
+        result["channel"] = args.channel
+    return result
+
+
+def execute(a):
+    cmd = a.cmd
+    opts = dict(dry_run=getattr(a, "dry_run", False), detail=getattr(a, "diff", False))
+    if a.group == "sandbox":
+        if a.sandbox:
+            raise ValueError("沙盒管理命令不能嵌套 --sandbox")
+        if cmd == "apply":
+            return sandbox.apply(a.name, a.ids, a.write, a.diff)
+        return sandbox.create(a.name) if cmd == "create" else sandbox.status(a.name)
+    if a.group == "intent":
+        room = Room(a.rid)
+        if cmd == "show":
+            return {"intent": intent.read(room)}
+        if cmd == "check":
+            return intent.audit(room)
+        return intent.save(room, getattr(a, "file", None), **opts)
+    if a.group == "world":
+        if cmd == "regressions":
+            return regression.compare()
+        if cmd == "check":
+            return checks.check_world(a.seams)
+        if cmd == "graph":
+            return checks.graph()
+        return register(a.rid, *a.at, **opts)
+    if cmd == "examples":
+        return intent.examples()
+    if cmd == "describe":
+        return describe(a.kind)
+    if cmd == "list":
+        if a.group == "entity":
+            return list(Room(a.rid).entities()) if a.rid else {k: len(v) for k, v in catalog().items()}
+        entries = {m["fileName"]: m for m in world().data["maps"]}
+        return [dict(id=p.stem, registered=entries.get(p.relative_to(storage.FORMAL).as_posix()))
+                for p in sorted(storage.FORMAL.glob("*/*.tmj"))
+                if a.act is None or p.parent.name.startswith(f"{a.act:02d}_")]
+    if cmd == "build":
+        plan = json.load(sys.stdin) if a.file == "-" else storage.read(Path(a.file))
+        return build(a.rid, plan, dry_run=not a.write, detail=a.diff)
+    if cmd == "connect":
+        return connect(a.rid, a.target, a.side, a.at, a.depth, **opts)
+    if cmd == "create":
+        return Room.create(a.rid, a.size, a.fill, a.camera).save(**opts)
+    r = Room(a.rid)
+    extra = {}
+    if cmd == "reachability":
+        return reach.analyze(r, a.ability, a.spawn, a.target, a.out)
+    if cmd == "cheese":
+        return intent.cheese(r, a.target, a.spawn, a.ability)
+    if cmd == "inspect":
+        result = parse_room(r.path)
+        result["intent"] = intent.read(r)
+        rows = result.pop("overlay")
+        if a.ascii:
+            result["ascii"] = ["".join(row) for row in rows]
+        return result
+    if cmd == "check":
+        return checks.evaluate(r, a.whitebox)
+    if cmd == "review":
+        return checks.review(r, out=a.out, whitebox=a.whitebox, mode=a.mode, godot=a.godot,
+                             replay=a.playtest, script=a.script)
+    if cmd == "render":
+        return checks.render(r, a.mode, a.out, a.godot)
+    if cmd == "playtest":
+        return checks.playtest(r.rid, a.script, a.godot, a.trace)
+    if cmd == "carve":
+        r.carve(*a.rect)
+    elif cmd == "paint":
+        r.paint(a.material, *a.rect)
+    elif cmd == "water":
+        r.water(*a.rect, fluid=a.fluid)
+    elif cmd == "stamp":
+        text = sys.stdin.read() if a.file == "-" else Path(a.file).read_text(encoding="utf-8")
+        r.stamp(text, *a.at)
+    elif cmd == "dress":
+        extra = r.dress(storage.read(a.recipe) if a.recipe else None)
+    elif cmd == "add":
+        extra["id"] = r.add(a.kind, *a.at, size=a.size, template=a.template, **fields(a))
+    elif cmd == "update":
+        r.update(a.oid, at=a.at, size=a.size, **fields(a))
+    elif cmd == "remove":
+        r.remove(a.oid)
+    return r.save(**opts) | extra
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    machine = "--json" in argv
+    try:
+        args = parser().parse_args([x for x in argv if x != "--json"])
+        with sandbox.use(args.sandbox):
+            result = execute(args)
+        if args.sandbox and isinstance(result, dict):
+            result["sandbox"] = args.sandbox
+        if not machine and args.cmd == "inspect" and args.ascii:
+            print("\n".join(result.pop("ascii")))
+        print(json.dumps(result, ensure_ascii=False, indent=None if machine else 2,
+                         default=lambda v: sorted(v) if isinstance(v, set) else str(v)))
+        return int(isinstance(result, dict) and result.get("passed") is False)
+    except (ValueError, KeyError, TypeError, RuntimeError, OSError, StopIteration, subprocess.SubprocessError) as e:
+        msg = f"{type(e).__name__}: {e}" if not isinstance(e, ValueError) else str(e)
+        if machine:
+            print(json.dumps({"error": msg}, ensure_ascii=False))
+        else:
+            print(msg, file=sys.stderr)
+        return 2

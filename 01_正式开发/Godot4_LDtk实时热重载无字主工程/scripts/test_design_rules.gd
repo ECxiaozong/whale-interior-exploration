@@ -102,6 +102,7 @@ func formal_props() -> bool:
 	hero.position = fruit.position + Vector2.DOWN * tile / 2
 	for i in 3:
 		await physics_frame
+	check(hero.try_eat_orange(), "靠近后主动吃橘子")
 	check(game.collected.has(fruit.get_meta("fields").orange_id) and not orange_glow.is_visible_in_tree(), "拾取橘子同步熄光")
 	hero.set_physics_process(false)
 	var walls: TileMapLayer = room.grid.fake_walls

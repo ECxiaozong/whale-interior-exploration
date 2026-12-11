@@ -1,0 +1,13 @@
+{
+  "room": "A2_13",
+  "theme": "柔肉地面上的空中反冲",
+  "purpose": "区分柔肉吸收地面反冲与跳起后向下射空的效果。",
+  "required_abilities": ["shrimp"],
+  "design_constraints": ["起跳点保留柔肉", "静态目标是第一层骨台上方，落稳由回放验证"],
+  "expected_route": ["由西入口走到骨台下方", "先跳再向下射空", "逐层上行进入 A2_13A"],
+  "forbidden_routes": ["普通跳直接登上第一层骨台", "站在柔肉上直接向下开炮起飞"],
+  "checks": [
+    {"spawn": "from_A2_12", "target": "10,7", "ability": "base", "expect": "blocked"},
+    {"spawn": "from_A2_12", "target": "10,7", "ability": "shrimp", "expect": "reachable"}
+  ]
+}

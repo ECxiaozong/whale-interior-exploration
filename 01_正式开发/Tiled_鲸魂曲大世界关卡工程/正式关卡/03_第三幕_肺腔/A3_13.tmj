@@ -9593,7 +9593,7 @@
           "height": 53.0,
           "rotation": 0,
           "visible": true,
-          "gid": 505,
+          "gid": 504,
           "properties": [
             {
               "name": "channel",
@@ -9667,7 +9667,7 @@
           "id": 17,
           "name": "风叶回厅止回瓣",
           "type": "Gate",
-          "gid": 680,
+          "gid": 681,
           "x": 176,
           "y": 506.0,
           "width": 48,
@@ -9696,11 +9696,11 @@
           "id": 18,
           "name": "止回瓣下唇触板",
           "type": "Plate",
-          "gid": 503,
+          "gid": 664,
           "x": 176,
           "y": 544,
           "width": 48,
-          "height": 10.0,
+          "height": 12,
           "rotation": 0,
           "visible": true,
           "properties": [

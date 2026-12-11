@@ -4,8 +4,9 @@ const [source, output, expected, reference] = tiled.scriptArguments
 const format = tiled.mapFormat("json")
 const map = format.read(source)
 const layer = map.layers.find(layer => layer.name === "机关与实体")
+// Tiled serializes doubles to a finite number of significant digits.
 const snapshot = layer => layer.objects.map(obj => [obj.id, obj.className, obj.x, obj.y, obj.width,
-    obj.height, obj.tile?.id, obj.tile?.tileset.fileName])
+    obj.height, obj.tile?.id, obj.tile?.tileset.fileName].map(v => typeof v === "number" ? +v.toFixed(8) : v))
 refreshMechanismArt(map, reference)
 const count = layer.objects.filter(obj => obj.tile?.tileset.name === "常用机关").length
 if (count !== Number(expected))

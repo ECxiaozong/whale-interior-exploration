@@ -301,13 +301,14 @@
           "y": 239.5
         },
         {
+          "gid": 504,
           "id": 26,
           "type": "Gate",
           "name": "西龛回程闸门",
           "x": 16,
-          "y": 160,
+          "y": 208,
           "width": 16,
-          "height": 48,
+          "height": 53,
           "visible": true,
           "rotation": 0,
           "properties": [
@@ -324,13 +325,14 @@
           ]
         },
         {
+          "gid": 690,
           "id": 27,
           "type": "Plate",
           "name": "裂岩内侧开门板",
           "x": 53,
-          "y": 201,
+          "y": 208,
           "width": 16,
-          "height": 7,
+          "height": 11.375,
           "visible": true,
           "rotation": 0,
           "properties": [

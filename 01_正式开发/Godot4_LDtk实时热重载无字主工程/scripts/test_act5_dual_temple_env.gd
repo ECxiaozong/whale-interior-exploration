@@ -55,11 +55,21 @@ func run() -> void:
 	game.source_path = ProjectSettings.globalize_path("res://" + FORMAL)
 	root.add_child(game)
 	game.watcher.set_process(false)
-	for fixture in [["A5_22", 144], ["A5_17", 176]]:
-		game.enter(fixture[0])
+	var inspected := 0
+	for id in game.rooms:
+		if not str(id).begins_with("A5_") or id == "A5_01":
+			continue
+		game.enter(id)
+		var axis: int = int(game.room.mirror_y_px())
+		if axis <= 0:
+			continue
+		inspected += 1
 		await process_frame
 		await process_frame
-		inspect_temple(game.room, fixture[1])
+		inspect_temple(game.room, axis)
+		if id in ["A5_17", "A5_22"]:
+			check(axis == (176 if id == "A5_17" else 144), "formal axis " + id)
+	check(inspected >= 12, "正式镜像神殿覆盖 " + str(inspected))
 	game.enter("A5_01")
 	check(game.room.mirror_y_px() <= 0 and game.room.backdrop.visible and not game.room.has_node("Act5TempleBackdropFX"), "non-mirror Act 5 backdrop")
 	check(game.room.cavern_decor._neon_layer != null and game.room.grid.terrain.material.get_shader_parameter("seam") == Color("#0c091c"), "non-mirror Act 5 palette and rim")

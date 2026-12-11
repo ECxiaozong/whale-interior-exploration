@@ -56,7 +56,9 @@ func exercise(game: Node) -> void:
 	check(picker._tag_btn.text.contains("A2_13"), "切房后浮标应自动更新为 A2_13")
 
 	var thumb = map._thumbs.get("A2_13")
-	check(thumb is ImageTexture and thumb.get_width() == 64 and thumb.get_height() == 36, "M图应生成 A2_13 真实 64x36 地形缩略图")
+	var level: Dictionary = game.rooms["A2_13"]
+	check(thumb is ImageTexture and thumb.get_width() * 16 == level.pxWid
+		and thumb.get_height() * 16 == level.pxHei, "M图缩略图应与 A2_13 实际瓦片尺寸一致")
 
 	map.set_open(true)
 	await process_frame

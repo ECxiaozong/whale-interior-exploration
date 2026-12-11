@@ -204,6 +204,32 @@ func upper_center(point: Vector2) -> Vector2:
 func side_at(y: float) -> float:
 	return -1.0 if y > axis_y else 1.0
 
+# 旧地图的祭坛可能已经迁移。仅修复朝镜轴无任何地形支撑的旧落点，
+# 同侧有唯一稳固祭坛时沿用它，否则交给房间入口。正常读档不改位置。
+func recover_checkpoint(feet: Vector2, size: Vector2, fallback: Vector2) -> Vector2:
+	var side := side_at(feet.y)
+	for wall: Rect2 in room.grid.solids:
+		if feet.x <= wall.position.x or feet.x >= wall.end.x:
+			continue
+		var face := wall.position.y if side > 0 else wall.end.y
+		if (face - feet.y) * side >= -0.04 and (axis_y - face) * side >= 0:
+			return feet
+	var candidates: Array[Vector2] = []
+	for altar in room.by_kind.get("Altar", []):
+		var marker := altar.get_node_or_null("Spawn") as Marker2D
+		if marker == null or side_at(marker.global_position.y) != side:
+			continue
+		var point := marker.global_position
+		if point.is_equal_approx(feet):
+			return feet
+		if not room.clear_at(point, size):
+			continue
+		for wall: Rect2 in room.grid.solids:
+			if wall.has_point(point + Vector2(0, side)):
+				candidates.append(point)
+				break
+	return candidates[0] if candidates.size() == 1 else fallback
+
 func reset_side(feet: Vector2) -> void:
 	initial_player_side = side_at(feet.y)
 	apply_side(initial_player_side, true)

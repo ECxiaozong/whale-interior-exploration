@@ -71,6 +71,7 @@ func main_path() -> void:
 	check(game.room.channels.has("a1_echo_pair"), "骨箱和害羞鬼合力开闸")
 	await walk(32)
 	await walk(6)
+	check(hero.try_interact_altar(), "靠近后主动交互祭坛")
 	check(game.checkpoint_room == "A1_06" and not hero.shrimp_unlocked, "祭坛存档但不授虾")
 	await walk(0)
 	check(game.current == "A1_05B" and game.room.channels.has("a1_echo_pair"), "祭坛回程回声闸保持解锁")
@@ -104,7 +105,8 @@ func hidden_path() -> void:
 	await walk(32, true)
 	check(game.current == "A1_01" and hero.position.y < 50, "竖井通一号房顶道")
 	await walk(32)
-	await walk(3.5, true)
+	await walk(3.5)
+	await walk(4.0, true)
 	check(game.current == "A1_03", "二号房顶部暗道上行")
 	if game.current != "A1_03":
 		return

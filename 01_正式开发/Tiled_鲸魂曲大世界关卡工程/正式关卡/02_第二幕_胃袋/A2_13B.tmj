@@ -2376,7 +2376,7 @@
           "x": 352,
           "y": 224,
           "width": 32,
-          "height": 37,
+          "height": 32.595238095238095,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -2391,16 +2391,17 @@
               "value": ""
             }
           ],
-          "gid": 502
+          "gid": 525
         },
         {
+          "gid": 535,
           "id": 2,
           "name": "前厅垂须灯",
           "type": "AnglerLure",
           "x": 144,
-          "y": 112,
+          "y": 164.3125,
           "width": 16,
-          "height": 31,
+          "height": 62,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -2550,13 +2551,14 @@
           ]
         },
         {
+          "gid": 605,
           "id": 11,
           "name": "前厅补血红橘",
           "type": "Orange",
           "x": 96,
-          "y": 224,
+          "y": 240,
           "width": 16,
-          "height": 16,
+          "height": 21,
           "rotation": 0,
           "visible": true,
           "properties": [

@@ -72,7 +72,8 @@
       "name": "机关与实体",
       "objects": [
         {
-          "height": 16,
+          "height": 24,
+          "gid": 678,
           "id": 4,
           "name": "生物微光",
           "opacity": 1,
@@ -88,7 +89,7 @@
           "visible": true,
           "width": 16,
           "x": 80,
-          "y": 16
+          "y": 35
         },
         {
           "height": 48,

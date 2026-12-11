@@ -212,7 +212,9 @@ func test_anti_cheese_a2_03_cap() -> void:
 func western_ascent() -> void:
 	game.enter("A2_27", "from_26")
 	await ticks(8)
-	await walk(23.5, 0, 12, 500)
+	await walk(37.5, 1, 12, 360)
+	await walk(27, 0, 12)
+	await walk(23.5, 1, 32)
 	await walk(20.5, 1, 24, 260)
 	check(hero.try_interact_altar(), "抵达并交互 A2_27 深胃古神祭坛")
 	await ticks(6)

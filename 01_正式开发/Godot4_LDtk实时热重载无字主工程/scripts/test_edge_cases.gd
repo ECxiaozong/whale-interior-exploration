@@ -98,6 +98,7 @@ func run() -> void:
 		var marker: Marker2D = altar.get_node("Spawn")
 		hero._respawn_at(marker.global_position)
 		await ticks(3)
+		check(hero.try_interact_altar(), "靠近后主动交互祭坛")
 		check(game.checkpoint_room == "A1_01" and game.checkpoint_spawn == marker.global_position,
 			"未激活口腔祭坛的内存复活点")
 	for id in ["A2_01", "A4_03"]:

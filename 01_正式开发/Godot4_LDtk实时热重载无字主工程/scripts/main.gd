@@ -322,9 +322,12 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		player.reset_physics_interpolation()
 	elif at_checkpoint:
 		# 热编辑可能已用岩体填住旧祭坛。此时退回本房安全出生点。
-		if not room.clear_at(checkpoint_spawn, Vector2.ONE * float(player.tile)):
+		var size := Vector2.ONE * float(player.tile)
+		if not room.clear_at(checkpoint_spawn, size):
 			checkpoint_spawn = spawn
-			player.altar_spawn = spawn
+		elif room.brain_mirror != null:
+			checkpoint_spawn = room.brain_mirror.recover_checkpoint(checkpoint_spawn, size, spawn)
+		player.altar_spawn = checkpoint_spawn
 		player.revive_at(checkpoint_spawn)
 	else:
 		player._respawn_at(feet if keep else spawn)

@@ -2573,13 +2573,14 @@
           ]
         },
         {
+          "gid": 605,
           "id": 51,
           "name": "东廊红橘子",
           "type": "Orange",
           "x": 368,
-          "y": 224,
+          "y": 240,
           "width": 16,
-          "height": 16,
+          "height": 21,
           "rotation": 0,
           "visible": true,
           "properties": [

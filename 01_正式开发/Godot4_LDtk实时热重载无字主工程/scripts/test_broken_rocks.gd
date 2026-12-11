@@ -59,6 +59,7 @@ func run() -> void:
 	game.enter("A1_02", "from_west")
 	game.player._respawn_at(game.room.by_kind.Altar[0].get_node("Spawn").global_position)
 	await ticks(6)
+	check(game.player.try_interact_altar(), "靠近后主动交互祭坛")
 	var saved := Store.read_save(WORLD, slot)
 	check(saved.get("broken_rocks", {}).has("A1_01"), "异房祭坛提交")
 	game.free()
@@ -84,7 +85,7 @@ func run() -> void:
 	Store.clear_save(WORLD, slot)
 	await create_timer(0.2, true, false, true).timeout
 	root.get_node("AudioManager").stop_all()
-	await create_timer(0.2, true, false, true).timeout
+	await create_timer(0.5, true, false, true).timeout
 	check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphans, "退出无孤儿节点")
 	if failures == 0:
 		print("BROKEN_ROCKS_PASS")

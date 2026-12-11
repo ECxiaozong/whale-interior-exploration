@@ -208,6 +208,8 @@ func cross_to(id: String, east: bool) -> bool:
 	var marker: Vector2 = game.room.spawns[target]
 	check(absf(hero.position.x - marker.x) <= back_size.x and absf(hero.position.y - marker.y) <= back_size.y / 2,
 		label + " 落点偏离门洞标记")
+	# 松开方向后接缝会保留一帧惯性，随后检查站稳。
+	await physics_frame
 	await safe_landing(label)
 	return not failed
 

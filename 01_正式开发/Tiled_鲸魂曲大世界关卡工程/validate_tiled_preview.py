@@ -13,17 +13,17 @@ from PIL import Image, ImageChops
 
 import build_tiled_mechanisms as mechanisms
 import build_tiled_world as build
-from tiled_object_geometry import body_geometry
+from tiled_object_geometry import body_geometry, map_bindings, resolve_object
 
 
 ENGINE = build.HERE.parent / "Godot4_LDtk实时热重载无字主工程"
 
 
 def run(command):
-    result = subprocess.run(command, capture_output=True, text=True, timeout=90, check=True)
-    if "ERROR:" in result.stderr or "ObjectDB instances leaked" in result.stderr:
-        raise ValueError(result.stderr)
-    return result.stdout
+    result = subprocess.run(command, capture_output=True, text=True, timeout=90)
+    if result.returncode or "ERROR:" in result.stderr or "ObjectDB instances leaked" in result.stderr:
+        raise ValueError(result.stdout + result.stderr)
+    return result.stdout + result.stderr
 
 
 def require(ok, message):
@@ -156,8 +156,12 @@ def check_mechanisms(tiled, rasterizer, godot, scratch):
     count = 0
     for entry in world["maps"]:
         original = formal / entry["fileName"]
-        supported = sum(sample is not None for _, _, sample in
-                        mechanisms.room_objects(original, build.read(original)))
+        # Count stamps on the common sheet, including reused art (e.g. the
+        # wind urchin). Separate decor templates keep their own tilesets.
+        doc = build.read(original)
+        bindings = map_bindings(original, doc)
+        supported = sum(resolve_object(original, obj, bindings)[2] is not None
+                        for obj, _, _ in mechanisms.room_objects(original, doc))
         if not supported:
             entry["fileName"] = os.path.relpath(original, scratch)
             continue
@@ -197,7 +201,7 @@ func _initialize() -> void:
 			push_error("更新贴图后的位置、碰撞尺寸或属性发生变化 " + id)
 			quit(1)
 			return
-	var samples := entities(fixtures.mechanisms)
+	var samples := entities(fixtures.mechanisms, false)
 	for i in expected.size():
 		var sample: Dictionary = samples[i + 1]
 		if sample.px != [expected[i].x, expected[i].y] or sample.width != expected[i].w or sample.height != expected[i].h:
@@ -207,10 +211,16 @@ func _initialize() -> void:
 	print("TILED_MECHANISM_RUNTIME_PASS")
 	quit()
 
-func entities(room: Dictionary) -> Array:
+func entities(room: Dictionary, normalize := true) -> Array:
 	for layer: Dictionary in room.layerInstances:
 		if layer.__identifier == "Entities":
 			for entity: Dictionary in layer.entityInstances:
+				# Tiled rounds fractional image sizes when saving JSON. Compare
+				# geometry at 1e-8 px and keep all other fields exact.
+				if normalize:
+					for key in ["width", "height"]:
+						entity[key] = roundi(entity[key] * 1e8)
+					entity.px = [roundi(entity.px[0] * 1e8), roundi(entity.px[1] * 1e8)]
 				entity.fieldInstances.sort_custom(func(a, b): return a.__identifier < b.__identifier)
 			return layer.entityInstances
 	return []
@@ -243,6 +253,7 @@ def main():
             match_image(rgba(palette/label), rgba(build.HERE/"assets"/label), label+"应同步为 Godot 导出的像素")
         print("图集：墙面、流体色板与 Godot 导出一致")
         regenerated = mechanisms.build(args.godot, scratch)
+        require(regenerated == build.read(mechanisms.SHEET)["tiles"], "重新导出的机关图集编号或锚点不同")
         for tile in regenerated:
             source = (mechanisms.SHEET.parent / tile["image"]).resolve()
             match_mechanism_image(rgba(source), rgba(scratch / source.relative_to(build.HERE)),

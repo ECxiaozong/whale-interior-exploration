@@ -4758,8 +4758,8 @@
           "y": 512
         },
         {
-          "gid": 537,
-          "height": 33,
+          "gid": 545,
+          "height": 40,
           "id": 5,
           "name": "垂须",
           "opacity": 1,
@@ -4775,11 +4775,11 @@
           "visible": true,
           "width": 16,
           "x": 336,
-          "y": 148
+          "y": 155
         },
         {
-          "gid": 537,
-          "height": 33,
+          "gid": 535,
+          "height": 32,
           "id": 6,
           "name": "垂须",
           "opacity": 1,
@@ -4795,7 +4795,7 @@
           "visible": true,
           "width": 16,
           "x": 144,
-          "y": 324
+          "y": 323
         },
         {
           "height": 48,

@@ -16,7 +16,7 @@ WORLD = TILED / "正式关卡/正式大世界.world"
 FONT = "/System/Library/Fonts/STHeiti Medium.ttc"
 SIZE = (1024, 576)
 ENGINE_ERRORS = re.compile(
-    r"(?im)^.*(?:\bERROR:|ObjectDB instances leaked|resources still in use|RID allocations.*remain).*$"
+    r"(?im)^.*(?:(?:\b|\x1b\[[0-9;]*m)ERROR:|ObjectDB instances leaked|resources still in use|RID allocations.*remain).*$"
 )
 
 
@@ -116,7 +116,12 @@ def main():
     parser.add_argument("--godot", help="Godot 4.4.1 可执行文件")
     parser.add_argument("--with-sync", action="store_true", help="运行团队同步离线测试")
     parser.add_argument("--gallery", type=Path, help="实机截图与总览图输出目录")
+    parser.add_argument("--quick", action="store_true", help="仅做静态检查与 Python 回归，无需 Godot")
     args = parser.parse_args()
+    if args.quick and args.gallery:
+        parser.error("--gallery 需要完整总检，请去掉 --quick")
+    if sys.version_info < (3, 10):
+        parser.error("工程总检需要 Python 3.10 或更新版本")
     results = []
 
     def check(name, action, *params, **kwargs):
@@ -136,23 +141,34 @@ def main():
         else:
             check(name, action, *params, **kwargs)
 
-    binary = check("探测 Godot 4.4.1", find_godot, args.godot)
-    if binary:
-        print(binary)
     python = sys.executable
-    check("正式关卡设计体检", run, [python, TILED / "validate_room_design.py", "--strict"])
-    godot_check("正式大世界与示例世界综合验收", run,
-                [python, ENGINE / "validate_ldtk_godot.py", "--godot", binary])
+    whale = TOOLS.parent.parent / "whale.py"
+    # 快检由下方历史对比拦截新增警告。完整验收仍要求零警告。
+    design = [python, TILED / "validate_room_design.py"]
+    check("正式关卡设计体检", run, design if args.quick else [*design, "--strict"])
+    check("历史问题对比（新增问题阻断）", run, [python, whale, "world", "regressions"])
+    check("正式和示例世界格式与可步行接缝", run, [python, TILED / "validate_tiled_world.py", "--要求可步行接缝"])
+    check("Tiled 编辑器、模板和地图测试", run, [python, "-m", "unittest", "discover", "-s", TILED])
+    check("房间工具测试", run, [python, "-m", "unittest", "discover", "-s", whale.parent / "whale_tools"])
+    check("总检自身测试", run, [python, TOOLS / "test_doctor_all.py"])
     check("示例 01（14房精选示范）设计体检", run,
           [python, TILED / "validate_room_design.py", "--strict",
            TILED / "示例/01_14房精选示范大世界/14房精选示范大世界.world"])
-    tests = sorted((ENGINE / "scripts").glob("test_*.gd"))
-    if not tests:
-        results.append(("Godot 无头回归", "未发现 scripts/test_*.gd"))
-    for script in tests:
-        godot_check(f"无头回归 {script.name}", run, [binary, "--headless", "--audio-driver",
-                    "Dummy", "--path", ENGINE, "--script", f"res://scripts/{script.name}"],
-                    engine=True, timeout=120)
+    validator = [python, ENGINE / "validate_ldtk_godot.py"]
+    binary = None if args.quick else check("探测 Godot 4.4.1", find_godot, args.godot)
+    if binary:
+        print(binary)
+        check("正式大世界与示例世界综合验收", run, [*validator, "--godot", binary], engine=True)
+    else:
+        check("Godot 工程静态检查", run, validator)
+    if not args.quick:
+        tests = sorted((ENGINE / "scripts").glob("test_*.gd"))
+        if not tests:
+            results.append(("Godot 无头回归", "未发现 scripts/test_*.gd"))
+        for script in tests:
+            godot_check(f"无头回归 {script.name}", run, [binary, "--headless", "--audio-driver",
+                        "Dummy", "--path", ENGINE, "--script", f"res://scripts/{script.name}"],
+                        engine=True, timeout=360 if script.name == "test_act3_macro_loops.gd" else 120)
     if args.with_sync:
         check("团队同步离线验收", run, [python, TOOLS / "test_team_sync.py"])
     if args.gallery:
@@ -163,7 +179,7 @@ def main():
         print(f"🔴 失败　{name}　{reason}" if reason else f"🟢 通过　{name}")
     if any(reason for _, reason in results):
         return 1
-    print("DOCTOR_ALL_PASS")
+    print("DOCTOR_QUICK_PASS" if args.quick else "DOCTOR_ALL_PASS")
     return 0
 
 

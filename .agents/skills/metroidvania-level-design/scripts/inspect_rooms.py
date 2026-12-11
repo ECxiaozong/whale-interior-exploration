@@ -75,6 +75,10 @@ def resolve_targets(args, repo_root: Path):
 
 
 def parse_room(path: Path, forced_arch: str = "auto") -> dict:
+    tiled_dir = find_repo_root() / "01_正式开发/Tiled_鲸魂曲大世界关卡工程"
+    if str(tiled_dir) not in sys.path:
+        sys.path.insert(0, str(tiled_dir))
+    from tiled_object_geometry import resolve_object, body_geometry
     doc = json.loads(path.read_text(encoding="utf-8"))
     w, h = doc["width"], doc["height"]
     mprops = props_dict(doc)
@@ -110,11 +114,11 @@ def parse_room(path: Path, forced_arch: str = "auto") -> dict:
         if layer.get("type") != "objectgroup":
             continue
         for obj in layer.get("objects", []):
-            base = json.loads((path.parent / obj["template"]).read_text(encoding="utf-8")).get("object", {}) if obj.get("template") and (path.parent / obj["template"]).is_file() else {}
-            merged, pr = base | obj, props_dict(base) | props_dict(obj)
-            kind = obj.get("type") or obj.get("class") or base.get("type") or base.get("class") or ""
-            gx = max(0, min(w - 1, int((merged.get("x", 0) + merged.get("width", 16) * 0.5) // 16)))
-            gy = max(0, min(h - 1, int((merged.get("y", 0) + (-0.5 if merged.get("gid") else 0.5) * merged.get("height", 16)) // 16)))
+            merged, pr, tile = resolve_object(path, obj, bindings)
+            kind = merged.get("type") or merged.get("class") or ""
+            body = body_geometry(merged, tile)
+            gx = max(0, min(w - 1, int((body["x"] + layer.get("offsetx", 0) + body["width"] * 0.5) // 16)))
+            gy = max(0, min(h - 1, int((body["y"] + layer.get("offsety", 0) + body["height"] * 0.5) // 16)))
             if ENTITY_MARK.get(kind) and overlay[gy][gx] in (".", "~", "a", "^", "<", ">"):
                 overlay[gy][gx] = ENTITY_MARK[kind]
             if kind in ("Spawn", "出生点"):
@@ -131,7 +135,7 @@ def parse_room(path: Path, forced_arch: str = "auto") -> dict:
                 ch = str(pr.get("channel", ""))
                 if kind in ("Gate", "闸门") and ch:
                     flags.setdefault("gates", []).append((ch, gx, gy))
-                elif kind == "PurpleCandle":
+                elif kind in ("PurpleCandle", "紫烛") and not pr.get("indicator_only") and not pr.get("sync_key"):
                     flags.setdefault("candles", []).append((ch, gx, gy))
                 if kind in ("SpecialOrange", "奇异橘子"):
                     flags["has_collectible"] = True
@@ -163,9 +167,6 @@ def parse_room(path: Path, forced_arch: str = "auto") -> dict:
         for x in range(1, w - 3):
             if (x - 1, y) in solid and all((x + k, y) in oneway for k in range(3)) and (x + 3, y) in solid:
                 hints.append(f"[核查 S08] ({x}..{x+2},{y})整口满铺===(确认系刻意单向阀而非双向井死锁)")
-    tiled_dir = find_repo_root() / "01_正式开发/Tiled_鲸魂曲大世界关卡工程"
-    if str(tiled_dir) not in sys.path:
-        sys.path.insert(0, str(tiled_dir))
     try:
         from hard_room_metrics import evaluate_hard_metrics
         hard = evaluate_hard_metrics(path, doc, force_hard=True)
@@ -175,9 +176,15 @@ def parse_room(path: Path, forced_arch: str = "auto") -> dict:
             hints.append(f"[硬错误] {err}")
         for wrn in hard["warnings"]:
             hints.append(wrn)
-    except Exception:
-        pass
-    return {"rid": rid, "path": path, "w": w, "h": h, "cam": mprops.get("camera_mode", "auto"), "arch": arch,
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        hints.append(f"[硬指标未完成] {exc}")
+    else:
+        if hard["axis"] is not None:
+            hints = [msg for msg in hints if not msg.startswith(("[结构提示] 墙内封死", "[跳跃可达预检]"))]
+            hints.append("[镜像房] 空白连通率与跳跃比例只统计普通重力。翻面、移动平台与机关时序须实走验证。")
+    design = {k: mprops[k] for k in ("showcase_title", "design_note", "showcase_goal", "design_anti_cheese") if mprops.get(k)}
+    return {"rid": rid, "design": design, "act": mprops.get("act"), "defer_cross_act": bool(mprops.get("defer_cross_act")),
+            "path": path, "w": w, "h": h, "cam": mprops.get("camera_mode", "auto"), "arch": arch,
             "space": space, "pj": pj, "doors": doors, "door_structs": door_structs, "spawns": spawns, "notes": notes,
             "has_candle": bool(flags.get("candles")), "dark": bool(mprops.get("dark_room", False)),
             "oranges": flags.get("oranges", []), "hints": list(dict.fromkeys(hints)), "overlay": overlay}
@@ -197,6 +204,8 @@ def main():
         print(f"=== 区域拓扑分析 (房间={topo['room_count']}, 连通块={topo['components']}, 简单图环路秩 β1={topo['cycle_rank']}) ===")
         if topo["broken_links"]:
             print(f"  [硬约束错误·断链错门]: {' | '.join(topo['broken_links'])}")
+        if topo["deferred_edges"]:
+            print(f"  [运行时暂封跨幕口] {', '.join(topo['deferred_edges'])}")
         if topo["oneway_loops"]:
             print(f"  [良性单向回环边]: {', '.join(topo['oneway_loops'])}")
         if topo["oneway_progression"]:

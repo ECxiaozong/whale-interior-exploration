@@ -9,7 +9,22 @@
 | 给队友看实机图 | 双击生成正式关卡实机画廊 | [Mac](双击生成正式关卡实机画廊.command) ／ [Windows](双击生成正式关卡实机画廊.bat) | 按正式世界登记的房间逐房截图，生成后打开总览 PNG。输出在仓库的 `04_策划文档与会议纪要/最新实机画廊/`。 |
 | 验收美术 PNG | 双击一键检图_美术交图验收 | [Mac](../../02_权威美术与音频资产/双击一键检图_美术交图验收.command) ／ [Windows](../../02_权威美术与音频资产/双击一键检图_美术交图验收.bat) | [verify_art_delivery.py](../../02_权威美术与音频资产/verify_art_delivery.py) 只读检图。把 PNG 或目录拖进窗口，回车查看逐图报告及失败总数。 |
 
-**运行环境。** 双击工具需要 Python 3.9 或更新版本。检图、画廊和总检还需 Pillow。Mac 用 `python3 -m pip install Pillow`，Windows 用 `py -3 -m pip install Pillow`，或在已激活的 Python 环境中安装。总检和画廊需要 Godot 4.4.1 标准版。探测不到时，将环境变量 `GODOT_BIN` 设为 Godot 可执行文件的完整路径，再运行工具。
+**运行环境。** 开发验收和提交使用 Python 3.10 或更新版本。检图、画廊和总检还需 Pillow。Mac 用 `python3 -m pip install Pillow`，Windows 用 `py -3 -m pip install Pillow`，或在已激活的 Python 环境中安装。完整总检和画廊需要 Godot 4.4.1 标准版。探测不到时，将环境变量 `GODOT_BIN` 设为 Godot 可执行文件的完整路径，再运行工具。
+
+## 开发验收
+
+以下命令在仓库根目录运行。Windows 可把 `python3` 换成 `py -3`。
+
+| 场景 | 命令 | 通过条件 |
+| --- | --- | --- |
+| 日常改动和仓库 CI 中的开发检查 | `python3 01_正式开发/团队多人协作工具箱/doctor_all.py --quick` | 正式世界零设计错误，历史对比无新增问题，正式与示例世界格式、接缝、编辑器贴图、Python 测试和 Godot 静态检查通过。显示 `DOCTOR_QUICK_PASS`。 |
+| 完整验收 | `python3 01_正式开发/团队多人协作工具箱/doctor_all.py --with-sync` | 加查正式世界全部设计警告、Godot 4.4.1 加载与热重载、所有 `scripts/test_*.gd` 和团队同步离线测试。任一失败返回非零，全部通过才显示 `DOCTOR_ALL_PASS`。双击总检默认不含同步测试。 |
+| 单房交付 | `python3 whale.py room check 房号 --strict` | 对该房运行严格设计检查。按 [AGENTS.md](../../AGENTS.md) 补齐白模确认、全景和实走。 |
+
+- **地图与玩法**　[Tiled 正式世界](../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world)登记房间及位置，地图保存机关和联动。改门、拆房后对照实走测试更新入口，实测回程和反向阻断。保留示例世界独立回归。
+- **编辑器贴图**　先解析模板，再看实例覆盖、翻转位和缩放。原生贴图优先按款式和尺寸选择。没有原尺寸时缩放同款，灯须取同色系最接近长度的预览图，实际长度由属性控制。发现错图先核对玩法矩形，避免整批刷新改变锚点。
+- **设计警告**　`python3 whale.py world regressions --json` 按房号和具体诊断与[已复核清单](../../whale_tools/known_issues.json)比对。修复后审阅 `resolved` 并删去对应记录。规则升级时用同一检查器复核旧提交和当前地图，不能直接用当前结果覆盖清单。完整总检和单房严格检查仍独立报出历史警告。
+- **脚本维护**　[Whale](../../whale_tools/README.md) 供人和 Agent 施工，复用原校验器。Tiled 的精装入口和 Godot 的实走脚本检查入口转交[仓库技能脚本](../../.agents/skills/metroidvania-level-design/scripts/)，修逻辑只改实现处。旧模板供既有地图加载，新增模板进搭图工具箱。`99_历史归档与废弃原型` 只读。[仓库 CI](../../05_工程化CI与规范/工程化CI与团队开发规范/ci_verify_all.py) 另查资产、归档和交付物。
 
 ## 美术交付，从检图到入库
 
@@ -34,6 +49,6 @@ python3 import_art_asset.py --rollback "本批次备份目录"
 | 同步已有权威资产到引擎 | [03_双击美术资源一键同步到引擎.command](03_双击美术资源一键同步到引擎.command) | 在本地工具箱目录运行 `py -3 team_sync.py sync-art` |
 | 自检并提交、推送 | [02_双击自检并提交我的修改.command](02_双击自检并提交我的修改.command) | 在本地工具箱目录运行 `py -3 team_sync.py push --role designer --dry-run` 预演。按实际分工填写角色，清单经队友确认后去掉 `--dry-run` 并用 `-m` 填写提交说明 |
 
-[team_sync.py](team_sync.py) 的提交检查包含 [正式大世界.world](../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world)。即使跳过其余工程验证，正式世界检查也会执行。关卡只做自检用表首的「双击体检正式关卡设计」。提交说明使用英文前缀和中文正文，例如 `art(hero): 更新小河马待机像素图`。
+[team_sync.py](team_sync.py) 的提交检查包含 [正式大世界.world](../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world)。默认提交检查还会核对步行接缝和新增设计问题。即使跳过其余工程验证，正式世界检查也会执行。关卡只做自检用表首的「双击体检正式关卡设计」。提交说明使用英文前缀和中文正文，例如 `art(hero): 更新小河马待机像素图`。
 
 [回到新人入口](../../README.md) · [Tiled 五分钟上手](../Tiled_鲸魂曲大世界关卡工程/README_全中文Tiled5分钟上手指南.md) · [正式关卡开工说明](../Tiled_鲸魂曲大世界关卡工程/正式关卡/00_正式关卡开工说明.md)

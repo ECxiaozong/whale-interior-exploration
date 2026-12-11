@@ -82,6 +82,86 @@ def make_test_doc():
 
 
 class HardRoomMetricsTests(unittest.TestCase):
+    def test_mirror_role_distinguishes_template_levers_from_ordinary_water(self):
+        raw = {"mirror_y": 9}
+        lever = dict(kind="鲸脑翻面拉杆", props={"lever_mode": "mirror_flip"},
+                     geom=dict(x=80, y=96, w=16, h=16))
+        self.assertIsNone(hard.mirror_axis(raw, []))
+        self.assertEqual(hard.mirror_axis(raw, [lever]), 144)
+        phys = [0] * (32 * 18)
+        phys[7*32 + 5] = 1
+        links, _ = hard._mirror_geometry(144, [lever], phys, 32, 18)
+        self.assertEqual(links, {(5, 6): {(5, 11)}})
+        allowed = {(5, 6), (5, 11), (5, 12)}
+        self.assertEqual(hard._flood([(5, 6)], allowed, links), allowed)
+        self.assertNotIn((5, 6), hard._flood([(5, 11)], allowed, links))
+        self.assertEqual(hard._flood([(5, 6)], allowed - {(5, 11)}, links), {(5, 6)})
+        self.assertFalse(hard._mirror_geometry(144, [lever], [0]*576, 32, 18)[0])
+
+    def test_dynamic_bridge_is_not_a_wall_and_red_line_support_is_specific(self):
+        bridge = dict(kind="MirrorBridge", props={"move_dx": 96}, geom=dict(x=32, y=192, w=32, h=16))
+        _, spans = hard._mirror_geometry(144, [bridge], [0]*576, 32, 18)
+        self.assertEqual(spans, {(2, 5), (3, 5), (2, 12), (3, 12)})
+        for kind, y, warn in [("Altar", 9, True), ("Crate", 9, False), ("Crate", 10, True)]:
+            entity = dict(id=1, kind=kind, props={}, cells={(5, y)}, center=(5, y),
+                          geom=dict(x=80, y=y*16, w=16, h=16))
+            messages = hard._check_puzzles_and_flow(32, 18, [0]*576, {},
+                      dict(mirror_y=9, brain_mirror=True), [entity], set(), set())
+            self.assertEqual(any("G12" in m for m in messages), warn)
+
+    def test_steps_use_local_gravity(self):
+        solid = {(4, 6), (5, 12), (12, 11), (13, 14)}
+        ordinary = set(design.gravity_steps(solid, 32, 18, set(), None))
+        mirror = set(design.gravity_steps(solid, 32, 18, set(), 144))
+        self.assertIn(((4, 6), (5, 12)), ordinary)
+        self.assertNotIn(((4, 6), (5, 12)), mirror)
+        self.assertIn(((13, 14), (12, 11)), mirror)
+
+    def test_indicator_requires_world_source_and_does_not_count_as_three_tasks(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "正式关卡") as tmp:
+            root = Path(tmp)
+            sample = ROOT / "正式关卡/05_第五幕_鲸脑/A5_21.tmj"
+            doc = json.loads(sample.read_text(encoding="utf-8"))
+            objects = next(l for l in doc["layers"] if l["name"] == "机关与实体")["objects"]
+            lamps = [o for o in objects if hard.properties(o).get("indicator_only")]
+            self.assertEqual(len(lamps), 3)
+            world = root / "sample.world"
+            world.write_text(json.dumps({"maps":[dict(fileName=sample.name, x=0, y=0, width=512, height=288)]}))
+            def review():
+                (root / sample.name).write_text(json.dumps(doc))
+                return design.scan(world)[0]
+            report = review()
+            self.assertEqual(sum("同步源" in msg for msg in report.errors), 3)
+            self.assertFalse(any(tag in msg for msg in report.warnings for tag in ("G06", "G11", "G16")))
+            for lamp in lamps:
+                next(f for f in lamp["properties"] if f["name"] == "indicator_only")["value"] = False
+            report = review()
+            self.assertFalse(report.errors)
+            for tag in ("G06", "G11"):
+                self.assertTrue(any(tag in msg for msg in report.warnings))
+
+    def test_ceiling_merges_only_matching_solids(self):
+        self.assertEqual(list(hard._ceiling_edges([1, 1, 0, 1, 1, 0, 2, 2, 8], 3)),
+                         [(0, 32, 32), (0, 16, 48), (16, 32, 48), (32, 48, 45)])
+
+    def test_support_follows_mirror_gravity_only_in_mirror_rooms(self):
+        def floating(kind, walls, **settings):
+            phys = [0] * (32 * 18)
+            for y in walls:
+                phys[y * 32 + 5] = 1
+            obj = dict(id=1, kind=kind, props={}, cells={(5, 11)}, center=(5, 11),
+                       geom=dict(x=80, y=176, w=16, h=16))
+            issues = hard._check_puzzles_and_flow(32, 18, phys, {}, settings, [obj], set(), set())
+            return any("G12" in issue for issue in issues)
+
+        for kind in ("祭坛", "Plate", "Crate", "KeyChest"):
+            self.assertTrue(floating(kind, [10], mirror_y=9))
+            self.assertFalse(floating(kind, [12], mirror_y=9))
+            for axis in (9, 144):
+                self.assertFalse(floating(kind, [10], mirror_y=axis, brain_mirror=True))
+                self.assertTrue(floating(kind, [12], mirror_y=axis, brain_mirror=True))
+                self.assertTrue(floating(kind, [], mirror_y=axis, brain_mirror=True))
+
     def test_showcase_a2_01_passes_all_hard_gates(self):
         reports = design.scan(SHOWCASE, force_hard=True)
         self.assertEqual(len(reports), 1)

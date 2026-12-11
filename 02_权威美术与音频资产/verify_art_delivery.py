@@ -127,7 +127,8 @@ def inspect_file(path, selected, base, index):
         icon = {"通过": "🟢", "失败": "🔴", "警告": "🟡", "说明": "·"}[level]
         print(f"  {icon} {level}  {message}")
 
-    kind = guess_kind(path) if selected == "auto" else selected
+    # 只用交付目录本身及其内部名称，避免用户名、临时目录等误触发 bg 等关键词。
+    kind = guess_kind(path.relative_to(base.parent)) if selected == "auto" else selected
     print(f"{path}  [{kind or '类型未知'}]")
     try:
         with Image.open(path) as image:

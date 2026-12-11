@@ -156,6 +156,7 @@ def analyze_topology(records: dict) -> dict:
     adj = {u: set() for u in nodes}
     undir = {u: set() for u in nodes}
     broken_links = []
+    deferred = set()
     external_Neighbors = set()
 
     for u, rec in records.items():
@@ -170,6 +171,10 @@ def analyze_topology(records: dict) -> dict:
                 continue
             if t_spawn and records[v]["spawns"] and t_spawn not in records[v]["spawns"]:
                 broken_links.append(f"{u}->{v} 指向不存在的出生点 '{t_spawn}' (可用: {sorted(records[v]['spawns'])})")
+            if rec.get("act") != records[v].get("act") and (
+                    rec.get("defer_cross_act") or records[v].get("defer_cross_act")):
+                deferred.add(f"{u}->{v}")
+                continue
             if v != u:
                 adj[u].add(v)
                 undir[u].add(v)
@@ -254,5 +259,6 @@ def analyze_topology(records: dict) -> dict:
         "oneway_traps": oneway_traps,
         "dead_ends": dead_ends,
         "broken_links": broken_links,
+        "deferred_edges": sorted(deferred),
         "external_edges": sorted(external_Neighbors),
     }

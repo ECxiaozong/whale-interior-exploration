@@ -4835,8 +4835,8 @@
           "y": 464
         },
         {
-          "gid": 259,
-          "height": 29,
+          "gid": 527,
+          "height": 50.75,
           "id": 8,
           "name": "AnglerLure",
           "opacity": 1,
@@ -4852,11 +4852,11 @@
           "visible": true,
           "width": 16,
           "x": 368,
-          "y": 64
+          "y": 76.6875
         },
         {
-          "gid": 259,
-          "height": 29,
+          "gid": 527,
+          "height": 50.75,
           "id": 9,
           "name": "AnglerLure",
           "opacity": 1,
@@ -4872,7 +4872,7 @@
           "visible": true,
           "width": 16,
           "x": 416,
-          "y": 256
+          "y": 268.6875
         },
         {
           "gid": 625,

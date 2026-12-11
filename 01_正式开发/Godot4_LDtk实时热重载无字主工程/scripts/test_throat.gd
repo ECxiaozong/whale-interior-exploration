@@ -34,6 +34,8 @@ func walk(x: float, jump := false) -> void:
 func shaft() -> void:
 	game.enter("A1_06", "from_west")
 	await ticks(8)
+	await walk(6)
+	check(hero.try_interact_altar(), "下井前交互祭坛")
 	check(game.room.by_kind.DarkPocket[0].illumination < 0.01, "主路不照亮暗道")
 	await walk(25.72)
 	check(game.current == "A1_06" and game.room.by_kind.DarkPocket[0].illumination < 0.01, "下到井内仍应隐藏上颚暗道")

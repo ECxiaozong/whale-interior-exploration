@@ -11,10 +11,10 @@ func cross_seams() -> void:
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60
 	game.transition_fx.force_enabled_for_test = true
-	game.enter("A2_21", "from_95")
+	game.enter("A2_10", "from_A2_09")
 	await ticks(8)
 	await walk(0.0, 0, 0)
-	await inspect_slide("A2_95", Vector2.LEFT)
+	await inspect_slide("A2_09", Vector2.LEFT)
 	var arrival_x: float = hero.position.x
 	await ticks(1)
 	var coasting_x: float = hero.position.x
@@ -22,22 +22,15 @@ func cross_seams() -> void:
 	await ticks(1)
 	check(is_equal_approx(hero.position.x, coasting_x), "released stride ends after its first tick")
 	await walk(32.0, 0, 0)
-	await inspect_slide("A2_21", Vector2.RIGHT)
+	await inspect_slide("A2_10", Vector2.RIGHT)
 
-	game.enter("A2_22", "from_91")
+	game.enter("A2_29", "from_28")
 	await ticks(8)
-	await walk(32.0, 0, 0)
-	await inspect_slide("A2_91", Vector2.RIGHT)
-
-	game.enter("A2_21", "from_22")
-	await ticks(8)
-	await walk(7.5, 0, 0)
-	if game.current == "A2_21":
-		Input.action_press(&"wr_down")
-		jump_input()
-		await wait_for_crossing("A2_21")
-		Input.action_release(&"wr_down")
-	await inspect_slide("A2_22", Vector2.DOWN)
+	Input.action_press(&"wr_down")
+	jump_input()
+	await wait_for_crossing("A2_29")
+	Input.action_release(&"wr_down")
+	await inspect_slide("A2_28", Vector2.DOWN)
 
 	game.enter("A2_28", "from_29")
 	hero.shrimp_unlocked = true
@@ -54,10 +47,10 @@ func cross_seams() -> void:
 	check(game.current == "A2_29" and hero.is_on_floor(), "upward momentum clears the receiving sill")
 
 	# The parent harness frees the game with this pan still active.
-	game.enter("A2_22", "from_91")
+	game.enter("A2_09", "from_A2_10")
 	await ticks(8)
 	await walk(32.0, 0, 0)
-	check(game.current == "A2_91" and game.transition_fx.is_transitioning(), "active pan at teardown")
+	check(game.current == "A2_10" and game.transition_fx.is_transitioning(), "active pan at teardown")
 
 func wait_for_crossing(source_id: String) -> void:
 	for tick in 80:

@@ -4761,7 +4761,8 @@
           "y": 528
         },
         {
-          "height": 16,
+          "height": 32,
+          "gid": 670,
           "id": 5,
           "name": "回升碎台 1",
           "properties": [
@@ -4791,10 +4792,11 @@
           "visible": true,
           "width": 48,
           "x": 176,
-          "y": 432
+          "y": 448
         },
         {
-          "height": 16,
+          "height": 32,
+          "gid": 670,
           "id": 6,
           "name": "回升碎台 2",
           "properties": [
@@ -4824,10 +4826,11 @@
           "visible": true,
           "width": 48,
           "x": 256,
-          "y": 384
+          "y": 400
         },
         {
-          "height": 16,
+          "height": 21,
+          "gid": 637,
           "id": 7,
           "name": "井中换相水晶",
           "properties": [
@@ -4847,10 +4850,11 @@
           "visible": true,
           "width": 16,
           "x": 112,
-          "y": 336
+          "y": 352
         },
         {
-          "height": 16,
+          "height": 21,
+          "gid": 711,
           "id": 8,
           "name": "黄相阶",
           "properties": [
@@ -4875,10 +4879,11 @@
           "visible": true,
           "width": 48,
           "x": 224,
-          "y": 256
+          "y": 272
         },
         {
-          "height": 16,
+          "height": 21,
+          "gid": 714,
           "id": 9,
           "name": "红相阶",
           "properties": [
@@ -4903,10 +4908,11 @@
           "visible": true,
           "width": 48,
           "x": 256,
-          "y": 160
+          "y": 176
         },
         {
-          "height": 16,
+          "height": 21,
+          "gid": 605,
           "id": 10,
           "name": "西井红橘",
           "properties": [
@@ -4921,10 +4927,11 @@
           "visible": true,
           "width": 16,
           "x": 400,
-          "y": 160
+          "y": 176
         },
         {
-          "height": 16,
+          "height": 24,
+          "gid": 678,
           "id": 11,
           "name": "下井微光",
           "properties": [
@@ -4939,10 +4946,11 @@
           "visible": true,
           "width": 16,
           "x": 240,
-          "y": 336
+          "y": 355
         },
         {
-          "height": 16,
+          "height": 24,
+          "gid": 678,
           "id": 12,
           "name": "上井微光",
           "properties": [
@@ -4957,7 +4965,7 @@
           "visible": true,
           "width": 16,
           "x": 240,
-          "y": 64
+          "y": 83
         },
         {
           "height": 16,

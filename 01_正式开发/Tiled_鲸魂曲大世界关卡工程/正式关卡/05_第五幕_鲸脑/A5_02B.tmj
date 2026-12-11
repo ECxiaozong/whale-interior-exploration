@@ -126,7 +126,7 @@
                  "y":208
                 }, 
                 {
-                 "gid":516,
+                 "gid":597,
                  "height":85,
                  "id":9,
                  "name":"\u4e0a\u53e3\u9aa8\u95f8",
@@ -228,7 +228,8 @@
                  "y":144
                 }, 
                 {
-                 "height":16,
+                 "height":24,
+                 "gid":681,
                  "id":22,
                  "name":"\u4e0b\u95e8\u9aa8\u95f8",
                  "opacity":1,
@@ -253,7 +254,7 @@
                  "visible":true,
                  "width":48,
                  "x":224,
-                 "y":224
+                 "y":240
                 }, 
                 {
                  "id":24,

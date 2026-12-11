@@ -28,6 +28,7 @@ func run() -> void:
 	game.enter("A5_04","from_A5_16")
 	# Previous acts have already granted puffer; near-seam fixture starts at the authored return spawn.
 	game.player.puffer_unlocked = true
+	game.player.shrimp_unlocked = true
 	await steps(9)
 	# ANTI_CHEESE: the authored spawn must not trigger the exit without input.
 	assert_case(game.current == "A5_04", "spawn does not auto-cross")
@@ -51,13 +52,21 @@ func run() -> void:
 				break
 			await steps(1)
 		assert_case(game.player.is_on_floor(), "can come to rest in the landing pocket")
-		input_event("wr_jump", true)
+		# 镜面落脚点与井口相隔八格。先借实心顶反冲，再在空中补第二发。
+		input_event("wr_up", true)
+		input_event("wr_shoot", true)
+		await steps(2)
+		input_event("wr_shoot", false)
+		await steps(14)
+		input_event("wr_shoot", true)
+		await steps(2)
+		input_event("wr_shoot", false)
+		input_event("wr_up", false)
 		for i in 75:
 			if game.current == "A5_04":
 				break
 			await steps(1)
-		input_event("wr_jump", false)
-		assert_case(game.current == "A5_04", "inverted jump uses the same shaft to return")
+		assert_case(game.current == "A5_04", "inverted recoil uses the same shaft to return")
 	game.free()
 	root.get_node("AudioManager").stop_all()
 	await create_timer(0.25).timeout

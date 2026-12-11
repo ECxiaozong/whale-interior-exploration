@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from PIL import Image, ImageDraw
 
@@ -64,6 +65,25 @@ class TiledReferenceTests(unittest.TestCase):
                 self.assertIn(obj.get("class") or obj.get("type"), defined, str(template))
                 self.assertTrue(obj.get("name"), str(template))
 
+    def test_registered_previews_and_template_anchors(self):
+        sheet = mechanisms.read(mechanisms.SHEET)
+        samples = [mechanisms.tile_sample(t) for t in sheet["tiles"]]
+        self.assertEqual(samples, mechanisms.collect_samples())
+        self.assertEqual(mechanisms.sample_fields("Altar", "idle")["ability"], "")
+        for path in mechanisms.TOOLBOX.rglob("*.tj"):
+            data = mechanisms.read(path)
+            link = data.get("tileset")
+            if not link:
+                continue
+            with self.subTest(template=path.name):
+                source = (path.parent / link["source"]).resolve()
+                self.assertTrue(source.is_file(), source)
+                if source != mechanisms.SHEET:
+                    continue
+                obj = data["object"]
+                tile = sheet["tiles"][obj["gid"] - link["firstgid"]]
+                self.assertEqual((obj["width"], obj["height"]), (tile["imagewidth"], tile["imageheight"]))
+
     def test_formal_mechanisms_use_native_tiles(self):
         tiles = mechanisms.read(mechanisms.SHEET)["tiles"]
         by_sample = {mechanisms.tile_sample(tile): tile for tile in tiles}
@@ -76,18 +96,47 @@ class TiledReferenceTests(unittest.TestCase):
             if act in mechanisms.ACT_TINTS:
                 terrain = next(layer for layer in doc["layers"] if layer["name"] == "地形墙体")
                 if not (has_arch_set and "tintcolor" not in terrain):
-                    self.assertEqual(terrain["tintcolor"], mechanisms.ACT_TINTS[act], room.stem)
+                    self.assertEqual(terrain["tintcolor"], mechanisms.terrain_tint(mechanisms.properties(doc)), room.stem)
             bindings = mechanisms.map_bindings(room, doc)
-            first = next((first for first, path in bindings if path == mechanisms.SHEET), None)
             for instance, body, sample in mechanisms.room_objects(room, doc):
-                if body.get("type") in ("Spawn", "ExitDoor", "DarkPocket", "Sunbeam", "DesignNote"):
-                    self.assertFalse(instance.get("gid"), (room.stem, instance["id"]))
-                if sample:
-                    tile = by_sample[sample]
-                    self.assertIsNotNone(first, room.stem)
-                    self.assertEqual(instance["gid"], first + tile["id"], (room.stem, instance["id"]))
-                    self.assertEqual((instance["width"], instance["height"]),
-                                     (tile["imagewidth"], tile["imageheight"]))
+                with self.subTest(room=room.stem, oid=instance["id"], sample=sample):
+                    if body.get("type") in mechanisms.LOGIC_REGIONS:
+                        self.assertFalse(body.get("gid"))
+                    if not sample:
+                        continue
+                    # 模板 gid 属于模板图集，实例 gid 属于地图。翻转位不属于图块编号。
+                    obj, _, tile = mechanisms.resolve_object(room, instance, bindings)
+                    self.assertTrue(obj.get("gid", 0) & 0x0fffffff, "机关缺失贴图")
+                    if tile is None:
+                        # 旧装饰模板走独立图集，按真实图名核对模板的局部编号。
+                        self.assertEqual(sample[0], "DecorProp")
+                        self.assertNotIn("gid", instance)
+                        path = room.parent / instance["template"]
+                        ref = mechanisms.read(path)["tileset"]
+                        sheet = mechanisms.read(path.parent / ref["source"])
+                        local_id = (obj["gid"] & 0x0fffffff) - ref["firstgid"]
+                        images = {t["id"]: Path(t["image"]).stem for t in sheet["tiles"]}
+                        self.assertEqual(images.get(local_id), sample[1])
+                        continue
+                    expected = mechanisms.preview_tile(sample, by_sample)
+                    self.assertIsNotNone(expected, "图集中没有同类机关")
+                    self.assertEqual(mechanisms.tile_sample(tile)[:2], mechanisms.tile_sample(expected)[:2])
+                    # 自定义尺寸可缩放，反推锚点须还原 Tiled 实例，含翻转和贴图外沿。
+                    for key, value in mechanisms.tile_geometry(body, tile).items():
+                        self.assertAlmostEqual(obj[key], value)
+
+    def test_formal_refresh_is_idempotent(self):
+        with patch.object(mechanisms, "write_room") as write:
+            self.assertFalse(mechanisms.update_formal(mechanisms.read(mechanisms.SHEET)["tiles"]))
+            write.assert_not_called()
+
+    def test_preview_tile_keeps_variant_and_palette(self):
+        tiles = {mechanisms.tile_sample(t): t for t in mechanisms.read(mechanisms.SHEET)["tiles"]}
+        for sample, tile in tiles.items():
+            self.assertEqual(mechanisms.preview_tile(sample, tiles)["id"], tile["id"])
+        self.assertIsNone(mechanisms.preview_tile(("Gate", "unknown", 16, 48), tiles))
+        lamp = mechanisms.preview_tile(("AnglerLure", "14_stomach", 16, 16), tiles)
+        self.assertTrue(mechanisms.tile_sample(lamp)[1].endswith("_stomach"))
 
     def test_decoration_reference(self):
         sheet = ROOT.parent / "Godot4_LDtk实时热重载无字主工程/assets/environment/props/extra_props_decor_sheet.json"

@@ -4761,13 +4761,14 @@
           ]
         },
         {
+          "gid": 527,
           "id": 5,
           "type": "AnglerLure",
           "name": "井口垂须",
           "x": 144,
-          "y": 240,
+          "y": 263,
           "width": 16,
-          "height": 16,
+          "height": 28,
           "visible": true,
           "rotation": 0,
           "properties": [

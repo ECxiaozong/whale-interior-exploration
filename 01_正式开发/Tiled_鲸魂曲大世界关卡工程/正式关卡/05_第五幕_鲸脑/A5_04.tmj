@@ -295,7 +295,8 @@
                  "y":112
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":592,
                  "id":16,
                  "name":"\u5e38\u5f00\u4e0a\u5347\u98ce\u53e3",
                  "properties":[
@@ -310,7 +311,8 @@
                  "y":224
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":637,
                  "id":34,
                  "name":"\u62e8\u67c4\u8054\u52a8 \u00b7 \u98ce\u53e3\u6d77\u80c6",
                  "opacity":1,
@@ -325,7 +327,7 @@
                  "visible":true,
                  "width":16,
                  "x":320,
-                 "y":176
+                 "y":192
                 }, 
                 {
                  "height":16,
@@ -385,7 +387,8 @@
                  "y":125
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":637,
                  "id":48,
                  "name":"\u6321\u98ce\u677f\u62e8\u67c4",
                  "opacity":1,
@@ -400,10 +403,11 @@
                  "visible":true,
                  "width":16,
                  "x":320,
-                 "y":176
+                 "y":192
                 }, 
                 {
-                 "height":64,
+                 "height":69,
+                 "gid":634,
                  "id":50,
                  "name":"\u6321\u98ce\u677f\uff08\u53f3\u6321\u98ce\uff09",
                  "opacity":1,
@@ -428,7 +432,7 @@
                  "visible":true,
                  "width":16,
                  "x":384,
-                 "y":48
+                 "y":112
                 }, 
                 {
                  "id":51,

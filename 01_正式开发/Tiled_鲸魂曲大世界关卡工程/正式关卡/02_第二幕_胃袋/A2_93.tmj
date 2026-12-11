@@ -335,7 +335,8 @@
           "y": 272
         },
         {
-          "height": 10,
+          "height": 15,
+          "gid": 680,
           "id": 31,
           "name": "下行密道闸门",
           "opacity": 1,
@@ -356,10 +357,11 @@
           "visible": true,
           "width": 32,
           "x": 80,
-          "y": 262
+          "y": 272
         },
         {
-          "height": 8,
+          "height": 13,
+          "gid": 689,
           "id": 32,
           "name": "下行密道永久压板",
           "opacity": 1,
@@ -383,9 +385,9 @@
           "rotation": 0,
           "type": "Plate",
           "visible": true,
-          "width": 14,
-          "x": 141,
-          "y": 264
+          "width": 16,
+          "x": 140,
+          "y": 272
         },
         {
           "height": 48,
@@ -441,7 +443,8 @@
           "y": 224
         },
         {
-          "height": 16,
+          "height": 24,
+          "gid": 678,
           "id": 35,
           "name": "井沿微光",
           "opacity": 1,
@@ -457,7 +460,7 @@
           "visible": true,
           "width": 16,
           "x": 448,
-          "y": 192
+          "y": 211
         },
         {
           "height": 16,
@@ -507,7 +510,7 @@
           "id": 38,
           "type": "SpecialOrange",
           "name": "04_晶盐方橘(第二幕胃袋)",
-          "gid": 2147484264,
+          "gid": 2147484259,
           "width": 16,
           "height": 21,
           "rotation": 0,

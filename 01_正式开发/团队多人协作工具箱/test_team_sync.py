@@ -204,9 +204,18 @@ class TeamTests(unittest.TestCase):
         self.assertTrue(self.git(self.bob, "stash", "list"))
         self.assertTrue(self.git(self.bob, "ls-files", "-u"))
 
+    def test_room_intent_belongs_to_designer(self):
+        intent = TILED_ROOMS / "03_第三幕_肺腔/A3_05.intent.json"
+        self.write(self.alice, intent, "{")
+        self.assertIn("JSON 不完整", self.tool(self.alice, "push", "--role", "designer", "--dry-run", ok=False))
+        self.write(self.alice, intent, "{}")
+        preview = self.tool(self.alice, "push", "--role", "designer", "--dry-run")
+        self.assertIn("第三幕关卡设计（肺腔）：A3_05", preview)
+        self.assertIn("其他分工", self.tool(self.alice, "push", "--role", "code", "--dry-run", ok=False))
+
     def test_validators(self):
         tip = self.head()
-        scripts = [TILED_ROOMS.parent / "validate_tiled_world.py", ROOMS.parent / "validate_ldtk_world.py", ENGINE / "validate_ldtk_godot.py",
+        scripts = [TILED_ROOMS.parent / "validate_tiled_world.py", Path("whale.py"), ROOMS.parent / "validate_ldtk_world.py", ENGINE / "validate_ldtk_godot.py",
                    CI / "sync_assets_to_builds.py"]
         for script in scripts:
             content = self.world_checker if script.parent == ENGINE else ""

@@ -69,6 +69,7 @@ func dark_corridor() -> void:
 	game.enter("M10")
 	await ticks(18)
 	var room = game.room
+	check(hero.try_interact_altar(), "靠近后主动交互祭坛")
 	var candle: Area2D = room.by_kind.PurpleCandle[0]
 	if not check(room.settings.dark_room and game.effective_camera_mode() == "lock"
 			and room.dark_canvas is CanvasModulate and hero.shrimp_unlocked, "暗房、镜头或西侧虾祭坛"):

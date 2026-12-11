@@ -5,7 +5,7 @@
     "type": "Gate",
     "class": "闸门",
     "width": 16,
-    "height": 48,
+    "height": 53,
     "properties": [
       {
         "name": "channel",
@@ -27,6 +27,6 @@
   },
   "tileset": {
     "firstgid": 1,
-    "source": "../../../tilesets/常用机关.tsj"
+    "source": "../../tilesets/常用机关.tsj"
   }
 }

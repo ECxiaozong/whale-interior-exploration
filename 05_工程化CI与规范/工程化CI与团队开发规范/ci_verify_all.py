@@ -43,6 +43,7 @@ TEAM_SYNC = '01_正式开发/团队多人协作工具箱/test_team_sync.py'
 ROOM_DESIGN = str(Path(TILED).with_name('validate_room_design.py'))
 ROOM_TEST = str(Path(TILED).with_name('test_validate_room_design.py'))
 OVERVIEW_TEST = str(Path(TILED).with_name('test_render_formal_overview.py'))
+DOCTOR = str(Path(TEAM_SYNC).with_name('doctor_all.py'))
 DOCTOR_TEST = str(Path(TEAM_SYNC).with_name('test_doctor_all.py'))
 PLAYTEST_TEST = str(Path(TEAM_SYNC).with_name('test_summarize_playtest.py'))
 ART_VERIFY_TEST = '02_权威美术与音频资产/test_verify_art_delivery.py'
@@ -53,7 +54,7 @@ ENGINE = {TILES, NPC, A11Y, SHEETS, VFX, SHADERS, LDTK_GODOT, TILED_PREVIEW,
           GOLD, '99_历史归档与废弃原型/Godot4_30房全图灰盒工程/validate_30_world.py',
           '99_历史归档与废弃原型/Godot4_手感调参实验室/validate_tuning_lab.py'}
 BASELINE = ENGINE | {MEDIA, SHOWCASE, BROWSER, SYNC, LDTK, TILED, TEAM_SYNC,
-    ROOM_DESIGN, ROOM_TEST, OVERVIEW_TEST, DOCTOR_TEST, PLAYTEST_TEST, ART_VERIFY_TEST, ART_IMPORT_TEST,
+    ROOM_DESIGN, ROOM_TEST, OVERVIEW_TEST, DOCTOR, DOCTOR_TEST, PLAYTEST_TEST, ART_VERIFY_TEST, ART_IMPORT_TEST,
     DECKS, ALBUM, SHOTS, AUDIO,
     '04_策划文档与会议纪要/完整关卡策划蓝图/03_房间连通与数值标尺自动校验.py', MURALS,
     LAUNCH, '03_宣发与出海交付/多语种出海本地化包/validate_localization.py',
@@ -61,7 +62,7 @@ BASELINE = ENGINE | {MEDIA, SHOWCASE, BROWSER, SYNC, LDTK, TILED, TEAM_SYNC,
 } | {WORKSHOP + name for name in ('check_project.py', 'test_play_physics.mjs', 'test_atlas_widget.mjs',
                                 'test_github_sync.mjs', 'test_requiem_media.mjs', 'test_self_update.mjs',
                                 'replay_requiem.mjs')}
-IGNORED = {'.git', '.godot', '.acceptance', '__pycache__', '.DS_Store', '.pytest_cache',
+IGNORED = {'.git', '.godot', '.whale', '.acceptance', '__pycache__', '.DS_Store', '.pytest_cache',
            '.venv', 'node_modules'}
 # Inspect container structure, the six named animations and the contact sheet.
 # Full mode delegates stream decoding and timing checks to the original CLI.
@@ -164,6 +165,8 @@ def python_requirements(rel, full):
         return 'Pillow + numpy', 'from PIL import Image; import numpy'
     if rel == AUDIO:
         return 'numpy + scipy', 'import numpy; from scipy import signal'
+    if rel == DOCTOR:
+        return 'Python 3.10+ 和 Pillow', 'assert sys.version_info >= (3, 10); from PIL import Image'
     if rel in {SHOTS, SHEETS, TILES, NPC, MEDIA, MURALS, LDTK, TILED, WORKSHOP + 'check_project.py',
                TILED_PREVIEW, OVERVIEW_TEST, DOCTOR_TEST, ART_VERIFY_TEST, ART_IMPORT_TEST}:
         return 'Pillow', 'from PIL import Image; Image.Resampling.NEAREST'
@@ -184,6 +187,10 @@ def select_python(requirement, sites, env):
 
 def invocation(rel, python, full, godot, strict=False):
     name = Path(rel).name
+    if name == 'validate_playthrough_tests.py':
+        return [python, '-B', name, '--scan-tagged'], '实走脚本标记与反瞬移规则'
+    if rel == DOCTOR:
+        return [python, '-B', name, '--quick'], '正式开发静态总检与新增问题拦截'
     if rel == SYNC:
         return [python, '-B', name, '--check'], '上游与下游副本 SHA-256'
     if rel == ROOM_DESIGN and strict:

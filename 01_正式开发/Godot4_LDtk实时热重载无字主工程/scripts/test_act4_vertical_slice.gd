@@ -88,8 +88,8 @@ func cross_to(dest: String) -> bool:
 		if not check(game.current == dest and game.entry == f.target_spawn and game.room.spawns.has(game.entry),
 				label + " 未通过指定门和出生点"):
 			return false
-		var marker: Vector2 = game.room.spawns[game.entry]
-		if not check(absf(hero.position.x - marker.x) < 2 and absf(hero.position.y - floor_y) < 2,
+		var edge_x: float = 12.0 if side > 0 else game.room.level.pxWid - 12.0
+		if not check(absf(hero.position.x - edge_x) < 2 and absf(hero.position.y - floor_y) < 2,
 				label + " 落点偏离接缝 " + str(hero.position)):
 			return false
 		for tick in 6:
@@ -107,6 +107,7 @@ func touch_altar() -> bool:
 	var feet: Vector2 = altars[0].get_node("Spawn").global_position
 	hero._respawn_at(feet)
 	await ticks(3)
+	check(hero.try_interact_altar(), "靠近后主动交互祭坛")
 	return check(game.checkpoint_room == game.current and game.checkpoint_spawn == feet, game.current + " 触坛存档失败")
 
 func plug_state(pulled: bool) -> bool:

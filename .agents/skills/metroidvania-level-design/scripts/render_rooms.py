@@ -165,6 +165,7 @@ def main():
     ap.add_argument("--out", type=Path, default=Path("/tmp/wr_room_renders"), help="PNG 输出目录")
     ap.add_argument("--mode", choices=["auto", "godot", "tiled"], default="auto", help="godot=实机光影截图, tiled=瓦片直渲")
     ap.add_argument("--crt", choices=["0", "1"], default="1", help="Godot 截图是否开启 CRT 滤镜 (默认 1)")
+    ap.add_argument("--world", type=Path, help="指定截图读取的世界文件（例如沙盒）")
     ap.add_argument("--world-map", action="store_true", help="按 .world 真实空间坐标无缝拼接区域大地图")
     ap.add_argument("--single-screen", action="store_true", help="仅截取出生点单屏（默认自动拼接 100%% 多屏全房大图）")
     ap.add_argument("--godot", default="", help="指定 Godot 4.4.1 可执行路径")
@@ -172,7 +173,7 @@ def main():
 
     repo = find_repo_root()
     engine = repo / "01_正式开发/Godot4_LDtk实时热重载无字主工程"
-    world = repo / "01_正式开发/Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
+    world = ns.world.resolve() if ns.world else repo / "01_正式开发/Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
     paths = resolve_targets(ns.targets, repo)
     rids = [props_dict(json.loads(p.read_text(encoding="utf-8"))).get("id", p.stem) for p in paths]
     out_dir = ns.out.expanduser().resolve()

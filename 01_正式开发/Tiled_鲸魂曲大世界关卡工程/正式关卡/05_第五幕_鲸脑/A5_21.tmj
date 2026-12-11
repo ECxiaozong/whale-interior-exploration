@@ -161,8 +161,8 @@
                  "y":171
                 }, 
                 {
-                 "gid":530,
-                 "height":30,
+                 "gid":542,
+                 "height":36,
                  "id":4,
                  "name":"\u5de6\u4e0a\u89c2\u666f\u9b9f\u9c47\u706f",
                  "opacity":1,
@@ -177,11 +177,11 @@
                  "visible":true,
                  "width":16,
                  "x":128,
-                 "y":32
+                 "y":38
                 }, 
                 {
-                 "gid":530,
-                 "height":30,
+                 "gid":542,
+                 "height":36,
                  "id":5,
                  "name":"\u53f3\u4e0a\u89c2\u666f\u9b9f\u9c47\u706f",
                  "opacity":1,
@@ -196,10 +196,11 @@
                  "visible":true,
                  "width":16,
                  "x":352,
-                 "y":32
+                 "y":38
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":566,
                  "id":6,
                  "name":"\u5de6\u4e0b\u53d1\u5149\u6d77\u8475",
                  "opacity":1,
@@ -219,10 +220,11 @@
                  "visible":true,
                  "width":16,
                  "x":96,
-                 "y":256
+                 "y":272
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":566,
                  "id":7,
                  "name":"\u53f3\u4e0b\u53d1\u5149\u6d77\u8475",
                  "opacity":1,
@@ -242,7 +244,7 @@
                  "visible":true,
                  "width":16,
                  "x":416,
-                 "y":256
+                 "y":272
                 }, 
                 {
                  "id":18,
@@ -648,7 +650,7 @@
         {
          "name":"showcase_goal",
          "type":"string",
-         "value":"\u7b2c\u4e94\u5e55\u9cb8\u8111\u7eaf\u9020\u666f\u5947\u89c2\u623f\uff1a\u4ee5\u5899\u4f53\u50cf\u7d20\u96d5\u5851\u6784\u7b51\u6cbf\u955c\u8f74\u5bf9\u79f0\u7684\u5de8\u578b\u9cb8\u8111\u53cc\u534a\u7403\u4e0e\u8111\u5e72\u526a\u5f71\uff0c\u63d0\u4f9b\u5de6\u53f3\u89c2\u666f\u53f0\u4e0e\u7ffb\u9762\u62c9\u6746\u4f9b\u591a\u89d2\u5ea6\u89c2\u8d4f\u3002"
+         "value":"\u9cb8\u8111\u53cc\u534a\u7403\u89c2\u666f\u4e0e\u8de8\u623f\u70b9\u70db\u8fdb\u5ea6\u5c55\u793a\u3002\u4e2d\u592e\u4e09\u76cf\u53ea\u8bfb\u7d2b\u70db\u4ece\u5de6\u81f3\u53f3\u540c\u6b65 A5_19\u3001A5_22\u3001A5_16\uff0c\u5168\u90e8\u70b9\u4eae\u540e\u5f00\u542f\u53f3\u4e0b\u95f8\u95e8\u3002"
         }, 
         {
          "name":"showcase_title",

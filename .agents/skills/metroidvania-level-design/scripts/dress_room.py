@@ -63,7 +63,9 @@ def ensure_arch_firstgid(doc: dict, tmj_path: Path) -> int:
                 cnt = int(tdoc.get("tilecount", 256))
         max_end = max(max_end, first + cnt)
     arch_first = max(801, ((max_end + 99) // 100) * 100 + 1)
-    arch_tsj = find_repo_root() / "01_正式开发/Tiled_鲸魂曲大世界关卡工程/tilesets/鲸腔建筑与中景.tsj"
+    arch_tsj = tmj_path.parent / ARCH_REL
+    if not arch_tsj.is_file():
+        arch_tsj = find_repo_root() / "01_正式开发/Tiled_鲸魂曲大世界关卡工程/tilesets/鲸腔建筑与中景.tsj"
     rel = Path(os.path.relpath(arch_tsj, tmj_path.parent)).as_posix()
     doc.setdefault("tilesets", []).append({"firstgid": arch_first, "source": rel})
     return arch_first
@@ -179,6 +181,13 @@ def auto_recipe(w: int, h: int, phys: list[int], anchors: dict, act: int = 1, mi
 
 def dress_tmj(tmj_path: Path, recipe: dict | None = None) -> dict:
     doc = json.loads(tmj_path.read_text(encoding="utf-8"))
+    result = dress_document(doc, tmj_path, recipe)
+    tmj_path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
+def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None) -> dict:
+    """原地精装内存中的地图，由调用者决定何时保存。"""
     w, h = doc["width"], doc["height"]
     mprops = props_dict(doc)
     act = int(mprops.get("act", 1))
@@ -408,7 +417,6 @@ def dress_tmj(tmj_path: Path, recipe: dict | None = None) -> dict:
     if new_phys != phys:
         raise RuntimeError(f"{tmj_path.name}: 物理碰撞矩阵在精装后发生改变，已拒绝写入！")
 
-    tmj_path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     fg_u = {g for g in new_terrain if g} | {g for g in trim if g}
     bg_u = {g for g in mid if g}
     air_n = max(1, sum(1 for k in phys if k == 0))

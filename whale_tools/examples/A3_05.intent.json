@@ -1,0 +1,14 @@
+{
+  "room": "A3_05",
+  "theme": "低顶酸廊",
+  "purpose": "让玩家在离开授能房后，利用河豚漂浮穿过长酸池。",
+  "required_abilities": ["puffer"],
+  "design_constraints": ["保留酸面上方的低顶", "实走检查涉酸前后的生命值与过门状态"],
+  "expected_route": ["从西侧入场", "膨胀后沿酸面前进", "通过东侧出口进入 A3_13"],
+  "forbidden_routes": ["只用虾炮连续反冲跨过整池"],
+  "checks": [
+    {"spawn": "from_A3_04", "target": 5, "ability": "base", "expect": "blocked"},
+    {"spawn": "from_A3_04", "target": 5, "ability": "shrimp", "expect": "blocked"},
+    {"spawn": "from_A3_04", "target": 5, "ability": "shrimp,puffer", "expect": "reachable"}
+  ]
+}

@@ -176,7 +176,8 @@
                  "y":96
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":506,
                  "id":4,
                  "name":"\u9aa8\u7bb1A",
                  "opacity":1,
@@ -196,10 +197,11 @@
                  "visible":true,
                  "width":16,
                  "x":64,
-                 "y":96
+                 "y":112
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":506,
                  "id":5,
                  "name":"\u9aa8\u7bb1B",
                  "opacity":1,
@@ -219,7 +221,7 @@
                  "visible":true,
                  "width":16,
                  "x":352,
-                 "y":176
+                 "y":192
                 }, 
                 {
                  "height":5,
@@ -255,7 +257,8 @@
                  "y":112
                 }, 
                 {
-                 "height":48,
+                 "height":53,
+                 "gid":505,
                  "id":8,
                  "name":"\u5de6\u4e0b\u7ec8\u6781\u53cc\u677f\u95e8",
                  "opacity":1,
@@ -280,10 +283,11 @@
                  "visible":true,
                  "width":16,
                  "x":48,
-                 "y":176
+                 "y":224
                 }, 
                 {
-                 "height":48,
+                 "height":53,
+                 "gid":505,
                  "id":9,
                  "name":"\u6c14\u95f8\u95e8_G1",
                  "opacity":1,
@@ -308,10 +312,11 @@
                  "visible":true,
                  "width":16,
                  "x":208,
-                 "y":64
+                 "y":112
                 }, 
                 {
-                 "height":48,
+                 "height":53,
+                 "gid":505,
                  "id":10,
                  "name":"\u53f3\u8231\u53cc\u677f\u95e8_G2",
                  "opacity":1,
@@ -336,10 +341,11 @@
                  "visible":true,
                  "width":16,
                  "x":384,
-                 "y":176
+                 "y":224
                 }, 
                 {
-                 "height":4,
+                 "height":20,
+                 "gid":511,
                  "id":11,
                  "name":"\u7ec8\u6781\u4e0b\u5c42\u538b\u677f",
                  "opacity":1,
@@ -364,10 +370,11 @@
                  "visible":true,
                  "width":16,
                  "x":72,
-                 "y":176
+                 "y":180
                 }, 
                 {
-                 "height":4,
+                 "height":20,
+                 "gid":511,
                  "id":12,
                  "name":"\u7ec8\u6781\u4e0a\u5c42\u538b\u677f",
                  "opacity":1,
@@ -392,10 +399,11 @@
                  "visible":true,
                  "width":20,
                  "x":86,
-                 "y":108
+                 "y":112
                 }, 
                 {
-                 "height":4,
+                 "height":20,
+                 "gid":511,
                  "id":13,
                  "name":"G1\u5916\u4fa7\u538b\u677f",
                  "opacity":1,
@@ -420,10 +428,11 @@
                  "visible":true,
                  "width":16,
                  "x":100,
-                 "y":176
+                 "y":180
                 }, 
                 {
-                 "height":4,
+                 "height":20,
+                 "gid":511,
                  "id":14,
                  "name":"G1\u5185\u4fa7\u63a5\u529b\u538b\u677f",
                  "opacity":1,
@@ -448,10 +457,11 @@
                  "visible":true,
                  "width":16,
                  "x":240,
-                 "y":176
+                 "y":180
                 }, 
                 {
-                 "height":4,
+                 "height":20,
+                 "gid":511,
                  "id":15,
                  "name":"G2\u4e0a\u5c42\u538b\u677f",
                  "opacity":1,
@@ -476,10 +486,11 @@
                  "visible":true,
                  "width":20,
                  "x":256,
-                 "y":108
+                 "y":112
                 }, 
                 {
-                 "height":4,
+                 "height":20,
+                 "gid":511,
                  "id":16,
                  "name":"G2\u4e0b\u5c42\u538b\u677f",
                  "opacity":1,
@@ -504,10 +515,11 @@
                  "visible":true,
                  "width":16,
                  "x":268,
-                 "y":176
+                 "y":180
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":666,
                  "id":17,
                  "name":"\u7ffb\u9762\u62c9\u6746_L1\u4e0a",
                  "opacity":1,
@@ -527,10 +539,11 @@
                  "visible":true,
                  "width":16,
                  "x":128,
-                 "y":96
+                 "y":112
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":666,
                  "id":18,
                  "name":"\u7ffb\u9762\u62c9\u6746_L1\u4e0b",
                  "opacity":1,
@@ -550,10 +563,11 @@
                  "visible":true,
                  "width":16,
                  "x":128,
-                 "y":176
+                 "y":192
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":666,
                  "id":19,
                  "name":"\u7ffb\u9762\u62c9\u6746_L2\u4e0a",
                  "opacity":1,
@@ -573,10 +587,11 @@
                  "visible":true,
                  "width":16,
                  "x":176,
-                 "y":96
+                 "y":112
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":666,
                  "id":20,
                  "name":"\u7ffb\u9762\u62c9\u6746_L2\u4e0b",
                  "opacity":1,
@@ -596,10 +611,11 @@
                  "visible":true,
                  "width":16,
                  "x":176,
-                 "y":176
+                 "y":192
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":666,
                  "id":21,
                  "name":"\u7ffb\u9762\u62c9\u6746_L3\u4e0a",
                  "opacity":1,
@@ -619,10 +635,11 @@
                  "visible":true,
                  "width":16,
                  "x":336,
-                 "y":96
+                 "y":112
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":666,
                  "id":22,
                  "name":"\u7ffb\u9762\u62c9\u6746_L3\u4e0b",
                  "opacity":1,
@@ -642,10 +659,11 @@
                  "visible":true,
                  "width":16,
                  "x":368,
-                 "y":176
+                 "y":192
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":666,
                  "id":23,
                  "name":"\u7ffb\u9762\u62c9\u6746_L4\u4e0a",
                  "opacity":1,
@@ -665,10 +683,11 @@
                  "visible":true,
                  "width":16,
                  "x":416,
-                 "y":96
+                 "y":112
                 }, 
                 {
-                 "height":16,
+                 "height":21,
+                 "gid":666,
                  "id":24,
                  "name":"\u7ffb\u9762\u62c9\u6746_L4\u4e0b",
                  "opacity":1,
@@ -688,10 +707,11 @@
                  "visible":true,
                  "width":16,
                  "x":416,
-                 "y":176
+                 "y":192
                 }, 
                 {
-                 "height":16,
+                 "height":28,
+                 "gid":526,
                  "id":26,
                  "name":"\u5782\u540a\u9b9f\u9c47\u706f_\u5de6",
                  "opacity":1,
@@ -706,10 +726,11 @@
                  "visible":true,
                  "width":16,
                  "x":64,
-                 "y":48
+                 "y":71
                 }, 
                 {
-                 "height":16,
+                 "height":28,
+                 "gid":526,
                  "id":27,
                  "name":"\u5782\u540a\u9b9f\u9c47\u706f_\u53f3",
                  "opacity":1,
@@ -724,7 +745,7 @@
                  "visible":true,
                  "width":16,
                  "x":432,
-                 "y":48
+                 "y":71
                 }, 
                 {
                  "height":48,
@@ -874,7 +895,7 @@
         {
          "name":"design_note",
          "type":"string",
-         "value":"\u7b2c\u4e94\u5e55\u7eaf\u903b\u8f91\u955c\u50cf\u00d7\u53cc\u7bb1\u63a8\u7bb1\u5b50\u623f\uff08\u5de6\u4e0a\u8fdb\u3001\u5de6\u4e0b\u51fa\uff0c\u5168\u5e73\u5730+\u9759\u6b62\u9690\u5f62\u6865\uff09\uff1a\u53bb\u7a0b\u9aa8\u7bb1A\u538bG1\u5916\u677f\u2192\u8fc7G1\u8fdb\u4e2d\u8231\u2192\u9aa8\u7bb1B\u538b\u4e2d\u4e0b\u8231G1\u5185\u677f\u63a5\u529b\u2192\u5e26\u9aa8\u7bb1A\u5165\u4e2d\u4e0a\u8231\u2192\u53cc\u7bb1\u5206\u538bG2\u4e0a\u4e0b\u677f\u5f00G2\u8fdb\u53f3\u8231\u62ff\u94a5\u5319\u2192\u56de\u7a0b\u9aa8\u7bb1B\u9000\u56de\u4e2d\u4e0b\u8231G1\u5185\u677f\uff08\u4e0a\u4e0b\u5206\u5c42\u96f6\u9519\u8f66\uff09\u2192\u9aa8\u7bb1A\u7545\u901a\u51faG1\u538bG1\u5916\u677f\u2192\u9aa8\u7bb1B\u51faG1\u56de\u5de6\u8231\u2192\u53cc\u7bb1\u5408\u538b\u7ec8\u6781\u4e0a\u4e0b\u677f\u5f00\u7ec8\u6781\u95e8+\u94a5\u5319\u95e8\u51fa\u5173\u3002"
+         "value":"\u5de6\u4fa7\u4e0a\u4e0b\u4e24\u8def\u63a5 A5_02B\u3002\u5229\u7528\u7ffb\u9762\u3001\u53cc\u7bb1\u548c\u4e0a\u4e0b\u538b\u677f\u63a5\u529b\u901a\u8fc7\u6c14\u95f8\uff0c\u5230\u53f3\u4e0a\u70b9\u4eae\u540c\u6b65\u5230 A5_21 \u7684\u7d2b\u70db\u3002\u56de\u7a0b\u53cc\u677f\u8054\u52a8\u4e0b\u5c42\u51fa\u53e3\u95f8\u95e8\u3002"
         }, 
         {
          "name":"id",

@@ -136,6 +136,8 @@ def sample_fields(kind, variant):
         fields["stalk_px"] = float(variant.removesuffix("_stomach"))
     elif kind == "DecorProp":
         fields["sprite"] = "tendril_veil" if variant.startswith("tendril_veil_") else variant
+    elif kind == "Altar":
+        fields["ability"] = ""
     elif kind == "Orange":
         fields["orange_id"] = "preview"
     elif kind == "Spirit":
@@ -196,6 +198,24 @@ def tile_sample(tile):
             fields.get("body_width", tile["imagewidth"]), fields["body_height"])
 
 
+def preview_tile(sample, tiles):
+    """原尺寸优先。自定大小沿用同款图，灯须长度只在同一幕配色内取最近值。"""
+    if sample in tiles:
+        return tiles[sample]
+    kind, variant, w, h = sample
+    choices = []
+    for (name, style, width, height), tile in tiles.items():
+        if name != kind:
+            continue
+        distance = 0
+        if style != variant:
+            if kind != "AnglerLure" or style.endswith("_stomach") != variant.endswith("_stomach"):
+                continue
+            distance = abs(float(style.split("_")[0]) - float(variant.split("_")[0]))
+        choices.append((distance, abs(width - w) + abs(height - h), tile["id"], tile))
+    return min(choices)[-1] if choices else None
+
+
 def collect_samples():
     # Existing IDs belong to saved tile objects. Even no-longer-used sizes keep their IDs.
     samples = [tile_sample(tile) for tile in read(SHEET)["tiles"]] if SHEET.is_file() else SAMPLES[:]
@@ -237,7 +257,10 @@ def collect_samples():
         elif kind == "DecorProp" and variant.startswith("tendril_veil_"):
             for act in range(1, 7):
                 add((kind, f"tendril_veil_{act}", w, h))
-    return samples + sorted(additions.difference(samples))
+    # A scaled instance uses the same artwork and its own gameplay rectangle.
+    # Do not append new global IDs for every fractional size saved by Tiled.
+    registered = {tile_sample(tile): tile for tile in read(SHEET)["tiles"]} if SHEET.is_file() else {}
+    return samples + sorted(s for s in additions.difference(samples) if preview_tile(s, registered) is None)
 
 
 def build(binary, out):
@@ -300,6 +323,7 @@ def add_aero_stamp(tiles):
 
 def write_tiles(samples, folder, art_dir, first_id=0):
     tiles = []
+    existing = {tile_sample(t): t for t in read(SHEET)["tiles"]} if SHEET.is_file() else {}
     for index, (kind, variant, w, h) in enumerate(samples, first_id):
         with Image.open(folder / f"{index}.png") as captured:
             image = captured.convert("RGBA")
@@ -311,6 +335,16 @@ def write_tiles(samples, folder, art_dir, first_id=0):
         x0, y0, x1, y1 = bounds
         left, top = min(body_x, x0), min(body_y, y0)
         right, bottom = max(body_x + w, x1), max(body_y + h + TILE_OFFSET_Y, y1)
+        # Keep transparent margins from existing stamps. Removing them would move
+        # the physics body of every instance saved with the previous image size.
+        old = existing.get((kind, variant, w, h))
+        if old:
+            meta = properties(old)
+            left = body_x + meta.get("body_left_offset", 0)
+            bottom = body_y + h + TILE_OFFSET_Y + meta.get("body_bottom_offset", 0)
+            right, top = left + old["imagewidth"], bottom - old["imageheight"]
+            if x0 < int(left) or y0 < int(top) or x1 > int(right) or y1 > int(bottom):
+                raise ValueError(f"{kind} {variant} {w}×{h} 超出既有预览图边界，须同步迁移旧地图锚点")
         image = image.crop((int(left), int(top), int(right), int(bottom)))
         path = art_dir / f"{kind}-{variant}-{w:g}x{h:g}.png"
         image.save(path)
@@ -342,10 +376,13 @@ def update_toolbox(tiles):
         sample = variant_for(obj, fields, 1)
         if sample is None:
             continue
-        tile = by_sample[sample]
+        tile = preview_tile(sample, by_sample)
+        if tile is None:
+            raise ValueError(f"{path.name} 缺少 {sample} 预览图")
         template["tileset"] = dict(firstgid=1, source=os.path.relpath(SHEET, path.parent))
         # Instances receive their position from Tiled. Store native art dimensions in the stamp.
-        template["object"].update(gid=tile["id"] + 1, width=tile["imagewidth"], height=tile["imageheight"])
+        geometry = tile_geometry(obj, tile)
+        template["object"].update(gid=tile["id"] + 1, width=geometry["width"], height=geometry["height"])
         write(path, template)
         count += 1
     return count
@@ -359,13 +396,20 @@ def update_formal(tiles):
         original = path.read_text(encoding="utf-8")
         doc = json.loads(original)
         edits = []
+        bindings = map_bindings(path, doc)
         for instance, body, sample in room_objects(path, doc):
             if sample is None:
                 continue
-            if sample not in by_sample:
+            tile = preview_tile(sample, by_sample)
+            if tile is None:
                 raise ValueError(f"{path.stem} 的 {sample} 尚无贴图，请指定 --godot 重新导出")
-            edits.append((instance, body, by_sample[sample]))
-        source = os.path.relpath(SHEET, path.parent)
+            if "gid" not in instance and body.get("gid"):
+                # 继承模板的对象应跟随模板更新，尤其是旋转的独立装饰图。
+                continue
+            if body.get("rotation", 0):
+                raise ValueError(f"{path.stem}#{instance['id']} 含旋转，请在 Tiled 里核对锚点")
+            edits.append((instance, body, tile))
+        source = Path(os.path.relpath(SHEET, path.parent)).as_posix()
         if edits:
             ref = next((r for r in doc["tilesets"] if r["source"] == source), None)
             other_max = max(
@@ -383,15 +427,18 @@ def update_formal(tiles):
             else:
                 first = ref["firstgid"]
             for instance, body, tile in edits:
-                updated = tile_geometry(body, tile) | {"gid": first + tile["id"]}
+                current = resolve_object(path, instance, bindings)[2]
+                if current and tile_sample(current)[:2] == tile_sample(tile)[:2]:
+                    # 同款自定义缩放保持原图和锚点。仅图集重排时换编号。
+                    tile = current
+                    if (instance["gid"] & 0x0fffffff) == first + tile["id"]:
+                        continue
+                flags = int(body.get("gid", 0)) & 0xf0000000
+                updated = tile_geometry(body, tile) | {"gid": flags | (first + tile["id"])}
                 if any(instance.get(key) != value for key, value in updated.items()):
                     instance.update({key: int(value) if isinstance(value, float) and value.is_integer() else value
                                      for key, value in updated.items() if instance.get(key) != value})
                     counts[properties(tile)["mechanism_kind"]] += 1
-        doc.pop("backgroundcolor", None)
-        tint = terrain_tint(properties(doc))
-        if tint:
-            next(layer for layer in doc["layers"] if layer["name"] == "地形墙体")["tintcolor"] = tint
         if doc != json.loads(original):
             changes.append((path, original, doc))
     for path, original, doc in changes:

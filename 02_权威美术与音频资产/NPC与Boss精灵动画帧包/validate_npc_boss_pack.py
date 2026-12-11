@@ -238,9 +238,14 @@ def check():
                     require(native.getpixel((x+px,y+py))==rgb[:3],f"overview {kind} registration")
     require(preview.getpixel((961+15*3,239+23*3))==(255,151,159),"overview hurtbox")
     seen.append(ROOT/PREVIEW)
-    require(set(ROOT.rglob("*.png"))=={p for p in seen if p.suffix==".png"},"unexpected PNG")
+    # The pelican is a separate authored image, not an output of the atlas builder.
+    pelican=ROOT/"pelican_boss/pelican_body_part.png"
+    image=png(pelican,"RGBA",(136,54))
+    require(image.getchannel("A").getextrema()==(0,255),"pelican transparency")
+    expected={p for p in seen if p.suffix==".png"} | {pelican}
+    require(set(ROOT.rglob("*.png"))==expected,"unexpected PNG")
     require(set(ROOT.rglob("*.tres"))=={p for p in seen if p.suffix==".tres"},"unexpected SpriteFrames")
-    print("PASS  7 PNG signatures / CRC / decoding, integer grids, padding and alpha palettes")
+    print("PASS  8 PNG signatures / CRC / decoding, integer grids, padding and alpha palettes")
     print("PASS  6 atlases, 27 tracks, 104 frame slices, distinct action poses and 4 body oscillations")
     print("PASS  5 Godot 4 SpriteFrames, 88 AtlasTextures, all references / timing / playback order")
     print("PASS  18 head hurtboxes, 16 pass-through body frames and socket geometry")

@@ -95,6 +95,13 @@ func freeze_art(node: Node2D) -> void:
 
 func setup_art(node: Node2D, sample: Dictionary) -> void:
 	match sample.kind:
+		"ToggleSwitch":
+			if sample.variant == "touch":
+				# Use the native crystal. The targeting corners and bob move with the wall clock.
+				node.self_modulate.a = 0.0
+				var crystal := Sprite2D.new()
+				crystal.texture = node._switch_tex(0)
+				node.add_child(crystal)
 		"DecorProp":
 			if sample.fields.sprite == "tendril_veil":
 				var flora := Flora.new()

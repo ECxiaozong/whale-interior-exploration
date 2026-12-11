@@ -15,6 +15,12 @@ import doctor_all as doctor
 
 
 class GodotPathTests(unittest.TestCase):
+    def test_colorized_engine_error_fails_even_at_exit_zero(self):
+        proc = subprocess.CompletedProcess([], 0, "\x1b[1;31mERROR:\x1b[0m Missing metadata")
+        with patch.object(doctor.subprocess, "run", return_value=proc), redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(ValueError, "Missing metadata"):
+                doctor.run(["Godot"], engine=True)
+
     def test_path_priority_and_version_probe(self):
         cases = [
             ("指定路径/Godot", "环境路径/Godot", "指定路径/Godot"),
@@ -54,10 +60,10 @@ class SummaryTests(unittest.TestCase):
         self.scripts = self.engine / "scripts"
         self.scripts.mkdir()
 
-    def summary(self, *, missing_godot=False, run_effect=None):
+    def summary(self, *args, missing_godot=False, run_effect=None):
         output = io.StringIO()
         lookup_error = ValueError("未安装引擎") if missing_godot else None
-        with patch.object(doctor, "ENGINE", self.engine), patch.object(sys, "argv", ["doctor_all.py"]), \
+        with patch.object(doctor, "ENGINE", self.engine), patch.object(sys, "argv", ["doctor_all.py", *args]), \
                 patch.object(doctor, "find_godot", return_value="godot", side_effect=lookup_error), \
                 patch.object(doctor, "run", side_effect=run_effect) as run, redirect_stdout(output):
             status = doctor.main()
@@ -75,6 +81,23 @@ class SummaryTests(unittest.TestCase):
         self.assertIn("DOCTOR_ALL_PASS", table)
         self.assertEqual(status, 0)
 
+    def test_quick_is_distinct_and_fails_on_regression(self):
+        status, table, calls = self.summary("--quick", missing_godot=True)
+        self.assertEqual(status, 0)
+        self.assertIn("DOCTOR_QUICK_PASS", table)
+        self.assertNotIn("DOCTOR_ALL_PASS", table)
+        self.assertNotIn("探测 Godot", table)
+        self.assertFalse(any("--headless" in call.args[0] for call in calls))
+
+        def new_problem(cmd, **kwargs):
+            if "regressions" in cmd:
+                raise ValueError("新增问题")
+
+        status, table, _ = self.summary("--quick", run_effect=new_problem)
+        self.assertEqual(status, 1)
+        self.assertIn("新增问题", table)
+        self.assertNotIn("DOCTOR_QUICK_PASS", table)
+
     def test_no_scripts_fails_even_when_other_checks_pass(self):
         status, table, _ = self.summary()
         self.assertIn("🔴 失败　Godot 无头回归　未发现 scripts/test_*.gd", table)
@@ -85,8 +108,10 @@ class SummaryTests(unittest.TestCase):
     def test_missing_godot_still_runs_static_checks(self):
         (self.scripts / "test_room.gd").touch()
         status, table, calls = self.summary(missing_godot=True)
-        self.assertEqual([Path(call.args[0][1]).name for call in calls],
-                         ["validate_room_design.py", "validate_room_design.py"])
+        commands = [call.args[0] for call in calls]
+        self.assertEqual(sum(doctor.TILED / "validate_room_design.py" in cmd for cmd in commands), 2)
+        self.assertTrue(any("--要求可步行接缝" in cmd for cmd in commands))
+        self.assertTrue(any(self.engine / "validate_ldtk_godot.py" in cmd for cmd in commands))
         self.assertIn("🔴 失败　无头回归 test_room.gd　缺少 Godot 4.4.1", table)
         self.assertIn("🟢 通过　示例 01（14房精选示范）设计体检", table)
         self.assertEqual(status, 1)

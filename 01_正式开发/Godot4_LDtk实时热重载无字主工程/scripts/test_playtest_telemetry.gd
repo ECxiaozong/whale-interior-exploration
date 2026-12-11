@@ -135,13 +135,16 @@ func exercise() -> void:
 	game.enter("A1_03")
 	hero.position = game.room.by_kind.Altar[0].get_node("Spawn").global_position
 	await ticks()
+	check(hero.try_interact_altar(), "主动交互祭坛 " + game.current)
 	check(hero.shrimp_unlocked and FileAccess.file_exists(game.override_path), "真实触坛并写盘")
 	game.enter("A3_01")
 	hero.position = game.room.by_kind.Altar[0].get_node("Spawn").global_position
 	await ticks()
+	check(hero.try_interact_altar(), "主动交互祭坛 " + game.current)
 	game.enter("A4_01")
 	hero.position = game.room.by_kind.Altar[0].get_node("Spawn").global_position
 	await ticks()
+	check(hero.try_interact_altar(), "主动交互祭坛 " + game.current)
 	game.enter("A4_04")
 	var anchor = game.room.by_kind.HeavyAnchor[0]
 	hero.heavy_released.emit(anchor, Vector2.LEFT)

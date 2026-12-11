@@ -2461,7 +2461,7 @@
           "y": 176
         },
         {
-          "gid": 589,
+          "gid": 590,
           "height": 53,
           "id": 101,
           "name": "西口长按骨闸",
@@ -2661,7 +2661,7 @@
               "value": true
             }
           ],
-          "gid": 589
+          "gid": 590
         },
         {
           "id": 114,
@@ -2670,7 +2670,7 @@
           "x": 432,
           "y": 192,
           "width": 16,
-          "height": 10,
+          "height": 12,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -2690,7 +2690,7 @@
               "value": false
             }
           ],
-          "gid": 597
+          "gid": 745
         },
         {
           "id": 115,
@@ -2745,7 +2745,8 @@
           "gid": 695
         },
         {
-          "height": 16,
+          "height": 21,
+          "gid": 716,
           "id": 121,
           "name": "一楼蓝相挡箱石",
           "opacity": 1,
@@ -2766,7 +2767,7 @@
           "visible": true,
           "width": 16,
           "x": 304,
-          "y": 176
+          "y": 192
         }
       ],
       "opacity": 1,

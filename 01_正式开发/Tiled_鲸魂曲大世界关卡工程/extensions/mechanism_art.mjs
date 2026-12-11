@@ -24,7 +24,8 @@ function entityLayer(map) {
 }
 
 function mechanismKind(object) {
-    return aliases.get(object.className) ?? object.className
+    // Template instances can inherit a tile with no local class name.
+    return aliases.get(object.className) ?? (object.className || object.tile?.property("mechanism_kind"))
 }
 
 function plateTarget(plate) {
@@ -53,7 +54,7 @@ function variantFor(object, kind, body, act, timedTargets, gateTargets) {
     case "ToggleBlock":
         return String(Number(field("phase")) & 1)
     case "SpecialOrange":
-        return String(Math.max(1, Math.min(12, Math.trunc(Number(field("variant"))) || 1)))
+        return String(Number(field("variant")) >= 1 && Number(field("variant")) <= 12 ? Math.trunc(Number(field("variant"))) : 1)
     case "Spike": {
         const direction = String(field("direction") ?? "up").toLowerCase()
         return ["up", "down", "left", "right"].includes(direction) ? direction : "up"
@@ -163,6 +164,9 @@ export function refreshMechanismArt(map, reference = bindingMap) {
         const hasArt = original?.tileset.fileName === tileset.fileName
         const body = bodyRect(object, original, hasArt)
         const variant = variantFor(object, kind, body, act, timedTargets, gateTargets)
+        if (hasArt && original.property("mechanism_kind") === kind &&
+            original.property("mechanism_variant") === variant)
+            continue
         const tile = chooseTile(candidates, kind, variant, body)
         if (!tile || (hasArt && tile.id === original.id))
             continue

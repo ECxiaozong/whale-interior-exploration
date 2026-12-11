@@ -25,6 +25,10 @@ func run() -> void:
 	root.add_child(game)
 	game.add_child(game.room)
 	game.room.set_physics_process(false)
+	game.room.grid = Room.Grid.new()
+	game.room.add_child(game.room.grid)
+	game.room.grid.add_child(game.room.grid.terrain)
+	game.room.grid.add_child(game.room.grid.fluids)
 	game.room.prop_defs = JSON.parse_string(FileAccess.get_file_as_string(
 		"res://assets/environment/props/props_sheet.json")).sprites
 	game.room.add_child(game.player)

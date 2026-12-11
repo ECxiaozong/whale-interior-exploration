@@ -1214,7 +1214,7 @@
           "x": 304.0,
           "y": 208.0,
           "width": 16.0,
-          "height": 53.0,
+          "height": 35.33333333333333,
           "name": "蓝相水晶隔门",
           "type": "ToggleBlock",
           "visible": true,

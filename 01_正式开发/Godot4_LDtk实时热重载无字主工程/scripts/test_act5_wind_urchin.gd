@@ -51,8 +51,12 @@ func test_urchin() -> void:
 	await ticks(4)
 	check(game.room.by_kind.get("RollingUrchin", []).is_empty(), "A5_04 should not use legacy RollingUrchin")
 	var ctrls: Array = game.room.by_kind.get("Act5WindUrchin", [])
-	if not check(ctrls.size() == 1, "expected 1 Act5WindUrchin in A5_04"):
+	# 两个发射点共用挡风板，各自管理生成周期和右腔上限。
+	if not check(ctrls.size() == 2, "A5_04 的两个海胆发射点应均已加载"):
 		return
+	check(ctrls[0].spawn_origin != ctrls[1].spawn_origin, "两个发射点不能重合")
+	for source in ctrls:
+		check(source.channel == "wind_gate" and source.urchins.size() == 1, "初始各生成一只海胆")
 	var ctrl = ctrls[0]
 	check(not ctrl.is_baffle_closed(), "wind_gate starts open")
 	if not check(ctrl.urchins.size() == 1, "initial urchin spawned"):
@@ -95,7 +99,7 @@ func test_urchin() -> void:
 	var sw = game.room.entities["48"]
 	sw.trigger_switch(true)
 	await ticks(2)
-	check(ctrl.is_baffle_closed(), "wind_gate switch phase 1 closes baffle")
+	check(ctrls.all(func(c): return c.is_baffle_closed()), "wind_gate switch phase 1 closes both baffles")
 	var looper = ctrl.spawn_now(1)
 	check(looper != null and looper.mode == "loop", "closed baffle spawns loop urchin in right chamber")
 	var p_start: Vector2 = looper.position
@@ -121,7 +125,7 @@ func test_urchin() -> void:
 	high_u.mode = "loop"
 	sw.trigger_switch(true)
 	await ticks(2)
-	check(not ctrl.is_baffle_closed(), "toggling switch reopens wind_gate")
+	check(ctrls.all(func(c): return not c.is_baffle_closed()), "toggling switch reopens both baffles")
 	ctrl.tick_controller(0.1, hero)
 	check(high_u.mode == "loop" and high_u.position.x >= 400.0,
 		"high-orbit urchin stays looping until reaching corridor height")

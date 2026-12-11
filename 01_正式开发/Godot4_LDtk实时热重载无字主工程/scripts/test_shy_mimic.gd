@@ -35,7 +35,7 @@ func run() -> void:
 	var m = game.room.by_kind.EchoMimic[0]
 	var p = game.player
 	var gate = game.room.by_kind.Gate.filter(func(g): return g.get_meta("fields").channel == "a1_02_echo")[0]
-	var art = gate.get_node("Art")
+	var art = gate.get_meta("slide_visual").art_node
 	check(m.collision_layer == 0 and m._light.energy == 0, "进房时不能闪现或误压机关")
 	p._respawn_at(Vector2(260, 208))
 	game._update_camera(true)

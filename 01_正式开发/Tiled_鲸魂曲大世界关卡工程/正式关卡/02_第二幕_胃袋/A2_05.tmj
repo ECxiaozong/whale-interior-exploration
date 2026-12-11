@@ -5170,15 +5170,16 @@
           ]
         },
         {
+          "gid": 585,
           "id": 25,
           "name": "上龛·细鲸须",
           "type": "DecorProp",
           "rotation": 0,
           "visible": true,
           "x": 102,
-          "y": 96,
-          "width": 23,
-          "height": 37,
+          "y": 133,
+          "width": 24.4375,
+          "height": 42.78125,
           "properties": [
             {
               "name": "sprite",
@@ -5188,15 +5189,16 @@
           ]
         },
         {
+          "gid": 585,
           "id": 26,
           "name": "东龛·垂鲸须",
           "type": "DecorProp",
           "rotation": 0,
           "visible": true,
           "x": 349,
-          "y": 288,
-          "width": 25,
-          "height": 49,
+          "y": 337,
+          "width": 26.5625,
+          "height": 56.65625,
           "properties": [
             {
               "name": "sprite",

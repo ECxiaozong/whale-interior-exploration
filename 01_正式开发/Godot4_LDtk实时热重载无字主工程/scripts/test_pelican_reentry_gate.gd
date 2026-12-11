@@ -69,11 +69,10 @@ func beat_pelican_and_return() -> void:
 		return
 	if not await drop_to_a2_21():
 		return
-	# 从 A2_21 攀上两级骨台，在井口下方向下开虾返回。
-	await walk(27.6, 1)
-	await walk(28.5, 1)
-	await walk(29.75, 1, 0)
-	await ticks(5)
+	# 井口现位于第 9–10 列。对齐真实洞口，跳起后向下开虾返回。
+	await walk(10.0, 0, 12)
+	jump_input()
+	await ticks(16)
 	fire_input(Vector2.DOWN)
 	for tick in 40:
 		if game.current != "A2_21":

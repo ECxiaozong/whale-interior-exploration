@@ -10,7 +10,7 @@
 | 目录 | 定位 | Agent 允许做什么 | 严禁做什么 |
 | :--- | :--- | :--- | :--- |
 | `01_正式开发/Tiled_鲸魂曲大世界关卡工程/正式关卡/` | **全队唯一正式关卡区**（6 幕子目录 + `正式大世界.world`） | 在队友认领的那一幕文件夹内新建/修改 `.tmj` 并注册进 `正式大世界.world` | 严禁擅自修改别人负责那一幕的 `.tmj` |
-| `01_正式开发/Tiled_鲸魂曲大世界关卡工程/示例/` | **参考示例区**（`01_14房精选示范大世界` + `02_机制与知识锁展厅`） | 只读参考，或按队友要求往 `02_机制与知识锁展厅/` 新增新机制示例关（引擎自动化回归测试均锁定 `01_14房精选示范大世界`，确保团队从零重建 `正式关卡/` 时零报错） | 不要把正式关卡画到 `示例/` 里 |
+| `01_正式开发/Tiled_鲸魂曲大世界关卡工程/示例/` | **参考示例区**（`01_14房精选示范大世界` + `02_机制与知识锁展厅`） | 只读参考，或按队友要求往 `02_机制与知识锁展厅/` 新增新机制示例关。示例回归使用 14 房示范世界，正式路线回归读取正式世界，改门和拆房须核对对应实走测试 | 不要把正式关卡画到 `示例/` 里 |
 | `01_正式开发/Godot4_LDtk实时热重载无字主工程/` | **Godot 4.4.1 无字实时热重载主工程** | 修复玩法/机关代码、跑验收测试 | **严禁在正式 HUD/玩法脚本中添加可见 `Label` / `RichTextLabel`**（纯无字铁律，`validate_ldtk_godot.py` 会拦截！） |
 | `02_权威美术与音频资产/` | **美术与音频唯一真理源库** | 检图（尺寸/透明底/网格）、备份旧图、覆盖同名文件并同步进 Godot | 严禁把非透明底、缩放模糊或错尺寸的 PNG 直接覆入 |
 | `99_历史归档与废弃原型/` | **历史冻结区** | 只读参考 | 严禁在里面做新开发 |
@@ -18,6 +18,8 @@
 ---
 
 ## 二、替队友用 Tiled 搭建「正式关卡」必须遵守的 7 条规范
+
+Agent 施工优先使用根目录 [Whale CLI 和 Python API](whale_tools/README.md)。先运行 `python3 whale.py room inspect <房号> --ascii --json` 读取旧房，批量搭建用 `from whale import Room`。写入前可用 `--dry-run --diff` 核对范围。批量试搭优先使用[独立沙盒与实走轨迹](whale_tools/analysis.md)。先读 `room inspect` 中的 intent，按入口运行 `room reachability` 和 `room cheese`，静态候选须用 Godot 回放核实。工具不代替下方的设计、白模确认、看图与实走验收。
 
 **当前开发范围**：第一、二幕已冻结，后续择机精简。当前关卡开发集中在第 3–6 幕，每幕打磨 5–8 屏精品关卡。[现行有效文档与历史蓝图索引](04_策划文档与会议纪要/00_现行有效文档与历史蓝图索引.md)
 
@@ -50,7 +52,7 @@
    - **弹性骨栓与拔重锚（K17）**：单章鱼即可拔出弹性骨栓 `LoosePlug`；`HeavyAnchor` 与 `Gate` 通过相同 `channel` 联动。
    - **血量、稀疏祭坛与两级橘子规范（已定稿）**：
      - 初始 **2 整心（4 半心）**；祭坛采用《动物井》式稀疏排布（约每 4–6 屏设 1 座，不再每房塞祭坛）；
-     - 路边普通红橘子（`Orange` / `橘子`）：受伤时触碰回 **`+0.5` 心**（满血保留不浪费），用于祭坛之间的旅途续航；
+     - 路边普通红橘子（`Orange` / `橘子`）：靠近按 `E` 食用，受伤时回 **`+0.5` 心**。满血路过保留，主动按键仍会消耗；
      - **全图唯一编号的奇异橘子**（`SpecialOrange` / `奇异橘子`）：`variant` 使用未占用的正整数，不设收藏总量上限；保留既有编号，兼容旧档。拾取立即回满血、永久记录并留虚影，每 4 枚加 1 个最大心直至现有血量上限，之后仍可收藏；按 `M` 从地图下方的分页陈列架查看。四神柱及其 8 枚线索条件不因编号扩展而改变。
    - **深海生态光源与水母规范（已定稿，严禁乱摆中世纪挂灯/篝火！）**：
      - 鲸鱼体腔内 **90% 光源来自深海生物荧光与器官生理**，人类痕迹（沉船木板、锈锚、祭坛紫烛）仅作极稀疏点缀；
@@ -78,7 +80,7 @@
 7. **改完必须自检（用户设计合同优先 + 草图白模断点 + 全景看图 + 反瞬移实走门禁）**：
    - **用户草图/指定结构关卡强制两步走（严禁与系统代码大杂烩混包一口气推上 `main`！）**：
      1. **先交白模结构确认**：先不跑 `dress_room.py` 与 `git push`，跑 `validate_room_design.py --strict --hard --whitebox <目标.tmj>` + `render_rooms.py <房号>`（多屏房自动拼接完整全景图）交用户确认通道宽度、跨房真洞口与锁点结构；若经验造型指标（`G01–G05, G08–G11, critical_step, open_area, thin_edge, camera_mode`）与设计意图冲突，**严禁私自塞单向台魔改玩法凑指标**，应在房间 `properties` 填 `design_exemptions = "G02:章鱼专属柔肉攀爬锁井禁塞单向台"`（冒号后须写 `≥4` 字中文理由；重复 `ExitDoor`/`Spawn` 与 `G06/G07/G12/G13/G14` 真错误不可豁免）；
-     2. **白模确认后再精装与实走验收**：跑 `dress_room.py` 精装 → `render_rooms.py` 导出全景 PNG 并用 `read_file` 亲眼复核几何与零穿帮 → 运行 **`python3 01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_room_design.py --strict --hard <目标房间或幕目录>`** 拿 `[PASS]`；谜题/能力锁测试脚本须加 `## @playthrough_test` 头标记与 `# ANTI_CHEESE:` 反向必败断言，并通过 **`python3 01_正式开发/Godot4_LDtk实时热重载无字主工程/validate_playthrough_tests.py --require-tag <测试脚本.gd>`**（严禁 `_respawn_at` 或直接改角色/箱子坐标瞬移假测！）。全世界检查运行 `validate_room_design.py` 及 `doctor_all.py`。
+     2. **白模确认后再精装与实走验收**：跑 `dress_room.py` 精装 → `render_rooms.py` 导出全景 PNG 并用 `read_file` 亲眼复核几何与零穿帮 → 运行 **`python3 01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_room_design.py --strict --hard <目标房间或幕目录>`** 拿 `[PASS]`；谜题/能力锁测试脚本须加 `## @playthrough_test` 头标记与 `# ANTI_CHEESE:` 反向必败断言，并通过 **`python3 01_正式开发/Godot4_LDtk实时热重载无字主工程/validate_playthrough_tests.py --require-tag <测试脚本.gd>`**（严禁 `_respawn_at` 或直接改角色/箱子坐标瞬移假测！）。全世界检查统一走[团队总检](01_正式开发/团队多人协作工具箱/README_工具箱速查.md)。日常 `doctor_all.py --quick` 检查新增问题。完整验收用 `doctor_all.py --with-sync`，保留全部严格门禁。
    - 校验正式大世界格式：运行 `python3 -c 'import sys; from pathlib import Path; sys.path.insert(0, "01_正式开发/Godot4_LDtk实时热重载无字主工程"); import validate_ldtk_godot as v; v.check_tiled_world(Path("01_正式开发/Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"), required_rooms=False)'`
    - 若改动了 Godot 代码或示例大世界，必须跑全套验收：
      - `python3 "01_正式开发/Tiled_鲸魂曲大世界关卡工程/validate_tiled_world.py" --要求可步行接缝`

@@ -87,13 +87,77 @@ def _obj_cells(geom: dict, ox: int, oy: int, tw: int, th: int, w: int, h: int) -
     return {(i, j) for j in range(t, b) for i in range(l, r)}
 
 
-def _flood(seeds, passable: set[tuple[int, int]]) -> set[tuple[int, int]]:
+def mirror_axis(props, entities):
+    """返回重力翻面的像素轴。普通镜面水不改变重力。"""
+    raw = int(props.get("mirror_y", -1))
+    if raw < 0 or not (props.get("brain_mirror") or any(_flip_lever(e) for e in entities)):
+        return None
+    return raw * 16 if 0 < raw <= 40 else raw
+
+
+def _flip_lever(e):
+    return (e["kind"] in ("ToggleSwitch", "交替开关", "鲸脑翻面拉杆")
+            and e["props"].get("lever_mode") == "mirror_flip")
+
+
+def _indicator(e):
+    return e["kind"] in ("PurpleCandle", "紫烛") and e["props"].get("indicator_only") is True
+
+
+def _mirror_geometry(axis, entities, phys, w, h):
+    """单向翻面候选边与双面桥台。只证明几何可能性，箱子、机关时序由实走验证。"""
+    links, bridges = {}, set()
+    if axis is None:
+        return links, bridges
+    ceilings = list(_ceiling_edges(phys, w))
+    for e in entities:
+        if e["kind"] not in ("MirrorBridge", "镜中桥"):
+            continue
+        # 只用初始瞬间的两面，不能把移动平台的整段行程当成实墙。
+        gm = e["geom"]
+        center = gm["y"] + gm["h"] / 2
+        for y in (center, 2 * axis - center):
+            rect = dict(x=gm["x"], y=y - gm["h"] / 2, width=gm["w"], height=gm["h"])
+            bridges.update(_obj_cells(rect, 0, 0, 16, 16, w, h))
+    for e in entities:
+        if not _flip_lever(e):
+            continue
+        gm = e["geom"]
+        x, y = gm["x"] + gm["w"]/2, gm["y"] + gm["h"]/2
+        sign = 1 if y <= axis else -1
+        if sign < 0:
+            edge = max((b for l, r, b in ceilings if l < x < r and axis < b <= gm["y"] + gm["h"] + 2), default=None)
+            if edge is not None:
+                y = edge + gm["h"]/2
+        # Lever.can_interact 的水平容差 18 px，脚底距拉杆中心 8±6 px。
+        for col in range(max(0, math.floor((x-18)/16)), min(w, math.ceil((x+18)/16))):
+            feet = y + sign * 8
+            row = math.floor((feet - sign * 8) / 16)
+            support = row + sign
+            if not (0 <= row < h and 0 <= support < h):
+                continue
+            if not phys[support*w+col] and (col, support) not in bridges:
+                continue
+            if abs((support + (sign < 0))*16 - feet) > 6:
+                continue
+            target = math.floor((2*axis - (row + 0.5)*16)/16)
+            links.setdefault((col, row), set()).add((col, target))
+    return links, bridges
+
+
+def _neighbors(cell, links):
+    x, y = cell
+    for dx, dy in DIRECTIONS:
+        yield x + dx, y + dy
+    if links:
+        yield from sorted(links.get(cell, ()))
+
+
+def _flood(seeds, passable: set[tuple[int, int]], links=None) -> set[tuple[int, int]]:
     seen = set(seeds) & passable
     q = deque(seen)
     while q:
-        x, y = q.popleft()
-        for dx, dy in DIRECTIONS:
-            nb = (x + dx, y + dy)
+        for nb in _neighbors(q.popleft(), links):
             if nb in passable and nb not in seen:
                 seen.add(nb)
                 q.append(nb)
@@ -190,7 +254,7 @@ def _check_trim_and_chains(layers: dict, phys_grid: list[int], w: int, h: int, a
 
 def _check_anti_patrick_and_cavities(
     w: int, h: int, phys: list[int], fluids: dict, props: dict,
-    spawns: set, doors: set, rewards: set, puzzles: set, dark_rects: list[set], gate_cells: set
+    spawns: set, doors: set, rewards: set, puzzles: set, dark_rects: list[set], gate_cells: set, entities=()
 ) -> list[str]:
     warns = []
     solid_wall = {(i % w, i // w) for i, k in enumerate(phys) if k in (1, 3, 4, 6, 7)}
@@ -200,17 +264,20 @@ def _check_anti_patrick_and_cavities(
     open_all = all_cells - solid_wall
     open_pre_break = open_all - brittle - gate_cells
 
+    axis = mirror_axis(props, entities)
+    links, bridges = _mirror_geometry(axis, entities, phys, w, h)
+    indicators = {cell for e in entities if _indicator(e) and e["props"].get("sync_key") for cell in e["cells"]}
     # G06: 墙内封闭死腔 (即使打碎所有脆岩与开闸门，仍和任何出生点/出口不连通的墙内气泡 >= 2 格)
     entry_seeds = (spawns | doors) & open_all
     if entry_seeds:
-        reachable_max = _flood(entry_seeds, open_all)
+        reachable_max = _flood(entry_seeds, open_all, links)
         for comp in _components(open_all - reachable_max):
-            if len(comp) >= 2:
+            if len(comp) >= 2 and not comp <= indicators:
                 warns.append(f"[空穴硬指标 G06] 墙内存在无法进入的封闭死腔 {min(comp)}（共 {len(comp)} 格，必须填实为厚岩）")
 
     # G07a: 脆岩背后的独立支腔必须有出口/收集品/机关
     if brittle and entry_seeds:
-        base_reach = _flood(entry_seeds & open_pre_break, open_pre_break)
+        base_reach = _flood(entry_seeds & open_pre_break, open_pre_break, links)
         for comp in _components((open_all - brittle) - base_reach):
             if len(comp) >= 2 and not (comp & (doors | spawns | rewards | puzzles)):
                 warns.append(f"[空穴硬指标 G07] 脆岩后方支腔 {min(comp)} 为无意义空穴（打碎后无出口、无收集品、无机关）")
@@ -226,24 +293,28 @@ def _check_anti_patrick_and_cavities(
             warns.append(f"[空穴硬指标 G07] DarkPocket 暗区 {min(dcells)} 为空壳盲洞（内部无奇异橘子/红橘子/捷径/机关）")
 
     # G08: 深盲肠无意义死胡同 (从出生↔出口/机关/跳台活跃动线分叉出去、含可站立地面且深入 >=5 格却无任何回报/机关的死胡同盲肠)
-    standable = {(x, y) for (x, y) in open_all if y + 1 < h and ((x, y + 1) in solid_wall or (x, y + 1) in oneway)}
-    key_nodes = list((meaningful | oneway | brittle | set(fluids.keys())) & open_all)
+    def gravity(row):
+        return -1 if axis is not None and (row + 0.5)*16 > axis else 1
+
+    supports = solid_wall | oneway | bridges
+    standable = {(x, y) for x, y in open_all if (x, y + gravity(y)) in supports}
+    key_nodes = list((meaningful | oneway | bridges | brittle | set(fluids.keys())) & open_all)
     active_route = set(key_nodes)
-    # 将各锚点垂直投影到正下方首个落脚地面（覆盖高处出生点/竖井自由落体动线）
-    for kx, ky in list(key_nodes):
-        for yy in range(ky, h):
-            if (kx, yy) not in open_all:
+    for kx, ky in key_nodes:
+        step = gravity(ky)
+        for yy in range(ky, h if step > 0 else -1, step):
+            if (kx, yy) not in open_all or gravity(yy) != step:
                 break
             active_route.add((kx, yy))
     # 用从入口出发到所有关键锚点的最短路构成房间活跃主干网
-    root_seeds = list((spawns | doors) & open_all) or key_nodes[:1]
-    if root_seeds and key_nodes:
-        parent = {s: None for s in root_seeds}
-        q = deque(root_seeds)
+    # 每个入口单独走。多源同时扩散只算到最近入口，会把连接两扇门的走廊当作死路。
+    root_seeds = (spawns & open_all) or (doors & open_all) or key_nodes[:1]
+    for start in root_seeds:
+        parent = {start: None}
+        q = deque([start])
         while q:
             u = q.popleft()
-            for dx, dy in DIRECTIONS:
-                nb = (u[0] + dx, u[1] + dy)
+            for nb in _neighbors(u, links):
                 if nb in open_all and nb not in parent:
                     parent[nb] = u
                     q.append(nb)
@@ -275,7 +346,7 @@ def _check_anti_patrick_and_cavities(
         return warns
 
     # G01: 最大无遮挡纯空大肚腩上限 (不允许 >= 12x7 且面积 >= 96 格无实墙/无跳台/无水面的大空洞)
-    visual_splitters = solid_wall | brittle | oneway | gate_cells | set(fluids.keys())
+    visual_splitters = solid_wall | brittle | oneway | bridges | gate_cells | set(fluids.keys())
     max_area, (bx, by, bw, bh) = _largest_empty_rect(visual_splitters, w, h)
     if max_area >= 96:
         warns.append(f"[反派大星硬指标 G01] 房间中央存在 {bw}×{bh}={max_area} 格无分层大空洞 @({bx},{by})（上限 <96 格，须用复式实心隔层、垂岩柱或分层跳台切分）")
@@ -298,7 +369,7 @@ def _check_anti_patrick_and_cavities(
         if segs_sol >= 2:
             solid_deck_cols += 1
     if deck_cols / total_cols < 0.35 or solid_deck_cols / total_cols < 0.16:
-        warns.append(f"[反派大星硬指标 G02] 纵向复式叠层不足（叠层列={deck_cols/total_cols:.0%}<35% 或 实岩隔层列={solid_deck_cols/total_cols:.0%}<16%，拒绝只有单层地板的空心圆洞）")
+        warns.append(f"[反派大星硬指标 G02] 纵向复式叠层不足（叠层列 {deck_cols/total_cols:.1%}，实岩隔层列 {solid_deck_cols/total_cols:.1%}，分别至少需 35% 和 16%）")
 
     # G03: 横向分栏节律 (有效行中被实墙/脆岩切成 >=2 段的行占比 >= 42% 且行均栏数 >= 1.65)
     row_bays = []
@@ -314,7 +385,7 @@ def _check_anti_patrick_and_cavities(
     multi_bay = sum(1 for s in row_bays if s >= 2) / max(1, len(row_bays))
     avg_bay = sum(row_bays) / max(1, len(row_bays))
     if multi_bay < 0.42 or avg_bay < 1.65:
-        warns.append(f"[反派大星硬指标 G03] 横向缺乏分栏隔断（多栏行={multi_bay:.0%}<42%, 行均={avg_bay:.2f}<1.65，须加中庭垂壁/立柱分舱或回折廊道）")
+        warns.append(f"[反派大星硬指标 G03] 横向缺乏分栏隔断（多栏行 {multi_bay:.1%}，行均 {avg_bay:.2f} 栏，分别至少需 42% 和 1.65 栏）")
 
     # G04: 单屏多舱或内生实心骨架 (独立腔室 >=2 或 距外框>=3格的内生实心墙 >=14 格)
     chambers = [c for c in _components(open_pre_break) if len(c) >= 6]
@@ -323,6 +394,26 @@ def _check_anti_patrick_and_cavities(
         warns.append(f"[反派大星硬指标 G04] 缺乏多舱穿插与内生岩骨（独立腔室={len(chambers)}, 内生实岩={inner_solid}<14 格，像外框挖单洞）")
 
     return warns
+
+
+def _ceiling_edges(phys, width):
+    """与 room_grid.gd 的矩形合并顺序一致，跨同材质格缝也能命中支撑面。"""
+    grid = list(phys)
+    for i, kind in enumerate(grid):
+        if not kind:
+            continue
+        y, x = divmod(i, width)
+        w = h = 1
+        if kind != 2:
+            while x + w < width and grid[i + w] == kind:
+                w += 1
+            if kind not in (5, 8):
+                while grid[i + h * width:i + h * width + w] == [kind] * w:
+                    h += 1
+        for row in range(i, i + h * width, width):
+            grid[row:row + w] = [0] * w
+        bottom = y * 16 + {5: 4, 8: 13}.get(kind, h * 16)
+        yield x * 16, (x + w) * 16, bottom
 
 
 def _check_puzzles_and_flow(
@@ -338,6 +429,9 @@ def _check_puzzles_and_flow(
         if e["kind"] in ("ToggleBlock", "交替方块", "红蓝块", "Act2PhaseBlock", "AcidRaft", "酸液浮台", "Act2Platform"):
             toggle_cells.update(e["cells"])
 
+    axis = mirror_axis(props, entities)
+    mirror = axis is not None
+    ceilings = list(_ceiling_edges(phys, w)) if mirror else []
     triggers, gates, crates, plates, hazards = [], [], [], [], set()
     target_channels = set()
     puzzle_types = set()
@@ -348,13 +442,15 @@ def _check_puzzles_and_flow(
         ch = str(e["props"].get("channel", ""))
         if k in HAZARD_KINDS:
             hazards.update(e["cells"])
-        if k in PUZZLE_INTERACT:
+        static_bridge = k in ("MirrorBridge", "镜中桥") and not any(
+            e["props"].get(name, 0) for name in ("move_dx", "move_dy"))
+        if k in PUZZLE_INTERACT and not _indicator(e) and not static_bridge:
             puzzle_types.add(k)
         if k in TARGET_KINDS and ch:
             target_channels.add(ch)
         if k in ("Gate", "闸门"):
             gates.append(e)
-        if k in TRIGGER_KINDS:
+        if k in TRIGGER_KINDS and not _indicator(e):
             triggers.append(e)
         if k in ("Crate", "骨箱"):
             crates.append(e)
@@ -363,14 +459,34 @@ def _check_puzzles_and_flow(
 
         # G12a: 贴地实体悬空穿帮检查
         if k in GROUNDED_KINDS:
-            bot_y = max(y for _, y in e["cells"]) + 1
+            gm = e["geom"]
+            inverted = mirror and k not in ("Salt", "盐块") and gm["y"] + gm["h"] / 2 > axis
             xs = {x for x, _ in e["cells"]}
-            supported = (bot_y >= h) or any(
-                (x, bot_y) in solid_or_ow or (x, bot_y) in toggle_cells or (x, bot_y) in fluids or (x, bot_y - 1) in fluids
-                for x in xs
-            )
+            if inverted:
+                # 镜面下方箱子向上落。祭坛、压板和宝箱会按中心线吸附镜面下的实顶。
+                if k in ("Crate", "骨箱"):
+                    top = min(y for _, y in e["cells"]) - 1
+                    supported = any((x, top) in solid_wall or (x, top) in toggle_cells for x in xs)
+                else:
+                    center_x = gm["x"] + gm["w"] / 2
+                    supported = any(left < center_x < right and axis < bottom <= gm["y"] + gm["h"] + 2
+                                    for left, right, bottom in ceilings)
+                reason = "上方无镜像重力支撑"
+            else:
+                bot_y = max(y for _, y in e["cells"]) + 1
+                supported = (bot_y >= h) or any(
+                    (x, bot_y) in solid_or_ow or (x, bot_y) in toggle_cells or (x, bot_y) in fluids or (x, bot_y - 1) in fluids
+                    for x in xs
+                )
+                reason = "底部无实墙/跳台/浮台支撑"
+            # 普通骨箱贴着红线放置时可在两侧来回换向，作为可踩踏的动态支点。
+            # 只认可完整一格且正贴轴的箱子，其他悬空箱及固定机关仍必须有支撑。
+            if mirror and k in ("Crate", "骨箱") and gm["h"] == 16 and gm["w"] == 16:
+                if (gm["y"] if inverted else gm["y"] + gm["h"]) == axis:
+                    opposite = {(x, y + (-1 if inverted else 1)) for x, y in e["cells"]}
+                    supported |= bool(opposite) and opposite <= open_all - solid_or_ow
             if not supported:
-                warns.append(f"[流程硬指标 G12] 贴地机关悬空穿帮：{k} @({cx},{cy}) 底部无实墙/跳台/浮台支撑")
+                warns.append(f"[流程硬指标 G12] 贴地机关悬空穿帮：{k} @({cx},{cy}) {reason}")
 
     # G12b: 出生点贴脸杀 (距尖刺/水母/海胆/胃酸 <= 1 格)
     acid_cells = {c for c, fk in fluids.items() if fk == 2}
@@ -381,7 +497,8 @@ def _check_puzzles_and_flow(
 
     # G12c: 出口与出生点网格断路
     if spawns and doors:
-        reach = _flood(spawns & open_all, open_all)
+        links, _ = _mirror_geometry(axis, entities, phys, w, h)
+        reach = _flood(spawns & open_all, open_all, links)
         for dx, dy in sorted(doors):
             if (dx, dy) in open_all and (dx, dy) not in reach:
                 warns.append(f"[流程硬指标 G12] 流程断路：出口格 @({dx},{dy}) 即使破岩开门仍与出生点不连通")
@@ -391,6 +508,7 @@ def _check_puzzles_and_flow(
     dark_room = bool(props.get("dark_room", False))
     free_walk = open_all - {c for g in gates for c in g["cells"]} - {(i % w, i // w) for i, k in enumerate(phys) if k == 2}
 
+    multi_plate_ids = set()
     for g in gates:
         gch = str(g["props"].get("channel", ""))
         gid_str = str(g["id"])
@@ -402,6 +520,10 @@ def _check_puzzles_and_flow(
         ]
         if int(g["props"].get("requires_plates", 0)) > 0 and not matched:
             warns.append(f"[流程硬指标 G12] 疑似断链死门：Gate @({gx},{gy}) [channel={gch}] 房内无匹配压板/开关")
+        required = int(g["props"].get("requires_plates", 0))
+        gate_plates = [t["id"] for t in matched if t["kind"] in ("Plate", "压力板")]
+        if required > 1 and len(gate_plates) >= required:
+            multi_plate_ids.update(gate_plates)
         for t in matched:
             tx, ty = t["center"]
             is_plate = t["kind"] in ("Plate", "压力板")
@@ -415,10 +537,14 @@ def _check_puzzles_and_flow(
     for c in crates:
         cx, cy = c["center"]
         for p in plates:
+            # 单箱推到一块板并不能解开多板闸门。
+            if p["id"] in multi_plate_ids:
+                continue
             px, py = p["center"]
+            step = -1 if mirror and (py + 0.5) * 16 > axis else 1
             if abs(cy - py) <= 1 and 1 <= abs(cx - px) <= 7:
                 x0, x1 = min(cx, px), max(cx, px)
-                flat_floor = all((x, py + 1) in solid_or_ow and (x, py) in free_walk for x in range(x0, x1 + 1))
+                flat_floor = all((x, py + step) in solid_or_ow and (x, py) in free_walk for x in range(x0, x1 + 1))
                 if flat_floor:
                     warns.append(f"[伪谜题硬指标 G10] 平地无脑推箱：Crate @({cx},{cy}) 与 Plate @({px},{py}) 同层平坦直推无断崖/机关变奏")
 
@@ -529,9 +655,8 @@ def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False, 
     door_count = 0
 
     for inst in ent_layer.get("objects", []):
-        obj, _, tile = resolve_object(room_path, inst, bindings)
+        obj, eprops, tile = resolve_object(room_path, inst, bindings)
         kind = str(obj.get("type") or obj.get("class") or "")
-        eprops = properties(obj)
         geom = body_geometry(obj, tile)
         cells = _obj_cells(geom, ox, oy, tw, th, w, h)
         cx = max(0, min(w - 1, int((geom["x"] + ox + geom["width"] * 0.5) // tw)))
@@ -558,7 +683,7 @@ def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False, 
     exempts, ex_errs = parse_design_exemptions(props.get("design_exemptions", ""))
     errors = ex_errs + _check_trim_and_chains(layers, phys, w, h, arch_first)
     warns = []
-    warns.extend(_check_anti_patrick_and_cavities(w, h, phys, fluids, props, spawns, doors, rewards, puzzles, dark_rects, gate_cells))
+    warns.extend(_check_anti_patrick_and_cavities(w, h, phys, fluids, props, spawns, doors, rewards, puzzles, dark_rects, gate_cells, parsed_entities))
     warns.extend(_check_puzzles_and_flow(w, h, phys, fluids, props, parsed_entities, spawns, doors))
 
     # 对精装房、第 3~6 幕正式在建房（非 0 出口初始占位空桩）或 --hard 显式开启视觉与全项硬指标
@@ -566,12 +691,21 @@ def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False, 
                              and rid in ("A3_01", "A4_01", "A5_01", "A6_01"))
     enforce = force_hard or (arch_first is not None) or (formal and act in (3, 4, 5, 6) and not is_unbuilt_act36_stub)
     if enforce and props.get("visual_theme") != "frutiger_aero":
-        warns.extend(_check_visual_richness(layers, phys, arch_first))
+        # ldtk_room.gd / room_grid.gd: 神殿双材质着色，隐藏旧中景和前景修饰。
+        raw = int(props.get("mirror_y", -1))
+        axis = raw * 16 if 0 < raw <= 40 else raw
+        if axis < 0:
+            axis = min((y*16 for (_, y), fk in fluids.items() if fk == 6), default=-1)
+        if act == 5 and axis > 0:
+            if axis >= h*16 or not any(phys[:w*(axis//16)]) or not any(phys[w*math.ceil(axis/16):]):
+                warns.append("[造景硬指标 G15] 双层神殿须在房间内设置镜轴，且上下两侧均有地形")
+        else:
+            warns.extend(_check_visual_richness(layers, phys, arch_first))
 
     warns = _filter_exempt_warnings(warns, exempts, whitebox=whitebox)
     solid_wall = {(i % w, i // w) for i, k in enumerate(phys) if k in (1, 3, 4, 6, 7)}
     brittle = {(i % w, i // w) for i, k in enumerate(phys) if k == 2}
     open_pre = {(x, y) for y in range(h) for x in range(w)} - solid_wall - brittle - gate_cells
     chambers = len([c for c in _components(open_pre) if len(c) >= 6])
-    return {"errors": errors, "warnings": warns, "exemptions": exempts, "enforce": enforce, "chambers": chambers,
+    return {"axis": mirror_axis(props, parsed_entities), "errors": errors, "warnings": warns, "exemptions": exempts, "enforce": enforce, "chambers": chambers,
             "act": act, "formal": formal, "is_stub": is_unbuilt_act36_stub}

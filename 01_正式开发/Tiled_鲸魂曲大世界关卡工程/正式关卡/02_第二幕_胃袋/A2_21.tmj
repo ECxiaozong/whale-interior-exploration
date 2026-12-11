@@ -9369,13 +9369,14 @@
           ]
         },
         {
+          "gid": 678,
           "id": 5,
           "type": "AnglerLure",
           "name": "胃襞垂须",
           "x": 192,
-          "y": 32,
+          "y": 51,
           "width": 16,
-          "height": 16,
+          "height": 24,
           "visible": true,
           "rotation": 0,
           "properties": [
@@ -9387,13 +9388,14 @@
           ]
         },
         {
+          "gid": 678,
           "id": 6,
           "type": "AnglerLure",
           "name": "胃襞垂须",
           "x": 368,
-          "y": 192,
+          "y": 211,
           "width": 16,
-          "height": 16,
+          "height": 24,
           "visible": true,
           "rotation": 0,
           "properties": [
@@ -9405,13 +9407,14 @@
           ]
         },
         {
+          "gid": 678,
           "id": 7,
           "type": "AnglerLure",
           "name": "胃襞垂须",
           "x": 528,
-          "y": 352,
+          "y": 371,
           "width": 16,
-          "height": 16,
+          "height": 24,
           "visible": true,
           "rotation": 0,
           "properties": [

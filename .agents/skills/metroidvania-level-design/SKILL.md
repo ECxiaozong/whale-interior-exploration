@@ -32,6 +32,8 @@ description: Design, review, block out, or polish 2D Metroidvania and Animal Wel
 
 ## 二、按任务自适应路由（拒绝小修一间房也强跑全图五步！）
 
+《鲸魂曲》仓库内优先使用 [Whale 房间工具](../../../whale_tools/README.md)。根目录运行 `python3 whale.py --help`，用 `room inspect`、`world graph`、`entity describe` 查证，用 `room build 房号 施工.json --diff` 预览整批变更，核对后用 `--write` 保存。用 `room review 房号 --whitebox --mode godot` 交白模，精装后去掉 `--whitebox`，有实走脚本时加 `--playtest`。批量试搭优先使用[独立沙盒与实走轨迹](../../../whale_tools/analysis.md)。先读 `room inspect` 中的 intent，按入口运行 `room reachability` 和 `room cheese`，静态候选须用 Godot 回放核实。CLI 的 check、dress、render 和 playtest 复用下述脚本，遵守同样的阶段顺序。
+
 先识别用户当前请求属于哪一类，只加载对应分册与对应层级的动作：
 
 1. **规划整幕 / 新区域拓扑** → 读 [05_macro_exploration_and_archetypes.md](references/05_macro_exploration_and_archetypes.md) + [06_animal_well_spatial_craft.md](references/06_animal_well_spatial_craft.md) → 执行 **跨屏巨构先行 + L1 宏观网 + `inspect_rooms.py --graph` 拓扑体检**。

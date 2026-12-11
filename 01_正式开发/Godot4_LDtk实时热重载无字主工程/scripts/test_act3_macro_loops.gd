@@ -244,6 +244,9 @@ func finish_campaign() -> void:
 		check(exit_node.get_meta("fields").target_room != "A3_14", "south landing has no reverse L2 entrance")
 
 func run() -> void:
+	# 与单房套件保持相同的 1/60 秒物理步长，两种核心顺序均完整实走。
+	Engine.physics_ticks_per_second = 240
+	Engine.time_scale = 4.0
 	await try_stomach_face()
 	for wind_first: bool in [true, false]:
 		if failures:
@@ -268,6 +271,8 @@ func run() -> void:
 				print("ACT3_MACRO_ORDER_PASS ", "A -> B" if wind_first else "B -> A",
 					" L2=", game.current, "/", game.entry)
 		await close_campaign()
+	Engine.time_scale = 1.0
+	Engine.physics_ticks_per_second = 60
 	if not failures:
 		print("ACT3_MACRO_LOOPS_PASS")
 	quit(int(failures != 0))

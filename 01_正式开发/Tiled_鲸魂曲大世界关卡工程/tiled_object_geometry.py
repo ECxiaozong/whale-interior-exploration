@@ -45,9 +45,10 @@ def tile_geometry(body, tile):
     props = properties(tile)
     sx = body["width"] / props.get("body_width", tile["imagewidth"])
     sy = body["height"] / props["body_height"]
-    return dict(x=body["x"] + props.get("body_left_offset", 0) * sx,
-                y=body["y"] + body["height"] + props.get("body_bottom_offset", 0) * sy,
-                width=tile["imagewidth"] * sx, height=tile["imageheight"] * sy)
+    # Invert the same anchor rules used by body_geometry, including overhang on flips.
+    image = dict(x=0, y=0, width=tile["imagewidth"] * sx, height=tile["imageheight"] * sy)
+    offset = body_geometry(image | {"gid": int(body.get("gid", 0)) | 1}, tile)
+    return image | {"x": body["x"] - offset["x"], "y": body["y"] - offset["y"]}
 
 
 def map_bindings(owner, doc):

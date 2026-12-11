@@ -1,0 +1,33 @@
+"""比较正式世界已登记的设计问题。不修改、豁免或降级原检查结果。"""
+from collections import Counter
+from pathlib import Path
+
+import build_tiled_mechanisms as art
+from validate_room_design import scan
+from . import storage
+from .world import world
+
+BASELINE = Path(__file__).with_name("known_issues.json")
+
+
+def issues():
+    current = []
+    tiles = {art.tile_sample(tile): tile for tile in storage.read(art.SHEET)["tiles"]}
+    for report in scan(world().path):
+        rid = report.rid or report.path.name
+        current.extend(f"{rid} | {level} | {msg}" for level, messages in [
+                       ("error", report.errors), ("warning", report.warnings)] for msg in messages)
+        if report.path.suffix == ".tmj" and report.path.is_file():
+            doc = storage.read(report.path)
+            for instance, obj, sample in art.room_objects(report.path, doc):
+                if sample and not obj.get("gid") and art.preview_tile(sample, tiles):
+                    current.append(f"{rid} | no_gid | {sample[0]}#{instance['id']}")
+    return sorted(current)
+
+
+def compare():
+    before = Counter(storage.read(BASELINE))
+    now = Counter(issues())
+    added, resolved = now-before, before-now
+    return dict(passed=not added, existing=sum((now & before).values()),
+                added=sorted(added.elements()), resolved=sorted(resolved.elements()))

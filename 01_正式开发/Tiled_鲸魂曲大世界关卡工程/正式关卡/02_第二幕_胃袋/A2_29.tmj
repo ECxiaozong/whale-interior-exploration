@@ -2457,7 +2457,8 @@
           "y": 240
         },
         {
-          "height": 16,
+          "height": 21,
+          "gid": 605,
           "id": 5,
           "name": "回环红橘",
           "properties": [
@@ -2472,10 +2473,11 @@
           "visible": true,
           "width": 16,
           "x": 352,
-          "y": 160
+          "y": 176
         },
         {
-          "height": 16,
+          "height": 24,
+          "gid": 678,
           "id": 6,
           "name": "破盖井微光",
           "properties": [
@@ -2490,10 +2492,11 @@
           "visible": true,
           "width": 16,
           "x": 144,
-          "y": 64
+          "y": 83
         },
         {
-          "height": 16,
+          "height": 24,
+          "gid": 678,
           "id": 7,
           "name": "中厅微光",
           "properties": [
@@ -2508,7 +2511,7 @@
           "visible": true,
           "width": 16,
           "x": 368,
-          "y": 128
+          "y": 147
         }
       ],
       "opacity": 1,

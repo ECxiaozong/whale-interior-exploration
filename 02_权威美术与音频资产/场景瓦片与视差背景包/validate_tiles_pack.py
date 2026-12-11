@@ -58,6 +58,17 @@ def static_checks(results):
         for depth in ('far','mid','near'): sizes[f'parallax/{act}/bg_{depth}.png']=(320,180)
     for n,sz in [('socket',(64,40)),('pupil',(16,16))]:
         sizes[f'parallax/act5_brain/abyss_eye_{n}.png']=sz
+    temple_opaque = {
+        'act5_temple/act5_lower_materials.png': (512, 64),
+        'act5_temple/act5_upper_materials.png': (512, 64),
+        'act5_temple/bg_lower_cthulhu.png': (512, 144),
+        'act5_temple/bg_upper_sanctuary.png': (512, 144),
+        'act5_temple/tile_flesh_lower.png': (64, 64),
+    }
+    sizes.update(temple_opaque)
+    sizes.update({'act5_temple/prop_sakura_tree.png': (64, 64),
+                  'act5_temple/prop_spider_lily_tree.png': (64, 64),
+                  'props/mural_shrimp_grant.png': (80, 48), 'props/shrine_shrimp.png': (48, 48)})
     panoramas = {f'parallax/frutiger_aero/{name}.png' for name in PANORAMAS}
     sizes.update(dict.fromkeys(sorted(panoramas), (512, 288)))
     actual={p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*.png') if not any(
@@ -72,7 +83,7 @@ def static_checks(results):
             require(im.size==size and im.mode=='RGBA',f'{path} size/mode')
             images[path]=im.copy()
             alphas=im.getchannel('A').getextrema()
-            if path in panoramas or 'bg_far' in path or path.startswith(('00_','source/')):
+            if path in temple_opaque or path in panoramas or 'bg_far' in path or path.startswith(('00_','source/')):
                 require(alphas==(255,255),path+' opaque')
             else:
                 require(alphas==(0,SOFT_LAYERS.get(path,255)),path+' alpha')
@@ -172,7 +183,7 @@ def static_checks(results):
     for dx,dy in offsets:
         require(all(socket.getpixel((24+dx+x,12+dy+y))==255 for x,y in visible),'pupil overhang')
     results.append(f'场景外部依赖均存在，六幕最近邻和重复间距正确。抽查 {len(offsets)} 个瞳孔偏移位置，均未越出眼窝。')
-    return {path:list(size) for path,size in sizes.items() if path.startswith(('tilesets/','props/','parallax/'))}
+    return {path:list(size) for path,size in sizes.items() if path.startswith(('tilesets/','props/','parallax/','act5_temple/'))}
 
 def rebuilt_files():
     with tempfile.TemporaryDirectory(dir=ROOT,prefix='.rebuild-') as temp:
@@ -193,7 +204,7 @@ def godot_test(textures,binary):
     require(exe.is_file(),'未找到 Godot 可执行文件 '+str(exe))
     with tempfile.TemporaryDirectory(dir=ROOT,prefix='.godot-qa-') as tmp:
         work=Path(tmp);project=work/'project';project.mkdir()
-        for folder in ('tilesets','props','parallax'):
+        for folder in ('tilesets','props','parallax','act5_temple'):
             shutil.copytree(ROOT/folder,project/'pack'/folder)
         scenes=sorted(p.relative_to(project/'pack').as_posix() for p in (project/'pack').rglob('*.tscn'))
         (project/'inventory.json').write_text(json.dumps(dict(textures=textures,scenes=scenes)))

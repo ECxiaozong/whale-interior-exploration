@@ -16,7 +16,8 @@ class DeliveryTest(unittest.TestCase):
     def setUp(self):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.root = Path(folder.name)
+        self.root = Path(folder.name) / "bg_workspace" / "交付"
+        self.root.mkdir(parents=True)
 
     def png(self, name, size, mode="RGBA", fill=None):
         path = self.root / name

@@ -390,7 +390,8 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	if atmosphere != null:
 		add_child(atmosphere)
 	update_act2_phases()
-	PreviewOverlayFX.attach(self, str(data.identifier))
+	if data.has("identifier"):
+		PreviewOverlayFX.attach(self, str(data.identifier))
 
 static func spike_hitbox(size: Vector2, direction: String) -> Dictionary:
 	var facing := direction.to_lower()

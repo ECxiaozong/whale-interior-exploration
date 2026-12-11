@@ -27,6 +27,8 @@ class Report:
     chambers: int = 1
     formal_active_act36: bool = False
     errors: list = field(default_factory=list)
+    candle_sources: set = field(default_factory=set)
+    candle_indicators: set = field(default_factory=set)
     warnings: list = field(default_factory=list)
 
 
@@ -69,6 +71,22 @@ def thin_edges(solid, width, height, shadows=frozenset()):
 
     return [name for name, samples in edges.items() if samples and
             sum(thin(*sample) for sample in samples) >= 0.75 * len(samples)]
+
+
+def gravity_steps(solid, width, height, doors, axis):
+    """镜轴两侧分别按自身重力检查，返回原地图坐标。空中无法跨越致死红线。"""
+    for lip, base in critical_steps(solid, width, height, doors):
+        if axis is None or base[1] * 16 <= axis:
+            yield lip, base
+    if axis is None:
+        return
+
+    def reflect(point):
+        return point[0], height - 1 - point[1]
+
+    for lip, base in critical_steps(set(map(reflect, solid)), width, height, set(map(reflect, doors))):
+        if (height - base[1]) * 16 >= axis:
+            yield reflect(lip), reflect(base)
 
 
 def critical_steps(solid, width, height, doors):
@@ -224,11 +242,19 @@ def inspect_room(doc, report, force_hard=False, whitebox=False):
     spawn_ids, door_sigs = Counter(), Counter()
     bindings = map_bindings(report.path, doc)
     for instance in entities["objects"]:
-        obj, _, tile = resolve_object(report.path, instance, bindings)
+        obj, op, tile = resolve_object(report.path, instance, bindings)
         kind = obj.get("type") or obj.get("class")
         geom = body_geometry(obj, tile)
-        op = obj_props(obj)
         cells = object_cells(geom, entities, tw, th)
+        if kind in ("PurpleCandle", "紫烛"):
+            key = op.get("sync_key")
+            if op.get("indicator_only") is True:
+                if not isinstance(key, str) or not key.strip():
+                    report.errors.append(f"只读紫烛 #{instance.get('id')} 缺少 sync_key")
+                else:
+                    report.candle_indicators.add(key)
+            elif key:
+                report.candle_sources.add(key)
         if kind in REWARDS:
             rewards.update(cells)
         if kind in ("ExitDoor", "出口"):
@@ -254,16 +280,16 @@ def inspect_room(doc, report, force_hard=False, whitebox=False):
         if thin:
             report.warnings.append(f"{'、'.join(thin)}侧为一格薄框")
 
+    hard = evaluate_hard_metrics(report.path, doc, force_hard=force_hard, whitebox=whitebox) if report.path.is_file() else None
     if "critical_step" not in exempts:
-        for lip, base in critical_steps(solid, w, h, doors):
-            report.warnings.append(f"疑似 {base[1]-lip[1]} 格临界台 {base} → {lip}（格坐标）")
+        for lip, base in gravity_steps(solid, w, h, doors, hard["axis"] if hard else None):
+            report.warnings.append(f"疑似 {abs(base[1]-lip[1])} 格临界台 {base} → {lip}（格坐标）")
     if "伪装假墙" in layers:
         fake = tile_cells(layers["伪装假墙"], w, h)
         for coord in empty_secrets(fake, air, rewards, spawns):
             report.warnings.append(f"K14 假墙 {coord} 附近或墙后缺少回报")
 
-    if report.path.is_file():
-        hard = evaluate_hard_metrics(report.path, doc, force_hard=force_hard, whitebox=whitebox)
+    if hard:
         report.errors.extend(hard["errors"])
         report.act = int(hard["act"]) if isinstance(hard["act"], int) else 0
         report.chambers = hard["chambers"]
@@ -345,9 +371,12 @@ def scan(target, force_hard=False, whitebox=False):
             for report in group:
                 report.errors.append(f"房间 id 重复 {rid}")
     for world, entries in layouts:
+        sources = {key for path, _ in entries for key in reports[path].candle_sources}
         seen = set()
         for index, (path, (x, y, w, h)) in enumerate(entries):
             report = reports[path]
+            for key in sorted(report.candle_indicators - sources):
+                report.errors.append(f"{world.name} 只读紫烛 {key} 缺少可点亮的同步源")
             if path in seen:
                 report.errors.append(f"{world.name} 重复注册同一房间 id")
             seen.add(path)

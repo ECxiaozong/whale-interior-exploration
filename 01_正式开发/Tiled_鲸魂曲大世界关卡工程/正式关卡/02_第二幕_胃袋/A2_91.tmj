@@ -178,7 +178,8 @@
           "y": 128
         },
         {
-          "height": 16,
+          "height": 21,
+          "gid": 509,
           "id": 120,
           "name": "黄桥 / 红梯",
           "opacity": 1,
@@ -199,10 +200,11 @@
           "visible": true,
           "width": 16,
           "x": 400,
-          "y": 176
+          "y": 192
         },
         {
-          "height": 16,
+          "height": 21,
+          "gid": 713,
           "id": 121,
           "name": "黄相",
           "opacity": 1,
@@ -228,10 +230,11 @@
           "visible": true,
           "width": 208,
           "x": 160,
-          "y": 192
+          "y": 208
         },
         {
-          "height": 64,
+          "height": 69,
+          "gid": 630,
           "id": 122,
           "name": "黄相",
           "opacity": 1,
@@ -257,10 +260,11 @@
           "visible": true,
           "width": 16,
           "x": 80,
-          "y": 48
+          "y": 112
         },
         {
-          "height": 16,
+          "height": 21,
+          "gid": 714,
           "id": 127,
           "name": "红相",
           "opacity": 1,
@@ -286,10 +290,11 @@
           "visible": true,
           "width": 48,
           "x": 160,
-          "y": 112
+          "y": 128
         },
         {
-          "height": 16,
+          "height": 21,
+          "gid": 715,
           "id": 128,
           "name": "红相",
           "opacity": 1,
@@ -315,10 +320,11 @@
           "visible": true,
           "width": 80,
           "x": 224,
-          "y": 112
+          "y": 128
         },
         {
-          "height": 16,
+          "height": 21,
+          "gid": 715,
           "id": 129,
           "name": "红相",
           "opacity": 1,
@@ -344,7 +350,7 @@
           "visible": true,
           "width": 80,
           "x": 320,
-          "y": 128
+          "y": 144
         },
         {
           "id": 130,
@@ -383,7 +389,8 @@
           "y": 257
         },
         {
-          "height": 16,
+          "height": 60,
+          "gid": 595,
           "id": 135,
           "name": "右侧发光水母",
           "opacity": 1,
@@ -407,9 +414,9 @@
           "rotation": 0,
           "type": "ElectricJelly",
           "visible": true,
-          "width": 16,
-          "x": 98.39999999999998,
-          "y": 68
+          "width": 60,
+          "x": 76.39999999999998,
+          "y": 101
         },
         {
           "height": 16,
@@ -431,7 +438,8 @@
           "y": 96
         },
         {
-          "height": 16,
+          "height": 24,
+          "gid": 678,
           "id": 137,
           "name": "碎片侧光",
           "opacity": 1,
@@ -447,10 +455,11 @@
           "visible": true,
           "width": 16,
           "x": 32,
-          "y": 48
+          "y": 67
         },
         {
-          "height": 16,
+          "height": 60,
+          "gid": 595,
           "id": 138,
           "name": "右侧发光水母",
           "opacity": 1,
@@ -474,12 +483,13 @@
           "rotation": 0,
           "type": "ElectricJelly",
           "visible": true,
-          "width": 16,
-          "x": 270,
-          "y": 175.333333333333
+          "width": 60,
+          "x": 248,
+          "y": 208.333333333333
         },
         {
-          "height": 16,
+          "height": 21,
+          "gid": 714,
           "id": 139,
           "name": "红相",
           "opacity": 1,
@@ -505,7 +515,7 @@
           "visible": true,
           "width": 48,
           "x": 98.66666666666703,
-          "y": 156
+          "y": 172
         },
         {
           "height": 48,
@@ -614,7 +624,8 @@
           "y": 16
         },
         {
-          "height": 48,
+          "height": 53,
+          "gid": 504,
           "id": 150,
           "name": "心形房近道闸门",
           "opacity": 1,
@@ -635,10 +646,11 @@
           "visible": true,
           "width": 16,
           "x": 480,
-          "y": 16
+          "y": 64
         },
         {
-          "height": 8,
+          "height": 13,
+          "gid": 690,
           "id": 151,
           "name": "近道常开压板",
           "opacity": 1,
@@ -664,7 +676,7 @@
           "visible": true,
           "width": 16,
           "x": 448,
-          "y": 56
+          "y": 64
         },
         {
           "id": 154,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""鲸魂曲团队协作入口。需要 Python 3.9+ 和 Git。"""
+"""鲸魂曲团队协作入口。提交验收需要 Python 3.10+、Pillow 和 Git。"""
 import argparse
 import fnmatch
 import hashlib
@@ -71,6 +71,12 @@ def owner(path, manifest):
     return "shared"
 
 
+def room_files(paths):
+    # 设计意图随同名房间认领，即使本次只改了说明也要显示幕和房号。
+    return {Path(p.removesuffix(".intent.json") + ".tmj" if p.endswith(".intent.json") else p)
+            for p in paths if p.endswith((".tmj", ".ldtkl", ".intent.json"))}
+
+
 def describe(paths, manifest, role):
     groups = defaultdict(list)
     conflicts = []
@@ -79,10 +85,10 @@ def describe(paths, manifest, role):
         groups[area].append(path)
         if role not in ("all", area) and area != "shared":
             conflicts.append(path)
-    rooms = sorted({Path(p).stem for p in paths if p.endswith((".tmj", ".ldtkl"))})
+    rooms = sorted({p.stem for p in room_files(paths)})
     if rooms:
         print("关卡房间：" + "、".join(rooms))
-        formal_rooms = [Path(p) for p in paths if Path(p).parent.parent == FORMAL_LEVELS]
+        formal_rooms = [p for p in room_files(paths) if p.parent.parent == FORMAL_LEVELS]
         for act in manifest["acts"]:
             claimed = sorted(p.stem for p in formal_rooms if p.match(act["room_pattern"]))
             if claimed:
@@ -104,7 +110,7 @@ def describe(paths, manifest, role):
 
 def commit_message(paths, manifest):
     areas = {owner(p, manifest) for p in paths} - {"shared"}
-    rooms = sorted({Path(p).stem for p in paths if p.endswith((".tmj", ".ldtkl"))})
+    rooms = sorted({p.stem for p in room_files(paths)})
     if areas == {"designer"}:
         return "level(" + (",".join(rooms) or "world") + "): 更新关卡地形与机关"
     scope = ",".join(sorted({Path(p).parts[0] for p in paths})[:3])
@@ -170,7 +176,7 @@ def guard_files(root, paths):
         if any(part in (".godot", "__pycache__", ".pytest_cache") for part in Path(path).parts) or matches(
                 p.name, [".DS_Store", "*.tmp", "*.temp", "*.sw?", "*~", "*.bak", "*.pyc", ".#*", "~$*"]):
             raise Stop("请将缓存或临时文件移出提交：" + path)
-        if p.suffix.lower() in (".tmj", ".tsj", ".world", ".ldtk", ".ldtkl"):
+        if p.name.endswith(".intent.json") or p.suffix.lower() in (".tmj", ".tsj", ".world", ".ldtk", ".ldtkl"):
             try:
                 with p.open(encoding="utf-8") as stream:
                     doc = json.load(stream, parse_constant=reject_constant)
@@ -186,7 +192,8 @@ def project_checks(root, skip):
                  "check_tiled_world(Path(sys.argv[1]), required_rooms=False)", str(root / FORMAL_WORLD)])
     checked(result, f"{FORMAL_WORLD} 检查未通过。")
     if not skip:
-        validator(root, Path(TILED) / "validate_tiled_world.py")
+        validator(root, Path(TILED) / "validate_tiled_world.py", "--要求可步行接缝")
+        validator(root, Path("whale.py"), "world", "regressions")
         validator(root, Path(LDTK) / "validate_ldtk_world.py")
         validator(root, Path(GODOT) / "validate_ldtk_godot.py")
         validator(root, Path(CI) / "sync_assets_to_builds.py", "--check")

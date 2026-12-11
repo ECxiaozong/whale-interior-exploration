@@ -1,6 +1,6 @@
 # 三分钟加入《鲸魂曲》协作
 
-**首次加入**　在 GitHub Desktop 登录，用 **File → Clone Repository** 下载团队仓库。到 **Settings → Git** 填姓名和邮箱。用 **Repository → Show in Finder** 打开仓库，再进入本工具箱。四个启动器都可直接双击，需要 Git 和 Python 3.9 或更新版本。
+**首次加入**　在 GitHub Desktop 登录，用 **File → Clone Repository** 下载团队仓库。到 **Settings → Git** 填姓名和邮箱。用 **Repository → Show in Finder** 打开仓库，再进入本工具箱。四个启动器都可直接双击，提交验收需要 Git、Python 3.10 或更新版本和 Pillow。见[团队工具箱速查](README_工具箱速查.md)。
 
 | 什么时候 | 双击 | 看到什么 |
 |---|---|---|

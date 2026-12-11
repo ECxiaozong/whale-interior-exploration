@@ -2443,16 +2443,17 @@
               "value": 0
             }
           ],
-          "gid": 505
+          "gid": 504
         },
         {
+          "gid": 535,
           "id": 4,
           "name": "东池垂须灯",
           "type": "AnglerLure",
           "x": 352,
-          "y": 32,
+          "y": 84.3125,
           "width": 16,
-          "height": 31,
+          "height": 62,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -2464,13 +2465,14 @@
           ]
         },
         {
+          "gid": 576,
           "id": 5,
           "name": "池底肋拱",
           "type": "DecorProp",
           "x": 288,
-          "y": 256,
+          "y": 277,
           "width": 16,
-          "height": 21,
+          "height": 27.5625,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -2641,7 +2643,7 @@
               "value": 16
             }
           ],
-          "gid": 615
+          "gid": 610
         }
       ]
     }

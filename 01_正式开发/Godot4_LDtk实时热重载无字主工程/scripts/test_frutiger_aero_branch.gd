@@ -300,9 +300,9 @@ func trunk_crate_route() -> void:
 func window_bridge_route() -> void:
 	game.enter("FA_07", "from_FA_06")
 	await ticks(5)
-	await walk(88)
+	await walk(64)
 	await jump()
-	await walk(125)
+	await walk(116)
 	await ticks(30)
 	check(hero.is_on_floor() and absf(hero.position.y - 176.0) < 1.0, "先登蓝相玻璃桥")
 	await jump()
@@ -369,9 +369,13 @@ func crown_route() -> void:
 func puzzle_routes() -> void:
 	game.enter("FA_05", "from_FA_06")
 	await ticks(6)
+	# 前面的接缝巡检也可能经过水晶。用入房相位验证实际翻转和两组碰撞。
+	var initial: int = game.room.toggle_phases.get("fa_pool", 0)
 	await walk(382)
 	await ticks(6)
-	check(game.room.toggle_phases.get("fa_pool") == 1 and not game.room.by_kind.ToggleBlock[0].is_solid,
+	var blocks: Array = game.room.by_kind.ToggleBlock
+	check(game.room.toggle_phases.get("fa_pool") == 1 - initial
+		and blocks[0].is_solid == (initial == 1) and blocks[1].is_solid == (initial == 0),
 		"泳池相位切换为另一组玻璃块")
 	await trunk_crate_route()
 	await window_bridge_route()
