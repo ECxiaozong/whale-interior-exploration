@@ -18,7 +18,7 @@ import validate_room_design as design
 from build_tiled_world import SETS
 
 SHOWCASE = ROOT / "正式关卡/02_第二幕_胃袋/A2_01.tmj"
-STUB_A3 = ROOT / "正式关卡/03_第三幕_肺腔/A3_01.tmj"
+STUB_A3 = ROOT / "正式关卡/04_第四幕_心脏/A4_01.tmj"
 
 
 def make_test_doc():

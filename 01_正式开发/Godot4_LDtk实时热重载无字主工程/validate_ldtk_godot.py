@@ -56,6 +56,9 @@ TILED_ENTITY_FIELDS.update({
     "Act2Control": "channel phase", "Act2Platform": "channel range_px",
     "Act2AcidDrop": "channel", "Act2PhaseLever": "channel",
     "Act2PhaseBlock": "channel phase",
+    "Act3FogBreath": "", "Act3PufferShrine": "", "Act3LungFan": "",
+    "Act3WindJelly": "", "Act3SlowGate": "", "Act3Seesaw": "",
+    "Act3MirrorV14": "", "Act3JellyBoss": "",
 })
 
 MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "LDTK_EXTERNAL_HOT_RELOAD_PASS",

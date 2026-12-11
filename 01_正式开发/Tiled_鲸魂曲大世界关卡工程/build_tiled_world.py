@@ -38,6 +38,9 @@ OBJECT_LABELS = NAMES | dict(
     AeroBubble="晶泡跳台", Act2Solid="实体地形", Act2AcidPool="胃酸池", Act2PhaseBlock="相位墙", Act2Platform="移动平台",
     ShrimpDropPlatform="虾炮吊台", Act2Control="胃袋控制件", Act2AcidDrop="胃酸滴", Act2PhaseLever="相位拉杆",
     GlassWall="玻璃墙", PelicanBoss="鹈鹕首领", Act5WindUrchin="风道海胆", Act5Downwind="向下风（第五幕专用）",
+    Act3FogBreath="肺息黑雾", Act3PufferShrine="河豚授能演出", Act3LungFan="肺腔生物风扇",
+    Act3WindJelly="风道机关水母", Act3SlowGate="缓归移动机关", Act3Seesaw="肺腔跷跷板",
+    Act3MirrorV14="错位倒影控制器", Act3JellyBoss="电母首领",
 )
 OBJECT_NAME_ALIASES = {"设计便签":"DesignNote","备注占位":"DesignNote","宝箱":"KeyChest","钥匙门":"KeyDoor",
                        "鲸脑翻面拉杆":"ToggleSwitch"}
@@ -53,6 +56,9 @@ OBJECT_COLORS = {
     "GazeEye":"#e797ae", "LurkingEye":"#ae425a", "AbyssalEye":"#e797ae", "EchoMimic":"#91c8ff",
     "AeroBubble":"#70f5ff", "DecorProp":"#81baab", "DesignNote":"#c9b0dc",
     "GlassWall":"#8be8ff", "PelicanBoss":"#ff7494",
+    "Act3FogBreath":"#596d82", "Act3PufferShrine":"#7be0c4", "Act3LungFan":"#7fd4ff",
+    "Act3WindJelly":"#e988fa", "Act3SlowGate":"#ff9f7f", "Act3Seesaw":"#d6b37c",
+    "Act3MirrorV14":"#91c8ff", "Act3JellyBoss":"#ff7494",
 }
 IDS = tuple(f"R{i:02}" for i in range(1, 31)) + ("SEA",)
 ACT_DIRS = (

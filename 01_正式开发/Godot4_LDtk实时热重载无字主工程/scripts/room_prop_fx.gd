@@ -5,6 +5,7 @@ const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const ForegroundArchFX := preload("res://scripts/foreground_arch_fx.gd")
 const SkullLanternFX := preload("res://scripts/skull_lantern_fx.gd")
 const HoppingBeanFX := preload("res://scripts/hopping_bean_fx.gd")
+const Act3MuralFX := preload("res://scripts/act3_mural_fx.gd")
 const EXTRA_PROPS := preload("res://assets/environment/props/extra_props_decor_sheet.png")
 
 static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, additive_material: Callable) -> Node2D:
@@ -20,6 +21,8 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		var bean := HoppingBeanFX.new()
 		bean.configure(pos, Atmosphere.light_texture(), additive_material.call())
 		node = bean
+	elif sp_name == "mural_whale_sacrifice":
+		node = Act3MuralFX.build(size)
 	elif sp_name in ["mural_pelican", "mural_shrimp_grant"]:
 		node = Node2D.new()
 		node.z_index = -1

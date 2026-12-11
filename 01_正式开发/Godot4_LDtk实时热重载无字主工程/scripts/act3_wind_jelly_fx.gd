@@ -1,0 +1,190 @@
+extends CharacterBody2D
+## Primary swimming stroke reverses on contact. Only the transverse component
+## of a jet drifts the animal between tracks, even when its bell hits a shelf.
+const Art := preload("res://scripts/biolum_art.gd")
+const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
+# A long wall contact has a visible row of feelers along its whole active span.
+class ContactRib extends Node2D:
+	var extent: Vector2
+
+	func _draw() -> void:
+		var along := Vector2.RIGHT if extent.x >= extent.y else Vector2.DOWN
+		var across := Vector2(-along.y, along.x)
+		var half := maxi(0, floori(maxf(extent.x, extent.y) * 0.5) - 2)
+		var tone := Color("#a9f2c7") if get_parent().phase == 1 else Color("#497584")
+		for offset in range(-half, half + 1, 4):
+			draw_rect(Rect2((along * offset).round(), Vector2(2, 2)), tone)
+			draw_rect(Rect2((along * (offset + 1) + across * 2).round(), Vector2.ONE), tone)
+
+var room: Node2D
+var hero: Node2D
+var horizontal := false
+var vx_dir := 1
+var vy_dir := -1
+var swim_speed := 48.0
+var contacts: Dictionary = {}
+var rebound_channels := {}
+var stroke_time := 0.0
+var frame := 0
+
+static func configure(_pos: Vector2, _size: Vector2, f: Dictionary, player: Node2D, owner_room: Node2D) -> Node2D:
+	var jelly := new()
+	jelly.room = owner_room
+	jelly.hero = player
+	jelly.horizontal = f.get("axis", "y") == "x"
+	jelly.swim_speed = maxf(1.0, float(f.get("speed", 48.0)))
+	jelly.vx_dir = -1 if int(f.get("dir_x", 1)) < 0 else 1
+	jelly.vy_dir = 1 if int(f.get("dir_y", -1)) > 0 else -1
+	return jelly
+
+func _ready() -> void:
+	collision_layer = 16
+	collision_mask = 1
+	add_collision_exception_with(hero as PhysicsBody2D)
+	hero.add_collision_exception_with(self)
+	add_to_group("bone_box") # Existing pressure plates accept this moving weight.
+	z_index = 2
+	var light := PointLight2D.new()
+	light.texture = Atmosphere.light_texture()
+	light.texture_scale = 0.7
+	light.color = Color("#82ecda")
+	light.energy = 0.42
+	add_child(light)
+	_bind_wind_controls.call_deferred()
+
+func _bind_wind_controls() -> void:
+	for switch in room.by_kind.get("ToggleSwitch", []):
+		var f: Dictionary = switch.get_meta("fields")
+		if f.get("jelly_sensor", false) and not switch.has_node("ContactRib"):
+			var rib := ContactRib.new()
+			rib.extent = _contact_extent(switch, f)
+			rib.name = "ContactRib"
+			rib.z_index = -1
+			switch.add_child(rib)
+		if f.has("wind_channel") and not switch.has_meta("wind_command_bound"):
+			# Directional controls set a shared fan phase. Route this signal once,
+			# instead of also toggling a second unrelated phase on each press.
+			var toggle_handler := Callable(room, "_on_toggle_switch")
+			if switch.toggled.is_connected(toggle_handler):
+				switch.toggled.disconnect(toggle_handler)
+			switch.toggled.connect(_command_wind.bind(str(f.wind_channel), int(f.wind_phase)))
+			switch.set_meta("wind_command_bound", true)
+			switch.set_phase(int(int(room.toggle_phases.get(f.wind_channel, 0)) == int(f.wind_phase)))
+
+func _command_wind(_switch_channel: String, at: Vector2, channel: String, phase: int) -> void:
+	if int(room.toggle_phases.get(channel, 0)) != phase:
+		room._on_toggle_switch(channel, at)
+	for switch in room.by_kind.get("ToggleSwitch", []):
+		var f: Dictionary = switch.get_meta("fields")
+		if f.get("wind_channel", "") == channel:
+			switch.set_phase(int(phase == int(f.wind_phase)))
+
+func _wind() -> Vector2:
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = global_position
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var flow := Vector2.ZERO
+	for hit in get_world_2d().direct_space_state.intersect_point(query):
+		var area := hit.collider as Area2D
+		if area == null or not area.is_in_group("wind"):
+			continue
+		var wind: Vector2 = area.get_meta("wind_velocity", Vector2.ZERO)
+		if wind == Vector2.ZERO:
+			continue
+		# A shutter occludes the part of this jet downstream of its blade.
+		var shape := area.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if shape == null:
+			for child in area.get_children():
+				if child is CollisionShape2D:
+					shape = child
+					break
+		var inlet := area.global_position
+		if shape != null and shape.shape is RectangleShape2D:
+			var rect := shape.shape as RectangleShape2D
+			inlet = shape.global_position - wind.normalized() * rect.size * 0.5
+		var upstream := global_position + wind.normalized() * (inlet - global_position).dot(wind.normalized())
+		var blocked := false
+		for gate in room.by_kind.get("Act3SlowGate", []):
+			if gate.is_in_group("wind_baffle"):
+				var size: Vector2 = gate.get_meta("size")
+				var blade := Rect2(gate.global_position - size * 0.5, size)
+				var path := Rect2(upstream, global_position - upstream).abs().grow(0.01)
+				if blade.intersects(path):
+					blocked = true
+					break
+		if not blocked:
+			flow += wind * 16.0
+	return flow
+
+func _contact_extent(sensor: Node2D, f: Dictionary) -> Vector2:
+	var size: Vector2 = sensor.get_meta("size")
+	return Vector2(f.get("sense_width", size.x), f.get("sense_height", size.y))
+
+func _sense() -> void:
+	var size: Vector2 = get_meta("size")
+	var hull := Rect2(global_position - size * 0.5, size)
+	var next: Dictionary = {}
+	for kind in ["Plate", "ToggleSwitch"]:
+		for sensor in room.by_kind.get(kind, []):
+			var f: Dictionary = sensor.get_meta("fields")
+			var extent := _contact_extent(sensor, f)
+			if not hull.intersects(Rect2(sensor.global_position - extent * 0.5, extent)):
+				continue
+			var channel := str(f.channel)
+			if f.has("after_rebound"):
+				var shutter := str(f.after_rebound)
+				if not rebound_channels.has(shutter) or not room.toggle_phases.get(shutter, 0):
+					continue
+			if f.has("stroke_dir") and int(f.stroke_dir) != (vx_dir if horizontal else vy_dir):
+				continue
+			next[channel] = true
+			if contacts.has(channel) or kind != "ToggleSwitch":
+				continue
+			if not f.get("jelly_sensor", false):
+				sensor.trigger_switch(false)
+	var previous := contacts
+	contacts = next
+	for sensor in room.by_kind.get("ToggleSwitch", []):
+		var f: Dictionary = sensor.get_meta("fields")
+		if not f.get("jelly_sensor", false) or previous.has(f.channel) == next.has(f.channel):
+			continue
+		var pressed := false
+		for swimmer in room.by_kind.get("Act3WindJelly", []):
+			if swimmer.contacts.has(f.channel):
+				pressed = true
+				break
+		if pressed:
+			room.channels[f.channel] = true
+		else:
+			room.channels.erase(f.channel)
+		sensor.set_phase(int(pressed))
+		if sensor.has_node("ContactRib"):
+			sensor.get_node("ContactRib").queue_redraw()
+
+func _physics_process(dt: float) -> void:
+	var wind := _wind()
+	var stroke := Vector2.RIGHT * vx_dir if horizontal else Vector2.DOWN * vy_dir
+	var hit := move_and_collide(stroke * swim_speed * dt)
+	if hit != null:
+		if horizontal:
+			vx_dir *= -1
+		else:
+			if vy_dir > 0 and hit.get_normal().y < -0.9 and not (hit.get_collider() is AnimatableBody2D):
+				rebound_channels.clear()
+				for gate in room.by_kind.get("Act3SlowGate", []):
+					if gate.is_in_group("wind_baffle") and gate.progress >= 0.99:
+						rebound_channels[str(gate.fields.channel)] = true
+			vy_dir *= -1
+	var transverse := Vector2.DOWN * wind.y if horizontal else Vector2.RIGHT * wind.x
+	if not transverse.is_zero_approx():
+		move_and_collide(transverse * dt)
+	_sense()
+	stroke_time += dt
+	var next_frame := int(stroke_time * 3.0) % 2
+	if next_frame != frame:
+		frame = next_frame
+		queue_redraw()
+
+func _draw() -> void:
+	draw_texture(Art.jelly_texture(frame), Vector2(-8, -8))

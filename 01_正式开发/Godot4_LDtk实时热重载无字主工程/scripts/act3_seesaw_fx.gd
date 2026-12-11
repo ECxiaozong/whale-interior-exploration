@@ -1,0 +1,102 @@
+extends AnimatableBody2D
+## The room creates the plank's centered rectangle. Its pivot stays fixed.
+var hero: Node2D
+var room: Node2D
+var beam_size := Vector2.ZERO
+var max_tilt := deg_to_rad(19.0)
+var previous_puff := false
+var landed := false
+var release_y := INF
+var last_fall_speed := 0.0
+var airborne_crates := {}
+var low_rise := 88.0
+var high_rise := 182.0
+var last_launch_height := 0.0
+
+static func configure(_pos: Vector2, size: Vector2, f: Dictionary, player: Node2D, owner_room: Node2D) -> Node2D:
+	var plank := new()
+	plank.sync_to_physics = false
+	plank.hero = player
+	plank.room = owner_room
+	plank.beam_size = size
+	plank.low_rise = float(f.get("low_rise_px", 88.0))
+	plank.high_rise = float(f.get("high_rise_px", 182.0))
+	return plank
+
+func _ready() -> void:
+	set_meta("surface", "hard_rough")
+	previous_puff = hero.inflated
+
+func _arm_at(foot: Vector2, tolerance: float) -> float:
+	var local := to_local(foot)
+	if absf(local.x) > beam_size.x * 0.5 + 2.0 or absf(local.y + beam_size.y * 0.5) > tolerance:
+		return 0.0
+	return clampf(local.x / (beam_size.x * 0.5), -1.0, 1.0)
+
+func _supports(crate: CharacterBody2D, size: Vector2) -> bool:
+	var foot := crate.global_position + Vector2.DOWN * (size.y * 0.5 + 7.0)
+	var query := PhysicsRayQueryParameters2D.create(crate.global_position, foot, 1, [crate.get_rid()])
+	return get_world_2d().direct_space_state.intersect_ray(query).get("collider") == self
+
+func _physics_process(dt: float) -> void:
+	var hull: Rect2 = hero.body_rect()
+	var feet := Vector2(hull.get_center().x, hull.end.y)
+	var player_arm := _arm_at(feet, 5.5)
+	var on_beam: bool = hero.is_on_floor() and absf(player_arm) > 0.03
+	if previous_puff and not hero.inflated and not hero.is_on_floor():
+		release_y = feet.y
+	if hero.inflated:
+		release_y = INF
+	previous_puff = hero.inflated
+	var torque: float = player_arm * (0.25 if bool(hero.inflated) else 1.6) if on_beam else 0.0
+	var impact: bool = on_beam and not landed and not bool(hero.inflated) and last_fall_speed > 62.0
+	var slam: bool = impact and feet.y - release_y >= 80.0 and last_fall_speed >= 240.0
+	for crate: CharacterBody2D in room.by_kind.get("Crate", []):
+		if not crate.visible or crate.collision_layer == 0:
+			continue
+		if airborne_crates.has(crate):
+			# The player's crate solver owns gravity and vertical collisions.
+			# Supply the lateral part of the impulse only until the next landing.
+			var box_vy := float(hero._box_fall.get(crate, 0.0))
+			if box_vy >= 0.0:
+				crate.remove_collision_exception_with(self)
+			if absf(box_vy) < 0.01:
+				airborne_crates.erase(crate)
+			else:
+				crate.move_and_collide(Vector2.RIGHT * float(airborne_crates[crate]) * dt)
+				continue
+		var size: Vector2 = crate.get_meta("size")
+		if not _supports(crate, size):
+			continue
+		var arm := _arm_at(crate.global_position + Vector2.DOWN * size.y * 0.5, 6.0)
+		torque += arm
+		if impact and player_arm * arm < -0.12:
+			last_launch_height = high_rise if slam else low_rise
+			var gravity: float = hero.cfg.movement.gravity * hero.tile
+			hero._box_fall[crate] = -sqrt(2.0 * gravity * last_launch_height) - gravity * dt * 0.5
+			crate.add_collision_exception_with(self)
+			airborne_crates[crate] = signf(arm) * (47.0 if slam else 52.0)
+			hero.sound("hippo_push_box")
+	if hero.is_on_floor():
+		release_y = INF
+	landed = on_beam
+	last_fall_speed = hero.velocity.y
+	var angle := max_tilt * clampf(torque, -1.0, 1.0)
+	rotation = move_toward(rotation, angle, dt * (3.0 if impact else 0.95))
+	queue_redraw()
+
+func _draw() -> void:
+	var half := beam_size.x * 0.5
+	# Counterrotate the fixed fulcrum. Draw stepped pixel rows rather than
+	# rotating a smooth triangular silhouette along with the plank.
+	draw_set_transform(Vector2.ZERO, -rotation)
+	for y in range(2, 18, 2):
+		var width := 4 + y
+		draw_rect(Rect2(-width * 0.5, y, width, 2), Color("#47666a"))
+	draw_set_transform(Vector2.ZERO)
+	draw_rect(Rect2(-beam_size * 0.5, beam_size), Color("#674d48"))
+	draw_rect(Rect2(-half, -beam_size.y * 0.5, beam_size.x, 2), Color("#c7b897"))
+	for x in range(-int(half) + 3, int(half) - 2, 12):
+		draw_rect(Rect2(x, -2, 2, 5), Color("#769995"))
+	draw_rect(Rect2(-3, -3, 6, 6), Color("#294251"))
+	draw_rect(Rect2(-1, -1, 2, 2), Color("#8cdfcf"))

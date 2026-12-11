@@ -6,6 +6,7 @@ signal badge_collected(badge_id: String)
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const Act2FX := preload("res://scripts/act2_mechanism_fx.gd")
+const Act3LungRegistry := preload("res://scripts/act3_lung_registry.gd")
 const PropFX := preload("res://scripts/room_prop_fx.gd")
 const EnvironmentFX := preload("res://scripts/room_environment_fx.gd")
 const SkullLanternFX := PropFX.SkullLanternFX
@@ -552,11 +553,14 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			pb.configure(pos, size, f, player, self, badges_owned.has("pelican"))
 			pb.badge_collected.connect(_on_pelican_badge_collected)
 			boss_camera_rect = Rect2(pos - size * 0.5, size)
+			pb.set_meta("room_space", true)
 			node = pb
+		"Act3FogBreath", "Act3PufferShrine", "Act3LungFan", "Act3WindJelly", "Act3SlowGate", "Act3Seesaw", "Act3MirrorV14", "Act3JellyBoss":
+			node = Act3LungRegistry.spawn(kind, self, player, pos, size, f)
 		_:
 			node = Area2D.new()
 	node.name = kind + "_" + str(e.iid)
-	node.position = Vector2.ZERO if kind == "PelicanBoss" else pos
+	node.position = Vector2.ZERO if node.get_meta("room_space", false) else pos
 	node.set_meta("origin",pos)
 	node.set_meta("kind",kind)
 	node.set_meta("iid",e.iid)

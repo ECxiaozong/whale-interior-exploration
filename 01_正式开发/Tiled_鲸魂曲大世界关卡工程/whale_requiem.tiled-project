@@ -1463,6 +1463,150 @@
         "object"
       ],
       "members": []
+    },
+    {
+      "id": 100,
+      "name": "Act3FogBreath",
+      "type": "class",
+      "color": "#596d82",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 101,
+      "name": "肺息黑雾",
+      "type": "class",
+      "color": "#596d82",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 102,
+      "name": "Act3PufferShrine",
+      "type": "class",
+      "color": "#7be0c4",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 103,
+      "name": "河豚授能演出",
+      "type": "class",
+      "color": "#7be0c4",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 104,
+      "name": "Act3LungFan",
+      "type": "class",
+      "color": "#7fd4ff",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 105,
+      "name": "肺腔生物风扇",
+      "type": "class",
+      "color": "#7fd4ff",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 106,
+      "name": "Act3WindJelly",
+      "type": "class",
+      "color": "#e988fa",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 107,
+      "name": "风道机关水母",
+      "type": "class",
+      "color": "#e988fa",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 108,
+      "name": "Act3SlowGate",
+      "type": "class",
+      "color": "#ff9f7f",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 109,
+      "name": "缓归移动机关",
+      "type": "class",
+      "color": "#ff9f7f",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 110,
+      "name": "Act3Seesaw",
+      "type": "class",
+      "color": "#d6b37c",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 111,
+      "name": "肺腔跷跷板",
+      "type": "class",
+      "color": "#d6b37c",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 112,
+      "name": "Act3MirrorV14",
+      "type": "class",
+      "color": "#91c8ff",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 113,
+      "name": "错位倒影控制器",
+      "type": "class",
+      "color": "#91c8ff",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 114,
+      "name": "Act3JellyBoss",
+      "type": "class",
+      "color": "#ff7494",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
+    },
+    {
+      "id": 115,
+      "name": "电母首领",
+      "type": "class",
+      "color": "#ff7494",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
     }
   ]
 }

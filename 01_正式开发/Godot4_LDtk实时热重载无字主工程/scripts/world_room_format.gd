@@ -2,6 +2,8 @@ extends RefCounted
 ## Shared room contract and single-read filesystem snapshots for both editors.
 const FIELDS := {
 	"Act2Solid":["surface"], "Act2AcidPool":[],
+	"Act3FogBreath":[], "Act3PufferShrine":[], "Act3LungFan":[], "Act3WindJelly":[],
+	"Act3SlowGate":[], "Act3Seesaw":[], "Act3MirrorV14":[], "Act3JellyBoss":[],
 	"Spawn":["spawn_id"], "ExitDoor":["target_room","target_spawn","direction"],
 	"Crate":["channel"], # 可选 surface 见下方校验
 	"Plate":["channel","linked_gate"], "Gate":["channel","requires_plates"],
