@@ -1,44 +1,18 @@
 ## @playthrough_test
-extends SceneTree
-## Each case starts at a real incoming doorway. The small in-memory world
-## index allows this suite to run before the shared world index is merged.
+extends "res://scripts/test_act3_jelly_boss.gd"
+## Check the registered positions and play each case from its real incoming doorway.
 const MAIN := preload("res://scenes/main.tscn")
-const Tiled := preload("res://scripts/tiled_world_loader.gd")
 const World := preload("res://scripts/ldtk_world_loader.gd")
 const WindJelly := preload("res://scripts/act3_wind_jelly_fx.gd")
 const SlowGate := preload("res://scripts/act3_slow_gate_fx.gd")
 const Seesaw := preload("res://scripts/act3_seesaw_fx.gd")
 const PLACEMENT := {
-	"A3_07": Rect2i(512,2016,512,288), "A3_07S": Rect2i(1024,2016,512,288),
-	"A3_08": Rect2i(512,2304,1024,576), "A3_09": Rect2i(1024,2880,512,288),
-	"A3_10": Rect2i(1536,2880,512,576)
+	"A3_06": Rect2i(256,2016,512,576), "A3_13": Rect2i(0,1440,1024,576),
+	"A3_07": Rect2i(-304,2592,1024,576), "A3_07S": Rect2i(720,2592,512,288),
+	"A3_08": Rect2i(-768,2016,1024,576), "A3_09": Rect2i(0,1152,512,288),
+	"A3_10": Rect2i(512,864,512,576)
 }
-var game
-var hero
-var failures := 0
 var exit_target := ""
-
-func _initialize() -> void:
-	run.call_deferred()
-
-func snapshot() -> Dictionary:
-	var maps: Array = []
-	for id: String in PLACEMENT:
-		var r: Rect2i = PLACEMENT[id]
-		maps.append({"fileName":"03_第三幕_肺腔/%s.tmj" % id, "x":r.position.x,
-			"y":r.position.y, "width":r.size.x, "height":r.size.y})
-	var index := {"maps":maps}
-	var path := ProjectSettings.globalize_path("res://").path_join(World.FORMAL_WORLD).simplify_path()
-	var registered := World.parse_world_from_path(path)
-	if registered.has_all(PLACEMENT.keys()):
-		return registered
-	var loader := Tiled.new()
-	var files := loader.read_dependencies(index, path)
-	return loader.assemble_rooms(index, files)
-
-func ticks(count: int) -> void:
-	for _i in count:
-		await physics_frame
 
 func check(ok: bool, detail: String) -> bool:
 	if not ok:
@@ -53,20 +27,6 @@ func wait_for(probe: Callable, detail: String, limit := 420) -> bool:
 		await physics_frame
 	return check(probe.call(), detail)
 
-func key(code: Key, down: bool) -> void:
-	var event := InputEventKey.new()
-	event.keycode = code
-	event.physical_keycode = code
-	event.pressed = down
-	Input.parse_input_event(event)
-	Input.flush_buffered_events()
-
-func interact() -> void:
-	key(KEY_E, true)
-	await ticks(3)
-	key(KEY_E, false)
-	await ticks(3)
-
 func tap(action: StringName) -> void:
 	var event := InputEventAction.new()
 	event.action = action
@@ -77,7 +37,7 @@ func tap(action: StringName) -> void:
 	root.push_input(event)
 	await ticks(2)
 
-func walk(tile_x: float, limit := 420) -> void:
+func stride_to(tile_x: float, limit := 420) -> void:
 	var origin: String = game.current
 	var goal := 16.0 * tile_x
 	var direction := signf(goal - hero.position.x)
@@ -91,7 +51,7 @@ func walk(tile_x: float, limit := 420) -> void:
 
 func jump_to(tile_x: float) -> void:
 	key(KEY_SPACE, true)
-	await walk(tile_x, 90)
+	await stride_to(tile_x, 90)
 	key(KEY_SPACE, false)
 	await ticks(40)
 
@@ -101,23 +61,25 @@ func gate(channel: String) -> SlowGate:
 			return body
 	return null
 
-func start_case(id: String, from_room: String) -> void:
+func start_case(id: String, from_room: String) -> bool:
 	game.enter(id, "from_" + from_room)
 	# Both spirits are granted upstream in the campaign.
 	hero.puffer_unlocked = true
 	hero.shrimp_unlocked = true
 	await ticks(70)
+	return check(game.current == id, "stay inside the authored fixture entrance")
 
 func four_fans() -> void:
-	await start_case("A3_07", "A3_06")
-	await walk(16.5)
+	if not await start_case("A3_07", "A3_06"):
+		return
+	await stride_to(48.5)
 	await interact()
 	if not check(game.room.channels.get("a3_07_master_fans", false), "ground lever powers the gills"):
 		return
 	var hatch = gate("")
 	for i in 4:
-		var x := 7.5 + 6.0 * i
-		await walk(x)
+		var x := 39.5 + 6.0 * i
+		await stride_to(x)
 		await ticks(12)
 		await tap(&"wr_inflate")
 		if not await wait_for(func(): return hero.position.y < 57, "ride fan %d to the ceiling" % (i + 1), 180):
@@ -129,23 +91,28 @@ func four_fans() -> void:
 		await wait_for(func(): return hero.is_on_floor(), "land after releasing puffer")
 		if i == 2:
 			# ANTI_CHEESE: stand on the actual hatch with three pawls latched.
-			await walk(5)
+			await stride_to(37)
 			await ticks(30)
-			if not check(game.current == "A3_07" and hatch.progress == 0.0 and hero.is_on_floor() and absf(hero.position.x - 80) < 3.0, "three pawls still support the player"):
+			if not check(game.current == "A3_07" and hatch.progress == 0.0 and hero.is_on_floor() and absf(hero.position.x - 37 * 16) < 3.0, "three pawls still support the player"):
 				return
-	await walk(5)
-	await wait_for(func(): return game.current == "A3_08", "fourth pawl opens the down exit")
+	await stride_to(37)
+	if not await wait_for(func(): return hero.position.y > 25 * 16, "fourth pawl opens the down exit"):
+		return
+	await stride_to(3.5, 700)
+	await tap(&"wr_inflate")
+	await wait_for(func(): return game.current == "A3_08", "rise through the west pipe into the maze")
 
 func hidden_loop() -> void:
-	await start_case("A3_07", "A3_06")
-	await walk(28.5)
-	await jump_to(32)
+	if not await start_case("A3_07", "A3_06"):
+		return
+	await stride_to(60.5)
+	await jump_to(64)
 	if not check(game.current == "A3_07S", "jump through the shadowed east seam"):
 		return
 	var b = gate("hs_b")
 	var c = gate("hs_c")
 	var d = gate("hs_d")
-	await walk(6.5)
+	await stride_to(6.5)
 	if not await wait_for(func(): return b.progress > 0.98, "rising jelly opens b"):
 		return
 	# ANTI_CHEESE: take no action. After contact ends the open blade actually
@@ -154,17 +121,17 @@ func hidden_loop() -> void:
 		return
 	if not await wait_for(func(): return b.progress <= 0.01, "unheld b closes"):
 		return
-	await walk(15.5, 520)
+	await stride_to(15.5, 520)
 	await jump_to(18.5)
 	await jump_to(24.5)
 	if not check(bool(game.room.toggle_phases.get("hs_fans", 0)), "upper gallery powers both currents"):
 		return
-	await walk(20.5)
+	await stride_to(20.5)
 	await ticks(30)
 	await wait_for(func(): return c.progress > 0.96, "open return jet delivers the bell to c", 650)
 	if not check(not d.latched, "repeated c sweeps cannot release the escape gate"):
 		return
-	await walk(25.5)
+	await stride_to(25.5)
 	await interact()
 	if not check(bool(game.room.toggle_phases.get("hs_baffle", 0)), "cross c and deploy the wind shutter"):
 		return
@@ -173,13 +140,13 @@ func hidden_loop() -> void:
 		return
 	if not await wait_for(func(): return d.progress > 0.99, "redirected upstroke reaches d", 600):
 		return
-	await walk(30.4)
+	await stride_to(30.4)
 	await ticks(4)
 	if not check(game.saved_special_oranges.has("17"), "collect the hidden orange before the return seam"):
 		return
-	await walk(32)
-	await wait_for(func(): return game.current == "A3_07" and hero.position.x > 26 * 16,
-		"east escape returns to the authored right-hand landing")
+	await stride_to(32)
+	await wait_for(func(): return game.current == "A3_07" and hero.position.x > 58 * 16,
+		"the secret room's east exit returns to the right-hand landing")
 
 func wall_between(a: Vector2, b: Vector2) -> bool:
 	var query := PhysicsRayQueryParameters2D.create(a * 16, b * 16, 1)
@@ -187,63 +154,107 @@ func wall_between(a: Vector2, b: Vector2) -> bool:
 	return not hit.is_empty() and hit.collider.is_in_group("safe_floor")
 
 func wind_maze() -> void:
-	await start_case("A3_08", "A3_07")
-	await wait_for(func(): return hero.is_on_floor(), "drop the full entry shaft")
+	if not await start_case("A3_08", "A3_07"):
+		return
+	if hero.inflated:
+		await tap(&"wr_inflate")
+	if not await wait_for(func(): return hero.is_on_floor(), "land in the original lower starting chamber"):
+		return
 	# ANTI_CHEESE: the three red boxes in the sketch are physical terrain.
-	await walk(40, 450)
+	await stride_to(40, 450)
 	if not check(hero.position.x < 33 * 16 and wall_between(Vector2(31,32), Vector2(42,32))
 			and wall_between(Vector2(31,26), Vector2(31,18))
 			and wall_between(Vector2(49,12), Vector2(49,18)), "all three cuts are sealed by rock"):
 		return
-	await walk(28.5)
+	await stride_to(28.5)
 	await interact()
-	await walk(11.5)
+	await stride_to(11.5)
 	await ticks(12)
 	await tap(&"wr_inflate")
 	if not await wait_for(func(): return hero.position.x > 53 * 16, "F1 and F2 carry the puffer around A", 850):
 		return
 	await tap(&"wr_inflate")
 	await ticks(70)
-	await walk(57.5)
+	await stride_to(57.5)
+	# ANTI_CHEESE: the upper puzzle track shares a partition with the exhaust.
+	if not check(wall_between(Vector2(57.5,12), Vector2(60.5,12)),
+			"the north lock has no opening into the core return"):
+		return
 	await interact()
 	if not check(gate("maze_b").latched, "open north lock at B"):
 		return
-	await walk(50.5)
+	await stride_to(50.5)
 	await tap(&"wr_inflate")
 	if not await wait_for(func(): return hero.position.x < 20 * 16, "F3 carries the player across B", 510):
 		return
 	await tap(&"wr_inflate")
 	await ticks(100)
-	await walk(23.5)
+	await stride_to(23.5)
 	key(KEY_SPACE, true)
 	await ticks(45)
 	key(KEY_SPACE, false)
 	if not check(gate("maze_c").latched, "jump into the recessed C switch"):
 		return
-	await walk(19)
+	await stride_to(19)
 	await tap(&"wr_inflate")
 	if not await wait_for(func(): return hero.position.x > 33 * 16 and hero.position.y < 19 * 16,
 			"F4 feeds the cleared F5 shaft", 420):
 		return
 	await tap(&"wr_inflate")
 	await ticks(60)
-	await walk(44, 150)
+	await stride_to(44, 150)
 	if not check(hero.position.x < 43 * 16 and not gate("").latched, "control door holds before collecting the orange"):
 		return
-	await walk(29.5)
+	await stride_to(29.5)
 	await interact()
 	if not check(gate("").latched and game.temp_collected.get("lung_maze_core", false), "eating the center orange withdraws the door"):
 		return
-	await walk(50)
-	await wait_for(func(): return game.current == "A3_09", "leave through the east downshaft")
+	await stride_to(50)
+	await ticks(90)
+	# ANTI_CHEESE: push against the exhaust valve before touching the core.
+	await stride_to(61, 210)
+	if not check(game.current == "A3_08" and absf(hero.position.x / 16 - 54) < 1.0
+			and not game.saved_unlocked_channels.has("A3_08:perm_lung_core_a"),
+			"the unclaimed core seals the only return shaft"):
+		return
+	await stride_to(46.5)
+	await interact()
+	if not check(game.saved_unlocked_channels.has("A3_08:perm_lung_core_a"), "take the wind core on the landing"):
+		return
+	await stride_to(61)
+	await tap(&"wr_inflate")
+	if not await wait_for(func(): return game.current == "A3_13" and game.entry == "from_A3_08",
+			"rise across the maze ceiling into the hall"):
+		return
+	if not check(hero.position.y > 32 * 16 and hero.position.x / 16 > 10 and hero.position.x / 16 < 15,
+			"arrive at the matching floor opening"):
+		return
+	if not await wait_for(func(): return hero.position.y < 30.8 * 16, "clear the receiving grate"):
+		return
+	await tap(&"wr_inflate")
+	await ticks(45)
+	await challenge_wind_grate(true)
 
 func seesaw() -> void:
-	await start_case("A3_09", "A3_08")
+	if not await start_case("A3_09", "A3_13"):
+		return
+	if not hero.inflated:
+		await tap(&"wr_inflate")
+	if not await wait_for(func(): return hero.position.x >= 7 * 16 and hero.position.y < 6 * 16, "the side inlet feeds the existing left fan"):
+		return
+	fire_input(Vector2.LEFT)
+	for _frame in 60:
+		if hero.position.x >= 13 * 16:
+			break
+		await physics_frame
+	await tap(&"wr_inflate")
+	await stride_to(16.5)
+	await ticks(40)
 	var plank: Seesaw = game.room.by_kind.Act3Seesaw[0]
 	var low: CharacterBody2D = game.room.by_kind.Crate[0]
 	var high: CharacterBody2D = game.room.by_kind.Crate[1]
 	# Step off the outer edge of the catch shelf, then push inward off the loading lip.
-	await walk(12.2)
+	await stride_to(12.2)
 	key(KEY_SPACE, true)
 	Input.action_press(&"wr_left")
 	await ticks(14)
@@ -251,15 +262,18 @@ func seesaw() -> void:
 	Input.action_press(&"wr_right")
 	await tap(&"wr_shoot")
 	Input.action_release(&"wr_right")
-	await walk(2.5, 160)
+	await stride_to(2.5, 160)
 	key(KEY_SPACE, false)
 	await ticks(40)
-	await walk(8)
+	if not check(hero.is_on_floor() and absf(hero.position.y / 16 - 14) < 0.1,
+			"west inlet lands flush with the left loading lip"):
+		return
+	await stride_to(8)
 	await ticks(50)
 	if not check(low.position.x > 7 * 16 and plank.rotation < 0, "loaded left arm depresses"):
 		return
 	await jump_to(12.3) # Clear the loaded crate before crossing the beam.
-	await walk(22.5)
+	await stride_to(22.5)
 	key(KEY_SPACE, true)
 	await ticks(34)
 	key(KEY_SPACE, false)
@@ -277,13 +291,13 @@ func seesaw() -> void:
 	Input.action_press(&"wr_down")
 	await tap(&"wr_shoot")
 	Input.action_release(&"wr_down")
-	await walk(27.5)
+	await stride_to(27.5)
 	key(KEY_SPACE, false)
 	await ticks(40)
-	await walk(23.6)
+	await stride_to(23.6)
 	await ticks(40)
 	await jump_to(19.5)
-	await walk(8.8)
+	await stride_to(8.8)
 	await ticks(12)
 	key(KEY_SPACE, true)
 	await ticks(10)
@@ -296,18 +310,19 @@ func seesaw() -> void:
 		return
 	if not await wait_for(func(): return gate("").latched and high.position.y <= 5 * 16, "second crate lands on the upper plate", 230):
 		return
-	await walk(21.5)
+	await stride_to(21.5)
 	await jump_to(27.5)
-	await walk(32)
+	await stride_to(32)
 	await wait_for(func(): return game.current == "A3_10", "two real crates release the east exit")
 
 func tiers() -> void:
-	await start_case("A3_10", "A3_09")
+	if not await start_case("A3_10", "A3_09"):
+		return
 	var jelly: WindJelly = game.room.by_kind.Act3WindJelly[0]
 	var lift = gate("tier_a")
 	var shutter = gate("tier_c")
 	var exit_gate = gate("tier_exit")
-	await walk(4.5)
+	await jump_to(4.5)
 	await interact()
 	await jump_to(7.5)
 	# ANTI_CHEESE: vertical jets must shift tracks without reversing the
@@ -338,25 +353,49 @@ func tiers() -> void:
 		return
 	if not check(absf(jelly.position.y - stopped_y) < 4 and not exit_gate.latched, "stopped jets hold the tier and the top latch stays shut"):
 		return
-	await walk(14)
+	await stride_to(14)
 	await ticks(70)
-	await walk(4.5)
+	await stride_to(4.5)
 	await interact()
 	if not await wait_for(func(): return exit_gate.progress > 0.99, "restore lift through d and strike the top contact", 850):
 		return
 	game.room.travel.connect(_observe_exit)
-	await walk(32)
-	await wait_for(func(): return exit_target == "A3_11", "east doorway emits travel to A3_11")
-	if game.rooms.has("A3_11"):
-		await wait_for(func(): return game.current == "A3_11", "arrive in the integrated east room")
+	await stride_to(30.5)
+	await interact()
+	if not check(game.saved_unlocked_channels.has("A3_10:perm_lung_core_b"), "take the tide core beyond the tier gate"):
+		return
+	await wait_for(func(): return exit_target == "A3_13", "return valve emits travel to the hub")
+	if game.rooms.has("A3_13"):
+		await wait_for(func(): return game.current == "A3_13" and game.entry == "from_A3_10", "arrive in the integrated hub")
 
 func _observe_exit(target: String, _spawn: String, _direction: Vector2, _offset: Vector2) -> void:
 	exit_target = target
 
+func check_wind_exits(rooms: Dictionary) -> void:
+	var routes := {
+		"A3_13": ["A3_06/down"], "A3_06": ["A3_07/down", "A3_13/up"],
+		"A3_07": ["A3_06/up", "A3_08/up"],
+		"A3_08": ["A3_13/up"]
+	}
+	for id: String in routes:
+		var seen: Array[String] = []
+		for layer in rooms[id].layerInstances:
+			for entity in layer.get("entityInstances", []):
+				if entity.__identifier != "ExitDoor":
+					continue
+				var fields := World.fields(entity.fieldInstances)
+				if routes.has(fields.target_room):
+					check(not fields.get("use_authored_spawn", false),
+						id + " uses a physical seam to " + str(fields.target_room))
+					seen.append(str(fields.target_room) + "/" + str(fields.direction))
+		seen.sort()
+		check(seen == routes[id], id + " registered wind exits and directions")
+
 func run() -> void:
-	var rooms := snapshot()
+	var path := ProjectSettings.globalize_path("res://").path_join(World.FORMAL_WORLD).simplify_path()
+	var rooms := World.parse_world_from_path(path)
 	if not rooms.has_all(PLACEMENT.keys()):
-		printerr("ACT3_MID_FAIL could not load the five authored maps")
+		printerr("ACT3_MID_FAIL could not load the registered branch rooms")
 		quit(1)
 		return
 	game = MAIN.instantiate()
@@ -368,13 +407,17 @@ func run() -> void:
 	hero = game.player
 	Engine.physics_ticks_per_second = 240
 	Engine.time_scale = 4.0
+	check_wind_exits(rooms)
+	for id: String in PLACEMENT:
+		var level: Dictionary = rooms[id]
+		check(Rect2i(level.worldX, level.worldY, level.pxWid, level.pxHei) == PLACEMENT[id],
+			id + " registered world footprint")
 	for section: Callable in [four_fans, hidden_loop, wind_maze, seesaw, tiers]:
 		await section.call()
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60
 	game.free()
-	root.get_node("AudioManager").stop_all()
-	await create_timer(0.25).timeout
+	await finish_playthrough_audio()
 	if failures == 0:
 		print("ACT3_MID_PUZZLES_PASS")
 	quit(0 if failures == 0 else 1)

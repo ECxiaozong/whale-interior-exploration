@@ -13,7 +13,7 @@ var hit_count := 0
 var observed_hits: Array[int] = []
 
 func run() -> void:
-	if await start_act3("A3_11", "from_A3_10", Rect2i(2048,2880,512,576)):
+	if await start_act3("A3_11", "from_A3_13", Rect2i(768,2016,512,576)):
 		for node in game.room.by_kind.Act3JellyBoss:
 			if node is Jelly:
 				boss = node
@@ -28,7 +28,7 @@ func observe() -> void:
 		return
 	if last_state in [Jelly.State.CHASE,Jelly.State.WARNING,Jelly.State.DISCHARGE] and boss.active >= 0:
 		moving_without_wind = true
-		if last_center.distance_to(boss.center) > Jelly.SPEED/Engine.physics_ticks_per_second + 0.05:
+		if last_center.distance_to(boss.center) > Jelly.SPEED * Engine.time_scale / Engine.physics_ticks_per_second + 0.05:
 			movement_fault = true
 	if boss.state == Jelly.State.HIT and last_state != Jelly.State.HIT:
 		observed_hits.append(boss.active)

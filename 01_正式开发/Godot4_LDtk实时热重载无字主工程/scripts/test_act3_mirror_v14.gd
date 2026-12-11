@@ -1,8 +1,7 @@
 ## @playthrough_test
-extends "res://scripts/test_act2_shrimp_quest.gd"
+extends "res://scripts/test_act3_early_flow.gd"
 
 const Mirror := preload("res://scripts/act3_mirror_v14_fx.gd")
-const Tiled := preload("res://scripts/tiled_world_loader.gd")
 var puzzle: Mirror
 var travelled := ""
 
@@ -41,8 +40,7 @@ func finish_act3(result: String) -> void:
 	for action in MOVE_ACTIONS:
 		Input.action_release(action)
 	game.free()
-	root.get_node("AudioManager").stop_all()
-	await create_timer(0.25).timeout
+	await finish_playthrough_audio()
 	if failures == 0:
 		print(result + "_PASS")
 	quit(int(failures != 0))
@@ -75,7 +73,7 @@ func leap(body: Node2D, target: float) -> void:
 	await ticks(46)
 
 func run() -> void:
-	if await start_act3("A3_02", "from_A3_01", Rect2i(-512,864,1024,288)):
+	if await start_act3("A3_02", "from_A3_01", Rect2i(-1024,864,1024,288)):
 		for node in game.room.by_kind.Act3MirrorV14:
 			if node is Mirror:
 				puzzle = node

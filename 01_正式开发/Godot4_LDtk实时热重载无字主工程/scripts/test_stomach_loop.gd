@@ -62,9 +62,24 @@ func explore_west_hall() -> void:
 	await walk(0, 0, 36, 300)
 	check(game.current == "A2_05", "回到上廊，穿西门进入水母圣井")
 
+func key(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func interact() -> void:
+	key(KEY_E, true)
+	await ticks(3)
+	key(KEY_E, false)
+	await ticks(3)
+
 func light_upper_wick() -> void:
 	await walk(25.5, 0, 30)
-	check(hero.try_interact_altar() and game.checkpoint_room == "A2_05", "东岸圣井祭坛仍可存档")
+	await interact()
+	check(game.checkpoint_room == "A2_05", "东岸圣井祭坛仍可存档")
 	await walk(23.3)
 	await walk(20, 1)
 	await walk(16.3, 2)
@@ -101,10 +116,10 @@ func light_lower_wick() -> void:
 	check(game.current == "A3_01" and game.entry == "from_A2_05", "沿同一西口步入第三幕")
 
 func visit_lung() -> void:
-	await walk(18)
-	check(game.current == "A3_01" and hero.position.x < 19 * 16, "从肺门走到内厅")
-	await walk(23, 1)
-	await walk(32)
+	await walk(50)
+	check(game.current == "A3_01" and hero.position.x < 51 * 16, "从肺门走到内厅")
+	await walk(55, 1)
+	await walk(64)
 	check(game.current == "A2_05" and game.entry == "from_A3_01" and not game.room.by_kind.Gate[0].visible,
 		"从肺腔东门原路返回圣井，双烛闸保持开启")
 	await walk(7)

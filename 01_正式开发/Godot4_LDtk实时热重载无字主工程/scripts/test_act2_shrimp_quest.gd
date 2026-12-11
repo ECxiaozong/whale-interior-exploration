@@ -109,6 +109,14 @@ func route_sections() -> Array[Callable]:
 func result_name() -> String:
 	return "ACT2_SHRIMP_QUEST"
 
+# Fixed FPS advances scene timers faster than the audio mixer runs.
+func finish_playthrough_audio() -> void:
+	root.get_node("AudioManager").stop_all()
+	var drain_until := Time.get_ticks_msec() + 350
+	await create_timer(0.2, true, false, true).timeout
+	while Time.get_ticks_msec() < drain_until:
+		await process_frame
+
 func run() -> void:
 	var before := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	game = load("res://scenes/main.tscn").instantiate()
@@ -129,8 +137,7 @@ func run() -> void:
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60
 	game.free()
-	root.get_node("AudioManager").stop_all()
-	await create_timer(0.35, true, false, true).timeout
+	await finish_playthrough_audio()
 	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) - before
 	if orphans != 0:
 		failures += 1
