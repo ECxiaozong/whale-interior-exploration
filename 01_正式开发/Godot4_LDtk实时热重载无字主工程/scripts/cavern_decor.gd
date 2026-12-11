@@ -76,6 +76,7 @@ func _collect_blocked_rects(room: Node) -> Array[Rect2]:
 func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = null) -> void:
 	name = "CavernDecor"
 	var clamped_act := clampi(act, 1, 6)
+	var temple := clamped_act == 5 and room != null and room.has_method("mirror_y_px") and float(room.mirror_y_px()) > 0.0
 	var preset_name := ""
 	if room != null and ("settings" in room) and room.settings is Dictionary:
 		preset_name = str(room.settings.get("light_preset", ""))
@@ -96,16 +97,17 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = nul
 		water_rects.append(p.rect)
 	var water_fx: Node = room.water_fx if (room != null and ("water_fx" in room)) else null
 
-	_arch_layer = ArchLayer.new()
-	_arch_layer.name = "BackWallDepth"
-	_arch_layer.z_index = -3
-	_arch_layer.configure(w, h, raw, offset, pal, clamped_act, blocked)
-	add_child(_arch_layer)
+	if not temple:
+		_arch_layer = ArchLayer.new()
+		_arch_layer.name = "BackWallDepth"
+		_arch_layer.z_index = -3
+		_arch_layer.configure(w, h, raw, offset, pal, clamped_act, blocked)
+		add_child(_arch_layer)
 
-	var forced_col := -2
-	if room != null and ("settings" in room) and room.settings is Dictionary and room.settings.has("waterfall_col"):
-		forced_col = int(room.settings.get("waterfall_col", -2))
-	_setup_waterfalls(w, h, raw, offset, grid.water_pools, clamped_act, forced_col)
+		var forced_col := -2
+		if room != null and ("settings" in room) and room.settings is Dictionary and room.settings.has("waterfall_col"):
+			forced_col = int(room.settings.get("waterfall_col", -2))
+		_setup_waterfalls(w, h, raw, offset, grid.water_pools, clamped_act, forced_col)
 
 	var hidden_rects: Array[Rect2] = []
 	var dark_pockets: Array = []
@@ -135,23 +137,25 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = nul
 		_flora_layer.configure(w, h, raw, offset, pal, hero, blocked, water_rects, dark_pockets, tendril_rects)
 		add_child(_flora_layer)
 
-	_neon_layer = NeonRimLayer.new()
-	_neon_layer.name = "NeonRimAndFireflies"
-	_neon_layer.z_index = 2
-	_neon_layer.configure(w, h, raw, offset, clamped_act, preset_name, hidden_rects)
-	add_child(_neon_layer)
+	if not temple:
+		_neon_layer = NeonRimLayer.new()
+		_neon_layer.name = "NeonRimAndFireflies"
+		_neon_layer.z_index = 2
+		_neon_layer.configure(w, h, raw, offset, clamped_act, preset_name, hidden_rects)
+		add_child(_neon_layer)
 
-	_ecology_layer = EcologyLayer.new()
-	_ecology_layer.name = "CavernEcology"
-	_ecology_layer.z_index = 2
-	_ecology_layer.configure(w, h, raw, offset, pal, hero, water_fx, grid.water_pools, _flora_layer.drip_anchors(), _waterfall_plunges, blocked)
-	add_child(_ecology_layer)
+	if not temple:
+		_ecology_layer = EcologyLayer.new()
+		_ecology_layer.name = "CavernEcology"
+		_ecology_layer.z_index = 2
+		_ecology_layer.configure(w, h, raw, offset, pal, hero, water_fx, grid.water_pools, _flora_layer.drip_anchors(), _waterfall_plunges, blocked)
+		add_child(_ecology_layer)
 
-	_canopy_layer = CanopyLayer.new()
-	_canopy_layer.name = "ForegroundFrame"
-	_canopy_layer.z_index = 4
-	_canopy_layer.configure(w, h, raw, offset, bounds, pal, blocked)
-	add_child(_canopy_layer)
+		_canopy_layer = CanopyLayer.new()
+		_canopy_layer.name = "ForegroundFrame"
+		_canopy_layer.z_index = 4
+		_canopy_layer.configure(w, h, raw, offset, bounds, pal, blocked)
+		add_child(_canopy_layer)
 
 func on_shot(world_pos: Vector2) -> void:
 	if _flora_layer != null:

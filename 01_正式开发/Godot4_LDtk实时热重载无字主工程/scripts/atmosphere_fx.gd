@@ -24,7 +24,7 @@ const ACT_FOG := {
 	2: Color("#46874a"),
 	3: Color("#4a7c99"),
 	4: Color("#7d2e47"),
-	5: Color("#4b3c8a"),
+	5: Color("#60788f"),
 	6: Color("#7a5a52"),
 }
 
@@ -33,7 +33,7 @@ const ACT_SHAFT := {
 	2: Color("#9cf062"),
 	3: Color("#8fd8f5"),
 	4: Color("#eb738f"),
-	5: Color("#a38cf2"),
+	5: Color("#c4daeb"),
 	6: Color("#ffd085"),
 }
 
@@ -53,6 +53,8 @@ static var _shaft_tex: ImageTexture = null
 var _room: Node2D
 var _hero: Node2D
 var _act := 1
+var _temple := false
+const TEMPLE_AMBIENT := Color(0.90, 0.87, 0.84, 1.0)
 var _dark_room := false
 var _dark_candles: Array[Node2D] = []
 var _candle_clear_fill: PointLight2D
@@ -123,6 +125,9 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	_hero = hero
 	_act = clampi(act, 1, 6)
 	_dark_room = dark_room
+	_temple = _act == 5 and room.has_method("mirror_y_px") and room.mirror_y_px() > 0.0
+	var shaft_color: Color = Color("#a38cf2") if _act == 5 and not _temple else ACT_SHAFT[_act]
+	var hero_color: Color = Color("#dcecff") if _temple else ACT_HERO_LIGHT[_act]
 	_unshaded_add = CanvasItemMaterial.new()
 	_unshaded_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_unshaded_add.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -132,7 +137,7 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	_motes.name = "BioluminescentMotes"
 	_motes.z_index = 3
 	_motes.material = _unshaded_add
-	var mote_color: Color = Color("#b4ff6e") if _act == 2 else ACT_SHAFT[_act]
+	var mote_color: Color = Color("#b4ff6e") if _act == 2 else shaft_color
 	_motes.configure(bounds, mote_color, 22 if dark_room else 42, room.grid)
 	add_child(_motes)
 
@@ -145,7 +150,7 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 			if not bool(candle.get_meta("fields", {}).get("indicator_only", false)):
 				_dark_candles.append(candle)
 		var multi_candle_room := _dark_candles.size() >= 2
-		_hero_light = _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.32, 0.68)
+		_hero_light = _spawn_light(Vector2.ZERO, hero_color, 0.22 if _temple else 0.32, 0.68)
 		_setup_pocket_lights(1 if multi_candle_room else 0)
 		if multi_candle_room:
 			var tint: Color = ACT_AMBIENT[_act].lerp(Color("#b698ff"), 0.28) * 0.54
@@ -168,7 +173,7 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 		# 2. 幽深环境压暗 + 房间级 LightingData 色温（对标 Animal Well 明暗预算）
 		_ambient = CanvasModulate.new()
 		_ambient.name = "AmbientModulate"
-		_ambient.color = preset.ambient
+		_ambient.color = TEMPLE_AMBIENT if _temple else preset.ambient
 		add_child(_ambient)
 
 		# 3. 轻度双噪声深紫/深海薄雾（置于地形与岩芯阴影之后 z=-1，外侧纯黑岩壁零透雾）
@@ -180,19 +185,20 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 		mist.z_index = -1
 		var mat := ShaderMaterial.new()
 		mat.shader = MIST_SHADER
-		mat.set_shader_parameter("fog_color", preset.fog)
+		mat.set_shader_parameter("fog_color", ACT_FOG[_act] if _temple else preset.fog)
 		mat.set_shader_parameter("strength", 0.10 if _act in [1, 2, 3] else 0.08)
 		mat.set_shader_parameter("speed", 0.85)
 		mist.material = mat
 		add_child(mist)
 
 		# 4. 主角随身柔光灯 + 瞬态开火枪口补光（把周围精雕骨砖与后景石柱染出柔和青蓝光晕）
-		_hero_light = _spawn_light(Vector2.ZERO, ACT_HERO_LIGHT[_act], 0.38, 1.05)
+		_hero_light = _spawn_light(Vector2.ZERO, hero_color, 0.22 if _temple else 0.38, 1.05)
 		_muzzle_light = _spawn_light(Vector2.ZERO, Color("#c8fbff"), 0.0, 2.2)
 		_muzzle_light.enabled = false
 
 		if not _pockets.is_empty():
-			_setup_hall_light(bounds, preset.ambient)
+			if not _temple:
+				_setup_hall_light(bounds, preset.ambient)
 			_setup_pocket_lights()
 
 	# 5. 房间内核心发光体自动配点光源（总量 ≤ 16 盏）+ 严格裁切至天花板的 1px 竖条纹光柱
@@ -275,7 +281,7 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 			shaft_spans.append({"x": probe.x, "top": ceil_y, "h": minf(probe.y - ceil_y, 136.0)})
 	for i in mini(2, shaft_spans.size()):
 		var span: Dictionary = shaft_spans[i]
-		_spawn_shaft(Vector2(span.x, span.top), float(span.h), ACT_SHAFT[_act], 0.19 if _act in [1, 3, 6] else 0.14, float(i) * 1.9)
+		_spawn_shaft(Vector2(span.x, span.top), float(span.h), shaft_color, 0.19 if _act in [1, 3, 6] else 0.14, float(i) * 1.9)
 
 func _setup_hall_light(bounds: Vector2, tint: Color) -> void:
 	_ambient.color = tint * POCKET_AMBIENT_TINT
@@ -424,6 +430,10 @@ func _update_candle_fill(dt: float) -> float:
 				halo.scale = Vector2.ONE * lerpf(1.0, 1.38, eased)
 	return eased
 
+func _ready() -> void:
+	if _temple and _dark_room and is_instance_valid(_room.dark_canvas):
+		_room.dark_canvas.color = TEMPLE_AMBIENT
+
 func _process(dt: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var candle_glow := _update_candle_fill(dt)
@@ -437,7 +447,9 @@ func _process(dt: float) -> void:
 	if _hero_light != null and is_instance_valid(_hero_light) and is_instance_valid(_hero):
 		var center: Vector2 = _hero.body_rect().get_center() if _hero.has_method("body_rect") else _hero.position + Vector2(0, -8)
 		_hero_light.position = center
-		if _dark_room:
+		if _temple:
+			_hero_light.energy = 0.22
+		elif _dark_room:
 			_hero_light.texture_scale = lerpf(0.68, 0.92, candle_glow)
 			_hero_light.energy = lerpf(0.34, 0.44, candle_glow) + 0.03 * sin(t * 2.1)
 		else:

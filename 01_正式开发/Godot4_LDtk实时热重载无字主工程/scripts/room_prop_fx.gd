@@ -6,6 +6,7 @@ const ForegroundArchFX := preload("res://scripts/foreground_arch_fx.gd")
 const SkullLanternFX := preload("res://scripts/skull_lantern_fx.gd")
 const HoppingBeanFX := preload("res://scripts/hopping_bean_fx.gd")
 const Act3MuralFX := preload("res://scripts/act3_mural_fx.gd")
+const Act5TemplePropsFX := preload("res://scripts/act5_temple_props_fx.gd")
 const EXTRA_PROPS := preload("res://assets/environment/props/extra_props_decor_sheet.png")
 
 static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, additive_material: Callable) -> Node2D:
@@ -17,6 +18,8 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		sl.configure(pos, str(f.get("patrol_axis", "x")), float(f.get("patrol_px", 96.0)),
 			float(f.get("patrol_speed", 0.85)), Atmosphere.light_texture(), additive_material.call())
 		node = sl
+	elif sp_name.begins_with("temple_") and Act5TemplePropsFX.supports(sp_name):
+		node = Act5TemplePropsFX.build(sp_name, size, additive_material)
 	elif sp_name == "hopping_bean":
 		var bean := HoppingBeanFX.new()
 		bean.configure(pos, Atmosphere.light_texture(), additive_material.call())

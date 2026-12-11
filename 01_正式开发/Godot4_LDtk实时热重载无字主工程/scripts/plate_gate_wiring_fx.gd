@@ -2,9 +2,9 @@ extends Node2D
 ## One room-local circuit per gate. The existing links remain the timing authority.
 const Pulse := preload("res://scripts/switch_link_fx.gd")
 const Weight := preload("res://scripts/weight_link_fx.gd")
-const IDLE := Color("#285764")
-const FLOW := Color("#5beed6")
-const FULL := Color("#e6ffff")
+const IDLE := Color("#274c5c")
+const FLOW := Color("#63f2d6")
+const FULL := Color("#efffff")
 
 # For independent slots, later routes may cross a pixel but cannot reuse an edge.
 class SlotGrid extends AStarGrid2D:
@@ -173,16 +173,20 @@ func _draw() -> void:
 	for i in cores.size():
 		var p := cores[i]
 		var powered := lit[i] != 0 or was_open
-		var color := IDLE.lightened(0.22)
-		if powered:
-			color = FLOW.lerp(Pulse.AMBER, 0.35 + 0.3 * sin(clock * 7))
-		if flash_left > 0:
-			color = FULL
-		_pixel(p + Vector2i(-1,-2), Vector2i(3,1), color)
-		_pixel(p + Vector2i(-1,2), Vector2i(3,1), color)
-		_pixel(p + Vector2i(-2,-1), Vector2i(1,3), color)
-		_pixel(p + Vector2i(2,-1), Vector2i(1,3), color)
-		_pixel(p - Vector2i.ONE, Vector2i(3,3), color if powered else Color("#172d39"))
+		var frame := Color("#111926")
+		var rim := Color("#738da8")
+		var well := Color("#18293b")
+		_pixel(p - Vector2i(2, 3), Vector2i(5, 7), frame)
+		_pixel(p - Vector2i(3, 2), Vector2i(7, 5), frame)
+		_pixel(p - Vector2i(2, 2), Vector2i(5, 5), rim.darkened(0.3))
+		_pixel(p - Vector2i(2, 2), Vector2i(4, 1), rim)
+		_pixel(p - Vector2i(2, 1), Vector2i(1, 3), rim)
+		_pixel(p - Vector2i.ONE, Vector2i(3, 3), well)
+		if powered or flash_left > 0:
+			var gem := FLOW if i % 2 == 0 else Color("#ffd275")
+			_pixel(p - Vector2i.RIGHT, Vector2i(3, 1), gem)
+			_pixel(p - Vector2i.DOWN, Vector2i(1, 3), gem)
+			_pixel(p, Vector2i.ONE, FULL if flash_left > 0 else gem.lightened(0.3))
 
 func _draw_path(path: Array, head: float, strength: float, offset: int) -> void:
 	for i in path.size():
@@ -191,19 +195,19 @@ func _draw_path(path: Array, head: float, strength: float, offset: int) -> void:
 			(i > 0 and path[i-1].y != p.y) or (i+1 < path.size() and path[i+1].y != p.y))
 		if not crossing and (i % 2 != 0 if cores.size() == 1 else i % 5 >= 3):
 			continue
-		var color := Color(IDLE, 0.7)
+		var color := Color(IDLE, 0.85)
 		if i <= head:
 			var spark := maxf(0, 1.0 - posmod(floori(clock * 60) - i - offset, 24) / 9.0)
 			color = color.lerp(FLOW.lerp(Pulse.AMBER, spark), strength * (0.6 + 0.4 * spark))
 		if flash_left > 0 and (cores.size() > 1 or head >= 0):
 			color = FULL
 		if crossing:
-			color = color.lightened(0.2)
+			color = color.lerp(FLOW, 0.48)
 		color.a *= strength
-		_pixel(p, Vector2i(2 if crossing else 1, 1), color)
+		_pixel(p, Vector2i(2, 2) if crossing else Vector2i.ONE, color)
 
 func _pixel(p: Vector2i, size: Vector2i, color: Color) -> void:
 	color.a *= Pulse.pocket_exposure(Vector2(p), pockets)
 	if buried.get(p, false):
-		color.a *= 0.58
+		color.a *= 0.72 / 0.85
 	draw_rect(Rect2(p, size), color)

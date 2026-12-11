@@ -23,11 +23,19 @@ func track(dt: float, hero: Vector2, mirror_y: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var lid := Color("#502035").lerp(Color("#b64457"), openness)
-	draw_rect(Rect2(-3, 0, 7, 1), lid)
-	if openness >= 0.35:
-		draw_rect(Rect2(-2, -1, 5, 1), lid.darkened(0.24))
+	var shadow := Color("#100409")
+	var well := Color("#2a0a16")
+	draw_rect(Rect2(-3, -1, 7, 3), shadow)
+	draw_rect(Rect2(-2, -2, 5, 5), shadow)
+	draw_rect(Rect2(-4, 0, 9, 1), shadow)
+	draw_rect(Rect2(-3, 0, 7, 1), well)
+	if openness < 0.35:
+		return
+	var iris := Color("#9c1b36")
+	draw_rect(Rect2(-2, -1, 5, 1), well)
+	draw_rect(Rect2(-2, 0, 5, 1), iris)
 	if openness >= 0.7:
-		draw_rect(Rect2(-2, 1, 5, 1), lid.darkened(0.3))
-	if openness >= 0.35:
-		draw_rect(Rect2(pupil.x, mini(0, pupil.y) if openness < 0.7 else pupil.y, 1, 1), Color("#ffd2ca"))
+		draw_rect(Rect2(-2, 1, 5, 1), well)
+	var y := pupil.y if openness >= 0.7 else mini(0, pupil.y)
+	draw_rect(Rect2(pupil.x - 1, y, 3, 1), Color("#d93855"))
+	draw_rect(Rect2(pupil.x, y, 1, 1), Color("#ffdad4"))

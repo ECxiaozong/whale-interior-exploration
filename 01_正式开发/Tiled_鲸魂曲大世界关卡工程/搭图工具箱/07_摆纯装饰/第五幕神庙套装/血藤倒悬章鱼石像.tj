@@ -1,0 +1,17 @@
+{
+  "type": "template",
+  "object": {
+    "name": "血藤倒悬章鱼石像",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 32,
+    "height": 32,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "temple_statue_octopus_corrupt"
+      }
+    ]
+  }
+}

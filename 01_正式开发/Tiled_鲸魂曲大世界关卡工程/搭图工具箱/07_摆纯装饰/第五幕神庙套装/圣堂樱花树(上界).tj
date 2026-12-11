@@ -1,0 +1,17 @@
+{
+  "type": "template",
+  "object": {
+    "name": "圣堂樱花树",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 64,
+    "height": 64,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "temple_sakura_tree"
+      }
+    ]
+  }
+}

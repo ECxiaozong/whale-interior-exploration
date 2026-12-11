@@ -1,0 +1,17 @@
+{
+  "type": "template",
+  "object": {
+    "name": "锻铁壁炬",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 12,
+    "height": 20,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "temple_torch_wall"
+      }
+    ]
+  }
+}

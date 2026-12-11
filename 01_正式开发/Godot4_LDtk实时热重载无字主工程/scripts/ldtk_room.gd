@@ -349,7 +349,9 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	if is_aero():
 		grid.apply_aero_palette()
 	else:
-		grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"))
+		if int(settings.act) == 5 and mirror_y_px() > 0.0:
+			EnvironmentFX.add_temple_backdrop(self, backdrop, room_size, mirror_y_px())
+		grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"), mirror_y_px())
 	if not grid.water_pools.is_empty():
 		grid.fluids.modulate.a = 0.20
 		water_fx = WaterFX.new()

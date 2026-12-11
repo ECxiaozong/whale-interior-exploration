@@ -1,0 +1,17 @@
+{
+  "type": "template",
+  "object": {
+    "name": "倒生彼岸树",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 64,
+    "height": 64,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "temple_spider_lily_tree"
+      }
+    ]
+  }
+}

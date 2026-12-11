@@ -55,6 +55,119 @@ void fragment() {
 	COLOR = vec4(mix(texel.rgb, bone, mask), texel.a) * canvas_tint;
 }
 """
+const UPPER_SHEET := preload("res://assets/environment/act5_temple/act5_upper_materials.png")
+const LOWER_SHEET := preload("res://assets/environment/act5_temple/act5_lower_materials.png")
+const ACT5_TEMPLE_CELL_CODE := """
+shader_type canvas_item;
+uniform sampler2D terrain_cells : filter_nearest, repeat_disable;
+uniform sampler2D upper_sheet : filter_nearest, repeat_enable;
+uniform sampler2D lower_sheet : filter_nearest, repeat_enable;
+uniform vec2 cell_origin;
+uniform float mirror_px;
+varying vec2 world_pixel;
+
+void vertex() {
+	world_pixel = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy - cell_origin;
+}
+
+float kind_at(vec2 cell) {
+	vec2 dims = vec2(textureSize(terrain_cells, 0));
+	if (any(lessThan(cell, vec2(0.0))) || any(greaterThanEqual(cell, dims))) {
+		return 1.0;
+	}
+	return round(texelFetch(terrain_cells, ivec2(cell), 0).r * 255.0);
+}
+
+bool is_solid(float k) {
+	return k == 1.0 || k == 2.0 || k == 3.0 || k == 4.0 || k == 6.0 || k == 7.0;
+}
+
+float px_hash(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+void fragment() {
+	vec2 px = floor(world_pixel);
+	vec2 cell = floor(px / 16.0);
+	vec2 p = mod(px, 16.0);
+	float k = kind_at(cell);
+	if (!is_solid(k)) {
+		COLOR = vec4(0.0);
+	} else {
+		bool upper = px.y < mirror_px;
+		float slot = (k == 3.0) ? 1.0 : ((k == 7.0) ? 2.0 : ((k == 4.0) ? 3.0 : 0.0));
+		vec2 suv = vec2((slot * 128.0 + mod(px.x, 128.0) + 0.5) / 512.0, (mod(px.y, 64.0) + 0.5) / 64.0);
+		vec3 rgb = upper ? texture(upper_sheet, suv).rgb : texture(lower_sheet, suv).rgb;
+
+		float min_d2 = 9999.0;
+		for (int dy = -3; dy <= 3; dy++) {
+			for (int dx = -3; dx <= 3; dx++) {
+				vec2 nc = cell + vec2(float(dx), float(dy));
+				if (!is_solid(kind_at(nc))) {
+					vec2 cmin = nc * 16.0;
+					vec2 diff = (px + vec2(0.5)) - clamp(px + vec2(0.5), cmin, cmin + vec2(16.0));
+					min_d2 = min(min_d2, dot(diff, diff));
+				}
+			}
+		}
+		float dist = sqrt(min_d2);
+		float band = min(3.0, floor(clamp(dist / 12.0, 0.0, 3.0) + px_hash(px) * 0.35));
+		vec3 deep_col = upper ? vec3(0.42, 0.36, 0.31) : vec3(0.10, 0.02, 0.05);
+		rgb = mix(deep_col, rgb, 1.0 - band * (upper ? 0.085 : 0.14));
+
+		if (k == 3.0 && !upper) {
+			rgb *= 0.92 + 0.08 * sin(TIME * 1.8 + cell.x * 0.7 + cell.y * 0.4);
+		} else if (k == 4.0) {
+			vec3 slime = upper ? vec3(0.62, 0.92, 0.82) : vec3(0.55, 0.85, 0.55);
+			rgb = mix(rgb, slime, 0.35) + step(0.92, fract((px.x + px.y) * 0.06 - TIME * 0.25)) * vec3(0.18);
+		} else if (k == 2.0) {
+			float split = abs(p.x - (13.0 - floor(p.y * 0.75) + mod(cell.x, 3.0)));
+			if (split < 1.0 || (p.y > 6.0 && p.y < 12.0 && p.x == p.y + 1.0)) {
+				rgb = upper ? vec3(0.427, 0.369, 0.314) : vec3(0.102, 0.016, 0.035);
+			}
+		}
+		float bay = floor(px.x / 23.0);
+		float fis = floor(4.0 + 11.0 * fract(sin(mod(bay, 251.0) * 12.9898) * 4375.5453) + 2.0 * sin(px.y * 0.33 + bay));
+		if (upper && mod(px.x, 23.0) == fis && mirror_px - px.y < 3.0 + 9.0 * px_hash(vec2(bay, 17.0))) {
+			rgb = vec3(0.58, 0.16, 0.23);
+		}
+
+		bool air_up = !is_solid(kind_at(cell + vec2(0.0, -1.0)));
+		bool air_dn = !is_solid(kind_at(cell + vec2(0.0, 1.0)));
+		bool air_lt = !is_solid(kind_at(cell + vec2(-1.0, 0.0)));
+		bool air_rt = !is_solid(kind_at(cell + vec2(1.0, 0.0)));
+		bool walk_open = upper ? air_up : air_dn;
+		bool back_open = upper ? air_dn : air_up;
+		float wrow = upper ? p.y : (15.0 - p.y);
+		vec3 walk_hi = (k == 3.0) ? (upper ? vec3(1.0, 0.89, 0.925) : vec3(1.0, 0.541, 0.596)) : (upper ? vec3(1.0, 0.97, 0.91) : vec3(0.88, 0.36, 0.42));
+		vec3 walk_face = (k == 3.0) ? (upper ? vec3(0.949, 0.655, 0.753) : vec3(0.761, 0.227, 0.322)) : (upper ? vec3(0.91, 0.85, 0.76) : vec3(0.62, 0.14, 0.24));
+		vec3 walk_line = (k == 3.0) ? (upper ? vec3(0.541, 0.290, 0.361) : vec3(0.227, 0.031, 0.082)) : (upper ? vec3(0.43, 0.37, 0.31) : vec3(0.16, 0.03, 0.07));
+		vec3 back_out = upper ? vec3(0.30, 0.25, 0.22) : vec3(0.09, 0.02, 0.04);
+		vec3 back_sof = upper ? vec3(0.55, 0.48, 0.42) : vec3(0.20, 0.04, 0.09);
+
+		if (air_lt) {
+			if (p.x == 0.0) { rgb = back_out; }
+			else if (p.x == 1.0) { rgb = mix(rgb, walk_hi, 0.45); }
+		}
+		if (air_rt) {
+			if (p.x == 15.0) { rgb = back_out; }
+			else if (p.x == 14.0) { rgb = mix(rgb, back_out, 0.45); }
+		}
+		if (back_open) {
+			if (wrow == 15.0) { rgb = back_out; }
+			else if (wrow == 14.0) { rgb = back_sof; }
+		}
+		if (walk_open) {
+			if (wrow == 0.0) { rgb = walk_hi; }
+			else if (wrow == 1.0 || wrow == 2.0) { rgb = walk_face; }
+			else if (wrow == 3.0) { rgb = walk_line; }
+			else if (wrow == 4.0 && upper && k != 3.0 && k != 4.0 && mod(px.x, 4.0) < 2.0) { rgb = walk_line; }
+		}
+		COLOR = vec4(clamp(rgb, 0.0, 1.0), 1.0);
+	}
+}
+"""
+static var _temple_shader: Shader
 static var atlas_masks := {}
 static var _bone_palette_shader: Shader
 static var _core_textures := {}
@@ -325,6 +438,7 @@ var _terrain_w := 0
 var _terrain_h := 0
 var _cavern_core: Sprite2D = null
 var _act_theme := 1
+var _temple_axis := -1.0
 var custom_wall_sheet_path := ""
 static var _custom_tilesets := {}
 var aero_tier := 0
@@ -677,7 +791,7 @@ func shatter(body: StaticBody2D) -> void:
 		var idx := cell.y * _terrain_w + cell.x
 		if idx >= 0 and idx < _terrain_raw.size():
 			_terrain_raw[idx] = 0
-			_rebuild_cavern_core()
+			_rebuild_cavern_core(_temple_axis)
 	if patterns.has(2):
 		patterns[2].erase_cell(cell)
 	solids.erase(body.get_meta("bounds"))
@@ -725,7 +839,7 @@ func remove_teeth(body: StaticBody2D) -> void:
 					_terrain_raw[idx] = 0
 			if patterns.has(0):
 				patterns[0].erase_cell(cell)
-	_rebuild_cavern_core()
+	_rebuild_cavern_core(_temple_axis)
 	solids.erase(rect)
 	body.collision_layer = 0
 	body.queue_free()
@@ -757,11 +871,26 @@ func _update_aero_cells() -> void:
 	else:
 		_aero_cells.update(image)
 
-func apply_act_cavern_palette(act: int, local_lighting := false) -> void:
+func apply_act_cavern_palette(act: int, local_lighting := false, mirror_y := -1.0) -> void:
 	_act_theme = clampi(act, 1, 6)
 	var surf: Color = ACT_SURFACE_TINTS[_act_theme]
 	var bone_material: ShaderMaterial = null
-	if _act_theme > 1:
+	_temple_axis = mirror_y if _act_theme == 5 else -1.0
+	var temple := _temple_axis > 0.0
+	if temple:
+		if _temple_shader == null:
+			_temple_shader = Shader.new()
+			_temple_shader.code = ACT5_TEMPLE_CELL_CODE
+		_update_aero_cells()
+		bone_material = ShaderMaterial.new()
+		bone_material.shader = _temple_shader
+		bone_material.set_shader_parameter("terrain_cells", _aero_cells)
+		bone_material.set_shader_parameter("cell_origin", terrain.global_position)
+		bone_material.set_shader_parameter("mirror_px", mirror_y - terrain.position.y)
+		bone_material.set_shader_parameter("upper_sheet", UPPER_SHEET)
+		bone_material.set_shader_parameter("lower_sheet", LOWER_SHEET)
+		surf = Color.WHITE
+	elif _act_theme > 1:
 		if _bone_palette_shader == null:
 			_bone_palette_shader = Shader.new()
 			_bone_palette_shader.code = BONE_PALETTE_CODE
@@ -775,20 +904,36 @@ func apply_act_cavern_palette(act: int, local_lighting := false) -> void:
 	terrain.modulate = surf
 	terrain.material = bone_material
 	var arch_surf := Color(0.95, 0.96, 1.0, 1.0) if _act_theme == 5 else surf
-	for extra_layer: TileMapLayer in [terrain_arch, trim_layer]:
-		if extra_layer != null:
-			extra_layer.modulate = arch_surf
+	if temple:
+		arch_surf = Color.WHITE
+	if terrain_arch != null:
+		terrain_arch.modulate = Color.WHITE if temple else arch_surf
+		terrain_arch.material = bone_material if temple else null
+	if trim_layer != null:
+		trim_layer.visible = not temple
+		trim_layer.modulate = arch_surf
+		trim_layer.material = null
 	if midground != null:
-		midground.modulate = Color(0.76, 0.78, 0.88, 1.0) if _act_theme == 5 else Color(surf.r * 0.72, surf.g * 0.76, surf.b * 0.80, 1.0)
+		midground.visible = not temple
+		if not temple:
+			midground.modulate = Color(0.76, 0.78, 0.88, 1.0) if _act_theme == 5 else Color(surf.r * 0.72, surf.g * 0.76, surf.b * 0.80, 1.0)
+			midground.material = null
 	for body in get_children():
-		if body.is_in_group("one_way"):
-			if body.get_meta("custom_arch_plank", false):
-				body.get_node("OneWayPlank").modulate = arch_surf
-				body.get_node("OneWayPlank").material = null
+		if body.is_in_group("one_way") or body.is_in_group("brittle_rock"):
+			var part_name := "OneWayPlank" if body.is_in_group("one_way") else "BrittleCrack"
+			var part := body.get_node_or_null(part_name) as Sprite2D
+			if part == null:
+				continue
+			if temple:
+				part.material = null
+				var lower_part: bool = (body as Node2D).global_position.y >= global_position.y + mirror_y
+				part.modulate = Color(0.95, 0.50, 0.55) if lower_part else Color(1.0, 0.94, 0.86)
+			elif body.is_in_group("one_way") and body.get_meta("custom_arch_plank", false):
+				part.modulate = arch_surf
+				part.material = null
 			else:
-				body.get_node("OneWayPlank").material = bone_material
-		elif body.is_in_group("brittle_rock"):
-			body.get_node("BrittleCrack").material = bone_material
+				part.modulate = Color.WHITE
+				part.material = bone_material
 	if fake_walls != null:
 		fake_walls.modulate = surf
 		fake_walls.material = bone_material
@@ -803,7 +948,7 @@ func apply_act_cavern_palette(act: int, local_lighting := false) -> void:
 				if k != 0:
 					var pos := Vector2i(i % _fake_w, floori(float(i) / _fake_w))
 					fake_walls.set_cell(pos, 0, wall_tile(merged, _fake_w, pos, k))
-	_rebuild_cavern_core()
+	_rebuild_cavern_core(_temple_axis)
 	if local_lighting and _cavern_core != null:
 		_cavern_core.material = null # 深岩与邻近无光的空气共用同一环境底色。
 
@@ -832,12 +977,19 @@ func _is_solid_core_neighbor(x: int, y: int) -> bool:
 		return true
 	return _terrain_raw[idx] in [1, 3, 4, 7]
 
-func _rebuild_cavern_core() -> void:
+func _rebuild_cavern_core(mirror_y := -1.0) -> void:
 	if aero_tier > 0:
 		_update_aero_cells()
 		return
+	if _act_theme == 5 and mirror_y > 0.0:
+		_update_aero_cells()
+		if _cavern_core != null:
+			_cavern_core.visible = false
+		return
 	if _terrain_w <= 0 or _terrain_h <= 0 or _terrain_raw.is_empty():
 		return
+	if _cavern_core != null:
+		_cavern_core.visible = true
 	if _cavern_core == null:
 		_cavern_core = Sprite2D.new()
 		_cavern_core.name = "CavernCoreShade"
@@ -851,14 +1003,15 @@ func _rebuild_cavern_core() -> void:
 	_cavern_core.scale = Vector2(4.0, 4.0)
 	_cavern_core.position = terrain.position
 	# 距离场沿用地形快照，并按幕缓存染色后的岩芯纹理。
-	var key := [_act_theme, _terrain_w, _terrain_h, PackedInt32Array(_terrain_raw)]
+	var axis_in_terrain := mirror_y - terrain.position.y if _act_theme == 5 and mirror_y > 0.0 else -INF
+	var key := [_act_theme, axis_in_terrain, _terrain_w, _terrain_h, PackedInt32Array(_terrain_raw)]
 	if not _core_textures.has(key):
 		if _core_textures.size() >= 16:
 			_core_textures.erase(_core_textures.keys()[0])
-		_core_textures[key] = _make_core_texture()
+		_core_textures[key] = _make_core_texture(axis_in_terrain)
 	_cavern_core.texture = _core_textures[key]
 
-func _make_core_texture() -> ImageTexture:
+func _make_core_texture(axis_in_terrain := -INF) -> ImageTexture:
 	# 岩芯仅来自真实地形；可通行的暗室和假墙都能接受局部照明。
 	var sub := 4
 	var sw := _terrain_w * sub
@@ -933,4 +1086,11 @@ func _make_core_texture() -> ImageTexture:
 					if alpha > 0.02:
 						img.set_pixel(x * sub + sx, y * sub + sy, Color(abyss.r, abyss.g, abyss.b, alpha))
 
+	if axis_in_terrain != -INF:
+		for y in sh:
+			var upper_core := y * 4 + 2 < axis_in_terrain
+			var tint := Color("#231d21") if upper_core else Color("#14040a")
+			for x in sw:
+				tint.a = img.get_pixel(x, y).a * (0.82 if upper_core else 1.0)
+				img.set_pixel(x, y, tint)
 	return ImageTexture.create_from_image(img)

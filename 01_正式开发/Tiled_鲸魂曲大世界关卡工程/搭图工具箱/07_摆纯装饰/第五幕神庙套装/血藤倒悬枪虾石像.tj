@@ -1,0 +1,17 @@
+{
+  "type": "template",
+  "object": {
+    "name": "血藤倒悬枪虾石像",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 24,
+    "height": 24,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "temple_statue_shrimp_corrupt"
+      }
+    ]
+  }
+}

@@ -36,50 +36,47 @@ static func lily_tex(moon_ghost := false, tall := true, bend := 0) -> ImageTextu
 	var key := "lily_%d_%d_%d" % [int(moon_ghost), int(tall), bend]
 	if _tex_cache.has(key):
 		return _tex_cache[key]
-	# 17x15 像素曼珠沙华（彼岸花）：修长舒卷的放射状凤凰花丝与反卷绯红花瓣
 	var rows := [
-		"...t....t....t...",
-		".t..r..rWr..r..t.",
-		"..r..RRHBHRR..r..",
-		"r..rRBBBBBBBRr..r",
-		".oo.oRRHBHRRo.oo.",
-		".....ooRdRoo.....",
-		".......oso.......",
-		".......oSo.......",
-		".......oso.......",
-		".......oSo.......",
-		".......oso.......",
-		".......oSo.......",
-		"......oosoo......",
-	] if tall else [
-		"....t...t...t....",
-		"..r..r.rWr.r..r..",
-		".r..oRRHBHRRo..r.",
-		"..oo.RBBBBBR.oo..",
-		"......oRdRo......",
-		".......oso.......",
-		".......oSo.......",
-		".......oso.......",
-		"......oosoo......",
+		"..........p........",
+		".........pwc.......",
+		"......w...cs.......",
+		".....pwc..l...p....",
+		"......cs..l..cwp...",
+		"...cw..l.s..csl....",
+		"...pc...sl...s.....",
+		".....l..ls..l......",
+		"......s..s.s.......",
+		".......s.ls........",
+		".....ll.sls..l.....",
+		".......lsd.ll......",
+		"........sdl........",
+		".......dsds........",
+	] if moon_ghost else [
+		"...t.........t.....",
+		"....h.......h...t..",
+		"..h..r..t...r..h...",
+		"..r..r..h..r...r...",
+		"...rh.r.r.rr.hr....",
+		"....dr.hrrh.rd.....",
+		"...hr.rhrhrr..rh...",
+		"..h....rsr.....r...",
+		".......ds..........",
+		"........sr.........",
+		".........s.........",
+		".........s.........",
+		"........ds.........",
+		"........rs.........",
+		".......dsds........",
 	]
-	var pal := {
-		".": Color(0, 0, 0, 0),
-		"o": Color("#0b1326") if moon_ghost else Color("#1c0712"),
-		"t": Color("#e8f5ff") if moon_ghost else Color("#ff5474"),
-		"W": Color("#ffffff") if moon_ghost else Color("#ff5474"),
-		"H": Color("#b5dcff") if moon_ghost else Color("#ed3458"),
-		"B": Color("#e8f5ff") if moon_ghost else Color("#ed3458"),
-		"R": Color("#b5dcff") if moon_ghost else Color("#9c1632"),
-		"r": Color("#7fb2f0") if moon_ghost else Color("#ff5474"),
-		"d": Color("#253f6e") if moon_ghost else Color("#661124"),
-		"s": Color("#1d364d") if moon_ghost else Color("#4d0d1d"),
-		"S": Color("#345f82") if moon_ghost else Color("#9c1632"),
-	}
-	# Shift whole pixel rows, keeping the stem rooted during sway.
+	var pal := {"d": Color("#4a3f38"), "s": Color("#6e5d50"), "l": Color("#94806d"), "p": Color("#ffb8d2"), "w": Color("#fff2f6"), "c": Color("#ffd6e6")} if moon_ghost else {"d": Color("#1f060e"), "s": Color("#5e1123"), "r": Color("#a81c36"), "h": Color("#e03854"), "t": Color("#ff8095")}
+	if not tall:
+		# Short tufts keep their crown and foot, with three fewer stem rows.
+		rows = rows.slice(0, 8) + rows.slice(11)
 	for y in rows.size():
 		var t := 1.0 - float(y) / (rows.size() - 1)
 		var shift := roundi(bend * t * t)
-		rows[y] = ".".repeat(4 + shift) + rows[y] + ".".repeat(4 - shift)
+		var padded := ".".repeat(4) + String(rows[y]) + ".".repeat(4)
+		rows[y] = padded.substr(4 - clampi(shift, -4, 4), 19)
 	_tex_cache[key] = _bake(rows, pal)
 	return _tex_cache[key]
 
@@ -87,32 +84,46 @@ static func sakura_bough_tex(corrupt := false) -> ImageTexture:
 	var key := "bough_%d" % int(corrupt)
 	if _tex_cache.has(key):
 		return _tex_cache[key]
-	# 32x18 洞顶斜垂苍劲墨樱花枝（从上檐探入夜空留白区，缀满柔粉与月白樱簇）
 	var rows := [
-		"ooooo...........................",
-		".oBBbo....ppp...................",
-		"..oBBbbo.pPPPp..................",
-		"...obBBbopPWWPp....ppp..........",
-		"....obbBoppPPpbo..pPPPp.........",
-		".....obBbo.pp.bBboPPWWPp........",
-		"....opPPpo.....obBBPPPpo...ppp..",
-		"...opPWWPpo.....obBbppbo..pPPPp.",
-		"....opPPpo.......obBBbbo.pPWWWPp",
-		".....oppo......pp.obBbbo..pPPPp.",
-		"..............pPPp.obbo....ppp..",
-		".............pPWWPp.oo......p...",
-		"..............pPPp..............",
-		"...............pp...............",
+		"..oobrbooooo......obro......",
+		"....obrrbbo....obrb.........",
+		".....obrb..ooobro...........",
+		"..t..bro..obrrb.............",
+		"..rbobr...brbo.r............",
+		"...obo...bro...brt..........",
+		"....br..bro.....b...........",
+		".....brbro......b..r........",
+		"....obrr.......br.br........",
+		".....bro........bbr.........",
+		".....br..r.......b..........",
+		"..t..obrb.......br..........",
+		"..r..bro.......br...........",
+		"...rbro.........r...........",
+		"....br...........rt.........",
+		".....r......................",
+		".....br.....................",
+		"......t.....................",
+	] if corrupt else [
+		"sbbo........................",
+		".ssbboo.....................",
+		"...osbsbo....ss.............",
+		".....obbsbssbo..............",
+		".......oobbo..ssbb..........",
+		"......bo...bb...oobbsss.....",
+		".....shp...sbo......obbbss..",
+		"....phwp...bs..hp.....b..ss.",
+		".....pp....b..phwp....s...h.",
+		".....p....phw..pp....hwp..pp",
+		"..........whp...p....pp...p.",
+		"..........ps....h....p......",
+		"...........p....p....h......",
+		"...........h........ph......",
+		"...........p.........p......",
+		".....................h......",
+		".....................p......",
+		".....................p......",
 	]
-	var pal := {
-		".": Color(0, 0, 0, 0),
-		"o": Color("#090a1a"),
-		"b": Color("#4d0d1d") if corrupt else Color("#657897"),
-		"B": Color("#9c1632") if corrupt else Color("#a2b7ca"),
-		"p": Color("#9c1632") if corrupt else Color("#b5dcff"),
-		"P": Color("#ed3458") if corrupt else Color("#e8f5ff"),
-		"W": Color("#ff5474") if corrupt else Color("#ffffff"),
-	}
+	var pal := {"o": Color("#220710"), "b": Color("#5c1324"), "r": Color("#9e2039"), "t": Color("#db3d5a")} if corrupt else {"o": Color("#3b2824"), "b": Color("#5c3f36"), "s": Color("#7a5648"), "p": Color("#f49ab8"), "h": Color("#ffd4e4"), "w": Color("#fff3f7")}
 	_tex_cache[key] = _bake(rows, pal)
 	return _tex_cache[key]
 
@@ -121,16 +132,31 @@ static func frost_prism_tex(corrupt := false) -> ImageTexture:
 	if _tex_cache.has(key):
 		return _tex_cache[key]
 	var rows := [
-		".ooooo.",
-		".oCWWCo",
-		"..oCWCo",
-		"..oCCo.",
-		"..oWCo.",
-		"...oCo.",
-		"...oWo.",
-		"...oo..",
+		".obrbboo.",
+		"..brbo...",
+		"..obro.r.",
+		"...brbr..",
+		"..r.bo...",
+		"...br....",
+		"...bro...",
+		"....br.t.",
+		".....br..",
+		".....r...",
+		"....t....",
+	] if corrupt else [
+		"..ocwho..",
+		".c.owho.c",
+		".h.owhc.h",
+		".c.ohhc.c",
+		"..c.ohc.c",
+		"..c.ohc..",
+		"....ohc..",
+		"....och..",
+		".....oc..",
+		".....ch..",
+		".....c...",
 	]
-	var pal := {".": Color(0, 0, 0, 0), "o": Color("#0b162e"), "C": Color("#9c1632") if corrupt else Color("#b5dcff"), "W": Color("#ff5474") if corrupt else Color("#e8f5ff")}
+	var pal := {"o": Color("#220710"), "b": Color("#5c1324"), "r": Color("#912138"), "t": Color("#c43850")} if corrupt else {"o": Color("#425b78"), "c": Color("#98bede"), "h": Color("#dff3ff"), "w": Color("#ffffff")}
 	_tex_cache[key] = _bake(rows, pal)
 	return _tex_cache[key]
 
@@ -138,13 +164,14 @@ static func petal_tex(snow := false, small := false, corrupt := false) -> ImageT
 	var key := "pt_%d_%d_%d" % [int(snow), int(small), int(corrupt)]
 	if _tex_cache.has(key):
 		return _tex_cache[key]
-	var rows := (["W"] if small else [".W.", "WCW", ".W."]) if snow else ([".p", "PW"] if small else [".pp.", "pPWp", ".oo."])
-	var pal := {
-		".": Color(0, 0, 0, 0), "o": Color("#4d0d1d") if corrupt else Color("#657897"),
-		"p": Color("#c92848") if corrupt else Color("#b5dcff"),
-		"P": Color("#ff4f70") if corrupt else Color("#ffffff"),
-		"W": Color("#ff4f70") if corrupt else Color("#e8f5ff"), "C": Color("#94ccf2"),
-	}
+	var rows := ["p", "m"] if small else [".p", "pm"]
+	var pal := {"p": Color("#ffd6e6"), "m": Color("#f49ab8")}
+	if corrupt:
+		rows = ["r"] if small else ["rv"]
+		pal = {"r": Color("#d42c49c0"), "v": Color("#9142b8b8")}
+	elif snow:
+		rows = ["p", "m"]
+		pal = {"p": Color("#ffd6e6"), "m": Color("#f49ab8")}
 	_tex_cache[key] = _bake(rows, pal)
 	return _tex_cache[key]
 
@@ -184,9 +211,8 @@ func configure(
 		cells.clear()
 	_bounds = Rect2(offset, Vector2(float(w) * 16.0, float(h) * 16.0))
 	_mirror_y = room.mirror_y_px() if (room != null and room.has_method("mirror_y_px")) else -1.0
-	var rid := str(room.level.get("identifier", "")) if (room != null and ("level" in room)) else ""
-	# 按房间记忆意境区分「彼岸落樱镜庭」(如 A5_18/A5_06/A5_19/A5_22) 与「寒渊飞雪圣殿」(如 A5_02/A5_03/A5_04/A5_20)
-	_snow_mode = rid in ["A5_02", "A5_03", "A5_04", "A5_07", "A5_16", "A5_20", "A5_21"]
+	# 全第五幕镜像房统一采用「落樱圣堂 × 血肉彼岸」生态，彻底去除雪洞感
+	_snow_mode = false
 	_lilies.clear()
 	_boughs.clear()
 	_petals.clear()
@@ -405,13 +431,13 @@ func _draw() -> void:
 	for b in _boughs:
 		var tex := frost_prism_tex(b.inv) if b.prism else sakura_bough_tex(b.inv)
 		draw_set_transform(b.pos.round(), 0.0, Vector2(1, -1 if b.inv else 1))
-		draw_texture(tex, Vector2(-3 if b.prism else 0, 0))
+		draw_texture(tex, Vector2(-4 if b.prism else 0, 0))
 	draw_set_transform(Vector2.ZERO)
 	for l in _lilies:
 		var tex := lily_tex(l.ghost, l.tall, roundi(l.lean * 8.0))
 		var sy := -1.0 if l.inv else 1.0
 		draw_set_transform(l.pos.round(), 0.0, Vector2(1, sy))
-		draw_texture(tex, Vector2(-12, -tex.get_height()))
+		draw_texture(tex, Vector2(-9, -tex.get_height()))
 	draw_set_transform(Vector2.ZERO)
 	for pt in _petals:
 		var tex := petal_tex(pt.side > 0 and _snow_mode, pt.small, pt.side < 0)
@@ -419,7 +445,7 @@ func _draw() -> void:
 		if pt.side > 0:
 			pos.y -= tex.get_height()
 		var alpha := clampf(float(pt.linger) / 0.4, 0, 1) if pt.landed else 1.0
-		draw_texture(tex, pos, Color(Color.WHITE, alpha * 0.86))
+		draw_texture(tex, pos, Color(Color.WHITE, alpha))
 	for rp in _ripples:
 		var remaining := float(rp.life) / 0.65
 		var radius := roundf(11.0 - 9.0 * remaining)

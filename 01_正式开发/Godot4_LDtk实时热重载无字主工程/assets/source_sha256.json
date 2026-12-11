@@ -126,5 +126,12 @@
   "assets/vfx/vfx_world_magic_sheet.png": "8557974f276dcd86916c0a6bfecd74e2d62195efc115f87a54e1cba6736d386d",
   "assets/environment/props/shrine_shrimp.png": "af3b98362be7974f4142a527ca4d0a1f93ff642b7282a0cf305f52b07b4c464e",
   "assets/environment/props/mural_shrimp_grant.png": "dea9ec4e4d3a0c0e03a82a8a20fe8fb6945d4136d01057fad30319cbaa422176",
-  "assets/npc/pelican_boss/pelican_body_part.png": "d2144e42c55c50974427bb3923c62760d4cccd1adeaa580f9d641bd0c178135b"
+  "assets/npc/pelican_boss/pelican_body_part.png": "d2144e42c55c50974427bb3923c62760d4cccd1adeaa580f9d641bd0c178135b",
+  "assets/environment/act5_temple/bg_upper_sanctuary.png": "622cec7c6037e3a81aa44e4e4b487f0d42506ea58fcee666dbbdd93c90db7ecb",
+  "assets/environment/act5_temple/bg_lower_cthulhu.png": "4c5fdb7d9d8417ec034d23dfd3140cfa74275be2051dfe6e00d340ca3a047a2b",
+  "assets/environment/act5_temple/tile_flesh_lower.png": "8c2bebb70bcbaf52c6ab9016cb65184c7617609c35033af2ff4d848e53ebfd33",
+  "assets/environment/act5_temple/act5_upper_materials.png": "1159f6245349e0325c0d93424b80347ed97aef2acc7773c0fb4738eb8271727a",
+  "assets/environment/act5_temple/act5_lower_materials.png": "5164c5f59f699c41c8baa59748ba5e61955b3e0bc75a757012205194b27dfe1b",
+  "assets/environment/act5_temple/prop_sakura_tree.png": "bfdff720a6bedd3cda833230d88c4a10889bd5aa7dc1c85192039bfed0dfb7fa",
+  "assets/environment/act5_temple/prop_spider_lily_tree.png": "cf18a279bdf6adef20dfd275d0b64d90e309bc382dc41465175f6edf2370bb13"
 }

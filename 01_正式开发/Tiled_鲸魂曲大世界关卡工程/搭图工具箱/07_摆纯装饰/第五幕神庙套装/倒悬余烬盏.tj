@@ -1,0 +1,17 @@
+{
+  "type": "template",
+  "object": {
+    "name": "倒悬余烬盏",
+    "type": "DecorProp",
+    "class": "装饰与补充物",
+    "width": 16,
+    "height": 24,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "temple_brazier_corrupt"
+      }
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Act5TempleBackdropFX := preload("res://scripts/act5_temple_backdrop_fx.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const ACT_BACKDROP_COLORS := [
 	Color("#040712"),
@@ -40,6 +41,12 @@ static func add_backdrop(room: Node2D, act: int, room_size: Vector2) -> Node2D:
 				child.repeat_size = Vector2(320.0, 180.0)
 	room.add_child(backdrop)
 	return backdrop
+
+static func add_temple_backdrop(room: Node2D, backdrop: Node2D, room_size: Vector2, mirror_y: float) -> void:
+	backdrop.hide()
+	var temple := Act5TempleBackdropFX.new()
+	temple.setup(room_size, mirror_y)
+	room.add_child(temple)
 
 static func add_shrimp_flash(room: Node2D) -> PointLight2D:
 	var light := PointLight2D.new()
