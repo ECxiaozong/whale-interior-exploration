@@ -71,7 +71,8 @@ func setup(target: StaticBody2D, inputs: Array, required: int, solids: Array[Rec
 	was_open = not gate.visible
 
 func _source(plate: Area2D) -> Vector2i:
-	return Vector2i((plate.position + Vector2.DOWN * plate.get_meta("size").y * 0.5).round())
+	var normal := Vector2.UP if plate.has_meta("mirror_inverted") else Vector2.DOWN
+	return Vector2i((plate.position + normal * plate.get_meta("size").y * 0.5).round())
 
 func _route() -> void:
 	branches.clear()

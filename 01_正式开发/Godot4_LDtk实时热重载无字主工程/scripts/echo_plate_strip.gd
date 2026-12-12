@@ -15,8 +15,10 @@ func setup(plate: Node2D) -> void:
 	glow.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = glow
 	z_index = 5
-	# 宽承盘的底座嵌在地面下五像素。
-	position.y = size.y * 0.5 - 1 + (5 if plate.has_node("WeightLink") else 0)
+	position.y = size.y * 0.5 + 3
+	if plate.has_meta("mirror_inverted"):
+		position.y = -position.y
+		flip_v = true
 	set_pressed(false)
 
 func set_pressed(down: bool) -> void:

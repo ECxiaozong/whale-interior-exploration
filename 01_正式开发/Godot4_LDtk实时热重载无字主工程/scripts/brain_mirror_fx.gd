@@ -170,9 +170,10 @@ func _invert_prop(node: Node2D, kind: String) -> void:
 			var glow := node.get_node_or_null("Glow") as Node2D
 			if glow != null:
 				glow.position.y = -glow.position.y
-			var rim := node.get_node_or_null("PlateRim") as Node2D
-			if rim != null:
-				rim.scale.y = -absf(rim.scale.y)
+			var mark := node.get_node_or_null("SignalMark") as Node2D
+			if mark != null:
+				mark.position.y = -mark.position.y
+				mark.scale.y = -1.0
 		"PurpleCandle":
 			var art := node.get_node_or_null("Art") as Sprite2D
 			if art != null:

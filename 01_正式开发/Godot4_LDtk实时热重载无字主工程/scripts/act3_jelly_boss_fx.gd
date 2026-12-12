@@ -1,5 +1,6 @@
 extends Node2D
 
+const PlateArt := preload("res://scripts/pressure_plate_art.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const Player := preload("res://scripts/player.gd")
 const S := 16.0 / 30.0
@@ -221,7 +222,7 @@ func _draw() -> void:
 		for x in range(roundi(r.position.x)+2, roundi(r.end.x)-2, 8):
 			_stroke(Vector2(x,r.position.y+2),Vector2(x+2,r.position.y+4),Color("#697f94"))
 	for plate in switches:
-		draw_rect(plate.bounds(), Color("#c6ffae") if active == plate.index else Color("#71b79d"))
+		PlateArt.draw_at(self, plate.bounds(), active == plate.index)
 	for spike in spikes:
 		_draw_spike(spike)
 	if state == State.DEFEATED:

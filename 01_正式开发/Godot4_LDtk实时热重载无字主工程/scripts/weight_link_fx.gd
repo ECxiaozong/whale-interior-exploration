@@ -3,13 +3,13 @@ extends Node2D
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const Link := preload("res://scripts/switch_link_fx.gd")
 const TRAVEL := 0.32
-const GOLD := Color("#ffbb5f")
 const MINT := Color("#65f1d4")
 var gate: StaticBody2D
 var down := false
 var elapsed := 0.0
 var continuous := false
 var after := 0.0
+var _normal := 1
 var _half: int
 var _path: Array[Vector2i] = []
 var _light := PointLight2D.new()
@@ -19,21 +19,18 @@ func setup(plate: Area2D, target: StaticBody2D, sustained := false) -> void:
 	gate = target
 	var size: Vector2 = plate.get_meta("size")
 	_half = roundi(size.x * 0.5)
-	position.y = size.y * 0.5
+	_normal = -1 if plate.has_meta("mirror_inverted") else 1
+	position.y = size.y * 0.5 * _normal
 	z_index = 4
 	var ink := CanvasItemMaterial.new()
 	ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = ink
-	# 底座嵌入岩面，压沉后的盘面与箱底贴合，两端留出状态灯。
-	var art := plate.get_node("Art") as Sprite2D
-	art.position.y += 5
-	art.z_index = 3
 	var base := plate.position + position
 	var height: float = gate.get_meta("size").y
 	var edge := height * (0.5 if base.y >= gate.position.y else -0.5)
 	var end := Vector2i((gate.position + Vector2.DOWN * edge - base).round())
-	var point := Vector2i(0, 5)
-	for corner in [Vector2i(0, 9), Vector2i(end.x, 9), end]:
+	var point := Vector2i(0, 3 * _normal)
+	for corner in [Vector2i(0, 9 * _normal), Vector2i(end.x, 9 * _normal), end]:
 		while point != corner:
 			_path.append(point)
 			point += (Vector2i(corner) - point).sign()
@@ -57,11 +54,11 @@ func tick(pressed: bool, dt: float, feedback: bool, boxes: Array) -> bool:
 		elapsed = TRAVEL
 	else:
 		elapsed = minf(TRAVEL, elapsed + dt)
-	_light.position = Vector2(0, -8)
+	_light.position = Vector2(0, -8 * _normal)
 	var falling := false
 	for box in boxes:
 		var offset: Vector2 = box.global_position - global_position
-		if box.visible and absf(offset.x) < _half and offset.y < 0 and offset.y >= -96:
+		if box.visible and absf(offset.x) < _half and offset.y * _normal < 0 and offset.y * _normal >= -96:
 			_light.position = offset
 			falling = float(box.position.y) > float(box.get_meta("origin").y) + 1 and not down
 			break
@@ -90,19 +87,3 @@ func _draw() -> void:
 				var spark := maxf(0.0, 1.0 - posmod(floori(after * 58) - i, 36) / 12.0)
 				color = color.lerp(MINT, spark)
 		draw_rect(Rect2(Vector2(_path[i]), Vector2.ONE), Color(color, strength))
-	var tint := MINT if down else GOLD
-	var y := 0 if down else -2
-	var rim := roundi(_half * 0.72)
-	draw_rect(Rect2(-rim, y, 2 * rim, 1), Color("#57c5bc") if down else Color("#9fabbf"))
-	# 两端灯座不抬高，银片单独凸出三像素，受压时收平。
-	if not down:
-		var pad := maxi(2, roundi(_half * 0.42))
-		draw_rect(Rect2(-pad-1, y-2, 2*pad+2, 3), Color("#19283e"))
-		draw_rect(Rect2(-pad, y-2, 2*pad, 1), Color("#91aaca"))
-		draw_rect(Rect2(-pad+1, y-3, 2*pad-2, 1), Color("#d4e2ee"))
-		draw_rect(Rect2(-pad+1, y-1, 2*pad-2, 1), Color("#526985"))
-	for side in [-1, 1]:
-		var x: int = side * roundi(_half * 0.62)
-		draw_rect(Rect2(x-3,y-1,6,4), Color("#132238"))
-		draw_rect(Rect2(x-2,y,4,2), tint)
-		draw_rect(Rect2(x-1,y,2,1), tint.lightened(0.65))

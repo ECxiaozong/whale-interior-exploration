@@ -24,6 +24,7 @@ const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
 const LurkingEyeFX := preload("res://scripts/lurking_eye_fx.gd")
+const PlateArt := preload("res://scripts/pressure_plate_art.gd")
 const PlateGateWiringFX := preload("res://scripts/plate_gate_wiring_fx.gd")
 const WeightLink := preload("res://scripts/weight_link_fx.gd")
 const BrainMirror := preload("res://scripts/brain_mirror_fx.gd")
@@ -51,9 +52,9 @@ const EYE := preload("res://assets/environment/parallax/act5_brain/abyss_eye.tsc
 const PROPS := preload("res://assets/environment/props/props_sheet.png")
 const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 const SHAFT_ENTRY_GRACE := 0.18
-const PROP_KIND := {"Crate":"bone_crate","Plate":"bone_platform",
+const PROP_KIND := {"Crate":"bone_crate",
 	"Salt":"salt","AcidRaft":"bone_platform","Orange":"orange","Altar":"altar_white","Spike":"fishbone",
-	"LoosePlug":"spring_plug","HeavyAnchor":"rust_anchor","CounterweightAnchor":"rust_anchor","MirrorBridge":"bone_platform","PurpleCandle":"candle","HoldoutGate":"altar_blood"}
+	"LoosePlug":"spring_plug","HeavyAnchor":"rust_anchor","CounterweightAnchor":"rust_anchor","PurpleCandle":"candle","HoldoutGate":"altar_blood"}
 const SPIRITS := {
 	"shrimp":preload("res://assets/npc/spirits_and_skeletons/shrimp_spirit.tres"),
 	"puffer":preload("res://assets/npc/spirits_and_skeletons/puffer_spirit.tres"),
@@ -64,7 +65,7 @@ const GLOW_COLORS := {
 	"Altar": Color(0.74, 0.98, 0.96, 0.14),
 	"Orange": Color(1.0, 0.44, 0.18, 0.26),
 	"PurpleCandle": Color(0.62, 0.34, 0.86, 0.26),
-	"Plate": Color(0.30, 0.68, 0.57, 0.14),
+	"Plate": Color(1.0, 0.63, 0.18, 0.23),
 	"Salt": Color(1.0, 0.91, 0.74, 0.16),
 	"HeavyAnchor": Color(0.98, 0.76, 0.56, 0.16),
 	"CounterweightAnchor": Color(0.98, 0.76, 0.56, 0.16),
@@ -765,9 +766,6 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node.set_meta("step_pulse", 0.0)
 			node.set_meta("step_foot_x", pos.x)
 			node.set_meta("was_stepped", false)
-			var mb_art := node.get_node_or_null("Art")
-			if mb_art != null:
-				mb_art.visible = false
 		"ExitDoor":
 			var d_art := DoorGateFX.DoorwayPortalFX.new()
 			d_art.name = "Art"
@@ -782,10 +780,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"Plate":
 			if float(f.get("hold_seconds", 0.0)) > 0.0:
 				timed_plate_targets[_plate_target(f)] = true
-			PropFX.setup_plate(node, size, f, GLOW_COLORS.Plate)
-
-static func _plate_tex(pressed: bool) -> ImageTexture:
-	return PropFX.plate_texture(pressed)
+			PlateArt.setup(node, size, f, GLOW_COLORS.Plate)
 
 func prop(node: Node2D, id: String, state: String, size: Vector2) -> void:
 	var rect := prop_rect(id, state)
@@ -835,9 +830,6 @@ func attach_glow(node: Node2D, kind: String, size: Vector2, custom_color: Varian
 	elif kind == "PurpleCandle":
 		glow.position.y = -0.30 * size.y
 		glow.scale *= UNLIT_CANDLE_SCALE
-	elif kind == "Plate":
-		glow.position.y = 0.32 * size.y
-		glow.scale.y *= 0.44
 	# Draw the halo behind the prop art, on the same side of the terrain.
 	node.add_child(glow)
 	node.move_child(glow, 0)
@@ -1419,7 +1411,7 @@ func update_hidden_oranges() -> void:
 func _update_pocket_plate(plate: Node2D, illumination: float) -> void:
 	plate.get_node("Art").modulate = Color.WHITE * lerpf(0.04, 1.0, illumination)
 	plate.get_node("Glow").modulate.a = illumination
-	for detail in [&"PlateRim", &"EchoStrip", &"SignalMark"]:
+	for detail in [&"EchoStrip", &"SignalMark"]:
 		var accent := plate.get_node_or_null(NodePath(detail)) as CanvasItem
 		if accent != null:
 			accent.modulate.a = illumination
@@ -1970,10 +1962,7 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			if plate.has_node("EchoStrip"):
 				plate.get_node("EchoStrip").set_pressed(down)
 			plate.get_node("Glow").self_modulate = ACTIVE_PLATE if down else plate.get_meta("idle_glow",GLOW_COLORS.Plate)
-			var p_art := plate.get_node("Art") as Sprite2D
-			p_art.texture = _plate_tex(down)
-			if not plate.has_meta("dark_pocket"):
-				p_art.modulate = (Color("#a5edc7") if down else Color("#ffe26d")) if f.get("high_visibility",false) else Color.WHITE
+			plate.get_node("Art").texture = PlateArt.texture(plate.get_meta("size").x, down)
 		var link := plate.get_node_or_null("WeightLink") as WeightLink
 		if link != null and not link.tick(down, dt, play_feedback, boxes):
 			continue

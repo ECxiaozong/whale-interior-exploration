@@ -1,5 +1,6 @@
 extends Node2D
 ## All mechanism rectangles, contacts and spawn points are authored in Tiled.
+const PlateArt := preload("res://scripts/pressure_plate_art.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const Player := preload("res://scripts/player.gd")
 const HERO := preload("res://scenes/player.tscn")
@@ -140,8 +141,7 @@ class Part extends Node2D:
 		var edge := -extent * 0.5
 		var tint: Color = COLORS.get(lock, Color.WHITE)
 		if role == "plate":
-			draw_rect(Rect2(edge, extent), tint.darkened(0.45))
-			draw_rect(Rect2(edge + Vector2(1, int(lit)), Vector2(extent.x-2, 1)), Color.WHITE if lit else tint)
+			PlateArt.draw_at(self, Rect2(edge, extent), lit, tint)
 		elif role == "gate":
 			draw_rect(Rect2(edge.x-3,edge.y,8,3), tint)
 			draw_rect(Rect2(edge.x-3,-edge.y-2,8,2), tint.darkened(0.4))
@@ -178,7 +178,11 @@ static func configure(_pos: Vector2, size: Vector2, f: Dictionary, player: Node2
 	part.lock = f.get("lock", "")
 	part.plate_id = f.get("plate_id", "")
 	part.z_index = 2
-	if part.role == "gate":
+	if part.role == "plate":
+		var unlit := CanvasItemMaterial.new()
+		unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		part.material = unlit
+	elif part.role == "gate":
 		part.solid = StaticBody2D.new()
 		part.solid.set_meta("surface", "soft_rough")
 		Grid.collision(part.solid, size)

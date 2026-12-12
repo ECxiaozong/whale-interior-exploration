@@ -40,8 +40,7 @@ function variantFor(object, kind, body, act, timedTargets, gateTargets) {
     case "Plate": {
         const echo = field("accepts_echo") ?? (object.name === "替身压板")
         const linked = field("show_link") && gateTargets.has(plateTarget(object))
-        const mode = linked ? (echo ? "linked_echo" : "linked") : (echo ? "echo" : "plain")
-        return mode + (field("high_visibility") ? "_bright" : "")
+        return linked ? (echo ? "linked_echo" : "linked") : (echo ? "echo" : "plain")
     }
     case "Gate": {
         // Tiled 1.12 的枚举返回 PropertyValue，未加载项目的旧地图返回字符串。

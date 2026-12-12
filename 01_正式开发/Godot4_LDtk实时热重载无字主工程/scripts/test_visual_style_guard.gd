@@ -2,6 +2,7 @@ extends SceneTree
 ## 视觉防退化守护测试（对应手册 06：深海巨鲸实机视觉定调与防退化红线）：
 ## 防止后续任意 Agent 在建新关或美化时退回“2px 空心黑线框 / 纯黑矩形暗室 / 视差压黑 / 矢量占位符 / 巨型顶部 HUD”。
 
+const PlateArt := preload("res://scripts/pressure_plate_art.gd")
 const MAIN := preload("res://scenes/main.tscn")
 const FORMAL_WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
 const WALL_TEX := preload("res://assets/environment/tilesets/wall_2x2_autotile_sheet.png")
@@ -23,6 +24,29 @@ func check(ok: bool, msg: String) -> void:
 func ticks(n: int) -> void:
 	for _i in n:
 		await physics_frame
+
+func check_plates() -> void:
+	for width in [14, 16, 20, 24, 32, 40, 48]:
+		var up := PlateArt.texture(width, false).get_image()
+		var down := PlateArt.texture(width, true).get_image()
+		check(up.get_width() == width and up.get_size() == down.get_size(), "踏板须按实宽绘制")
+		check(down.get_used_rect().position.y - up.get_used_rect().position.y >= 2, "压下后轮廓必须收平")
+		for x in [1, width - 2]:
+			var a := up.get_pixel(x, 5)
+			var b := down.get_pixel(x, 5)
+			check(a.r > a.g and b.g > b.r and minf(a.a,b.a) == 1, "两端灯必须从琥珀切到青绿")
+	for rid in ["A5_22", "A1_05B"]:
+		game.enter(rid)
+		for plate in game.room.by_kind.Plate:
+			var art := plate.get_node("Art") as Sprite2D
+			var size: Vector2 = plate.get_meta("size")
+			var inverted: bool = plate.has_meta("mirror_inverted")
+			var sign_y := -1 if inverted else 1
+			check(art.flip_v == inverted and art.position.y == sign_y * (size.y / 2 + PlateArt.CENTER_Y),
+				"正反压板须贴地，连线不可挪动踏面")
+			check(art.scale == Vector2.ONE and art.texture.get_width() == roundi(size.x), "宽板不可拉伸")
+			if plate.has_node("WeightLink"):
+				check(plate.get_node("WeightLink").position.y == sign_y * size.y / 2, "连线须锚定受力面")
 
 func run() -> void:
 	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
@@ -125,6 +149,7 @@ func run() -> void:
 	game.enter("A1_01", "start")
 	check(game.room.grid.terrain.material == null, "从胃袋返回口腔时须恢复原始材质")
 
+	check_plates()
 	game.free()
 	root.get_node("AudioManager").stop_all()
 	await create_timer(0.2, true, false, true).timeout
