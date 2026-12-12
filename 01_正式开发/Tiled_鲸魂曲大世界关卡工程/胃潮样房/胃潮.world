@@ -1,0 +1,34 @@
+{
+  "maps": [
+    {
+      "fileName": "01_口腔/A1_DEMO.tmj",
+      "x": -512,
+      "y": 16,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "02_胃袋/A2_HULK.tmj",
+      "x": 0,
+      "y": 0,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "x": 512,
+      "y": 0,
+      "width": 512,
+      "height": 288,
+      "fileName": "02_胃袋/A2_FOLD.tmj"
+    },
+    {
+      "fileName": "03_肺腔/A3_DEMO.tmj",
+      "x": 1024,
+      "y": 16,
+      "width": 512,
+      "height": 288
+    }
+  ],
+  "onlyShowAdjacentMaps": false,
+  "type": "world"
+}
