@@ -14,19 +14,22 @@ func _initialize() -> void:
 	launch.call_deferred()
 
 func launch() -> void:
-	load(get_script().resource_path.get_base_dir().path_join("tiles.gd")).bind(self,preload("res://scripts/ldtk_world_loader.gd").path_for_session())
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_enabled = false
 	root.add_child(game)
 	current_scene = game
-	if game.current not in ["A2_HULK","A2_FOLD"] or game.rooms.size() != 4:
-		printerr("未载入三幕样房")
+	var formal := OS.get_environment("GASTRIC_FORMAL") == "1"
+	if formal:
+		game.player.shrimp_unlocked = true
+	var entry_ok: bool = game.current == "A2_13B" if formal else game.current in ["A2_HULK","A2_FOLD"] and game.rooms.size() == 4
+	if not entry_ok or not game.rooms.has_all(["A2_HULK","A2_FOLD"]):
+		printerr("未载入胃潮场景")
 		await close_preview(1)
 		return
 	var view := ViewSwitch.new()
 	view.handle = toggle_view
 	root.add_child(view)
-	print("PREVIEW_READY ",game.rooms.keys())
+	print("PREVIEW_READY ",game.current," rooms=",game.rooms.size()," save=",game.save_enabled)
 	if DisplayServer.get_name() == "headless":
 		await create_timer(0.3).timeout
 		for expected in [true, false]:
@@ -40,7 +43,18 @@ func launch() -> void:
 				await close_preview(1)
 				return
 		print("MONO_PASS")
-		var motion = game.room.grid.get_node("GastricRhythm")
+		if formal:
+			# 前厅没有胃潮动态。从测试地图进入船内再验证动画开关。
+			if not game.minimap.warp_to_room("A2_HULK"):
+				printerr("MAP_WARP_FAIL")
+				await close_preview(1)
+				return
+			await physics_frame
+		var motion = game.room.grid.get_node_or_null("GastricRhythm")
+		if motion == null:
+			printerr("MOTION_MISSING ", game.current)
+			await close_preview(1)
+			return
 		for expected in [false,true]:
 			var press := InputEventKey.new()
 			press.pressed = true

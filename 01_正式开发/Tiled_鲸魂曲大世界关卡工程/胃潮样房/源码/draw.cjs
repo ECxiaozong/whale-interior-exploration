@@ -147,6 +147,45 @@ function render(doc, theta, scene) {
     }
   }
 
+  // End of the real side passage and the matching lip on the altar side.
+  // Paint only the extra rim. The open demonstration world keeps its own exit.
+  if (scene === "seal" || scene === "vestibule") {
+    buf = roots;
+    if (scene === "seal") {
+      rect(432, 96, 16, 64, flesh[2]);
+      rect(496, 176, 16, 48, flesh[2]);
+      fold([524, 58, 439, 67, 425, 106, 441, 159], 29, 0.82);
+      fold([530, 141, 460, 148, 428, 130, 430, 91], 27, 0.92, true);
+      fold([523, 106, 454, 95, 443, 135, 457, 160], 23, 0.64);
+      fold([514, 124, 524, 177, 488, 175, 502, 221], 16, 0.78, true);
+      fold([531, 248, 491, 223, 500, 191, 508, 158], 22, 0.89);
+      fold([522, 235, 510, 207, 496, 204, 501, 180], 8, 0.78);
+    } else {
+      fold([541, 79, 425, 89, 480, 154, 385, 143], 32, .73, true);
+      fold([521, 120, 474, 83, 435, 166, 409, 130], 18, .8);
+      fold([522, 110, 463, 122, 472, 170, 412, 146], 22, .86, true);
+      fold([534, 152, 453, 172, 434, 116, 433, 73], 14, .83);
+      fold([527, 252, 441, 260, 430, 197, 400, 228], 29, .68);
+      fold([521, 212, 461, 212, 460, 254, 378, 257], 18, .77);
+      fold([532, 254, 457, 280, 477, 195, 432, 214], 16, .76, true);
+      timber(452, 154, 501, 138, 6);
+      timber(467, 157, 481, 142, 4);
+      rope(456, 151, 501, 140, 11);
+      leak(450, 146, 10);
+      for (let u = 432; u < W; u++) {
+        rect(u, 208, 1, 3, flesh[5]);
+        dot(u, 208, flesh[7 + (u % 6 === 0 ? 1 : 0)]);
+      }
+    }
+    const solids = doc.layers.find(l => l.name === "地形墙体").data;
+    for (let i = 0; i < roots.length; i++) {
+      const x = i % W, y = floor(i / W);
+      if (!solids[floor(y/16)*32+floor(x/16)] &&
+          ((x>=432 && y>=160 && y<208) || scene==="seal" || y>=144))
+        roots[i] = 0;
+    }
+    return {roots};
+  }
   const draw = scene === "hull" ? hullSection : glandSection;
   function hullSection() {
     // A collapsed spar caught between the vault and the foredeck. Rigging carries real tension to both ends.

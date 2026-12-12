@@ -8,7 +8,6 @@ func sample() -> void:
 func run() -> void:
 	root.set_meta("alive",OS.get_environment("STILL")!="1")
 	var before := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
-	load(get_script().resource_path.get_base_dir().path_join("tiles.gd")).bind(self,preload("res://scripts/ldtk_world_loader.gd").path_for_session())
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_enabled = false
 	root.add_child(game)

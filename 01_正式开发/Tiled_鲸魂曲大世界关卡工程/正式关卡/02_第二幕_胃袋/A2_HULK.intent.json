@@ -1,0 +1,45 @@
+{
+  "room": "A2_HULK",
+  "theme": "被消化的沉船 · 折桅号",
+  "purpose": "进入舱底先看见被两侧木栓封住的船首藏果。受压前桅的感应结连着通往东侧的肌腱。回访借倒桅过缺口，从船首直接落回西岸。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "正常路线从祭坛岩壁打通后进入。西返落在裂隙外侧，防止旧档空手被困。"
+  ],
+  "expected_route": [
+    "先在舱底浅水观察银鱼，跳过酸沟登上甲板",
+    "检查前桅封锁，沿发光肌腱去腺谷",
+    "刺激腺结后沿倒桅回到船首取第41号藏果，穿左舱口回前厅"
+  ],
+  "forbidden_routes": [
+    "前桅的只读结不能用虾炮就地解锁",
+    "东西两侧封闭时均不能取得船首收藏",
+    "不能依靠等待胃潮来打开舱口"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_gastric_branch.gd"
+  ],
+  "revision": "3fef20e35e668bf21310c661b5c24fd69f41522de11ab25b790282657c10bf9a",
+  "arrivals": [
+    {
+      "source": "A2_13B",
+      "spawn": "start",
+      "floor_frames": 30
+    }
+  ],
+  "crossings": [
+    {
+      "script": "test_gastric_branch.gd",
+      "door": 3,
+      "orders": []
+    },
+    {
+      "script": "test_gastric_branch.gd",
+      "door": 4,
+      "orders": []
+    }
+  ]
+}

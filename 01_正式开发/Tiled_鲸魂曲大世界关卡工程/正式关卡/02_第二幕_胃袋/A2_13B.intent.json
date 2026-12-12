@@ -1,0 +1,44 @@
+{
+  "room": "A2_13B",
+  "theme": "鹈鹕前厅 · 岩下暗道",
+  "purpose": "主线保留东塔、祭坛、西返与南井。东侧只露一道低裂纹，打穿后才看见暗道，不提前展示沉船。",
+  "required_abilities": [],
+  "design_constraints": [],
+  "expected_route": [
+    "前厅照常存档、下井或西返",
+    "登上东壁矮阶，向右用虾炮打碎脚边的脆岩，穿过暗道",
+    "从船底返回时落在裂隙西侧，即使旧档没有碎岩记录也能安全回到祭坛"
+  ],
+  "forbidden_routes": [
+    "不能直接从祭坛跑进船内",
+    "未获得虾灵不能打通暗道",
+    "不得从沉船绕过南井首领或西侧烛闸"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A2_15",
+      "target": 12,
+      "ability": "base",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_gastric_branch.gd",
+    "test_stomach_outer_loop.gd"
+  ],
+  "revision": "aed0e7527a80b02896b17d48a2d02ca99e79701906695e7dd791666a31e25c98",
+  "arrivals": [
+    {
+      "source": "A2_HULK",
+      "spawn": "from_A2_HULK",
+      "floor_frames": 30
+    }
+  ],
+  "crossings": [
+    {
+      "script": "test_gastric_branch.gd",
+      "door": 12,
+      "orders": []
+    }
+  ]
+}

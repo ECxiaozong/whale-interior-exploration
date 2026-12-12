@@ -365,7 +365,7 @@
         0,
         0,
         0,
-        0,
+        918,
         0,
         0,
         0,
@@ -397,7 +397,7 @@
         0,
         0,
         0,
-        0,
+        916,
         0,
         952,
         955,
@@ -427,9 +427,9 @@
         996,
         0,
         0,
-        0,
-        0,
-        0,
+        918,
+        916,
+        916,
         0,
         953,
         0,
@@ -951,11 +951,11 @@
         0,
         0,
         0,
-        831,
+        0,
         833,
         890,
         822,
-        888,
+        0,
         904,
         902,
         902,
@@ -983,11 +983,11 @@
         0,
         0,
         0,
-        831,
+        0,
         833,
         822,
         890,
-        889,
+        0,
         0,
         0,
         0,
@@ -1015,11 +1015,11 @@
         0,
         0,
         0,
-        831,
-        833,
-        888,
-        889,
-        890,
+        0,
+        109,
+        0,
+        0,
+        0,
         0,
         0,
         0,
@@ -2569,12 +2569,82 @@
               "value": "stomach_13b_prep"
             }
           ]
+        },
+        {
+          "name": "出口_向右去隔壁(3格高)",
+          "type": "ExitDoor",
+          "class": "出口",
+          "width": 16,
+          "height": 48,
+          "properties": [
+            {
+              "name": "target_room",
+              "type": "string",
+              "value": "A2_HULK"
+            },
+            {
+              "name": "target_spawn",
+              "type": "string",
+              "value": "start"
+            },
+            {
+              "name": "direction",
+              "type": "string",
+              "value": "right"
+            }
+          ],
+          "id": 12,
+          "visible": true,
+          "x": 496,
+          "y": 160
+        },
+        {
+          "name": "出生点(默认start)",
+          "type": "Spawn",
+          "class": "出生点",
+          "width": 16,
+          "height": 16,
+          "properties": [
+            {
+              "name": "spawn_id",
+              "type": "string",
+              "value": "from_A2_HULK"
+            }
+          ],
+          "id": 13,
+          "visible": true,
+          "x": 416,
+          "y": 208
+        },
+        {
+          "id": 20,
+          "name": "东壁裂隙",
+          "type": "DarkPocket",
+          "class": "DarkPocket",
+          "x": 464,
+          "y": 160,
+          "width": 48,
+          "height": 48,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "rehide",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "open_side",
+              "type": "string",
+              "value": "left"
+            }
+          ]
         }
       ]
     }
   ],
-  "nextlayerid": 39,
-  "nextobjectid": 12,
+  "nextlayerid": 41,
+  "nextobjectid": 21,
   "orientation": "orthogonal",
   "properties": [
     {

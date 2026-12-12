@@ -211,12 +211,47 @@ def inspect_room(doc, report, force_hard=False, whitebox=False):
         legacy_palette = has_arch_set and props.get("act") not in (2, 3) and "tintcolor" not in terrain
         if tint and terrain.get("tintcolor") != tint and not legacy_palette:
             report.errors.append(f"地形墙体的 tintcolor 应为 {tint}")
+    scenery = set()
+    for layer in doc["layers"]:
+        if layer.get("class") != "Scenery":
+            continue
+        matches = [s for s in sources if re.fullmatch(r"\.\./\.\./tilesets/[\w-]+/[\w-]+\.scenery\.tsj", s)
+                   and Path(s).name == layer["name"] + ".scenery.tsj"]
+        if len(matches) != 1 or layer.get("type") != "tilelayer" or len(layer.get("data", [])) != w*h:
+            report.errors.append(f'场景层 {layer["name"]} 应与同名图集一一对应且覆盖全房')
+        else:
+            source = matches[0]
+            scenery.add(source)
+            atlas_path = report.path.parent / source
+            if not atlas_path.is_file():
+                continue  # Report missing files with the other tileset errors below.
+            atlas = json.loads(atlas_path.read_text(encoding="utf-8"))
+            image = atlas.get("image", "")
+            first = next(r.get("firstgid", 0) for r in refs if r["source"] == source)
+            animated = atlas.get("tiles", [])
+            starts = {tile["id"] for tile in animated}
+            if (not image or Path(image).name != image or not (atlas_path.parent / image).is_file()
+                    or atlas.get("tilewidth") != 16 or atlas.get("tileheight") != 16
+                    or not first or not atlas.get("columns") or not atlas.get("tilecount")):
+                report.errors.append(f'场景图集尺寸、贴图或编号无效 {source}')
+                continue
+            if starts != set(range(0, 64*len(animated), 64)) or any(
+                    [(frame.get("tileid"), frame.get("duration")) for frame in tile.get("animation", [])]
+                    != [(tile["id"] + index, 80) for index in range(64)] for tile in animated):
+                report.errors.append(f'场景动画须为连续的 64 帧，每帧 80 毫秒 {source}')
+            for raw in layer["data"]:
+                if not raw:
+                    continue
+                local = (int(raw) & 0x0fffffff) - first
+                if not 0 <= local < atlas["tilecount"] or (local < len(animated)*64 and local not in starts):
+                    report.errors.append(f'场景层 {layer["name"]} 引用了错误的图块或动画中间帧 {raw}')
+                    break
     if formal and refs:
-        if len(sources - {"../../tilesets/双向瓣膜.tsj", "../../tilesets/常用机关.tsj", "../../tilesets/鲸腔建筑与中景.tsj"}) != 8:
+        if len(sources - scenery - {"../../tilesets/双向瓣膜.tsj", "../../tilesets/常用机关.tsj", "../../tilesets/鲸腔建筑与中景.tsj"}) != 8:
             report.errors.append("正式关卡须引用八套基础瓦片集")
     for ref in refs or []:
         source = ref["source"]
-        if (formal and not re.fullmatch(r"\.\./\.\./tilesets/[^/\\]+\.tsj", source)
+        if (formal and source not in scenery and not re.fullmatch(r"\.\./\.\./tilesets/[^/\\]+\.tsj", source)
                 or Path(source).is_absolute() or not (report.path.parent / source).is_file()):
             report.errors.append(f"瓦片集路径无效 {source}")
 

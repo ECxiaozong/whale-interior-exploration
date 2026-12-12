@@ -373,6 +373,8 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		if int(settings.act) == 5 and mirror_y_px() > 0.0:
 			EnvironmentFX.add_temple_backdrop(self, backdrop, room_size, mirror_y_px())
 		grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"), mirror_y_px())
+	if data.has("scenery"):
+		preload("res://scripts/gastric_scenery.gd").mount(grid, data, player)
 	if not grid.water_pools.is_empty():
 		grid.fluids.modulate.a = 0.20
 		water_fx = WaterFX.new()
@@ -624,7 +626,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var hitbox := spike_hitbox(size, str(f.direction))
 			col_size = hitbox.size
 			col_offset = hitbox.offset
-		Grid.collision(node, col_size, col_offset, kind in ["MirrorBridge", "AcidRaft"])
+		var upward_pass := kind == "ToggleBlock" and bool(f.get("one_way", false))
+		Grid.collision(node, col_size, col_offset, upward_pass or kind in ["MirrorBridge", "AcidRaft"])
 		if kind == "Spike":
 			node.get_child(0).name = "Hitbox"
 		if node is Area2D:
@@ -957,6 +960,16 @@ func restore_puzzle(state: Dictionary) -> void:
 			else:
 				node.set_unlocked()
 				_unlock_channel(node.channel)
+	# 回访房间时，同步烛的当前状态优先于离开时缓存的方块相位。
+	for candle in by_kind.get("PurpleCandle", []):
+		var fields: Dictionary = candle.get_meta("fields")
+		if not fields.get("indicator_only", false): continue
+		var ch := str(fields.channel)
+		for block in by_kind.get("ToggleBlock", []):
+			if block.channel == ch:
+				var phase := int(_candle_channel_complete(ch))
+				toggle_phases[ch] = phase
+				block.set_phase(phase, player, by_kind.get("Crate", []) + by_kind.get("Salt", []), by_kind.get("EchoMimic", []))
 	# 出生点判定前同步压板和门的碰撞、外观。恢复快照时不重播机关反馈。
 	update_gates(0.0, state.is_empty())
 

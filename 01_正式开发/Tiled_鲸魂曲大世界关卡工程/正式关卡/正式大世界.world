@@ -657,6 +657,20 @@
       "width": 624,
       "x": 1408,
       "y": 2224
+    },
+    {
+      "fileName": "02_第二幕_胃袋/A2_HULK.tmj",
+      "height": 288,
+      "width": 512,
+      "x": 4096,
+      "y": 848
+    },
+    {
+      "fileName": "02_第二幕_胃袋/A2_FOLD.tmj",
+      "height": 288,
+      "width": 512,
+      "x": 4608,
+      "y": 848
     }
   ],
   "onlyShowAdjacentMaps": false,

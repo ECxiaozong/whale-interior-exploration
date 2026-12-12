@@ -1,4 +1,4 @@
-process.chdir(require("node:path").resolve(__dirname, "..", "02_胃袋"));
+process.chdir(require("node:path").resolve(__dirname, "../../tilesets/胃潮"));
 const fs = require("node:fs");
 fs.mkdirSync("sounds", { recursive: true });
 let seed = 13;
@@ -36,3 +36,10 @@ voice(
       0.23 * sin(tau * t * 65 + sin(9 * t)) +
       0.46 * n * (0.6 + 0.4 * sin(91 * t))),
 );
+
+// A long pressure front, with a quiet upper harmonic for small speakers.
+voice("surge", 4.2, (t, n, tone) => {
+  const envelope = (1 - exp(-4*t)) * exp(-0.65*t) * Math.min(1, 4.2-t);
+  return envelope * (0.57*tone(49 + 10*sin(2*t) - 2*t) +
+    0.22*sin(tau*89*t + 4*sin(8*t)) + 0.4*n*(0.72+0.28*sin(16*t)));
+});

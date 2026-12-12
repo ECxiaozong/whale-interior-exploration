@@ -146,13 +146,22 @@ func run() -> void:
 	var stomach_core := grid.get_node_or_null("CavernCoreShade") as Sprite2D
 	check(stomach_core != null and stomach_core.texture.get_image().get_pixel(0, 0).to_html(false) == "040d0a",
 		"胃袋岩芯须使用同幕极暗绿")
+	game.enter("A2_15", "from_A2_14")
+	await ticks(4)
+	var shoal = game.room.grid.get_node_or_null("GastricStory")
+	check(shoal != null and not shoal.fish.is_empty() and not game.room.grid.has_node("GastricRhythm"),
+		"东塔浅池只启用银鱼，不挂载胃潮或船体反馈")
 	game.enter("A1_01", "start")
 	check(game.room.grid.terrain.material == null, "从胃袋返回口腔时须恢复原始材质")
 
 	check_plates()
 	game.free()
 	root.get_node("AudioManager").stop_all()
+	# 固定帧率时，场景计时可能早于音频线程完成。沿用实走测试的混音等待时间。
+	var drain_until := Time.get_ticks_msec() + 350
 	await create_timer(0.2, true, false, true).timeout
+	while Time.get_ticks_msec() < drain_until:
+		await process_frame
 	check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphans, "退出后存在孤儿节点泄露")
 	if failures == 0:
 		print("VISUAL_STYLE_GUARD_PASS")

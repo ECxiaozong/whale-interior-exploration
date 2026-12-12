@@ -10,7 +10,7 @@
  "renderorder": "right-down",
  "infinite": false,
  "compressionlevel": -1,
- "nextobjectid": 16,
+ "nextobjectid": 25,
  "nextlayerid": 17,
  "layers": [
   {
@@ -2969,6 +2969,11 @@
      "name": "exposure",
      "type": "float",
      "value": 1.24
+    },
+    {
+     "name": "response",
+     "value": "deep",
+     "type": "string"
     }
    ]
   },
@@ -3571,6 +3576,11 @@
      "name": "exposure",
      "type": "float",
      "value": 1.27
+    },
+    {
+     "name": "response",
+     "value": "glands",
+     "type": "string"
     }
    ]
   },
@@ -4351,6 +4361,11 @@
        "name": "peak",
        "type": "float",
        "value": 2.5
+      },
+      {
+       "name": "interval",
+       "value": 25.0,
+       "type": "float"
       }
      ]
     },
@@ -4529,6 +4544,202 @@
        "value": 0.38
       }
      ]
+    },
+    {
+     "id": 16,
+     "name": "Follicle",
+     "type": "Follicle",
+     "point": true,
+     "x": 145,
+     "y": 66,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "rotation": 0,
+     "properties": [
+      {
+       "name": "radius",
+       "type": "int",
+       "value": 22
+      },
+      {
+       "name": "rest",
+       "value": 51,
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": 17,
+     "name": "Follicle",
+     "type": "Follicle",
+     "point": true,
+     "x": 178,
+     "y": 63,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "rotation": 0,
+     "properties": [
+      {
+       "name": "radius",
+       "type": "int",
+       "value": 14
+      },
+      {
+       "name": "rest",
+       "value": 53,
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Follicle",
+     "type": "Follicle",
+     "point": true,
+     "x": 385,
+     "y": 76,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "rotation": 0,
+     "properties": [
+      {
+       "name": "radius",
+       "type": "int",
+       "value": 24
+      },
+      {
+       "name": "rest",
+       "value": 16,
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": 19,
+     "name": "Follicle",
+     "type": "Follicle",
+     "point": true,
+     "x": 349,
+     "y": 72,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "rotation": 0,
+     "properties": [
+      {
+       "name": "radius",
+       "type": "int",
+       "value": 13
+      },
+      {
+       "name": "rest",
+       "value": 10,
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "Follicle",
+     "type": "Follicle",
+     "point": true,
+     "x": 414,
+     "y": 94,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "rotation": 0,
+     "properties": [
+      {
+       "name": "radius",
+       "type": "int",
+       "value": 11
+      },
+      {
+       "name": "rest",
+       "value": 18,
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": 21,
+     "name": "Tendon",
+     "type": "Tendon",
+     "point": true,
+     "x": 149,
+     "y": 94,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "rotation": 0,
+     "properties": [
+      {
+       "name": "span",
+       "type": "int",
+       "value": 32
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": "Tendon",
+     "type": "Tendon",
+     "point": true,
+     "x": 379,
+     "y": 114,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "rotation": 0,
+     "properties": [
+      {
+       "name": "span",
+       "type": "int",
+       "value": 27
+      }
+     ]
+    },
+    {
+     "id": 23,
+     "name": "Mucus",
+     "type": "Mucus",
+     "point": true,
+     "x": 210,
+     "y": 160,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "rotation": 0,
+     "properties": [
+      {
+       "name": "span",
+       "type": "int",
+       "value": 34
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "name": "Mucus",
+     "type": "Mucus",
+     "point": true,
+     "x": 370,
+     "y": 160,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "rotation": 0,
+     "properties": [
+      {
+       "name": "span",
+       "type": "int",
+       "value": 75
+      }
+     ]
     }
    ]
   }
@@ -4622,15 +4833,15 @@
    "source": "../../tilesets/鲸腔建筑与中景.tsj"
   },
   {
-   "source": "幽门深腔.scenery.tsj",
+   "source": "../../tilesets/胃潮/幽门深腔.scenery.tsj",
    "firstgid": 2301
   },
   {
-   "source": "腺簇与毛细管.scenery.tsj",
+   "source": "../../tilesets/胃潮/腺簇与毛细管.scenery.tsj",
    "firstgid": 29181
   },
   {
-   "source": "分泌褶壁.scenery.tsj",
+   "source": "../../tilesets/胃潮/分泌褶壁.scenery.tsj",
    "firstgid": 42237
   },
   {

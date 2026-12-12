@@ -17,7 +17,7 @@ const FIELDS := {
 	"PurpleCandle":["channel"], "DecorProp":["sprite"],
 	"ElectricJelly":["axis","range_px","speed"], "AnglerLure":["stalk_px"],
 	"GazeEye":["channel"], "LurkingEye": [], "ShyGate":[], "EchoMimic":[], # 可选 shy_occlusion 见下方校验
-	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"], # 可选 lever_mode 见下方校验
+	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"], # 可选 one_way 与 lever_mode 见下方校验
 	"RollingUrchin":[], "Act5Downwind":[], "Act5WindUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[],
 	"KeyChest":["channel"], "KeyDoor":["channel"], "AeroBubble":[],
 	"GlassWall":[], "PelicanBoss":[], "ShrimpDropPlatform":["channel","drop_px"], "GlowSwarm":[],
@@ -168,6 +168,8 @@ static func valid_entity(e: Dictionary) -> bool:
 			return false
 	var f := fields(e.get("fieldInstances"))
 	if not f.has_all(FIELDS[e.__identifier]):
+		return false
+	if e.__identifier == "ToggleBlock" and not f.get("one_way",false) is bool:
 		return false
 	if e.__identifier == "ToggleSwitch":
 		var mode: Variant = f.get("lever_mode", "")

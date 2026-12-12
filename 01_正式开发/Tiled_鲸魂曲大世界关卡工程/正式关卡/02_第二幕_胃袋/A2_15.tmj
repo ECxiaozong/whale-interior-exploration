@@ -2663,10 +2663,40 @@
           "id": 14
         }
       ]
+    },
+    {
+      "id": 17,
+      "name": "生理节律",
+      "type": "objectgroup",
+      "visible": false,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 10,
+          "name": "SilverShoal",
+          "type": "SilverShoal",
+          "x": 96,
+          "y": 192,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "span",
+              "type": "int",
+              "value": 96
+            }
+          ],
+          "point": true
+        }
+      ]
     }
   ],
-  "nextlayerid": 17,
-  "nextobjectid": 10,
+  "nextlayerid": 18,
+  "nextobjectid": 11,
   "orientation": "orthogonal",
   "properties": [
     {

@@ -80,6 +80,19 @@ class RoomDesignTests(unittest.TestCase):
         doc["tilesets"][0]["source"] = "../../../tilesets/墙面2x2材质.tsj"
         self.assertTrue(any("路径" in e for e in inspect(doc).errors))
 
+    def test_scenery_binding_and_animation(self):
+        doc = room()
+        sheet = dict(source="../../tilesets/胃潮/沉木隘口.scenery.tsj", firstgid=3000)
+        doc["tilesets"].append(sheet)
+        self.assertTrue(inspect(doc).errors)  # an unbound ninth sheet
+        cells = [3000] + [0] * 575
+        doc["layers"].append({"type":"tilelayer", "class":"Scenery", "name":"沉木隘口", "data":cells})
+        self.assertEqual(inspect(doc).errors, [])
+        cells[0] = 3001
+        self.assertTrue(any("中间帧" in e for e in inspect(doc).errors))
+        sheet["source"] = "../../tilesets/../沉木隘口.scenery.tsj"
+        self.assertTrue(inspect(doc).errors)
+
     def test_hall_and_multiscreen_camera(self):
         doc = room(64, 36)
         rect(doc, 0, 0, 0, 64, 36, 1)

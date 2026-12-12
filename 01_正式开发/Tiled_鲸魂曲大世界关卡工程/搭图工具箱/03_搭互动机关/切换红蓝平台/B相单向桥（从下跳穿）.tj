@@ -1,0 +1,37 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "B相单向桥（从下跳穿）",
+    "type": "ToggleBlock",
+    "class": "ToggleBlock",
+    "x": 0,
+    "y": 0,
+    "width": 32,
+    "height": 21,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "ab1"
+      },
+      {
+        "name": "phase",
+        "type": "int",
+        "value": 1
+      },
+      {
+        "name": "one_way",
+        "type": "bool",
+        "value": true
+      }
+    ],
+    "gid": 135
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
+  }
+}

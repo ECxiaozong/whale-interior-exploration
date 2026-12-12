@@ -293,6 +293,8 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props["orange_id"] = "%s_orange_%d" % [map_fields.id, int(obj.id)]
 		if kind == "ToggleSwitch" and not props.has("lever_mode"):
 			props["lever_mode"] = ""
+		if kind == "ToggleBlock":
+			props.merge({"one_way":false})
 		if kind == "MirrorBridge":
 			props.merge(MIRROR_BRIDGE_MOVEMENT)
 		if kind == "AeroBubble":
@@ -378,10 +380,31 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 	var room := {"identifier": meta.id, "iid": meta.id, "worldX": entry.x, "worldY": entry.y,
 		"pxWid": int(map.width)*16, "pxHei": int(map.height)*16,
 		"fieldInstances": field_instances(settings), "layerInstances": []}
+	# Keep rendering annotations out of gameplay entities. Reuse the TSJ snapshots
+	# already read by the watcher, including when switching to a sandbox world.
+	if map.layers.any(func(l): return l is Dictionary and (l.get("class") == "Scenery" or l.get("name") == "生理节律")):
+		var assets := {}
+		for ref in cached.sets:
+			if not ref.path.ends_with(".scenery.tsj"): continue
+			var atlas: Dictionary = asset_cache[ref.path].doc
+			if not integer(atlas.get("columns")) or atlas.columns <= 0 or not integer(atlas.get("tilecount")) or atlas.tilecount <= 0:
+				return {}
+			if not relative_file(atlas.get("image")) or atlas.image != atlas.image.get_file(): return {}
+			var key: String = ref.path.get_file().trim_suffix(".scenery.tsj")
+			if assets.has(key): return {}
+			assets[key] = {"atlas":atlas, "first":ref.first,
+				"image":_world_dir.path_join(ref.path).get_base_dir().path_join(atlas.image).simplify_path()}
+		room.scenery = {"layers":map.layers, "width":map.width, "assets":assets,
+			"sounds":_world_dir.path_join("../tilesets/胃潮/sounds").simplify_path()}
 	var found := {}
 	for src in map.layers:
 		if not src is Dictionary:
 			return {}
+		if src.get("class") == "Scenery":
+			if not room.scenery.assets.has(src.get("name")) or src.get("width") != map.width or src.get("height") != map.height:
+				return {}
+			if not src.get("data") is Array or src.data.size() != int(map.width*map.height): return {}
+			continue
 		var name_: Variant = layer_name(src)
 		if name_ == null:
 			continue

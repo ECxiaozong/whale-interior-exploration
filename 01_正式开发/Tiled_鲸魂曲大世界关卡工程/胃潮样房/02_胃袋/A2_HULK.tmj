@@ -10,7 +10,7 @@
  "renderorder": "right-down",
  "infinite": false,
  "compressionlevel": -1,
- "nextobjectid": 18,
+ "nextobjectid": 21,
  "nextlayerid": 18,
  "layers": [
   {
@@ -2969,6 +2969,11 @@
      "name": "exposure",
      "type": "float",
      "value": 1.32
+    },
+    {
+     "name": "response",
+     "value": "rigging",
+     "type": "string"
     }
    ]
   },
@@ -4982,6 +4987,11 @@
        "name": "end_x",
        "type": "float",
        "value": 390
+      },
+      {
+       "name": "interval",
+       "value": 25.0,
+       "type": "float"
       }
      ]
     },
@@ -5167,6 +5177,63 @@
        "value": 0.82
       }
      ]
+    },
+    {
+     "id": 18,
+     "name": "Tendon",
+     "type": "Tendon",
+     "point": true,
+     "x": 141,
+     "y": 30,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "rotation": 0,
+     "properties": [
+      {
+       "name": "span",
+       "type": "int",
+       "value": 36
+      }
+     ]
+    },
+    {
+     "id": 19,
+     "name": "Runoff",
+     "type": "Runoff",
+     "point": true,
+     "x": 273,
+     "y": 175,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "rotation": 0,
+     "properties": [
+      {
+       "name": "span",
+       "type": "int",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "Runoff",
+     "type": "Runoff",
+     "point": true,
+     "x": 367,
+     "y": 205,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "rotation": 0,
+     "properties": [
+      {
+       "name": "span",
+       "type": "int",
+       "value": 19
+      }
+     ]
     }
    ]
   }
@@ -5260,19 +5327,19 @@
    "source": "../../tilesets/鲸腔建筑与中景.tsj"
   },
   {
-   "source": "折桅与帆索.scenery.tsj",
+   "source": "../../tilesets/胃潮/折桅与帆索.scenery.tsj",
    "firstgid": 2301
   },
   {
-   "source": "舱壁与肋骨.scenery.tsj",
+   "source": "../../tilesets/胃潮/舱壁与肋骨.scenery.tsj",
    "firstgid": 9405
   },
   {
-   "source": "甲板与龙骨.scenery.tsj",
+   "source": "../../tilesets/胃潮/甲板与龙骨.scenery.tsj",
    "firstgid": 11901
   },
   {
-   "source": "胃襞与吞噬边缘.scenery.tsj",
+   "source": "../../tilesets/胃潮/胃襞与吞噬边缘.scenery.tsj",
    "firstgid": 11997
   },
   {

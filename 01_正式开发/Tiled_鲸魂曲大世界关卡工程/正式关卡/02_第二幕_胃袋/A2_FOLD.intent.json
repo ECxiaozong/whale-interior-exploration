@@ -1,0 +1,40 @@
+{
+  "room": "A2_FOLD",
+  "theme": "潮下腺谷",
+  "purpose": "从断桅追到东岸腺结，利用虾炮闪光引发收缩。脉冲沿肌腱回传，断裂声引导玩家回船。下穿取果是独立支线。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "正常路线经折桅号东口抵达。"
+  ],
+  "expected_route": [
+    "西侧瓣膜下方可取第43号果实",
+    "沿脉络越过双酸沟，抵达右侧腺结并在旁边开虾炮",
+    "循反向脉冲和断木声返回，发现倒桅通路"
+  ],
+  "forbidden_routes": [
+    "单取下层藏果不能开船舱",
+    "封闭的东端不可绕过首领",
+    "靠近腺结或空手不能触发"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_gastric_branch.gd"
+  ],
+  "revision": "9174c3013c1de8d3021e85816b9213245ac5fc24c1fb75e1a0c789512a33a094",
+  "arrivals": [
+    {
+      "source": "A2_HULK",
+      "spawn": "start",
+      "floor_frames": 30
+    }
+  ],
+  "crossings": [
+    {
+      "script": "test_gastric_branch.gd",
+      "door": 3,
+      "orders": []
+    }
+  ]
+}
