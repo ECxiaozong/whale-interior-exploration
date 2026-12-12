@@ -19,6 +19,31 @@
     "从上方窥视窗挤过角色或骨箱",
     "松板后抢过临时闸门"
   ],
-  "checks": [],
-  "revision": "9e72b454eb632a3de5d7d97cc774deff305d0ae42d48ce14a7d5226b77d714d4"
+  "checks": [
+    {
+      "spawn": "from_A5_03",
+      "target": 4,
+      "ability": "base",
+      "expect": "reachable"
+    },
+    {
+      "spawn": "from_A5_03",
+      "target": 16,
+      "ability": "base",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A5_06",
+      "target": 16,
+      "ability": "base",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A5_07",
+      "target": 16,
+      "ability": "base",
+      "expect": "blocked"
+    }
+  ],
+  "revision": "9c5bb352b06e115f4491e2ee6e1cc4f2687c177a14f76bce3b0b4790efc1986d"
 }

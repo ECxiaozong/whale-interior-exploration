@@ -1,0 +1,24 @@
+{
+  "room": "A5_04",
+  "theme": "鲸脑 · 逆风骨廊",
+  "purpose": "上层双路海胆由挡风板换向。右侧风井连接逆风镜井，镜轴下保留倒挂拉杆的净空。",
+  "required_abilities": [
+    "puffer"
+  ],
+  "design_constraints": [
+    "保留两条海胆轨道和风井的两格开口"
+  ],
+  "expected_route": [
+    "从镜井返回落脚处",
+    "膨胀乘风穿过上方井口",
+    "在镜井下层倒挂落稳"
+  ],
+  "forbidden_routes": [
+    "站在出生点无输入自动换房"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_wind_shaft_seam.gd"
+  ],
+  "revision": "0a6b1584c125126e0df2c2462c3d8dd3c6d44c7b81b6ec50e0779fd3fa00f7f3"
+}

@@ -4,7 +4,8 @@
   "purpose": "上接 A5_18，右接 A5_21，下接 A5_20。左侧翻面后在倒挂平台存档，避开上层尖刺和裸露镜轴。",
   "required_abilities": [],
   "design_constraints": [
-    "新旧存档均须在无输入时稳定站立"
+    "新旧存档均须在无输入时稳定站立",
+    "倒挂祭坛左侧留出翻面回程，月白章鱼像标记东侧出口"
   ],
   "expected_route": [
     "从上舱进入",
@@ -19,5 +20,5 @@
   "playtests": [
     "test_act5_mirror_routes.gd"
   ],
-  "revision": "f2ceda6fac195d6f21e19f61f491386479f183d1706fff3c3e18b61965b2c30b"
+  "revision": "6240325bb755e595e587474c33137e52985034d3256a8927f326f76d9fec6a2e"
 }

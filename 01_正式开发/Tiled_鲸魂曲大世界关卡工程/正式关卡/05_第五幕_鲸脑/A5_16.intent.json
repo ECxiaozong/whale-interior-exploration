@@ -8,7 +8,8 @@
   ],
   "design_constraints": [
     "从 A5_04 逆向入场的路线需独立验证",
-    "紫烛进度同步至 A5_21"
+    "紫烛进度同步至 A5_21",
+    "保留右侧倒挂祭坛与风井下口，不用墙角替代河豚乘风"
   ],
   "expected_route": [
     "从 A5_04 进入",
@@ -23,5 +24,5 @@
   "playtests": [
     "test_act5_mirror_routes.gd"
   ],
-  "revision": "c661cd613fa3d3655a996ebb425388ca04898a453dec6150a78522b4ebcb3877"
+  "revision": "b97e5b572858665932e06b9cc6137fcd1bc9c5728adef1ef53d356d81189faa8"
 }

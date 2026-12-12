@@ -6,7 +6,7 @@
     "shrimp"
   ],
   "design_constraints": [
-    "测试无支撑时碰镜轴会死亡，站在骨箱上可安全借力。分别记录利用预置箱和主动推箱的路线。"
+    "无支撑触碰裸露镜轴扣一整心。站在骨箱上可安全借力。保留祭坛旁的樱树与上方藏烛龛。"
   ],
   "expected_route": [
     "经中庭借骨箱站稳",
@@ -15,12 +15,12 @@
     "回 A5_21 核对同步"
   ],
   "forbidden_routes": [
-    "无支撑踩在镜轴上存活",
+    "无支撑踩在裸露镜轴上不受伤",
     "未点烛就写入远端进度"
   ],
   "checks": [],
   "playtests": [
     "test_act5_mirror_routes.gd"
   ],
-  "revision": "5bb7e9ff07dff640aace073f517905145ff4186914c7d98e4c71c1f4d37d8517"
+  "revision": "11351cc8f98f959e9cf1e1a0e2fd976b759d0082a0d3c7ce65f1529815d69911"
 }
