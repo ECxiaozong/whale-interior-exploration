@@ -13,7 +13,7 @@ var hit_count := 0
 var observed_hits: Array[int] = []
 
 func run() -> void:
-	if await start_act3("A3_11", "from_A3_13", Rect2i(1280,2304,512,288)):
+	if await start_act3("A3_11", "from_west_shaft", Rect2i(896,2304,512,288)):
 		for node in game.room.by_kind.Act3JellyBoss:
 			if node is Jelly:
 				boss = node

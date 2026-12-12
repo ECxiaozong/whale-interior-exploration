@@ -39,9 +39,9 @@ class Verification(unittest.TestCase):
             plan, rooms, edges = scope.select(parser().parse_args(["verify", "--changed"]))
         self.assertEqual(plan["direct"], ["A3_13"])
         self.assertIn("A2_28", rooms)
-        self.assertIn("A3_11", rooms)
+        self.assertIn("A3_14", rooms)
         self.assertEqual(plan["scripts"].count("test_act3_macro_loops.gd"), 1)
-        self.assertTrue(any(e["source"] == "A3_11" and e["target"] == "A3_13" for e in edges))
+        self.assertTrue(any(e["source"] == "A3_14" and e["target"] == "A3_13" for e in edges))
 
     def test_world_only_change_and_no_matching_changes(self):
         old = scope.world().data
@@ -118,11 +118,47 @@ class Verification(unittest.TestCase):
                 self.assertEqual(result["summary"]["landings"], {"bounce_loop": 1})
                 self.assertFalse(result["passed"])
 
+    def test_act3_physical_links(self):
+        """指定回程落点也得有共墙，双井不能相通，蝶室只有一个入口。"""
+        from collections import Counter
+        from validate_tiled_world import check_open_seam
+        from whale_tools.tiles import WALL
+
+        maps = scope.entries(scope.world().data)
+        rooms = {rid: Room(rid) for rid in maps}
+        links = {("A3_13", "A3_14"): 1, ("A3_14", "A3_13"): 1,
+                 ("A3_11", "A3_14"): 2, ("A3_14", "A3_11"): 2,
+                 ("A3_11", "A3_11S"): 1, ("A3_11S", "A3_11"): 1,
+                 ("A3_14", "A2_27"): 1}
+        geometry = {}
+        for rid in {rid for pair in links for rid in pair}:
+            m, t = maps[rid], rooms[rid].tiles
+            origin = m["x"], m["y"]
+            air = {(m["x"]+16*(i % t.w), m["y"]+16*(i // t.w))
+                   for i, tile in enumerate(t.grid[WALL]) if not tile}
+            geometry[rid] = origin, (m["width"], m["height"]), air
+        found = Counter()
+        for rid, room in rooms.items():
+            for door in room.entities():
+                if door["kind"] != "ExitDoor":
+                    continue
+                f = door["fields"]
+                pair = rid, f["target_room"]
+                if pair not in links and "A3_11S" not in pair:
+                    continue
+                found[pair] += 1
+                self.assertIn(pair, links)
+                body = tuple(door["body_px"][k] for k in ("x", "y", "width", "height"))
+                check_open_seam(geometry[rid], geometry[pair[1]], body, f["direction"], str(pair))
+        self.assertEqual(found, links)
+
+        self.assertTrue(intent.audit(rooms["A3_14"])["passed"])
+
     @unittest.skipUnless(os.environ.get("WHALE_TEST_GODOT"), "需 WHALE_TEST_GODOT")
     def test_bad_return_spawn(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(sandbox, "HOME", Path(temp)):
             sandbox.create("test")
-            args = parser().parse_args(["world", "transitions", "--from", "A3_11", "--to", "A3_13",
+            args = parser().parse_args(["world", "transitions", "--from", "A3_14", "--to", "A3_13",
                                         "--godot", os.environ["WHALE_TEST_GODOT"]])
             with sandbox.use("test"):
                 result = verify.verify(args)

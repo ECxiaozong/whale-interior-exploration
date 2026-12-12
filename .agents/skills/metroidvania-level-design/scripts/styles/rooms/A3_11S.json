@@ -1,0 +1,14 @@
+{
+  "size": [39, 23],
+  "recipe": {
+    "temple_rects": [[0, 0, 39, 23]],
+    "rock_rects": [[0, 0, 4, 3], [35, 0, 4, 3], [0, 7, 2, 6], [37, 7, 2, 6], [6, 21, 6, 2], [27, 21, 6, 2]],
+    "mid_zones": [
+      {"theme": "rib_window", "rect": [2, 3, 4, 16]},
+      {"theme": "rib_window", "rect": [33, 3, 4, 16]},
+      {"theme": "temple", "rect": [15, 1, 9, 5]},
+      {"theme": "rib_window", "rect": [10, 14, 4, 7]},
+      {"theme": "rib_window", "rect": [25, 14, 4, 7]}
+    ]
+  }
+}

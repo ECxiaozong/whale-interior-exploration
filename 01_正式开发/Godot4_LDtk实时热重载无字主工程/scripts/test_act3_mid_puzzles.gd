@@ -12,7 +12,7 @@ const PLACEMENT := {
 	"A3_08": Rect2i(208, 2016, 512, 288),
 	"A3_09": Rect2i(0, 1152, 512, 288),
 	"A3_10": Rect2i(512, 1152, 512, 288),
-	"A3_11S": Rect2i(720, 2592, 1024, 576),
+	"A3_11S": Rect2i(1408, 2224, 624, 368),
 	"A3_13": Rect2i(512, 1728, 512, 288)
 }
 
@@ -427,14 +427,33 @@ func tiers() -> void:
 
 func climb_wings() -> void:
 	await walk(3.5)
+	await interact()
+	check(game.temp_collected.has("A3_11S_orange_1"), "左侧橘子可取")
 	for n in 4:
-		if hero.position.y>11.2*16:
+		if hero.position.y>5.2*16:
 			await walk(3.5,2,75)
 	await walk(9.5,2)
 	await walk(12.5,2)
 	await walk(16.5,2)
 	await walk(19.5,2)
 	check(game.saved_special_oranges.has("18"),"拿到特殊果")
+	for x in [24.5,29.5,35.5]:
+		await walk(x,2,45)
+	for step in 5:
+		await drop_through_gallery()
+		await ticks(42)
+	await interact()
+	check(game.temp_collected.has("A3_11S_orange_2"), "沿右侧瓣膜落回地面并取果")
+	for step in 5:
+		if hero.position.y > 5.2*16:
+			await walk(35.5,2,72)
+	for x in [29.5,26.5,22.5,19.5,16.5,14.5,10.5,7.5,3.5]:
+		await walk(x,2,45)
+	for step in 4:
+		await drop_through_gallery()
+		await ticks(42)
+	await walk(0)
+	check(game.current=="A3_11" and game.entry=="from_A3_11S","三枚果实到手后由唯一出口返回")
 
 
 func check_wind_exits(rooms: Dictionary) -> void:

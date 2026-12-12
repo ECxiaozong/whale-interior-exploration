@@ -1,21 +1,38 @@
 {
   "room": "A3_14",
-  "theme": "回胃升气井",
-  "purpose": "上行保留胃袋回程。",
+  "theme": "双气井",
+  "purpose": "西井连接双核总厅与追猎厅，东井单独接回胃袋。",
   "required_abilities": [
     "puffer"
   ],
-  "design_constraints": [],
+  "design_constraints": [
+    "西井可主动返回总厅",
+    "两井以连续实墙分隔"
+  ],
   "expected_route": [
-    "从追猎厅上升",
-    "左折回到胃袋"
+    "双核开门后从西井落入水母房",
+    "击败水母后乘东井折返胃袋"
   ],
   "forbidden_routes": [
+    "西井绕开水母战直接进入东井",
     "从回程井直接进入蝶室"
   ],
-  "checks": [],
+  "checks": [
+    {
+      "spawn": "from_A3_13",
+      "target": 3,
+      "ability": "all",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_arena_west",
+      "target": 3,
+      "ability": "all",
+      "expect": "blocked"
+    }
+  ],
   "playtests": [
     "test_act3_macro_loops.gd"
   ],
-  "revision": "815e25c66dba50abaad6e680b27d4f5ec3ef7701f50b8203456c8f8012c951e4"
+  "revision": "7f0c2f7900f4ce9af03d0252a0a9b60b56705a0d0b656f21adaae6778ae125ee"
 }

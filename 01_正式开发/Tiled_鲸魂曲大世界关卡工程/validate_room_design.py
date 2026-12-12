@@ -187,7 +187,8 @@ def inspect_room(doc, report, force_hard=False, whitebox=False):
     shader = props.get("shader_id")
     if type(shader) is not int or not 1 <= shader <= 8:
         report.errors.append("shader_id 须为 1–8 的整数")
-    if (w, h) not in SIZES:
+    # 蝶翼圣龛采用原稿格数，其他房间沿用标准尺寸。
+    if (w, h) not in SIZES and not (rid == "A3_11S" and (w, h) == (39, 23)):
         report.errors.append(f"房型尺寸 {w}×{h} 不合规")
     single = (w, h) == (32, 18)
     mode = props.get("camera_mode", "auto")

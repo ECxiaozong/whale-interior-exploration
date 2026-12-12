@@ -8,7 +8,8 @@
   ],
   "design_constraints": [
     "三处刺床各只能造成一次有效撞击",
-    "右上回程井与东侧蝶室同时解锁，第四幕入口暂封"
+    "右上回程井与东侧蝶室同时解锁，第四幕入口暂封",
+    "西井通往总厅，东井回胃。击败水母前禁止从东井或蝶室离开。"
   ],
   "expected_route": [
     "观察壁画",
@@ -24,5 +25,5 @@
     "test_act3_jelly_boss.gd",
     "test_act3_macro_loops.gd"
   ],
-  "revision": "205610796b14c420290fa5a81dc2b3f486911f46bffe1bdcfb96d67c3396f41b"
+  "revision": "58ced3baf766ae1546d3b56ff377b9b2705d6bb633421b746ad822419b6dae91"
 }

@@ -16,6 +16,7 @@
     "从喷泉落入上层",
     "任选双核顺序",
     "在下层祭坛存档",
+    "经双核闸落入双井西侧",
     "水母战"
   ],
   "forbidden_routes": [
@@ -25,11 +26,11 @@
   "playtests": [
     "test_act3_macro_loops.gd"
   ],
-  "revision": "099626d696ca6fe8f454fbb7886efbaa0712b698ef97632b0f148aa21a9d5e71",
+  "revision": "eec9b7afd4577d6e24dc9d52580a67777185c75f5c86b78ece5e0684b0fdb194",
   "arrivals": [
     {
-      "source": "A3_11",
-      "spawn": "from_A3_11",
+      "source": "A3_14",
+      "spawn": "from_A3_14",
       "floor_frames": 90
     }
   ],

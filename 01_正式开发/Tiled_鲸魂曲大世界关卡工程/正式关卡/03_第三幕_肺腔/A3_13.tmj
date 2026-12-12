@@ -2724,7 +2724,7 @@
         {
           "id": 15,
           "type": "ExitDoor",
-          "name": "通往 A3_11",
+          "name": "双核闸下行至西井",
           "x": 416,
           "y": 272,
           "width": 64,
@@ -2740,7 +2740,7 @@
             {
               "name": "target_room",
               "type": "string",
-              "value": "A3_11"
+              "value": "A3_14"
             },
             {
               "name": "target_spawn",
@@ -2751,18 +2751,13 @@
               "name": "blocked_by_gate_id",
               "type": "int",
               "value": 14
-            },
-            {
-              "name": "use_authored_spawn",
-              "type": "bool",
-              "value": true
             }
           ]
         },
         {
           "id": 16,
           "type": "Spawn",
-          "name": "来自 A3_11",
+          "name": "西井返回总厅",
           "x": 400,
           "y": 208,
           "width": 16,
@@ -2773,7 +2768,7 @@
             {
               "name": "spawn_id",
               "type": "string",
-              "value": "from_A3_11"
+              "value": "from_A3_14"
             }
           ]
         },

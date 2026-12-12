@@ -217,8 +217,14 @@ func retreat_from_arena() -> void:
 		return
 	if not await go(72, -58 + 230 * Jelly.S):
 		return
-	await walk(4.5, 2, 60)
-	if not check(game.current == "A3_13" and game.entry == "from_A3_11" and hero.half_hearts == life, "retreat to the boss side of the valves without damage"):
+	await walk(4.5, 2, 0)
+	if not await wait_for(func(): return game.current == "A3_14", "西井撤退", 70):
+		return
+	await change_form()
+	if not await wait_for(func(): return game.current == "A3_13", "乘风回总厅", 240):
+		return
+	await ticks(45)
+	if not check(game.current == "A3_13" and game.entry == "from_A3_14" and hero.half_hearts == life, "retreat to the boss side of the valves without damage"):
 		return
 	for frame in 120:
 		if not check(game.current == "A3_13" and hero.is_on_floor() and hero.position.x > 25 * 16
@@ -240,6 +246,7 @@ func finish_campaign(retreat: bool) -> void:
 	await walk(28, 0, 20, 600)
 	if not await wait_for(func(): return game.current == "A3_11", "cross both physical boss blades"):
 		return
+	await walk(1.45, 0, 55)
 	if retreat:
 		for part in game.room.by_kind.Act3JellyBoss:
 			if part is Jelly:
