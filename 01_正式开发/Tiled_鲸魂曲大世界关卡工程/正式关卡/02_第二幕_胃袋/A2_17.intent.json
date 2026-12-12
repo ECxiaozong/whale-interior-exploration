@@ -1,0 +1,27 @@
+{
+  "room": "A2_17",
+  "theme": "暗室三烛",
+  "purpose": "用虾光识别三处落脚点并点烛，打开通向 A2_16 的闸门。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留暗室和分次点烛进度",
+    "东侧允许从十四行经九行登上七行"
+  ],
+  "expected_route": [
+    "从 A2_14 进入，先越过西阶到中央",
+    "折返西侧高台后转向东烛",
+    "三烛全亮后离开"
+  ],
+  "forbidden_routes": [
+    "少一盏烛仍穿过闸门",
+    "离房抹去已点亮的烛火"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_stomach_outer_loop.gd",
+    "test_candle_partial_persistence.gd"
+  ],
+  "revision": "cfcf06ebe049bead4ef156c8d66a4428b84bd40deb227053183f19f0748382cf"
+}

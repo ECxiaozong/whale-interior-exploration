@@ -38,8 +38,14 @@ func cross_acid_terraces() -> void:
 	hero.shrimp_unlocked = true
 	game.enter("A2_03", "start")
 	await ticks(5)
-	await walk(25.35)
-	await walk(21.6, 1)
+	# ANTI_CHEESE: 东岸钥匙台必须能在门外抵达，沿地面直走不能穿门。
+	await walk(25, 0, 20, 55)
+	check(hero.position.x > 26 * 16 and not game.room.by_kind.KeyDoor[0].unlocked, "匙门阻挡直接向西穿过")
+	await walk(28, 1)
+	await walk(27)
+	await walk(24.5)
+	check(game.room.by_kind.KeyDoor[0].unlocked, "登上东岸钥匙台后向西打开锁门")
+	await walk(18.6, 2)
 	await ticks(80)
 	await walk(16.4)
 	await walk(10, 2)

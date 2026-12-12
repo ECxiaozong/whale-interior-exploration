@@ -56,10 +56,14 @@ func try_stomach_face() -> void:
 	# ANTI_CHEESE: press E and shoot the visible valve from the stomach side;
 	# keep walking against its collision and verify that neither face unlocked.
 	await fresh_campaign("A2_28", "from_27")
-	await walk(15.5, 1, 45)
-	await walk(8.5, 1, 30)
+	# 井底西岸现为三格连刺，借一次水平反冲通过低檐。
+	await walk(13.7, 0, 0)
+	jump_input()
+	await ticks(6)
+	fire_input(Vector2.RIGHT)
+	await walk(8.5, 0, 30)
 	await walk(4, 0, 8)
-	if not check(absf(hero.position.x - 64) < 3, "stand below visible orange 19"):
+	if not check(hero.half_hearts == 4 and absf(hero.position.x - 64) < 3, "stand below visible orange 19"):
 		await close_campaign()
 		return
 	# ANTI_CHEESE: jump and shrimp upward inside the smooth-walled draft.

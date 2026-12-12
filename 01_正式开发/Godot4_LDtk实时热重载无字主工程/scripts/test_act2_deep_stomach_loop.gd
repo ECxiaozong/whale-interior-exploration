@@ -242,11 +242,11 @@ func test_anti_cheese_a2_03_cap() -> void:
 	await ticks(12)
 	check(game.current == "A2_03", "进入 A2_03 滴酸梯田")
 	hero.shrimp_unlocked = false
-	await walk(7.5, 0, 12)
-	Input.action_press(&"wr_down")
-	jump_input()
-	await ticks(28)
-	Input.action_release(&"wr_down")
+	# 从骨台东缘绕下，站到实体井盖上再分别尝试空手与虾炮。
+	await walk(9.5)
+	await walk(7.5)
+	if not check(hero.is_on_floor() and absf(hero.position.y - 224) < 1, "落到井盖"):
+		return
 	# ANTI_CHEESE: 未获虾灵时无法打碎 A2_03 底部脆岩井盖进入 A2_29
 	await shoot(Vector2.DOWN)
 	check(game.current == "A2_03" and hero.position.y <= 14.5 * 16, "无虾炮时站在 A2_03 脆岩盖上无法偷鸡落入 A2_29")
@@ -270,16 +270,42 @@ func western_ascent() -> void:
 	await walk(14.5, 2, 36)
 	if game.current == "A2_27":
 		await walk(14.5, 1, 30)
-	check(game.current == "A2_28", "A2_27 顶口直连 A2_28")
-	game.enter("A2_28", "from_29", false)
-	await ticks(8)
-	await walk(14.5, 2, 36)
-	if game.current == "A2_28":
-		await walk(14.5, 1, 30)
-	check(game.current == "A2_29", "A2_28 顶口直连 A2_29")
+	if not check(game.current == "A2_28" and game.entry == "from_27", "A2_27 顶口直连 A2_28"):
+		return
+	await ticks(45)
+	await ascend_stomach()
+	if failures:
+		return
 	game.enter("A2_29", "from_A2_03", false)
 	await ticks(8)
 	await walk(6.5, 2, 36)
 	if game.current == "A2_29":
 		await walk(6.5, 1, 30)
 	check(game.current == "A2_03", "A2_29 顶口对齐 A2_03 破盖回归")
+
+func ascend_stomach() -> void:
+	# 南口至北口连续实走。趁板还没碎，从空侧上升、越过台沿再横移。
+	var health: int = hero.half_hearts
+	await walk(15.35, 0, 6)
+	# ANTI_CHEESE: 本体跳无法跳到第一块易碎板。
+	await walk(15.35, 1, 50)
+	if not check(hero.is_on_floor() and hero.position.y > 32.9 * 16, "普通跳无法登上落板"):
+		return
+	const STEPS := [
+		[15.35, 4, 17.0, 29, 29],
+		[17.5, 3, 20.2, 23, 24],
+		[18.0, 4, 16.45, 30, 19],
+		[16.5, 8, 15.6, 21, 14],
+		[16.6, 9, 19.0, 25, 10],
+		[18.7, 10, 16.2, 28, 5],
+	]
+	for step in STEPS:
+		await walk(step[0], 2, step[1])
+		await walk(step[2], 0, step[3])
+		if not check(game.current == "A2_28" and hero.is_on_floor() and absf(hero.position.y - step[4] * 16) < 0.5
+				and hero.half_hearts == health, "无伤落在回升井第 %d 行" % step[4]):
+			return
+		if step[4] == 10:
+			await walk(18.65)
+	await walk(15.6, 2, 48)
+	check(game.current == "A2_29" and game.entry == "from_28" and hero.half_hearts == health, "从井底连续回升至破盖回环室")

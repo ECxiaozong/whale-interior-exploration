@@ -1,0 +1,28 @@
+{
+  "room": "A2_28",
+  "theme": "深胃回升井",
+  "purpose": "从 A2_27 连续攀上 A2_29，保留跨幕口的独立锁点。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留双向接缝、尖刺与两枚秘果的位置",
+    "上下转换镜头必须稳定"
+  ],
+  "expected_route": [
+    "从井底借虾灵登上碎台",
+    "向上逐层换边",
+    "经井口进 A2_29 后可主动下穿返回"
+  ],
+  "forbidden_routes": [
+    "在井底靠普通跳直接登上碎台",
+    "借回升路线提前拿到十九号秘果"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act2_deep_stomach_loop.gd",
+    "test_room_transition_camera.gd",
+    "test_act3_macro_loops.gd"
+  ],
+  "revision": "9d5a9ff0843e5c83a8d023686561d97c00459e60fc20e490aed62a4355dce5e6"
+}

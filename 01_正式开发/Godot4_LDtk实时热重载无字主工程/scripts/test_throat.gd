@@ -52,13 +52,11 @@ func shaft() -> void:
 			for i in before.size():
 				var move: Vector2 = game.room.by_kind.ElectricJelly[i].position - before[i]
 				check(absf(move.x) > 1 and absf(move.y) < 0.01, "水母确实水平巡游")
-			await ticks(95)
-		if x == 12.49: await ticks(76)
+			await ticks(8)
 		await walk(x)
-	check(absf(hero.position.y - 32 * 16) < 1 and hero.half_hearts == 4, "避开鱼刺下到井底")
+	check(game.current == "A1_07" and absf(hero.position.y - 32 * 16) < 1 and hero.half_hearts == 4, "避开鱼刺下到井底")
 	for x in [14.4,15.7,14.0,12.25,14.8,16.6,16.25,18.9,20.85,20.1,21.8,21.15,23.9,25.6]:
-		if x == 14.0: await ticks(128)
-		if x == 20.85: await ticks(89)
+		if x == 14.0: await ticks(144)
 		await walk(x, true)
 	hero._jump_requested = true
 	await ticks(55)
@@ -133,7 +131,10 @@ func lock_test() -> void:
 	await walk(0)
 	check(game.current == "A1_06", "暗室原路返回")
 	await walk(32)
-	check(game.current == "A1_S3" and absf(game.room.by_kind.Crate[2].position.y-160)<1, "回访仍是台阶")
+	# 离房重试会清除没有压住机关的箱子，秘果进度保留。
+	check(game.current == "A1_S3" and sealed() and game.saved_special_oranges.has("6"), "回访恢复箱锁并保留秘果")
+	for i in 3:
+		check(game.room.by_kind.Crate[i].position.distance_to(Vector2(18, [11, 9, 6][i]) * 16) < 1, "三只箱子归位")
 
 func revisit_shaft() -> void:
 	game.enter("A1_07", "from_north")
@@ -193,6 +194,9 @@ func run() -> void:
 	game.free()
 	await create_timer(0.2, true, false, true).timeout
 	root.get_node("AudioManager").stop_all()
+	var drain_until := Time.get_ticks_msec() + 350
+	while Time.get_ticks_msec() < drain_until:
+		await process_frame
 	await create_timer(0.2, true, false, true).timeout
 	check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphans, "退出无孤儿节点")
 	if failures == 0:

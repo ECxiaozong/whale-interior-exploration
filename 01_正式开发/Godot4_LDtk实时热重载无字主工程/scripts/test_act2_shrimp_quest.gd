@@ -166,7 +166,7 @@ func enter_outer_hall() -> void:
 	await shoot(Vector2.DOWN)
 	check(game.current == "A2_09" and game.broken_rocks.A2_09.is_empty(), "井盖挡住空手玩家")
 	await walk(20)
-	check(game.current == "A2_09", "副井骨台只容上返")
+	check(game.current == "A2_09" and hero.is_on_floor() and absf(hero.position.y - 192) < 1, "走过副井瓣膜不会自动下落")
 	await walk(24.4)
 	check(await wait_for_drop(), "等岔厅胃酸滴落地再过")
 	await walk(32)
@@ -407,19 +407,16 @@ func climb_return_wells() -> void:
 	check(game.current == "A2_18" and game.entry == "from_A2_19", "借蓝橙双相折返攀上观潮下厅")
 
 func reach_shrine() -> void:
-	# A2_18 下厅：经西蓝桥上中心礁石 -> 跳起触碰上方水晶 -> 东橙桥凝实同时东门蓝相光闸消散 -> 横跨入圣堂
-	var blocks: Array = game.room.by_kind.ToggleBlock
-	check(blocks[0].is_solid and not blocks[1].is_solid and blocks[2].is_solid, "触碰水晶前西蓝桥实、东橙桥虚、东口蓝闸封路")
-	await walk(10.0, 0, 24)
-	await walk(12.0, 1, 24)
-	await walk(15.4, 1, 28)
-	check(not blocks[1].is_solid and blocks[2].is_solid, "登上中心礁石时尚未触碰水晶，东橙桥仍虚")
-	await walk(16.3)
-	await walk(16.3, 1, 48)
-	check(blocks[1].is_solid and not blocks[2].is_solid, "触碰池心水晶后东橙桥凝实、东门蓝闸同时消散")
-	await walk(17.6)
-	await walk(20.0, 1, 24)
-	await walk(23.8, 1, 24)
+	var gate = game.room.by_kind.Gate[0]
+	await walk(8.35, 0, 36)
+	check(gate.collision_layer != 0, "未触压板闸门闭合")
+	await walk(10.0, 1, 40)
+	check(gate.collision_layer == 0, "西岸压板限时开启内殿闸")
+	await walk(12.5, 1, 24)
+	await walk(15.5, 1, 24)
+	await walk(18.5, 1, 28)
+	await walk(22, 1, 24)
+	await walk(26, 1, 24)
 	await walk(32)
 	if not check(game.current == "A2_12" and game.entry == "from_A2_18_service" and not hero.shrimp_unlocked,
 		"下厅桥廊通往虾灵内殿"):
@@ -499,6 +496,8 @@ func open_east_door() -> void:
 	await walk(32)
 	if not check(game.current == "A2_10", "从岔厅向东重走落管"):
 		return
+	await walk(12.4)
+	await walk(17, 1)
 	await walk(22.5, 0, 100)
 	if not check(game.current == "A2_12" and game.room.channels.has("a2_shrimp_grille"), "重进外厅时骨栅持续开启"):
 		return
@@ -533,7 +532,11 @@ func return_via_north() -> void:
 	await walk(21.5, 0, 36)
 	await walk(21.5, 1)
 	await walk(16.5, 1)
-	await walk(0)
+	await walk(11.4, 1)
+	await walk(10.5, 1)
+	await walk(8.5, 1)
+	await walk(4.5)
+	await walk(0, 1)
 	if not check(game.current == "A2_09", "经落管西岸回到裂墙下厅"):
 		return
 	await cross_front_acid_west()

@@ -32,9 +32,14 @@ func cross_seams() -> void:
 	Input.action_release(&"wr_down")
 	await inspect_slide("A2_28", Vector2.DOWN)
 
-	game.enter("A2_28", "from_29")
+	# 使用刚才下行切屏的真实落点。等移镜结束、接住第一块落板再向上起跳。
 	hero.shrimp_unlocked = true
-	await ticks(8)
+	for tick in 48:
+		if hero.is_on_floor() and not game.transition_fx.is_transitioning():
+			break
+		await physics_frame
+	if not check(game.current == "A2_28" and hero.is_on_floor() and absf(hero.position.y-80) < 0.5, "接缝下方落板"):
+		return
 	jump_input()
 	for i in 60:
 		if game.current != "A2_28":

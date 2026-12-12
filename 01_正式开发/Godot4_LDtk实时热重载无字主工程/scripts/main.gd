@@ -840,7 +840,11 @@ func _remember_channel(channel: String) -> void:
 	if explicit:
 		return
 	var key := current + ":" + channel
-	if channel == "a2_11_crate_drop" or channel.begins_with("perm_"):
+	if channel == "a2_11_crate_drop":
+		if not saved_unlocked_channels.has(key):
+			saved_unlocked_channels[key] = true
+			_commit_reward("saved_unlocked_channels", key)
+	elif channel.begins_with("perm_"):
 		saved_unlocked_channels[key] = true
 	elif not saved_unlocked_channels.has(key):
 		temp_unlocked_channels[key] = true

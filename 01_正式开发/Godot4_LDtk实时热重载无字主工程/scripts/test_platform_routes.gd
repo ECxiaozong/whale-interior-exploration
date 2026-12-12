@@ -5,7 +5,7 @@ func result_name() -> String:
 	return "PLATFORM_ROUTES"
 
 func route_sections() -> Array[Callable]:
-	return [south_well, gallery, stomach_shaft, returns]
+	return [south_well, gallery, stomach_shaft, guarded_wells, returns]
 
 func key_event(code: Key, pressed: bool) -> void:
 	var event := InputEventKey.new()
@@ -91,6 +91,22 @@ func stomach_shaft() -> void:
 			return
 		await jump_with(KEY_S)
 	check(game.current == "A2_18" and game.entry == "from_A2_09_gallery", "三段下穿进入上廊")
+
+	await walk(32, 0, 42, 210)
+	check(game.current == "A2_12" and game.entry == "from_A2_18", "副井连通圣堂上廊")
+	await walk(16, 0, 90)
+	check(game.current == "A2_12" and hero.position.y <= 12 * 16 and not hero.shrimp_unlocked, "上廊未直达虾灵")
+
+func guarded_wells() -> void:
+	# ANTI_CHEESE: 北回程口的骨台不能像副井瓣膜一样向下穿过。
+	game.enter("A2_11", "from_A2_02")
+	await ticks(65)
+	await jump_with(KEY_S)
+	check(game.current == "A2_11" and hero.is_on_floor() and absf(hero.position.y - 112) < 1, "上返骨台拒绝下穿")
+	game.enter("A2_18", "from_A2_09")
+	await ticks(45)
+	await jump_with(KEY_S)
+	check(game.current == "A2_18" and hero.is_on_floor() and absf(hero.position.y - 32) < 1, "主井骨台挡住向下穿行")
 
 func returns() -> void:
 	for step in [["A2_13A", "from_A2_14", 17.5, 10], ["A2_14", "from_A2_17", 10.55, 12]]:

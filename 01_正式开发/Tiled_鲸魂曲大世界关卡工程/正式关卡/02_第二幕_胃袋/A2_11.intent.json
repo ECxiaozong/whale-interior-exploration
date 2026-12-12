@@ -1,0 +1,51 @@
+{
+  "room": "A2_11",
+  "theme": "盐纹回井",
+  "purpose": "从胃穹落入盐纹回井，把骨箱推到下层，给 A2_18B 的刺坑留一个反冲借力点。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "北口正下方的骨台只能上穿，闸边的瓣膜供玩家按 S 加空格进入下厅",
+    "保留西岸拉杆、上层钥匙与东侧锁门",
+    "骨箱独用 a2_11_crate_drop，拉杆和闸门沿用 ch1",
+    "井口和井中留出两格宽的竖直通道，不铺挡箱的骨台"
+  ],
+  "expected_route": [
+    "从 A2_02 击破井盖进入北口，走到闸边下穿瓣膜",
+    "从东岸跃过井口和骨箱，落在箱子左侧",
+    "把箱子向右推下井，跟随进入 A2_18B",
+    "站到箱子左边，向右发射虾炮，借反冲越过刺坑拾取十二号秘果"
+  ],
+  "forbidden_routes": [
+    "从东侧绕过未开的钥匙门落井",
+    "角色独自下井也触发落箱进度",
+    "无箱时从同一位置贴地反冲过刺",
+    "重读存档后上游重复生成骨箱"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A2_02",
+      "ability": "shrimp",
+      "target": 13,
+      "expect": "reachable"
+    },
+    {
+      "spawn": "from_A2_09",
+      "ability": "base",
+      "target": 13,
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A2_02",
+      "ability": "base",
+      "target": 17,
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_act2_crate_chute.gd",
+    "test_platform_routes.gd"
+  ],
+  "revision": "5c9235ede2274f9987adca7005672e20f630579e681b2ac233141c2e6518f1df"
+}

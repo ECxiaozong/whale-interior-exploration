@@ -47,13 +47,16 @@ func west_shaft() -> void:
 	await walk(9.5, 2)
 	if not check(game.current == "A2_17", "击碎脆岩并点烛后进入悬阁"):
 		return
-	await walk(13.5, 2)
-	await walk(14.5)
+	# 新入口在井底，先越过西侧台阶到中烛，再从中台折回西壁上方。
+	await walk(6.5, 2)
+	await walk(14.5, 2)
 	await shoot(Vector2.UP)
 	await walk(12.5)
 	await walk(8.7, 2)
 	await walk(6.5)
 	await shoot(Vector2.UP)
+	if not check(game.current == "A2_17" and hero.position.y < 5.1 * 16, "在西侧高台点烛"):
+		return
 	await walk(15)
 	await walk(25.55)
 	await walk(25.4, 2)

@@ -1,0 +1,25 @@
+{
+  "room": "A2_03",
+  "theme": "滴酸梯田",
+  "purpose": "东岸取匙过门，横跨酸池后从西口离开。井盖是虾灵回程捷径。",
+  "required_abilities": [],
+  "design_constraints": [
+    "钥匙箱留在东侧门外",
+    "井盖上方的骨台只能上穿"
+  ],
+  "expected_route": [
+    "从东岸登上钥匙台",
+    "开门后借虾灵越过双池",
+    "回访时绕到骨台东缘下方，破井盖去 A2_29"
+  ],
+  "forbidden_routes": [
+    "沿地面直穿未开启的门",
+    "空手落入 A2_29"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_stomach_loop.gd",
+    "test_act2_deep_stomach_loop.gd"
+  ],
+  "revision": "21eebe7e174026341420830583c3ed58b6e92d3f3cb16a154a47d794daeabd67"
+}

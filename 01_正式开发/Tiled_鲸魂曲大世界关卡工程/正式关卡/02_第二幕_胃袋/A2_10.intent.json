@@ -1,0 +1,24 @@
+{
+  "room": "A2_10",
+  "theme": "沉锚与落管",
+  "purpose": "空手可从配重下方进入圣堂外厅。回访破岩升起托盘，探索高处的十一号秘果。",
+  "required_abilities": [],
+  "design_constraints": [
+    "保留沉锚下方的通路",
+    "三格支撑全破后托盘才上升"
+  ],
+  "expected_route": [
+    "首次通过低廊从北管进入 A2_12",
+    "回访从下方依次击碎支撑",
+    "借托盘跃入上廊，跨过竖井取果"
+  ],
+  "forbidden_routes": [
+    "只破部分支撑就升起托盘",
+    "通过原来的东口绕过落管"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_stomach_return_paths.gd"
+  ],
+  "revision": "e8077d446614e1f1b6b17d2cfc51a43cf63747ae95d040d5a1f5e00931f3231e"
+}

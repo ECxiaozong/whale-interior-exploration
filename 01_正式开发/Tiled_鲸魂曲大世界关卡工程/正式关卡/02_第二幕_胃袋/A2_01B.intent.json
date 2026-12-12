@@ -1,0 +1,23 @@
+{
+  "room": "A2_01B",
+  "theme": "滴酸肋梯",
+  "purpose": "从岔口踏酸筏取钥匙。误入下层的玩家能靠普通跳折返。",
+  "required_abilities": [],
+  "design_constraints": [
+    "两侧入口都能空手取钥匙",
+    "坑底保留两格一阶的折梯"
+  ],
+  "expected_route": [
+    "从东侧连续跳过三段酸筏，或从西侧坑底折返钥匙台",
+    "向下绕回锁门，返回 A2_01"
+  ],
+  "forbidden_routes": [
+    "无钥匙从下层穿门",
+    "跌落后必须重置房间"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_stomach_return_paths.gd"
+  ],
+  "revision": "2b0a54aff77bef1470c0293b383e44242d17d90f6fd55254c47ed714102aaaf5"
+}

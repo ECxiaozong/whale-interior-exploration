@@ -6,7 +6,7 @@ func result_name() -> String:
 	return "CANDLE_PARTIAL_PERSISTENCE"
 
 func route_sections() -> Array[Callable]:
-	return [light_one_in_a2_16, light_two_in_a2_17, revisit_and_finish]
+	return [light_two_in_a2_17, revisit_and_finish, light_one_in_a2_16, verify_return]
 
 func candle_state(room_id: String, lit_indices: Array) -> bool:
 	if not check(game.current == room_id, "未通过出口抵达 " + room_id):
@@ -42,11 +42,6 @@ func candle_state(room_id: String, lit_indices: Array) -> bool:
 			and game.room.channels.has(channel) == complete, room_id + " 三烛开门条件错误")
 
 func light_one_in_a2_16() -> void:
-	# 从 A2_17 东口正常走入盲囊，携带第二幕先前取得的虾灵；全程按键走位并过门。
-	hero.shrimp_unlocked = true
-	game.enter("A2_17", "from_A2_16")
-	await ticks(36)
-	await walk(32)
 	if not candle_state("A2_16", []):
 		return
 	await walk(5.0)
@@ -78,40 +73,47 @@ func light_one_in_a2_16() -> void:
 	await walk(5.15, 1)
 	await walk(0)
 
-func climb_east_gate() -> void:
-	await walk(28.55)
-	await walk(25.4, 2)
-
 func light_two_in_a2_17() -> void:
+	# 从南井开始。未点齐时东闸两面均不通，原路落回西塔检查跨房保存。
+	hero.shrimp_unlocked = true
+	game.enter("A2_17", "from_A2_14")
+	await ticks(36)
 	if not candle_state("A2_17", []):
 		return
-	await climb_east_gate()
-	# 在东踏板右沿垂直反冲，越过上层台沿再向左收脚。
+	await walk(6.5, 2)
+	await walk(14.5, 2)
+	await shoot(Vector2.UP)
+	await walk(12.5)
+	await walk(8.7, 2)
+	await walk(6.5)
+	await shoot(Vector2.UP)
+	if not candle_state("A2_17", [0, 1]):
+		return
+	await walk(10.55)
+	await walk(10.4)
+	await ticks(36)
+	check(game.current == "A2_14" and game.entry == "from_A2_17", "由井口右缘回到西塔")
+
+func revisit_and_finish() -> void:
+	await walk(9.5, 2)
+	if not candle_state("A2_17", [0, 1]):
+		return
+	await walk(6.5, 2)
+	await walk(14.5, 2)
+	await walk(25.55)
+	await walk(25.4, 2)
 	await walk(25.65)
 	await walk(25.55, 2, 0)
 	await walk(22.55)
 	await shoot(Vector2.UP)
-	await walk(18.5, 1)
-	await walk(15.5, 2)
-	await walk(14.5)
-	await shoot(Vector2.UP)
-	if not candle_state("A2_17", [1, 2]):
+	if not candle_state("A2_17", [0, 1, 2]):
 		return
 	await walk(24.8)
 	await walk(28.6, 2)
 	await walk(32)
 
-func revisit_and_finish() -> void:
-	if not candle_state("A2_16", [1]):
+func verify_return() -> void:
+	if not candle_state("A2_17", [0, 1, 2]):
 		return
-	await walk(0)
-	if not candle_state("A2_17", [1, 2]):
-		return
-	await climb_east_gate()
-	await walk(19.1)
-	await walk(15.6, 2)
-	await walk(12.5)
-	await walk(8.7, 2)
-	await walk(6.5)
-	await shoot(Vector2.UP)
-	candle_state("A2_17", [0, 1, 2])
+	await walk(32)
+	candle_state("A2_16", [1])
