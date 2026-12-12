@@ -32,7 +32,7 @@ func run() -> void:
 	var settings := Format.fields(data.fieldInstances)
 	settings.mirror_y = 64
 	data.fieldInstances = Tiled.field_instances(settings)
-	for config in [[1, 1], [2, 1], [2, 2]]:
+	for config in [[1, 1, 16, 48], [2, 1, 48, 16], [2, 2, 16, 48], [2, 2, 48, 16]]:
 		var plate_count: int = config[0]
 		var required: int = config[1]
 		for layer in data.layerInstances:
@@ -41,6 +41,8 @@ func run() -> void:
 					entity("Gate", "gate", 84, 16, {"channel":"test", "requires_plates":required}),
 					entity("Plate", "left", 24, 90, {"linked_gate": {"entityIid":"gate"}, "channel":"other", "hold_seconds":2.0}),
 					entity("Plate", "right", 128, 90, {"linked_gate":null, "channel":"test", "hold_seconds":2.0})]
+				layer.entityInstances[1].width = config[2]
+				layer.entityInstances[1].height = config[3]
 				if plate_count == 1:
 					layer.entityInstances.remove_at(2)
 		room.clear_contents()
@@ -66,6 +68,13 @@ func run() -> void:
 		var gate: StaticBody2D = room.entities.gate
 		var wire: Wiring = gate.get_meta("plate_wiring")
 		check(wire.cores.size() == required and wire.branches.size() == plate_count, "both targeting conventions")
+		var horizontal: bool = config[2] > config[3]
+		var center := Vector2i(gate.position) - (Vector2i(20, 0) if horizontal else Vector2i(0, 20))
+		check(wire.cores[0] + wire.cores[-1] == center * 2, "灯槽组居中嵌入门框")
+		if required == 2:
+			check(wire.cores[1] - wire.cores[0] == (Vector2i(0, 8) if horizontal else Vector2i(8, 0)), "双槽沿门框分开")
+		elif plate_count > 1:
+			check(wire.junction == center + Vector2i(8, 0), "横门任一板开门，线路沿门轴汇合")
 		for i in plate_count:
 			var path := wire.branches[i]
 			check(path.size() > 1 and path[-1] == (wire.junction if not wire.trunk.is_empty() else wire.cores[i]), "branch terminal")
@@ -79,6 +88,7 @@ func run() -> void:
 		room.update_gates(0.4)
 		check(wire.lit.count(1) == 1 and gate.visible == (required == 2), "one live input")
 		if required == 2:
+			check(wire.lit == PackedByteArray([0, 1]), "右板仅点亮对应灯槽")
 			room.entities.left.set_meta("hold_left", 2.0)
 			room.update_gates(0.4)
 			check(not gate.visible and wire.lit.count(1) == 2 and wire.flash_left > 0, "AND opens with both cores")

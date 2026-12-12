@@ -3,8 +3,10 @@ extends Node2D
 const Pulse := preload("res://scripts/switch_link_fx.gd")
 const Weight := preload("res://scripts/weight_link_fx.gd")
 const IDLE := Color("#274c5c")
+const MULTI_IDLE := Color("#518395")
 const FLOW := Color("#63f2d6")
 const FULL := Color("#efffff")
+const SOCKET_RADIUS := 4
 
 # For independent slots, later routes may cross a pixel but cannot reuse an edge.
 class SlotGrid extends AStarGrid2D:
@@ -46,15 +48,20 @@ func setup(target: StaticBody2D, inputs: Array, required: int, solids: Array[Rec
 	rocks = solids
 	mirror_row = roundi(axis)
 	z_index = 4
-	var top := Vector2i((gate.position - Vector2.DOWN * gate.get_meta("size").y * 0.5).round())
+	# 锁座固定在闸门收回的一端。偶数宽灯槽以像素交界为中心，双槽对称排布。
+	var size: Vector2 = gate.get_meta("size")
+	var inward := Vector2i.RIGHT if size.x > size.y else Vector2i.DOWN
+	var across := Vector2i(inward.y, inward.x)
+	var inset := maxf(0.0, maxf(size.x, size.y) * 0.5 - SOCKET_RADIUS)
+	var anchor := Vector2i((gate.position - Vector2(inward) * inset).round())
 	for i in required:
-		cores.append(top + Vector2i((2 * i - required + 1) * 3, 0))
+		cores.append(anchor + across * ((2 * i - required + 1) * SOCKET_RADIUS))
 	for i in plates.size():
 		slots.append(i % required)
-	junction = top + Vector2i.DOWN * 8
+	junction = anchor + inward * 8
 	if required == 1 and plates.size() > 1:
 		for i in 9:
-			trunk.append(junction + Vector2i.UP * i)
+			trunk.append(junction - inward * i)
 	progress.resize(plates.size())
 	lit.resize(required)
 	_route()
@@ -171,22 +178,23 @@ func _draw() -> void:
 		_draw_path(trunk, trunk_head, trunk_strength if trunk_head >= 0 else trunk_exposure, trunk_offset)
 		_pixel(junction, Vector2i(2, 2), Color(FLOW, trunk_strength) if trunk_head >= 0 else Color(IDLE, trunk_exposure))
 	for i in cores.size():
-		var p := cores[i]
-		var powered := lit[i] != 0 or was_open
-		var frame := Color("#111926")
-		var rim := Color("#738da8")
-		var well := Color("#18293b")
-		_pixel(p - Vector2i(2, 3), Vector2i(5, 7), frame)
-		_pixel(p - Vector2i(3, 2), Vector2i(7, 5), frame)
-		_pixel(p - Vector2i(2, 2), Vector2i(5, 5), rim.darkened(0.3))
-		_pixel(p - Vector2i(2, 2), Vector2i(4, 1), rim)
-		_pixel(p - Vector2i(2, 1), Vector2i(1, 3), rim)
-		_pixel(p - Vector2i.ONE, Vector2i(3, 3), well)
-		if powered or flash_left > 0:
-			var gem := FLOW if i % 2 == 0 else Color("#ffd275")
-			_pixel(p - Vector2i.RIGHT, Vector2i(3, 1), gem)
-			_pixel(p - Vector2i.DOWN, Vector2i(1, 3), gem)
-			_pixel(p, Vector2i.ONE, FULL if flash_left > 0 else gem.lightened(0.3))
+		_draw_socket(cores[i], lit[i] != 0 or was_open)
+
+func _draw_socket(p: Vector2i, powered: bool) -> void:
+	# 琥珀空环呼应压板，信号到达后填成发光的海珠。明暗和轮廓都能区分进度。
+	var frame := Color("#10192c")
+	var rim := FLOW if powered else Color("#e8b867")
+	var well := Color("#142139")
+	_pixel(p - Vector2i(3, 4), Vector2i(6, 8), frame)
+	_pixel(p - Vector2i(4, 3), Vector2i(8, 6), frame)
+	_pixel(p - Vector2i(2, 3), Vector2i(4, 6), rim.darkened(0.32))
+	_pixel(p - Vector2i(3, 2), Vector2i(6, 4), rim)
+	_pixel(p - Vector2i(2, 3), Vector2i(4, 1), rim.lightened(0.35))
+	_pixel(p - Vector2i(2, 2), Vector2i(4, 4), FLOW if powered else well)
+	if powered:
+		_pixel(p - Vector2i.ONE, Vector2i(2, 2), FULL)
+		if flash_left > 0:
+			_pixel(p - Vector2i(2, 2), Vector2i(4, 4), Color(FULL, flash_left / 0.26))
 
 func _draw_path(path: Array, head: float, strength: float, offset: int) -> void:
 	for i in path.size():
@@ -195,7 +203,7 @@ func _draw_path(path: Array, head: float, strength: float, offset: int) -> void:
 			(i > 0 and path[i-1].y != p.y) or (i+1 < path.size() and path[i+1].y != p.y))
 		if not crossing and (i % 2 != 0 if cores.size() == 1 else i % 5 >= 3):
 			continue
-		var color := Color(IDLE, 0.85)
+		var color := Color(MULTI_IDLE if cores.size() > 1 else IDLE, 0.85)
 		if i <= head:
 			var spark := maxf(0, 1.0 - posmod(floori(clock * 60) - i - offset, 24) / 9.0)
 			color = color.lerp(FLOW.lerp(Pulse.AMBER, spark), strength * (0.6 + 0.4 * spark))

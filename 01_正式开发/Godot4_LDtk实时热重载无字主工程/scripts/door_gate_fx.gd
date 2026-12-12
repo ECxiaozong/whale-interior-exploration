@@ -7,6 +7,8 @@ const SHY_GATE := Vector2(96, 64)
 const MOMENTARY_GATE := Vector2(112, 64)
 const CAP_HEIGHT := 8
 const MIDDLE_HEIGHT := 16
+# 能量门图集的双束占第 3–4、9–10 列，中轴在 7，门框中轴在 8。
+const BEAM_OFFSET := 1
 
 class DoorwayPortalFX extends Node2D:
 	var box_size := Vector2(16, 48)
@@ -123,7 +125,7 @@ class GateArt extends Node2D:
 			MOMENTARY_GATE:
 				for beam in 2:
 					var y := floorf(fposmod(_phase * middle / 8.0 + beam * middle * 0.5, middle))
-					var x := 3 + beam * 6
+					var x := 3 + BEAM_OFFSET + beam * 6
 					_glow.draw_rect(Rect2((x - 8) * px, -middle * 0.5 + y, 2.0 * px, 1.0),
 						Color(0.63, 1.0, 0.89, 0.40 + pulse * 0.16))
 			BONE_GATE:
@@ -158,9 +160,27 @@ class GateArt extends Node2D:
 			Rect2(slot + source.position, source.size), Color(1.0, 1.0, 1.0, alpha))
 
 	func _strip(canvas: Node2D, tint: Color, width: float, y: float, height: int, src_y: int, src_height: int) -> void:
-		if height > 0:
+		if height <= 0:
+			return
+		if slot != MOMENTARY_GATE:
 			canvas.draw_texture_rect_region(GATE_SHEET, Rect2(-width * 0.5, y, width, height),
 				Rect2(slot + Vector2(0, src_y), Vector2(16, src_height)), tint)
+			return
+		# 两端各保留 5 行原宽门框。出光口从第 4 行开始，与光束一起取居中的 12 列。
+		var bottom := src_y >= CAP_HEIGHT + MIDDLE_HEIGHT
+		if src_y == 0 or bottom:
+			var rows := mini(5, height)
+			var offset := height - rows if bottom else 0
+			canvas.draw_texture_rect_region(GATE_SHEET, Rect2(-width * 0.5, y + offset, width, rows),
+				Rect2(slot + Vector2(0, src_y + offset), Vector2(16, rows)), tint)
+			height -= 3
+			if not bottom:
+				y += 3
+				src_y += 3
+		if height > 0:
+			var px := width / 16.0
+			canvas.draw_texture_rect_region(GATE_SHEET, Rect2(-6 * px, y, 12 * px, height),
+				Rect2(slot + Vector2(2 - BEAM_OFFSET, src_y), Vector2(12, height)), tint)
 
 
 class GateSlideVisual extends Node2D:
