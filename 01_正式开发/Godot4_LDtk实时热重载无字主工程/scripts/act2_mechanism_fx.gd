@@ -134,28 +134,18 @@ static func attach(node: Node2D, kind: String, f: Dictionary, size: Vector2, pos
 			art.add_child(cracks)
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		node.add_child(art)
-	elif kind in ["Act2Solid", "Act2AcidPool"]:
+	elif kind == "Act2Solid":
 		var art := Sprite2D.new()
 		art.name = "MechanismArt"
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		art.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		art.region_enabled = true
 		art.region_rect = Rect2(Vector2.ZERO, size)
-		if kind == "Act2Solid":
-			if wall == null and not textures.has("wall"):
-				textures["wall"] = wall_texture()
-			art.texture = wall if wall != null else textures["wall"]
-			art.self_modulate = Color("#a9bdad") if wall != null else Color("#906c79")
-			art.visible = f.get("show_art", true)
-		else:
-			if not textures.has("acid"):
-				var liquid := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
-				liquid.fill(Color("#587444"))
-				liquid.fill_rect(Rect2i(2, 4, 4, 1), Color("#6b8949"))
-				liquid.fill_rect(Rect2i(6, 3, 2, 1), Color("#7e994e"))
-				liquid.fill_rect(Rect2i(11, 12, 3, 1), Color("#435c3c"))
-				textures["acid"] = ImageTexture.create_from_image(liquid)
-			art.texture = textures["acid"]
+		if wall == null and not textures.has("wall"):
+			textures["wall"] = wall_texture()
+		art.texture = wall if wall != null else textures["wall"]
+		art.self_modulate = Color("#a9bdad") if wall != null else Color("#906c79")
+		art.visible = f.get("show_art", true)
 		node.add_child(art)
 	elif kind == "Act2AcidDrop":
 		var unshaded := CanvasItemMaterial.new()

@@ -46,12 +46,66 @@ var _splash_cd: Dictionary = {}
 var _was_inflated := false
 var _bubbles: Array[Dictionary] = []
 var _acid_bubble_cd := 0.0
+var _clock := 0.0
 var _tear_light: PointLight2D = null
 var _tear_energy := 0.0
 var _clear_palette := {}
 
 func _palette(kind: int) -> Dictionary:
 	return _clear_palette if kind != 2 and not _clear_palette.is_empty() else PALETTES[kind]
+
+# 物理按行合并，阶梯池底会分成上下两个矩形。绘制时按列连通，
+# 让每段相连的水柱只有一个波峰，保留真实池底和水中的岛。
+static func surface_runs(defs: Array[Dictionary]) -> Array[Dictionary]:
+	var runs: Array[Dictionary] = []
+	var edges: Array[float] = []
+	for pool in defs:
+		var r: Rect2 = pool.rect
+		for x in [r.position.x, r.end.x]:
+			if not edges.has(x):
+				edges.append(x)
+	edges.sort()
+	for i in range(1, edges.size()):
+		var left := edges[i-1]
+		var right := edges[i]
+		var spans: Array[Dictionary] = []
+		for pool in defs:
+			var r: Rect2 = pool.rect
+			if r.position.x <= left and r.end.x >= right:
+				spans.append({"kind":pool.kind, "rect":Rect2(left,r.position.y,right-left,r.size.y)})
+		spans.sort_custom(func(a,b): return a.rect.position.y < b.rect.position.y)
+		for j in range(spans.size()-1, 0, -1):
+			var upper := spans[j-1]
+			var lower := spans[j]
+			if upper.kind == lower.kind and upper.rect.end.y >= lower.rect.position.y:
+				upper.rect.end.y = maxf(upper.rect.end.y,lower.rect.end.y)
+				spans.remove_at(j)
+		for span in spans:
+			var merged := false
+			for run in runs:
+				var r: Rect2 = run.rect
+				if run.kind == span.kind and r.end.x == left and r.position.y == span.rect.position.y and r.end.y == span.rect.end.y:
+					run.rect.end.x = right
+					merged = true
+					break
+			if not merged:
+				runs.append(span)
+	# 绕过水下平台的相通水柱共享水位，平台底下不能再出现倒影和泡沫边。
+	for run in runs:
+		run.level = run.rect.position.y
+	var changed := true
+	while changed:
+		changed = false
+		for a in runs:
+			for b in runs:
+				if a.kind != b.kind or a.level <= b.level:
+					continue
+				var ra: Rect2 = a.rect
+				var rb: Rect2 = b.rect
+				if (ra.end.x == rb.position.x or rb.end.x == ra.position.x) and ra.position.y < rb.end.y and rb.position.y < ra.end.y:
+					a.level = b.level
+					changed = true
+	return runs
 
 func setup(pool_defs: Array[Dictionary], hero: Node2D, clear_palette := {}) -> void:
 	_clear_palette = clear_palette
@@ -63,7 +117,7 @@ func setup(pool_defs: Array[Dictionary], hero: Node2D, clear_palette := {}) -> v
 	_splash_cd.clear()
 	_bubbles.clear()
 	var mat := CanvasItemMaterial.new()
-	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_NORMAL
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = mat
 	var bbc := BackBufferCopy.new()
 	bbc.name = "WaterScreenCopy"
@@ -71,9 +125,10 @@ func setup(pool_defs: Array[Dictionary], hero: Node2D, clear_palette := {}) -> v
 	bbc.z_index = -2
 	add_child(bbc)
 	var has_clear := false
-	for def in pool_defs:
+	for def in surface_runs(pool_defs):
 		var rect: Rect2 = def.rect
 		var kind: int = int(def.kind)
+		var depth: float = rect.position.y - def.level
 		if kind == 1:
 			has_clear = true
 		var count := maxi(3, int(ceilf(rect.size.x / COL_W)) + 1)
@@ -95,11 +150,12 @@ func setup(pool_defs: Array[Dictionary], hero: Node2D, clear_palette := {}) -> v
 			rrect.name = "WaterRefract"
 			rrect.z_index = -1
 			rrect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			rrect.position = Vector2(rect.position.x, rect.position.y + 1.0)
-			rrect.size = Vector2(rect.size.x, maxf(4.0, rect.size.y - 1.0))
+			rrect.position = rect.position
+			rrect.size = rect.size
 			refract_mat = ShaderMaterial.new()
 			refract_mat.shader = REFRACT_SHADER
-			refract_mat.set_shader_parameter("pool_height_px", maxf(8.0, rect.size.y))
+			refract_mat.set_shader_parameter("pool_height_px", rect.size.y)
+			refract_mat.set_shader_parameter("depth_offset", depth)
 			refract_mat.set_shader_parameter("biolum_energy", 0.0)
 			refract_mat.set_shader_parameter("is_acid", 1.0 if eff_kind == 2 else 0.0)
 			refract_mat.set_shader_parameter("aero_daylight", daylight)
@@ -113,6 +169,7 @@ func setup(pool_defs: Array[Dictionary], hero: Node2D, clear_palette := {}) -> v
 		_pools.append({
 			"rect": rect,
 			"kind": eff_kind,
+			"submerged": depth > 0.0,
 			"count": count,
 			"h": h,
 			"v": v,
@@ -188,7 +245,8 @@ func _inject_pool(p: Dictionary, world_x: float, impulse: float, radius_px: floa
 func _physics_process(dt: float) -> void:
 	if _pools.is_empty():
 		return
-	var t := Time.get_ticks_msec() * 0.001
+	_clock += dt
+	var t := _clock
 	var hero_valid := is_instance_valid(_hero)
 	var hero_rect := Rect2()
 	var hero_vel := Vector2.ZERO
@@ -228,7 +286,8 @@ func _physics_process(dt: float) -> void:
 		var dye: PackedFloat32Array = p.dye
 		var decay := 0.36 if p.kind == 1 else 0.55 # 蓝眼泪荧光余韵更悠长（~2.5s 温柔熄灭）
 		for i in count:
-			var ambient := sin(t * 2.0 + p.phase + float(i) * 0.42) * 0.014
+			var wx := rect.position.x + float(i) * COL_W
+			var ambient := sin(t * 2.1 + wx * 0.066) * 0.042 + sin(t * 3.1 - wx * 0.127) * 0.025
 			v[i] += -SPRING_K * h[i] + ambient
 			v[i] *= DAMPING
 			h[i] = clampf(h[i] + v[i], -MAX_WAVE, MAX_WAVE)
@@ -268,17 +327,19 @@ func _physics_process(dt: float) -> void:
 
 	_acid_bubble_cd -= dt
 	if _acid_bubble_cd <= 0.0:
-		_acid_bubble_cd = 0.28
+		_acid_bubble_cd = 0.34
 		for p in _pools:
-			if p.kind == 2 and _bubbles.size() < 56:
-				var rect: Rect2 = p.rect
+			if p.kind != 2:
+				continue
+			var rect: Rect2 = p.rect
+			for j in ceili(rect.size.x / 84.0):
+				if _bubbles.size() >= 56:
+					break
 				_bubbles.append({
-					"x": randf_range(rect.position.x + 3.0, rect.end.x - 3.0),
-					"y": rect.end.y - 2.0,
-					"top": rect.position.y + 1.0,
-					"vy": randf_range(-14.0, -24.0),
-					"kind": 2,
-					"size": 1.0
+					"x": randf_range(rect.position.x + 2.0,rect.end.x - 2.0),
+					"y": rect.position.y + randf_range(4.0, maxf(5.0,rect.size.y - 2.0)),
+					"top": rect.position.y + 1.0, "vy": randf_range(-14.0,-26.0),
+					"kind": 2, "size": 1.0 if j % 2 == 0 else 2.0
 				})
 	for i in range(_bubbles.size() - 1, -1, -1):
 		var b: Dictionary = _bubbles[i]
@@ -288,7 +349,7 @@ func _physics_process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	draw_water_at(Time.get_ticks_msec() * 0.001)
+	draw_water_at(_clock)
 
 func draw_water_at(t: float) -> void:
 	for p in _pools:
@@ -303,6 +364,10 @@ func draw_water_at(t: float) -> void:
 			var col_w := minf(COL_W, rect.end.x - x)
 			if col_w <= 0.0:
 				continue
+			if p.submerged:
+				if p.refract_mat == null:
+					draw_rect(Rect2(x, rect.position.y, col_w, rect.size.y), pal.deep)
+				continue
 			var wave := (h[i] + h[i + 1]) * 0.5
 			var surf_y := clampf(roundf(rect.position.y + wave), rect.position.y - 5.0, bottom_y - 3.0)
 			var total_h := bottom_y - surf_y
@@ -311,7 +376,7 @@ func draw_water_at(t: float) -> void:
 
 			# 1. 上层透光水体 + 深层压暗水体（已挂折射层的池体减淡平涂，让水下折射清晰透出）
 			var has_refract: bool = p.get("refract_mat", null) != null
-			var body_alpha_scale := 0.42 if has_refract else 1.0
+			var body_alpha_scale := 0.19 if has_refract else 1.0
 			var top_col: Color = pal.top.lerp(pal.tear_glow, agitation * (0.68 if p.kind == 1 else 0.42))
 			top_col.a *= body_alpha_scale
 			draw_rect(Rect2(x, surf_y, col_w, top_band), top_col)
@@ -332,15 +397,24 @@ func draw_water_at(t: float) -> void:
 				var speck_y := surf_y + 2.0 + floorf(fmod(float(i) * 3.7 + t * 1.4, maxf(2.0, total_h - 4.0)))
 				draw_rect(Rect2(x + float(i % 3), speck_y, 1.0, 1.0), Color(0.55, 0.98, 1.0, clampf(0.45 + agitation * 0.55, 0.0, 1.0)))
 
-			# 3. 锐利 1-2px 亮泡沫波峰线（蓝眼泪波峰如电光蓝丝带）
-			var crest_col: Color = pal.crest.lerp(pal.foam, agitation)
-			if p.kind != 2:
-				draw_rect(Rect2(x, surf_y, col_w, 1.0), crest_col)
-			if p.kind != 2 and agitation > 0.22:
-				var under_foam: Color = pal.tear_glow
-				under_foam.a = clampf(0.35 + agitation * 0.55, 0.0, 0.90)
-				draw_rect(Rect2(x, surf_y + 1.0, col_w, 1.0), under_foam)
+			# 波尖上偶发的碎光沿水平方向移动，胃酸表面带一圈明亮的浮沫。
+			var acid: bool = p.kind == 2
+			var shine := maxf(0.0, sin(x * 0.11 - t * 1.9) * 0.58 + sin(x * 0.31 + t * 2.4) * 0.42)
+			var crest: Color = pal.crest.lerp(pal.foam, maxf(agitation, shine))
+			crest.a *= (0.50 if acid else 0.65) + shine * 0.45
+			draw_rect(Rect2(x, surf_y, col_w, 1), crest)
+			if agitation > 0.22 or shine > 0.48:
+				var gleam: Color = pal.tear_glow
+				gleam.a = 0.22 + maxf(shine, agitation) * 0.50
+				draw_rect(Rect2(x, surf_y + 1, col_w, 1), gleam)
+			if acid and shine > 0.71:
+				draw_rect(Rect2(x, surf_y - 1, 2, 1), Color("f5ffbaca"))
 
 	for b in _bubbles:
 		var bcol: Color = _palette(b.kind).bubble
-		draw_rect(Rect2(roundf(b.x), roundf(b.y), b.size, b.size), bcol)
+		var p := Vector2(roundf(b.x), roundf(b.y))
+		if b.kind == 2 and b.size > 1:
+			for d in [Vector2.UP,Vector2.LEFT,Vector2.RIGHT,Vector2.DOWN]:
+				draw_rect(Rect2(p+d,Vector2.ONE), Color(bcol,0.67))
+		else:
+			draw_rect(Rect2(p, Vector2.ONE * b.size), bcol)

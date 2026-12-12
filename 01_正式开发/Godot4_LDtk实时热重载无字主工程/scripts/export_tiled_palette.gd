@@ -1,6 +1,7 @@
 extends SceneTree
 ## 复用实机的墙面切片、裂纹、釉面和流体节点生成 Tiled 色板。
 
+const WindTrails := preload("res://scripts/wind_trails.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const Water := preload("res://scripts/interactive_water.gd")
 const CELL := Vector2i(16, 16)
@@ -84,9 +85,8 @@ func fluid_preview() -> Image:
 		1,1,0,2,2,0,6,6,0,3,4,5,
 		1,1,0,2,2,0,6,6,0,0,0,0]})
 	for node in grid.fluids.get_children():
-		if node is AnimatedSprite2D:
-			node.pause()
-			node.frame = 2
+		if node is WindTrails:
+			node.set_process(false)
 			node.reparent(viewport)
 	# A fixed surface frame on a neutral background. The room preview keeps its real refraction.
 	grid.fluids.hide()

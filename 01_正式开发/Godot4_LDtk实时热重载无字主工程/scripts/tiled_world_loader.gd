@@ -293,6 +293,8 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props["orange_id"] = "%s_orange_%d" % [map_fields.id, int(obj.id)]
 		if kind == "ToggleSwitch" and not props.has("lever_mode"):
 			props["lever_mode"] = ""
+		if kind == "Act3LungFan":
+			props.merge({"reverse_on_toggle":false})
 		if kind == "ToggleBlock":
 			props.merge({"one_way":false})
 		if kind == "MirrorBridge":

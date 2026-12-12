@@ -674,11 +674,6 @@ func configure(layer: Dictionary) -> void:
 					tiles.set_cell(at,0,wall_tile(grid,width,at,kind))
 		elif kind in [1,2,6]:
 			tiles.set_cell(at,1,Vector2i(0,int(kind == 2)))
-		else:
-			var streak := FX.play(tiles,&"wind_streak",tiles.map_to_local(at))
-			streak.rotation = {3:-PI/2, 4:PI, 5:0.0}[kind]
-			streak.scale = Vector2(0.5,0.5)
-			streak.modulate.a = 0.55
 	if layer.get("visual_only", false):
 		return
 	# Merge exact rectangles without filling holes. Brittle cells stay independent.
@@ -788,7 +783,9 @@ func configure(layer: Dictionary) -> void:
 					acid_bounds.append(rect)
 			else:
 				zone.add_to_group("wind")
-				zone.set_meta("wind_velocity",{3:Vector2(0,-8),4:Vector2(-8,0),5:Vector2(8,0)}[kind])
+				var flow: Vector2 = {3:Vector2(0,-8),4:Vector2(-8,0),5:Vector2(8,0)}[kind]
+				zone.set_meta("wind_velocity", flow)
+				preload("res://scripts/wind_trails.gd").attach(tiles, zone.position - tiles.position, rect.size, flow)
 			collision(zone,rect.size)
 			add_child(zone)
 

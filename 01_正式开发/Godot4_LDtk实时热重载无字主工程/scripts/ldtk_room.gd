@@ -376,14 +376,11 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	if data.has("scenery"):
 		preload("res://scripts/gastric_scenery.gd").mount(grid, data, player)
 	if not grid.water_pools.is_empty():
-		grid.fluids.modulate.a = 0.20
+		# 交互水体接管格子底色，子节点风迹保持独立亮度。
+		grid.fluids.self_modulate.a = 0.0
 		water_fx = WaterFX.new()
 		water_fx.setup(grid.water_pools, player, Aero.WATER if is_aero() else {})
 		add_child(water_fx)
-		if int(settings.act) == 2:
-			for cell in grid.fluids.get_used_cells():
-				if grid.fluids.get_cell_source_id(cell) == 1 and grid.fluids.get_cell_atlas_coords(cell) == Vector2i(0,1):
-					grid.fluids.erase_cell(cell)
 	if not is_aero():
 		cavern_decor = CavernDecor.new()
 		cavern_decor.setup(grid, player, int(settings.act), Vector2(float(data.pxWid), float(data.pxHei)), self)
@@ -645,7 +642,9 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			precise_wall_texture = Act2FX.wall_texture()
 	elif kind == "Act2AcidPool":
 		node.add_to_group("acid")
-		grid.acid_bounds.append(Rect2(pos - size * 0.5, size))
+		var acid_rect := Rect2(pos - size * 0.5, size)
+		grid.acid_bounds.append(acid_rect)
+		grid.water_pools.append({"rect":acid_rect, "kind":2})
 	Act2FX.attach(node, kind, f, size, pos, e.iid, precise_wall_texture if settings.get("textured_solid_art", settings.get("precise_geometry_art", false)) else null)
 	add_child(node)
 	if kind == "Act5Downwind":

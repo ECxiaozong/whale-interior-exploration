@@ -3,7 +3,7 @@ extends RefCounted
 const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const FIELDS := {
 	"Act2Solid":["surface"], "Act2AcidPool":[],
-	"Act3FogBreath":[], "Act3PufferShrine":[], "Act3LungFan":[], "Act3WindJelly":[],
+	"Act3FogBreath":[], "Act3PufferShrine":[], "Act3LungFan":[], "Act3WindJelly":[], # 风扇可选 reverse_on_toggle，兼容旧房
 	"Act3SlowGate":[], "Act3Seesaw":[], "Act3MirrorV14":[], "Act3JellyBoss":[],
 	"Spawn":["spawn_id"], "ExitDoor":["target_room","target_spawn","direction"],
 	"Crate":["channel"], # 可选 surface 见下方校验
@@ -171,6 +171,11 @@ static func valid_entity(e: Dictionary) -> bool:
 		return false
 	if e.__identifier == "ToggleBlock" and not f.get("one_way",false) is bool:
 		return false
+	if e.__identifier == "Act3LungFan":
+		if not f.get("reverse_on_toggle", false) is bool:
+			return false
+		if f.get("reverse_on_toggle", false) and (str(f.get("channel", "")).strip_edges().is_empty() or not f.get("default_on", true)):
+			return false
 	if e.__identifier == "ToggleSwitch":
 		var mode: Variant = f.get("lever_mode", "")
 		var shot_only: Variant = f.get("shot_only", false)

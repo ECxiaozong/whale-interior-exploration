@@ -1,6 +1,8 @@
 extends Area2D
 
 var flow: Vector2
+var base_flow: Vector2
+var reverse_on_toggle := false
 var extent: Vector2
 var channel: String
 var default_on: bool
@@ -19,7 +21,9 @@ static func configure(_pos: Vector2, size: Vector2, fields: Dictionary, player: 
 	fan.channel = str(fields.get("channel", ""))
 	fan.default_on = fields.get("default_on", true)
 	var direction := Vector2(fields.get("dir_x", 0), fields.get("dir_y", -1)).normalized()
-	fan.flow = direction * float(fields.get("speed", 10.5))
+	fan.base_flow = direction * float(fields.get("speed", 10.5))
+	fan.flow = fan.base_flow
+	fan.reverse_on_toggle = fields.get("reverse_on_toggle", false)
 	fan.z_index = 2 if fan.channel == "tier_fans" else -1
 	var pigment := CanvasItemMaterial.new()
 	pigment.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -31,15 +35,17 @@ func _ready() -> void:
 	_sync_flow()
 
 func _sync_flow() -> void:
-	var on := default_on
+	var flipped := false
 	if not channel.is_empty():
+		flipped = bool(room.channels.get(channel, false))
 		if room.toggle_phases.has(channel):
-			on = default_on != (int(room.toggle_phases[channel]) % 2 != 0)
-		elif room.channels.get(channel, false):
-			on = not default_on
-	var next := on and not flow.is_zero_approx()
-	if has_meta("wind_velocity") and next == enabled:
+			flipped = int(room.toggle_phases[channel]) % 2 != 0
+	var on := default_on if reverse_on_toggle else default_on != flipped
+	var next_flow := -base_flow if reverse_on_toggle and flipped else base_flow
+	var next := on and not next_flow.is_zero_approx()
+	if has_meta("wind_velocity") and next == enabled and flow == next_flow:
 		return
+	flow = next_flow
 	enabled = next
 	queue_redraw()
 	set_meta("wind_velocity", flow if enabled else Vector2.ZERO)
@@ -67,6 +73,12 @@ func _draw() -> void:
 	var length_px := extent.abs().dot(ahead.abs())
 	var breadth := extent.abs().dot(across.abs())
 	var inlet := -ahead * (length_px * 0.5 - 1.0)
+	# 可换向风道的两端都保留风口。闭合的那端只露出暗色的瓣脊。
+	if reverse_on_toggle:
+		for j in range(-9,10):
+			var rib := -inlet + across*j - ahead*roundf(2.0 - 2.0*absf(j)/9.0)
+			draw_rect(Rect2(rib.round(),Vector2(2,2)), Color("785455"))
+			draw_rect(Rect2((rib-ahead).round(),Vector2.ONE),Color("d9ad82"))
 	# 风口基座的最外层像素贴住实体面。
 	for i in 3:
 		var at := inlet + ahead*i - across*(10-i)
@@ -100,14 +112,15 @@ func _draw() -> void:
 			draw_rect(Rect2(pt.round(), Vector2(2, 2)), rib if j == 4 else shell)
 	if not enabled:
 		return
-	var count := maxi(8, ceili(length_px * breadth / 115.0))
-	for i in count:
-		var lane := fposmod(i * 0.618034, 1.0) - 0.5
-		var along := fposmod(clock * (59.0 if geyser else 42.0) + i * 17.7, length_px)
-		var curl := sin(along * 0.092 - clock * 4.2 + i) * 2.6
-		var pt := inlet + ahead * along + across * (lane * (breadth - 6.0) + curl)
-		var shine := Color(0.40, 0.85, 0.83, 0.48) if geyser else Color(0.64, 0.86, 0.73, 0.35)
-		for j in range(4 if geyser else 3):
-			draw_rect(Rect2((pt - ahead * j).round(), Vector2.ONE), shine)
-		if geyser and i % 4 == 0:
-			draw_rect(Rect2((pt + across * 2.0).round(), Vector2.ONE), Color("#a5ded9"))
+	# 薄膜从喷口舒展成三股气丝，末端渐隐。横风和竖风共享一个方向向量。
+	for strand in [-1,0,1]:
+		var reach := minf(32.0, length_px - 11.0)
+		for i in int(reach):
+			var u := float(i) / reach
+			var sweep: float = strand * minf(0.36*breadth, 13.0) * (0.46+0.54*u)
+			var sway := sin(clock*3.8-u*5.0+strand) * (0.4+u*1.8)
+			var at := inlet + ahead*(i+7) + across*(sweep+sway)
+			var ink := Color("9af4ed") if geyser else Color("fce6b7")
+			ink.a = (1.0-u) * (0.34 + 0.2*sin(clock*6.3-u*7.0))
+			draw_rect(Rect2(at.round(),Vector2.ONE),ink)
+	preload("res://scripts/wind_trails.gd").paint(self, extent, flow, clock, geyser)

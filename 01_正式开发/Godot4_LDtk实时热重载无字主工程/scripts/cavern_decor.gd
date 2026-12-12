@@ -87,6 +87,9 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = nul
 	pal["fg"] = Color("#040712")
 	if grid == null or grid._terrain_w <= 0 or grid._terrain_raw.is_empty():
 		return
+	# 肺林自带树冠、根须、飘絮，不再叠加洞柱和水草。
+	if grid.has_node("LungForest"):
+		return
 	var w: int = grid._terrain_w
 	var h: int = grid._terrain_h
 	var raw: PackedInt32Array = grid._terrain_raw

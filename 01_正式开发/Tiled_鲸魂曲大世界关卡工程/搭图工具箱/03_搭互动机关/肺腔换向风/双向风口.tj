@@ -1,0 +1,47 @@
+{
+  "type": "template",
+  "object": {
+    "name": "双向风口",
+    "type": "Act3LungFan",
+    "width": 128,
+    "height": 32,
+    "properties": [
+      {
+        "name": "mode",
+        "type": "string",
+        "value": "fan"
+      },
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "lung_turn"
+      },
+      {
+        "name": "dir_x",
+        "type": "int",
+        "value": 1
+      },
+      {
+        "name": "dir_y",
+        "type": "int",
+        "value": 0
+      },
+      {
+        "name": "speed",
+        "type": "float",
+        "value": 8.0
+      },
+      {
+        "name": "default_on",
+        "type": "bool",
+        "value": true
+      },
+      {
+        "name": "reverse_on_toggle",
+        "type": "bool",
+        "value": true
+      }
+    ],
+    "class": "Act3LungFan"
+  }
+}

@@ -63,3 +63,6 @@ static func mount(grid, data: Dictionary, hero) -> void:
 			if gid & 0x20000000: flips |= TileSetAtlasSource.TRANSFORM_TRANSPOSE
 			target.set_cell(Vector2i(i % int(layer.width),i / int(layer.width)),index,uv,flips)
 		grid.add_child(target)
+		for prop in layer.get("properties", []):
+			if prop.name == "lung_forest":
+				preload("res://scripts/lung_forest.gd").mount(grid, target, str(prop.value))

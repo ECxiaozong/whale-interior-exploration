@@ -1,0 +1,13 @@
+{
+  "type": "tileset",
+  "name": "银桦风廊",
+  "image": "银桦风廊.png",
+  "imagewidth": 512,
+  "imageheight": 288,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "columns": 32,
+  "tilecount": 576,
+  "spacing": 0,
+  "margin": 0
+}

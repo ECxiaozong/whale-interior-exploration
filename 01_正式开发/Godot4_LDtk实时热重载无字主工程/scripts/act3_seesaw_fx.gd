@@ -2,6 +2,7 @@ extends AnimatableBody2D
 ## The room creates the plank's centered rectangle. Its pivot stays fixed.
 var hero: Node2D
 var room: Node2D
+var has_bark := false
 var beam_size := Vector2.ZERO
 var max_tilt := deg_to_rad(19.0)
 var previous_puff := false
@@ -121,13 +122,31 @@ func _draw() -> void:
 	# Counterrotate the fixed fulcrum. Draw stepped pixel rows rather than
 	# rotating a smooth triangular silhouette along with the plank.
 	draw_set_transform(Vector2.ZERO, -rotation)
-	for y in range(2, 18, 2):
-		var width := 4 + y
-		draw_rect(Rect2(-width * 0.5, y, width, 2), Color("#47666a"))
+	for y in range(2, 18):
+		var radius := 3 + roundi(y*y * 0.030)
+		draw_rect(Rect2(-radius,y,2*radius+1,1),Color("402339"))
+		for side in [-1,1]:
+			draw_rect(Rect2(side*(radius-1),y,1,1), Color("d18651"))
+			draw_rect(Rect2(side*roundi(radius*0.54),y,1,1), Color("985448"))
+	draw_rect(Rect2(-13,16,27,2),Color("e9a658"))
 	draw_set_transform(Vector2.ZERO)
-	draw_rect(Rect2(-beam_size * 0.5, beam_size), Color("#674d48"))
-	draw_rect(Rect2(-half, -beam_size.y * 0.5, beam_size.x, 2), Color("#c7b897"))
-	for x in range(-int(half) + 3, int(half) - 2, 12):
-		draw_rect(Rect2(x, -2, 2, 5), Color("#769995"))
-	draw_rect(Rect2(-3, -3, 6, 6), Color("#294251"))
-	draw_rect(Rect2(-1, -1, 2, 2), Color("#8cdfcf"))
+	if not has_bark:
+		draw_rect(Rect2(-beam_size * 0.5, beam_size), Color("#674d48"))
+		draw_rect(Rect2(-half, -beam_size.y * 0.5, beam_size.x, 2), Color("#c7b897"))
+	for side in [-1,1]:
+		for x in [5,10,half-6,half-3]:
+			draw_rect(Rect2(side*x-1,-beam_size.y/2,2,beam_size.y), Color("813c33"))
+			draw_rect(Rect2(side*x-1,-3,1,5), Color("ffc47b"))
+	# 轮心与秤梁同轴，轮缘铆钉随着倾斜一起转动。
+	for y in range(-7,8):
+		var r := roundi(sqrt(49-y*y))
+		draw_rect(Rect2(-r,y,r*2+1,1),Color("f4b35e"))
+		if r > 1:
+			draw_rect(Rect2(1-r,y,r*2-1,1),Color("63273b"))
+		if r > 3:
+			draw_rect(Rect2(3-r,y,r*2-5,1),Color("a25b42"))
+	for i in 8:
+		var at := (Vector2.from_angle(i*PI/4.0)*5.0).round()
+		draw_rect(Rect2(at,Vector2.ONE),Color("ffdf99"))
+	draw_rect(Rect2(-2,-2,5,5),Color("241a30"))
+	draw_rect(Rect2(-1,-1,3,3),Color("86ffdc"))
