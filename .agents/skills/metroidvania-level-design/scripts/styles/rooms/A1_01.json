@@ -1,0 +1,12 @@
+{
+  "size": [32, 18],
+  "recipe": {
+    "temple_rects": [[11, 12, 10, 3], [27, 9, 5, 8], [13, 1, 7, 4]],
+    "mid_zones": [
+      {"theme": "rock", "rect": [7, 6, 6, 7]},
+      {"theme": "rock", "rect": [22, 4, 6, 9]},
+      {"theme": "balustrade", "rect": [10, 11, 16, 2]},
+      {"theme": "rib_window", "rect": [27, 8, 5, 5]}
+    ]
+  }
+}

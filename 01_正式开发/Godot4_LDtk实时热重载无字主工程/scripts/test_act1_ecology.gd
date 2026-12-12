@@ -17,6 +17,15 @@ func _step(frames: int) -> void:
 	for _i in frames:
 		await physics_frame
 
+func check_tide(grid: Node, layer_name: String) -> void:
+	var layer := grid.get_node_or_null(layer_name) as TileMapLayer
+	check(layer != null and layer.z_index == -2 and not layer.collision_enabled, layer_name + " 应在水帘后方且无碰撞")
+	if not layer: return
+	check(not grid.has_node("GastricRhythm"), "口腔独立播放，不启动胃部事件")
+	var source := layer.tile_set.get_source(0) as TileSetAtlasSource
+	check(source.get_tile_animation_frames_count(Vector2i.ZERO) == 64, "潮窗应播放完整的潮汐周期")
+	check(is_equal_approx(source.get_tile_animation_speed(Vector2i.ZERO), 12.5), "单帧应保持 80 毫秒")
+
 func _run() -> void:
 	var game := MAIN.instantiate()
 	game.source_path = ProjectSettings.globalize_path("res://").path_join(FORMAL_WORLD).simplify_path()
@@ -29,6 +38,7 @@ func _run() -> void:
 	# 1) 验证 A1_01 的光柱与西侧暗影暗道
 	check(game.rooms.has("A1_01"), "正式大世界应包含 A1_01")
 	game.enter("A1_01", "start")
+	check_tide(game.room.grid, "初潮鲸须")
 	await _step(6)
 	var beams: Array = game.room.by_kind.get("Sunbeam", [])
 	var pockets: Array = game.room.by_kind.get("DarkPocket", [])
@@ -63,6 +73,7 @@ func _run() -> void:
 
 	# 2) 验证 A1_02 轻薄单向骨台（碰撞厚 4px 且带 OneWayPlank 精灵）
 	game.enter("A1_02", "from_west")
+	check_tide(game.room.grid, "双汐梳窗")
 	await _step(6)
 	var planks := 0
 	for child in game.room.grid.get_children():
@@ -71,6 +82,8 @@ func _run() -> void:
 	check(planks >= 5, "A1_02 应生成轻薄单向骨台 OneWayPlank，实际=%d" % planks)
 
 	# 3) 当前水母在竖井。海胆在测试里单独加载，保留正式凝视房的布局。
+	game.enter("A1_06", "from_west")
+	check_tide(game.room.grid, "沉蓝归汐")
 	game.enter("A1_07", "from_north")
 	check(game.room.by_kind.get("ElectricJelly", []).size() >= 1, "A1_07 应含发光水母")
 	game.enter("A1_04", "from_north_w")

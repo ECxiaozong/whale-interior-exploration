@@ -99,6 +99,7 @@ def extract_anchors(doc: dict, tmj_path: Path) -> dict:
     """提取门洞、祭坛、闸门、脆岩与竖井位置，供 --auto 自动推导古神遗迹区与沉船木铁区。"""
     w, h = doc["width"], doc["height"]
     doors, shrines, mechs, thresholds = [], [], [], []
+    occupied = set()
     act = props_dict(doc).get("act")
     for lyr in doc.get("layers", []):
         if lyr.get("type") != "objectgroup":
@@ -111,6 +112,10 @@ def extract_anchors(doc: dict, tmj_path: Path) -> dict:
             kind = o.get("type") or o.get("class") or base.get("type") or base.get("class") or ""
             gx = max(0, min(w - 1, int((m.get("x", 0) + m.get("width", 16) * 0.5) // 16)))
             gy = max(0, min(h - 1, int((m.get("y", 0) + (-0.5 if m.get("gid") else 0.5) * m.get("height", 16)) // 16)))
+            # Tile objects are anchored at the bottom. Keep corner overlays
+            # away from pickups, mechanisms and hazard silhouettes.
+            if lyr["name"] == "机关与实体" and m.get("gid"):
+                occupied.add((gx, gy))
             if kind in ("ExitDoor", "出口"):
                 target = (props_dict(base) | props_dict(o)).get("target_room", "")
                 if target.startswith(("A1_", "A2_", "A3_")) and int(target[1]) != act:
@@ -120,7 +125,7 @@ def extract_anchors(doc: dict, tmj_path: Path) -> dict:
                 shrines.append((gx, gy))
             elif kind in ("Gate", "闸门", "KeyDoor", "钥匙锁门", "HeavyAnchor", "重锚", "Crate", "骨箱"):
                 mechs.append((gx, gy))
-    return {"thresholds": thresholds, "doors": doors, "shrines": shrines, "mechs": mechs}
+    return {"occupied": occupied, "thresholds": thresholds, "doors": doors, "shrines": shrines, "mechs": mechs}
 
 
 def in_rects(x: int, y: int, rects: list) -> bool:
@@ -489,19 +494,19 @@ def _generate(doc: dict, tmj_path: Path, recipe: dict | None) -> dict:
 
     # 3. 前景修饰 (z=1)：严格校验邻格实心墙支撑，自动装上 45° 洞角斜切块、石拱角与贴墙跳台斜撑
     trim = [0] * (w * h)
-    door_keepout = set()
+    trim_keepout = set(anchors["occupied"])
     for dx, dy, dw, dh in anchors["doors"]:
         for ky in range(max(0, dy - 2), min(h, dy + dh + 2)):
             for kx in range(max(0, dx - 2), min(w, dx + dw + 2)):
-                door_keepout.add((kx, ky))
+                trim_keepout.add((kx, ky))
 
     def set_trim(x: int, y: int, gx: int, gy: int):
-        if 0 <= x < w and 0 <= y < h and phys[y * w + x] == 0 and (x, y) not in door_keepout:
+        if 0 <= x < w and 0 <= y < h and phys[y * w + x] == 0 and (x, y) not in trim_keepout:
             trim[y * w + x] = agid(gx, gy)
 
     for y in range(1, h - 1):
         for x in range(1, w - 1):
-            if phys[y * w + x] != 0 or (x, y) in door_keepout:
+            if phys[y * w + x] != 0 or (x, y) in trim_keepout:
                 continue
             if is_solid(x, y - 1):
                 stone = in_rects(x, y, temple_rects)

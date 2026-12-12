@@ -9,10 +9,10 @@ function save(file, doc) {
   fs.writeFileSync(file, JSON.stringify(doc) + "\n");
 }
 const prop = (name, type, value) => ({ name, type, value });
-function bake(scene, file, layers) {
+function bake(scene, file, layers, paintScene = render, directory = artwork) {
   const doc = JSON.parse(fs.readFileSync(file)),
     dst = path.dirname(file);
-  if (doc.width !== 32 || doc.height !== 18 || doc.tilewidth !== 16 || doc.tileheight !== 16)
+  if ((paintScene === render && (doc.width !== 32 || doc.height !== 18)) || doc.tilewidth !== 16 || doc.tileheight !== 16)
     throw Error("样房尺寸不匹配");
   const names = new Set(layers.map((l) => l[1]));
   const bindings = new Map(doc.tilesets.map(ref => [path.basename(ref.source), ref.firstgid]));
@@ -20,9 +20,9 @@ function bake(scene, file, layers) {
   doc.layers = doc.layers.filter((l) => !original.includes(l));
   doc.tilesets = doc.tilesets.filter((t) => !layers.some((l) => path.basename(t.source) === l[1] + ".scenery.tsj"));
   // The ordinary backing remains available when editing the physical blockout.
-  if (scene !== "vestibule") doc.layers.find((l) => l.name === "中景背景墙").visible = false;
+  if (paintScene === render && scene !== "vestibule") doc.layers.find((l) => l.name === "中景背景墙").visible = false;
   const snaps = [];
-  for (let t = 0; t < frames; t++) snaps.push(render(doc, (t * Math.PI * 2) / frames, scene));
+  for (let t = 0; t < frames; t++) snaps.push(paintScene(doc, (t * Math.PI * 2) / frames, scene));
   let offset = Math.max(
     ...doc.tilesets.map((e) => e.firstgid + JSON.parse(fs.readFileSync(path.resolve(dst, e.source))).tilecount),
   );
@@ -31,16 +31,16 @@ function bake(scene, file, layers) {
     // the membrane sheet or an existing animation when regenerating a layer.
     const atlasName = name + ".scenery.tsj";
     offset = bindings.get(atlasName) ?? offset;
-    const cells = Array(576).fill(null),
+    const cells = Array(doc.width * doc.height).fill(null),
       animated = [],
       fixed = [];
-    for (let i = 0; i < 576; i++) {
-      const sx = (i % 32) * 16,
-        sy = Math.floor(i / 32) * 16;
+    for (let i = 0; i < cells.length; i++) {
+      const sx = (i % doc.width) * 16,
+        sy = Math.floor(i / doc.width) * 16;
       let track = snaps.map((frame) => {
         const tile = new Uint32Array(256);
         for (let y = 0; y < 16; y++)
-          tile.set(frame[key].subarray((y + sy) * 512 + sx, (y + sy) * 512 + sx + 16), y * 16);
+          tile.set(frame[key].subarray((y + sy) * doc.width * 16 + sx, (y + sy) * doc.width * 16 + sx + 16), y * 16);
         return tile;
       });
       if (!track.some((tile) => tile.some(Boolean))) continue;
@@ -74,8 +74,8 @@ function bake(scene, file, layers) {
     const next = Math.min(...Array.from(bindings.values()).filter(first => first > offset));
     if (offset + columns*rows > next) throw Error(name + " 扩容后与下一图集重叠，请同步迁移两套世界的图块引用");
     console.log(name, animated.length, "moving", fixed.length, "fixed", columns * 16, rows * 16);
-    png(path.join(artwork, name + ".png"), columns * 16, rows * 16, pixels);
-    save(path.join(artwork, name + ".scenery.tsj"), {
+    png(path.join(directory, name + ".png"), columns * 16, rows * 16, pixels);
+    save(path.join(directory, name + ".scenery.tsj"), {
       type: "tileset",
       name,
       image: name + ".png",
@@ -89,7 +89,7 @@ function bake(scene, file, layers) {
       margin: 0,
       tiles,
     });
-    doc.tilesets.push({ source: "../../tilesets/胃潮/" + name + ".scenery.tsj", firstgid: offset });
+    doc.tilesets.push({ source: path.relative(dst, path.join(directory, atlasName)).split(path.sep).join("/"), firstgid: offset });
     offset += columns * rows;
     doc.layers.splice(
       doc.layers.findIndex((l) => l.name === "机关与实体"),
@@ -99,8 +99,8 @@ function bake(scene, file, layers) {
         type: "tilelayer",
         class: "Scenery",
         name,
-        width: 32,
-        height: 18,
+        width: doc.width,
+        height: doc.height,
         x: 0,
         y: 0,
         visible: true,
@@ -112,8 +112,11 @@ function bake(scene, file, layers) {
     );
   }
   doc.tilesets.sort((a,b)=>a.firstgid-b.firstgid);
-  fs.writeFileSync(file, JSON.stringify(doc, null, file.startsWith(dstDir) ? 1 : 2) + "\n");
+  fs.writeFileSync(file, JSON.stringify(doc, null, file.startsWith(dstDir) || paintScene !== render ? 1 : 2) + "\n");
 }
+module.exports = { bake };
+if (require.main !== module) return;
+
 const formal = path.resolve(dstDir, "../../正式关卡/02_第二幕_胃袋");
 if (process.argv.includes("--rims")) {
   bake("seal", path.join(formal,"A2_FOLD.tmj"), [["roots","幽门环肌",5,1.28]]);

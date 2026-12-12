@@ -36,6 +36,21 @@ static func mount(grid, data: Dictionary, hero) -> void:
 		source.texture_region_size = Vector2i(16,16)
 		if animator: animator.register_track(target,atlas,layer)
 		var index = tiles.add_source(source)
+		# Independent scenery uses the synchronized Tiled frames. Only tagged
+		# muscle/rig layers are sequenced by the interactive gastric clock.
+		if not animator:
+			for track in atlas.get("tiles", []):
+				var frames: Array = track.get("animation", [])
+				if frames.is_empty(): continue
+				var first := int(track.id)
+				var columns := int(atlas.columns)
+				var start := Vector2i(first % columns, first / columns)
+				if start.x + frames.size() > columns or first + frames.size() > int(atlas.tilecount):
+					continue
+				source.create_tile(start)
+				source.set_tile_animation_columns(start, frames.size())
+				source.set_tile_animation_frames_count(start, frames.size())
+				source.set_tile_animation_speed(start, 1000.0 / maxf(1.0, frames[0].duration))
 		for i in layer.data.size():
 			var gid := int(layer.data[i])
 			var id := (gid & 0x0fffffff) - int(binding.first)
