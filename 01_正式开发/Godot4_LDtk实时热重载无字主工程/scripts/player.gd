@@ -1104,7 +1104,7 @@ func _change_health(value: int, cause: String) -> void:
 	var before := half_hearts
 	_set_health(value)
 	var data := {"cause":cause, "before":before, "after":half_hearts, "limit":health_limit}
-	if cause in ["head","spike","acid","crush"]:
+	if cause in ["head","spike","acid","crush","mirror_axis"]:
 		observed.emit("player_damage", data)
 	observed.emit("health_change", data)
 

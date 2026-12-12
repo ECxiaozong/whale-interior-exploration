@@ -384,12 +384,37 @@ func test_line() -> void:
 	await ticks(1)
 	check(box.position.y > AXIS and box.get_meta("gravity_sign") == -1.0,
 		"crate continues into lower side, where gravity points up")
-	# Cross the axis while airborne to exercise the main death path.
+	# Cross the axis while airborne: lose 1 full heart (2 half-hearts) and return to last_safe;
+	# puffer inflation does not reduce damage; lethal hit respawns at the checkpoint.
+	hero._set_health(hero.health_limit)
+	hero._invulnerable = 0.0
+	hero._respawn_at(Vector2(312, 176))
+	await ticks(6)
+	var saved_safe: Vector2 = hero.last_safe
+	check(saved_safe.distance_to(Vector2(312, 176)) < 1.0, "safe floor recorded before red-line hit")
+	hero._respawn_at(Vector2(180, 153))
+	hero.velocity.y = -320.0
+	await ticks(4)
+	check(not game.death_pending and hero.half_hearts == hero.health_limit - 2 and hero.gravity_sign == -1.0
+		and hero.position.distance_to(saved_safe) < 1.0,
+		"non-lethal red-line crossing must deal 1 full heart and return to last_safe")
+	hero._set_health(hero.health_limit)
+	hero._invulnerable = 0.0
+	hero.puffer_unlocked = true
+	hero._respawn_at(Vector2(180, 146))
+	hero._set_size(true)
+	hero.velocity.y = -320.0
+	await ticks(12)
+	check(not game.death_pending and hero.half_hearts == hero.health_limit - 2 and not hero.inflated
+		and hero.gravity_sign == -1.0 and hero.position.distance_to(saved_safe) < 1.0,
+		"inflated puffer must also take 1 full heart from red-line crossing and return to last_safe")
+	hero._invulnerable = 0.0
 	hero._respawn_at(Vector2(180, 153))
 	hero.velocity.y = -320.0
 	await ticks(12)
 	check(not game.death_pending and hero.half_hearts == hero.health_limit and hero.gravity_sign == 1.0
-		and hero.position.distance_to(hero.room_spawn) < 1.0, "airborne red-line crossing must kill and respawn")
+		and hero.position.distance_to(hero.room_spawn) < 1.0,
+		"lethal red-line crossing must kill and respawn at checkpoint")
 
 func test_rules_and_octopus() -> void:
 	mirror = game.room.brain_mirror

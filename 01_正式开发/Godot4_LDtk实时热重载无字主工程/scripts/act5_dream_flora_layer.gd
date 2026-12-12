@@ -1,5 +1,5 @@
 extends Node2D
-## 月白花与血棘共享摇曳，微尘沿各自重力显露桥面。
+## 上下半区月白花与血棘独立自然分布，微尘沿各自重力显露桥面。
 
 var preview_time := -1.0
 var _hero: Node2D
@@ -223,7 +223,7 @@ func configure(
 	material = unshaded
 
 	var exclusions := blocked_rects + water_rects
-	var bough_anchors: Array[Vector2] = []
+	var bough_anchors := {false: [] as Array[Vector2], true: [] as Array[Vector2]}
 	for y in h:
 		for x in w:
 			if _cell(w, h, raw, x, y) != 0:
@@ -233,19 +233,29 @@ func configure(
 			var lower := _mirror_y > 0.0 and cell.position.y >= _mirror_y
 			if lower or _mirror_y <= 0.0 or cell.end.y <= _mirror_y:
 				_spawn_cells[-1.0 if lower else 1.0].append(corner)
-			if lower or (_mirror_y > 0.0 and cell.end.y > _mirror_y):
+			if _mirror_y > 0.0 and not lower and cell.end.y > _mirror_y:
 				continue
-			var floor_flower := y + 1 < h and _cell(w, h, raw, x, y + 1) == 1
-			var ceiling := y > 0 and _cell(w, h, raw, x, y - 1) == 1
+			# 上半区重力向下(+y): 地面在 y+1, 天花板在 y-1;
+			# 下半区重力向上(-y): 脚下地面在 y-1, 头顶天花板在 y+1.
+			var floor_y := y - 1 if lower else y + 1
+			var ceil_y := y + 1 if lower else y - 1
+			var floor_flower := floor_y >= 0 and floor_y < h and _cell(w, h, raw, x, floor_y) == 1
+			var ceiling := ceil_y >= 0 and ceil_y < h and _cell(w, h, raw, x, ceil_y) == 1
 			if not floor_flower and not ceiling:
 				continue
-			var hv := absi(x * 73856093 ^ y * 19349663 ^ (w * 83492791))
+			# 上下半区使用独立盐值，避免在对称地形上出现轴对称排布
+			var side_salt := 50331653 if lower else 12582917
+			var hv := absi((x * 73856093) ^ (y * 19349663) ^ (w * 83492791) ^ side_salt)
 			if hv % 7 > (1 if floor_flower else 0):
 				continue
-			var anchor := corner + Vector2(8, 16 if floor_flower else 0)
+			var anchor_y := corner.y + (0.0 if (floor_flower == lower) else 16.0)
+			if _mirror_y > 0.0 and is_equal_approx(anchor_y, _mirror_y):
+				continue
+			var anchor := Vector2(corner.x + 8.0, anchor_y)
 			var footprint := cell
 			if not floor_flower and not _snow_mode:
-				if bough_anchors.size() >= 4 or bough_anchors.any(func(p): return absf(p.x - corner.x) < 72.0):
+				var side_boughs: Array[Vector2] = bough_anchors[lower]
+				if side_boughs.size() >= 4 or side_boughs.any(func(p): return absf(p.x - corner.x) < 72.0):
 					continue
 				footprint.size.x = 32
 				anchor.x = corner.x
@@ -253,28 +263,15 @@ func configure(
 					continue
 			if _excluded(footprint, exclusions):
 				continue
-			if _mirror_y > 0.0:
-				var ym := roundi(2.0 * ((_mirror_y - offset.y) / 16.0) - y - 1.0)
-				if not is_equal_approx(offset.y + ym * 16.0, 2.0 * _mirror_y - cell.end.y):
-					continue
-				var support := ym + (-1 if floor_flower else 1)
-				if support < 0 or support >= h or _cell(w, h, raw, x, ym) != 0 or _cell(w, h, raw, x, support) != 1:
-					continue
-				if footprint.size.x > 16 and _cell(w, h, raw, x + 1, ym) != 0:
-					continue
-				footprint.position.y = 2.0 * _mirror_y - footprint.end.y
-				if is_equal_approx(anchor.y, _mirror_y) or _excluded(footprint, exclusions):
-					continue
-			if not floor_flower and not _snow_mode:
-				bough_anchors.append(anchor)
-			var pair_id := _lilies.size()
-			for inv in ([false, true] if _mirror_y > 0.0 else [false]):
-				var pos := Vector2(anchor.x, 2.0 * _mirror_y - anchor.y if inv else anchor.y)
-				if floor_flower:
-					_lilies.append({"pos": pos, "ghost": not inv, "inv": inv, "tall": hv % 3 != 0,
-						"phase": float(hv % 628) * 0.01, "lean": 0.0, "vel": 0.0, "pair_id": pair_id})
-				else:
-					_boughs.append({"pos": pos, "inv": inv, "prism": _snow_mode})
+			if floor_flower:
+				_lilies.append({
+					"pos": anchor, "ghost": not lower, "inv": lower, "tall": hv % 3 != 0,
+					"phase": float(hv % 628) * 0.01, "lean": 0.0, "vel": 0.0,
+				})
+			else:
+				if not _snow_mode:
+					(bough_anchors[lower] as Array[Vector2]).append(anchor)
+				_boughs.append({"pos": anchor, "inv": lower, "prism": _snow_mode})
 
 	for i in (24 if _snow_mode else 20):
 		var pt := {"side": -1.0 if _mirror_y > 0.0 and i % 2 else 1.0}
@@ -293,17 +290,12 @@ func disturb(world_pos: Vector2, radius := 46.0, impulse := 64.0) -> void:
 		var d: float = l.pos.distance_to(world_pos)
 		if d < radius:
 			var dir := signf(float(l.pos.x) - world_pos.x)
-			_lilies[l.pair_id].vel += (dir if dir != 0.0 else 1.0) * impulse * 0.035 * (1.0 - d / radius)
+			l.vel = float(l.vel) + (dir if dir != 0.0 else 1.0) * impulse * 0.035 * (1.0 - d / radius)
 
 func _update_flowers(dt: float) -> void:
 	for l in _lilies:
-		var primary := _lilies[int(l.pair_id)]
 		if is_instance_valid(_hero) and "velocity" in _hero and l.pos.distance_to(_hero.position) < 16.0:
-			primary.vel += clampf(_hero.velocity.x * 0.018, -2.2, 2.2)
-	for l in _lilies:
-		if l.inv:
-			l.lean = _lilies[l.pair_id].lean
-			continue
+			l.vel = float(l.vel) + clampf(_hero.velocity.x * 0.018, -2.2, 2.2)
 		var target := sin(_time * 1.4 + float(l.phase)) * 0.10
 		l.vel = (float(l.vel) + (target - float(l.lean)) * 18.0 * dt) * exp(-5.0 * dt)
 		l.lean = clampf(float(l.lean) + float(l.vel) * dt * 8.0, -0.45, 0.45)

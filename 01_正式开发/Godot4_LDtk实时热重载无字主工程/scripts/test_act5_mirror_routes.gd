@@ -76,9 +76,15 @@ func checkpoint_route() -> void:
 	Input.action_press(&"wr_right")
 	await ticks(20)
 	Input.action_release(&"wr_right")
+	await ticks(140)
+	check(deaths == 0 and hero.half_hearts == hero.health_limit - 2 and hero.is_on_floor() and hero.gravity_sign < 0,
+		"首次触碰裸露红线扣1整心并回安全点")
+	Input.action_press(&"wr_right")
+	await ticks(10)
+	Input.action_release(&"wr_right")
 	await ticks(150)
 	check(deaths == 1 and hero.is_on_floor() and hero.gravity_sign < 0 and hero.position.distance_to(safe) < 1,
-		"裸露红线应致死一次，重生后保持站稳")
+		"再次触碰裸露红线致死一次，重生后保持站稳")
 	await walk(7.5, 1)
 	await flip()
 	await walk(4.5)

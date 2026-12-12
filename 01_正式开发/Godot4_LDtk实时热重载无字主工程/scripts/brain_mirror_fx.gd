@@ -375,8 +375,7 @@ func hit_axis(previous_y: float) -> bool:
 		or (hull.position.y + dy > axis_y and hull.end.y < axis_y))
 	if not touching and not crossed:
 		return false
-	player._change_health(0, "mirror_axis")
-	player._die()
+	player._hurt(2, "mirror_axis")
 	return true
 
 func bridge_overlaps(hull: Rect2, feet_y: float) -> bool:

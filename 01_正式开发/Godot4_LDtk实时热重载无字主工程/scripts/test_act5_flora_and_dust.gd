@@ -31,23 +31,32 @@ func check_flora(room, hero) -> void:
 	flora._rng.seed = 31337
 	flora.configure(32, 16, raw, Vector2(0, 16), {}, hero, blocked, water, room)
 	for plants in [flora._lilies, flora._boughs]:
-		if not check(plants.size() >= 2 and plants.size() % 2 == 0, "paired surface anchors"):
+		var uppers: Array = plants.filter(func(p): return not p.inv)
+		var lowers: Array = plants.filter(func(p): return p.inv)
+		if not check(not uppers.is_empty() and not lowers.is_empty(), "both sides grow flora independently"):
 			continue
-		for i in range(0, plants.size(), 2):
-			var upper: Dictionary = plants[i]
-			var lower: Dictionary = plants[i + 1]
-			check(not upper.inv and lower.inv and upper.pos.y < 144, "paired orientations")
-			check(lower.pos == Vector2(upper.pos.x, 288 - upper.pos.y), "pixel-exact reflection")
-			if upper.has("ghost"):
-				check(upper.ghost and not lower.ghost and upper.pair_id == lower.pair_id, "flower themes and link")
-				if upper.pos.y == 96:
-					check(upper.pos.x >= 128, "both lower exclusion regions respected")
-					check(int(upper.pos.x / 16) not in [15, 19], "missing support or occupied target rejects pair")
-				flora.disturb(lower.pos)
-				flora._update_flowers(0.05)
-				check(absf(upper.lean) > 0.01 and upper.lean == lower.lean, "lower impulse drives both flowers")
+		var upper_xs: Array = uppers.map(func(p): return int(roundf(p.pos.x)))
+		var lower_xs: Array = lowers.map(func(p): return int(roundf(p.pos.x)))
+		check(upper_xs != lower_xs, "upper and lower flora are not mirror-symmetric copies")
+		for u in uppers:
+			check(u.pos.y < 144.0, "upper flora stays above mirror line")
+			if u.has("ghost"):
+				check(u.ghost, "upper flower is moon white")
 			else:
-				check(upper.pos.y in [32.0, 112.0], "branches hang from ceiling")
+				check(u.pos.y in [32.0, 112.0], "upper branches hang from ceiling")
+		for l in lowers:
+			check(l.pos.y > 144.0, "lower flora stays below mirror line")
+			if l.has("ghost"):
+				check(not l.ghost, "lower flower is crimson")
+				if l.pos.y == 192.0:
+					check(l.pos.x >= 128.0, "lower exclusion regions respected")
+					check(int(l.pos.x / 16.0) not in [15, 19], "missing support or occupied cell skipped")
+			else:
+				check(l.pos.y in [176.0, 256.0], "lower branches grow up from bottom surface")
+	var sample_lower: Dictionary = flora._lilies.filter(func(p): return p.inv)[0]
+	flora.disturb(sample_lower.pos)
+	flora._update_flowers(0.05)
+	check(absf(float(sample_lower.lean)) > 0.01, "disturbing lower flower sways it independently")
 	var count := flora._petals.size()
 	check(count >= 2 and flora._petals[0].pos.x != flora._petals[1].pos.x, "independent dust starts")
 	for pt in flora._petals:
