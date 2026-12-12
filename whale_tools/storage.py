@@ -85,12 +85,39 @@ def replace(path, content):
             temp.unlink(missing_ok=True)
 
 
-def save_all(*docs, dry_run=False, detail=False):
+def verify_polish(doc):
+    """前两幕只允许视觉精装，逐格比较物理材质并保留所有对象、属性和流体。"""
+    from .tiles import Tiles, WALL
+    if doc.raw is None or doc.path.suffix != ".tmj":
+        raise ValueError("精修只允许已有地图")
+    old = json.loads(doc.raw)
+
+    def gameplay(data):
+        result = {k:v for k,v in data.items() if k not in ("layers", "tilesets", "nextlayerid")}
+        result["layers"] = [l for l in data["layers"] if l["name"] not in ("中景背景墙", "前景修饰", WALL)]
+        tiles = Tiles(doc.path, data)
+        result["grid"] = tiles.grid
+        result["wall"] = {k:v for k,v in tiles.layers[WALL].items() if k not in ("tintcolor", "data")}
+        for layer in data["layers"]:
+            if layer["name"] in ("中景背景墙", "前景修饰") and layer["type"] != "tilelayer":
+                raise ValueError("精修只可替换装饰瓦片层")
+        result["tilesets"] = [t for t in data["tilesets"] if Path(t["source"]).stem != "鲸腔建筑与中景"]
+        return result
+    if gameplay(old) != gameplay(doc.data):
+        raise ValueError("精装必须保留玩法、地形碰撞、流体与原有机关")
+
+
+def save_all(*docs, dry_run=False, detail=False, polish=False):
     pending = {}
     changes = []
     for doc in docs:
-        if doc.path.stem.startswith(("A1_", "A2_", "FA_")):
-            raise ValueError(f"{doc.path.stem} 不在第 3–6 幕，仅可读取")
+        if doc.path.stem.startswith("FA_"):
+            raise ValueError("鲸背隐藏区仅可读取")
+        if doc.path.stem.startswith(("A1_", "A2_")):
+            if not polish:
+                raise ValueError("前两幕只允许显式视觉精修，请用 room dress --polish")
+            if doc.changes():
+                verify_polish(doc)
         doc.check_version()
         diff = doc.changes()
         if diff:

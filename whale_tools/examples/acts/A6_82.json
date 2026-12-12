@@ -1,0 +1,19 @@
+{
+  "create": {"size": [32, 18]},
+  "steps": [
+    {"op": "carve", "rect": [3, 3, 6, 10]},
+    {"op": "carve", "rect": [7, 9, 9, 4]},
+    {"op": "carve", "rect": [11, 3, 12, 3]},
+    {"op": "carve", "rect": [19, 6, 3, 4]},
+    {"op": "carve", "rect": [15, 9, 7, 4]},
+    {"op": "carve", "rect": [23, 3, 6, 3]},
+    {"op": "carve", "rect": [25, 6, 3, 9]},
+    {"op": "carve", "rect": [18, 11, 10, 4]},
+    {"op": "carve", "rect": [8, 4, 3, 2]},
+    {"op": "water", "fluid": "water", "rect": [24, 13, 4, 2]},
+    {"op": "add", "kind": "Spawn", "at": [4, 6], "fields": {"spawn_id": "start"}},
+    {"op": "add", "kind": "Orange", "at": [21, 14]},
+    {"op": "add", "kind": "Spawn", "at": [27, 5], "fields": {"spawn_id": "east"}}
+  ],
+  "register": [2520, 2300]
+}

@@ -57,6 +57,7 @@ def parser():
             p.add_argument("ids", nargs="+")
             p.add_argument("--write", action="store_true", help="明确写入正式区")
             p.add_argument("--diff", action="store_true")
+            p.add_argument("--polish", action="store_true", help="仅合入前两幕已注册房间的视觉调整")
     command(designs, "init", "创建可编辑的 .intent.json", write=True)
     command(designs, "set", "从文件导入并校验意图", write=True).add_argument("file", type=Path)
     command(designs, "show", "读取设计意图")
@@ -71,6 +72,8 @@ def parser():
     p.add_argument("--ability", default="base")
     p.add_argument("--spawn")
     p.add_argument("--target", help="机关 ID 或 x,y，给定时预期不可达")
+    command(worlds, "audit", "筛查各幕风格偏差、空房、连续过道和重复布局", False).add_argument("--act", type=int, choices=range(1, 7))
+    command(rooms, "style", "检查本幕材质与景深，列出样板间").add_argument("--strict", action="store_true")
     command(worlds, "regressions", "比较设计问题和缺图块引用基线", False)
     command(rooms, "examples", "只读设计案例与路线断言", False)
     command(rooms, "list", "列出房间和世界位置", False).add_argument("--act", type=int)
@@ -111,6 +114,7 @@ def parser():
     p.add_argument("--whitebox", action="store_true")
     p.add_argument("--strict", action="store_true", help="默认启用 strict + hard")
     p = command(rooms, "dress", "整房重铺视觉层，草图房先确认白模", write=True)
+    p.add_argument("--polish", action="store_true", help="前两幕已认领房间仅更新视觉，保留碰撞与全部机关")
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--auto", action="store_true")
     mode.add_argument("--recipe", type=Path)
@@ -175,7 +179,7 @@ def execute(a):
         if a.sandbox:
             raise ValueError("沙盒管理命令不能嵌套 --sandbox")
         if cmd == "apply":
-            return sandbox.apply(a.name, a.ids, a.write, a.diff)
+            return sandbox.apply(a.name, a.ids, a.write, a.diff, polish=a.polish)
         return sandbox.create(a.name) if cmd == "create" else sandbox.status(a.name)
     if a.group == "intent":
         room = Room(a.rid)
@@ -194,6 +198,9 @@ def execute(a):
             return result
         return intent.save(room, getattr(a, "file", None), **opts)
     if a.group == "world":
+        if cmd == "audit":
+            from .style import audit
+            return audit(a.act)
         if cmd == "regressions":
             return regression.compare()
         if cmd == "check":
@@ -221,6 +228,12 @@ def execute(a):
         return Room.create(a.rid, a.size, a.fill, a.camera).save(**opts)
     r = Room(a.rid)
     extra = {}
+    if cmd == "style":
+        from .style import style
+        result = style(r)
+        if a.strict:
+            result["passed"] = not result["issues"]
+        return result
     if cmd == "reachability":
         return reach.analyze(r, a.ability, a.spawn, a.target, a.out)
     if cmd == "cheese":
@@ -265,7 +278,7 @@ def execute(a):
         r.update(a.oid, at=a.at, size=a.size, **fields(a))
     elif cmd == "remove":
         r.remove(a.oid)
-    return r.save(**opts) | extra
+    return r.save(**opts, polish=cmd == "dress" and a.polish) | extra
 
 
 def main(argv=None):

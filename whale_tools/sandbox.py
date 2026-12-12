@@ -79,7 +79,7 @@ def status(name):
                 conflicts=[k for k in changed if live.get(k) not in (base.get(k), now.get(k))])
 
 
-def apply(name, ids, write=False, detail=False):
+def apply(name, ids, write=False, detail=False, *, polish=False):
     """用当前正式区合成候选世界，避免把沙盒中无关的地图和共享文件一同覆盖。"""
     from .checks import check, check_world
     from .intent import issues as intent_issues
@@ -101,8 +101,11 @@ def apply(name, ids, write=False, detail=False):
     for rid in ids:
         target = storage.room_path(rid)
         rel = target.relative_to(live).as_posix()
-        if not rid.startswith(("A3_", "A4_", "A5_", "A6_")):
-            raise ValueError(f"{rid} 不在第 3–6 幕，仅可读取")
+        if polish:
+            if not rid.startswith(("A1_", "A2_")) or rel not in registered:
+                raise ValueError("--polish 限前两幕已注册房间")
+        elif not rid.startswith(("A3_", "A4_", "A5_", "A6_")):
+            raise ValueError(f"{rid} 只可显式合入视觉精修")
         if rel not in drafts or not (root / rel).is_file():
             raise ValueError(f"{rid} 需要先在沙盒中注册")
         if rel in registered and registered[rel] != drafts[rel]:
@@ -125,6 +128,8 @@ def apply(name, ids, write=False, detail=False):
             if (hashlib.sha256(doc.raw).hexdigest() if doc.raw is not None else None) != base.get(key):
                 raise ValueError(f"正式区 {key} 已变化，拒绝覆盖")
             doc.data = draft
+            if polish:
+                storage.verify_polish(doc)
             docs.append(doc)
     with tempfile.TemporaryDirectory(prefix="whale-check-") as temp:
         stage = Path(temp) / TILED.name
@@ -146,4 +151,4 @@ def apply(name, ids, write=False, detail=False):
                         raise ValueError(f"{rid} 严格验收未通过 {issues}")
         finally:
             storage.FORMAL = live
-    return storage.save_all(*docs, world, dry_run=not write, detail=detail)
+    return storage.save_all(*docs, world, dry_run=not write, detail=detail, polish=polish)

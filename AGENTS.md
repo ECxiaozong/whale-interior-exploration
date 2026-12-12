@@ -21,9 +21,9 @@
 
 Agent 施工优先使用根目录 [Whale CLI 和 Python API](whale_tools/README.md)。先运行 `python3 whale.py room inspect <房号> --ascii --json` 读取旧房，批量搭建用 `from whale import Room`。写入前可用 `--dry-run --diff` 核对范围。批量试搭优先使用[独立沙盒与实走轨迹](whale_tools/analysis.md)。先读 `room inspect` 中的 intent，按入口运行 `room reachability` 和 `room cheese`，静态候选须用 Godot 回放核实。工具不代替下方的设计、白模确认、看图与实走验收。
 
-施工 Agent 负责维护核心谜题的设计意图。用 `room build` 的 `intent` 或 `Room.save(intent=...)` 随房间更新，依据用户要求、Tiled 备注与实走证据，缺少证据时保留草稿。沙盒改图后看 `room diff` 和 `room impact`。没有专用脚本时可用 `room solve` 探路，`unknown` 不能证明封路。冻结房无需补档。
+施工 Agent 负责维护核心谜题的设计意图。用 `room build` 的 `intent` 或 `Room.save(intent=...)` 随房间更新，依据用户要求、Tiled 备注与实走证据，缺少证据时保留草稿。沙盒改图后看 `room diff` 和 `room impact`。没有专用脚本时可用 `room solve` 探路，`unknown` 不能证明封路。无改动的旧房无需补档。按[分幕样板与验收说明](whale_tools/styles.md)选材。先用 `room style` 与 `world audit` 筛查，再用 `room dress --auto` 读取专用或分幕配方，前两幕纯视觉精修另加 `--polish`。
 
-**当前开发范围**：第一、二幕已冻结，后续择机精简。当前关卡开发集中在第 3–6 幕，每幕打磨 5–8 屏精品关卡。[现行有效文档与历史蓝图索引](04_策划文档与会议纪要/00_现行有效文档与历史蓝图索引.md)
+**当前开发范围**：第一、二幕保留剧情、核心机制和主线连接，开放认领后的美术统一、空间精修与低价值房间重构。改结构须核对存档、回程和相关实走。当前关卡开发集中在第 3–6 幕，每幕打磨 5–8 屏精品关卡。[现行有效文档与历史蓝图索引](04_策划文档与会议纪要/00_现行有效文档与历史蓝图索引.md)
 
 规划大世界回环、授能流程、无字解谜、场景造景或评审关卡质量时，**必先读取关卡设计技能** [metroidvania-level-design](.agents/skills/metroidvania-level-design/SKILL.md)，按五步执行流完成锁钥前瞻、三段式顿悟卡与反偷鸡证明后再刷瓦片。选墙材、搭机关、放装饰或设计技能锁时，先查[搭图工具箱说明书](01_正式开发/Tiled_鲸魂曲大世界关卡工程/搭图工具箱/00_机关与灯光说明书.md)，按图集属性选图块，用实机输入验证预期动作与绕行路线。
 

@@ -150,6 +150,25 @@ def act5_mirror_moon_recipe(w: int, h: int, phys: list[int], anchors: dict, mirr
     return {"temple_rects": temple_rects, "wood_rects": lacquer_rects, "mid_zones": mid_zones}
 
 
+# 同一份配置供独立工具、Whale CLI 和风格审查使用。保留人工配方优先级。
+STYLE_ROOT = Path(__file__).resolve().with_name("styles")
+ACTS = json.loads((STYLE_ROOT / "acts.json").read_text(encoding="utf-8"))
+
+
+def room_recipe(doc, path, phys, anchors):
+    meta = props_dict(doc)
+    if meta.get("visual_theme") == "frutiger_aero":
+        raise ValueError("鲸背隐藏区使用独立造景，不能套用六幕自动配方")
+    rid = str(meta.get("id", ""))
+    override = STYLE_ROOT / "rooms" / (rid + ".json")
+    if rid == path.stem and override.is_file():
+        design = json.loads(override.read_text(encoding="utf-8"))
+        if design["size"] != [doc["width"], doc["height"]]:
+            raise ValueError(f"{rid} 已改变尺寸，请先复核专用配方")
+        return design["recipe"]
+    return auto_recipe(doc["width"], doc["height"], phys, anchors, int(meta.get("act", 1)), int(meta.get("mirror_y", -1)))
+
+
 def auto_recipe(w: int, h: int, phys: list[int], anchors: dict, act: int = 1, mirror_y: int = -1) -> dict:
     """当未传 recipe.json 时，按幕次与房内锚点自动规划分幕多材质与中景叙事区。"""
     if act == 5:
@@ -171,11 +190,15 @@ def auto_recipe(w: int, h: int, phys: list[int], anchors: dict, act: int = 1, mi
             bx, by = idx % w, idx // w
             wood_rects.append([max(0, bx - 3), max(0, by - 1), 5, 3])
             mid_zones.append({"rect": [max(1, bx - 2), max(1, by - 2), 6, 6], "theme": "shipwreck"})
-    if not temple_rects:
-        temple_rects.append([w - 11, max(0, h - 7), 11, 5])
-    # 中央主腔加有机粗岩 + 镂空鲸肋骨大窗 + 地面半高古砖残垣
-    mid_zones.append({"rect": [w // 4, 2, w // 2, h // 2], "theme": "rib_window"})
-    mid_zones.append({"rect": [w // 4, max(3, h - 7), w // 2, 4], "theme": "balustrade"})
+    # 以每个 32×18 视野为单位排布。门、祭坛和可碎墙仍以实际位置为准。
+    profile = ACTS[str(act)]
+    for x in range(0, w, 32):
+        for y in range(0, h, 18):
+            for name, target in (("stone", temple_rects), ("wood", wood_rects)):
+                for left, top, width, height in profile[name]:
+                    target.append([x + left, y + top, width, height])
+            for theme, left, top, width, height in profile["zones"]:
+                mid_zones.append({"rect": [x + left, y + top, width, height], "theme": theme})
     return {"temple_rects": temple_rects, "wood_rects": wood_rects, "mid_zones": mid_zones}
 
 
@@ -191,12 +214,11 @@ def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None) -> dic
     w, h = doc["width"], doc["height"]
     mprops = props_dict(doc)
     act = int(mprops.get("act", 1))
-    mirror_y = int(mprops.get("mirror_y", -1))
     row_base = 10 if act == 5 else 0
     arch_first = ensure_arch_firstgid(doc, tmj_path)
     phys = decode_physics_grid(doc, tmj_path)
     anchors = extract_anchors(doc, tmj_path)
-    cfg = recipe if recipe else auto_recipe(w, h, phys, anchors, act=act, mirror_y=mirror_y)
+    cfg = recipe if recipe is not None else room_recipe(doc, tmj_path, phys, anchors)
 
     def agid(gx: int, gy: int) -> int:
         return arch_first + (row_base + gy) * 20 + gx
@@ -405,7 +427,7 @@ def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None) -> dic
     other_layers = [l for l in doc["layers"] if l["name"] not in ("中景背景墙", "地形墙体", "前景修饰")]
     fluids_l = [l for l in other_layers if l["name"] == "流体与风道"]
     rest_l = [l for l in other_layers if l["name"] != "流体与风道"]
-    nid = max([int(l.get("id", 1)) for l in doc["layers"]] + [10])
+    nid = max([int(l.get("id", 1)) for l in [terrain_layer, *other_layers]] + [10])
     mid_layer = {"id": nid + 1, "name": "中景背景墙", "type": "tilelayer",
                  "x": 0, "y": 0, "width": w, "height": h, "opacity": 1, "visible": True, "data": mid}
     trim_layer = {"id": nid + 2, "name": "前景修饰", "type": "tilelayer",

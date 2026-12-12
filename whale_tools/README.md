@@ -2,11 +2,11 @@
 
 在仓库根目录运行 `./whale`，Windows 用 `python whale.py`，也可用 `python3 whale.py`。需要 Python 3.10+ 和工程已有的 Pillow。实机截图和回放用 Godot 4.4.1，支持 `GODOT_BIN` 或 `--godot 路径`。首次克隆先用 Godot 导入主工程。
 
-房间数据仍由 Tiled 的 `.tmj` 与 `正式大世界.world` 保存。CLI 和 Python 共用一套读写逻辑。只在自己认领的第 3–6 幕房间写入，先保存 Tiled 中的未保存编辑。工具检查磁盘版本，无法识别其他人尚未保存的编辑。
+房间数据仍由 Tiled 的 `.tmj` 与 `正式大世界.world` 保存。CLI 和 Python 共用一套读写逻辑。只在自己认领的房间写入，新房限第 3–6 幕，先保存 Tiled 中的未保存编辑。工具检查磁盘版本，无法识别其他人尚未保存的编辑。
 
 先看[沙盒施工、设计意图、可达性分析和回放案例](analysis.md)。建议用 `./whale sandbox create draft` 建立独立副本，施工时加 `./whale --sandbox draft ...`。
 
-施工 Agent 负责随改图维护设计意图。已冻结的前两幕无需补档。第 3–6 幕的核心谜题可在施工 JSON 顶层传入 `intent`，也可用 `Room.save(intent=...)`。已有目标会保留，玩法布局变动后需复核。详见[意图和验证流程](analysis.md#3-由施工-agent-维护设计意图)。
+施工 Agent 负责随改图维护设计意图。无改动的旧房无需补档。第 3–6 幕的核心谜题可在施工 JSON 顶层传入 `intent`，也可用 `Room.save(intent=...)`。已有目标会保留，玩法布局变动后需复核。详见[意图和验证流程](analysis.md#3-由施工-agent-维护设计意图)。
 
 | 要解决的问题 | 在沙盒中使用 |
 |---|---|
@@ -14,6 +14,16 @@
 | 没有专用测试时，能否从入口走到目标 | `./whale --sandbox draft room solve A3_05 --spawn from_A3_04 --ability shrimp,puffer --target 5` |
 | 地图和候选路线改了哪里 | `./whale --sandbox draft room diff A3_05 --out .whale/reports/diff` |
 | 哪些邻房、存档字段、实走脚本需要复核 | `./whale --sandbox draft room impact A3_05 --json` |
+
+## 分幕精修与全图审查
+
+查看[六幕实机样板、配方和检查范围](styles.md)。`room style` 检查视觉，`world audit` 筛查风格和动线，`room check` 与 `room review` 仍负责验收。
+
+```sh
+./whale world audit --act 2 --json
+./whale room style A2_21 --strict
+./whale --sandbox draft room dress A2_22 --auto --polish --dry-run --diff
+```
 
 ## 先看现状
 
