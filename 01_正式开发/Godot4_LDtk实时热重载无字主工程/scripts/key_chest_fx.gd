@@ -5,7 +5,8 @@ const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 
 static var _chest_tex: Array[ImageTexture] = []
 static var _key_tex: ImageTexture = null
-static var _door_tex: ImageTexture = null
+static var _door_tex := {}
+static var _padlock_tex: ImageTexture
 
 static func chest_texture(opened: bool) -> ImageTexture:
 	if _chest_tex.is_empty():
@@ -90,54 +91,88 @@ static func key_texture() -> ImageTexture:
 	_key_tex = ImageTexture.create_from_image(img)
 	return _key_tex
 
-static func door_texture() -> ImageTexture:
-	if _door_tex != null:
-		return _door_tex
-	var pal := {
-		".": Color(0,0,0,0), "o": Color("#070c1a"), "d": Color("#142240"), "m": Color("#284272"),
-		"h": Color("#4c78a8"), "g": Color("#c88424"), "y": Color("#ffd86b"), "w": Color("#fff8cc"), "k": Color("#050914")
+# 门框受房间光照，挂锁独立绘制，避免门变高时拉长锁孔。
+static func _pixel_texture(rows: Array, palette: Dictionary) -> ImageTexture:
+	var image := Image.create(rows[0].length(), rows.size(), false, Image.FORMAT_RGBA8)
+	for y in rows.size():
+		var row: String = rows[y]
+		assert(row.length() == image.get_width())
+		for x in image.get_width():
+			image.set_pixel(x, y, palette[row[x]])
+	return ImageTexture.create_from_image(image)
+
+static func door_texture(glass := false) -> ImageTexture:
+	if _door_tex.has(glass):
+		return _door_tex[glass]
+	var palette := {
+		".": Color.TRANSPARENT, "o": Color("#081225"), "d": Color("#142545"),
+		"m": Color("#28487a"), "b": Color("#3e6793"), "s": Color("#759abb"),
+		"h": Color("#aad7de"), "w": Color("#e4f4da"), "g": Color("#ca8538"), "y": Color("#ffdf82")
 	}
+	if glass:
+		palette.merge({
+			"o": Color("#174069"), "d": Color("#27668b"), "m": Color("#4fadc9"),
+			"b": Color("#87dced"), "s": Color("#c6f5ff"), "h": Color("#e5fdff"), "w": Color.WHITE
+		}, true)
+	# 上部拱券和下部门槛保留原始像素，中间为可延展的两扇门板。
 	var rows := [
-		".oooooooooooooo.",
-		"oghhhhhhhhhhhhgo",
-		"ogmggggggggggmgo",
-		"ogmmyyyyyyyymmgo",
-		"ogmmddddddddmmgo",
-		"ogmmddddddddmmgo",
-		"ogmmddddddddmmgo",
-		"ogmmddddddddmmgo",
-		"ogmmddddddddmmgo",
-		"ogmmddyyyyddmmgo",
-		"ogmmdywwwwydmmgo",
-		"ogmmdywkkwydmmgo",
-		"ogmmdywkkwydmmgo",
-		"ogmmdyykkyydmmgo",
-		"ogmmddykkyddmmgo",
-		"ogmmddykkyddmmgo",
-		"ogmmddyyyyddmmgo",
-		"ogmmddddddddmmgo",
-		"ogmmddddddddmmgo",
-		"ogmmddddddddmmgo",
-		"ogmmddddddddmmgo",
-		"ogmmddddddddmmgo",
-		"ogmmddddddddmmgo",
-		"ogmmddddddddmmgo",
-		"ogmmddddddddmmgo",
-		"ogmmyyyyyyyymmgo",
-		"ogmggggggggggmgo",
-		"ogmmmmmmmmmmmmgo",
-		"ogddddddddddddgo",
-		"oghhhhhhhhhhhhgo",
-		"oggggggggggggggo",
-		".oooooooooooooo.",
+		"....oooooooo....",
+		"..oohhwwwwhhoo..",
+		".ohhssoyyosssso.",
+		"ohsboogyygoobmso",
+		"ohboodoggodoomso",
+		"osoodmboobmdoobo",
+		"ohodmbmodmbmdoso",
+		"osodmbmodmbmdobo",
+		"ohobmmmodbmmboso",
+		"obodddoododddobo",
+		"ohsssbmoodbsssso",
+		"osygbbmoodbbgybo",
+		"obmmmmoddommmmdo",
+		"osoooooooooooobo",
+		"ohobmmmodbmmboso", # 仅延展这一行
+		"oboddmmoommddobo",
+		"ohsssbmoodbsssso",
+		"osygbbmoodbbgybo",
+		"obmmmmoddommmmdo",
+		"osodddoododddobo",
+		"ohobmmmodbmmboso",
+		"osobbbmodbbbmbso",
+		"odoooooooooooodo",
+		"ohsshhsshhsshhso",
+		"obmmmmmmmmmmmmbo",
 	]
-	var img := Image.create(16, 32, false, Image.FORMAT_RGBA8)
-	for y in 32:
-		var r: String = rows[y]
-		for x in 16:
-			img.set_pixel(x, y, pal[r[x]])
-	_door_tex = ImageTexture.create_from_image(img)
-	return _door_tex
+	_door_tex[glass] = _pixel_texture(rows, palette)
+	return _door_tex[glass]
+
+static func padlock_texture() -> ImageTexture:
+	if _padlock_tex == null:
+		var palette := {
+			".": Color.TRANSPARENT, "o": Color("#090f23"), "d": Color("#733722"),
+			"g": Color("#d47a24"), "a": Color("#ffb733"), "y": Color("#ffdb65"),
+			"w": Color("#fff7be")
+		}
+		_padlock_tex = _pixel_texture([
+			".....oooooo.....",
+			"....oywwwwyo....",
+			"...owyaaaagyo...",
+			"...oydoooogao...",
+			"...owgo..ogyo...",
+			"...owgo..ogyo...",
+			"...oygo..ogao...",
+			"..oooooooooooo..",
+			".oywwwwwwwyyygo.",
+			".owyyyyooyyyyao.",
+			".owyyyooooyyygo.",
+			".oyyaaooooaaygo.",
+			".oyaayaooyaaygo.",
+			".oyaayaooyaaygo.",
+			".ogaagoooogaago.",
+			".oggggaaaagggdo.",
+			"..oddddddddddo..",
+			"...oooooooooo...",
+		], palette)
+	return _padlock_tex
 
 class FollowerKeyNode extends Node2D:
 	var channel := ""
@@ -250,7 +285,7 @@ class KeyDoorNode extends StaticBody2D:
 	var _unlocking := false
 	var _tex: Texture2D
 
-	func configure(ch: String, sz: Vector2, tex: Texture2D) -> void:
+	func configure(ch: String, sz: Vector2, tex: Texture2D, lock_tex: Texture2D) -> void:
 		channel = ch if not ch.is_empty() else "key_1"
 		box_size = sz
 		_tex = tex
@@ -263,6 +298,15 @@ class KeyDoorNode extends StaticBody2D:
 		rect.size = sz
 		col.shape = rect
 		add_child(col)
+
+		# 锁身比锁弓重，整体上移一像素，使锁孔贴近钥匙落点。
+		var padlock := Sprite2D.new()
+		padlock.texture = lock_tex
+		padlock.offset.y = -1
+		var mat := CanvasItemMaterial.new()
+		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		padlock.material = mat
+		add_child(padlock)
 
 	func set_unlocked() -> void:
 		unlocked = true
@@ -290,15 +334,13 @@ class KeyDoorNode extends StaticBody2D:
 	func _draw() -> void:
 		if unlocked or _tex == null:
 			return
-		var tex := _tex
 		var h := roundi(box_size.y)
 		var w := box_size.x
 		var top := -h * 0.5
-		var cap := mini(8, h / 2)
-		var mid := h - cap * 2
-		if cap > 0:
-			draw_texture_rect_region(tex, Rect2(-w * 0.5, top, w, cap), Rect2(0, 0, 16, cap))
-		if mid > 0:
-			draw_texture_rect_region(tex, Rect2(-w * 0.5, top + cap, w, mid), Rect2(0, 8, 16, 16))
-		if cap > 0:
-			draw_texture_rect_region(tex, Rect2(-w * 0.5, top + h - cap, w, cap), Rect2(0, 32 - cap, 16, cap))
+		var arch := mini(14, h / 2)
+		var sill := mini(10, h / 2)
+		var panel := h - arch - sill
+		draw_texture_rect_region(_tex, Rect2(-w * 0.5, top, w, arch), Rect2(0, 0, 16, arch))
+		if panel > 0:
+			draw_texture_rect_region(_tex, Rect2(-w * 0.5, top + arch, w, panel), Rect2(0, 14, 16, 1))
+		draw_texture_rect_region(_tex, Rect2(-w * 0.5, top + h - sill, w, sill), Rect2(0, _tex.get_height() - sill, 16, sill))

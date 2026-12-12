@@ -577,8 +577,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node = kc
 		"KeyDoor":
 			var kd := KeyChestFX.KeyDoorNode.new()
-			var texture := Aero.key_door_texture() if is_aero() else KeyChestFX.door_texture()
-			kd.configure(str(f.get("channel", "key_1")), size, texture)
+			var texture := KeyChestFX.door_texture(is_aero())
+			kd.configure(str(f.get("channel", "key_1")), size, texture, KeyChestFX.padlock_texture())
 			node = kd
 		"GlassWall":
 			var gw := GlassWallFX.new()

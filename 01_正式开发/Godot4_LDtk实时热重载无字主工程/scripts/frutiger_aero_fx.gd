@@ -13,7 +13,6 @@ const WATER := {
 	"bubble": Color(0.86, 1.0, 1.0, 0.95),
 }
 static var _sky_textures := {}
-static var _key_door_texture: ImageTexture
 var _sky: Sprite2D
 var _size: Vector2
 var _tier: int
@@ -141,19 +140,6 @@ static func draw_phase_block(canvas: Node2D, size: Vector2, phase: int, solid: b
 					canvas.draw_rect(Rect2(p + Vector2(step, 14), Vector2(2, 1)), ink)
 					canvas.draw_rect(Rect2(p + Vector2(1, step), Vector2(1, 2)), ink)
 					canvas.draw_rect(Rect2(p + Vector2(14, step), Vector2(1, 2)), ink)
-
-static func key_door_texture() -> ImageTexture:
-	if _key_door_texture == null:
-		var image := Image.create(16, 32, false, Image.FORMAT_RGBA8)
-		image.fill(Color("#a8deec"))
-		image.fill_rect(Rect2i(1, 1, 14, 30), Color("#e3f8fe"))
-		image.fill_rect(Rect2i(3, 3, 10, 26), Color("#c6f4ff"))
-		image.fill_rect(Rect2i(3, 5, 1, 21), Color("#f4ffff"))
-		image.fill_rect(Rect2i(5, 13, 6, 7), Color("#6ab8cd"))
-		image.fill_rect(Rect2i(6, 11, 4, 2), Color("#6ab8cd"))
-		image.fill_rect(Rect2i(7, 15, 2, 3), Color("#f6ffff"))
-		_key_door_texture = ImageTexture.create_from_image(image)
-	return _key_door_texture
 
 class GlassGate extends Node2D:
 	var extent: Vector2
