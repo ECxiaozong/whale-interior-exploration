@@ -1298,6 +1298,8 @@ func _set_candle_lit(candle: Area2D) -> void:
 	candle.get_node("Art").region_rect = prop_rect("candle", "flame_1")
 
 func light_candle(candle: Area2D) -> void:
+	if candle.get_meta("ignition_locked", false):
+		return
 	var fields: Dictionary = candle.get_meta("fields")
 	if bool(fields.get("indicator_only", false)):
 		return

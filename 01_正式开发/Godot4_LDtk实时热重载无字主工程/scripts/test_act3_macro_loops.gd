@@ -248,28 +248,31 @@ func finish_campaign(retreat: bool) -> void:
 		return
 	await walk(1.45, 0, 55)
 	if retreat:
-		for part in game.room.by_kind.Act3JellyBoss:
-			if part is Jelly:
-				boss = part
+		if not locate_boss():
+			return
 		await retreat_from_arena()
 		if failures:
 			return
 	await walk(1.45, 0, 45)
-	for part in game.room.by_kind.Act3JellyBoss:
-		if part is Jelly:
-			boss = part
-	if not check(is_instance_valid(boss), "enter live V3 arena"):
+	if not locate_boss() or not check(boss.rite != null and boss.rite.fires == int(retreat), "西井跳出时点亮左烛，重进保留"):
+		return
+	if not await summon_jelly(retreat) or not await go(340,256) or not await go(221,224,true):
+		return
+	if not await wait_for(func(): return boss.rite == null and boss.bell.visible, "显形完毕"):
 		return
 	travelled = ""
 	game.room.travel.connect(remember_travel)
 	physics_frame.connect(observe)
-	await fight()
+	await fight(true)
 	physics_frame.disconnect(observe)
 	if failures or not check(game.current == "A3_11S", "击败水母进入蝶室"):
 		return
 	await ticks(45)
 	await walk(0)
 	if not check(game.current == "A3_11", "蝶室返回追猎厅"):
+		return
+	await ticks(2)
+	if not locate_boss() or not check(boss.rite == null and boss.state == Jelly.State.DEFEATED, "战胜后重进不再召唤"):
 		return
 	for exit_node in game.room.by_kind.ExitDoor:
 		check(exit_node.get_meta("fields").target_room != "A4_01", "第四幕暂封")

@@ -1,5 +1,6 @@
 extends Node2D
 
+const Ritual := preload("res://scripts/act3_jelly_ritual.gd")
 const Fangs := preload("res://scripts/act3_jelly_fangs.gd")
 const PlateArt := preload("res://scripts/pressure_plate_art.gd")
 const Grid := preload("res://scripts/room_grid.gd")
@@ -37,6 +38,7 @@ var switches: Array[Part] = []
 var jets: Array[Part] = []
 var spikes: Array[Part] = []
 var seal: Part
+var rite: Ritual
 
 
 # 伞盖只影响外观。瞄准点、受击距离和放电半径由物理控制器决定。
@@ -160,9 +162,12 @@ func _bind_parts() -> void:
 			"seal": seal = part
 	var game := get_tree().current_scene
 	var key := str(room.level.identifier) + ":perm_jelly_v3"
-	if game and "saved_unlocked_channels" in game and game.saved_unlocked_channels.has(key):
+	var flags: Dictionary = game.saved_unlocked_channels if game and "saved_unlocked_channels" in game else {}
+	if flags.has(key):
 		used.fill(true)
 		_enter(State.DEFEATED)
+	rite = Ritual.mount(self, flags)
+	queue_redraw()
 
 func _switch_at_feet() -> int:
 	if hero.is_on_floor():
@@ -203,9 +208,32 @@ func _wind_hit(delta: float) -> void:
 		_enter(State.HIT)
 		hero._shake(3.2, 0.18)
 
+# 烛火齐亮后，独眼浮雕过渡为伞盖。完全显形之前不计追击和放电时间。
+func _awaken(delta: float) -> void:
+	rite.step(delta, to_local(hero.body_rect().get_center()))
+	vault.material.set_shader_parameter("phase", rite.t)
+	vault.material.set_shader_parameter("focus", rite.eye - origin)
+	vault.material.set_shader_parameter("flare", 0.35 + rite.rise * 1.6)
+	if rite.fires >= 2:
+		vault.modulate = Color.WHITE.lerp(Color(0.23, 0.21, 0.43), 1.0 - smoothstep(0.22, 0.66, rite.rise))
+	if rite.rise > 0.27:
+		var emerge := smoothstep(0.27, 0.73, rite.rise)
+		center = rite.eye + Vector2(0, 6 - 24 * emerge)
+		_animate(delta, center)
+		bell.pivot_offset = bell.size * 0.5
+		bell.scale = Vector2.ONE * (1.0 + 1.25 * (1.0 - emerge) + 0.24 * sin(emerge * PI))
+		bell.modulate.a = smoothstep(0.27, 0.48, rite.rise)
+	if rite.rise >= 1.0:
+		rite.queue_free()
+		rite = null
+		bell.scale = Vector2.ONE
+
 func _physics_process(delta: float) -> void:
 	if not seal:
 		_bind_parts()
+	if rite != null:
+		_awaken(delta)
+		return
 	var previous := center
 	clock += delta
 	active = _switch_at_feet()

@@ -14,14 +14,90 @@ var observed_hits: Array[int] = []
 
 func run() -> void:
 	if await start_act3("A3_11", "from_west_shaft", Rect2i(896,2304,512,288)):
-		for node in game.room.by_kind.Act3JellyBoss:
-			if node is Jelly:
-				boss = node
-		if check(is_instance_valid(boss), "V3 controller"):
-			physics_frame.connect(observe)
-			await fight()
-			physics_frame.disconnect(observe)
+		game.checkpoint_room = game.current
+		game.checkpoint_spawn = hero.room_spawn
+		await test_ritual()
 	await finish_act3("ACT3_JELLY_BOSS")
+
+func locate_boss() -> bool:
+	for node in game.room.by_kind.Act3JellyBoss:
+		if node is Jelly:
+			boss = node
+			return true
+	return check(false, "V3 controller")
+
+func test_ritual() -> void:
+	# ANTI_CHEESE: 在零核和两种单核条件下，贴近烛台开火都不能点亮。
+	var a := Jelly.Ritual.CORE_A
+	var b := Jelly.Ritual.CORE_B
+	for keys in [[], [a], [b], [a, b]]:
+		game.saved_unlocked_channels.clear()
+		for key in keys:
+			game.saved_unlocked_channels[key] = true
+		game.enter("A3_11", "from_west_shaft")
+		await ticks(10)
+		if not locate_boss() or not check(boss.rite != null and boss.rite.unlocked == (keys.size() == 2), "双核解除封印"):
+			return
+		if keys.size() == 2:
+			break
+		if not await go(100,256,true) or not await go(174,256) or not await go(260,224,true):
+			return
+		fire_input(Vector2.UP)
+		await ticks(48)
+		check(boss.rite.fires == 0 and not boss.bell.visible, "封座不响应虾炮")
+	if not await summon_jelly():
+		return
+	await ticks(158)
+	check(boss.rite == null and boss.bell.visible, "水母从壁画显形")
+	var old_room = game.room
+	for i in 2700:
+		if not is_instance_valid(old_room):
+			break
+		await physics_frame
+	if not check(not is_instance_valid(old_room), "放电致死并重进"):
+		return
+	await ticks(8)
+	if not locate_boss() or not check(boss.rite == null and boss.bell.visible and hero.half_hearts == hero.health_limit, "重试免点烛"):
+		return
+	game.room.travel.connect(func(target: String, marker: String, _dir: Vector2, _offset: Vector2):
+		travelled = target + "/" + marker)
+	physics_frame.connect(observe)
+	await fight()
+	physics_frame.disconnect(observe)
+
+func summon_jelly(left_already_lit := false) -> bool:
+	if not check(boss.rite != null and boss.rite.candles.size() == 3 and boss.rite.unlocked, "三座骨烛可点"):
+		return false
+	if not await go(100,256,true) or not await go(174,256) or not await go(260,224,true):
+		return false
+	fire_input(Vector2.UP)
+	await ticks(44)
+	check(boss.rite.fires == 1 + int(left_already_lit) and not boss.bell.visible, "点亮下方骨烛")
+	if not await go(193,224) or not await go(116,-80+500*Jelly.S,true,true):
+		return false
+	if not await go(158,-80+365*Jelly.S,true,true) or not await go(111,-58+230*Jelly.S,true,true):
+		return false
+	await ticks(20)
+	fire_input(Vector2.UP)
+	await ticks(48)
+	check(boss.rite.gaze.x < -0.5, "壁画向左追视")
+	check(boss.rite.fires == 2 and not boss.bell.visible, "两盏未开战")
+	if not await go(166,-80+365*Jelly.S) or not await go(207,-80+365*Jelly.S):
+		return false
+	if not await go(297,-80+345*Jelly.S,true,true) or not await go(337,-80+345*Jelly.S):
+		return false
+	if not await go(405,-58+230*Jelly.S,true,true) or not await go(474,-80+440*Jelly.S):
+		return false
+	if not await go(417,-80+440*Jelly.S):
+		return false
+	await ticks(18)
+	check(boss.rite.gaze.x > 0.5, "壁画向右追视")
+	fire_input(Vector2.UP)
+	await ticks(12)
+	check(boss.rite.fires == 3 and boss.rite.rise > 0.0 and not boss.bell.visible, "第三盏触发显形")
+	check(boss.seal.body.collision_layer != 0 and game.saved_unlocked_channels.has("A3_11:perm_jelly_votive")
+		and not game.saved_unlocked_channels.has("A3_11:perm_jelly_v3"), "召唤不能代替击败")
+	return failures == 0
 
 func observe() -> void:
 	if not is_instance_valid(boss):
@@ -103,7 +179,7 @@ func return_to_updraft() -> bool:
 		return false
 	return await go(221,224,true)
 
-func fight() -> void:
+func fight(from_plinth := false) -> void:
 	# ANTI_CHEESE: overlap alone, a different switch, and a previously used
 	# spike are independently rejected by the production impact predicate.
 	check(not Jelly.can_break_spike(Jelly.State.WEAK,-1,0,false,true), "unpowered spike")
@@ -115,7 +191,7 @@ func fight() -> void:
 		check(not jet.is_in_group("wind"), "jet never enters hero wind sampling")
 
 	# Bottom plinth, then up to C. Move off its right edge on the same deck.
-	if not await go(100,256,true) or not await go(174,256) or not await go(221,224,true):
+	if not from_plinth and (not await go(100,256,true) or not await go(174,256) or not await go(221,224,true)):
 		return
 	await ticks(2)
 	check(boss.active == 2, "C switch held by feet")

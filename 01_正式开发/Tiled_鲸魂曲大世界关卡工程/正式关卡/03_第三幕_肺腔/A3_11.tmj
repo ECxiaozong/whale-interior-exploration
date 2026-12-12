@@ -2973,12 +2973,72 @@
               "value": "start"
             }
           ]
+        },
+        {
+          "gid": 606,
+          "height": 21,
+          "id": 27,
+          "name": "朝圣殿·骨烛",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "perm_jelly_votive"
+            }
+          ],
+          "rotation": 0,
+          "type": "PurpleCandle",
+          "visible": true,
+          "width": 16,
+          "x": 96,
+          "y": 65
+        },
+        {
+          "gid": 606,
+          "height": 21,
+          "id": 28,
+          "name": "朝圣殿·骨烛",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "perm_jelly_votive"
+            }
+          ],
+          "rotation": 0,
+          "type": "PurpleCandle",
+          "visible": true,
+          "width": 16,
+          "x": 268,
+          "y": 224
+        },
+        {
+          "gid": 606,
+          "height": 21,
+          "id": 29,
+          "name": "朝圣殿·骨烛",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "perm_jelly_votive"
+            }
+          ],
+          "rotation": 0,
+          "type": "PurpleCandle",
+          "visible": true,
+          "width": 16,
+          "x": 395,
+          "y": 155
         }
       ]
     }
   ],
   "nextlayerid": 15,
-  "nextobjectid": 27,
+  "nextobjectid": 30,
   "orientation": "orthogonal",
   "properties": [
     {
