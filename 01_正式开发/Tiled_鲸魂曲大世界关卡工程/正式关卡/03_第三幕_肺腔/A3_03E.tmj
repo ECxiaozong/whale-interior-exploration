@@ -2793,8 +2793,8 @@
           "name": "来自 A3_04",
           "rotation": 0,
           "visible": true,
-          "x": 272,
-          "y": 224,
+          "x": 224,
+          "y": 240,
           "width": 16,
           "height": 16,
           "properties": [

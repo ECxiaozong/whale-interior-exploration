@@ -72,6 +72,47 @@ func start_case(id: String, from_room: String) -> bool:
 	await ticks(70)
 	return check(game.current == id, "stay inside the authored fixture entrance")
 
+func hold_arrival(id: String) -> bool:
+	# ANTI_CHEESE: 逐帧核对，禁止中途掉回原房后再次升入目标房。
+	var hp: int = hero.half_hearts
+	for frame in 420:
+		await physics_frame
+		if not check(game.current == id and hero.half_hearts == hp, "松手留在 " + id):
+			return false
+	return true
+
+func return_shafts() -> void:
+	hero.shrimp_unlocked = true
+	await read_breath_and_descend()
+	if game.current != "A3_04":
+		return
+	await meet_spirit()
+	await walk(17.5)
+	jump_input()
+	await ticks(11)
+	await change_form()
+	if not await wait_for(func(): return game.current == "A3_03E", "授能后能乘风返回四风殿", 180):
+		return
+	if not await hold_arrival("A3_03E"):
+		return
+	check(hero.is_on_floor() and hero.position.x < 16*16, "返回时站在已开地闸左侧")
+	await walk(10.5)
+	check(game.current == "A3_03E" and hero.position.x < 11*16, "能走离地闸")
+
+	await start_case("A3_02", "A3_01")
+	await walk(2.5)
+	await change_form()
+	if not await wait_for(func(): return game.current == "A3_01W", "倒影井返回西廊", 240):
+		return
+	if not await hold_arrival("A3_01W"):
+		return
+	fire_input(Vector2.LEFT)
+	await ticks(45)
+	await change_form()
+	await ticks(45)
+	check(game.current == "A3_01W" and hero.is_on_floor() and hero.position.x > 4*16,
+		"反冲离开风柱，收身落在西廊地面")
+
 func hidden_loop() -> void:
 	await start_case("A3_07S","A3_13")
 	var b = gate("hs_b")
@@ -447,7 +488,7 @@ func run() -> void:
 		var level: Dictionary = rooms[id]
 		check(Rect2i(level.worldX, level.worldY, level.pxWid, level.pxHei) == PLACEMENT[id],
 			id + " registered world footprint")
-	for section: Callable in [hidden_loop, wind_maze, seesaw_recovery, seesaw, tiers]:
+	for section: Callable in [return_shafts, hidden_loop, wind_maze, seesaw_recovery, seesaw, tiers]:
 		await section.call()
 	await start_case("A3_11S", "A3_11")
 	await climb_wings()

@@ -9,6 +9,18 @@ import tempfile
 
 from tiled_object_geometry import properties
 from . import checks, replay, sandbox, storage, ENGINE, TILED
+from .tiles import FLOW, FLUIDS
+
+
+def updraft_exit(room, body):
+    """Only infer puffer travel for a whole mouth covered by upward flow."""
+    left = int(body["x"] // 16)
+    right = int((body["x"] + body["width"] - 1) // 16)
+    row = int(body["y"] // 16)
+    tiles = room.tiles
+    return (0 <= row < tiles.h and 0 <= left <= right < tiles.w
+            and all(tiles.grid[FLOW][row * tiles.w + x] == FLUIDS.index("up")
+                    for x in range(left, right + 1)))
 
 
 def doors(rooms):
@@ -23,8 +35,11 @@ def doors(rooms):
             a, b = meta[rid], meta.get(target, {})
             deferred = a["act"] != b.get("act") and (a.get("defer_cross_act") or b.get("defer_cross_act"))
             mode = "deferred" if deferred else "authored" if f.get("use_authored_spawn") else "seam"
+            direction = f["direction"].lower()
+            puff = mode == "seam" and direction == "up" and updraft_exit(room, e["body_px"])
             edges.append(dict(source=rid, door=e["id"], target=target, spawn=f["target_spawn"],
-                              direction=f["direction"].lower(), mode=mode, gate=f.get("blocked_by_gate_id")))
+                              direction=direction, mode=mode, gate=f.get("blocked_by_gate_id"),
+                              form="puffer" if puff else "base"))
     pairs = {(e["source"], e["target"]) for e in edges if e["mode"] != "deferred"}
     for edge in edges:
         edge["reverse_link"] = (edge["target"], edge["source"]) in pairs
@@ -89,13 +104,18 @@ def run(edges, scripts, godot, frames):
         expected = (Path(temp) / TILED.name / "正式关卡" / sandbox.WORLD).resolve()
         if jobs:
             shutil.copyfile(Path(__file__).with_name("landing.gd"), project / "landing.gd")
-            config = dict(world=str(expected), frames=frames, edges=jobs)
+            comparisons = [e for e in jobs if e["form"] == "puffer"]
+            config = dict(world=str(expected), frames=frames,
+                          edges=jobs + [dict(e, form="base") for e in comparisons])
             (project / "arrivals.json").write_text(json.dumps(config), encoding="utf-8")
             ok, log = launch(cmd, "landing.gd", 60 + len(jobs) * 5)
             if not ok:
                 raise ValueError(f"落点探测失败\n{log[-2500:]}")
-            for edge, landing in zip(jobs, storage.read(project / "landings.json"), strict=True):
+            results = storage.read(project / "landings.json")
+            for edge, landing in zip(jobs, results[:len(jobs)], strict=True):
                 edge["landing"] = landing
+            for edge, landing in zip(comparisons, results[len(jobs):], strict=True):
+                edge["base_landing"] = landing
         catalog = checks.playthrough_catalog()
         return [observe(project, cmd, expected, name, catalog[name][1]) for name in scripts]
 

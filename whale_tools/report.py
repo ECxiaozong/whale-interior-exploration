@@ -38,9 +38,11 @@ details{margin-top:1em}summary{cursor:pointer}pre{white-space:pre-wrap}
                                f'{sum(a["passed"] for a in row.get("assertions", []))} / {row["runtime"]}',
                                len(row["declared"]), len(row["observed"])) for rid, row in rows.items())))
     content.append("<h2>出口与落点</h2>")
-    content.append(table(["出发房与门号", "目标房", "出生点", "类型", "松手结果", "末段站稳帧数", "实走过门"],
+    content.append(table(["出发房与门号", "目标房", "出生点", "类型", "到达形态", "松手结果", "普通形态对照", "末段站稳帧数", "实走过门"],
                          ((f'{e["source"]} #{e["door"]}', e["target"], e["spawn"], e["mode"],
-                           e.get("landing", {}).get("status", "未测"), e.get("landing", {}).get("floor_frames", "—"),
+                           {"base":"普通", "puffer":"河豚"}.get(e.get("landing", {}).get("form"), "—"),
+                           e.get("landing", {}).get("status", "未测"), e.get("base_landing", {}).get("status", "—"),
+                           e.get("landing", {}).get("floor_frames", "—"),
                            "已确认" if e["crossed"] else "未确认") for e in result["edges"])))
     if tests:
         content.append("<h2>实走轨迹</h2>")

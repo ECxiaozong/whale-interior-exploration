@@ -98,6 +98,27 @@ class Verification(unittest.TestCase):
                 intent.validate(r, data | {field:[data[field][0] | bad]})
 
     @unittest.skipUnless(os.environ.get("WHALE_TEST_GODOT"), "需 WHALE_TEST_GODOT")
+    def test_return_wind(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(sandbox, "HOME", Path(temp)):
+            sandbox.create("wind")
+            args = parser().parse_args(["world", "transitions", "--from", "A3_02", "--to", "A3_01W",
+                                        "--godot", os.environ["WHALE_TEST_GODOT"]])
+            with sandbox.use("wind"):
+                result = verify.verify(args)
+                edge, = result["edges"]
+                self.assertEqual(edge["landing"]["form"], "puffer")
+                self.assertEqual(edge["landing"]["status"], "wind_supported")
+                self.assertEqual(edge["base_landing"]["form"], "base")
+                self.assertEqual(result["status"], "passed")
+                # Remove the receiving updraft only in the scratch copy.
+                r = Room("A3_01W")
+                r.water(1, 13, 3, 5, "none")
+                r.path.write_bytes(r.file.encode())
+                result = verify.verify(args)
+                self.assertEqual(result["summary"]["landings"], {"bounce_loop": 1})
+                self.assertFalse(result["passed"])
+
+    @unittest.skipUnless(os.environ.get("WHALE_TEST_GODOT"), "需 WHALE_TEST_GODOT")
     def test_bad_return_spawn(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(sandbox, "HOME", Path(temp)):
             sandbox.create("test")

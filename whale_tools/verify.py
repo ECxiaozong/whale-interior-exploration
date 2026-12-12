@@ -91,9 +91,9 @@ def verify(a):
             result["review"].append("范围内没有匹配的实走脚本")
         for edge in edges:
             status = edge.get("landing", {}).get("status")
-            if status and status != "stable":
-                issue = f'{edge["source"]}#{edge["door"]} → {edge["target"]}/{edge["spawn"]} {status}'
-                if status == "repeated_displacement" or (status == "fall_reset" and edge["mode"] == "authored"):
+            if status and status not in ("stable", "wind_supported"):
+                issue = f'{edge["source"]}#{edge["door"]} → {edge["target"]}/{edge["spawn"]} {edge["form"]} {status}'
+                if status in ("repeated_displacement", "bounce_loop") or (status == "fall_reset" and edge["mode"] == "authored"):
                     failures.append(issue)
                 else:
                     result["review"].append(issue)

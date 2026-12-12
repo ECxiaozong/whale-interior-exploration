@@ -7,7 +7,8 @@
   ],
   "design_constraints": [
     "首次进房没有河豚",
-    "回访时可开风扇直达顶扣"
+    "回访时可开风扇直达顶扣",
+    "从授能室返回时落在闸门左侧实地，避免卡在井底或再次掉下。"
   ],
   "expected_route": [
     "看到锁闭的地闸与群像",
@@ -20,7 +21,8 @@
   "checks": [],
   "playtests": [
     "test_act3_early_flow.gd",
-    "test_act3_macro_loops.gd"
+    "test_act3_macro_loops.gd",
+    "test_act3_mid_puzzles.gd"
   ],
-  "revision": "3cabb0cd1fecba2edb60cb3f09e31f13f0a2c91d176f5013dfc1cd28b2b6e428"
+  "revision": "0d47f7ed50616f7182b0dc51e541ae7e9e9c02a802b6798ee664fdc8489f2525"
 }

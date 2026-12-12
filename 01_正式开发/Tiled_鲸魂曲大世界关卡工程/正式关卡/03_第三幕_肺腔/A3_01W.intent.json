@@ -3,7 +3,9 @@
   "theme": "西廊·拱肋",
   "purpose": "沿肋拱下层抵达倒影入口，上层可取补给。",
   "required_abilities": [],
-  "design_constraints": [],
+  "design_constraints": [
+    "井口接住从下方返回的河豚，首次到访保留下井通道。"
+  ],
   "expected_route": [
     "从前厅向西",
     "穿过拱脚",
@@ -15,7 +17,8 @@
   "checks": [],
   "playtests": [
     "test_act3_early_flow.gd",
-    "test_act3_macro_loops.gd"
+    "test_act3_macro_loops.gd",
+    "test_act3_mid_puzzles.gd"
   ],
-  "revision": "aa8a86759675abd63291aac27cd9ee69dfe78671a8253193e435733f4a8e6f09"
+  "revision": "c0cb38b29c3327a3c13b5f4430d686a4382fc0a8f725a193dddd8213015e3a13"
 }

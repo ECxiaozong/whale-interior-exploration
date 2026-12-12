@@ -5,7 +5,9 @@
   "required_abilities": [
     "shrimp"
   ],
-  "design_constraints": [],
+  "design_constraints": [
+    "河豚可从授能台起跳乘风返回四风殿，普通形态仍可从上方落入。"
+  ],
   "expected_route": [
     "在酸面结识河豚",
     "向后发射",
@@ -17,7 +19,8 @@
   ],
   "checks": [],
   "playtests": [
-    "test_act3_early_flow.gd"
+    "test_act3_early_flow.gd",
+    "test_act3_mid_puzzles.gd"
   ],
-  "revision": "7e7d1cbf76c11874d4b20f97f5e0f36e7a82d2bb8a64addc0d115323a19b8d6f"
+  "revision": "88d6bbf440d8b666213c6c87d990a551d2c2720db25037bd0811460196128d2f"
 }
