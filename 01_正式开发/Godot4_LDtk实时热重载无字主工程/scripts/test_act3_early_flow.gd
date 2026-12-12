@@ -245,29 +245,18 @@ func open_east_lung() -> void:
 	if not check(hero.inflated and broken.has(Vector2i(26, 14)) and broken.has(Vector2i(26, 13)),
 			"河豚虾炮击穿东口上下两块脆岩"):
 		return
-	# Start just below the meniscus after the two fragile cells have been cleared.
-	hero.global_position = Vector2(26 * 16 - 14, 15 * 16 + 2)
-	hero.velocity = Vector2.ZERO
+	# ANTI_CHEESE: 在真实破岩位置只按方向键不能上岸，同一位置再用水平虾炮。
+	var before_x: float = hero.position.x
 	Input.action_press(&"wr_right")
 	await ticks(100)
 	Input.action_release(&"wr_right")
-	check(hero.position.x > 26 * 16 + 5 and hero.is_on_floor(), "只按向右从酸面走上右岸")
-	hero.global_position = Vector2(26 * 16 - 14, 15 * 16 + 2)
-	hero.velocity = Vector2.ZERO
-	hero.air_shot_ready = true
+	check(hero.inflated and hero.position.x < 26 * 16 and absf(hero.position.x - before_x) < 0.1,
+		"只按向右不能从酸面走上右岸")
 	fire_input(Vector2.LEFT)
-	await ticks(12)
-	check(hero.position.x > 26 * 16 and hero.position.y <= 15 * 16 + 0.1, "河豚从酸面水平炮冲登上同高岸沿")
+	await ticks(14)
+	check(hero.inflated and hero.position.x > 26 * 16 and hero.is_on_floor(), "河豚从酸面水平炮冲登上同高岸沿")
 	for _i in 12:
-		if hero.position.x < 26 * 16:
-			Input.action_press(&"wr_left")
-			Input.action_press(&"wr_down")
-			button(&"wr_shoot", true)
-			button(&"wr_shoot", false)
-			Input.action_release(&"wr_left")
-			Input.action_release(&"wr_down")
-		else:
-			fire_input(Vector2.LEFT)
+		fire_input(Vector2.LEFT)
 		await ticks(14)
 		if game.current != "A3_04":
 			break

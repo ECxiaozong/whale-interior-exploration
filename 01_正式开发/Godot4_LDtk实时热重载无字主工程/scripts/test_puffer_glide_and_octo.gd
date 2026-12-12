@@ -140,9 +140,118 @@ func cling(normal: Vector2, direction: Vector2, action: StringName) -> void:
 	check(attached and speed >= 4.0 and speed <= 4.8, "柔肉表面 %s 吸附移速 %.2f" % [normal, speed])
 	print("OCTO normal=%s tiles_per_sec=%.2f" % [normal, speed])
 
+func wait_frames(count: int) -> void:
+	for frame in count:
+		await physics_frame
+
+func wall_toggle(dir: int, narrow: bool) -> void:
+	fixture(Vector2(0, 0))
+	platform(Rect2(-8, 0, 16, 2))
+	var wall := platform(Rect2(2 if dir > 0 else -4, -5, 2, 5))
+	wall.set_meta("cell", Vector2i(0, 0))
+	wall.set_meta("bounds", Rect2(wall.position - Vector2(16, 40), Vector2(32, 80)))
+	await wait_frames(4)
+	tap("wr_inflate")
+	await wait_frames(3)
+	check(hero.inflated, "空地可切为河豚")
+	tap("wr_inflate")
+	var action := &"wr_right" if dir > 0 else &"wr_left"
+	Input.action_press(action)
+	await wait_frames(22)
+	Input.action_release(action)
+	check(not hero.inflated and hero.is_on_wall(), "收身后走到贴墙")
+	if narrow:
+		platform(Rect2(0 if dir > 0 else -1, -5, 1, 5))
+		await wait_frames(2)
+	var before := hero.position
+	tap("wr_inflate")
+	await wait_frames(3)
+	if narrow:
+		check(not hero.inflated and hero.position.distance_to(before) < 0.05, "一格净宽不能膨胀或挤过墙")
+	else:
+		check(hero.inflated and absf(hero.position.y - before.y) < 0.05
+			and absf(hero.position.x - before.x) < 5.61
+			and hero.position.x * dir + hero.body_rect().size.x * 0.5 <= 32.0, "贴墙向空侧膨胀，无穿墙")
+		for i in 3:
+			tap("wr_inflate")
+			await wait_frames(2)
+			check(not hero.inflated, "贴墙再次收身")
+			tap("wr_inflate")
+			await wait_frames(2)
+			check(hero.inflated, "反复变身不锁死")
+
+func pool_fixture(feet_x: float, fluid: int, raised: bool, roof: bool) -> void:
+	fixture(Vector2(feet_x, 8))
+	var grid := preload("res://scripts/room_grid.gd").new()
+	room.add_child(grid)
+	var ground := []
+	var liquid := []
+	for y in 12:
+		for x in 24:
+			var bank := x < 6 or x >= 18
+			var solid := y >= 10 or (bank and y >= (7 if raised else 8)) or (roof and bank and y == 6)
+			ground.append(1 if solid else 0)
+			liquid.append(fluid if not bank and y >= 8 and y < 10 else 0)
+	grid.configure({"__identifier":"Terrain", "__cWid":24, "intGridCsv":ground})
+	grid.configure({"__identifier":"Fluids", "__cWid":24, "intGridCsv":liquid})
+	tap("wr_inflate")
+
+func fire_across(dir: int) -> void:
+	var action := &"wr_left" if dir > 0 else &"wr_right"
+	Input.action_press(action)
+	tap("wr_shoot")
+	Input.action_release(action)
+	await wait_frames(18)
+
+func cross_bank(dir: int, fluid: int, wait: int, raised := false, roof := false) -> void:
+	var edge := 18.0 if dir > 0 else 6.0
+	pool_fixture(edge - 0.76 * dir, fluid, raised, roof)
+	await wait_frames(wait)
+	var action := &"wr_right" if dir > 0 else &"wr_left"
+	var start := hero.position.x
+	Input.action_press(action)
+	await wait_frames(60)
+	Input.action_release(action)
+	check(hero.inflated and absf(hero.position.x - start) < 0.001, "仅按移动键不能在液面横移或上岸")
+	var wet := hero._water_at_feet() != null
+	var expected: float = float(hero.cfg.shrimp.air_tiles) * hero.cfg.puffer.recoil_scale * TILE
+	if wet:
+		expected *= float(hero.cfg.water.recoil_scale)
+	await fire_across(dir)
+	var advance := (hero.position.x - start) * dir
+	if raised or roof:
+		check(advance < 0.25 and hero.inflated, "有高差或头顶空间不足时不能冲过岸沿")
+	else:
+		check(hero.inflated and hero.is_on_floor() and absf(advance - expected) < 0.1
+			and absf(hero.position.y - 8 * TILE) < 0.05, "水平虾炮按原反冲距离登岸 dir=%d wet=%s 实际=%.3f 预期=%.3f" % [dir, wet, advance, expected])
+	await wait_frames(36)
+
+func last_frame_bank() -> void:
+	for start in [12.0, 15.0]:
+		pool_fixture(start, 1, false, false)
+		await wait_frames(8)
+		await fire_across(1)
+		check(not hero.air_shot_ready, "首发耗尽空中反冲")
+		var end := hero.position.x
+		await fire_across(1)
+		if start == 15.0:
+			check(hero.is_on_floor() and hero.position.x > 18 * TILE, "上一炮刚贴到齐平岸角，下一炮可水平上岸")
+		else:
+			check(absf(hero.position.x - end) < 0.05, "池中不能额外获得空中反冲")
+		await wait_frames(36)
+
 func run() -> void:
 	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	await ground()
+	for dir in [-1, 1]:
+		await wall_toggle(dir, false)
+		await wall_toggle(dir, true)
+		for fluid in [1, 2]:
+			for wait in [8, 9]:
+				await cross_bank(dir, fluid, wait)
+	await cross_bank(1, 1, 8, true)
+	await cross_bank(1, 1, 8, false, true)
+	await last_frame_bank()
 	await glide(10, 0, false)
 	await glide(16, 0, true)
 	await glide(17, 4, false, false)

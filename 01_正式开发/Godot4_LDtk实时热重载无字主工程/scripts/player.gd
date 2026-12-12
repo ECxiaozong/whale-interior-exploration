@@ -51,6 +51,8 @@ const BASE_HEALTH_LIMIT := 4
 const MAX_HEALTH_LIMIT := 12
 const FULL_HEALTH := BASE_HEALTH_LIMIT
 const EPS := 0.001
+const PUFFER_LIP_PX := 0.25
+const PUFFER_BANK_DEPTH := 4.0
 
 @export var room_root: Node2D
 @export var shrimp_unlocked := true
@@ -454,14 +456,30 @@ func _try_toggle() -> void:
 	query.transform = Transform2D(0, global_position + up_direction * side * 0.5)
 	query.collision_mask = collision_mask
 	query.exclude = [get_rid()]
-	if get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty():
-		sound("puffer_inflate")
-		_pose(&"inflate", 0.32)
-		_set_size(true)
-		_hat = false
-		_grip = null
-		_surface_dir = Vector2.ZERO
-		_carry_box = null
+	var space := get_world_2d().direct_space_state
+	var hits := space.intersect_shape(query, 1)
+	if not hits.is_empty():
+		# 收身贴墙后，允许向空侧让出半宽增量。只认地形侧面，不从低顶下挤出。
+		var wall := hits[0].collider as StaticBody2D
+		if wall == null or not wall.has_meta("cell") or not wall.has_meta("bounds"):
+			return
+		var bounds: Rect2 = wall.get_meta("bounds")
+		var away := signf(global_position.x - wall.global_position.x)
+		var gap := absf(global_position.x - wall.global_position.x) - bounds.size.x * 0.5
+		var shift := Vector2(away * (test.size.x * 0.5 + safe_margin - gap), 0)
+		if gap < _shape.size.x * 0.5 - EPS:
+			return
+		query.transform = query.transform.translated(shift)
+		if not space.intersect_shape(query, 1).is_empty() or test_move(global_transform, shift, null, EPS):
+			return
+		global_position += shift
+	sound("puffer_inflate")
+	_pose(&"inflate", 0.32)
+	_set_size(true)
+	_hat = false
+	_grip = null
+	_surface_dir = Vector2.ZERO
+	_carry_box = null
 
 func _ray_end(direction: Vector2, extra_tiles: float) -> Vector2:
 	# 射程从矩形侧边/角的交点起算；射线从中心出发，避免贴面时穿透墙体。
@@ -545,6 +563,26 @@ func _recoil_step_vx(total_px: float, step_idx: int, total_steps: int, decay: fl
 	var weight := pow(d, float(step_idx)) / weight_sum
 	return (total_px * weight) / dt
 
+func _puffer_surface_y(water: Area2D, tolerance := PUFFER_LIP_PX) -> float:
+	if not inflated or gravity_sign < 0.0:
+		return INF
+	# 脚点在干湿两帧之间交替。探到脚下的液面只用于找齐平岸沿，不改变浮力和破水时机。
+	var pool := water if water != null else _water_at_feet(true)
+	if pool == null or absf(global_position.y - _waterline(pool)) > tolerance:
+		return INF
+	return _waterline(pool)
+
+func _touching_level_bank(aim: Vector2) -> bool:
+	# 上一发恰好停在岸角时，只允许朝岸的水平反冲，不刷新池中或向上的空中炮。
+	if not inflated or not is_zero_approx(aim.y) or not is_finite(_puffer_surface_y(null)):
+		return false
+	var edge := global_position.x - signf(aim.x) * (_shape.size.x * 0.5 + PUFFER_LIP_PX)
+	var point := Vector2(edge, global_position.y)
+	var ray := PhysicsRayQueryParameters2D.create(point + Vector2.UP, point + Vector2.DOWN, collision_mask, [get_rid()])
+	var hit := get_world_2d().direct_space_state.intersect_ray(ray)
+	return not hit.is_empty() and hit.collider is StaticBody2D and hit.collider.has_meta("cell") \
+		and absf(hit.position.y - global_position.y) <= PUFFER_LIP_PX and hit.normal.y < -0.99
+
 func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	var reach := float(cfg.shrimp.reach_tiles)
 	var hit := _ray(aim, reach)
@@ -556,6 +594,7 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 			jelly_ray_end = (hit.position as Vector2) - aim * 0.01
 		if (jelly_ray_end - _center()).dot(aim) > 0.02:
 			jelly = JellyFeedback.find_hit(get_world_2d().direct_space_state, _center(), jelly_ray_end)
+	var bank_kick := target == null and not air_shot_ready and _touching_level_bank(aim)
 	var traits := _material(hit)
 	var hard := target != null and bool(traits[0])
 	var surface := "air"
@@ -574,12 +613,12 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	if target != null:
 		FX.play(room_root, &"shrimp_hard_hitstop" if hard else &"shrimp_soft_muffle", impact).modulate.a = 1.0
 		ShrimpFX.spawn(room_root, muzzle, impact, aim, ShrimpFX.Mode.HARD if hard else ShrimpFX.Mode.SOFT)
-	elif air_shot_ready:
+	elif air_shot_ready or bank_kick:
 		ShrimpFX.spawn(room_root, muzzle, impact, aim, ShrimpFX.Mode.AIR)
 	shot_impact.emit(target, impact)
 	# 房间同步结算碎岩和点烛。只有仍承力的硬面会反弹，碎岩也不消耗空中一发。
 	var shattered := is_instance_valid(target) and bool(target.get_meta("shattered", false))
-	var grants_recoil := (hard and not shattered) or (target == null and air_shot_ready)
+	var grants_recoil := (hard and not shattered) or (target == null and air_shot_ready) or bank_kick
 	observed.emit("shrimp_shot", {"surface":surface, "wet":wet, "recoil":grants_recoil})
 	_cooldown = int(cfg.shrimp.cooldown_frames)
 	if not grants_recoil:
@@ -679,33 +718,16 @@ func bounce_from_aero(boost: float) -> void:
 	_peak_fall_vy = 0.0
 	_squash = Vector2(0.78, 1.24)
 
-func _level_bank_surface(direction: int) -> float:
-	# Sample behind the feet as the body straddles the water/land seam.
-	var query := PhysicsPointQueryParameters2D.new()
-	query.position = global_position + Vector2(-direction * (_shape.size.x * 0.5 + 2), 4)
-	query.collide_with_areas = true
-	query.collide_with_bodies = false
-	query.collision_mask = collision_mask
-	for contact in get_world_2d().direct_space_state.intersect_point(query):
-		var area := contact.collider as Area2D
-		if area == null or not area.is_in_group("water"):
-			continue
-		var level := _waterline(area)
-		if absf(global_position.y - level) > 4:
-			continue
-		var toe := Vector2(global_position.x + direction * tile * 2, level)
-		var ray := PhysicsRayQueryParameters2D.create(toe - Vector2(0, 5), toe + Vector2(0, 5), collision_mask, [get_rid()])
-		var floor_hit := get_world_2d().direct_space_state.intersect_ray(ray)
-		if not floor_hit.is_empty() and floor_hit.collider is StaticBody2D and absf(floor_hit.position.y - level) < 0.1:
-			return level
-	return INF
-
 func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	var wet := water != null
 	var before := global_position
-	var surface_dash := inflated and gravity_sign > 0.0 and _pulse_left > 0 and not is_zero_approx(_pulse_vx)
-	var bank_level := _level_bank_surface(x) if inflated and x != 0 and gravity_sign > 0 and not surface_dash else INF
-	var ground_dash := gravity_sign > 0.0 and _pulse_left > 0 and is_finite(_ground_recoil_y) and not wet and not inflated and _surface_dir == Vector2.ZERO
+	var surface_y := _puffer_surface_y(water, PUFFER_BANK_DEPTH) if _pulse_left > 0 or x != 0 else INF
+	var lip_y := INF
+	if gravity_sign > 0.0 and _pulse_left > 0 and _surface_dir == Vector2.ZERO:
+		if not wet and not inflated:
+			lip_y = _ground_recoil_y
+		elif inflated and not is_zero_approx(_pulse_vx) and absf(velocity.y) < 2.0 * tile:
+			lip_y = surface_y
 	if _surface_dir != Vector2.ZERO:
 		_transport_vx = 0.0
 		var tangent := Vector2(x, 0) if _surface_dir == up_direction else Vector2(0, y)
@@ -728,7 +750,8 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 				# 起跳时保留助跑，进入慢落后逐渐增加空气阻力。
 				var fall_ratio := clampf(velocity.y * gravity_sign / (float(cfg.puffer.fall_speed) * tile), 0.0, 1.0)
 				var drag := lerpf(0.02, 0.29, fall_ratio)
-				velocity.x = lerpf(x * 0.5 * tile, cruise, exp(-drag * dt)) + excess * exp(-3.4 * dt)
+				var steer := 0.0 if is_finite(surface_y) else x * 0.5 * tile
+				velocity.x = lerpf(steer, cruise, exp(-drag * dt)) + excess * exp(-3.4 * dt)
 			else:
 				velocity.x = move_toward(velocity.x, 0.0, 100.0 * tile * dt)
 		else:
@@ -738,8 +761,6 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			elif inflated:
 				speed = float(cfg.puffer.walk_speed)
 			velocity.x = x * speed * tile
-		if is_finite(bank_level):
-			velocity.x = x * float(cfg.water.walk_speed) * tile
 		_transport_vx = 0.0
 		if _pulse_left > 0:
 			var step_idx := maxi(0, _pulse_total - _pulse_left)
@@ -825,26 +846,8 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 				_squash = Vector2(1.22, 0.78)
 				_spawn_dust(_center() + up_direction * (_shape.size.y * 0.5), 3, wet)
 				sound("hippo_land", 0.65)
-		if ground_dash and requested_vx * _recoil_total_px > 0.0:
-			_cross_level_lip(before.x + requested_vx * dt, requested_vx, dt, _ground_recoil_y, 1.0)
-		elif is_finite(bank_level) and is_on_wall():
-			_cross_level_lip(before.x + requested_vx * dt, requested_vx, dt, bank_level, 4.0)
-		elif surface_dash and is_on_wall() and requested_vx * _pulse_vx > 0.0:
-			var pool := water
-			if pool == null:
-				# At the crest the foot point is dry. Sample just inside the pool.
-				var query := PhysicsPointQueryParameters2D.new()
-				query.position = before + Vector2(0, 3)
-				query.collision_mask = collision_mask
-				query.collide_with_areas = true
-				query.collide_with_bodies = false
-				for contact in get_world_2d().direct_space_state.intersect_point(query):
-					var area := contact.collider as Area2D
-					if area != null and area.is_in_group("water"):
-						pool = area
-						break
-			if pool != null and absf(before.y - _waterline(pool)) <= 4.0:
-				_cross_level_lip(before.x + requested_vx * dt, requested_vx, dt, _waterline(pool), 4.0)
+		if is_finite(lip_y) and requested_vx * _recoil_total_px > 0.0:
+			_cross_level_lip(before.x + requested_vx * dt, requested_vx, dt, lip_y)
 		if _grip != null and _grip.is_in_group("loose_plug"):
 			var pull_input := Vector2(x, -1 if jump else y)
 			var movement := global_position - before
@@ -882,7 +885,7 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	if is_on_floor():
 		air_shot_ready = true
 
-func _cross_level_lip(end_x: float, vx: float, dt: float, surface_y: float, max_dip: float) -> void:
+func _cross_level_lip(end_x: float, vx: float, dt: float, lip_y: float) -> void:
 	# 跨窄缝时重力可能让脚底擦到同高砖角。只补本帧被挡的水平距离。
 	var remaining := Vector2(end_x - global_position.x, 0)
 	if remaining.x * signf(vx) <= EPS:
@@ -899,13 +902,15 @@ func _cross_level_lip(end_x: float, vx: float, dt: float, surface_y: float, max_
 			continue
 		var top := wall.to_global(Vector2(0, -bounds.size.y * 0.5)).y
 		var dip := body_rect().end.y - top
-		if absf(top - surface_y) > safe_margin * 3 or dip < -safe_margin or dip > max_dip:
+		var tolerance := PUFFER_LIP_PX if inflated else safe_margin
+		var max_dip := PUFFER_BANK_DEPTH if inflated else 1.0
+		if absf(top - lip_y) > safe_margin * 3 or dip < -tolerance or dip > max_dip:
 			continue
-		var lift := Vector2.UP * (dip + safe_margin * 2)
+		var lift := Vector2.UP * maxf(0.0, dip + safe_margin * 2)
 		if test_move(global_transform, lift, null, EPS) or test_move(global_transform.translated(lift), remaining, null, EPS):
 			return
 		global_position += lift + remaining
-		velocity = Vector2.DOWN * (safe_margin * 3 / dt)
+		velocity = Vector2.DOWN * ((safe_margin * 3 + maxf(0.0, -dip)) / dt)
 		move_and_slide()
 		velocity.x = vx
 		return
@@ -989,17 +994,17 @@ func _wind_at_body() -> Vector2:
 func _waterline(area: Area2D) -> float:
 	return area.global_position.y + float(area.get_meta("surface_y", 0.0))
 
-func _water_at_feet() -> Area2D:
+func _water_at_feet(probe_surface := false) -> Area2D:
 	var query := PhysicsPointQueryParameters2D.new()
 	query.collision_mask = collision_mask
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
 	# 先查脚点以保留浅水破面时机；池底落定时脚点可能略低于碰撞体。
-	for inset: float in [EPS, 2.0]:
+	for inset: float in ([-0.5] if probe_surface else [EPS, 2.0]):
 		query.position = global_position + up_direction * inset
 		for hit in get_world_2d().direct_space_state.intersect_point(query):
 			var area := hit.collider as Area2D
-			if area != null and area.is_in_group("water") and global_position.y > _waterline(area) + EPS:
+			if area != null and area.is_in_group("water") and (probe_surface or global_position.y > _waterline(area) + EPS):
 				return area
 	return null
 
