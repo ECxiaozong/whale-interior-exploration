@@ -123,24 +123,28 @@ func mark(x: int, y: int, w: int, h: int, ink: Color) -> void:
 		Vector2(w, h) * pixel_scale), ink)
 
 func _draw() -> void:
-	# A whale hangs below the single eye of a much larger abyssal creature.
-	for y in range(1, 26):
-		var span := mini(48, 13 + y * 3)
-		mark(54-span,y,span*2,1,STONE)
-	for y in range(-3,4):
-		var span := 12-absi(y)*3
-		mark(54-span,10+y,span*2,1,BONE)
-	mark(53,7,3,7,STONE)
-	for side: int in [-1,1]:
-		for limb in 2:
-			for y in range(23,44-limb*5):
-				var bend := roundi(sin((y-23)*0.16)*8)
-				mark(54+side*(24+limb*12+bend),y,maxi(1,6-(y-23)/4),1,PATINA)
-	for row in WHALE.size():
-		var band: String = WHALE[row]
-		for col in band.length():
-			match band[col]:
-				"b": mark(33 + col, 32 + row, 1, 1, BONE)
-				"l": mark(33 + col, 32 + row, 1, 1, PATINA)
-				"s": mark(33 + col, 32 + row, 1, 1, BELLY)
-				"e": mark(33 + col, 32 + row, 1, 1, Color("#eed49d"))
+	# 上层密集的眼睛与下层跪拜者留出尺度差。
+	for y in range(2,31):
+		var span := mini(27, 6+int(y*1.6))-maxi(0,y-22)
+		mark(54-span,y,2*span,1,STONE)
+	for side in [-1,1]:
+		for arm in 4:
+			for j in range(19):
+				var bend := roundi(sin(arm*1.7+j*0.25)*5)
+				mark(54+side*(10+8*arm+bend+int(j*0.4)),16+arm*2+j,5-j/5,1,PATINA)
+	for eye in [Vector3i(54,14,9),Vector3i(45,8,4),Vector3i(63,8,4),Vector3i(39,17,4),Vector3i(69,17,4),Vector3i(47,23,5),Vector3i(61,23,5),Vector3i(54,5,3)]:
+		for j in range(-eye.z/2,eye.z/2+1):
+			var span := maxi(1,eye.z-2*absi(j))
+			mark(eye.x-span,eye.y+j,2*span,1,BONE)
+		mark(eye.x-1,eye.y-eye.z/2,2,eye.z,Color("#122335"))
+		mark(eye.x,eye.y-1,1,1,Color("#ffc076"))
+	for row in 2:
+		for i in 7-row:
+			var x := 12+14*i+row*7
+			var y := 38+row*8
+			var side := 1 if x<54 else -1
+			mark(x+side*2,y,3,3,BELLY)
+			mark(x,y+3,3,2,BONE)
+			mark(x-side,y+4,3,2,PATINA)
+			mark(x-2,y+6,7,1,PATINA)
+			mark(x+side*4,y+4,2,1,BONE)

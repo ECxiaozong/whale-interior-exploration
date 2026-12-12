@@ -135,6 +135,11 @@ class ToggleSwitchNode extends Area2D:
 		return _sw_tex[ph & 1]
 
 	func _draw() -> void:
+		if jelly_sensor and channel in ["tier_a","tier_c","tier_exit"]:
+			var angle := PI if channel=="tier_exit" else PI/2 if channel=="tier_a" else -PI/2
+			draw_set_transform(Vector2.ZERO,angle)
+			preload("res://scripts/pressure_plate_art.gd").draw_at(self,Rect2(-8,-4,16,8),phase==1)
+			return
 		if jelly_sensor:
 			var bell := Color("#adffde") if phase == 1 else Color("#8db8dc")
 			draw_rect(Rect2(-5, -4, 10, 7), Color("#122036"))

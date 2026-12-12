@@ -227,9 +227,20 @@ func _draw() -> void:
 		_draw_spike(spike)
 	if state == State.DEFEATED:
 		return
-	draw_rect(seal.bounds(),Color("#986981"))
-	for i in range(3):
-		draw_rect(Rect2(seal.bounds().position+Vector2(-2,6+i*14),Vector2(10,3)), Color("#92e3c5") if used[i] else Color("#d89da0"))
+	var gate := seal.bounds()
+	draw_rect(gate,Color("#13314c"))
+	# 三枚浮雕各自对应一个用过的刺床。图案从门内侧展开。
+	for n in 3:
+		_emblem((gate.get_center()+Vector2(-8,-12+(n-1)*15)).round(),used[n])
+	var clue := origin+Vector2(70,123)
+	_emblem(clue,true)
+	for i in 4:
+		draw_rect(Rect2(clue+Vector2(8+i*3,-1),Vector2(2,2)),Color("#79b9bf"))
+		for side in [-1,1]:
+			draw_rect(Rect2(clue+Vector2(14+i,side*(4-i)),Vector2.ONE),Color("#90dfe1"))
+	for i in 3:
+		for j in 5:
+			draw_rect(Rect2(clue+Vector2(21+j,i*6-6-j/2),Vector2(1,j+1)),Color("#e69894"))
 	var tint: Color = [Color("#ba97d7"),Color("#efcd80"),Color("#bff3ff"),Color("#81889e"),Color("#e7c2ce")][state]
 	if state == State.HIT and used.count(true) == 3:
 		tint.a = maxf(0,1-elapsed/2.0)
@@ -247,11 +258,32 @@ func _draw() -> void:
 			var bend := p+Vector2.from_angle(angle+0.16)*radius*0.65
 			_stroke(p+Vector2.from_angle(angle)*14,bend,ink)
 			_stroke(bend,p+Vector2.from_angle(angle)*radius,ink)
-	for y in range(-16,4):
-		var width := roundi(18*sqrt(maxf(0,1-pow((y+1)/16.0,2))))
-		draw_rect(Rect2(p+Vector2(-width,y),Vector2(2*width+1,1)),tint.darkened(0.25 if y > 0 else 0))
 	for i in range(-3,4):
-		var root_tip := p + Vector2(i*4,4)
-		for y in range(0,17,2):
-			var drift := roundf(sin(clock*4 + y*0.20+i)*y*0.18)
-			draw_rect(Rect2(root_tip+Vector2(drift,y),Vector2(2,2)),tint)
+		for y in range(18-2*(absi(i)%3)):
+			var dx := roundf(sin(clock*4.0+y*0.27+i)*y*0.24)
+			var at := p+Vector2(i*4+dx,3+y)
+			draw_rect(Rect2(at,Vector2(2,1)),tint.darkened(y*0.022))
+			if y==15:
+				draw_rect(Rect2(at,Vector2(2,2)),tint.lightened(0.5))
+	for y in range(-16,5):
+		var half := roundi(19*sqrt(maxf(0,1-pow((y+1)/16.0,2))))
+		var band := p+Vector2(-half,y)
+		draw_rect(Rect2(band-Vector2.RIGHT,Vector2(half*2+3,1)),tint.darkened(0.62))
+		draw_rect(Rect2(band,Vector2(half*2+1,1)),tint.darkened(0.12+(y+16)*0.018))
+		if half>=5 and y<0:
+			draw_rect(Rect2(band+Vector2(2,0),Vector2(3,1)),tint.lightened(0.48))
+	for i in range(-3,4):
+		draw_rect(Rect2(p+Vector2(i*5-2,1+absi(i)%2),Vector2(4,3)),tint.lightened(0.45))
+	for x in [-6,4]:
+		draw_rect(Rect2(p+Vector2(x,-7),Vector2(3,5)),tint.darkened(0.78))
+		draw_rect(Rect2(p+Vector2(x,-7),Vector2(2,2)),tint.lightened(0.85))
+
+func _emblem(at:Vector2, lit:bool) -> void:
+	var color := Color("#7affeb") if lit else Color("#9c93ac")
+	draw_rect(Rect2(at-Vector2(7,7),Vector2(14,14)),Color("#102236"))
+	for j in 5:
+		var span := mini(5,2+j)
+		draw_rect(Rect2(at+Vector2(-span,j-5),Vector2(span*2,1)),color)
+	draw_rect(Rect2(at-Vector2(3,3),Vector2(6,2)),Color("#184154") if not lit else Color("#e2fffe"))
+	for x in [-4,-1,2]:
+		draw_rect(Rect2(at+Vector2(x,1),Vector2(2,5 if x==-1 else 3)),color)

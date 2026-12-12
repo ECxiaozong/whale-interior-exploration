@@ -35,6 +35,8 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		vault.scale = size / MEMORY_VAULT.get_size()
 		vault.modulate = Color(0.72, 0.69, 0.74)
 		node = vault
+	elif sp_name == "mural_wing_votive":
+		node = Votive.new()
 	elif sp_name == "mural_whale_sacrifice":
 		node = Act3MuralFX.build(size)
 	elif sp_name in ["mural_pelican", "mural_shrimp_grant"]:
@@ -145,3 +147,46 @@ class SignalMark extends Node2D:
 		for side in [-1, 1]:
 			draw_rect(Rect2(side * 6 - 1, 3, 2, 3), rim)
 			draw_rect(Rect2(side * 5 - 2, 5, 4, 1), light)
+
+class Votive extends Node2D:
+	# 中轴两侧对称的珐琅砖。坐标由 Tiled 壁画中心决定。
+	func _draw() -> void:
+		var ivory := Color("#e3e8ed")
+		var glint := Color("#62b5dd")
+		var rows := [
+			".......bb.",
+			"......bwb.",
+			".....bwb..",
+			"...b.bwb..",
+			".....bwwbb",
+			"......bwww",
+			".......wbb",
+			"....bb.wbb",
+			"..bbbb.bww",
+			"b..bccb.bb",
+			"..bbbccccb",
+			"....ccccbb",
+			".b.cbbcbbb",
+			"...b.bb.bb",
+			".........b",
+			".....c.c..",
+			"....ccbcbb",
+			".....cccbb"]
+		for side in [-1,1]:
+			for y in rows.size():
+				for x in 10:
+					var cell: String = rows[y][x]
+					if cell==".":
+						continue
+					var at := Vector2(side*(10-x)*16-8,y*16-144)
+					var ink := ivory if cell=="w" else glint if cell=="c" else Color("#294c77")
+					draw_rect(Rect2(at,Vector2(16,16)),ink.darkened(0.62))
+					draw_rect(Rect2(at+Vector2.ONE,Vector2(14,13)),ink)
+					draw_rect(Rect2(at+Vector2(2,1),Vector2(12,1)),ink.lightened(0.25))
+					if cell=="c":
+						for j in 11:
+							draw_rect(Rect2(at+Vector2(2+j,12-j),Vector2(2,1)),ivory)
+		draw_rect(Rect2(-5,-96,10,128),Color("#112642"))
+		draw_rect(Rect2(-3,-95,6,126),ivory)
+		for y in 8:
+			draw_rect(Rect2(-3,-96+16*y,6,1),Color("#7497b1"))

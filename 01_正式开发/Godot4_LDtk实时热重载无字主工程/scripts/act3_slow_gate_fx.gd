@@ -70,11 +70,22 @@ func _requested() -> bool:
 
 func _physics_process(dt: float) -> void:
 	var requested := _requested()
+	# 暗廊尾扣完成后连同两扇缓归门一起放行。
+	var channel: String = fields.get("channel", "")
+	if channel in ["hs_b", "hs_c", "hs_d"]:
+		if channel == "hs_d" and requested and not latched:
+			room.unlock_key_channel("perm_hidden_fans")
+		if room.channels.get("perm_hidden_fans", false):
+			latched = true
 	if requested and fields.get("latch", false):
 		latched = true
 		# Toggle phases already participate in the room's leave/return snapshot.
 		room.toggle_phases["gate:" + str(get_meta("iid"))] = 1
 	latched = latched or bool(room.toggle_phases.get("gate:" + str(get_meta("iid")), 0))
+	if latched and progress == 0.0 and not requested:
+		progress = 1.0
+		position = get_meta("origin") + travel
+		queue_redraw()
 	hold_left = float(fields.get("hold_seconds", 0.0)) if requested else maxf(0.0, hold_left - dt)
 	var opening := requested or latched or hold_left > 0.0
 	var speed := float(fields.get("open_speed", 160.0))

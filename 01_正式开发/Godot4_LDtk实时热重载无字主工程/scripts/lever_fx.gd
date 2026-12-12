@@ -54,8 +54,7 @@ class Lever extends Toggle.ToggleSwitchNode:
 
 	func _draw() -> void:
 		if get_meta("fields", {}).get("step_control", false):
-			draw_rect(Rect2(-8,3,16,5),Color("#283848"))
-			draw_rect(Rect2(-7,3 if phase else 1,14,3),Color("#8adac2") if phase else Color("#c89470"))
+			preload("res://scripts/pressure_plate_art.gd").draw_at(self,Rect2(-8,0,16,8),phase==1)
 			return
 		var state := (2 if latching else 0) + phase
 		if not _textures.has(state):
