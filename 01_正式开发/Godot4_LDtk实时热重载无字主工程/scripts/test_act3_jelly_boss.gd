@@ -26,6 +26,12 @@ func run() -> void:
 func observe() -> void:
 	if not is_instance_valid(boss):
 		return
+	if last_state != boss.state:
+		check(boss.bell.visible == (boss.state != Jelly.State.DEFEATED), "伞盖随首领退场")
+		if boss.bell.visible:
+			check(boss.bell.get_rect().get_center() == boss.center.round(), "伞盖与放电中心对齐")
+			var closed := boss.state in [Jelly.State.WEAK, Jelly.State.HIT]
+			check(boss.bell.material.get_shader_parameter("dormant") == closed, "虚弱与受击时闭眼")
 	if last_state in [Jelly.State.CHASE,Jelly.State.WARNING,Jelly.State.DISCHARGE] and boss.active >= 0:
 		moving_without_wind = true
 		if last_center.distance_to(boss.center) > Jelly.SPEED * Engine.time_scale / Engine.physics_ticks_per_second + 0.05:
@@ -179,6 +185,7 @@ func fight() -> void:
 	check(moving_without_wind and not movement_fault, "pressure never accelerated chase, warning or discharge")
 	check(observed_hits == [2,0,1] and hit_count == 3, "three distinct weak wind impacts")
 	check(boss.seal.body.collision_layer == 0, "final recovery opens exit")
+	check(not boss.bell.visible, "闸门打开时首领已消散")
 	# Step off the right deck, then approach the low seam from inside the room.
 	if not await go(488,272):
 		return

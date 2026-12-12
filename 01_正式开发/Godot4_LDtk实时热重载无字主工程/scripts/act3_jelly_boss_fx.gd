@@ -1,5 +1,6 @@
 extends Node2D
 
+const Fangs := preload("res://scripts/act3_jelly_fangs.gd")
 const PlateArt := preload("res://scripts/pressure_plate_art.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const Player := preload("res://scripts/player.gd")
@@ -37,6 +38,79 @@ var jets: Array[Part] = []
 var spikes: Array[Part] = []
 var seal: Part
 
+
+# 伞盖只影响外观。瞄准点、受击距离和放电半径由物理控制器决定。
+const BELL := preload("res://scripts/act3_jelly_bell.gdshader")
+const VAULT := preload("res://scripts/act3_jelly_vault.gdshader")
+const PALETTES := [
+	[Color("#261455"), Color("#9750ed"), Color("#f29bff"), Color("#83ffff")],
+	[Color("#551742"), Color("#ef5b46"), Color("#ffc662"), Color("#fff6b6")],
+	[Color("#312585"), Color("#55dfff"), Color("#e0ffff"), Color.WHITE],
+	[Color("#182854"), Color("#448294"), Color("#75dfc7"), Color("#c8ffdb")],
+	[Color("#602347"), Color("#ed507f"), Color("#ffccda"), Color.WHITE],
+]
+var bell: ColorRect
+var vault: ColorRect
+var motion := 0.0
+var drift := 0.0
+var last_palette := -1
+
+func _art_layer(shader: Shader, extent: Vector2, depth: int) -> ColorRect:
+	var layer := ColorRect.new()
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.size = extent
+	layer.z_index = depth
+	layer.material = ShaderMaterial.new()
+	layer.material.shader = shader
+	add_child(layer)
+	return layer
+
+func _setup_art(extent: Vector2) -> void:
+	var lit := CanvasItemMaterial.new()
+	lit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = lit
+	vault = _art_layer(VAULT, extent, -4)
+	vault.position = origin
+	vault.material.set_shader_parameter("extent", extent)
+	bell = _art_layer(BELL, Vector2(96, 96), 1)
+	bell.visible = false
+
+func _animate(delta: float, previous: Vector2) -> void:
+	var weak := state == State.WEAK
+	var glow := 0.55
+	if state == State.DISCHARGE:
+		glow = 1.55
+	elif state == State.DEFEATED:
+		glow = 0.0
+	vault.material.set_shader_parameter("phase", clock)
+	vault.material.set_shader_parameter("focus", center-origin)
+	vault.material.set_shader_parameter("flare", glow)
+	bell.visible = state != State.DEFEATED
+	if not bell.visible:
+		return
+	if last_palette != state:
+		last_palette = state
+		var names := [&"shade", &"body", &"light", &"edge"]
+		for i in names.size():
+			bell.material.set_shader_parameter(names[i], PALETTES[state][i])
+		bell.material.set_shader_parameter("dormant", weak or state == State.HIT)
+	var speed := 1.6 if weak else 4.0
+	if state == State.WARNING:
+		speed = 5.0 + 4.0 * elapsed
+	motion += delta * speed
+	drift = lerpf(drift, clampf((previous.x-center.x) / maxf(delta, 0.0001) * 0.16, -12, 12), 1.0-exp(-6.0*delta))
+	var squeeze := 0.5 + sin(motion)*0.5
+	if weak:
+		squeeze *= 0.22
+	elif state == State.HIT:
+		squeeze = 1.0 - elapsed*0.4
+	bell.position = center.round() - bell.size*0.5
+	bell.material.set_shader_parameter("phase", motion)
+	bell.material.set_shader_parameter("squeeze", squeeze)
+	bell.material.set_shader_parameter("drift", drift)
+	var fading := state == State.HIT and used.count(true) == 3
+	bell.material.set_shader_parameter("opacity", 1.0 - elapsed / DURATIONS[State.HIT] if fading else 1.0)
+
 static func configure(pos: Vector2, size: Vector2, f: Dictionary, player: Node2D, owner_room: Node2D) -> Node2D:
 	if f.get("role", "controller") == "controller":
 		var boss := new()
@@ -47,6 +121,7 @@ static func configure(pos: Vector2, size: Vector2, f: Dictionary, player: Node2D
 		boss.set_meta("room_space", true)
 		boss.process_physics_priority = 2
 		boss.z_index = 3
+		boss._setup_art(size)
 		return boss
 	var part := Part.new()
 	part.role = f.role
@@ -131,6 +206,7 @@ func _wind_hit(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not seal:
 		_bind_parts()
+	var previous := center
 	clock += delta
 	active = _switch_at_feet()
 	elapsed += delta
@@ -166,6 +242,7 @@ func _physics_process(delta: float) -> void:
 				else:
 					_enter(State.CHASE)
 	center = center.clamp(origin + Vector2(40,40)*S, origin + Vector2(920,465)*S)
+	_animate(delta, previous)
 	queue_redraw()
 
 func _stroke(a: Vector2, b: Vector2, ink: Color) -> void:
@@ -173,42 +250,104 @@ func _stroke(a: Vector2, b: Vector2, ink: Color) -> void:
 
 func _draw_jet(part: Part) -> void:
 	var r := part.bounds()
-	var on := active == part.index
-	var ink := Color("#588e9e") if on else Color("#345365")
+	if active != part.index:
+		return
+	var ink := Color("#74f2da", 0.67)
 	for x in range(roundi(r.position.x), roundi(r.end.x), 9):
 		for y: float in [r.position.y, r.end.y]:
 			_stroke(Vector2(x,y), Vector2(x+3,y), ink)
 	for y in range(roundi(r.position.y), roundi(r.end.y), 9):
 		for x: float in [r.position.x, r.end.x]:
 			_stroke(Vector2(x,y), Vector2(x,y+3), ink)
-	if on:
-		var dir: Vector2 = DIRECTIONS[part.index]
-		var side := dir.orthogonal()
-		var length := r.size.y if dir.y else r.size.x
-		var start := r.get_center() - dir*length*0.5
-		for lane: int in [-1, 0, 1]:
-			for i in range(0, int(length), 36):
-				var wave: float = fposmod(float(i) + clock * 55.0 + float(lane) * 12.0, length - 14.0)
-				var p: Vector2 = start + dir * (wave + 12.0) + side * (float(lane) * 10.0 + roundf(sin(wave * 0.04 + clock) * 2.0))
-				_stroke(p-dir*10, p, Color("#87d9d5"))
-				_stroke(p-dir*3+side*3,p,Color("#b2f0df"))
-				_stroke(p-dir*3-side*3,p,Color("#b2f0df"))
+	var dir: Vector2 = DIRECTIONS[part.index]
+	var side := dir.orthogonal()
+	var length := r.size.y if dir.y else r.size.x
+	var start := r.get_center() - dir*length*0.5
+	var travel := maxf(1.0, length - 12.0)
+	var count := maxi(1, roundi(travel / 44.0))
+	for lane: int in [-1, 0, 1]:
+		for i in count:
+			var wave := fposmod(i * travel / count + clock*74.0 + lane*15.0, travel)
+			var at := start + dir*(wave+10.0) + side*(lane*14.0 + sin(wave*0.075+lane)*2)
+			_stroke(at-dir*9, at-dir*3, Color("#59bfbf", 0.54))
+			if lane == 0:
+				_stroke(at-dir*3+side*3, at, Color("#bcffee"))
+				_stroke(at-dir*3-side*3, at, Color("#bcffee"))
+			else:
+				_stroke(at-dir*3, at, Color("#9af9ef", 0.84))
+
+func _draw_platform(r: Rect2) -> void:
+	var p := r.position.round()
+	var w := roundi(r.size.x)
+	draw_rect(Rect2(p, Vector2(w, 8)), Color("#0b162d"))
+	draw_rect(Rect2(p + Vector2(1, 1), Vector2(w-2, 4)), Color("#486187"))
+	_stroke(p, p+Vector2(w-1, 0), Color("#aee5ed"))
+	_stroke(p+Vector2(2, 2), p+Vector2(w-3, 2), Color("#283855"))
+	for x in range(4, w-4, 8):
+		var joint := p+Vector2(x, 3)
+		draw_rect(Rect2(joint, Vector2(5, 3)), Color("#233451"))
+		_stroke(joint, joint+Vector2(2, 2), Color("#7692a6"))
+	for side in [1, -1]:
+		var tip := p+Vector2(1 if side==1 else w-2, 1)
+		for row in 8:
+			var a := tip+Vector2(side*row, row)
+			_stroke(a, a+Vector2(side*3, 0), Color("#1c344f"))
+			_stroke(a, a+Vector2(side, 0), Color("#5f92a1"))
+		draw_rect(Rect2(tip+Vector2(0 if side==1 else -1, 1), Vector2(2, 2)), Color("#c0ffff"))
 
 func _draw_spike(part: Part) -> void:
 	var dir: Vector2 = DIRECTIONS[part.index]
-	var side := dir.orthogonal()
 	var r := part.bounds()
-	var length := r.size.x if dir.y else r.size.y
+	var teeth := Fangs.texture(Vector2i(r.size.round()), dir, used[part.index])
+	var bed := r.get_center() + dir * Fangs.ROOT * 0.5
+	draw_texture(teeth, (bed - teeth.get_size() * 0.5).round())
+	if used[part.index] or active != part.index or state != State.WEAK:
+		return
 	var depth := r.size.y if dir.y else r.size.x
-	var base := r.get_center() + dir*depth*0.5
-	for i in 5:
-		var mid := base + side*(float(i-2)*length/5)
-		var broken: bool = used[part.index]
-		for d in (3 if broken else roundi(depth)):
-			var half := maxf(0, 5-floorf(d*0.4))
-			_stroke(mid-dir*d-side*half, mid-dir*d+side*half, Color("#576778") if broken else Color("#db919f"))
-		if broken:
-			_stroke(mid-dir*3,mid-dir*4+side*2,Color("#93e0c9"))
+	var tip := r.get_center() - dir*(depth*0.5 + 5 + roundf(sin(clock*8.0)))
+	for offset: int in [-1, 0, 1]:
+		var arrow := tip + dir.orthogonal()*offset*14
+		for sign_y in [-1, 1]:
+			_stroke(arrow, arrow-dir*3+dir.orthogonal()*sign_y*3, Color("#8affea"))
+
+func _direction_mark(plate: Part) -> void:
+	var dir: Vector2 = DIRECTIONS[plate.index]
+	var side := dir.orthogonal()
+	var on := active == plate.index
+	var p := plate.bounds().get_center() + Vector2(0,12)
+	var ink := PlateArt.ACTIVE if on else PlateArt.IDLE
+	if used[plate.index]:
+		_stroke(p-Vector2(3, 0), p+Vector2(-1, 2), Color("#78d6c6"))
+		_stroke(p+Vector2(-1, 2), p+Vector2(3, -2), Color("#78d6c6"))
+		return
+	for step in 2:
+		var tip := p+dir*(step*4-1)
+		for s in [-1,1]:
+			_stroke(tip, tip-dir*2+side*s*2, ink)
+
+func _draw_charge(p: Vector2) -> void:
+	var flash := state == State.DISCHARGE
+	var progress := 1.0 if flash else elapsed/DURATIONS[State.WARNING]
+	var tick := floorf(clock*12.0)
+	var hot := Color("#dbffff") if flash else Color("#ffbe61")
+	# 外沿始终对应实际伤害半径，预警缺口按蓄力进度闭合。
+	for i in 96:
+		var a := TAU*i/96
+		var b := TAU*(i+1)/96
+		if i%3==0 or i < progress*96:
+			var c := hot if i < progress*96 else Color("#ca7653")
+			_stroke(p+Vector2.from_angle(a)*RADIUS,p+Vector2.from_angle(b)*RADIUS,c)
+	var reach := (RADIUS-24.0)*(1.0 if flash else 0.18+progress*0.62)
+	for i in 9:
+		var dir := Vector2.from_angle(TAU*i/9+tick*0.072)
+		var prev := p+dir*24
+		for j in range(1,6):
+			var bend := 0.0 if j==5 else sin(tick*5+i+j*9)*4.0
+			var next := p+dir*(24.0+reach*j/5)+dir.orthogonal()*bend
+			_stroke(prev,next,hot)
+			if flash:
+				_stroke(prev+Vector2.ONE,next+Vector2.ONE,Color("#5b91f2"))
+			prev = next
 
 func _draw() -> void:
 	if not seal:
@@ -216,67 +355,56 @@ func _draw() -> void:
 	for jet in jets:
 		_draw_jet(jet)
 	for platform in platforms:
-		var r := platform.bounds()
-		draw_rect(r,Color("#405471"))
-		_stroke(r.position,r.position+Vector2(r.size.x-1,0),Color("#a6c9cf"))
-		for x in range(roundi(r.position.x)+2, roundi(r.end.x)-2, 8):
-			_stroke(Vector2(x,r.position.y+2),Vector2(x+2,r.position.y+4),Color("#697f94"))
+		_draw_platform(platform.bounds())
 	for plate in switches:
 		PlateArt.draw_at(self, plate.bounds(), active == plate.index)
+		_direction_mark(plate)
 	for spike in spikes:
 		_draw_spike(spike)
 	if state == State.DEFEATED:
 		return
 	var gate := seal.bounds()
-	draw_rect(gate,Color("#13314c"))
-	# 三枚浮雕各自对应一个用过的刺床。图案从门内侧展开。
+	draw_rect(gate, Color("#13314c"))
+	for x in [0, 3]:
+		var start := gate.position + Vector2(x, 0)
+		_stroke(start, start+Vector2(0,gate.size.y), Color("#64ddd8"))
+	# 右下角留出血量图标的高度，门徽向上延伸到门框。
 	for n in 3:
-		_emblem((gate.get_center()+Vector2(-8,-12+(n-1)*15)).round(),used[n])
+		var emblem := (gate.get_center()+Vector2(-9,-14+(n-1)*16)).round()
+		draw_rect(Rect2(emblem-Vector2(8, 8),Vector2(16, 16)), Color("#65c5bf") if used[n] else Color("#385275"))
+		_emblem(emblem,used[n])
+	_clue()
+	var p := center.round()
+	if state in [State.WARNING, State.DISCHARGE]:
+		_draw_charge(p)
+	elif state == State.WEAK:
+		# 七个光点逐秒熄灭，提示可吹动的剩余时间。
+		for i in 7:
+			var pos := p+Vector2((i-3)*5,-25+absi(i-3))
+			draw_rect(Rect2(pos, Vector2(3,2)), Color("#96ffcc") if i+elapsed<7 else Color("#315269"))
+	elif state == State.HIT:
+		for i in 24:
+			var a := Vector2.from_angle(i*2.4)
+			var t := elapsed*(1.0+i%4*0.24)
+			if t<1.0:
+				var at := p + a*(22+37*t)+Vector2(0,24*t*t)
+				_stroke(at,at+a*(4-3*t),Color(1.0,0.83,0.76,1.0-t))
+
+func _clue() -> void:
 	var clue := origin+Vector2(70,123)
+	draw_rect(Rect2(clue-Vector2(10,10), Vector2(39,20)),Color("#102839", 0.8))
+	for y in [-9, 9]:
+		_stroke(clue+Vector2(-8,y),clue+Vector2(26,y),Color("#32526a"))
 	_emblem(clue,true)
 	for i in 4:
 		draw_rect(Rect2(clue+Vector2(8+i*3,-1),Vector2(2,2)),Color("#79b9bf"))
 		for side in [-1,1]:
 			draw_rect(Rect2(clue+Vector2(14+i,side*(4-i)),Vector2.ONE),Color("#90dfe1"))
 	for i in 3:
-		for j in 5:
-			draw_rect(Rect2(clue+Vector2(21+j,i*6-6-j/2),Vector2(1,j+1)),Color("#e69894"))
-	var tint: Color = [Color("#ba97d7"),Color("#efcd80"),Color("#bff3ff"),Color("#81889e"),Color("#e7c2ce")][state]
-	if state == State.HIT and used.count(true) == 3:
-		tint.a = maxf(0,1-elapsed/2.0)
-	var p := center.round()
-	if state in [State.WARNING, State.DISCHARGE]:
-		var flash := state == State.DISCHARGE
-		var ink := Color("#d5faff") if flash else Color("#f4ce79")
-		for i in 64:
-			if flash or i%2 == 0:
-				var angle := TAU*i/64
-				_stroke(p+Vector2.from_angle(angle)*RADIUS,p+Vector2.from_angle(angle+TAU/64)*RADIUS,ink)
-		for i in 8:
-			var angle := TAU*i/8 + floorf(clock*9)*0.06
-			var radius := RADIUS if flash else 24.0
-			var bend := p+Vector2.from_angle(angle+0.16)*radius*0.65
-			_stroke(p+Vector2.from_angle(angle)*14,bend,ink)
-			_stroke(bend,p+Vector2.from_angle(angle)*radius,ink)
-	for i in range(-3,4):
-		for y in range(18-2*(absi(i)%3)):
-			var dx := roundf(sin(clock*4.0+y*0.27+i)*y*0.24)
-			var at := p+Vector2(i*4+dx,3+y)
-			draw_rect(Rect2(at,Vector2(2,1)),tint.darkened(y*0.022))
-			if y==15:
-				draw_rect(Rect2(at,Vector2(2,2)),tint.lightened(0.5))
-	for y in range(-16,5):
-		var half := roundi(19*sqrt(maxf(0,1-pow((y+1)/16.0,2))))
-		var band := p+Vector2(-half,y)
-		draw_rect(Rect2(band-Vector2.RIGHT,Vector2(half*2+3,1)),tint.darkened(0.62))
-		draw_rect(Rect2(band,Vector2(half*2+1,1)),tint.darkened(0.12+(y+16)*0.018))
-		if half>=5 and y<0:
-			draw_rect(Rect2(band+Vector2(2,0),Vector2(3,1)),tint.lightened(0.48))
-	for i in range(-3,4):
-		draw_rect(Rect2(p+Vector2(i*5-2,1+absi(i)%2),Vector2(4,3)),tint.lightened(0.45))
-	for x in [-6,4]:
-		draw_rect(Rect2(p+Vector2(x,-7),Vector2(3,5)),tint.darkened(0.78))
-		draw_rect(Rect2(p+Vector2(x,-7),Vector2(2,2)),tint.lightened(0.85))
+		var root := clue + Vector2(26, i*6-6)
+		draw_rect(Rect2(root-Vector2(2,2), Vector2(3,5)), Color("#a23455"))
+		_stroke(root, root-Vector2(4,0), Color("#ff947e"))
+		_stroke(root-Vector2(3,0), root-Vector2(5,i-1), Color("#fff1c9"))
 
 func _emblem(at:Vector2, lit:bool) -> void:
 	var color := Color("#7affeb") if lit else Color("#9c93ac")
@@ -284,6 +412,7 @@ func _emblem(at:Vector2, lit:bool) -> void:
 	for j in 5:
 		var span := mini(5,2+j)
 		draw_rect(Rect2(at+Vector2(-span,j-5),Vector2(span*2,1)),color)
-	draw_rect(Rect2(at-Vector2(3,3),Vector2(6,2)),Color("#184154") if not lit else Color("#e2fffe"))
+	draw_rect(Rect2(at-Vector2(3,3),Vector2(6,2)),Color("#184154"))
+	draw_rect(Rect2(at-Vector2(1,3),Vector2(2,2)),Color("#e2fffe") if lit else color)
 	for x in [-4,-1,2]:
 		draw_rect(Rect2(at+Vector2(x,1),Vector2(2,5 if x==-1 else 3)),color)
