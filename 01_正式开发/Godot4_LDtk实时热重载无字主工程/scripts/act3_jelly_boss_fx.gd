@@ -373,7 +373,6 @@ func _draw() -> void:
 		var emblem := (gate.get_center()+Vector2(-9,-14+(n-1)*16)).round()
 		draw_rect(Rect2(emblem-Vector2(8, 8),Vector2(16, 16)), Color("#65c5bf") if used[n] else Color("#385275"))
 		_emblem(emblem,used[n])
-	_clue()
 	var p := center.round()
 	if state in [State.WARNING, State.DISCHARGE]:
 		_draw_charge(p)
@@ -389,22 +388,6 @@ func _draw() -> void:
 			if t<1.0:
 				var at := p + a*(22+37*t)+Vector2(0,24*t*t)
 				_stroke(at,at+a*(4-3*t),Color(1.0,0.83,0.76,1.0-t))
-
-func _clue() -> void:
-	var clue := origin+Vector2(70,123)
-	draw_rect(Rect2(clue-Vector2(10,10), Vector2(39,20)),Color("#102839", 0.8))
-	for y in [-9, 9]:
-		_stroke(clue+Vector2(-8,y),clue+Vector2(26,y),Color("#32526a"))
-	_emblem(clue,true)
-	for i in 4:
-		draw_rect(Rect2(clue+Vector2(8+i*3,-1),Vector2(2,2)),Color("#79b9bf"))
-		for side in [-1,1]:
-			draw_rect(Rect2(clue+Vector2(14+i,side*(4-i)),Vector2.ONE),Color("#90dfe1"))
-	for i in 3:
-		var root := clue + Vector2(26, i*6-6)
-		draw_rect(Rect2(root-Vector2(2,2), Vector2(3,5)), Color("#a23455"))
-		_stroke(root, root-Vector2(4,0), Color("#ff947e"))
-		_stroke(root-Vector2(3,0), root-Vector2(5,i-1), Color("#fff1c9"))
 
 func _emblem(at:Vector2, lit:bool) -> void:
 	var color := Color("#7affeb") if lit else Color("#9c93ac")
