@@ -20,6 +20,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from inspect_rooms import find_repo_root, props_dict, resolve_targets
 
+TILED_ROOT = str(find_repo_root() / "01_正式开发/Tiled_鲸魂曲大世界关卡工程")
+if TILED_ROOT not in sys.path:
+    sys.path.append(TILED_ROOT)
+from tiled_object_geometry import terrain_tint
+
 OFFSETS = ((0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1))
 ORG_INNER = ((1, 1), (7, 4), (8, 4), (9, 4))
 TMP_INNER = ((11, 1), (17, 4), (18, 4), (19, 4))
@@ -90,7 +95,8 @@ def decode_physics_grid(doc: dict, tmj_path: Path) -> list[int]:
 def extract_anchors(doc: dict, tmj_path: Path) -> dict:
     """提取门洞、祭坛、闸门、脆岩与竖井位置，供 --auto 自动推导古神遗迹区与沉船木铁区。"""
     w, h = doc["width"], doc["height"]
-    doors, shrines, mechs = [], [], []
+    doors, shrines, mechs, thresholds = [], [], [], []
+    act = props_dict(doc).get("act")
     for lyr in doc.get("layers", []):
         if lyr.get("type") != "objectgroup":
             continue
@@ -103,12 +109,15 @@ def extract_anchors(doc: dict, tmj_path: Path) -> dict:
             gx = max(0, min(w - 1, int((m.get("x", 0) + m.get("width", 16) * 0.5) // 16)))
             gy = max(0, min(h - 1, int((m.get("y", 0) + (-0.5 if m.get("gid") else 0.5) * m.get("height", 16)) // 16)))
             if kind in ("ExitDoor", "出口"):
+                target = (props_dict(base) | props_dict(o)).get("target_room", "")
+                if target.startswith(("A1_", "A2_", "A3_")) and int(target[1]) != act:
+                    thresholds.append((gx, gy, int(target[1])))
                 doors.append((gx, gy, int(m.get("width", 16)) // 16, int(m.get("height", 16)) // 16))
             elif kind in ("Altar", "祭坛", "Spirit", "动物灵", "SpecialOrange", "奇异橘子", "PurpleCandle", "紫烛"):
                 shrines.append((gx, gy))
             elif kind in ("Gate", "闸门", "KeyDoor", "钥匙锁门", "HeavyAnchor", "重锚", "Crate", "骨箱"):
                 mechs.append((gx, gy))
-    return {"doors": doors, "shrines": shrines, "mechs": mechs}
+    return {"thresholds": thresholds, "doors": doors, "shrines": shrines, "mechs": mechs}
 
 
 def in_rects(x: int, y: int, rects: list) -> bool:
@@ -178,7 +187,7 @@ def auto_recipe(w: int, h: int, phys: list[int], anchors: dict, act: int = 1, mi
         temple_rects.append([max(0, sx - 5), max(0, sy - 4), min(w, 11), min(h, 8)])
         mid_zones.append({"rect": [max(1, sx - 4), max(1, sy - 4), 9, 5], "theme": "temple"})
     for dx, dy, dw, dh in anchors["doors"]:
-        if dh >= 2:  # 水平门厅：门框上下做古神白石或沉船木框
+        if dh >= 2 and act != 3:  # 水平门厅：门框上下做古神白石或沉船木框
             is_east = dx >= w // 2
             box = [max(0, dx - (8 if is_east else 0)), max(0, dy - 3), 9, 8]
             (temple_rects if is_east else wood_rects).append(box)
@@ -199,7 +208,29 @@ def auto_recipe(w: int, h: int, phys: list[int], anchors: dict, act: int = 1, mi
                     target.append([x + left, y + top, width, height])
             for theme, left, top, width, height in profile["zones"]:
                 mid_zones.append({"rect": [x + left, y + top, width, height], "theme": theme})
-    return {"temple_rects": temple_rects, "wood_rects": wood_rects, "mid_zones": mid_zones}
+    # 胃袋过渡到口腔时露出短齿釉，通肺门时提前出现成对的高肋窗。
+    # 肺门内侧保留一小段未包石的岩根，避免在地图接缝处突然切换。
+    rock_rects = []
+    if act == 3:
+        # 深岩内收窄肋根，横向长厅逐屏交错，避免四条竖带贯穿多层岩芯。
+        for x in range(0, w, 32):
+            for y in range(0, h, 18):
+                offset = 0 if (x // 32 + y // 18) % 2 else 10
+                rock_rects.extend([[x + 4, y + offset, 3, 7], [x + 25, y + 10 - offset, 3, 7]])
+    for x, y, neighbor in anchors.get("thresholds", []):
+        left = max(0, min(w - 7, x - 3))
+        top = max(0, min(h - 10, y - 5))
+        if act == 3 and neighbor == 2:
+            rock_rects.append([left, top, 7, 10])
+            mid_zones.append({"rect": [left, top + 3, 7, 4], "theme": "rock"})
+        if act == 2 and neighbor in (1, 3):
+            height = 10 if neighbor == 3 else 5
+            for offset in (0, 5):
+                rect = [left + offset, max(0, min(h - height, y - height // 2)), 2, height]
+                temple_rects.append(rect)
+                mid_zones.append({"rect": rect, "theme": "rib_window"})
+    return {"temple_rects": temple_rects, "rock_rects": rock_rects,
+            "wood_rects": wood_rects, "mid_zones": mid_zones}
 
 
 def dress_tmj(tmj_path: Path, recipe: dict | None = None) -> dict:
@@ -239,6 +270,8 @@ def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None) -> dic
             if phys[idx] != 1:
                 continue
             style[idx] = 1
+            if in_rects(x, y, cfg.get("rock_rects", [])):
+                continue
             if in_rects(x, y, temple_rects):
                 style[idx] = 2
             elif in_rects(x, y, wood_rects) and (not is_solid(x, y - 1) or not is_solid(x, y + 1)):
@@ -264,6 +297,8 @@ def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None) -> dic
                     visited_ow.add(y * w + cx)
                 span = x1 - x + 1
                 kind_b = "wood" if span >= 6 else ("rib" if y < h // 2 else "iron")
+                if act == 3 and recipe is None:
+                    kind_b = "rib"
                 base_gx = {"wood": 0, "rib": 3, "iron": 6}[kind_b]
                 for cx in range(x, x1 + 1):
                     off = 0 if cx == x and span > 1 else (2 if cx == x1 and span > 1 else 1)
@@ -422,18 +457,26 @@ def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None) -> dic
                 set_trim(x1, by + 1, 7, 7)
 
     # 组装并断言 100% 物理零偏移
-    terrain_layer = {k: v for k, v in old_terrain.items() if k != "tintcolor"}
+    terrain_layer = dict(old_terrain)
     terrain_layer["data"] = new_terrain
     other_layers = [l for l in doc["layers"] if l["name"] not in ("中景背景墙", "地形墙体", "前景修饰")]
     fluids_l = [l for l in other_layers if l["name"] == "流体与风道"]
     rest_l = [l for l in other_layers if l["name"] != "流体与风道"]
     nid = max([int(l.get("id", 1)) for l in [terrain_layer, *other_layers]] + [10])
-    mid_layer = {"id": nid + 1, "name": "中景背景墙", "type": "tilelayer",
+    existing = {l["name"]: l["id"] for l in doc["layers"] if "id" in l}
+    mid_id = existing.get("中景背景墙", nid + 1)
+    trim_id = existing.get("前景修饰", max(nid, mid_id) + 1)
+    if mid_id == trim_id:
+        mid_id = trim_id + 1
+    mid_layer = {"id": mid_id, "name": "中景背景墙", "type": "tilelayer",
                  "x": 0, "y": 0, "width": w, "height": h, "opacity": 1, "visible": True, "data": mid}
-    trim_layer = {"id": nid + 2, "name": "前景修饰", "type": "tilelayer",
+    trim_layer = {"id": trim_id, "name": "前景修饰", "type": "tilelayer",
                   "x": 0, "y": 0, "width": w, "height": h, "opacity": 1, "visible": True, "data": trim}
+    # Tiled 不运行 Godot 的幕着色器。中景、流体和机关保留原图集的对比度。
+    if tint := terrain_tint(mprops):
+        terrain_layer["tintcolor"] = tint
     doc["layers"] = [mid_layer, terrain_layer, *fluids_l, trim_layer, *rest_l]
-    doc["nextlayerid"] = max(int(doc.get("nextlayerid", 4)), nid + 3)
+    doc["nextlayerid"] = max(int(doc.get("nextlayerid", 4)), max(nid, mid_id, trim_id) + 1)
 
     new_phys = decode_physics_grid(doc, tmj_path)
     if new_phys != phys:

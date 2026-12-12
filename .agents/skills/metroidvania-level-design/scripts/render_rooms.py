@@ -36,7 +36,7 @@ def find_godot_bin(explicit: str = "") -> str:
 
 
 def pillow_render_tmj(tmj_path: Path, out_png: Path, scale: int = 2):
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageDraw, ImageColor, ImageChops
     doc = json.loads(tmj_path.read_text(encoding="utf-8"))
     w, h, tw, th = doc["width"], doc["height"], doc.get("tilewidth", 16), doc.get("tileheight", 16)
     canvas = Image.new("RGBA", (w * tw, h * th), (7, 11, 22, 255))
@@ -59,7 +59,7 @@ def pillow_render_tmj(tmj_path: Path, out_png: Path, scale: int = 2):
                     tmap[t["id"]] = Image.open((tsj.parent / t["image"]).resolve()).convert("RGBA")
             sheets.append((ts["firstgid"], "collection", tmap, 0, 16, 16))
 
-    def paste_gid(raw_gid: int, px: int, py: int, bottom_align: bool = False):
+    def paste_gid(raw_gid: int, px: int, py: int, bottom_align: bool = False, tint=None):
         gid = raw_gid & 0x0FFFFFFF
         if not gid:
             return
@@ -73,14 +73,21 @@ def pillow_render_tmj(tmj_path: Path, out_png: Path, scale: int = 2):
                     tile_im = src[lid]
                 else:
                     return
+                if tint:
+                    tile_im = ImageChops.multiply(tile_im, Image.new("RGBA", tile_im.size, tint))
                 ty = py - tile_im.height if bottom_align else py
                 canvas.alpha_composite(tile_im, (px, max(0, ty)))
                 return
 
     for lyr in doc.get("layers", []):
         if lyr.get("type") == "tilelayer":
+            color = lyr.get("tintcolor", "")
+            # Tiled 使用 #AARRGGBB，Pillow 使用 #RRGGBBAA。
+            if len(color) == 9:
+                color = "#" + color[3:] + color[1:3]
+            tint = ImageColor.getcolor(color, "RGBA") if color else None
             for idx, rg in enumerate(lyr.get("data", [])):
-                paste_gid(rg, (idx % w) * tw, (idx // w) * th, False)
+                paste_gid(rg, (idx % w) * tw, (idx // w) * th, tint=tint)
         elif lyr.get("type") == "objectgroup":
             draw = ImageDraw.Draw(canvas)
             for o in lyr.get("objects", []):

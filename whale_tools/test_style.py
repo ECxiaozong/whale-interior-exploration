@@ -46,6 +46,43 @@ class Styles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "保留玩法"):
             storage.verify_polish(r.file)
 
+    def test_lung_stone_ribs_and_tiled_palette_survive_redress(self):
+        from tiled_object_geometry import terrain_tint
+        for room in storage.FORMAL.glob("03_*/*.tmj"):
+            with self.subTest(room=room.stem):
+                r = Room(room.stem)
+                self.assertFalse(style.style(r)["issues"])
+                if room.stem != "A3_05":
+                    continue
+                original = deepcopy(r.data)
+                r.tiles.layers[WALL].pop("tintcolor")
+                self.assertTrue(any("Tiled" in s for s in style.style(r)["issues"]))
+                r.dress()
+                self.assertEqual(original, r.data)
+        for room in storage.FORMAL.glob("02_*/*.tmj"):
+            r = Room(room.stem)
+            self.assertEqual(r.tiles.layers[WALL]["tintcolor"], terrain_tint({"act": 2}), r.rid)
+
+    def test_tiled_preview_tints_terrain_without_changing_fluid(self):
+        from PIL import Image
+        from render_rooms import pillow_render_tmj
+        r = Room("A3_05")
+        wall = r.tiles.layers[WALL]
+        flow = deepcopy(r.tiles.grid["流体与风道"])
+        first = self.root / "tinted.png"
+        second = self.root / "raw.png"
+        pillow_render_tmj(r.path, first, scale=1)
+        wall.pop("tintcolor")
+        r.path.write_bytes(r.file.encode())
+        pillow_render_tmj(r.path, second, scale=1)
+        with Image.open(first) as a, Image.open(second) as b:
+            self.assertNotEqual(a.tobytes(), b.tobytes())
+            self.assertIn(2, flow)
+            for i, kind in enumerate(flow):
+                if kind == 2 and not r.tiles.grid[WALL][i]:
+                    point = (i % r.tiles.w * 16 + 8, i // r.tiles.w * 16 + 8)
+                    self.assertEqual(a.getpixel(point), b.getpixel(point))
+
     def test_manual_override_round_trip_and_flips(self):
         r = Room("A2_30")
         original = deepcopy(r.data)

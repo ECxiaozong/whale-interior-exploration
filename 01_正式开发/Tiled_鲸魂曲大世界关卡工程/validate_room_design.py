@@ -207,7 +207,8 @@ def inspect_room(doc, report, force_hard=False, whitebox=False):
             report.errors.append("正式地图应省略 backgroundcolor")
         tint = terrain_tint(props)
         terrain = next((layer for layer in doc["layers"] if layer["name"] == "地形墙体"), {})
-        if tint and terrain.get("tintcolor") != tint and not (has_arch_set and "tintcolor" not in terrain):
+        legacy_palette = has_arch_set and props.get("act") not in (2, 3) and "tintcolor" not in terrain
+        if tint and terrain.get("tintcolor") != tint and not legacy_palette:
             report.errors.append(f"地形墙体的 tintcolor 应为 {tint}")
     if formal and refs:
         if len(sources - {"../../tilesets/常用机关.tsj", "../../tilesets/鲸腔建筑与中景.tsj"}) != 8:

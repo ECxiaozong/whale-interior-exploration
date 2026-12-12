@@ -5,7 +5,7 @@ from pathlib import Path
 from dress_room import ACTS, STYLE_ROOT
 from hard_room_metrics import evaluate_hard_metrics
 from inspect_rooms import parse_room
-from tiled_object_geometry import properties
+from tiled_object_geometry import properties, terrain_tint
 
 from . import storage
 from .room import Room
@@ -39,6 +39,10 @@ def style(room):
         materials["beam" if tile >= 100 else "rock" if tile % 20 < 10 else "stone"] += 1
     issues = list(metrics["errors"])
     issues.extend(w for w in metrics["warnings"] if "G15]" in w or "G16]" in w)
+    if act in (2, 3) and room.tiles.layers[WALL].get("tintcolor") != terrain_tint(props):
+        issues.append(f"Tiled 地形墙体缺少{profile['name']}分幕色 {terrain_tint(props)}")
+    if act == 3 and sum(materials.values()) and materials["stone"] * 2 < sum(materials.values()):
+        issues.append("肺腔白石不足硬骨的一半，复核竖肋和胃袋过渡区")
     mirror = act == 5 and (metrics["axis"] is not None or 6 in room.tiles.grid[FLOW])
     if not mirror and wrong_panel:
         issues.append(f"{wrong_panel} 格硬骨使用了其他幕的建筑面板")

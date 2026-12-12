@@ -57,6 +57,7 @@
       ],
       "height": 18,
       "id": 1,
+      "tintcolor": "#4dff52",
       "name": "地形墙体",
       "opacity": 1,
       "type": "tilelayer",

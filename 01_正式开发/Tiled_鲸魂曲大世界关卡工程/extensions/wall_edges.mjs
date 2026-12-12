@@ -28,19 +28,20 @@ function isFormalRoom(asset) {
     return !!asset?.isTileMap && asset.fileName.startsWith(projectDir + "/正式关卡/")
 }
 
-function applyStomachPalette(map, fileName) {
-    if (!fileName.startsWith("A2_") || map.readOnly)
+function applyActPalette(map, fileName) {
+    const tint = {A2: "#4dff52", A3: "#a8f0ff"}[fileName.split("_")[0]]
+    if (!tint || map.readOnly)
         return
     // 空地图提供无效 QColor，Tiled 保存时会省略 backgroundcolor。
     map.backgroundColor = new TileMap().backgroundColor
     const terrain = map.layers.find(layer => layer.isTileLayer && layer.name === "地形墙体")
-    if (terrain && String(terrain.tintColor) !== "#4dff52")
-        terrain.tintColor = "#4dff52"
+    if (terrain && String(terrain.tintColor) !== tint)
+        terrain.tintColor = tint
 }
 
 function refreshWalls(map) {
     if (isFormalRoom(map)) {
-        applyStomachPalette(map, FileInfo.fileName(map.fileName))
+        applyActPalette(map, FileInfo.fileName(map.fileName))
         for (const layer of map.layers) {
             if (isGround(layer))
                 retileWalls(map, layer)
