@@ -63,6 +63,8 @@
 ./whale room review A5_22 --mode godot --playtest --out .whale/reports/airlock --json
 ```
 
+用 `./whale world platforms --ability base --json` [检查下穿依赖与单向回路](analysis.md#逐入口排查平台和回程锁)。
+
 `world graph` 的 edges 保留作者填写的出口，deferred_edges 列出按配置暂时关闭的跨幕出口。连通分量按实际启用的出口计算。见[正式关卡复核记录](room-audit.md)。
 
 ## 新建与局部修改

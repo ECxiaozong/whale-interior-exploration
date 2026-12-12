@@ -477,6 +477,9 @@ def _check_puzzles_and_flow(
         # G12a: 贴地实体悬空穿帮检查
         if k in GROUNDED_KINDS:
             gm = e["geom"]
+            if not e["cells"]:
+                warns.append(f"[流程硬指标 G12] {k}#{e['id']} 贴地机关未覆盖房内格子，检查位置 ({gm['x']:g}, {gm['y']:g}) 与尺寸")
+                continue
             inverted = mirror and k not in ("Salt", "盐块") and gm["y"] + gm["h"] / 2 > axis
             xs = {x for x, _ in e["cells"]}
             if inverted:

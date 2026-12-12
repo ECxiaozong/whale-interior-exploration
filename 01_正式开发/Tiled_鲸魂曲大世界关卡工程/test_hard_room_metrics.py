@@ -82,6 +82,14 @@ def make_test_doc():
 
 
 class HardRoomMetricsTests(unittest.TestCase):
+    def test_grounded_object_outside_room_has_actionable_warning(self):
+        doc = make_test_doc()
+        doc["layers"][2]["objects"].append(
+            dict(id=101, type="KeyChest", x=384, y=448, width=16, height=16))
+        result = hard.evaluate_hard_metrics(SHOWCASE, doc, force_hard=True)
+        self.assertTrue(any("G12" in msg and "KeyChest#101" in msg and "384, 448" in msg
+                            for msg in result["warnings"]))
+
     def test_mirror_role_distinguishes_template_levers_from_ordinary_water(self):
         raw = {"mirror_y": 9}
         lever = dict(kind="鲸脑翻面拉杆", props={"lever_mode": "mirror_flip"},

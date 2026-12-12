@@ -38,6 +38,21 @@ class ReachTests(Fixture):
         r.carve(8, 12, 1, 1)
         self.assertTrue(reachable(r, "base", "6,15", "upper"))
 
+    def test_platform_comparison(self):
+        from whale_tools.platforms import compare
+        r = self.make_room("A3_90")
+        r.paint("oneway", 2, 12, 28, 1)
+        r.add("Spawn", 6, 11, spawn_id="upper")
+        r.add("SpecialOrange", 6, 15, variant=77)
+        locked = compare(r, "upper", frozenset())
+        self.assertEqual(locked["blocked_by_oneway"][0]["target"], 77)
+        self.assertFalse(locked["requires_drop"])
+        r.paint("membrane", 5, 12, 3, 1)
+        opened = compare(r, "upper", frozenset())
+        self.assertFalse(opened["blocked_by_oneway"])
+        self.assertEqual(opened["requires_drop"][0]["drops"], [(6, 12)])
+        self.assertFalse(compare(r, "start", frozenset())["requires_drop"])
+
     def test_explicit_membrane(self):
         r = self.make_room("A3_90")
         r.paint("oneway", 2, 12, 28, 1)

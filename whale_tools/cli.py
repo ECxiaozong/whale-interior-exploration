@@ -72,6 +72,7 @@ def parser():
     p.add_argument("--ability", default="base")
     p.add_argument("--spawn")
     p.add_argument("--target", help="机关 ID 或 x,y，给定时预期不可达")
+    command(worlds, "platforms", "逐入口复核下穿依赖和单向回路", False).add_argument("--ability", default="base")
     command(worlds, "audit", "筛查各幕风格偏差、空房、连续过道和重复布局", False).add_argument("--act", type=int, choices=range(1, 7))
     command(rooms, "style", "检查本幕材质与景深，列出样板间").add_argument("--strict", action="store_true")
     command(worlds, "regressions", "比较设计问题和缺图块引用基线", False)
@@ -198,6 +199,9 @@ def execute(a):
             return result
         return intent.save(room, getattr(a, "file", None), **opts)
     if a.group == "world":
+        if cmd == "platforms":
+            from .platforms import audit
+            return audit(a.ability)
         if cmd == "audit":
             from .style import audit
             return audit(a.act)

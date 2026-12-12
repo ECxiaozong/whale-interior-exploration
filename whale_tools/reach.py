@@ -123,7 +123,9 @@ class Map:
             return -2
         return self.wall[y*self.w+x]
 
-    def search(self, powers):
+    def search(self, powers, *, drop_policy="authored"):
+        if drop_policy not in ("authored", "all", "none"):
+            raise ValueError("未知平台规则")
         shrimp, puff, octo = (k in powers for k in ABILITIES)
         clear = {0, 5, 8} | ({2} if shrimp else set())
         if self.kind(*self.start) not in (0, 5, 8):
@@ -153,7 +155,8 @@ class Map:
             ground = (below > 0 and below not in clear) or below in (5, 8)
             fluid = self.flow[y*self.w+x]
             wet = fluid in (1, 6)
-            if below == 5 and not wet and self.room.tiles.can_drop((y+1)*self.w+x):
+            if below in (5, 8) and not wet and (drop_policy == "all" or (
+                    drop_policy == "authored" and self.room.tiles.can_drop((y+1)*self.w+x))):
                 visit((x, y+1), origin, "drop", True)
             lift = puff and (wet or fluid == 3)
             grip = octo and any(self.kind(x+dx, y+dy) in (1, 3) for dx, dy in ((1,0),(-1,0),(0,-1)))
