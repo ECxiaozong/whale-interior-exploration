@@ -440,6 +440,12 @@ func _draw() -> void:
 		draw_texture(tex, pos, Color(Color.WHITE, alpha))
 	for rp in _ripples:
 		var remaining := float(rp.life) / 0.65
-		var radius := roundf(11.0 - 9.0 * remaining)
-		var tint := Color("#dceeff") if rp.side > 0 else Color("#9c1632")
-		draw_rect(Rect2(roundf(rp.x) - radius, roundf(_mirror_y), radius * 2, 1), Color(tint, remaining * 0.65))
+		# 花瓣触镜后沿两侧各推出一道短波，中间留空让倒影透出。
+		var radius := roundf(16.0 - 14.0 * remaining * remaining)
+		var tint := Color("#e9fcff") if rp.side > 0 else Color("#ff94b7")
+		var y := roundf(_mirror_y)
+		var arc := roundf(3.0 * sin(PI * remaining)) * float(rp.side)
+		for side in [-1.0, 1.0]:
+			var x := roundf(rp.x) + radius * float(side)
+			draw_rect(Rect2(x - 2, y - arc, 5, 1), Color(tint, remaining * 0.95))
+			draw_rect(Rect2(x - side * 3 - 3, y + arc, 7, 1), Color(tint, remaining * 0.65))

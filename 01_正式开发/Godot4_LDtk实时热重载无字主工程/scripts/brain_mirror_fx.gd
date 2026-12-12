@@ -6,6 +6,7 @@ const Grid := preload("res://scripts/room_grid.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
 const CRATE_ONLY_LAYER := 1 << 6 # Outside the player mask; boxes still rest on either face.
 const OVERLAP_MARGIN := 0.25
+const SURFACE := preload("res://scripts/act5_mirror_surface.gdshader")
 const AXIS_COLOR := Color("#ed566a")
 const SHADE_COLOR := Color("#2c3048")
 const SHADE_ALPHA := 0.17
@@ -83,6 +84,9 @@ var shade_side := 1.0
 var initial_player_side := 1.0
 var _flip_frame := -1
 var _blocked_flash := 0.0
+var _surface: ShaderMaterial
+var _elapsed := 0.0
+var _wave := Vector2(0.0, 2.0)
 
 static func enabled(settings: Dictionary, switches: Array) -> bool:
 	return int(settings.get("mirror_y", -1)) >= 0 and (settings.get("brain_mirror", false)
@@ -125,6 +129,46 @@ func setup(owner_room: Node2D, hero: CharacterBody2D) -> void:
 	_align_and_invert_lower_props()
 	# Transport riders before their own movement and floor checks.
 	process_physics_priority = -1
+	if int(room.settings.act) == 5:
+		# 地形蒙版在房间构建末尾生成。与砖墙共享，脆岩破碎时同步更新。
+		_mount_surface.call_deferred()
+
+func _mount_surface() -> void:
+	if not is_inside_tree() or not is_instance_valid(room.grid):
+		return
+	var terrain: Node2D = room.grid.terrain
+	if not terrain.material is ShaderMaterial or axis_y <= 0.0:
+		return
+	var cells: Texture2D = terrain.material.get_shader_parameter("terrain_cells")
+	if cells == null:
+		return
+	var width: float = room.level.pxWid
+	var copy := BackBufferCopy.new()
+	# 与清水共屏时须重新采样当前画面，局部复制在兼容渲染器下会读到旧帧。
+	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	copy.z_index = -2
+	add_child(copy)
+	_surface = ShaderMaterial.new()
+	_surface.shader = SURFACE
+	_surface.set_shader_parameter("terrain_cells", cells)
+	_surface.set_shader_parameter("axis_in_grid", Vector2(0, axis_y) - terrain.position)
+	var band := ColorRect.new()
+	band.name = "MirrorSurface"
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.position = Vector2(0, axis_y - 8)
+	band.size = Vector2(width, 28)
+	band.z_index = -1 # 让镜桥和踩踏反馈始终在水光之上。
+	band.material = _surface
+	add_child(band)
+	_update_surface(0.0)
+
+func _update_surface(dt: float) -> void:
+	_elapsed += dt
+	_wave.y = minf(2.0, _wave.y + dt)
+	_surface.set_shader_parameter("elapsed", _elapsed)
+	_surface.set_shader_parameter("hero", to_local(player.body_rect().get_center()) - Vector2(0, axis_y))
+	_surface.set_shader_parameter("wave", _wave)
+	_surface.set_shader_parameter("blocked", _blocked_flash / 0.26)
 
 func _align_and_invert_lower_props() -> void:
 	for kind in INVERTED_PROP_KINDS:
@@ -342,6 +386,7 @@ func flip() -> bool:
 		queue_redraw()
 		return false
 	_flip_frame = frame
+	_wave = Vector2(player.position.x, 0.0)
 	player.position = reflect(player.position)
 	player.reset_physics_interpolation()
 	player.velocity.y = -player.velocity.y
@@ -442,6 +487,8 @@ func _move_riders(riders: Array[CharacterBody2D], support: StaticBody2D, motion:
 func _process(dt: float) -> void:
 	shade_side = move_toward(shade_side, player.gravity_sign, dt * (2.0 / 0.30))
 	_blocked_flash = maxf(0.0, _blocked_flash - dt)
+	if _surface != null:
+		_update_surface(dt)
 	queue_redraw()
 
 func light_alpha(sign_y: float) -> float:
@@ -471,14 +518,15 @@ func _draw() -> void:
 		for row in range(ceili(feather)):
 			var y := axis_y - row - 1.0 if sign_y > 0.0 else axis_y + row
 			draw_rect(Rect2(0.0, y, width, 1.0), Color(SHADE_COLOR, alpha * smoothstep(0.0, feather, row + 1.0)))
-	var axis_tint := AXIS_COLOR.lerp(Color("#ffb0bc"), clampf(_blocked_flash / 0.26, 0.0, 1.0) * 0.75)
-	draw_rect(Rect2(0.0, axis_y, width, 1.0), Color(axis_tint, 0.72))
-	var t_sec := float(Time.get_ticks_msec()) * 0.001
-	for gx in range(16, int(width) - 16, 28):
-		var sw := 6.0 + roundf(sin(t_sec * 1.8 + float(gx) * 0.07) * 3.0)
-		var ox := roundf(cos(t_sec * 1.3 + float(gx) * 0.05) * 4.0)
-		draw_rect(Rect2(float(gx) + ox, axis_y, sw, 1.0), Color("#ffd6e4", 0.52))
-		draw_rect(Rect2(float(gx) - ox + 4.0, axis_y + 1.0, maxf(3.0, sw - 3.0), 1.0), Color("#9cb8ff", 0.26))
+	if _surface == null:
+		var axis_tint := AXIS_COLOR.lerp(Color("#ffb0bc"), clampf(_blocked_flash / 0.26, 0.0, 1.0) * 0.75)
+		draw_rect(Rect2(0.0, axis_y, width, 1.0), Color(axis_tint, 0.72))
+		var t_sec := float(Time.get_ticks_msec()) * 0.001
+		for gx in range(16, int(width) - 16, 28):
+			var sw := 6.0 + roundf(sin(t_sec * 1.8 + float(gx) * 0.07) * 3.0)
+			var ox := roundf(cos(t_sec * 1.3 + float(gx) * 0.05) * 4.0)
+			draw_rect(Rect2(float(gx) + ox, axis_y, sw, 1.0), Color("#ffd6e4", 0.52))
+			draw_rect(Rect2(float(gx) - ox + 4.0, axis_y + 1.0, maxf(3.0, sw - 3.0), 1.0), Color("#9cb8ff", 0.26))
 	for pair in bridges:
 		var reflection := bridge_reflection(pair)
 		var draw_dir := -bridge_display_side(pair)

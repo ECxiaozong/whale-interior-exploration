@@ -24,6 +24,12 @@ func inspect_temple(room, axis: int) -> void:
 	check(bg_up != null and bg_up.get_size() == Vector2i(512, 144), "upper sanctuary backdrop 512x144")
 	check(bg_lo != null and bg_lo.get_size() == Vector2i(512, 144), "lower cthulhu backdrop 512x144")
 	var grid = room.grid
+	var surface := room.brain_mirror.get_node_or_null("MirrorSurface") as ColorRect
+	check(surface != null and surface.material is ShaderMaterial, "镜轴水光已挂载")
+	if surface != null and surface.material is ShaderMaterial:
+		check(surface.position == Vector2(0, axis - 8) and surface.size == Vector2(room.level.pxWid, 28), "水光对齐本房镜轴")
+		check(surface.z_index < 0 and surface.mouse_filter == Control.MOUSE_FILTER_IGNORE, "镜桥绘制在水光上方，水面不接管输入")
+		check(surface.material.get_shader_parameter("terrain_cells") == grid._aero_cells, "水光与墙面共用动态地形蒙版")
 	var front := grid.terrain.material as ShaderMaterial
 	check(front != null and front.get_shader_parameter("terrain_cells") == grid._aero_cells, "cell mask bound")
 	if front != null:
