@@ -73,7 +73,7 @@ func leap(body: Node2D, target: float) -> void:
 	await ticks(46)
 
 func run() -> void:
-	if await start_act3("A3_02", "from_A3_01", Rect2i(-1024,864,1024,288)):
+	if await start_act3("A3_02", "from_A3_01", Rect2i(-1536,864,1024,288)):
 		for node in game.room.by_kind.Act3MirrorV14:
 			if node is Mirror:
 				puzzle = node
@@ -177,4 +177,4 @@ func traverse() -> void:
 		return
 	await march(hero,53)
 	await stride(1,60)
-	check(travelled == "A3_03E/from_A3_02", "walk into authored exit chute")
+	check(travelled == "A3_03/from_A3_02", "walk into authored exit chute")

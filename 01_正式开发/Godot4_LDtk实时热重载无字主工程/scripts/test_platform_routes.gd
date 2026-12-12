@@ -82,7 +82,7 @@ func gallery() -> void:
 		return
 	await jump_with(KEY_S)
 	await ticks(60)
-	check(game.current == "A3_06" and game.entry == "from_A3_13", "第二次下穿进入喷水房")
+	check(game.current == "A3_08" and game.entry == "from_A3_13", "第二次下穿进入避刺风廊")
 
 func stomach_shaft() -> void:
 	game.enter("A2_09", "from_A2_10")

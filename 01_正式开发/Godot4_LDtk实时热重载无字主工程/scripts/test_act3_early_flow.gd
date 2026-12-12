@@ -2,12 +2,16 @@
 extends "res://scripts/test_stomach_loop.gd"
 
 const Tiled := preload("res://scripts/tiled_world_loader.gd")
-const Sacrifice := preload("res://scripts/act3_mural_fx.gd")
 const FOOTPRINTS := {
-	"A3_01": Rect2i(-512, 576, 512, 288), "A3_03": Rect2i(-1024, 1152, 512, 288),
-	"A3_04": Rect2i(-1024, 1440, 512, 288), "A3_05": Rect2i(-512, 1440, 512, 288),
-	"A3_06": Rect2i(208, 1728, 512, 288), "A3_12": Rect2i(1280, 2304, 512, 288)
+	"A3_01": Rect2i(-512, 576, 512, 288),
+	"A3_01W": Rect2i(-1536, 576, 1024, 288),
+	"A3_03": Rect2i(-1024, 1152, 512, 288),
+	"A3_03E": Rect2i(-512, 1152, 512, 288),
+	"A3_04": Rect2i(-512, 1440, 512, 288),
+	"A3_05": Rect2i(0, 1440, 512, 288),
+	"A3_06": Rect2i(512, 1440, 512, 288)
 }
+
 var acid_deaths := 0
 var bottom_exit := false
 
@@ -17,7 +21,7 @@ func result_name() -> String:
 func route_sections() -> Array[Callable]:
 	return [load_worker_rooms, try_acid_without_puffer, side_galleries, read_breath_and_descend,
 		meet_spirit, rise_to_orange, open_east_lung, compare_gallery_jumps, cross_shallows_in_puffer,
-		take_wind_branch, return_from_geyser_inlet, ride_four_geysers, return_from_fan_inlet, inspect_sacrifice]
+		ride_four_geysers, take_wind_branch]
 
 func load_worker_rooms() -> void:
 	# Before world integration, import only the unregistered TMJs through the
@@ -65,7 +69,7 @@ func try_acid_without_puffer() -> void:
 	# ANTI_CHEESE: start at the lip with shrimp already unlocked. Jump and fire
 	# backwards in midair; the low roof and 22-tile acid surface defeat the attempt.
 	check(not hero.puffer_unlocked and hero.mimic_shot_seq > before_shots and acid_deaths == 1
-		and furthest > 5 * 16 and furthest < 27 * 16 and game.current != "A3_13",
+		and furthest > 5 * 16 and furthest < 27 * 16 and game.current != "A3_06",
 		"本体跳跃叠加一次空中反冲，触酸死亡且未抵达东岸")
 
 func jump_through_rock(edge: float) -> void:
@@ -78,69 +82,33 @@ func jump_through_rock(edge: float) -> void:
 func side_galleries() -> void:
 	game.enter("A3_01W", "from_A3_01")
 	await ticks(45)
-	await walk(18.5)
+	await walk(50.5)
 	# ANTI_CHEESE: 上方补给隔着脆岩，不能直接跃射穿进果龛。
-	await jump_through_rock(20.5)
+	await jump_through_rock(52.5)
 	if not check(hero.position.y > 14 * 16, "未破岩时留在主路"):
 		return
-	await walk(18.5)
+	await walk(50.5)
 	jump_input()
 	await ticks(12)
 	await shoot(Vector2.UP)
-	await jump_through_rock(21)
-	await walk(25.5)
+	await jump_through_rock(53)
+	await walk(57.5)
 	check(hero.nearby_orange() != null, "西廊上方破岩取补给")
-	await walk(18.5)
+	await walk(50.5)
 	check(hero.is_on_floor() and hero.position.y > 14 * 16, "从原缺口回到西廊")
 
-	game.enter("A3_03", "from_A3_03E")
-	await ticks(45)
-	await walk(32, 0, 35)
-	if not check(game.current == "A3_03E" and game.entry == "from_A3_03", "从雾室下层进入东廊"):
-		return
-	await walk(18.2)
-	for x in [21.0, 24.5, 27.5]:
-		await walk(x, 1)
-	await shoot(Vector2.UP)
-	await jump_through_rock(25)
-	if not check(hero.is_on_floor() and absf(hero.position.y - 80) < 1, "下廊经三级骨阶返回上廊"):
-		return
-	await walk(0, 0, 15, 480)
-	check(game.current == "A3_03" and game.entry == "from_A3_03E_high", "东廊上层回到雾室高处")
+func cross_west() -> void:
+	await walk(51.5)
+	for x in [49.5,44.5,34.5,24.5,17.5,11.5,2.5]:
+		await walk(x)
+		if hero.position.x>16*(x+0.5):
+			await walk(x,1)
+	check(game.current=="A3_02","西廊接倒影")
 
 func read_breath_and_descend() -> void:
 	game.enter("A3_03", "from_A3_02")
-	await ticks(45)
-	await walk(21.5, 0, 45)
-	await drop_through_gallery()
-	await walk(27.5, 0, 45)
-	await shoot(Vector2.DOWN)
-	check(hero.nearby_orange() != null, "右侧支管可到达橘子")
-	await walk(22.5, 2, 40)
-	await walk(17.25, 1, 45)
-	check(game.current == "A3_04", "橘子支路回到中央出口")
-	game.enter("A3_03", "from_A3_02")
-	await ticks(45)
+	await ticks(50)
 	await follow_fog()
-	game.enter("A3_03", "from_A3_02")
-	await ticks(45)
-	var wick: Area2D = game.room.by_kind.PurpleCandle[0]
-	check(not wick.has_node("BreathRelief"), "未点烛不显示壁画")
-	await walk(6.85, 0, 38)
-	await walk(3.7, 0, 40)
-	await walk(6.8, 0, 15)
-	await shoot(Vector2.RIGHT)
-	check(wick.get_meta("lit", false) and not wick.has_node("BreathRelief"), "左路虾炮点烛显画")
-	await ticks(30)
-	var veil = game.room.by_kind.Act3FogBreath[0]
-	check(veil.cleared and veil.panel.modulate.a < 0.01, "点亮后整间房散雾")
-	await walk(17.25, 0, 45)
-	check(game.current == "A3_04", "壁画支路汇入下方出口")
-	game.enter("A3_03", "from_A3_02")
-	await ticks(45)
-	check(game.room.by_kind.PurpleCandle[0].get_meta("lit",false), "重进房间仍显示已点亮的壁画")
-	check(not game.room.by_kind.Act3FogBreath[0].panel.visible, "已点亮的房间没有黑雾")
-	await descend_bridge()
 
 func follow_fog() -> void:
 	var fog: Node = game.room.by_kind.Act3FogBreath[0]
@@ -178,7 +146,29 @@ func descend_bridge() -> void:
 	Input.action_release(&"wr_down")
 	await walk(12.75, 0, 40)
 	await walk(17.25, 0, 45)
-	check(game.current == "A3_04" and game.entry == "from_A3_03", "沿鲸肋岔路落入授能圆腔")
+	await walk(25.5, 1)
+	await walk(32.5, 1)
+	if not check(game.current == "A3_03E" and not hero.puffer_unlocked, "从雾室东口进四风殿，尚未得到河豚"):
+		return
+	await four_fans()
+
+func four_fans() -> void:
+	var hatch = game.room.by_kind.Act3SlowGate[0]
+	for x in [6.5, 12.5, 21.5, 27.5]:
+		await walk(x)
+		for step in 2:
+			if hero.position.y > 8 * 16:
+				await walk(x, 2, 84)
+		await interact()
+		# ANTI_CHEESE: 三扣时检查地闸仍能承重，再补最后一扣。
+		if x == 21.5:
+			check(not hatch.latched and hatch.progress == 0, "三扣仍锁")
+		if x != 27.5:
+			await walk(10.6 if x == 12.5 else x + 2.0)
+	check(hatch.latched, "四扣开闸")
+	await walk(25.5)
+	await walk(17.5)
+	check(game.current == "A3_04" and game.entry == "from_A3_03E", "落入授能室")
 
 func meet_spirit() -> void:
 	var shrine: Node = game.room.by_kind.Act3PufferShrine[0]
@@ -264,6 +254,9 @@ func rise_to_orange() -> void:
 
 func open_east_lung() -> void:
 	await change_form()
+	await ticks(32)
+	await drop_through_gallery()
+	await ticks(15)
 	await walk(10.85, 1, 30)
 	await walk(16.25, 1, 25)
 	await walk(18.7, 0, 18)
@@ -394,12 +387,12 @@ func float_across_acid(expected_deaths: int) -> void:
 			if hero.mimic_shot_seq > last_shot:
 				surface_shots += 1
 		last_shot = hero.mimic_shot_seq
-	check(game.current == "A3_13" and game.entry == "from_A3_05" and hero.inflated and floated
+	check(game.current == "A3_06" and game.entry == "from_A3_05" and hero.inflated and floated
 		and surface_shots >= 2 and hero.half_hearts == life and acid_deaths == expected_deaths,
 		"在酸面连续向后开炮，无伤浮渡东岸")
 
 func _see_exit(id: String, spawn_id: String, direction: Vector2, _offset: Vector2) -> void:
-	bottom_exit = id == "A3_07" and spawn_id == "from_A3_06" and direction == Vector2.DOWN
+	bottom_exit = id == "A3_13" and spawn_id == "from_A3_06" and direction == Vector2.DOWN
 
 func challenge_wind_grate(core_owned: bool) -> void:
 	# ANTI_CHEESE: press down and jump against the valve from the hall side.
@@ -428,39 +421,10 @@ func take_wind_branch() -> void:
 	await walk(17.0, 0, 12)
 	await drop_through_gallery()
 	for _frame in 120:
-		if game.current == "A3_06":
+		if game.current == "A3_08":
 			break
 		await physics_frame
-	check(game.current == "A3_06" and game.entry == "from_A3_13", "穿过下层风叶井，落在喷水阶梯脚下")
-
-func return_from_geyser_inlet() -> void:
-	await walk(3.8, 0, 25)
-	await change_form()
-	for _frame in 360:
-		if game.current == "A3_13" and hero.position.y < 13.8 * 16:
-			break
-		await physics_frame
-	if not check(game.current == "A3_13" and game.entry == "from_A3_06"
-			and absf(hero.position.x / 16 - 17) < 2, "喷水房入口能沿同一口井返厅"):
-		return
-	await change_form()
-	await ticks(45)
-	await drop_through_gallery()
-	check(game.current == "A3_06" and game.entry == "from_A3_13", "从总厅原井重入喷水房")
-
-func return_from_fan_inlet() -> void:
-	await walk(29.5, 0, 15)
-	await change_form()
-	for _frame in 300:
-		if game.current == "A3_06":
-			break
-		await physics_frame
-	if not check(game.current == "A3_06" and game.entry == "from_A3_07"
-			and absf(hero.position.x / 16 - 27.5) < 2, "从四风扇的顶井返回第四股水柱"):
-		return
-	await change_form()
-	await walk(27.5, 0, 70)
-	check(game.current == "A3_07" and game.entry == "from_A3_06", "从第四股水柱原井落回四风扇")
+	check(game.current == "A3_08" and game.entry == "from_A3_13", "穿过下层风叶井，落到避刺风廊")
 
 func drop_through_gallery() -> void:
 	Input.action_press(&"wr_down")
@@ -513,31 +477,11 @@ func ride_four_geysers() -> void:
 				"第 %d 股水柱托起河豚" % (i + 1)):
 			return
 	await change_form()
-	await walk(27.4, 0, 0, 45)
+	await walk(26.6, 0, 0, 45)
 	for _t in 180:
 		if bottom_exit:
 			break
 		await physics_frame
 	await ticks(2)
 	check(bottom_exit and hero.half_hearts == life, "无伤落入右下真实出口")
-	if game.rooms.has("A3_07"):
-		check(game.current == "A3_07" and game.entry == "from_A3_06", "接续房已注册，实际进入下一屏")
-
-func inspect_sacrifice() -> void:
-	game.enter("A3_12", "from_A3_11")
-	await ticks(10)
-	var mural: Node2D = game.room.by_kind.DecorProp[0]
-	if not check(mural is Sacrifice and mural.is_visible_in_tree() and mural.pixel_scale >= 1,
-			"祭厅实例化程序化壁画"):
-		return
-	var fruit: Area2D = game.room.by_kind.SpecialOrange[0]
-	check(fruit.get_meta("fields").orange_id == "lung_special_18_sacrifice"
-		and not game.saved_special_oranges.has("18"), "供果编号独立且未拾取")
-	await climb_mural_sill()
-	await walk(18)
-	check(game.saved_special_oranges.has("18") and fruit.collision_layer == 0,
-		"从西入口走过祭画，拾取第十八号奇异橘")
-
-func climb_mural_sill() -> void:
-	await walk(5.5, 0, 8)
-	await walk(9, 1, 22)
+	check(game.current == "A3_13" and game.entry == "from_A3_06", "从喷泉下井进入总厅")

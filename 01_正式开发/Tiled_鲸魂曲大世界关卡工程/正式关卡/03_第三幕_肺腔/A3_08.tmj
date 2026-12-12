@@ -2372,7 +2372,7 @@
       "objects": [
         {
           "id": 1,
-          "name": "来自 A3_07",
+          "name": "来自总厅",
           "type": "Spawn",
           "x": 464,
           "y": 256,
@@ -2384,7 +2384,7 @@
             {
               "name": "spawn_id",
               "type": "string",
-              "value": "from_A3_07"
+              "value": "from_A3_13"
             }
           ]
         },
@@ -2435,9 +2435,9 @@
           "id": 3,
           "name": "F2 顶廊",
           "type": "Act3LungFan",
-          "x": 32,
+          "x": 16,
           "y": 16,
-          "width": 368,
+          "width": 384,
           "height": 48,
           "rotation": 0,
           "visible": true,
@@ -2480,7 +2480,7 @@
           "type": "Act3LungFan",
           "x": 80,
           "y": 80,
-          "width": 304,
+          "width": 352,
           "height": 48,
           "rotation": 0,
           "visible": true,
@@ -2936,12 +2936,69 @@
           "y": 224,
           "rotation": 0,
           "visible": true
+        },
+        {
+          "name": "鱼骨刺_朝上(地刺)",
+          "type": "Spike",
+          "class": "尖刺",
+          "width": 16.0,
+          "height": 21.0,
+          "properties": [
+            {
+              "name": "direction",
+              "type": "string",
+              "value": "up"
+            }
+          ],
+          "gid": 625,
+          "id": 19,
+          "visible": true,
+          "x": 144.0,
+          "y": 64.0
+        },
+        {
+          "name": "鱼骨刺_朝上(地刺)",
+          "type": "Spike",
+          "class": "尖刺",
+          "width": 16.0,
+          "height": 21.0,
+          "properties": [
+            {
+              "name": "direction",
+              "type": "string",
+              "value": "up"
+            }
+          ],
+          "gid": 625,
+          "id": 20,
+          "visible": true,
+          "x": 304.0,
+          "y": 64.0
+        },
+        {
+          "name": "鱼骨刺_朝上(地刺)",
+          "type": "Spike",
+          "class": "尖刺",
+          "width": 16.0,
+          "height": 21.0,
+          "properties": [
+            {
+              "name": "direction",
+              "type": "string",
+              "value": "up"
+            }
+          ],
+          "gid": 625,
+          "id": 21,
+          "visible": true,
+          "x": 192.0,
+          "y": 128.0
         }
       ]
     }
   ],
   "nextlayerid": 15,
-  "nextobjectid": 19,
+  "nextobjectid": 22,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -2978,6 +3035,11 @@
       "name": "design_exemptions",
       "type": "string",
       "value": "critical_step:迷宫各段以风力接续，无需在升井边缘跳跃;G09:取得风核后才可沿排风道离开;thin_edge:外围四股风道沿壁折返，右下入口从回风阀下穿过;open_area:四条水平风路和两侧竖井按河豚的膨胀宽度留空"
+    },
+    {
+      "name": "showcase_title",
+      "type": "string",
+      "value": "避刺风廊"
     }
   ],
   "renderorder": "right-down",

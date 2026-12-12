@@ -1,0 +1,27 @@
+{
+  "room": "A3_11S",
+  "theme": "蝶翼圣龛",
+  "purpose": "击败水母后沿两翼收集两枚普通橘子和18号奇异橘子。",
+  "expected_route": [
+    "从追猎厅东门进入",
+    "沿侧台向上",
+    "取顶部奇异橘子",
+    "原路返回"
+  ],
+  "forbidden_routes": [
+    "从其他房间或回程井进入"
+  ],
+  "design_constraints": [
+    "只有水母房可以进入",
+    "左右各一枚普通橘子"
+  ],
+  "required_abilities": [
+    "shrimp"
+  ],
+  "checks": [],
+  "revision": "50299ee0234afd388f300e521c91e021b261b07c21ca03f480cbc10d026ba083",
+  "playtests": [
+    "test_act3_mid_puzzles.gd",
+    "test_act3_macro_loops.gd"
+  ]
+}

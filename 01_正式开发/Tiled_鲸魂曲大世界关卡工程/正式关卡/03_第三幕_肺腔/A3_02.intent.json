@@ -1,28 +1,20 @@
 {
   "room": "A3_02",
-  "theme": "上下双层错位倒影",
-  "purpose": "让两侧角色与箱子在不同位置同时触发机关。",
-  "required_abilities": [
-    "shrimp"
-  ],
-  "design_constraints": [
-    "保留上下角色的横向错位",
-    "四处接触共同解锁的门与松手复位的门分开验证"
-  ],
+  "theme": "错位的倒影 V14",
+  "purpose": "保留双层镜像机关，右端落井接黑雾上层。",
+  "required_abilities": [],
+  "design_constraints": [],
   "expected_route": [
-    "先完成双角色错位配对",
-    "借跳跃同时压板",
-    "在四处接触成立后进入下一组机关",
-    "从东井进入 A3_03E 的上廊"
+    "同步双影和箱子",
+    "全部开门",
+    "落到雾室"
   ],
   "forbidden_routes": [
-    "跳过前序机关",
-    "只有两个箱子时解锁四处接触的门",
-    "利用反冲穿过关闭的门"
+    "不得从井口绕开倒影谜题"
   ],
   "checks": [],
   "playtests": [
     "test_act3_mirror_v14.gd"
   ],
-  "revision": "954fd6ed1c6301d49668cbe65a8eebf6572da0d247712c12ec6892fca87a312d"
+  "revision": "a568392708e06fb172e0d45f4448845927d42a9385ccb3dd9f7a4032abeb6ef3"
 }

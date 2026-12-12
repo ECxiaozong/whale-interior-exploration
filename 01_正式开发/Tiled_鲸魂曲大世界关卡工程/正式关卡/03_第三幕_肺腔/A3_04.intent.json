@@ -1,24 +1,23 @@
 {
   "room": "A3_04",
   "theme": "河豚灵圆腔",
-  "purpose": "通过酸面升起的河豚灵让玩家发现膨胀和乘风的能力。",
-  "required_abilities": [],
-  "design_constraints": [
-    "从 A3_03 入场时还没有河豚",
-    "授能后可借左侧风道接近橘子"
+  "purpose": "学习反冲位移、漂浮、乘风。",
+  "required_abilities": [
+    "shrimp"
   ],
+  "design_constraints": [],
   "expected_route": [
-    "站上悬台触发翻涌",
-    "靠近河豚灵完成授能并存档",
-    "膨胀乘风",
-    "破岩进入东侧酸廊"
+    "在酸面结识河豚",
+    "向后发射",
+    "乘风踏果台",
+    "破岩登岸"
   ],
   "forbidden_routes": [
-    "仅触发升起演出就远程取得河豚能力"
+    "只按方向键横渡酸面"
   ],
   "checks": [],
   "playtests": [
     "test_act3_early_flow.gd"
   ],
-  "revision": "c63e66e8c66165e572ff3eaa6fa126ab3b0e7f5b05007907dd41984e8e338d8b"
+  "revision": "7e7d1cbf76c11874d4b20f97f5e0f36e7a82d2bb8a64addc0d115323a19b8d6f"
 }

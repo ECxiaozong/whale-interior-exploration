@@ -4788,7 +4788,7 @@
             {
               "name": "target_room",
               "type": "string",
-              "value": "A3_03E"
+              "value": "A3_03"
             },
             {
               "name": "target_spawn",

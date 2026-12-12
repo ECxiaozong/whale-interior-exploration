@@ -1,25 +1,26 @@
 {
   "room": "A3_10",
-  "theme": "水母换轨",
-  "purpose": "控制风扇让水母在不同高度依次击中触点。",
-  "required_abilities": [],
-  "design_constraints": [
-    "竖向风力只换轨，保留水母的横向游动方向",
-    "取核后从水槽西侧的回程阀落到总厅右上方。"
+  "theme": "潮汐换轨水槽",
+  "purpose": "用升降台接近停风杆，观察水母在三层水轨移动。",
+  "required_abilities": [
+    "shrimp",
+    "puffer"
   ],
+  "design_constraints": [],
   "expected_route": [
-    "从 A3_09 进入",
-    "开启升降",
-    "停风保持中层",
-    "恢复风力触顶",
-    "取潮核回 A3_13"
+    "启动风扇",
+    "搭升降台",
+    "拉杆停风",
+    "触发中层撤板",
+    "重新启动",
+    "上层取潮核回厅"
   ],
   "forbidden_routes": [
-    "只触发下层升降就能拿到潮核"
+    "从下层进门直接取核"
   ],
   "checks": [],
   "playtests": [
     "test_act3_mid_puzzles.gd"
   ],
-  "revision": "09cb21c6d36b78963c2828e35432155f0ef765cc3d82cb00442d4f4df830d879"
+  "revision": "cc8da439286be55a2ee08c694a3994e45ca34c65bb1121d8f3343bb38bf3e72b"
 }

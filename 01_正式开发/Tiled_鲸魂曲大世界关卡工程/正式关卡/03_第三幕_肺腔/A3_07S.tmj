@@ -2372,7 +2372,7 @@
       "objects": [
         {
           "id": 1,
-          "name": "来自 A3_07",
+          "name": "来自总厅",
           "type": "Spawn",
           "x": 32,
           "y": 208,
@@ -2384,13 +2384,13 @@
             {
               "name": "spawn_id",
               "type": "string",
-              "value": "from_A3_07"
+              "value": "from_A3_13"
             }
           ]
         },
         {
           "id": 2,
-          "name": "通往 A3_07",
+          "name": "回到总厅",
           "type": "ExitDoor",
           "x": 0,
           "y": 176,
@@ -2402,7 +2402,7 @@
             {
               "name": "target_room",
               "type": "string",
-              "value": "A3_07"
+              "value": "A3_13"
             },
             {
               "name": "target_spawn",
@@ -2413,6 +2413,11 @@
               "name": "direction",
               "type": "string",
               "value": "left"
+            },
+            {
+              "name": "use_authored_spawn",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -2883,7 +2888,7 @@
         },
         {
           "id": 16,
-          "name": "通往 A3_07",
+          "name": "回到总厅",
           "type": "ExitDoor",
           "x": 496,
           "y": 208,
@@ -2895,7 +2900,7 @@
             {
               "name": "target_room",
               "type": "string",
-              "value": "A3_07"
+              "value": "A3_13"
             },
             {
               "name": "target_spawn",
@@ -2955,6 +2960,11 @@
       "name": "design_exemptions",
       "type": "string",
       "value": "G01:水母横漂需要完整的蓄风腔;open_area:水母回流和玩家折返廊均须保留净空;critical_step:玩家由上廊落到下廊切换挡风板;G08:上层风扇控制廊经单向落口折回下方"
+    },
+    {
+      "name": "showcase_title",
+      "type": "string",
+      "value": "暗廊回风"
     }
   ],
   "renderorder": "right-down",

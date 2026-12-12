@@ -1,23 +1,23 @@
 {
   "room": "A3_06",
-  "theme": "四股喷水柱",
-  "purpose": "让河豚在上升和收缩之间换挡，避开刺床。",
+  "theme": "三角喷水柱",
+  "purpose": "由酸廊直接进入喷泉试炼，收身落入总厅。",
   "required_abilities": [
-    "shrimp",
-    "puffer"
+    "puffer",
+    "shrimp"
   ],
   "design_constraints": [],
   "expected_route": [
-    "从总厅下穿后爬上西侧骨阶",
-    "借四股喷流横渡刺床",
-    "收缩落入 A3_07，仍可乘风回厅"
+    "左井起飞",
+    "四段降高穿刺",
+    "右下落井"
   ],
   "forbidden_routes": [
-    "在刺床平走无伤越过全部喷流"
+    "不经喷泉从下层穿过"
   ],
   "checks": [],
   "playtests": [
     "test_act3_early_flow.gd"
   ],
-  "revision": "d7b2ffee00be975938ef62e0ac6a48e3ff2242701299b1e7037b152343a35c44"
+  "revision": "92df57b89c8ee2b7ad12b2495b759c1485104b940a56286226cbd1ed33d47df9"
 }

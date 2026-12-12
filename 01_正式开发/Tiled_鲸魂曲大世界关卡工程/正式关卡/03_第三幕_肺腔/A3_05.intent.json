@@ -1,22 +1,22 @@
 {
   "room": "A3_05",
-  "theme": "低顶酸廊",
-  "purpose": "让玩家在离开授能房后，利用河豚漂浮穿过长酸池。",
+  "theme": "低顶酸液横渡",
+  "purpose": "用虾炮反冲横渡酸面，进入喷泉。",
   "required_abilities": [
+    "shrimp",
     "puffer"
   ],
   "design_constraints": [
-    "保留酸面上方的低顶",
-    "实走检查涉酸前后的生命值与过门状态",
-    "两岸龛台允许下穿，沿东岸过门后可乘风升入总厅。"
+    "保留酸面上方的低顶和可下穿的两岸龛台",
+    "实走检查涉酸前后的生命值与过门状态"
   ],
   "expected_route": [
-    "从西侧入场",
-    "膨胀后沿酸面前进",
-    "通过东侧出口进入 A3_13"
+    "河豚漂浮",
+    "水平开炮",
+    "进入喷泉"
   ],
   "forbidden_routes": [
-    "只用虾炮连续反冲跨过整池"
+    "河马无伤横渡"
   ],
   "checks": [
     {
@@ -41,5 +41,5 @@
   "playtests": [
     "test_act3_early_flow.gd"
   ],
-  "revision": "b1c7bf67ed44c959d5368721a569bc13a4350e28fcb5b2b60c498a6ab89ac870"
+  "revision": "fe6d1fc4f80924391fec3062720c4c4319c558f2dd238d7935caa1c8704b4320"
 }

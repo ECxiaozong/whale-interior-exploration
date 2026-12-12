@@ -1,23 +1,28 @@
 {
   "room": "A3_11",
-  "theme": "水母追猎 V3",
-  "purpose": "通过水母追猎战释放通向献祭壁画的出口。",
-  "required_abilities": [],
+  "theme": "水母追猎",
+  "purpose": "三次将虚弱的水母送向不同刺床，点亮三枚门徽。",
+  "required_abilities": [
+    "shrimp",
+    "puffer"
+  ],
   "design_constraints": [
-    "保留每次虚弱撞击消耗新尖刺的判定",
-    "总厅双闸出口直达左侧入场台，返厅时必须落在双闸的首领侧。"
+    "三处刺床各只能造成一次有效撞击",
+    "右上回程井与东侧蝶室同时解锁，第四幕入口暂封"
   ],
   "expected_route": [
-    "由 A3_13 双闸进入",
-    "利用虚弱窗口借风撞刺",
-    "击败水母后进入 A3_12"
+    "观察壁画",
+    "躲开电击",
+    "三次引向尖刺",
+    "东入蝶室或上行回程"
   ],
   "forbidden_routes": [
-    "战斗未完成时直接离开前往壁画"
+    "未破三处尖刺进入蝶室"
   ],
   "checks": [],
   "playtests": [
+    "test_act3_jelly_boss.gd",
     "test_act3_macro_loops.gd"
   ],
-  "revision": "938db19a4ca6eab8b4769ebdd4f383f900f1ce51bcba05cf73b9294a6b69ad7c"
+  "revision": "205610796b14c420290fa5a81dc2b3f486911f46bffe1bdcfb96d67c3396f41b"
 }

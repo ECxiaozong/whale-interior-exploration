@@ -20,7 +20,6 @@ func fresh_campaign(id: String, entrance: String) -> void:
 	hero.observed.connect(_observe_health)
 	acid_deaths = 0
 	bottom_exit = false
-	exit_target = ""
 	travelled = ""
 	visited.clear()
 	observed_hits.clear()
@@ -96,7 +95,7 @@ func enter_hub() -> void:
 	await walk(0, 0, 15, 720)
 	if not check(game.current == "A3_01W", "enter the west nave"):
 		return
-	await walk(2.5, 0, 5, 500)
+	await cross_west()
 	if not await wait_for(func(): return game.current == "A3_02", "enter V14 at the west roof"):
 		return
 	await ticks(55)
@@ -107,14 +106,14 @@ func enter_hub() -> void:
 		return
 	game.room.travel.connect(remember_travel)
 	await traverse()
-	if failures or not check(game.current == "A3_03E", "solve V14 into the east gallery"):
+	if failures or not check(game.current == "A3_03", "倒影房接雾室"):
 		return
-	await ticks(60)
-	await walk(0, 0, 15, 600)
-	if not check(game.current == "A3_03" and game.entry == "from_A3_03E_high", "walk into the fog from the east"):
-		return
+	await ticks(50)
+
+	game.room.travel.connect(remember_travel)
 	await follow_fog()
-	if failures or not check(game.current == "A3_04", "descend through fog into the puffer chamber"):
+	check(travelled == "A3_03E/from_A3_03", "雾室真实东出口通向四风殿")
+	if failures or not check(game.current == "A3_04" and game.entry == "from_A3_03E", "四扣落井进入授能室"):
 		return
 	await meet_spirit()
 	if failures:
@@ -124,6 +123,8 @@ func enter_hub() -> void:
 	if failures:
 		return
 	await float_across_acid(0)
+	if not failures:
+		await ride_four_geysers()
 
 func upper_gallery() -> void:
 	if hero.inflated:
@@ -150,12 +151,8 @@ func branch_a() -> void:
 	await take_wind_branch()
 	if failures:
 		return
-	await ride_four_geysers()
-	if failures:
-		return
-	await four_fans()
-	if failures:
-		return
+	# 喷泉已经在进入总厅之前通过。
+
 	await wind_maze()
 
 func branch_b() -> void:
@@ -261,15 +258,25 @@ func finish_campaign(retreat: bool) -> void:
 	physics_frame.connect(observe)
 	await fight()
 	physics_frame.disconnect(observe)
-	if failures or not check(game.current == "A3_12", "boss defeat releases the mural"):
+	if failures or not check(game.current == "A3_11S", "击败水母进入蝶室"):
+		return
+	await ticks(45)
+	await walk(0)
+	if not check(game.current == "A3_11", "蝶室返回追猎厅"):
 		return
 	for exit_node in game.room.by_kind.ExitDoor:
-		check(exit_node.get_meta("fields").target_room != "A4_01", "deferred heart passage is sealed at runtime")
-	await climb_mural_sill()
-	await walk(25.8, 0, 4)
+		check(exit_node.get_meta("fields").target_room != "A4_01", "第四幕暂封")
+	await walk(25.8, 1)
+	await walk(20.5)
+	await walk(19.2, 1)
+	await walk(24.9, 2, 75)
+	await walk(25.8, 2, 75)
 	await change_form()
-	if not await wait_for(func(): return game.current == "A3_14", "ascend from the mural"):
+	if not await wait_for(func(): return game.current == "A3_14", "追猎厅右上回程井"):
 		return
+	for exit_node in game.room.by_kind.ExitDoor:
+		check(exit_node.get_meta("fields").target_room != "A4_01", "第四幕暂封")
+
 	if not await wait_for(func(): return game.current == "A2_27", "ride the one-way exhaust to the south stomach", 800):
 		return
 	check(game.entry == "from_A3_14", "L2 arrived at its own named south landing")

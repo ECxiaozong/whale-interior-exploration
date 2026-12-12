@@ -1,27 +1,26 @@
 {
   "room": "A3_09",
-  "theme": "双箱跷板",
-  "purpose": "比较两次落下的冲力，让两只箱子分别抵达承重盘。",
+  "theme": "双臂肋骨秤",
+  "purpose": "通过轻落与重砸把两个骨箱送到不同高度。",
   "required_abilities": [
-    "shrimp",
-    "puffer"
+    "puffer",
+    "shrimp"
   ],
   "design_constraints": [
-    "左下风井可主动下穿，回到总厅后重新进房，两只箱子回到装载台。"
+    "离房重置两箱",
+    "左侧缺口保留撤退通道"
   ],
   "expected_route": [
-    "由总厅进入",
-    "将低箱弹入承重盘",
-    "把另一只箱移上跷板",
-    "靠风道升高后落下",
-    "经东门进入 A3_10"
+    "左盘先受力",
+    "高落砸向右盘",
+    "进入换轨水槽"
   ],
   "forbidden_routes": [
-    "只用普通落差或一只箱子释放双盘门"
+    "未压住两盘就通过闸门"
   ],
   "checks": [],
   "playtests": [
     "test_act3_mid_puzzles.gd"
   ],
-  "revision": "24a1974c1c9300bb0a0a45f0488748633dff923d8c60332f92f5ad31b8dfd22c"
+  "revision": "370b63dd813904df71697fea74b879907f718dd9b108877b04e81168bb5820b5"
 }

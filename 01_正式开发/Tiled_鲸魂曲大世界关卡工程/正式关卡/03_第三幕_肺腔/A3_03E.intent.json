@@ -1,23 +1,26 @@
 {
   "room": "A3_03E",
-  "theme": "鲸肋东廊",
-  "purpose": "让倒影房出口接上黑雾的上层入口，并给下层回访者一条向上折返的路线。",
+  "theme": "四风朝圣殿",
+  "purpose": "将四扣机关与献祭壁画合为授能前的试炼。",
   "required_abilities": [
     "shrimp"
   ],
-  "design_constraints": [],
+  "design_constraints": [
+    "首次进房没有河豚",
+    "回访时可开风扇直达顶扣"
+  ],
   "expected_route": [
-    "从 A3_02 落到上廊，向西入雾",
-    "从雾室下层回访时沿三级台阶上行",
-    "向上破岩，反冲回上廊"
+    "看到锁闭的地闸与群像",
+    "借虾炮跳台触发四扣",
+    "落入河豚灵圆腔"
   ],
   "forbidden_routes": [
-    "落井直接把玩家送到雾室下层出口"
+    "少触发一扣就能穿过地闸"
   ],
   "checks": [],
   "playtests": [
     "test_act3_early_flow.gd",
     "test_act3_macro_loops.gd"
   ],
-  "revision": "56c3b6b10782c1feed7395828a368fab2c44fe6ad14d01b7a63ec01a33f540ca"
+  "revision": "3cabb0cd1fecba2edb60cb3f09e31f13f0a2c91d176f5013dfc1cd28b2b6e428"
 }
