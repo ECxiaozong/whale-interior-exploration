@@ -998,6 +998,8 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 		elif str(crate.get_meta("fields", {}).get("channel", "")) == "a2_11_crate_drop" and unlocked.has(room_id + ":a2_11_crate_drop"):
 			disable(crate)
 			crate.collision_mask = 0
+	if unlocked.has(room_id + ":perm_hidden_fans"):
+		channels["perm_hidden_fans"] = true
 	var candle_channels := {}
 	for kind in ["Gate", "LoosePlug", "HeavyAnchor", "PurpleCandle", "KeyChest", "KeyDoor"]:
 		# 旧祭坛记录只有频道，本局已有快照时按实体逐个恢复。

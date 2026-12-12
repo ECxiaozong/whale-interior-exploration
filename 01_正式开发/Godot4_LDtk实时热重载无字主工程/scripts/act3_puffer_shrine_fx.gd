@@ -155,50 +155,8 @@ func _draw() -> void:
 		draw_rect(Rect2(at + Vector2(0, 3), Vector2(3, 1)), ink)
 
 
-# Each mark is one glazed brick. The two eye sockets are inset over the gold.
-const PUFFER_MOSAIC := [
-	"       g   g   g       ",
-	"       gg ggg gg       ",
-	"    ggggggggggggggg    ",
-	"   ggggggggggggggggg   ",
-	"   ggggggggggggggggg   ",
-	"pp ggggggggggggggggg pp",
-	"pppgggggggmmmgggggggppp",
-	" pppgggcggcccggcgggppp ",
-	"  p ccccccccccccccc p  ",
-	"     ccccccccccccc     ",
-	"      ccccccccccc      ",
-	"        ccccccc        ",
-]
-
-func _draw_puffer_mosaic() -> void:
-	var corner := Vector2(166, 43)
-	var palette := {"g": Color("#cc9144"), "c": Color("#c5bdae"),
-		"p": Color("#b96970"), "m": Color("#a95365")}
-	for row in PUFFER_MOSAIC.size():
-		for col in PUFFER_MOSAIC[row].length():
-			var symbol: String = PUFFER_MOSAIC[row][col]
-			if not palette.has(symbol):
-				continue
-			var ink: Color = palette[symbol]
-			var at := corner + Vector2(col*8, row*6)
-			draw_rect(Rect2(at, Vector2(8,6)), ink.darkened(0.45))
-			draw_rect(Rect2(at+Vector2(1,0), Vector2(7,5)), ink.darkened(0.035*((row+col)%3)))
-			draw_rect(Rect2(at+Vector2(1,0), Vector2(5,1)), ink.lightened(0.23))
-	draw_rect(Rect2(corner+Vector2(82,37),Vector2(20,3)),Color("#62364b"))
-	var target := to_local(hero.global_position) + position
-	for col in [8,14]:
-		var eye := corner + Vector2(col*8+4,28)
-		draw_rect(Rect2(eye-Vector2(9,9),Vector2(18,18)),Color("#806346"))
-		draw_rect(Rect2(eye-Vector2(8,8),Vector2(16,16)),Color("#e8d9b9"))
-		var offset := ((target-eye).limit_length(50)/16).round()
-		var pupil := eye + offset
-		draw_rect(Rect2(pupil-Vector2(4,5),Vector2(9,10)),Color("#233853"))
-		draw_rect(Rect2(pupil-Vector2(3,4),Vector2(3,3)),Color("#faf1d6"))
-
 func _draw_chamber() -> void:
 	draw_set_transform(-position)
-	_draw_puffer_mosaic()
 	var slate := Color("#254454")
 	var jade := Color("#537873")
 	# Stepped mineral seams suggest a folded tail against the native cave tiles.
@@ -216,7 +174,16 @@ func _draw_chamber() -> void:
 				if glyph != " ":
 					var ink := Color("#79baff") if glyph=="x" else (Color("#d9f5ff") if glyph=="e" else Color("#416fce"))
 					draw_rect(Rect2(origin+Vector2(13+col*3,fish_y+row*3),Vector2(3,3)),ink)
-		if panel==1:
+		if panel==0:
+			# 左侧喷流与右指箭头同时出现，表明反冲方向与射向相反。
+			for step in 5:
+				draw_rect(Rect2(origin+Vector2(1+step*2,20),Vector2(2,2)),Color("#ffcf75"))
+				draw_rect(Rect2(origin+Vector2(1+step*2,15+step),Vector2(2,1)),Color("#ff975d"))
+				draw_rect(Rect2(origin+Vector2(1+step*2,26-step),Vector2(2,1)),Color("#ff975d"))
+			draw_rect(Rect2(origin+Vector2(41,19),Vector2(16,3)),jade)
+			for step in 5:
+				draw_rect(Rect2(origin+Vector2(51+step*2,14+step),Vector2(2,13-step*2)),jade)
+		elif panel==1:
 			for wave in 12:
 				draw_rect(Rect2(origin+Vector2(2+wave*4,27+wave%2),Vector2(4,2)),Color("#a5c663"))
 			for bubble in 4:

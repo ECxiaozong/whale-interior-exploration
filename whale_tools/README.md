@@ -15,6 +15,23 @@
 | 地图和候选路线改了哪里 | `./whale --sandbox draft room diff A3_05 --out .whale/reports/diff` |
 | 哪些邻房、存档字段、实走脚本需要复核 | `./whale --sandbox draft room impact A3_05 --json` |
 
+## 改完房间后复验
+
+先看选中的房间、出口和脚本。完整检查会用临时工程运行 Godot，可用 `--out` 保存离线 HTML 和 JSON 报告。
+
+```sh
+./whale verify --changed --plan
+./whale verify --changed --out .whale/reports/current
+./whale verify --since origin/main --json
+./whale verify --act 3
+./whale verify --all
+./whale world transitions --from A3_11 --to A3_13
+./whale intent coverage --act 3
+./whale world regressions --details
+```
+
+`verify` 在全图格式、接缝和历史问题检查之后，按选定范围检查松手落点，运行实走脚本并核对可执行意图。只想查一间房用 `verify --room A3_13`。详见[范围与证据说明](analysis.md#5-自动回归与换房证据)。
+
 ## 分幕精修与全图审查
 
 查看[六幕实机样板、配方和检查范围](styles.md)。`room style` 检查视觉，`world audit` 筛查风格和动线，`room check` 与 `room review` 仍负责验收。

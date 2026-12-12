@@ -270,7 +270,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		# 重开或换世界已清空 current，不能把旧房写回新一局。
 		if not current.is_empty():
 			room_puzzles[current] = room.snapshot_puzzle(current != id or at_checkpoint)
-			if room.get_meta("reset_seesaw_crates", false):
+			if room.get_meta("reset_seesaw_crates", false) or (current != id and room.by_kind.has("Act3Seesaw")):
 				for crate in room.by_kind.get("Crate", []):
 					room_puzzles[current].erase(crate.get_meta("iid"))
 			carried_keys = room.pending_keys()

@@ -1,25 +1,24 @@
 {
   "room": "A3_08",
-  "theme": "风道迷宫",
-  "purpose": "通过多层风道和分段锁取得风核。",
-  "required_abilities": [],
-  "design_constraints": [
-    "风核进度应在 A3_13 生效"
+  "theme": "避刺风廊",
+  "purpose": "在三段横向风道中换高度绕开稀疏的刺。",
+  "required_abilities": [
+    "shrimp",
+    "puffer"
   ],
+  "design_constraints": [],
   "expected_route": [
-    "从 A3_07 进入",
-    "依次打开迷宫锁",
-    "取中央橘子撤门",
-    "取风核",
-    "从排风道返回总厅"
+    "低层开启西井",
+    "上廊避刺",
+    "折返开锁",
+    "取风核回厅"
   ],
   "forbidden_routes": [
-    "从上层解谜轨道直接穿入排风道",
-    "未取风核就开启排风阀"
+    "不取风核穿过上出口"
   ],
   "checks": [],
   "playtests": [
     "test_act3_mid_puzzles.gd"
   ],
-  "revision": "5efcf911bf77094b701cdd1f09e98903c43c42d5afaf34d9233dd20a0a5a051c"
+  "revision": "e44765f194056259b4f717604d6873c2b54e6a670f3a16113adbb8c1948e8e04"
 }

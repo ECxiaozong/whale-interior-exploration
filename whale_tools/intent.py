@@ -12,7 +12,7 @@ def template(rid):
 def validate(room, data):
     if not isinstance(data, dict) or data.get("room") != room.rid:
         raise ValueError(f"意图必须指定 room={room.rid}")
-    unknown = data.keys() - template(room.rid).keys() - {"revision", "playtests"}
+    unknown = data.keys() - template(room.rid).keys() - {"revision", "playtests", "arrivals", "crossings"}
     if unknown:
         raise ValueError(f"未知意图字段 {sorted(unknown)}")
     result = template(room.rid) | data
@@ -44,6 +44,27 @@ def validate(room, data):
         Map(room, item["spawn"])
         abilities(item["ability"])
         target_cells(room, item["target"])
+    for field in ("arrivals", "crossings"):
+        if field in data and not isinstance(data[field], list):
+            raise ValueError(f"{field} 必须为数组")
+    entities = list(room.entities()) if data.get("arrivals") or data.get("crossings") else []
+    for item in data.get("arrivals", []):
+        if (not isinstance(item, dict) or set(item) != {"source", "spawn", "floor_frames"}
+                or not isinstance(item["source"], str) or not item["source"]
+                or type(item["floor_frames"]) is not int or not 15 <= item["floor_frames"] <= 600
+                or not any(e["kind"] == "Spawn" and e["fields"]["spawn_id"] == item["spawn"] for e in entities)):
+            raise ValueError("arrivals 须指定来源房、有效出生点及 15 到 600 的连续站稳帧数")
+    for item in data.get("crossings", []):
+        if (not isinstance(item, dict) or set(item) != {"door", "script", "orders"}
+                or type(item["door"]) is not int or not any(
+                    e["kind"] == "ExitDoor" and e["id"] == item["door"] for e in entities)
+                or item["script"] not in data.get("playtests", [])
+                or not isinstance(item["orders"], list)):
+            raise ValueError("crossings 须引用本房出口 ID、已声明的实走脚本及解锁顺序数组")
+        for order in item["orders"]:
+            if (not isinstance(order, list) or not order or not all(isinstance(k, str) and k for k in order)
+                    or len(set(order)) != len(order) or set(order) != set(item["orders"][0])):
+                raise ValueError("orders 每项须为相同一组非重复解锁键的排列")
     return result
 
 

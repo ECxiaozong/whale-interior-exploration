@@ -1,6 +1,7 @@
 """比较正式世界已登记的设计问题。不修改、豁免或降级原检查结果。"""
 from collections import Counter
 from pathlib import Path
+import re
 
 import build_tiled_mechanisms as art
 from validate_room_design import scan
@@ -32,9 +33,25 @@ def issues():
     return sorted(current)
 
 
-def compare():
+def category(issue):
+    message = issue.split(" | ", 2)[-1]
+    rule = re.search(r"\bG[0-9]{2}\b", message)
+    if rule:
+        return rule[0]
+    for name in ("临界台", "开放面积", "薄框", "镜头"):
+        if name in message:
+            return name
+    return "其他"
+
+
+def compare(*, details=False):
     before = Counter(storage.read(BASELINE))
     now = Counter(issues())
     added, resolved = now-before, before-now
-    return dict(passed=not added, existing=sum((now & before).values()),
+    result = dict(passed=not added, existing=sum((now & before).values()),
                 added=sorted(added.elements()), resolved=sorted(resolved.elements()))
+    if details:
+        existing = sorted((now & before).elements())
+        result["by_category"] = dict(Counter(map(category, existing)))
+        result["by_room"] = dict(Counter(row.split(" | ")[0] for row in existing))
+    return result

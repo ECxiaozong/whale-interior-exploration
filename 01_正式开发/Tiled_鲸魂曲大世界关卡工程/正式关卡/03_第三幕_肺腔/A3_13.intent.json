@@ -1,25 +1,52 @@
 {
   "room": "A3_13",
   "theme": "支气管总厅",
-  "purpose": "让风核和潮核两条支路可以交换顺序，回总厅后汇合。",
-  "required_abilities": [],
+  "purpose": "在双核门前存档，分别走风廊和肋骨秤。",
+  "required_abilities": [
+    "shrimp",
+    "puffer"
+  ],
   "design_constraints": [
     "两条支路均可先完成",
     "保留通往 A2_28 的回程阀",
-    "从上廊中偏左的瓣膜下穿，再穿下廊瓣膜进入 A3_06。左下风核回程阀不能反穿。冠顶拉杆下方可下穿回上廊。"
+    "从中间上下两层瓣膜下穿进入 A3_08，左下风核回程阀不能反穿。",
+    "总厅祭坛位于双闸之前"
   ],
   "expected_route": [
-    "任选风路或潮路",
-    "回厅观察尚未开启的一道闸",
-    "完成另一支路",
-    "通过双闸进入 A3_11"
+    "从喷泉落入上层",
+    "任选双核顺序",
+    "在下层祭坛存档",
+    "水母战"
   ],
   "forbidden_routes": [
-    "仅取得一个核心就进入水母战"
+    "单核进入首领房"
   ],
   "checks": [],
   "playtests": [
     "test_act3_macro_loops.gd"
   ],
-  "revision": "b3b2e7b5dc13aef71517a2a151131139bc8555772c488f5bad0ae80f2f7cdd49"
+  "revision": "099626d696ca6fe8f454fbb7886efbaa0712b698ef97632b0f148aa21a9d5e71",
+  "arrivals": [
+    {
+      "source": "A3_11",
+      "spawn": "from_A3_11",
+      "floor_frames": 90
+    }
+  ],
+  "crossings": [
+    {
+      "door": 15,
+      "script": "test_act3_macro_loops.gd",
+      "orders": [
+        [
+          "A3_08:perm_lung_core_a",
+          "A3_10:perm_lung_core_b"
+        ],
+        [
+          "A3_10:perm_lung_core_b",
+          "A3_08:perm_lung_core_a"
+        ]
+      ]
+    }
+  ]
 }

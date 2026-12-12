@@ -6,7 +6,7 @@
     "shrimp"
   ],
   "design_constraints": [
-    "保留双向接缝、尖刺与两枚秘果的位置",
+    "上下井保留双向接缝，西口解锁后双向连接总厅指定落点，保留尖刺与两枚秘果的位置",
     "上下转换镜头必须稳定"
   ],
   "expected_route": [
@@ -24,5 +24,5 @@
     "test_room_transition_camera.gd",
     "test_act3_macro_loops.gd"
   ],
-  "revision": "9d5a9ff0843e5c83a8d023686561d97c00459e60fc20e490aed62a4355dce5e6"
+  "revision": "3995248253174d2aa9f5e31b81c8845435d23cc2305726145754dc57f22aa117"
 }

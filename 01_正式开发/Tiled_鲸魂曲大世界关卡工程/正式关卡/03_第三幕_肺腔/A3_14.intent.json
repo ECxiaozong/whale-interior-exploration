@@ -1,0 +1,21 @@
+{
+  "room": "A3_14",
+  "theme": "回胃升气井",
+  "purpose": "上行保留胃袋回程。",
+  "required_abilities": [
+    "puffer"
+  ],
+  "design_constraints": [],
+  "expected_route": [
+    "从追猎厅上升",
+    "左折回到胃袋"
+  ],
+  "forbidden_routes": [
+    "从回程井直接进入蝶室"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act3_macro_loops.gd"
+  ],
+  "revision": "815e25c66dba50abaad6e680b27d4f5ec3ef7701f50b8203456c8f8012c951e4"
+}

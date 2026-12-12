@@ -512,6 +512,11 @@
          "value":2
         }, 
         {
+         "name":"design_exemptions",
+         "type":"string",
+         "value":"G08:碎镜井右下凹槽铺满三级尖刺，用于惩罚从橘子台踏空的落点，保留原有刺床高度"
+        },
+        {
          "name":"showcase_title",
          "type":"string",
          "value":"\u523a\u4e95\u788e\u955c"

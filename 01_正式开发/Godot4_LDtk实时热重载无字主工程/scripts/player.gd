@@ -826,6 +826,10 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			sound("puffer_wind_float")
 		_transport_vx += wind.x * tile
 		velocity.x += wind.x * tile
+		# 膨胀时反冲最多抵消横风，不让反向脉冲跨到风口上游。
+		if inflated and velocity.x * wind.x < 0.0:
+			_transport_vx -= velocity.x
+			velocity.x = 0.0
 		if not is_zero_approx(wind.y):
 			velocity.y = wind.y * tile
 	in_wind = wind != Vector2.ZERO

@@ -66,7 +66,13 @@ func _draw() -> void:
 	var across := Vector2(-ahead.y, ahead.x)
 	var length_px := extent.abs().dot(ahead.abs())
 	var breadth := extent.abs().dot(across.abs())
-	var inlet := -ahead * (length_px * 0.5 - 2.0)
+	var inlet := -ahead * (length_px * 0.5 - 1.0)
+	# 风口基座的最外层像素贴住实体面。
+	for i in 3:
+		var at := inlet + ahead*i - across*(10-i)
+		var span := across.abs()*(21-2*i)+ahead.abs()
+		draw_rect(Rect2(at.min(at+across*(20-2*i)).round(),span),Color("#415c72") if i!=1 else Color("#87acc0"))
+	inlet += ahead*(5.0 if channel=="tier_fans" else 1.0)
 	if channel == "tier_fans":
 		draw_rect(Rect2(inlet-Vector2(10,6),Vector2(20,12)), Color("#263949"))
 		draw_rect(Rect2(inlet-Vector2(9,5),Vector2(18,10)), Color("#537785"))

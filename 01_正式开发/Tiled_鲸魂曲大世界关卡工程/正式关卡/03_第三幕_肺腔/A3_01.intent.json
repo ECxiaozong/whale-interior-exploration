@@ -1,0 +1,21 @@
+{
+  "room": "A3_01",
+  "theme": "肺门前厅",
+  "purpose": "把第二幕回程与西廊入口连到同一个存档点。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [],
+  "expected_route": [
+    "从 A2_05 进入，经过祭坛",
+    "从西口进入 A3_01W"
+  ],
+  "forbidden_routes": [
+    "绕过西廊从前厅直接下落到倒影房"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act3_macro_loops.gd"
+  ],
+  "revision": "0fd5e2b42e21d8d9a629c40a137e149f801071148bf03b8cd0c98cf6c2242c1f"
+}

@@ -862,9 +862,9 @@
         900,
         832,
         0,
-        924,
-        925,
-        926,
+        1201,
+        1201,
+        1201,
         0,
         821,
         890,
@@ -952,8 +952,8 @@
         842,
         0,
         0,
-        924,
-        926,
+        1201,
+        1201,
         0,
         900,
         852,
@@ -2441,7 +2441,7 @@
         },
         {
           "id": 4,
-          "name": "落脚点 from_A3_13",
+          "name": "来自 A3_06",
           "type": "Spawn",
           "x": 464.0,
           "y": 225.6,
@@ -2453,13 +2453,13 @@
             {
               "name": "spawn_id",
               "type": "string",
-              "value": "from_A3_13"
+              "value": "from_A3_06"
             }
           ]
         },
         {
           "id": 5,
-          "name": "通往 A3_13",
+          "name": "通往 A3_06",
           "type": "ExitDoor",
           "x": 496,
           "y": 192,
@@ -2476,7 +2476,7 @@
             {
               "name": "target_room",
               "type": "string",
-              "value": "A3_13"
+              "value": "A3_06"
             },
             {
               "name": "target_spawn",
@@ -2615,6 +2615,10 @@
     {
       "firstgid": 801,
       "source": "../../tilesets/鲸腔建筑与中景.tsj"
+    },
+    {
+      "firstgid": 1201,
+      "source": "../../tilesets/双向瓣膜.tsj"
     }
   ],
   "type": "map",

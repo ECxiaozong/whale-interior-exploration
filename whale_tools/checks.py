@@ -82,6 +82,25 @@ def render(room, mode, out, godot):
     return dict(mode=actual, png=png)
 
 
+def playthrough_catalog():
+    pattern = re.compile(r"\b(?:A[1-6]|FA)_[A-Za-z0-9_]+\b")
+    folder = ENGINE / "scripts"
+    sources = {p.name: p.read_text(encoding="utf-8") for p in folder.glob("test_*.gd")}
+    result = {}
+    for name, text in sources.items():
+        if "## @playthrough_test" not in text:
+            continue
+        refs, deps = set(), set()
+        parent = name
+        while parent in sources and parent not in deps:
+            deps.add(parent)
+            refs.update(pattern.findall(sources[parent]))
+            match = re.search(r'^extends "res://scripts/([^"]+)"', sources[parent], re.M)
+            parent = match[1] if match else None
+        result[name] = (refs, deps)
+    return result
+
+
 def scripts_for(rid, script=None):
     folder = ENGINE / "scripts"
     matches = []

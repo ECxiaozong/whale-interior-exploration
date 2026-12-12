@@ -1,24 +1,7 @@
-extends SceneTree
-
+extends "res://scripts/test_stomach_return_paths.gd"
+## 首领和机关组件测试，复用实走脚本的输入与沉锚路线。
 const MAIN := preload("res://scenes/main.tscn")
-const WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
-
-var game
-var hero
-var failed := false
-
-func _initialize() -> void:
-	run.call_deferred()
-
-func check(ok: bool, msg: String) -> bool:
-	if not ok:
-		failed = true
-		printerr("PELICAN_AND_FEEL_FAIL ", msg)
-	return ok
-
-func ticks(n := 4) -> void:
-	for i in n:
-		await physics_frame
+const GlassWall := preload("res://scripts/glass_wall_fx.gd")
 
 func _send_action(act: String, pressed: bool) -> void:
 	if pressed:
@@ -43,50 +26,33 @@ func run() -> void:
 	hero = game.player
 	await ticks(3)
 
-	await _test_a2_10_squeeze_and_glass()
+	await _test_pulley_and_return_gate()
 	await _test_a2_09_drop_through()
-	await _test_a2_18_water_exit_and_orange_full()
+	await _test_water_exit_and_orange_full()
 	await _test_pelican_boss_and_a2_01_gate()
 	await _test_a2_18b_crate_dash_and_boss_cam()
 
 	game.free()
-	root.get_node("AudioManager").stop_all()
+	await finish_playthrough_audio()
 	if FileAccess.file_exists(save):
 		DirAccess.remove_absolute(save)
-	await create_timer(0.2, true, false, true).timeout
 	check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphans, "孤儿节点数恢复基线")
-	if not failed:
+	if failures == 0:
 		print("ACT2_PELICAN_AND_FEEL_PASS")
-	quit(1 if failed else 0)
+	quit(int(failures != 0))
 
-func _test_a2_10_squeeze_and_glass() -> void:
-	game.enter("A2_10")
-	await ticks(2)
-	check(game.room.by_kind.get("GlassWall", []).size() == 1, "A2_10 存在透明海玻璃墙")
-	# 实机挤过 A2_10 左上缝隙 (x=8, y=5..6)
-	hero._respawn_at(Vector2(6.5 * 16.0, 8.0 * 16.0))
-	await ticks(6)
-	Input.action_press("wr_right")
-	_send_action("wr_jump", true)
-	await ticks(9)
-	_send_action("wr_jump", false)
-	await ticks(38)
-	Input.action_release("wr_right")
-	check(hero.global_position.x > 8.6 * 16.0 and hero.global_position.y <= 7.5 * 16.0,
-		"A2_10 左上 1 格缝应能真实跃上并水平挤过，当前=%s" % str(hero.global_position))
-	# 从 A2_13A 左上角密室门切入 A2_10 玻璃密室
-	game.enter("A2_13A")
-	await ticks(2)
+func _test_pulley_and_return_gate() -> void:
+	# 正式房已改为沉锚托盘。海玻璃仍是可用组件，独立检查其材质和碰撞。
+	var glass := GlassWall.new()
+	glass.configure(Vector2(16, 80))
+	check(glass.get_meta("surface") == "hard_smooth" and glass.collision_layer == 1, "海玻璃保留光滑实壁材质")
+	glass.free()
+	await pulley_reward()
+	game.enter("A2_13A", "from_A2_13")
+	fire_input(Vector2.DOWN)
 	check(str(game.room.settings.get("camera_mode", "")) == "lock", "A2_13A 相机模式应为 lock")
-	hero._respawn_at(Vector2(2.0 * 16.0, 6.0 * 16.0))
-	await ticks(4)
-	Input.action_press("wr_left")
-	for i in 25:
-		await physics_frame
-		if game.current == "A2_10":
-			break
-	Input.action_release("wr_left")
-	check(game.current == "A2_10" and game.entry == "from_A2_13_secret", "应从 A2_13A 左上密室门进入 A2_10 隐藏房")
+	await walk(32, 0, 5, 180)
+	check(game.current == "A2_13A" and 24 * 16 < hero.position.x and hero.position.x < 25 * 16, "未从东侧开闸时不能横穿回程门")
 
 func _test_a2_09_drop_through() -> void:
 	game.enter("A2_09")
@@ -111,20 +77,14 @@ func _test_a2_09_drop_through() -> void:
 	Input.action_release("wr_down")
 	check(game.current == "A2_18" and game.entry == "from_A2_09_gallery", "A2_09 右下竖井应切入 A2_18 上廊")
 
-func _test_a2_18_water_exit_and_orange_full() -> void:
-	game.enter("A2_18")
-	await ticks(2)
-	# 在水池左端 (x=18.8, y=16) 向左普通跳，利用出水破面助力顺利跳上左岸台 (x=17, y=14)
-	hero._respawn_at(Vector2(18.8 * 16.0, 16.0 * 16.0))
-	await ticks(4)
-	Input.action_press("wr_left")
-	_send_action("wr_jump", true)
-	await ticks(10)
-	_send_action("wr_jump", false)
-	await ticks(14)
-	Input.action_release("wr_left")
-	check(hero.global_position.x < 18.2 * 16.0 and hero.global_position.y <= 14.2 * 16.0,
-		"A2_18 水池普通跳应能顺利跳上左岸，当前=%s" % str(hero.global_position))
+func _test_water_exit_and_orange_full() -> void:
+	# A2_18 已换成胃酸，清水起跳使用落井水龛的西岸。
+	game.enter("A2_31", "from_pool")
+	await ticks(12)
+	await walk(18.8, 0, 35)
+	check(hero._water_at_feet() != null, "测试起点在清水中")
+	await walk(15.5, 1, 30)
+	check(hero.is_on_floor() and hero.position.x < 17 * 16 and hero.position.y <= 30.1 * 16, "从落井水龛普通跳登上左岸")
 	# 满血按 E 吃普通红橘子（且 Gate 滑行动画校验）
 	game.enter("A2_12")
 	await ticks(2)
@@ -218,19 +178,20 @@ func _test_a2_18b_crate_dash_and_boss_cam() -> void:
 	check(hero.global_position.x <= 12.0 * 16.0, "背靠落箱贴顶横冲应稳稳越过 5 格刺坑，当前=%s" % str(hero.global_position))
 
 	# 3. 河豚漂浮在水面时不应持续鬼畜激浪/连播破水音效
-	game.enter("A2_18")
-	await ticks(2)
+	game.enter("A2_31", "from_pool")
+	await ticks(12)
+	await walk(20, 0, 35)
 	hero.puffer_unlocked = true
-	hero._respawn_at(Vector2(18.8 * 16.0, 15.2 * 16.0))
 	if not hero.inflated:
 		hero._try_toggle()
-	await ticks(30)
-	var breach_hits := 0
+	await ticks(120)
+	check(hero.inflated and is_finite(hero._puffer_surface_y(null)), "河豚已浮到清水水面")
+	var breach_hits := [0]
 	var audio := root.get_node("AudioManager")
 	var cb := func(cue: String):
 		if cue == "puffer_water_breach":
-			breach_hits += 1
+			breach_hits[0] += 1
 	audio.effect_played.connect(cb)
 	await ticks(60)
 	audio.effect_played.disconnect(cb)
-	check(breach_hits == 0, "河豚水面静止漂浮时禁止连续误触发破水激浪，触发次数=%d" % breach_hits)
+	check(breach_hits[0] == 0, "河豚水面静止漂浮时禁止连续误触发破水激浪，触发次数=%d" % breach_hits[0])
