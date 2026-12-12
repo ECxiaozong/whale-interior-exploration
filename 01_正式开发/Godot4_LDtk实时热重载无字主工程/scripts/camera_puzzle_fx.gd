@@ -9,6 +9,10 @@ const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 
 class GazeEyeNode extends Node2D:
 	signal gaze_activated(channel: String)
+	const WHALE_EYE := preload("res://scripts/act1_whale_eye.gdshader")
+	var _whale_material: ShaderMaterial
+	var _gaze := Vector2.ZERO
+	var _age := 0.0
 	var channel := ""
 	var gaze_seconds := 0.50
 	var charge := 0.0
@@ -47,7 +51,30 @@ class GazeEyeNode extends Node2D:
 		_pupil.hide()
 		add_child(art)
 
+	func use_whale_eye() -> void:
+		var mount := Node2D.new()
+		var surface := ColorRect.new()
+		surface.size = Vector2(48, 32)
+		surface.position = -surface.size * 0.5
+		surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_whale_material = ShaderMaterial.new()
+		_whale_material.shader = WHALE_EYE
+		surface.material = _whale_material
+		mount.add_child(surface)
+		use_alternate_art(mount)
+
 	func tick_gaze(cam_rect: Rect2, cam_panned: bool, dt: float, look_target: Vector2 = Vector2.INF, single_screen_gaze := false) -> void:
+		if _whale_material != null:
+			# 岩壁鲸眼只追视玩家。使用游戏时钟，暂停时眼睑和瞳孔一起停下。
+			_age += dt
+			var focus := look_target if look_target.is_finite() else cam_rect.get_center()
+			var direction := (focus - global_position) / Vector2(130, 135)
+			_gaze = _gaze.lerp(direction.limit_length(), 1.0 - exp(-7.33 * dt))
+			var blink := maxf(0.0, 1.0 - absf(fposmod(_age, 5.3) - 2.65) / 0.117)
+			_whale_material.set_shader_parameter("gaze", _gaze)
+			_whale_material.set_shader_parameter("blink", blink)
+			_whale_material.set_shader_parameter("phase", _age)
+			return
 		var target := look_target if (single_screen_gaze and look_target.is_finite()) else cam_rect.get_center()
 		var delta := target - global_position
 		var offset := delta.normalized() * minf(3.0, delta.length() * 0.03) if delta.length() > 1.0 else Vector2.ZERO

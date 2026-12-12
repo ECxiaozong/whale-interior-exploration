@@ -500,6 +500,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 				var glass_eye := Aero.GlassEye.new()
 				glass_eye.eye = eye_node
 				eye_node.use_alternate_art(glass_eye)
+			elif int(settings.act) == 1 and eye_node.channel.is_empty():
+				eye_node.use_whale_eye()
 			eye_node.gaze_activated.connect(_on_gaze_activated.bind(eye_node))
 			node = eye_node
 		"ShyGate":

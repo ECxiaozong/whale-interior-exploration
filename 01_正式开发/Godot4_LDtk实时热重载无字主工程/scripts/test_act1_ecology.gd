@@ -88,6 +88,20 @@ func _run() -> void:
 	check(game.room.by_kind.get("ElectricJelly", []).size() >= 1, "A1_07 应含发光水母")
 	game.enter("A1_04", "from_north_w")
 	check(game.room.by_kind.get("GazeEye", []).size() == 1, "A1_04 凝视机关缺失")
+	var eye = game.room.by_kind.GazeEye[0]
+	var mat: ShaderMaterial = eye._whale_material
+	check(mat != null, "第一幕无频道鲸眼应使用曲面材质")
+	if mat != null:
+		var view := Rect2(0, 0, 512, 288)
+		eye.tick_gaze(view, false, 0.5, eye.global_position + Vector2(-100, 80))
+		var left: Vector2 = mat.get_shader_parameter("gaze")
+		eye.tick_gaze(view, false, 2.15, eye.global_position + Vector2(100, -80))
+		var right: Vector2 = mat.get_shader_parameter("gaze")
+		check(left.x < 0 and left.y > 0 and right.x > 0 and right.y < 0, "鲸眼应随玩家左右、上下转动")
+		check(mat.get_shader_parameter("blink") > 0.99, "鲸眼应能合拢")
+		eye.tick_gaze(view, true, 0.6, eye.global_position)
+		check(mat.get_shader_parameter("blink") == 0.0, "鲸眼眨眼后应睁开")
+		check(not eye.activated and eye.charge == 0.0, "装饰鲸眼不触发凝视机关")
 	game.room.make_entity({"__identifier":"RollingUrchin","fieldInstances":[],
 		"iid":"test_urchin","px":[192,240]}, Vector2.ZERO)
 	await _step(4)
