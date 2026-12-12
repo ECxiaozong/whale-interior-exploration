@@ -1,0 +1,22 @@
+{
+  "room": "A3_11",
+  "theme": "水母追猎 V3",
+  "purpose": "通过水母追猎战释放通向献祭壁画的出口。",
+  "required_abilities": [],
+  "design_constraints": [
+    "保留每次虚弱撞击消耗新尖刺的判定"
+  ],
+  "expected_route": [
+    "由 A3_13 双闸进入",
+    "利用虚弱窗口借风撞刺",
+    "击败水母后进入 A3_12"
+  ],
+  "forbidden_routes": [
+    "战斗未完成时直接离开前往壁画"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act3_macro_loops.gd"
+  ],
+  "revision": "ee3f597db88fcbbb9c5c97e1ed44f41e7c46691d9636d4ec05cbf4e5307704bc"
+}

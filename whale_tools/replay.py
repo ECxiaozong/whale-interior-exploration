@@ -12,22 +12,29 @@ from .sandbox import copy_project, WORLD
 from .visual import draw_trace
 
 
+def prepare(binary, temp, observe=False):
+    project = Path(temp) / ENGINE.name
+    copy_project(storage.FORMAL.parent, Path(temp) / TILED.name)
+    for sub in ("assets", "scenes", "scripts", "tests", ".godot"):
+        if (ENGINE / sub).exists():
+            shutil.copytree(ENGINE / sub, project / sub, ignore=shutil.ignore_patterns("editor"))
+    if observe:
+        shutil.copyfile(Path(__file__).with_name("trace_observer.gd"), project / "whale_observer.gd")
+    config = (ENGINE / "project.godot").read_text(encoding="utf-8")
+    if observe:
+        config = config.replace("[autoload]", '[autoload]\nWhaleObserver="*res://whale_observer.gd"', 1)
+    (project / "project.godot").write_text(config, encoding="utf-8")
+    cmd = [binary, "--headless", "--audio-driver", "Dummy", "--path", project]
+    if not (project / ".godot/imported").exists():
+        subprocess.run([*cmd, "--import"], check=True, capture_output=True, timeout=240)
+    return project, cmd
+
+
 def record(binary, script, rid, dest):
     dest = Path(dest or tempfile.mkdtemp(prefix="whale-route-")).resolve()
     dest.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="whale-godot-") as temp:
-        project = Path(temp) / ENGINE.name
-        copy_project(storage.FORMAL.parent, Path(temp) / TILED.name)
-        for sub in ("assets", "scenes", "scripts", "tests", ".godot"):
-            if (ENGINE / sub).exists():
-                shutil.copytree(ENGINE / sub, project / sub, ignore=shutil.ignore_patterns("editor"))
-        shutil.copyfile(Path(__file__).with_name("trace_observer.gd"), project / "whale_observer.gd")
-        config = (ENGINE / "project.godot").read_text(encoding="utf-8")
-        config = config.replace("[autoload]", '[autoload]\nWhaleObserver="*res://whale_observer.gd"', 1)
-        (project / "project.godot").write_text(config, encoding="utf-8")
-        cmd = [binary, "--headless", "--audio-driver", "Dummy", "--path", project]
-        if not (project / ".godot/imported").exists():
-            subprocess.run([*cmd, "--import"], check=True, capture_output=True, timeout=240)
+        project, cmd = prepare(binary, temp, observe=True)
         run = subprocess.run([*cmd, "--script", "res://scripts/" + script.name],
                              capture_output=True, text=True, timeout=360)
         log = (run.stdout + run.stderr).strip()

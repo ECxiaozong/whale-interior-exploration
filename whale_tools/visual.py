@@ -109,3 +109,73 @@ def draw_trace(board, samples, out):
         d.ellipse((x-6,y-6,x+6,y+6),fill=legend[marker],outline="#091422",width=2)
     img.save(path)
     return path
+
+
+def draw_diff(before, room, delta, dest):
+    """同一格尺叠放两个完整平面，轮廓按实际碰撞体，格线标色区分装饰。"""
+    from .tiles import WALL, FLOW
+    w = max(room.tiles.w, before.tiles.w if before else 0)
+    h = max(room.tiles.h, before.tiles.h if before else 0)
+    s = min(30, 1920 // w)
+    width = max(1050, w*s + 92)
+    height = h*s + 74
+    img = Image.new("RGB", (width, 2*height+136), "#081220")
+    d = ImageDraw.Draw(img)
+    d.text((36,18), room.rid + "   /   MAP CHANGES", fill="#fafbfc", font=font(23))
+    stats = f"{len(delta['cells'])} tiles   {len(delta['objects'])} objects   {len(delta['properties'])} properties"
+    d.text((width-36, 26), stats, fill="#a8bfd3", font=font(14), anchor="ra")
+    palette = ["#102435","#425b71","#ad704d","#844f78","#326263","#fedd9c","#af9a60","#839eb7","#c09e59"]
+    x0 = (width-w*s)//2
+    for panel, (view, title, key, ink) in enumerate([
+            (before, "BEFORE  /  " + delta["baseline"], "before", "#ff797d"),
+            (room, "AFTER  /  draft", "after", "#5bf0bb")]):
+        y0 = 104+panel*height
+        d.text((x0,y0-40), title if view else "NEW ROOM", font=font(16), fill=ink)
+        if not view:
+            d.rectangle((x0,y0,x0+w*s,y0+h*s), outline="#2c455d")
+            continue
+        for x in range(0,w,4):
+            d.text((x0+x*s+2,y0-16),str(x),font=font(11),fill="#91abbf")
+        for y in range(0,h,3):
+            d.text((x0-27,y0+y*s+2),str(y),font=font(11),fill="#91abbf")
+        for i, k in enumerate(view.tiles.grid[WALL]):
+            x, y = x0+i%view.tiles.w*s, y0+i//view.tiles.w*s
+            fluid = view.tiles.grid[FLOW][i]
+            color = {1:"#285498",2:"#a23855",6:"#367a96"}.get(fluid, palette[k])
+            d.rectangle((x,y,x+s-2,y+s-2),fill=color)
+            if fluid in (3,4,5):
+                d.text((x+3,y+2), "^<>"[fluid-3], font=font(12),fill="#6dc1df")
+        for c in delta["cells"]:
+            x, y = x0+c["x"]*s, y0+c["y"]*s
+            d.rectangle((x,y,x+s-1,y+s-1),outline=ink if c["physics"] else "#ffc463",
+                        width=3 if c["physics"] else 1)
+        paths = [r[key] for r in delta["static_routes"] if r[key] and r[key].get("candidate")]
+        for route in sorted(paths, key=lambda r: not r["matched"]):
+            points = [(x0+(x+0.5)*s, y0+(y+0.5)*s) for x,y in (p["at"] for p in route["candidate"])]
+            color = "#a4e6ff" if route["matched"] else "#ff5fbb"
+            d.line(points, fill="#081220", width=6)
+            d.line(points, fill=color, width=3)
+            for x, y in (points[0], points[-1]):
+                d.ellipse((x-4,y-4,x+4,y+4), fill=color)
+        for e in sorted(view.entities(),key=lambda obj: obj["id"] in delta["objects"]):
+            b = e["body_px"]
+            x, y = x0+b["x"]*s/16, y0+b["y"]*s/16
+            modified = e["id"] in delta["objects"]
+            color = ink if modified else "#a8bbcd"
+            d.rectangle((x,y,x+b["width"]*s/16,y+b["height"]*s/16), outline=color,width=3 if modified else 1)
+            if modified:
+                d.text((x+2,y-15), f"#{e['id']} {e['kind']}", fill=ink, font=font(12),
+                       stroke_width=2,stroke_fill="#081220")
+    for i,(text, ink) in enumerate([("Old geometry","#ff797d"),("New geometry","#5bf0bb"),
+                                   ("Tile art","#ffc463"),("Unchanged object","#a8bbcd")]):
+        x, y = x0+i*((width-2*x0)//4), img.height-61
+        d.rectangle((x,y,x+12,y+12),fill=ink)
+        d.text((x+21,y-2),text,font=font(13),fill="#c9daea")
+    if delta["static_routes"]:
+        for i, (text, ink) in enumerate([("Static route","#a4e6ff"), ("Possible bypass","#ff5fbb")]):
+            x, y = x0+i*((width-2*x0)//4), img.height-30
+            d.line((x,y,x+14,y),fill=ink,width=3)
+            d.text((x+21,y-8),text,font=font(13),fill=ink)
+    path = dest / (room.rid + "-diff.png")
+    img.save(path)
+    return path

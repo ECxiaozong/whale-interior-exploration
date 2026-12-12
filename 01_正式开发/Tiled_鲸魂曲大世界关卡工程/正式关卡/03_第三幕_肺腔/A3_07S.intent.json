@@ -1,0 +1,24 @@
+{
+  "room": "A3_07S",
+  "theme": "暗廊回风",
+  "purpose": "在暗处发现可以重组风向的支路，再回到风扇厅。",
+  "required_abilities": [],
+  "design_constraints": [
+    "保留奇异橘子原有编号 17"
+  ],
+  "expected_route": [
+    "从 A3_07 东侧跃入",
+    "启动双风道",
+    "切换挡风板",
+    "取得 17 号奇异橘子",
+    "回到 A3_07"
+  ],
+  "forbidden_routes": [
+    "只重复经过同一触点就开启返程门"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act3_mid_puzzles.gd"
+  ],
+  "revision": "704dd58ff91b1bce5dd28a1b65d509c6a4fffabc4ad642e65979d1129048c7fe"
+}

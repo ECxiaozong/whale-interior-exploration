@@ -1,0 +1,23 @@
+{
+  "room": "A3_03",
+  "theme": "肺息黑雾迷宫",
+  "purpose": "利用呼吸节奏短暂看清迷宫的落点。",
+  "required_abilities": [],
+  "design_constraints": [
+    "保留近身小视野、阵风揭示和再次收窄三个阶段"
+  ],
+  "expected_route": [
+    "从 A3_02 入场",
+    "观察雾气收放",
+    "在视野打开时辨认向下的路",
+    "进入 A3_04"
+  ],
+  "forbidden_routes": [
+    "入口持续全亮导致无需等候呼吸节奏"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act3_early_flow.gd"
+  ],
+  "revision": "7f5c6d146512669c840344580d8beca472769d8608281f506f5ee97c4fafb0f1"
+}

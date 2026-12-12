@@ -56,7 +56,7 @@ def _apply(room, item):
 
 def build(rid, plan, *, dry_run=True, detail=False):
     """默认预览，查完最后一个操作和所有关联后再一次性保存。"""
-    _keys(plan, ("create", "steps", "register"))
+    _keys(plan, ("create", "steps", "register", "intent"))
     if "create" in plan:
         spec = plan["create"]
         _keys(spec, ("size", "fill", "camera"))
@@ -73,7 +73,7 @@ def build(rid, plan, *, dry_run=True, detail=False):
             raise ValueError(f"{rid} 第 {i} 步失败，未写入文件。{exc}") from exc
         if oid is not None:
             added.append(dict(step=i, id=oid))
-    options = dict(dry_run=dry_run, detail=detail)
+    options = dict(dry_run=dry_run, detail=detail, intent=plan.get("intent"))
     if "register" in plan:
         result = register_room(room, *_coords(plan["register"]), **options)
     else:

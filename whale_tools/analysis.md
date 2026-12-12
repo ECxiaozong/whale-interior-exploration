@@ -7,7 +7,7 @@
 ```sh
 ./whale sandbox create lung-study
 ./whale --sandbox lung-study room inspect A3_05 --ascii
-./whale --sandbox lung-study intent set A3_05 whale_tools/examples/A3_05.intent.json
+./whale --sandbox lung-study intent show A3_05
 ./whale --sandbox lung-study room cheese A3_05
 ./whale --sandbox lung-study room render A3_05 --mode godot
 ./whale sandbox status lung-study
@@ -46,7 +46,55 @@ with sandbox("lung-study"):
 - `room cheese --target ...` 专门尝试本应走不通的路线，缺省为空手。找到路线返回 1。省略目标时读取该房的路线断言，缺少意图文件时可使用同号只读案例，输出 source 标明来源。没有断言会明确报错。
 - `room playtest --trace 目录` 先检查已有带标记的正反向脚本，再在临时 Godot 工程运行原脚本。观察脚本只采集物理帧。沙盒模式始终执行隔离回放，不给目录时输出到临时目录。测试脚本需实际进入指定房间且读取目标世界。回放不会自动把静态轨迹翻译成按键，也不会代替新谜题的测试编写。
 
-## 3. 可选的设计意图和案例
+## 3. 由施工 Agent 维护设计意图
+
+先读 `room inspect 房号 --json`。结合用户要求、Tiled 备注与实走脚本，记录核心目标、应走路线、禁止绕行和验证方法。只读参考房和普通过道无需逐一补档。证据不足时保留草稿，列明待验证的假设。地形和机关仍由 Tiled 定义。
+
+在 `room build` 施工文件顶层加入 `intent`，或用 Python 的 `room.save(intent=...)`。下面是[双层白模](examples/whitebox.json)可加入的字段，检查只覆盖到达上舱边缘，推箱解谜仍需专项实走。
+
+```json
+{
+  "intent": {
+    "theme": "双层回风井",
+    "purpose": "把骨箱推落到井底压板，打开下舱闸门。",
+    "expected_route": ["从左上舱推箱落井", "经过压板和闸门到下舱右端"],
+    "forbidden_routes": ["绕过压板直接穿过关闭的闸门"],
+    "checks": [{"spawn":"start","target":"10,7","ability":"base","expect":"reachable"}]
+  }
+}
+```
+
+- 与地图、注册条目一起预览和写入。已有文件按字段合并，数组整体替换。未提供 `intent` 时，CLI 保存含闸门、压板、开关等机关的第 3–6 幕新房或改房，会按已有备注创建缺失的草稿。直接在 Tiled 编辑时，CLI 读取时提供建议，磁盘文件保持原样。
+- `intent show` 返回 `evidence` 中的备注、出入口、同频道实体和脚本线索。`suggested` 表示尚无文件，`draft` 列明缺项，`recorded` 表示已记录，`stale` 表示布局已变，`invalid` 表示数据或引用有误。已记录的房间也要看验证范围。
+- `intent init 房号` 可单独创建草稿。`intent set 房号 文件路径` 会校验并整份替换同目录的 `房号.intent.json`，文件内需有 `room`。可加 `--dry-run --diff`。更新前保留原约束与测试。只读案例是参考快照，避免直接覆盖正式意图。
+- `checks` 用 `reachable` 或 `blocked` 声明静态预期，优先引用实体 ID。`playtests` 列出带标记且引用本房的实走脚本名。`intent check` 检查布局版本、脚本引用和静态断言，返回 `played=false`。实际回放用 `room playtest` 或 `room review --playtest`。
+- 已绑定版本的说明在玩法布局变化后会被标成过期。先看差异、复测。目标改变时同步更新意图。目标不变时用 `intent confirm 房号` 预览，复核无误加 `--write`。无效引用、版本过期或静态断言失败会阻断验收和沙盒合入。
+
+### 没有专用脚本时试走
+
+```sh
+./whale --sandbox lung-study room solve A3_05 --spawn from_A3_04 --target 5 --ability shrimp,puffer --out .whale/reports/acid
+./whale --sandbox lung-study room solve A3_05 --spawn from_A3_04 --target 5 --ability base --expect blocked --out .whale/reports/shortcut
+```
+
+在隔离的 Godot 4.4.1 工程中，每次从指定出生点重新入场。按能力尝试行走、跳跃、反冲、膨胀、攀爬、交互，并从较接近目标的输入序列继续试探。默认每条路线最多 8 次、每次 360 帧，可用 `--attempts` 和 `--frames` 调整。省略路线参数时优先逐条试跑 `checks`，否则尝试非原路返回的出口。只有实际进入指定房间的指定出生点才算过门。坐标和普通对象只验证角色中心进入目标区域，开箱、取得奖励、推箱时序等仍交给专用脚本。
+
+找到路线后从头重放同一组按键，复现成功标为 `reached`，复现了禁止路线标为 `bypass`。预算用尽、死亡或重放失败都保留 `unknown`，无法证明绝对不可达。全部为 `reached` 才返回 0，含 `bypass` 或 `unknown` 返回 1。输出包含每次尝试的停止原因和距离、最佳尝试的逐帧输入与轨迹图。不同试验请用不同输出目录。
+
+### 对照改动与影响范围
+
+```sh
+./whale --sandbox lung-study room diff A3_05 --out .whale/reports/diff
+./whale --sandbox lung-study room impact A3_05 --json
+```
+
+沙盒对照当前正式区，正式区对照 Git HEAD。图集和外部模板采用各工作目录现有文件。沙盒的 `room review` 也会附上对照图与影响报告。红绿框标出改前改后的碰撞格和实体，黄框表示图块外观改动。两版 `checks` 都会放到两张地图上重算，浅蓝线表示静态候选，粉线表示疑似绕行。若缺少断言则只画结构。下图演示在测试副本中给酸池铺路产生的绕行。
+
+![酸廊试搭前后与绕行候选](examples/A3_05-diff.png)
+
+`impact` 列出进出门、共墙邻居、跨房 `sync_key`、可能涉及的存档字段和候选测试。脚本按带标记的源码引用匹配，`untested` 仅表示没找到直接引用。测试覆盖、存档兼容性需要另行验证。
+
+### 只读案例
 
 `./whale room examples` 列出只读样例。以下四间都可用 `room playtest 房号 --script 文件名 --trace 目录` 复盘。
 
@@ -58,10 +106,6 @@ with sandbox("lung-study"):
 | [A5_22](examples/A5_22.intent.json) | 上下翻面、双箱接力、点烛与回程。由实走脚本验证 | `test_act5_mirror_routes.gd` |
 
 [查看 A5_22 双向重力实走轨迹](examples/A5_22-trace.png)。可用 `./whale room review A5_22 --playtest --mode godot --out .whale/reports/airlock` 复现。
-
-在所认领的房间旁可用 `intent init 房号` 新建 `房号.intent.json`，或用 `intent set 房号 文件路径` 导入并校验 JSON。修改前可加 `--dry-run --diff`。用 `intent show 房号` 或 `room inspect 房号` 读取。只记录玩法目的、约束和测试目标，地形与机关仍由 Tiled 定义。
-
-`required_abilities`、`expected_route`、`forbidden_routes` 和设计约束供人和 Agent 阅读。只有 `checks` 是可执行断言。每条需给出 spawn、target、ability 和 expect，预期值为 reachable 或 blocked。优先引用实体 ID。用 `intent check 房号` 运行全部断言。已有 checks 会一并纳入 room check 和合入预检。
 
 ## 4. 历史问题与合入
 

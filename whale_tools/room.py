@@ -71,10 +71,11 @@ class Room(Entities):
         self.data = self.file.data = doc
         return result
 
-    def save(self, *, dry_run=False, detail=False):
+    def save(self, *, dry_run=False, detail=False, intent=None):
         if self.path != storage.room_path(self.rid):
             raise ValueError('不能跨沙盒保存房间，请在原作用域内保存')
         self.check_links()
         from .world import check_doors, world
         check_doors(self, world().data["maps"])
-        return storage.save_all(self.file, dry_run=dry_run, detail=detail)
+        from .intent import documents
+        return storage.save_all(self.file, *documents(self, intent), dry_run=dry_run, detail=detail)

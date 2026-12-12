@@ -82,7 +82,7 @@ def status(name):
 def apply(name, ids, write=False, detail=False):
     """用当前正式区合成候选世界，避免把沙盒中无关的地图和共享文件一同覆盖。"""
     from .checks import check, check_world
-    from .intent import validate, audit
+    from .intent import issues as intent_issues
     from .room import Room
 
     if storage.FORMAL.is_relative_to(HOME):
@@ -137,11 +137,9 @@ def apply(name, ids, write=False, detail=False):
             for rid in ids:
                 r = Room(rid)
                 r.check_links()
-                intent = r.path.with_suffix(".intent.json")
-                if intent.exists():
-                    data = validate(r, storage.read(intent))
-                    if data["checks"] and not audit(r, data["checks"])["passed"]:
-                        raise ValueError(f"{rid} 设计意图中的静态路线检查未通过")
+                errors = intent_issues(r)
+                if errors:
+                    raise ValueError(f"{rid} {'，'.join(errors)}")
                 for report in check(r.path):
                     issues = report["errors"] + report["warnings"]
                     if issues:

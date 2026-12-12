@@ -61,6 +61,7 @@ def parser():
     command(designs, "set", "从文件导入并校验意图", write=True).add_argument("file", type=Path)
     command(designs, "show", "读取设计意图")
     command(designs, "check", "检查意图中的可达与禁止路线")
+    command(designs, "confirm", "核对后将已有意图绑定到当前地图版本，默认预览").add_argument("--write", action="store_true")
     p = command(rooms, "reachability", "从指定出生点估算能力可达格和轨迹")
     p.add_argument("--ability", default="all", help="base、all 或 shrimp,puffer,octopus 的组合")
     p.add_argument("--spawn")
@@ -78,6 +79,8 @@ def parser():
     p.add_argument("file", help="施工文件，- 从标准输入读取")
     p.add_argument("--diff", action="store_true")
     p.add_argument("--write", action="store_true")
+    command(rooms, "diff", "比较沙盒与正式区，或正式区与 HEAD，生成前后对照图").add_argument("--out", type=Path)
+    command(rooms, "impact", "查相邻房、跨房联动、存档风险和实走测试")
     p = command(rooms, "review", "汇总严格检查、全景截图和可选的实走证据")
     p.add_argument("--whitebox", action="store_true")
     p.add_argument("--mode", choices=("auto", "godot", "tiled"), default="auto")
@@ -113,6 +116,15 @@ def parser():
     mode.add_argument("--recipe", type=Path)
     p = command(rooms, "render", "全景截图")
     p.add_argument("--mode", choices=("auto", "godot", "tiled"), default="auto")
+    p.add_argument("--out", type=Path)
+    p.add_argument("--godot", default="")
+    p = command(rooms, "solve", "从真实出生点试探输入，输出双次验证的路线或未解记录")
+    p.add_argument("--spawn")
+    p.add_argument("--target", help="出口 ID、对象 ID 或 x,y 格")
+    p.add_argument("--ability", help="base、all 或 shrimp,puffer,octopus 的组合")
+    p.add_argument("--expect", choices=("reachable", "blocked"), help="目标预期，blocked 用于试探绕行")
+    p.add_argument("--attempts", type=int, default=8)
+    p.add_argument("--frames", type=int, default=360)
     p.add_argument("--out", type=Path)
     p.add_argument("--godot", default="")
     p = command(rooms, "playtest", "检查并运行已有的 Godot 实走测试")
@@ -168,9 +180,18 @@ def execute(a):
     if a.group == "intent":
         room = Room(a.rid)
         if cmd == "show":
-            return {"intent": intent.read(room)}
+            return intent.describe(room)
+        if cmd == "confirm":
+            return intent.confirm(room, a.write)
         if cmd == "check":
-            return intent.audit(room)
+            info = intent.describe(room)
+            design = info["intent"]
+            if info["problems"]:
+                return dict(passed=False, **info)
+            result = intent.audit(room) if design["checks"] else dict(model="metadata", passed=bool(design.get("playtests")))
+            result.update(intent_state=info["intent_state"], playtests=design.get("playtests", []), played=False)
+            result["passed"] &= info["intent_state"] != "stale"
+            return result
         return intent.save(room, getattr(a, "file", None), **opts)
     if a.group == "world":
         if cmd == "regressions":
@@ -206,18 +227,25 @@ def execute(a):
         return intent.cheese(r, a.target, a.spawn, a.ability)
     if cmd == "inspect":
         result = parse_room(r.path)
-        result["intent"] = intent.read(r)
+        result.update(intent.describe(r))
         rows = result.pop("overlay")
         if a.ascii:
             result["ascii"] = ["".join(row) for row in rows]
         return result
     if cmd == "check":
         return checks.evaluate(r, a.whitebox)
+    if cmd in ("impact", "diff"):
+        from .changes import report
+        return report(r, visual=cmd == "diff", out=getattr(a, "out", None))
     if cmd == "review":
         return checks.review(r, out=a.out, whitebox=a.whitebox, mode=a.mode, godot=a.godot,
                              replay=a.playtest, script=a.script)
     if cmd == "render":
         return checks.render(r, a.mode, a.out, a.godot)
+    if cmd == "solve":
+        from .solve import solve
+        return solve(r, spawn=a.spawn, target=a.target, ability=a.ability, expect=a.expect, attempts=a.attempts,
+                     frames=a.frames, godot=a.godot, out=a.out)
     if cmd == "playtest":
         return checks.playtest(r.rid, a.script, a.godot, a.trace)
     if cmd == "carve":

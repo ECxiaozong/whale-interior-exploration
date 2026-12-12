@@ -1,0 +1,23 @@
+{
+  "room": "A5_21",
+  "theme": "鲸脑 · 镜像脑殿",
+  "purpose": "鲸脑双半球观景与跨房点烛进度展示。中央三盏只读紫烛从左至右同步 A5_19、A5_22、A5_16，全部点亮后开启右下闸门。",
+  "required_abilities": [],
+  "design_constraints": [
+    "三路来源分别为 A5_19、A5_22、A5_16"
+  ],
+  "expected_route": [
+    "从三间源房分别点烛",
+    "返回脑殿观察对应指示灯",
+    "三处进度齐全后通过闸门"
+  ],
+  "forbidden_routes": [
+    "在脑殿直接点亮只读指示灯",
+    "只点亮两盏就开门"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ],
+  "revision": "5d4d9f7b07da78793fa66270fd24b3595ecd62901b719c990405b8e68e0400e4"
+}

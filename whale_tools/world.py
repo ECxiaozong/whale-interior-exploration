@@ -56,7 +56,7 @@ def register(rid, x, y, **options):
     return register_room(Room(rid), x, y, **options)
 
 
-def register_room(room, x, y, **options):
+def register_room(room, x, y, *, intent=None, **options):
     rid = room.rid
     if room.path != storage.room_path(rid):
         raise ValueError("不能跨沙盒注册房间")
@@ -80,7 +80,8 @@ def register_room(room, x, y, **options):
             raise ValueError(f"与 {path.stem} 重叠")
     doc.data["maps"].append(entry)
     check_doors(room, doc.data["maps"])
-    return storage.save_all(room.file, doc, **options)
+    from .intent import documents
+    return storage.save_all(room.file, doc, *documents(room, intent), **options)
 
 
 def mouth(room, target, side, at, depth):
@@ -129,4 +130,5 @@ def connect(source, target, side, at, depth=2, **options):
     offset = y-v if side in ("left", "right") else x-u
     mouth(a, b, side, at, depth)
     mouth(b, a, OPPOSITE[side], at + offset//16, depth)
-    return storage.save_all(doc, a.file, b.file, **options)
+    from .intent import documents
+    return storage.save_all(doc, a.file, b.file, *documents(a), *documents(b), **options)

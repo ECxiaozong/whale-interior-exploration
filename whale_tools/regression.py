@@ -4,7 +4,8 @@ from pathlib import Path
 
 import build_tiled_mechanisms as art
 from validate_room_design import scan
-from . import storage
+from . import storage, intent
+from .room import Room
 from .world import world
 
 BASELINE = Path(__file__).with_name("known_issues.json")
@@ -18,6 +19,12 @@ def issues():
         current.extend(f"{rid} | {level} | {msg}" for level, messages in [
                        ("error", report.errors), ("warning", report.warnings)] for msg in messages)
         if report.path.suffix == ".tmj" and report.path.is_file():
+            if report.path.with_suffix(".intent.json").exists():
+                try:
+                    errors = intent.issues(Room(rid))
+                except (ValueError, KeyError, TypeError, OSError) as error:
+                    errors = [str(error)]
+                current.extend(f"{rid} | intent | {e}" for e in errors)
             doc = storage.read(report.path)
             for instance, obj, sample in art.room_objects(report.path, doc):
                 if sample and not obj.get("gid") and art.preview_tile(sample, tiles):

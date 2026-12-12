@@ -6,6 +6,15 @@
 
 先看[沙盒施工、设计意图、可达性分析和回放案例](analysis.md)。建议用 `./whale sandbox create draft` 建立独立副本，施工时加 `./whale --sandbox draft ...`。
 
+施工 Agent 负责随改图维护设计意图。已冻结的前两幕无需补档。第 3–6 幕的核心谜题可在施工 JSON 顶层传入 `intent`，也可用 `Room.save(intent=...)`。已有目标会保留，玩法布局变动后需复核。详见[意图和验证流程](analysis.md#3-由施工-agent-维护设计意图)。
+
+| 要解决的问题 | 在沙盒中使用 |
+|---|---|
+| 现有设计要求、证据和待核实项 | `./whale --sandbox draft intent show A3_05` |
+| 没有专用测试时，能否从入口走到目标 | `./whale --sandbox draft room solve A3_05 --spawn from_A3_04 --ability shrimp,puffer --target 5` |
+| 地图和候选路线改了哪里 | `./whale --sandbox draft room diff A3_05 --out .whale/reports/diff` |
+| 哪些邻房、存档字段、实走脚本需要复核 | `./whale --sandbox draft room impact A3_05 --json` |
+
 ## 先看现状
 
 ```sh
@@ -24,12 +33,14 @@
 
 ## 用一份 JSON 试搭和验收
 
-从根目录执行下面四步。示例使用独立沙盒和未占用的房号，演示双层白模、风道、骨箱、压力板和闸门。它没有跨房出口，只用于试搭。
+从根目录执行下面的命令。示例使用独立沙盒和未占用的房号，演示双层白模、风道、骨箱、压力板和闸门。它没有跨房出口，只用于试搭。这里故意省略设计说明，可查看自动生成的草稿，再用实机输入走到上舱边缘。
 
 ```sh
 ./whale sandbox create demo
 ./whale --sandbox demo room build A3_95 whale_tools/examples/whitebox.json --diff
 ./whale --sandbox demo room build A3_95 whale_tools/examples/whitebox.json --write
+./whale --sandbox demo intent show A3_95
+./whale --sandbox demo room solve A3_95 --spawn start --target 10,7 --ability base --out .whale/reports/whitebox
 ./whale --sandbox demo room review A3_95 --whitebox --mode godot --out .whale/reports/whitebox
 ```
 

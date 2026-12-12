@@ -46,15 +46,19 @@ def evaluate(room, whitebox=False):
     from . import intent
     reports = check(room.path, whitebox)
     result = {"passed": all(not i["errors"] and not i["warnings"] for i in reports), "reports": reports}
-    design = intent.read(room)
+    info = intent.describe(room)
+    result.update(intent_state=info["intent_state"], missing=info["missing"], problems=info["problems"])
+    if info["intent_state"] in ("invalid", "stale"):
+        result["passed"] = False
+    design = info["intent"] if not info["problems"] else None
     if design and design["checks"]:
         result["intent"] = intent.audit(room, design["checks"])
         result["passed"] &= result["intent"]["passed"]
     return result
 
 
-def run(cmd):
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+def run(cmd, *, timeout=180):
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     log = (proc.stdout + proc.stderr).strip()
     if proc.returncode:
         raise ValueError(log or f"{cmd[0]} 退出码 {proc.returncode}")
@@ -91,6 +95,12 @@ def scripts_for(rid, script=None):
 
 
 def playtest(rid, script, godot, trace=None):
+    if not script:
+        from .room import Room
+        from .intent import read
+        named = (read(Room(rid)) or {}).get("playtests", [])
+        if len(named) == 1:
+            script = named[0]
     matches = scripts_for(rid, script)
     if len(matches) != 1:
         raise ValueError(f"请用 --script 指定唯一引用 {rid} 的已标记脚本，候选 {[p.name for p in matches]}")
@@ -104,7 +114,7 @@ def playtest(rid, script, godot, trace=None):
         from .replay import record
         return record(binary, path, rid, trace)
     log = run([binary, "--headless", "--audio-driver", "Dummy", "--path", ENGINE,
-               "--script", "res://scripts/" + path.name])
+               "--script", "res://scripts/" + path.name], timeout=360)
     if "_PASS" not in log or re.search("SCRIPT ERROR|ERROR:|ObjectDB instances leaked|_FAIL", log):
         raise ValueError(f"未通过实走验收\n{log}")
     return dict(script=path.name, output=log)
@@ -125,6 +135,11 @@ def review(room, *, out=None, whitebox=False, mode="auto", godot="", replay=Fals
                                                    "design_anti_cheese") if meta.get(k)},
                   scripts=[p.name for p in scripts_for(room.rid)], playtest=None,
                   preview=render(room, mode, dest, godot))
+    from . import TILED
+    if storage.FORMAL.parent != TILED and (storage.FORMAL.parent.parent / "base.json").is_file():
+        from .changes import report
+        delta = report(room, visual=True, out=dest)
+        result.update(diff=delta["manifest"], comparison=delta["png"], impact=delta["impact"])
     if replay or script:
         result["playtest"] = playtest(room.rid, script, godot, dest)
         result["passed"] &= result["playtest"]["passed"]

@@ -1,0 +1,23 @@
+{
+  "room": "A5_06",
+  "theme": "不对称的攀爬路径",
+  "purpose": "上接 A5_18，右接 A5_21，下接 A5_20。左侧翻面后在倒挂平台存档，避开上层尖刺和裸露镜轴。",
+  "required_abilities": [],
+  "design_constraints": [
+    "新旧存档均须在无输入时稳定站立"
+  ],
+  "expected_route": [
+    "从上舱进入",
+    "左侧翻面",
+    "在倒挂平台存档",
+    "复活后翻回上侧离开"
+  ],
+  "forbidden_routes": [
+    "读入旧落点后反复坠入镜轴"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ],
+  "revision": "f2ceda6fac195d6f21e19f61f491386479f183d1706fff3c3e18b61965b2c30b"
+}

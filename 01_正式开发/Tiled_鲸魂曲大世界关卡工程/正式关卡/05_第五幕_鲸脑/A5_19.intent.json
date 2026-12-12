@@ -1,0 +1,26 @@
+{
+  "room": "A5_19",
+  "theme": "鲸脑 · 红线跳板",
+  "purpose": "上接 A5_21，右接 A5_04，左下接 A5_20。利用骨箱与虾炮破开中庭上方脆岩，点亮同步到 A5_21 的紫烛。左下橘子用于回血。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "测试无支撑时碰镜轴会死亡，站在骨箱上可安全借力。分别记录利用预置箱和主动推箱的路线。"
+  ],
+  "expected_route": [
+    "经中庭借骨箱站稳",
+    "跳起破开上方两块脆岩",
+    "靠近紫烛点亮",
+    "回 A5_21 核对同步"
+  ],
+  "forbidden_routes": [
+    "无支撑踩在镜轴上存活",
+    "未点烛就写入远端进度"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ],
+  "revision": "5bb7e9ff07dff640aace073f517905145ff4186914c7d98e4c71c1f4d37d8517"
+}

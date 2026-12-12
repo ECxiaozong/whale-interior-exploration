@@ -1,0 +1,24 @@
+{
+  "room": "A5_18",
+  "theme": "鲸脑 · 隔镜运箱",
+  "purpose": "从 A5_03 进入，利用章鱼粘箱翻面和压板打开上侧闸门取钥匙。右侧锁门通往 A5_07，下方通往 A5_06。",
+  "required_abilities": [
+    "octopus"
+  ],
+  "design_constraints": [
+    "保留一格窥视窗",
+    "未完成双向挤窗实测，待验证"
+  ],
+  "expected_route": [
+    "从 A5_03 进入",
+    "粘箱翻面",
+    "压板后进入上舱取钥匙",
+    "从右侧前往 A5_07"
+  ],
+  "forbidden_routes": [
+    "从上方窥视窗挤过角色或骨箱",
+    "松板后抢过临时闸门"
+  ],
+  "checks": [],
+  "revision": "9e72b454eb632a3de5d7d97cc774deff305d0ae42d48ce14a7d5226b77d714d4"
+}

@@ -1,0 +1,30 @@
+{
+  "room": "A5_22",
+  "theme": "上下双箱接力",
+  "purpose": "把两只骨箱分批运过气闸，在上舱点烛后从下舱返回。",
+  "required_abilities": [
+    "shrimp",
+    "octopus"
+  ],
+  "design_constraints": [
+    "保留镜轴两侧的重力和压板",
+    "点烛后同步到 A5_21",
+    "验证回程双板联动"
+  ],
+  "expected_route": [
+    "从 A5_02B 上路进入",
+    "粘箱翻面压住外板",
+    "两箱接力穿过内门",
+    "右上点烛",
+    "回程分压上下两板，经下路返回 A5_02B"
+  ],
+  "forbidden_routes": [
+    "只压外板直接通过内门",
+    "回程缺一块压板时直接离开"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ],
+  "revision": "4e8bb63a34e9a5f763c20da519807ef4511d5d4af2473ab54e7ca773d262df17"
+}

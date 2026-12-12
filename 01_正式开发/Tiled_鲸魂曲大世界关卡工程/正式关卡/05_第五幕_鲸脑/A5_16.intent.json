@@ -1,0 +1,27 @@
+{
+  "room": "A5_16",
+  "theme": "鲸脑 · 逆风镜井",
+  "purpose": "连接 A5_21 与 A5_04。利用翻面、风道、河豚和碎岩抵达右上钥匙宝箱，钥匙对应左侧锁门。左上紫烛同步到 A5_21，左下有回血橘子。",
+  "required_abilities": [
+    "puffer",
+    "shrimp"
+  ],
+  "design_constraints": [
+    "从 A5_04 逆向入场的路线需独立验证",
+    "紫烛进度同步至 A5_21"
+  ],
+  "expected_route": [
+    "从 A5_04 进入",
+    "倒挂状态膨胀乘风",
+    "收起河豚后翻面",
+    "在左侧点紫烛"
+  ],
+  "forbidden_routes": [
+    "跳过翻面直接穿过上舱中段隔墙"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ],
+  "revision": "c661cd613fa3d3655a996ebb425388ca04898a453dec6150a78522b4ebcb3877"
+}

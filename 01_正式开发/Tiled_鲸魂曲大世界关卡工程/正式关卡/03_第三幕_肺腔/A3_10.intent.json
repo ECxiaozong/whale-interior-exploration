@@ -1,0 +1,24 @@
+{
+  "room": "A3_10",
+  "theme": "水母换轨",
+  "purpose": "控制风扇让水母在不同高度依次击中触点。",
+  "required_abilities": [],
+  "design_constraints": [
+    "竖向风力只换轨，保留水母的横向游动方向"
+  ],
+  "expected_route": [
+    "从 A3_09 进入",
+    "开启升降",
+    "停风保持中层",
+    "恢复风力触顶",
+    "取潮核回 A3_13"
+  ],
+  "forbidden_routes": [
+    "只触发下层升降就能拿到潮核"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act3_mid_puzzles.gd"
+  ],
+  "revision": "738e1033065c914178924a1cd60e9ecd494e161abe7dd9b8271c277518e2a081"
+}
