@@ -4,6 +4,92 @@
   "infinite": false,
   "layers": [
     {
+      "id": 18,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "class": "Scenery",
+      "type": "objectgroup",
+      "draworder": "index",
+      "name": "支气管03E",
+      "objects": [
+        {
+          "id": 16,
+          "name": "左气拱_0",
+          "gid": 3000,
+          "x": 17,
+          "y": 100,
+          "width": 132,
+          "height": 98,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 17,
+          "name": "右气拱_1",
+          "gid": 3001,
+          "x": 380,
+          "y": 98,
+          "width": 132,
+          "height": 98,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 18,
+          "name": "芽室0_2",
+          "gid": 3002,
+          "x": 100,
+          "y": 74,
+          "width": 36,
+          "height": 43,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 19,
+          "name": "芽室0_3",
+          "gid": 3006,
+          "x": 385,
+          "y": 75,
+          "width": 36,
+          "height": 43,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 20,
+          "name": "肺枝_4",
+          "gid": 3007,
+          "x": 76,
+          "y": 262,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 21,
+          "name": "肺枝右_5",
+          "gid": 3008,
+          "x": 360,
+          "y": 263,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        }
+      ],
+      "properties": [
+        {
+          "name": "lung_forest",
+          "type": "string",
+          "value": "airway"
+        }
+      ]
+    },
+    {
       "id": 16,
       "name": "中景背景墙",
       "type": "tilelayer",
@@ -2813,8 +2899,8 @@
       "y": 0
     }
   ],
-  "nextlayerid": 18,
-  "nextobjectid": 16,
+  "nextlayerid": 19,
+  "nextobjectid": 22,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -2905,6 +2991,10 @@
     {
       "firstgid": 1121,
       "source": "../../tilesets/墙面2x2材质.tsj"
+    },
+    {
+      "firstgid": 3000,
+      "source": "../../tilesets/金枫/支气管03E.scenery.tsj"
     }
   ],
   "tilewidth": 16,

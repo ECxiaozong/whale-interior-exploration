@@ -1,0 +1,400 @@
+{
+  "type": "tileset",
+  "name": "支气管02",
+  "version": "1.10",
+  "columns": 0,
+  "grid": {
+    "orientation": "orthogonal",
+    "width": 1,
+    "height": 1
+  },
+  "objectalignment": "bottomleft",
+  "tilewidth": 36,
+  "tileheight": 43,
+  "tilecount": 9,
+  "margin": 0,
+  "spacing": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "airway_芽室0.png",
+      "imagewidth": 36,
+      "imageheight": 43,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.79
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        },
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 18
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 25
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 0
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 0,
+          "duration": 800
+        },
+        {
+          "tileid": 1,
+          "duration": 800
+        },
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 3,
+          "duration": 800
+        },
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 1,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "image": "airway_芽室1.png",
+      "imagewidth": 36,
+      "imageheight": 43,
+      "properties": []
+    },
+    {
+      "id": 2,
+      "image": "airway_芽室2.png",
+      "imagewidth": 36,
+      "imageheight": 43,
+      "properties": []
+    },
+    {
+      "id": 3,
+      "image": "airway_芽室3.png",
+      "imagewidth": 36,
+      "imageheight": 43,
+      "properties": []
+    },
+    {
+      "id": 4,
+      "image": "airway_芽室0.png",
+      "imagewidth": 36,
+      "imageheight": 43,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.79
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        },
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 18
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 25
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 1
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 4,
+          "duration": 800
+        },
+        {
+          "tileid": 1,
+          "duration": 800
+        },
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 3,
+          "duration": 800
+        },
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 1,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "image": "airway_芽室0.png",
+      "imagewidth": 36,
+      "imageheight": 43,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.79
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        },
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 18
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 25
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 2
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 5,
+          "duration": 800
+        },
+        {
+          "tileid": 1,
+          "duration": 800
+        },
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 3,
+          "duration": 800
+        },
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 1,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "image": "airway_芽室0.png",
+      "imagewidth": 36,
+      "imageheight": 43,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.79
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        },
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 18
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 25
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 3
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 6,
+          "duration": 800
+        },
+        {
+          "tileid": 1,
+          "duration": 800
+        },
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 3,
+          "duration": 800
+        },
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 1,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "image": "airway_芽室0.png",
+      "imagewidth": 36,
+      "imageheight": 43,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.79
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        },
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 18
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 25
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 4
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 7,
+          "duration": 800
+        },
+        {
+          "tileid": 1,
+          "duration": 800
+        },
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 3,
+          "duration": 800
+        },
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 1,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "image": "airway_芽室0.png",
+      "imagewidth": 36,
+      "imageheight": 43,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.79
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        },
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 18
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 25
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 5
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 8,
+          "duration": 800
+        },
+        {
+          "tileid": 1,
+          "duration": 800
+        },
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 3,
+          "duration": 800
+        },
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 1,
+          "duration": 800
+        }
+      ]
+    }
+  ]
+}

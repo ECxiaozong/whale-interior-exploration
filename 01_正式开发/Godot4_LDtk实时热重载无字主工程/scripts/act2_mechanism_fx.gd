@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Art := preload("res://scripts/mechanism_art.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const EXTRA_PROPS := preload("res://assets/environment/props/extra_props_decor_sheet.png")
@@ -26,37 +27,41 @@ const BONE_INK := {
 	"c": Color("#a28e70"), "b": Color("#4e3f35"), "s": Color("#1d2c28"),
 	"d": Color("#0f1719"), ".": Color.TRANSPARENT,
 }
-const CARRIAGE_STRIP := [
-	"hhhiiiiiihhh", "gghhhhggghhg", "bbbggggggbbb", "rbbbbbbbbrbb",
-	"grccccccrgcc", "cgrccccrgccc", "ccgrccrgcccc", "bbbgrrgbbbbb",
-	"ssbbbbbbbbss", "..ssssssss..",
-]
-const CARRIAGE_INK := {
-	"i": Color("#def5de"), "h": Color("#b8ddd4"), "g": Color("#788e88"),
-	"r": Color("#7a5e44"), "c": Color("#38454f"), "b": Color("#253539"),
-	"s": Color("#162224"), ".": Color.TRANSPARENT,
-}
 static var textures: Dictionary = {}
 
-static func platform_image(size: Vector2i, brittle: bool) -> Image:
+static func platform_image(size: Vector2i, brittle: bool, raft := false) -> Image:
 	var img := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	var strip := BONE_STRIP if brittle else CARRIAGE_STRIP
-	var ink := BONE_INK if brittle else CARRIAGE_INK
-	for y in size.y:
-		var row: String = strip[floori(float(y) * strip.size() / size.y)]
-		for x in size.x:
-			img.set_pixel(x, y, ink[row[x % row.length()]])
 	if brittle:
+		for y in size.y:
+			var row: String = BONE_STRIP[floori(float(y) * BONE_STRIP.size() / size.y)]
+			for x in size.x:
+				img.set_pixel(x, y, BONE_INK[row[x % row.length()]])
 		paint_fractures(img, BONE_INK.g, BONE_INK.b)
 	else:
-		for x in range(10, size.x - 5, 24):
-			img.fill_rect(Rect2i(x, 2, 4, 3), Color("#17342e"))
-			img.fill_rect(Rect2i(x + 1, 3, 2, 1), Color("#74efc0"))
-	for edge in [0, maxi(0, size.x - 4)]:
-		img.fill_rect(Rect2i(edge, 1, 4, maxi(1, size.y - 3)), Color("#2d242c"))
-		img.fill_rect(Rect2i(edge + 1, 1, 2, maxi(1, size.y - 4)), Color("#68574b"))
-		img.fill_rect(Rect2i(edge + 1, 2, 1, 1), Color("#cbb99c"))
-		img.fill_rect(Rect2i(edge + 2, size.y - 4, 1, 1), Color("#171c22"))
+		# 固定一像素的承重边。下方的弧形短肋按宽度排布，酸筏保留起伏的浮囊。
+		var h := size.y
+		var pitch := 12 if raft else 16
+		for x in size.x:
+			var t := float(posmod(x - size.x / 2, pitch)) / pitch
+			var arch := sin(t * PI)
+			var depth := clampi(roundi((h - 2) * (0.62 + 0.38 * arch)), 1, h)
+			img.fill_rect(Rect2i(x, 0, 1, depth + 2), Art.INK)
+			img.fill_rect(Rect2i(x, 0, 1, depth + 1), Art.SHADE)
+			img.fill_rect(Rect2i(x, 1, 1, depth - 1), Color("#486a61") if raft else Art.WELL)
+			img.set_pixel(x, 0, Art.GLINT if x % pitch < 5 else Art.EDGE)
+			if h > 2:
+				img.set_pixel(x, 1, Art.BONE)
+			if depth >= 3:
+				img.set_pixel(x, depth - 1, Art.BONE if t < 0.5 else Art.SHADE)
+		if h >= 5:
+			for x in range(7, size.x - 7, pitch):
+				img.fill_rect(Rect2i(x, 2, 4, 2), Art.INK)
+				img.fill_rect(Rect2i(x + 1, 2, 2, 1), Color("#b6ef90") if raft else Color("#74efc0"))
+	if size.y >= 4 and size.x >= 8:
+		for edge in [0, size.x - 4]:
+			img.fill_rect(Rect2i(edge, 1, 4, size.y - 2), Art.INK)
+			img.fill_rect(Rect2i(edge + 1, 1, 2, size.y - 3), Art.BRONZE)
+			img.set_pixel(edge + 1, 1, Art.GLINT)
 	return img
 
 static func paint_fractures(img: Image, lip: Color, fissure: Color) -> void:
@@ -94,8 +99,8 @@ static func mechanism_texture(kind: String, f: Dictionary, size: Vector2i) -> Im
 	var key := [kind, size, brittle, accent]
 	if not textures.has(key):
 		var img: Image
-		if kind == "Act2Platform":
-			img = platform_image(size, brittle)
+		if kind in ["Act2Platform", "AcidRaft"]:
+			img = platform_image(size, brittle, kind == "AcidRaft")
 		else:
 			img = panel_image(size, accent, kind == "Act2Control")
 		textures[key] = ImageTexture.create_from_image(img)
@@ -114,11 +119,11 @@ static func wall_texture() -> ImageTexture:
 	return ImageTexture.create_from_image(atlas.texture.get_image().get_region(Rect2i(0, 0, 16, 16)))
 
 static func attach(node: Node2D, kind: String, f: Dictionary, size: Vector2, pos: Vector2, iid: String, wall: Texture2D) -> void:
-	if kind in ["Act2Platform", "Act2PhaseBlock", "Act2Control"]:
+	if kind in ["Act2Platform", "AcidRaft", "Act2PhaseBlock", "Act2Control"]:
 		var art := ControlArt.new() if kind == "Act2Control" else Sprite2D.new()
 		if art is ControlArt:
 			art.channel = str(f.get("channel", ""))
-		art.name = "MechanismArt"
+		art.name = "Art" if kind == "AcidRaft" else "MechanismArt"
 		var pixels := Vector2i(size.round()).max(Vector2i.ONE)
 		art.texture = mechanism_texture(kind, f, pixels)
 		if kind == "Act2Platform" and f.has("crumble_delay"):

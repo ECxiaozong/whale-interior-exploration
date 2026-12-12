@@ -4,6 +4,180 @@
   "infinite": false,
   "layers": [
     {
+      "id": 18,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "class": "Scenery",
+      "type": "objectgroup",
+      "draworder": "index",
+      "name": "支气管01W",
+      "objects": [
+        {
+          "id": 13,
+          "name": "纤泡0_0",
+          "gid": 3000,
+          "x": 102,
+          "y": 168,
+          "width": 21,
+          "height": 29,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 14,
+          "name": "冷支右_1",
+          "gid": 3004,
+          "x": 87,
+          "y": 340,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 15,
+          "name": "纤泡0_2",
+          "gid": 3005,
+          "x": 325,
+          "y": 137,
+          "width": 21,
+          "height": 29,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 16,
+          "name": "冷支右_3",
+          "gid": 3004,
+          "x": 310,
+          "y": 309,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 17,
+          "name": "纤泡0_4",
+          "gid": 3006,
+          "x": 542,
+          "y": 90,
+          "width": 21,
+          "height": 29,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 18,
+          "name": "冷支右_5",
+          "gid": 3004,
+          "x": 527,
+          "y": 262,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 19,
+          "name": "纤泡0_6",
+          "gid": 3000,
+          "x": 889,
+          "y": 106,
+          "width": 21,
+          "height": 29,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 20,
+          "name": "冷支右_7",
+          "gid": 3004,
+          "x": 874,
+          "y": 278,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 21,
+          "name": "肺枝_8",
+          "gid": 3007,
+          "x": 464,
+          "y": 259,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 22,
+          "name": "冷支_9",
+          "gid": 3008,
+          "x": 795,
+          "y": 259,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 23,
+          "name": "须芽_10",
+          "gid": 3009,
+          "x": 291,
+          "y": 240,
+          "width": 49,
+          "height": 24,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 24,
+          "name": "须芽_11",
+          "gid": 3009,
+          "x": 427,
+          "y": 240,
+          "width": 49,
+          "height": 24,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 25,
+          "name": "须芽_12",
+          "gid": 3009,
+          "x": 653,
+          "y": 240,
+          "width": 49,
+          "height": 24,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 26,
+          "name": "须芽_13",
+          "gid": 3009,
+          "x": 944,
+          "y": 240,
+          "width": 49,
+          "height": 24,
+          "visible": true,
+          "rotation": 0
+        }
+      ],
+      "properties": [
+        {
+          "name": "lung_forest",
+          "type": "string",
+          "value": "airway"
+        }
+      ]
+    },
+    {
       "id": 16,
       "name": "中景背景墙",
       "type": "tilelayer",
@@ -4826,8 +5000,8 @@
       ]
     }
   ],
-  "nextlayerid": 18,
-  "nextobjectid": 13,
+  "nextlayerid": 19,
+  "nextobjectid": 27,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -4910,6 +5084,10 @@
     {
       "firstgid": 801,
       "source": "../../tilesets/鲸腔建筑与中景.tsj"
+    },
+    {
+      "firstgid": 3000,
+      "source": "../../tilesets/金枫/支气管01W.scenery.tsj"
     }
   ],
   "type": "map",

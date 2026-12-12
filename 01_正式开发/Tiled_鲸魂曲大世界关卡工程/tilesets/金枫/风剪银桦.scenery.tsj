@@ -1,0 +1,2287 @@
+{
+  "type": "tileset",
+  "name": "风剪银桦",
+  "version": "1.10",
+  "columns": 0,
+  "grid": {
+    "orientation": "orthogonal",
+    "width": 1,
+    "height": 1
+  },
+  "objectalignment": "bottomleft",
+  "tilewidth": 494,
+  "tileheight": 288,
+  "tilecount": 107,
+  "margin": 0,
+  "spacing": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "silver_distant_grove.png",
+      "imagewidth": 494,
+      "imageheight": 288,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -13
+        },
+        {
+          "name": "exposure",
+          "type": "int",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "image": "silver_high_arm.png",
+      "imagewidth": 320,
+      "imageheight": 20,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "image": "silver_counter_arm.png",
+      "imagewidth": 320,
+      "imageheight": 19,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "image": "silver_inner_arm.png",
+      "imagewidth": 112,
+      "imageheight": 16,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "image": "silver_island.png",
+      "imagewidth": 64,
+      "imageheight": 20,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "image": "silver_low_arm.png",
+      "imagewidth": 448,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "image": "silver_canopy.png",
+      "imagewidth": 448,
+      "imageheight": 19,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "image": "silver_sill.png",
+      "imagewidth": 448,
+      "imageheight": 16,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "image": "silver_pith.png",
+      "imagewidth": 318,
+      "imageheight": 98,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "image": "silver_west_root.png",
+      "imagewidth": 97,
+      "imageheight": 288,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "image": "silver_east_root.png",
+      "imagewidth": 50,
+      "imageheight": 288,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "image": "silver_left_trunk.png",
+      "imagewidth": 82,
+      "imageheight": 175,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "image": "silver_right_trunk.png",
+      "imagewidth": 116,
+      "imageheight": 154,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "image": "silver_silver_elbow.png",
+      "imagewidth": 76,
+      "imageheight": 65,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "image": "silver_silver_saddle.png",
+      "imagewidth": 134,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "image": "silver_high_burl.png",
+      "imagewidth": 78,
+      "imageheight": 49,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "image": "silver_eaves.png",
+      "imagewidth": 439,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.14
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "image": "silver_pale_return.png",
+      "imagewidth": 350,
+      "imageheight": 95,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.14
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "image": "silver_amber_return.png",
+      "imagewidth": 339,
+      "imageheight": 126,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.14
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "image": "silver_silver_net.png",
+      "imagewidth": 446,
+      "imageheight": 104,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.14
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "image": "silver_undergrowth.png",
+      "imagewidth": 446,
+      "imageheight": 48,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.14
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "image": "silver_sunlit_sprig.png",
+      "imagewidth": 49,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "image": "silver_sunlit.png",
+      "imagewidth": 51,
+      "imageheight": 24,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "image": "silver_high_stream_sprig.png",
+      "imagewidth": 62,
+      "imageheight": 25,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "image": "silver_high_stream.png",
+      "imagewidth": 66,
+      "imageheight": 36,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "image": "silver_lace_sprig.png",
+      "imagewidth": 44,
+      "imageheight": 11,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "image": "silver_lace.png",
+      "imagewidth": 46,
+      "imageheight": 20,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "image": "silver_cascade_sprig.png",
+      "imagewidth": 55,
+      "imageheight": 24,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "image": "silver_cascade.png",
+      "imagewidth": 59,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "image": "silver_flight_sprig.png",
+      "imagewidth": 58,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "image": "silver_flight.png",
+      "imagewidth": 62,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "image": "silver_arch_leaves_sprig.png",
+      "imagewidth": 71,
+      "imageheight": 28,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "image": "silver_arch_leaves.png",
+      "imagewidth": 76,
+      "imageheight": 40,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "image": "silver_peak_sprig.png",
+      "imagewidth": 42,
+      "imageheight": 17,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "image": "silver_peak.png",
+      "imagewidth": 44,
+      "imageheight": 26,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "image": "silver_east_white_sprig.png",
+      "imagewidth": 45,
+      "imageheight": 17,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "image": "silver_east_white.png",
+      "imagewidth": 48,
+      "imageheight": 25,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "image": "silver_tip_west_sprig.png",
+      "imagewidth": 29,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "image": "silver_tip_west.png",
+      "imagewidth": 32,
+      "imageheight": 22,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "image": "silver_fall_sprig.png",
+      "imagewidth": 20,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "image": "silver_fall.png",
+      "imagewidth": 23,
+      "imageheight": 19,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "image": "silver_scion_sprig.png",
+      "imagewidth": 24,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "image": "silver_scion.png",
+      "imagewidth": 28,
+      "imageheight": 20,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "image": "silver_silver_north_sprig.png",
+      "imagewidth": 35,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "image": "silver_silver_north.png",
+      "imagewidth": 32,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "image": "silver_drift_sprig.png",
+      "imagewidth": 33,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "image": "silver_drift.png",
+      "imagewidth": 37,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "image": "silver_sweep_sprig.png",
+      "imagewidth": 34,
+      "imageheight": 14,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "image": "silver_sweep.png",
+      "imagewidth": 33,
+      "imageheight": 24,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "image": "silver_lift_sprig.png",
+      "imagewidth": 12,
+      "imageheight": 9,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "image": "silver_lift.png",
+      "imagewidth": 17,
+      "imageheight": 13,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "image": "silver_west_gust_sprig.png",
+      "imagewidth": 37,
+      "imageheight": 11,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "image": "silver_west_gust.png",
+      "imagewidth": 40,
+      "imageheight": 23,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "image": "silver_west_fine_sprig.png",
+      "imagewidth": 24,
+      "imageheight": 9,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "image": "silver_west_fine.png",
+      "imagewidth": 25,
+      "imageheight": 14,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "image": "silver_long_gust_sprig.png",
+      "imagewidth": 50,
+      "imageheight": 18,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "image": "silver_long_gust.png",
+      "imagewidth": 53,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "image": "silver_west_tip_sprig.png",
+      "imagewidth": 23,
+      "imageheight": 11,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "image": "silver_west_tip.png",
+      "imagewidth": 22,
+      "imageheight": 19,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "image": "silver_silver_island_sprig.png",
+      "imagewidth": 25,
+      "imageheight": 16,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "image": "silver_silver_island.png",
+      "imagewidth": 27,
+      "imageheight": 22,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.05
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "image": "silver_snow_sprig.png",
+      "imagewidth": 41,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "image": "silver_snow.png",
+      "imagewidth": 45,
+      "imageheight": 31,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "image": "silver_river_sprig.png",
+      "imagewidth": 34,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "image": "silver_river.png",
+      "imagewidth": 38,
+      "imageheight": 18,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "image": "silver_soft_sprig.png",
+      "imagewidth": 34,
+      "imageheight": 6,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "image": "silver_soft.png",
+      "imagewidth": 37,
+      "imageheight": 17,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "image": "silver_brook_sprig.png",
+      "imagewidth": 37,
+      "imageheight": 15,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "image": "silver_brook.png",
+      "imagewidth": 42,
+      "imageheight": 27,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "image": "silver_reed_sprig.png",
+      "imagewidth": 30,
+      "imageheight": 11,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "image": "silver_reed.png",
+      "imagewidth": 33,
+      "imageheight": 24,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "image": "silver_low_spray_sprig.png",
+      "imagewidth": 35,
+      "imageheight": 15,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "image": "silver_low_spray.png",
+      "imagewidth": 39,
+      "imageheight": 25,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "image": "silver_catkins.png",
+      "imagewidth": 373,
+      "imageheight": 234,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.2
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "image": "silver_pearl_west_0.png",
+      "imagewidth": 25,
+      "imageheight": 35,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.13
+        },
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 11
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 19
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 2
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 74,
+          "duration": 800
+        },
+        {
+          "tileid": 75,
+          "duration": 800
+        },
+        {
+          "tileid": 76,
+          "duration": 800
+        },
+        {
+          "tileid": 77,
+          "duration": 800
+        },
+        {
+          "tileid": 76,
+          "duration": 800
+        },
+        {
+          "tileid": 75,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "image": "silver_pearl_west_1.png",
+      "imagewidth": 25,
+      "imageheight": 35,
+      "properties": []
+    },
+    {
+      "id": 76,
+      "image": "silver_pearl_west_2.png",
+      "imagewidth": 25,
+      "imageheight": 35,
+      "properties": []
+    },
+    {
+      "id": 77,
+      "image": "silver_pearl_west_3.png",
+      "imagewidth": 25,
+      "imageheight": 35,
+      "properties": []
+    },
+    {
+      "id": 78,
+      "image": "silver_pearl_east_0.png",
+      "imagewidth": 21,
+      "imageheight": 33,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.13
+        },
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 11
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 19
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 3
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 78,
+          "duration": 800
+        },
+        {
+          "tileid": 79,
+          "duration": 800
+        },
+        {
+          "tileid": 80,
+          "duration": 800
+        },
+        {
+          "tileid": 81,
+          "duration": 800
+        },
+        {
+          "tileid": 80,
+          "duration": 800
+        },
+        {
+          "tileid": 79,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "image": "silver_pearl_east_1.png",
+      "imagewidth": 21,
+      "imageheight": 33,
+      "properties": []
+    },
+    {
+      "id": 80,
+      "image": "silver_pearl_east_2.png",
+      "imagewidth": 21,
+      "imageheight": 33,
+      "properties": []
+    },
+    {
+      "id": 81,
+      "image": "silver_pearl_east_3.png",
+      "imagewidth": 21,
+      "imageheight": 33,
+      "properties": []
+    },
+    {
+      "id": 82,
+      "image": "silver_pearl_spring_0.png",
+      "imagewidth": 25,
+      "imageheight": 34,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.13
+        },
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 12
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 19
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 4
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 82,
+          "duration": 800
+        },
+        {
+          "tileid": 83,
+          "duration": 800
+        },
+        {
+          "tileid": 84,
+          "duration": 800
+        },
+        {
+          "tileid": 85,
+          "duration": 800
+        },
+        {
+          "tileid": 84,
+          "duration": 800
+        },
+        {
+          "tileid": 83,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "image": "silver_pearl_spring_1.png",
+      "imagewidth": 25,
+      "imageheight": 34,
+      "properties": []
+    },
+    {
+      "id": 84,
+      "image": "silver_pearl_spring_2.png",
+      "imagewidth": 25,
+      "imageheight": 34,
+      "properties": []
+    },
+    {
+      "id": 85,
+      "image": "silver_pearl_spring_3.png",
+      "imagewidth": 25,
+      "imageheight": 34,
+      "properties": []
+    },
+    {
+      "id": 86,
+      "image": "silver_silver_peel.png",
+      "imagewidth": 16,
+      "imageheight": 159,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "image": "silver_upper_peel.png",
+      "imagewidth": 31,
+      "imageheight": 130,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "image": "silver_western_peel.png",
+      "imagewidth": 19,
+      "imageheight": 277,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "image": "silver_eastern_peel.png",
+      "imagewidth": 17,
+      "imageheight": 230,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "image": "silver_east_forefoot.png",
+      "imagewidth": 13,
+      "imageheight": 58,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "image": "silver_joints.png",
+      "imagewidth": 434,
+      "imageheight": 226,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "image": "silver_rim_0.png",
+      "imagewidth": 317,
+      "imageheight": 7,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "image": "silver_rim_1.png",
+      "imagewidth": 303,
+      "imageheight": 7,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "image": "silver_rim_2.png",
+      "imagewidth": 185,
+      "imageheight": 7,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "image": "silver_rim_3.png",
+      "imagewidth": 402,
+      "imageheight": 7,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "image": "silver_rim_4.png",
+      "imagewidth": 410,
+      "imageheight": 7,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "image": "silver_west_bud_sprig.png",
+      "imagewidth": 19,
+      "imageheight": 15,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "image": "silver_west_bud.png",
+      "imagewidth": 22,
+      "imageheight": 17,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.25
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "image": "silver_elbow_sprig.png",
+      "imagewidth": 15,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "image": "silver_elbow.png",
+      "imagewidth": 16,
+      "imageheight": 15,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.05
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "image": "silver_pith_tip_sprig.png",
+      "imagewidth": 23,
+      "imageheight": 8,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "image": "silver_pith_tip.png",
+      "imagewidth": 25,
+      "imageheight": 18,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.02
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "image": "silver_south_bud_sprig.png",
+      "imagewidth": 34,
+      "imageheight": 9,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "image": "silver_south_bud.png",
+      "imagewidth": 34,
+      "imageheight": 22,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "image": "silver_east_bud_sprig.png",
+      "imagewidth": 27,
+      "imageheight": 8,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.1
+        },
+        {
+          "name": "twig",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "image": "silver_east_bud.png",
+      "imagewidth": 27,
+      "imageheight": 16,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -3
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.08
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    }
+  ]
+}

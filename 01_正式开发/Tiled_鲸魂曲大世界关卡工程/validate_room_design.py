@@ -170,6 +170,54 @@ def object_cells(obj, layer, tw, th):
     return {(i, j) for j in range(top, bottom) for i in range(left, right)}
 
 
+def check_branch_parts(layer, atlas, folder, first, report):
+    """独立部件可移动、复用，位置和动画保持原生像素。"""
+    def error(message):
+        report.errors.append(f'场景层 {layer["name"]} {message}')
+    tiles = atlas.get("tiles")
+    if (not isinstance(tiles,list) or not tiles or "image" in atlas
+            or layer.get("draworder") != "index" or not layer.get("objects")
+            or obj_props(layer).get("lung_forest") not in ("maple","fork","silver","tide","airway")):
+        return error("肺林图片集合需要有效部件、对象顺序和林冠标记")
+    parts = {}
+    for tile in tiles:
+        if not isinstance(tile, dict):
+            return error("部件定义无效")
+        image = tile.get("image")
+        key = tile.get("id")
+        if (type(key) != int or key < 0 or key in parts or not isinstance(image,str)
+                or Path(image).name != image or not image.endswith(".png") or not (folder / image).is_file()):
+            return error("部件编号重复或素材路径无效")
+        import struct
+        with (folder / image).open("rb") as f:
+            header = f.read(24)
+        size = tile.get("imagewidth"),tile.get("imageheight")
+        if (len(header) != 24 or header[:8] != bytes.fromhex("89504e470d0a1a0a")
+                or struct.unpack(">II",header[16:]) != size):
+            return error(f"部件尺寸与原图不符 {image}")
+        parts[key] = size
+    for tile in tiles:
+        frames = tile.get("animation", [])
+        if not isinstance(frames, list):
+            return error("动画帧必须为列表")
+        if tile.get("type", tile.get("class")) == "LungSac":
+            attrs = obj_props(tile)
+            w, h = parts[tile["id"]]
+            x, y = attrs.get("light_x", w//2), attrs.get("light_y", h//2)
+            if (len(frames) < 4 or type(x) != int or type(y) != int
+                    or not 0 <= x < w or not 0 <= y < h):
+                return error("肺泡至少四帧，灯位须位于部件内")
+        for frame in frames:
+            if (not isinstance(frame, dict) or type(frame.get("tileid")) != int
+                    or parts.get(frame.get("tileid")) != parts[tile["id"]]
+                    or type(frame.get("duration")) != int or frame["duration"] <= 0):
+                return error("肺泡帧尺寸或时长无效")
+    for o in layer["objects"]:
+        if (type(o.get("gid")) != int or parts.get(o["gid"]-first) != (o.get("width"),o.get("height"))
+                or o.get("rotation",0) or any(type(o.get(k)) != int for k in ("x","y"))):
+            return error(f'对象 {o.get("id")} 需要原始尺寸、整数坐标和有效部件')
+
+
 def inspect_room(doc, report, force_hard=False, whitebox=False):
     w, h, tw, th = (doc[k] for k in ("width", "height", "tilewidth", "tileheight"))
     if any(type(v) is not int or v <= 0 for v in (w, h, tw, th)):
@@ -217,7 +265,14 @@ def inspect_room(doc, report, force_hard=False, whitebox=False):
             continue
         matches = [s for s in sources if re.fullmatch(r"\.\./\.\./tilesets/[\w-]+/[\w-]+\.scenery\.tsj", s)
                    and Path(s).name == layer["name"] + ".scenery.tsj"]
-        if len(matches) != 1 or layer.get("type") != "tilelayer" or len(layer.get("data", [])) != w*h:
+        if len(matches) == 1 and layer.get("type") == "objectgroup":
+            source = matches[0]
+            scenery.add(source)
+            atlas_path = report.path.parent / source
+            if atlas_path.is_file():
+                first = next(r.get("firstgid",0) for r in refs if r["source"] == source)
+                check_branch_parts(layer, read_json(atlas_path), atlas_path.parent, first, report)
+        elif len(matches) != 1 or layer.get("type") != "tilelayer" or len(layer.get("data", [])) != w*h:
             report.errors.append(f'场景层 {layer["name"]} 应与同名图集一一对应且覆盖全房')
         else:
             source = matches[0]
@@ -228,13 +283,20 @@ def inspect_room(doc, report, force_hard=False, whitebox=False):
             atlas = json.loads(atlas_path.read_text(encoding="utf-8"))
             image = atlas.get("image", "")
             first = next(r.get("firstgid", 0) for r in refs if r["source"] == source)
-            animated = atlas.get("tiles", [])
-            starts = {tile["id"] for tile in animated}
             if (not image or Path(image).name != image or not (atlas_path.parent / image).is_file()
                     or atlas.get("tilewidth") != 16 or atlas.get("tileheight") != 16
                     or not first or not atlas.get("columns") or not atlas.get("tilecount")):
                 report.errors.append(f'场景图集尺寸、贴图或编号无效 {source}')
                 continue
+            # Tiled 也把带类型的静帧写进 tiles。肺泡只标记光源，不占动画序列。
+            tiles = atlas.get("tiles", [])
+            animated = [t for t in tiles if t.get("type") != "LungSac" or "animation" in t]
+            starts = {tile["id"] for tile in animated}
+            sacs = [t.get("id") for t in tiles if t.get("type") == "LungSac"]
+            if sacs and (not obj_props(layer).get("lung_forest") or len(sacs) != len(set(sacs))
+                         or any(type(i) is not int or not 64*len(animated) <= i < atlas["tilecount"] for i in sacs)
+                         or any(t.get("type") == "LungSac" for t in animated)):
+                report.errors.append(f'肺泡光源须标记在肺林的独立静态图格上 {source}')
             if starts != set(range(0, 64*len(animated), 64)) or any(
                     [(frame.get("tileid"), frame.get("duration")) for frame in tile.get("animation", [])]
                     != [(tile["id"] + index, 80) for index in range(64)] for tile in animated):

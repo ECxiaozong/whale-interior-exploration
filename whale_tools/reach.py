@@ -94,7 +94,7 @@ class Map:
         self.gates = set()
         starts = {}
         for obj in self.objects:
-            if obj["kind"] in ("Gate", "KeyDoor", "ShyGate", "HoldoutGate", "GlassWall"):
+            if obj["kind"] in ("Gate", "Act3SlowGate", "KeyDoor", "ShyGate", "HoldoutGate", "GlassWall"):
                 self.gates.update(cells(obj["body_px"]))
             if obj["kind"] == "Spawn":
                 b = obj["body_px"]

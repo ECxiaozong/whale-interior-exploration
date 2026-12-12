@@ -74,18 +74,21 @@ class Lever extends Toggle.ToggleSwitchNode:
 		var sz := Keycaps.keycap_size("E", 1.0)
 		Keycaps.draw_keycap(self, Vector2(-roundf(sz.x * 0.5), y - roundf(sz.y * 0.5)), "E", 1.0, Color("#ffe26d"))
 
-	static func _make_texture(state: int) -> Texture2D:
-		var grip: Color = [Color("#48defa"), Color("#ff943c"), Color("#f6ce80"), Color("#788aaa")][state]
-		var ink := {"o": Color("#11172d"), "d": Color("#334462"), "b": Color("#798fa6"),
-			"w": Color("#cddedc"), "g": grip, "s": grip.darkened(0.40), "h": grip.lightened(0.65)}
+	static func _make_texture(state: int, grip_override := Color.TRANSPARENT) -> Texture2D:
+		const Art := preload("res://scripts/mechanism_art.gd")
+		var grip: Color = [Color("#48defa"), Color("#ff943c"), Color("#f6ce80"), Art.SHADE][state]
+		if grip_override.a > 0:
+			grip = grip_override
+		var ink := {"o": Art.INK, "d": Art.SHADE, "b": Art.BONE, "w": Art.EDGE,
+			"c": Art.BRONZE, "g": grip, "s": grip.darkened(0.42), "h": grip.lightened(0.68)}
 		var handle := [
-			"..ooo", ".ohggo", ".oggsso", "..osso", "...owbo",
-			"....owbo", "....owbo", ".....owbo", ".....owbo", "......owbo", "......owbo"]
+			"..ooo", ".ohggo", "owgggso", "obggsso", ".ocssco",
+			"..owbo", "...owbo", "...owbdo", "....owbo", ".....owbo", ".....owbo"]
 		if state == 3:
-			handle = ["", "", "", "", "", "", "", "", ".ooo", "ohggoooo",
-				"oggsbwwwo", ".ossdbbbo", "..oooooo"]
-		var base := ["......oooo", ".....obwwbo", "....odwggwdo", "....obdssdbo",
-			"...owbdbbdbwo", "..obddooooddbo", "..oooooooooooo"]
+			handle = ["", "", "", "", "", "", "", "", ".oooo", "obddboooo",
+				"odddcbwwo", ".odddbbbo", "..oooooo"]
+		var base := ["......oooo", ".....owwwbo", "....obcggcdo", "....owcsscbo",
+			"...obddooddbo", "..owcbbddbbcbo", "..oooooooooooo"]
 		var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
 		for y in handle.size():
 			for x in handle[y].length():

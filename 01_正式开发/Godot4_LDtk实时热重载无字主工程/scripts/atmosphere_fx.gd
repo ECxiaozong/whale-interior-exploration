@@ -273,6 +273,30 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	if dark_room:
 		return
 
+	# 肺泡排在玩法灯之后，使用剩余灯位，暗室与暗袋不额外补光。
+	var forest = room.grid.get_node_or_null("LungForest") if is_instance_valid(room.grid) else null
+	if forest != null and _pockets.is_empty():
+		var cold: bool = forest.theme == "silver" or forest.theme == "airway"
+		for index in forest.sacs.size():
+			var pos: Vector2 = forest.sacs[index]
+			var light := _spawn_light(pos, Color("b2f5ed") if cold else Color("#ffba74"), 0.78, 1.44)
+			if light == null:
+				break
+			light.name = "LungSacLight"
+			_prop_lights.append({"node": forest, "light": light, "base": 0.78, "phase": pos.x * 0.016, "sac": true, "bulb": forest.get_node_or_null("AirSac%d" % index) if forest.modular else null})
+
+		if forest.theme == "tide":
+			for jelly in by_kind.get("Act3WindJelly", []):
+				var shimmer := _spawn_light(jelly.position, Color("64c9ff"),0.7,1.83)
+				if shimmer == null: break
+				_prop_lights.append({"node":jelly,"light":shimmer,"pool_jelly":true})
+		# 风口照亮紧邻的枝面。方向切换时，反光也要换到出风的一侧。
+		for fan in by_kind.get("Act3LungFan", []):
+			var light := _spawn_light(fan.position, Color("#ffc78b"), 0.0, 1.08)
+			if light == null:
+				break
+			_prop_lights.append({"node": fan, "light": light, "fan": true})
+
 	# 若该幕是海洋/肺/海岸且祭坛没有足够净高，尝试在开放腔体补 1 束克制的天光竖纹光柱。
 	if shaft_spans.is_empty() and _act in [1, 3, 6]:
 		var probe := Vector2(bounds.x * 0.36, bounds.y * 0.65)
@@ -487,6 +511,22 @@ func _process(dt: float) -> void:
 		elif item.get("lure", false):
 			lt.position = node.bulb_world_pos() if node.has_method("bulb_world_pos") else node.position
 			lt.energy = item.base * (0.90 + 0.10 * sin(t * 2.4 + item.phase))
+		elif item.get("pool_jelly",false):
+			lt.position = node.position
+			lt.energy = 0.64 + 0.10 * sin(t*2.8)
+		elif item.get("fan", false):
+			lt.enabled = node.enabled
+			var direction: Vector2 = node.flow.normalized()
+			lt.position = node.position - direction * (0.5 * direction.abs().dot(node.extent) - 4.0)
+			lt.energy = 0.50 + 0.04 * sin(t * 2.2)
+		elif item.get("sac", false):
+			if is_instance_valid(item.bulb):
+				var phase: float = (item.bulb.frame + item.bulb.frame_progress)/item.bulb.sprite_frames.get_frame_count(&"default")
+				var opening := 0.5 - 0.5*cos(phase*TAU)
+				lt.texture_scale = 1.43 + opening*0.34
+				lt.energy = (0.44 + opening*0.35) * (0.54 if node.theme == "airway" else 0.81 if node.theme == "silver" else 1.0)
+			else:
+				lt.energy = item.base * (0.85 + 0.15 * sin(t * 1.26 - item.phase))
 		elif item.get("lantern", false):
 			lt.position = node.position
 			lt.energy = item.base * (0.90 + 0.10 * sin(t * 3.8 + item.phase))

@@ -25,6 +25,85 @@ func ticks(n: int) -> void:
 	for _i in n:
 		await physics_frame
 
+func check_crates_and_levers() -> void:
+	const Lever := preload("res://scripts/lever_fx.gd").Lever
+	const Mirror := preload("res://scripts/brain_mirror_fx.gd").FlipLever
+	const Art := preload("res://scripts/mechanism_art.gd")
+	for rid in ["A1_S3", "A3_09"]:
+		game.enter(rid)
+		for box in game.room.by_kind.Crate:
+			var sprite := box.get_node("Art") as Sprite2D
+			var size: Vector2 = box.get_meta("size")
+			check(sprite.scale == Vector2.ONE and sprite.texture.get_size() == size.round(),
+				rid + " 骨箱须按实际尺寸绘制，不能拉伸小图")
+			check(sprite.texture == Art.crate(size), "骨箱按尺寸复用纹理")
+	for p in 2:
+		var x := 3 if p == 0 else 12
+		var stamp := Lever._make_texture(p).get_image()
+		var mirror := Mirror.stamp(p).get_image()
+		var grip := Color("#ff7589") if p == 0 else Color("#b595ff")
+		check(stamp.get_pixel(x, 2).a > 0 and stamp.get_pixel(15 - x, 2).a == 0, "两相握柄须分居两侧")
+		check(mirror.get_pixel(x, 2).is_equal_approx(grip), "镜面拉杆握柄须使用对应相位色")
+	check(Lever._make_texture(3).get_image().get_used_rect().position.y >= 8, "一次性拉杆解锁后须放平")
+
+func check_lung_lighting() -> void:
+	const Presets := preload("res://scripts/cavern_neon_rim.gd")
+	const Art := preload("res://scripts/mechanism_art.gd")
+	for rid in ["A3_08", "A3_09", "A3_10", "A3_13"]:
+		game.enter(rid)
+		await ticks(3)
+		var forest = game.room.grid.get_node_or_null("LungForest")
+		var lights = game.room.atmosphere
+		check(forest != null and forest.material == null, rid + " 树皮应接受场景点光")
+		if rid == "A3_09":
+			check(forest.living and forest.has_node("Breath") and forest.sacs.size()==4,"四簇肺泡和独立枝叶")
+			for arm in game.room.by_kind.Act3Seesaw:
+				check(not arm.has_bark and arm.branch_art.beam.get_width()==arm.beam_size.x,"秤梁不重复盖树皮")
+			for plate in game.room.by_kind.Plate:
+				check(plate.has_meta("leaf_states") and plate.get_node("Art").texture in plate.get_meta("leaf_states"),"压板有两态原生贴图")
+			for fan in game.room.by_kind.Act3LungFan:
+				check(fan.petals.size()==6,"风口舒张和回落")
+			for gate in game.room.by_kind.Act3SlowGate:
+				check(gate.valve != null and gate.valve.get_size()==gate.get_meta("size"),"门心和肋闸对齐")
+			var far = game.room.backdrop.get_node("Far/Plate")
+			check(far.texture.get_size() == Vector2(320,180), "沿用肺腔原生远景")
+			check(forest.modular and forest.skin == null, "独立树枝不可再覆盖格子树皮")
+			check(forest.sacs.size() >= 2, "肋骨秤应有独立肺泡")
+			for i in forest.sacs.size():
+				var sac = forest.get_node_or_null("AirSac%d" % i)
+				check(sac is AnimatedSprite2D and sac.position + forest.position + sac.get_meta("anchor") == forest.sacs[i]
+					and sac.sprite_frames.get_frame_count(&"default") >= 4 and sac.is_playing() and sac.scale == Vector2.ONE,
+					"呼吸帧应与灯位对齐，禁止缩放和裁切")
+		check(forest.modular and forest.living and forest.has_node("Breath"),rid + " 肺林应有独立枝干和呼吸")
+		if rid == "A3_13":
+			check(forest.veins.size() == 2,"总厅应有两条独立脉络")
+			for mask in 4:
+				var channels := {}
+				if mask & 1: channels["A3_08:perm_lung_core_a"] = true
+				if mask & 2: channels["A3_10:perm_lung_core_b"] = true
+				forest.restore_veins(channels)
+				var lit := 0
+				for vein in forest.veins:
+					if vein.visible: lit += 1
+				check(lit == channels.size(),"单核只亮对应树脉")
+			forest.restore_veins({})
+		if rid == "A3_10":
+			check(lights._prop_lights.any(func(item): return item.get("pool_jelly",false)), "水母游动时应有局部反光")
+		check(lights._ambient.color.is_equal_approx(Presets.PRESETS.act_3.ambient), rid + " 不应覆盖肺腔环境光")
+		var sacs: Array = lights._prop_lights.filter(func(item): return item.get("sac", false))
+		check(sacs.size() >= 2 and lights._light_count <= lights.MAX_LIGHTS, rid + " 肺泡应使用剩余灯位")
+		for item in sacs:
+			check(item.light.position in forest.sacs, rid + " 肺泡灯必须跟随背景图格")
+		for item in lights._prop_lights:
+			if item.get("fan", false):
+				check(item.light.enabled == item.node.enabled, rid + " 关闭风口后熄灭暖光")
+		for spike in game.room.by_kind.get("Spike", []):
+			var sprite := spike.get_node("Art") as Sprite2D
+			check(sprite.scale == Vector2.ONE and not sprite.region_enabled, "尖刺不拉伸")
+	for direction in ["left", "right", "up", "down"]:
+		var stamp := Art.spikes(Vector2(15.5, 16), direction)
+		check(stamp.get_size() == Vector2(15, 16), "横竖尖刺不可越过旧图集边界")
+
 func check_plates() -> void:
 	for width in [14, 16, 20, 24, 32, 40, 48]:
 		var up := PlateArt.texture(width, false).get_image()
@@ -154,6 +233,8 @@ func run() -> void:
 	game.enter("A1_01", "start")
 	check(game.room.grid.terrain.material == null, "从胃袋返回口腔时须恢复原始材质")
 
+	await check_lung_lighting()
+	check_crates_and_levers()
 	check_plates()
 	game.free()
 	root.get_node("AudioManager").stop_all()

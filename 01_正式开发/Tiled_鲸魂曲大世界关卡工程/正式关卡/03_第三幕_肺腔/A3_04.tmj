@@ -4,6 +4,114 @@
   "infinite": false,
   "layers": [
     {
+      "id": 16,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "class": "Scenery",
+      "type": "objectgroup",
+      "draworder": "index",
+      "name": "支气管04",
+      "objects": [
+        {
+          "id": 11,
+          "name": "左气拱_0",
+          "gid": 3000,
+          "x": 20,
+          "y": 123,
+          "width": 132,
+          "height": 98,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 12,
+          "name": "右气拱_1",
+          "gid": 3001,
+          "x": 355,
+          "y": 108,
+          "width": 132,
+          "height": 98,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 13,
+          "name": "肺枝_2",
+          "gid": 3002,
+          "x": 77,
+          "y": 257,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 14,
+          "name": "肺枝右_3",
+          "gid": 3003,
+          "x": 386,
+          "y": 241,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 15,
+          "name": "穹泡0_4",
+          "gid": 3004,
+          "x": 159,
+          "y": 113,
+          "width": 80,
+          "height": 84,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 16,
+          "name": "芽室0_5",
+          "gid": 3008,
+          "x": 339,
+          "y": 76,
+          "width": 36,
+          "height": 43,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 17,
+          "name": "肺叶剪影_6",
+          "gid": 3012,
+          "x": 232,
+          "y": 205,
+          "width": 142,
+          "height": 124,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 18,
+          "name": "珊芽_7",
+          "gid": 3013,
+          "x": 50,
+          "y": 191,
+          "width": 49,
+          "height": 24,
+          "visible": true,
+          "rotation": 0
+        }
+      ],
+      "properties": [
+        {
+          "name": "lung_forest",
+          "type": "string",
+          "value": "airway"
+        }
+      ]
+    },
+    {
       "id": 14,
       "name": "中景背景墙",
       "type": "tilelayer",
@@ -2654,8 +2762,8 @@
       "y": 0
     }
   ],
-  "nextlayerid": 16,
-  "nextobjectid": 11,
+  "nextlayerid": 17,
+  "nextobjectid": 19,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -2755,6 +2863,10 @@
     {
       "firstgid": 1321,
       "source": "../../tilesets/双向瓣膜.tsj"
+    },
+    {
+      "firstgid": 3000,
+      "source": "../../tilesets/金枫/支气管04.scenery.tsj"
     }
   ],
   "tilewidth": 16,

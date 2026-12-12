@@ -37,14 +37,8 @@ class FlipLever extends LeverFX.Lever:
 	static func stamp(phase_index: int) -> ImageTexture:
 		if _stamps.is_empty():
 			for p in range(2):
-				var image := LeverFX.Lever._make_texture(p).get_image()
 				var grip := Color("#ff7589") if p == 0 else Color("#b595ff")
-				var original := Color("#48defa") if p == 0 else Color("#ff943c")
-				for y in range(16):
-					for x in range(16):
-						var pixel := image.get_pixel(x, y)
-						if pixel.is_equal_approx(original):
-							image.set_pixel(x, y, grip)
+				var image := LeverFX.Lever._make_texture(p, grip).get_image()
 				for x in range(4, 12):
 					image.set_pixel(x, 13, Color("#ed566a"))
 				_stamps.append(ImageTexture.create_from_image(image))

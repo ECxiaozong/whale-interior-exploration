@@ -4,6 +4,163 @@
   "infinite": false,
   "layers": [
     {
+      "id": 16,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "class": "Scenery",
+      "type": "objectgroup",
+      "draworder": "index",
+      "name": "支气管06",
+      "objects": [
+        {
+          "id": 16,
+          "name": "苔拱_0",
+          "gid": 3000,
+          "x": 153,
+          "y": 92,
+          "width": 132,
+          "height": 98,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 17,
+          "name": "冷支_1",
+          "gid": 3001,
+          "x": 118,
+          "y": 266,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 18,
+          "name": "气井桦梢_2",
+          "gid": 3002,
+          "x": 320,
+          "y": 255,
+          "width": 111,
+          "height": 172,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 19,
+          "name": "冷支_3",
+          "gid": 3003,
+          "x": 246,
+          "y": 246,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 20,
+          "name": "肺枝右_4",
+          "gid": 3004,
+          "x": 439,
+          "y": 300,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 21,
+          "name": "芽室0_5",
+          "gid": 3005,
+          "x": 184,
+          "y": 66,
+          "width": 36,
+          "height": 43,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 22,
+          "name": "琥珀梢_6",
+          "gid": 3009,
+          "x": 309,
+          "y": 128,
+          "width": 66,
+          "height": 29,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 23,
+          "name": "琥珀梢_7",
+          "gid": 3010,
+          "x": 367,
+          "y": 179,
+          "width": 66,
+          "height": 29,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 24,
+          "name": "琥珀梢_8",
+          "gid": 3011,
+          "x": 354,
+          "y": 100,
+          "width": 66,
+          "height": 29,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 25,
+          "name": "羽芽_9",
+          "gid": 3012,
+          "x": 144,
+          "y": 113,
+          "width": 49,
+          "height": 24,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 26,
+          "name": "须芽_10",
+          "gid": 3013,
+          "x": 62,
+          "y": 207,
+          "width": 49,
+          "height": 24,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 27,
+          "name": "气井须_11",
+          "gid": 3014,
+          "x": 322,
+          "y": 221,
+          "width": 130,
+          "height": 173,
+          "visible": true,
+          "rotation": 0
+        }
+      ],
+      "properties": [
+        {
+          "name": "lung_forest",
+          "type": "string",
+          "value": "airway"
+        },
+        {
+          "name": "airborne",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
       "id": 14,
       "name": "中景背景墙",
       "type": "tilelayer",
@@ -2770,8 +2927,8 @@
       ]
     }
   ],
-  "nextlayerid": 16,
-  "nextobjectid": 16,
+  "nextlayerid": 17,
+  "nextobjectid": 28,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -2864,6 +3021,10 @@
     {
       "firstgid": 801,
       "source": "../../tilesets/鲸腔建筑与中景.tsj"
+    },
+    {
+      "firstgid": 3000,
+      "source": "../../tilesets/金枫/支气管06.scenery.tsj"
     }
   ],
   "type": "map",

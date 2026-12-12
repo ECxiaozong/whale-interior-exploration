@@ -9,5 +9,9 @@
   "columns": 32,
   "tilecount": 576,
   "spacing": 0,
-  "margin": 0
+  "margin": 0,
+  "tiles": [
+    {"id": 70, "type": "LungSac"},
+    {"id": 89, "type": "LungSac"}
+  ]
 }

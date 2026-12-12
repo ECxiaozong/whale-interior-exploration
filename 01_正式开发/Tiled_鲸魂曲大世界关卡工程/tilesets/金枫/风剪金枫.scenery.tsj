@@ -1,0 +1,970 @@
+{
+  "type": "tileset",
+  "name": "风剪金枫",
+  "version": "1.10",
+  "columns": 0,
+  "grid": {
+    "orientation": "orthogonal",
+    "width": 1,
+    "height": 1
+  },
+  "objectalignment": "bottomleft",
+  "tilewidth": 203,
+  "tileheight": 232,
+  "tilecount": 76,
+  "margin": 0,
+  "spacing": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "潮汐侧根.png",
+      "imagewidth": 35,
+      "imageheight": 228
+    },
+    {
+      "id": 1,
+      "image": "西侧枝窝.png",
+      "imagewidth": 120,
+      "imageheight": 103
+    },
+    {
+      "id": 2,
+      "image": "分气弓.png",
+      "imagewidth": 111,
+      "imageheight": 60
+    },
+    {
+      "id": 3,
+      "image": "中庭气根.png",
+      "imagewidth": 118,
+      "imageheight": 91
+    },
+    {
+      "id": 4,
+      "image": "东拱.png",
+      "imagewidth": 150,
+      "imageheight": 82
+    },
+    {
+      "id": 5,
+      "image": "东侧风口.png",
+      "imagewidth": 167,
+      "imageheight": 193
+    },
+    {
+      "id": 6,
+      "image": "rib_wishbone.png",
+      "imagewidth": 122,
+      "imageheight": 154,
+      "properties": [
+        {
+          "name": "exposure",
+          "value": 1.21,
+          "type": "float"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "image": "卧根1.png",
+      "imagewidth": 102,
+      "imageheight": 20
+    },
+    {
+      "id": 8,
+      "image": "卧根2.png",
+      "imagewidth": 98,
+      "imageheight": 20
+    },
+    {
+      "id": 9,
+      "image": "卧根3.png",
+      "imagewidth": 110,
+      "imageheight": 20
+    },
+    {
+      "id": 10,
+      "image": "落箱台根.png",
+      "imagewidth": 105,
+      "imageheight": 68
+    },
+    {
+      "id": 11,
+      "image": "东门槛.png",
+      "imagewidth": 74,
+      "imageheight": 34
+    },
+    {
+      "id": 12,
+      "image": "秤轴根座.png",
+      "imagewidth": 82,
+      "imageheight": 48
+    },
+    {
+      "id": 13,
+      "image": "西侧伏根.png",
+      "imagewidth": 62,
+      "imageheight": 33
+    },
+    {
+      "id": 14,
+      "image": "东侧伏根.png",
+      "imagewidth": 94,
+      "imageheight": 31
+    },
+    {
+      "id": 15,
+      "image": "russet.png",
+      "imagewidth": 83,
+      "imageheight": 37,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "image": "claret.png",
+      "imagewidth": 89,
+      "imageheight": 44,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "image": "dusk.png",
+      "imagewidth": 100,
+      "imageheight": 51,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "image": "中庭伏根.png",
+      "imagewidth": 85,
+      "imageheight": 42
+    },
+    {
+      "id": 19,
+      "image": "积叶1.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "litter",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "image": "积叶2.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "litter",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "image": "积叶3.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "litter",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "image": "积叶4.png",
+      "imagewidth": 32,
+      "imageheight": 10,
+      "properties": [
+        {
+          "name": "litter",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "image": "crown_bole.png",
+      "imagewidth": 109,
+      "imageheight": 149,
+      "properties": [
+        {
+          "name": "exposure",
+          "value": 1.32,
+          "type": "float"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "image": "falling_root.png",
+      "imagewidth": 131,
+      "imageheight": 174
+    },
+    {
+      "id": 25,
+      "image": "fork.png",
+      "imagewidth": 72,
+      "imageheight": 71,
+      "properties": [
+        {
+          "name": "twig",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "image": "lateral.png",
+      "imagewidth": 74,
+      "imageheight": 49,
+      "properties": [
+        {
+          "name": "twig",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "image": "crown_bough.png",
+      "imagewidth": 95,
+      "imageheight": 115,
+      "properties": [
+        {
+          "name": "twig",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "image": "falling_arm.png",
+      "imagewidth": 101,
+      "imageheight": 42,
+      "properties": [
+        {
+          "name": "twig",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "image": "tendrils.png",
+      "imagewidth": 117,
+      "imageheight": 40,
+      "properties": [
+        {
+          "name": "twig",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "image": "trunk.png",
+      "imagewidth": 103,
+      "imageheight": 123
+    },
+    {
+      "id": 31,
+      "image": "root.png",
+      "imagewidth": 43,
+      "imageheight": 72
+    },
+    {
+      "id": 32,
+      "image": "lobuleA0.png",
+      "imagewidth": 30,
+      "imageheight": 39,
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 32,
+          "duration": 800
+        },
+        {
+          "tileid": 33,
+          "duration": 800
+        },
+        {
+          "tileid": 34,
+          "duration": 800
+        },
+        {
+          "tileid": 35,
+          "duration": 800
+        },
+        {
+          "tileid": 34,
+          "duration": 800
+        },
+        {
+          "tileid": 33,
+          "duration": 800
+        }
+      ],
+      "properties": [
+        {
+          "name": "light_x",
+          "value": 14,
+          "type": "int"
+        },
+        {
+          "name": "light_y",
+          "value": 18,
+          "type": "int"
+        },
+        {
+          "name": "start_frame",
+          "value": 0,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "image": "lobuleA1.png",
+      "imagewidth": 30,
+      "imageheight": 39
+    },
+    {
+      "id": 34,
+      "image": "lobuleA2.png",
+      "imagewidth": 30,
+      "imageheight": 39
+    },
+    {
+      "id": 35,
+      "image": "lobuleA3.png",
+      "imagewidth": 30,
+      "imageheight": 39
+    },
+    {
+      "id": 36,
+      "image": "lobuleB0.png",
+      "imagewidth": 21,
+      "imageheight": 30,
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 36,
+          "duration": 800
+        },
+        {
+          "tileid": 37,
+          "duration": 800
+        },
+        {
+          "tileid": 38,
+          "duration": 800
+        },
+        {
+          "tileid": 39,
+          "duration": 800
+        },
+        {
+          "tileid": 38,
+          "duration": 800
+        },
+        {
+          "tileid": 37,
+          "duration": 800
+        }
+      ],
+      "properties": [
+        {
+          "name": "light_x",
+          "value": 11,
+          "type": "int"
+        },
+        {
+          "name": "light_y",
+          "value": 18,
+          "type": "int"
+        },
+        {
+          "name": "start_frame",
+          "value": 2,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "image": "lobuleB1.png",
+      "imagewidth": 21,
+      "imageheight": 30
+    },
+    {
+      "id": 38,
+      "image": "lobuleB2.png",
+      "imagewidth": 21,
+      "imageheight": 30
+    },
+    {
+      "id": 39,
+      "image": "lobuleB3.png",
+      "imagewidth": 21,
+      "imageheight": 30
+    },
+    {
+      "id": 40,
+      "image": "lobuleC0.png",
+      "imagewidth": 24,
+      "imageheight": 34,
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 40,
+          "duration": 800
+        },
+        {
+          "tileid": 41,
+          "duration": 800
+        },
+        {
+          "tileid": 42,
+          "duration": 800
+        },
+        {
+          "tileid": 43,
+          "duration": 800
+        },
+        {
+          "tileid": 42,
+          "duration": 800
+        },
+        {
+          "tileid": 41,
+          "duration": 800
+        }
+      ],
+      "properties": [
+        {
+          "name": "light_x",
+          "value": 12,
+          "type": "int"
+        },
+        {
+          "name": "light_y",
+          "value": 18,
+          "type": "int"
+        },
+        {
+          "name": "start_frame",
+          "value": 3,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "image": "lobuleC1.png",
+      "imagewidth": 24,
+      "imageheight": 34
+    },
+    {
+      "id": 42,
+      "image": "lobuleC2.png",
+      "imagewidth": 24,
+      "imageheight": 34
+    },
+    {
+      "id": 43,
+      "image": "lobuleC3.png",
+      "imagewidth": 24,
+      "imageheight": 34
+    },
+    {
+      "id": 44,
+      "image": "lobuleD0.png",
+      "imagewidth": 34,
+      "imageheight": 40,
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 44,
+          "duration": 800
+        },
+        {
+          "tileid": 45,
+          "duration": 800
+        },
+        {
+          "tileid": 46,
+          "duration": 800
+        },
+        {
+          "tileid": 47,
+          "duration": 800
+        },
+        {
+          "tileid": 46,
+          "duration": 800
+        },
+        {
+          "tileid": 45,
+          "duration": 800
+        }
+      ],
+      "properties": [
+        {
+          "name": "light_x",
+          "value": 17,
+          "type": "int"
+        },
+        {
+          "name": "light_y",
+          "value": 18,
+          "type": "int"
+        },
+        {
+          "name": "start_frame",
+          "value": 4,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "image": "lobuleD1.png",
+      "imagewidth": 34,
+      "imageheight": 40
+    },
+    {
+      "id": 46,
+      "image": "lobuleD2.png",
+      "imagewidth": 34,
+      "imageheight": 40
+    },
+    {
+      "id": 47,
+      "image": "lobuleD3.png",
+      "imagewidth": 34,
+      "imageheight": 40
+    },
+    {
+      "id": 48,
+      "image": "ember.png",
+      "imagewidth": 37,
+      "imageheight": 34,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "image": "wind.png",
+      "imagewidth": 47,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "image": "copper.png",
+      "imagewidth": 66,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "image": "aurum.png",
+      "imagewidth": 68,
+      "imageheight": 34,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "image": "vein.png",
+      "imagewidth": 69,
+      "imageheight": 34,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "image": "arch.png",
+      "imagewidth": 91,
+      "imageheight": 40,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "image": "wayward.png",
+      "imagewidth": 56,
+      "imageheight": 38,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "image": "cascade.png",
+      "imagewidth": 38,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "image": "tilt.png",
+      "imagewidth": 48,
+      "imageheight": 52,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "image": "twig.png",
+      "imagewidth": 26,
+      "imageheight": 18,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "image": "lantern.png",
+      "imagewidth": 33,
+      "imageheight": 22,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "image": "morning.png",
+      "imagewidth": 71,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "image": "bloom.png",
+      "imagewidth": 41,
+      "imageheight": 24,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "image": "fin.png",
+      "imagewidth": 31,
+      "imageheight": 20,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "image": "bend.png",
+      "imagewidth": 39,
+      "imageheight": 27,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "image": "graft.png",
+      "imagewidth": 38,
+      "imageheight": 23,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "image": "load_bough.png",
+      "imagewidth": 138,
+      "imageheight": 95,
+      "properties": [
+        {
+          "name": "exposure",
+          "value": 1.32,
+          "type": "float"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "image": "bud.png",
+      "imagewidth": 26,
+      "imageheight": 14,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "image": "apex.png",
+      "imagewidth": 22,
+      "imageheight": 15,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "image": "雾谷西枫.png",
+      "imagewidth": 190,
+      "imageheight": 225,
+      "properties": [
+        {
+          "name": "depth",
+          "value": -13,
+          "type": "int"
+        },
+        {
+          "name": "exposure",
+          "value": 0.65,
+          "type": "float"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "image": "雾谷东枫.png",
+      "imagewidth": 203,
+      "imageheight": 232,
+      "properties": [
+        {
+          "name": "depth",
+          "value": -13,
+          "type": "int"
+        },
+        {
+          "name": "exposure",
+          "value": 0.65,
+          "type": "float"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "image": "深处小枫.png",
+      "imagewidth": 166,
+      "imageheight": 126,
+      "properties": [
+        {
+          "name": "depth",
+          "value": -13,
+          "type": "int"
+        },
+        {
+          "name": "exposure",
+          "value": 0.65,
+          "type": "float"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "image": "心轴榫根.png",
+      "imagewidth": 181,
+      "imageheight": 48,
+      "properties": [
+        {
+          "name": "exposure",
+          "value": 1.19,
+          "type": "float"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "image": "回流须根.png",
+      "imagewidth": 146,
+      "imageheight": 43,
+      "properties": [
+        {
+          "name": "exposure",
+          "value": 1.12,
+          "type": "float"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "image": "分流须根.png",
+      "imagewidth": 116,
+      "imageheight": 38,
+      "properties": [
+        {
+          "name": "exposure",
+          "value": 1.16,
+          "type": "float"
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "image": "上箱根节.png",
+      "imagewidth": 62,
+      "imageheight": 67,
+      "properties": [
+        {
+          "name": "exposure",
+          "value": 1.16,
+          "type": "float"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "image": "升风梢.png",
+      "imagewidth": 24,
+      "imageheight": 16,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        },
+        {
+          "name": "exposure",
+          "value": 1.22,
+          "type": "float"
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "image": "回风梢.png",
+      "imagewidth": 24,
+      "imageheight": 16,
+      "properties": [
+        {
+          "name": "foliage",
+          "value": true,
+          "type": "bool"
+        },
+        {
+          "name": "exposure",
+          "value": 1.22,
+          "type": "float"
+        }
+      ]
+    }
+  ]
+}

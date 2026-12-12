@@ -53,7 +53,7 @@ const PROPS := preload("res://assets/environment/props/props_sheet.png")
 const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 const SHAFT_ENTRY_GRACE := 0.18
 const PROP_KIND := {"Crate":"bone_crate",
-	"Salt":"salt","AcidRaft":"bone_platform","Orange":"orange","Altar":"altar_white","Spike":"fishbone",
+	"Salt":"salt","Orange":"orange","Altar":"altar_white","Spike":"fishbone",
 	"LoosePlug":"spring_plug","HeavyAnchor":"rust_anchor","CounterweightAnchor":"rust_anchor","PurpleCandle":"candle","HoldoutGate":"altar_blood"}
 const SPIRITS := {
 	"shrimp":preload("res://assets/npc/spirits_and_skeletons/shrimp_spirit.tres"),
@@ -787,13 +787,18 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			PlateArt.setup(node, size, f, GLOW_COLORS.Plate)
 
 func prop(node: Node2D, id: String, state: String, size: Vector2) -> void:
-	var rect := prop_rect(id, state)
 	var art := Sprite2D.new()
 	art.name = "Art"
-	art.texture = PROPS
-	art.region_enabled = true
-	art.region_rect = rect
-	art.scale = size / rect.size
+	if id in ["bone_crate", "fishbone"]:
+		const Art := preload("res://scripts/mechanism_art.gd")
+		art.texture = Art.crate(size) if id == "bone_crate" else Art.spikes(size, state)
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	else:
+		var rect := prop_rect(id, state)
+		art.texture = PROPS
+		art.region_enabled = true
+		art.region_rect = rect
+		art.scale = size / rect.size
 	node.add_child(art)
 
 func prop_rect(id: String, state: String) -> Rect2:
@@ -988,6 +993,9 @@ func pending_keys() -> Array[String]:
 	return pending
 
 func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channels := true) -> void:
+	var forest = grid.get_node_or_null("LungForest") if is_instance_valid(grid) else null
+	if forest != null:
+		forest.restore_veins(unlocked)
 	if room_id == "A3_05":
 		var count := 0
 		for key in unlocked:
@@ -1980,7 +1988,10 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			if plate.has_node("EchoStrip"):
 				plate.get_node("EchoStrip").set_pressed(down)
 			plate.get_node("Glow").self_modulate = ACTIVE_PLATE if down else plate.get_meta("idle_glow",GLOW_COLORS.Plate)
-			plate.get_node("Art").texture = PlateArt.texture(plate.get_meta("size").x, down)
+			if plate.has_meta("leaf_states"):
+				plate.get_node("Art").texture = plate.get_meta("leaf_states")[int(down)]
+			else:
+				plate.get_node("Art").texture = PlateArt.texture(plate.get_meta("size").x, down)
 		var link := plate.get_node_or_null("WeightLink") as WeightLink
 		if link != null and not link.tick(down, dt, play_feedback, boxes):
 			continue

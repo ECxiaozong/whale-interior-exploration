@@ -93,6 +93,16 @@ class RoomDesignTests(unittest.TestCase):
         sheet["source"] = "../../tilesets/../沉木隘口.scenery.tsj"
         self.assertTrue(inspect(doc).errors)
 
+    def test_lung_sac_tiles_are_static(self):
+        doc = room()
+        doc["tilesets"].append(dict(source="../../tilesets/肺林/双冠总厅.scenery.tsj", firstgid=3000))
+        layer = {"type":"tilelayer", "class":"Scenery", "name":"双冠总厅", "data":list(range(3000, 3576)),
+                 "properties":[dict(name="lung_forest", value="fork")]}
+        doc["layers"].append(layer)
+        self.assertEqual(inspect(doc).errors, [])
+        layer["properties"].clear()
+        self.assertTrue(any("肺泡光源" in e for e in inspect(doc).errors))
+
     def test_hall_and_multiscreen_camera(self):
         doc = room(64, 36)
         rect(doc, 0, 0, 0, 64, 36, 1)

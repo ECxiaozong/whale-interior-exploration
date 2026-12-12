@@ -4,6 +4,152 @@
   "infinite": false,
   "layers": [
     {
+      "id": 18,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "class": "Scenery",
+      "type": "objectgroup",
+      "draworder": "index",
+      "name": "支气管14",
+      "objects": [
+        {
+          "id": 8,
+          "name": "引风树_0",
+          "gid": 3000,
+          "x": 40,
+          "y": 196,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 9,
+          "name": "肺枝右_1",
+          "gid": 3001,
+          "x": 22,
+          "y": 330,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 10,
+          "name": "琥珀梢_2",
+          "gid": 3002,
+          "x": 45,
+          "y": 53,
+          "width": 66,
+          "height": 29,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 11,
+          "name": "脉弓_3",
+          "gid": 3003,
+          "x": 92,
+          "y": 146,
+          "width": 156,
+          "height": 152,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 12,
+          "name": "右气拱_4",
+          "gid": 3004,
+          "x": 378,
+          "y": 127,
+          "width": 132,
+          "height": 98,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 13,
+          "name": "左气拱_5",
+          "gid": 3005,
+          "x": 153,
+          "y": 125,
+          "width": 132,
+          "height": 98,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 14,
+          "name": "穹泡0_6",
+          "gid": 3006,
+          "x": 239,
+          "y": 116,
+          "width": 80,
+          "height": 84,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 15,
+          "name": "芽室0_7",
+          "gid": 3010,
+          "x": 309,
+          "y": 90,
+          "width": 36,
+          "height": 43,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 16,
+          "name": "肺枝_8",
+          "gid": 3014,
+          "x": 342,
+          "y": 291,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 17,
+          "name": "肺枝右_9",
+          "gid": 3015,
+          "x": 243,
+          "y": 290,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 18,
+          "name": "肺叶剪影_10",
+          "gid": 3016,
+          "x": 306,
+          "y": 228,
+          "width": 142,
+          "height": 124,
+          "visible": true,
+          "rotation": 0
+        }
+      ],
+      "properties": [
+        {
+          "name": "lung_forest",
+          "type": "string",
+          "value": "airway"
+        },
+        {
+          "name": "airborne",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
       "id": 16,
       "name": "中景背景墙",
       "type": "tilelayer",
@@ -2544,8 +2690,8 @@
       ]
     }
   ],
-  "nextlayerid": 18,
-  "nextobjectid": 8,
+  "nextlayerid": 19,
+  "nextobjectid": 19,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -2633,6 +2779,10 @@
     {
       "firstgid": 801,
       "source": "../../tilesets/鲸腔建筑与中景.tsj"
+    },
+    {
+      "firstgid": 3000,
+      "source": "../../tilesets/金枫/支气管14.scenery.tsj"
     }
   ],
   "type": "map",

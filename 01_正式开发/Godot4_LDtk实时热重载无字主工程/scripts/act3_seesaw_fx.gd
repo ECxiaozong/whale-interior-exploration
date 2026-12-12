@@ -2,6 +2,7 @@ extends AnimatableBody2D
 ## The room creates the plank's centered rectangle. Its pivot stays fixed.
 var hero: Node2D
 var room: Node2D
+var branch_art := {}
 var has_bark := false
 var beam_size := Vector2.ZERO
 var max_tilt := deg_to_rad(19.0)
@@ -118,6 +119,13 @@ func _physics_process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if not branch_art.is_empty():
+		draw_set_transform(Vector2.ZERO,-rotation)
+		draw_texture(branch_art.stump,Vector2(-24,-3))
+		draw_set_transform(Vector2.ZERO)
+		draw_texture(branch_art.beam,Vector2(-144,-3))
+		draw_texture(branch_art.pivot,Vector2(-10,-9))
+		return
 	var half := beam_size.x * 0.5
 	# Counterrotate the fixed fulcrum. Draw stepped pixel rows rather than
 	# rotating a smooth triangular silhouette along with the plank.

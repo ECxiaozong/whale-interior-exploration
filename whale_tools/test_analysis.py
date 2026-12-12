@@ -1,5 +1,6 @@
 """入口、能力、单向台、沙盒隔离和意图回归。所有施工仅在临时目录中。"""
 import json
+import shutil
 from unittest.mock import patch
 
 from whale import Room, register
@@ -26,6 +27,10 @@ class ReachTests(Fixture):
         gate = r.add("Gate", 13, 11)
         self.assertFalse(reachable(r, "all", "16,13"))
         r.remove(gate)
+        # 缓归闸按关闭时的原生矩形阻挡，实际开门时序由 Godot 回放验证。
+        r.objects.append(dict(id=gate, type="Act3SlowGate", x=13*16, y=11*16, width=16, height=48))
+        self.assertFalse(reachable(r, "all", "16,13"))
+        r.objects.pop()
         self.assertTrue(reachable(r, "base", "16,13"))
 
     def test_jump_and_one_way(self):
@@ -181,6 +186,10 @@ class SandboxTests(Fixture):
         from whale_tools import TILED
         source = next((TILED / "正式关卡").glob("03_*/A3_02.tmj"))
         doc = storage.read(source)
+        # 临时正式区也需要样本房的场景图集和原尺寸 PNG，供合入前的严格检查读取。
+        for folder in {(source.parent / ref["source"]).resolve().parent for ref in doc["tilesets"]}:
+            if folder != TILED / "tilesets":
+                shutil.copytree(folder, storage.FORMAL.parent / folder.relative_to(TILED))
         for layer in doc["layers"]:
             if "objects" in layer:
                 layer["objects"] = [o for o in layer["objects"] if o.get("type") != "ExitDoor"]

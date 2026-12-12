@@ -26,6 +26,15 @@ class Styles(unittest.TestCase):
         self.entered.__enter__()
         self.addCleanup(self.entered.__exit__, None, None, None)
 
+    def test_lung_parts_check_the_actual_tiled_instances(self):
+        room = Room("A3_09")
+        result = style.style(room)
+        self.assertEqual(result["scenery"][0]["sacs"], 4)
+        self.assertFalse(result["issues"])
+        layer = next(l for l in room.data["layers"] if l.get("class") == "Scenery")
+        layer["objects"][0]["width"] += 1
+        self.assertTrue(any("原始尺寸" in issue for issue in style.style(room)["issues"]))
+
     def test_frozen_requires_opt_in_and_cannot_change_collision_or_objects(self):
         r = Room("A1_01")
         before = deepcopy(r.tiles.grid)

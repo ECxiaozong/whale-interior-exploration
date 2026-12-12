@@ -15,6 +15,10 @@ static func mount(grid, data: Dictionary, hero) -> void:
 	preload("res://scripts/gastric_story_fx.gd").mount(grid, map, hero, animator)
 	for layer in map.layers:
 		if layer.get("class", "") != "Scenery" or not layer.get("visible",true): continue
+		var binding: Dictionary = map.assets[layer.name]
+		if binding.has("parts"):
+			preload("res://scripts/lung_forest.gd").mount_parts(grid, layer, binding)
+			continue
 		var tiles = TileSet.new()
 		var target = TileMapLayer.new()
 		target.name = layer.name
@@ -24,7 +28,6 @@ static func mount(grid, data: Dictionary, hero) -> void:
 		target.collision_enabled = false
 		target.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		target.tile_set = tiles
-		var binding: Dictionary = map.assets[layer.name]
 		var atlas: Dictionary = binding.atlas
 		var source = TileSetAtlasSource.new()
 		var img = Image.load_from_file(binding.image)
@@ -65,4 +68,4 @@ static func mount(grid, data: Dictionary, hero) -> void:
 		grid.add_child(target)
 		for prop in layer.get("properties", []):
 			if prop.name == "lung_forest":
-				preload("res://scripts/lung_forest.gd").mount(grid, target, str(prop.value))
+				preload("res://scripts/lung_forest.gd").mount(grid, target, str(prop.value), atlas)

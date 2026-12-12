@@ -1,0 +1,1145 @@
+{
+  "type": "tileset",
+  "name": "双生冠桥",
+  "version": "1.10",
+  "columns": 0,
+  "grid": {
+    "orientation": "orthogonal",
+    "width": 1,
+    "height": 1
+  },
+  "objectalignment": "bottomleft",
+  "tilewidth": 258,
+  "tileheight": 243,
+  "tilecount": 66,
+  "margin": 0,
+  "spacing": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "雾谷西枫.png",
+      "imagewidth": 190,
+      "imageheight": 225,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -13
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.63
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "image": "雾谷东枫.png",
+      "imagewidth": 203,
+      "imageheight": 232,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -13
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.62
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "image": "fork_林影桦.png",
+      "imagewidth": 168,
+      "imageheight": 225,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -12
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.66
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "image": "fork_潮冠大脉.png",
+      "imagewidth": 258,
+      "imageheight": 236,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -5
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.22
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "image": "fork_潮核脉.png",
+      "imagewidth": 250,
+      "imageheight": 234,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -5
+        },
+        {
+          "name": "core",
+          "type": "string",
+          "value": "A3_10:perm_lung_core_b"
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.99
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "image": "fork_风冠主干.png",
+      "imagewidth": 211,
+      "imageheight": 243,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -5
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.32
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "image": "fork_风核脉.png",
+      "imagewidth": 250,
+      "imageheight": 234,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -5
+        },
+        {
+          "name": "core",
+          "type": "string",
+          "value": "A3_08:perm_lung_core_a"
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.88
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "image": "fork_缠根越桦.png",
+      "imagewidth": 132,
+      "imageheight": 97,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -4
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.28
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "image": "fork_西门气根.png",
+      "imagewidth": 94,
+      "imageheight": 237,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "image": "fork_潮冠拱.png",
+      "imagewidth": 170,
+      "imageheight": 89,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.37
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "image": "fork_风冠拱.png",
+      "imagewidth": 217,
+      "imageheight": 90,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.42
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "image": "fork_潮口根.png",
+      "imagewidth": 178,
+      "imageheight": 101,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.24
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "image": "fork_风口根.png",
+      "imagewidth": 188,
+      "imageheight": 136,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "image": "fork_右门拱.png",
+      "imagewidth": 145,
+      "imageheight": 140,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.16
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "image": "fork_祭根.png",
+      "imagewidth": 128,
+      "imageheight": 72,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.32
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "image": "fork_西口.png",
+      "imagewidth": 32,
+      "imageheight": 14,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.32
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "image": "fork_潮廊.png",
+      "imagewidth": 96,
+      "imageheight": 14,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.32
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "image": "fork_风廊.png",
+      "imagewidth": 208,
+      "imageheight": 14,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.32
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "image": "fork_祭台.png",
+      "imagewidth": 112,
+      "imageheight": 14,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.32
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "image": "fork_根台.png",
+      "imagewidth": 96,
+      "imageheight": 14,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.32
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "image": "fork_足扣.png",
+      "imagewidth": 32,
+      "imageheight": 14,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.32
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "image": "fork_落脚.png",
+      "imagewidth": 64,
+      "imageheight": 14,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.32
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "image": "arch.png",
+      "imagewidth": 91,
+      "imageheight": 40,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.16
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "image": "ember.png",
+      "imagewidth": 37,
+      "imageheight": 34,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.16
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "image": "aurum.png",
+      "imagewidth": 68,
+      "imageheight": 34,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.16
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "image": "wind.png",
+      "imagewidth": 47,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.16
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "image": "claret.png",
+      "imagewidth": 89,
+      "imageheight": 44,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.16
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "image": "copper.png",
+      "imagewidth": 66,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.16
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "image": "bud.png",
+      "imagewidth": 26,
+      "imageheight": 14,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.16
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "image": "bend.png",
+      "imagewidth": 39,
+      "imageheight": 27,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.16
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "image": "fork_白桦序1.png",
+      "imagewidth": 69,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "image": "fork_白桦序2.png",
+      "imagewidth": 49,
+      "imageheight": 26,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "image": "fork_白桦序3.png",
+      "imagewidth": 83,
+      "imageheight": 36,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "image": "fork_白桦序4.png",
+      "imagewidth": 41,
+      "imageheight": 19,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "image": "fork_白桦序5.png",
+      "imagewidth": 35,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "image": "fork_白桦序6.png",
+      "imagewidth": 60,
+      "imageheight": 40,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "image": "fork_白桦序7.png",
+      "imagewidth": 49,
+      "imageheight": 26,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "image": "fork_白桦序8.png",
+      "imagewidth": 41,
+      "imageheight": 24,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "image": "fork_白桦序9.png",
+      "imagewidth": 35,
+      "imageheight": 33,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "image": "lobuleB0.png",
+      "imagewidth": 21,
+      "imageheight": 30,
+      "properties": [
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 10
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 3
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 39,
+          "duration": 800
+        },
+        {
+          "tileid": 40,
+          "duration": 800
+        },
+        {
+          "tileid": 41,
+          "duration": 800
+        },
+        {
+          "tileid": 42,
+          "duration": 800
+        },
+        {
+          "tileid": 41,
+          "duration": 800
+        },
+        {
+          "tileid": 40,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "image": "lobuleB1.png",
+      "imagewidth": 21,
+      "imageheight": 30,
+      "properties": []
+    },
+    {
+      "id": 41,
+      "image": "lobuleB2.png",
+      "imagewidth": 21,
+      "imageheight": 30,
+      "properties": []
+    },
+    {
+      "id": 42,
+      "image": "lobuleB3.png",
+      "imagewidth": 21,
+      "imageheight": 30,
+      "properties": []
+    },
+    {
+      "id": 43,
+      "image": "lobuleA0.png",
+      "imagewidth": 30,
+      "imageheight": 39,
+      "properties": [
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 14
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 20
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 4
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 43,
+          "duration": 800
+        },
+        {
+          "tileid": 44,
+          "duration": 800
+        },
+        {
+          "tileid": 45,
+          "duration": 800
+        },
+        {
+          "tileid": 46,
+          "duration": 800
+        },
+        {
+          "tileid": 45,
+          "duration": 800
+        },
+        {
+          "tileid": 44,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "image": "lobuleA1.png",
+      "imagewidth": 30,
+      "imageheight": 39,
+      "properties": []
+    },
+    {
+      "id": 45,
+      "image": "lobuleA2.png",
+      "imagewidth": 30,
+      "imageheight": 39,
+      "properties": []
+    },
+    {
+      "id": 46,
+      "image": "lobuleA3.png",
+      "imagewidth": 30,
+      "imageheight": 39,
+      "properties": []
+    },
+    {
+      "id": 47,
+      "image": "fork_银冠帘.png",
+      "imagewidth": 134,
+      "imageheight": 120,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.2
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -5
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "image": "fork_潮冠侧须.png",
+      "imagewidth": 150,
+      "imageheight": 80,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.94
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -6
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "image": "cascade.png",
+      "imagewidth": 38,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.93
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "image": "morning.png",
+      "imagewidth": 71,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.93
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "image": "fin.png",
+      "imagewidth": 31,
+      "imageheight": 20,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.93
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "image": "twig.png",
+      "imagewidth": 26,
+      "imageheight": 18,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.93
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "image": "lantern.png",
+      "imagewidth": 33,
+      "imageheight": 22,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.93
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "image": "tilt.png",
+      "imagewidth": 48,
+      "imageheight": 52,
+      "properties": [
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.93
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "image": "fork_银梢10.png",
+      "imagewidth": 46,
+      "imageheight": 30,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "image": "fork_银梢11.png",
+      "imagewidth": 58,
+      "imageheight": 31,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "image": "fork_银梢12.png",
+      "imagewidth": 39,
+      "imageheight": 20,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "image": "fork_银梢13.png",
+      "imagewidth": 41,
+      "imageheight": 23,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "image": "fork_银梢14.png",
+      "imagewidth": 35,
+      "imageheight": 21,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "image": "fork_银梢15.png",
+      "imagewidth": 31,
+      "imageheight": 17,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "image": "fork_银梢16.png",
+      "imagewidth": 46,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "image": "fork_银梢17.png",
+      "imagewidth": 76,
+      "imageheight": 35,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        },
+        {
+          "name": "foliage",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "image": "fork_双芽托.png",
+      "imagewidth": 140,
+      "imageheight": 69,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -5
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.21
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "image": "fork_归风托.png",
+      "imagewidth": 106,
+      "imageheight": 87,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -5
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.01
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "image": "fork_升潮托.png",
+      "imagewidth": 86,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -5
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.05
+        }
+      ]
+    }
+  ]
+}

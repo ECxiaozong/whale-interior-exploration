@@ -1,5 +1,6 @@
 extends Area2D
 
+var petals := []
 var flow: Vector2
 var base_flow: Vector2
 var reverse_on_toggle := false
@@ -79,37 +80,44 @@ func _draw() -> void:
 			var rib := -inlet + across*j - ahead*roundf(2.0 - 2.0*absf(j)/9.0)
 			draw_rect(Rect2(rib.round(),Vector2(2,2)), Color("785455"))
 			draw_rect(Rect2((rib-ahead).round(),Vector2.ONE),Color("d9ad82"))
-	# 风口基座的最外层像素贴住实体面。
-	for i in 3:
-		var at := inlet + ahead*i - across*(10-i)
-		var span := across.abs()*(21-2*i)+ahead.abs()
-		draw_rect(Rect2(at.min(at+across*(20-2*i)).round(),span),Color("#415c72") if i!=1 else Color("#87acc0"))
-	inlet += ahead*(5.0 if channel=="tier_fans" else 1.0)
-	if channel == "tier_fans":
-		draw_rect(Rect2(inlet-Vector2(10,6),Vector2(20,12)), Color("#263949"))
-		draw_rect(Rect2(inlet-Vector2(9,5),Vector2(18,10)), Color("#537785"))
+	if not petals.is_empty():
+		draw_set_transform(inlet.round(),ahead.angle()+PI/2)
+		var frame := int(clock*6) % petals.size() if enabled else 0
+		draw_texture(petals[frame],Vector2(-16,-15),Color.WHITE if enabled else Color("726576"))
+		draw_set_transform(Vector2.ZERO)
+		inlet += ahead
+	else:
+		# 风口基座的最外层像素贴住实体面。
 		for i in 3:
-			var ray := Vector2.from_angle(clock*4.0+i*TAU/3.0)
-			for r in range(2,7):
-				draw_rect(Rect2((inlet+ray*r).round(), Vector2(2,2)),Color("#ffdb89"))
-		draw_rect(Rect2(inlet-Vector2.ONE,Vector2(3,3)),Color("#ecc78a"))
-	if not geyser:
-		# Six rotating lamellae inside the mouth; their tips curl with the flow.
-		for blade in 6:
-			for r in range(1, 8):
-				var angle := clock * 3.2 + TAU * blade / 6.0 + r * 0.09
-				var tip := inlet + ahead * (5.0 + sin(angle) * r * 0.48) + across * cos(angle) * r
-				var ink := Color("#ffdb89") if enabled else Color("#a2adb9")
-				draw_rect(Rect2(tip.round(), Vector2(2, 1)), ink)
-	var shell := Color("#ae733e") if enabled else Color("#526273")
-	var rib := Color("#fff0b3") if enabled else Color("#bbc4cc")
-	for i in range(-3, 4):
-		var spread := i * minf(2.4, breadth / 16.0)
-		for j in range(5):
-			var flare := 1.0 + float(j) * 0.22
-			var flex := sin(clock * 5.0 + i * 0.8) * j * 0.28 if enabled else 0.0
-			var pt := inlet + across * (spread * flare + flex) + ahead * (j + absi(i))
-			draw_rect(Rect2(pt.round(), Vector2(2, 2)), rib if j == 4 else shell)
+			var at := inlet + ahead*i - across*(10-i)
+			var span := across.abs()*(21-2*i)+ahead.abs()
+			draw_rect(Rect2(at.min(at+across*(20-2*i)).round(),span),Color("#415c72") if i!=1 else Color("#87acc0"))
+		inlet += ahead*(5.0 if channel=="tier_fans" else 1.0)
+		if channel == "tier_fans":
+			draw_rect(Rect2(inlet-Vector2(10,6),Vector2(20,12)), Color("#263949"))
+			draw_rect(Rect2(inlet-Vector2(9,5),Vector2(18,10)), Color("#537785"))
+			for i in 3:
+				var ray := Vector2.from_angle(clock*4.0+i*TAU/3.0)
+				for r in range(2,7):
+					draw_rect(Rect2((inlet+ray*r).round(), Vector2(2,2)),Color("#ffdb89"))
+			draw_rect(Rect2(inlet-Vector2.ONE,Vector2(3,3)),Color("#ecc78a"))
+		if not geyser:
+			# Six rotating lamellae inside the mouth; their tips curl with the flow.
+			for blade in 6:
+				for r in range(1, 8):
+					var angle := clock * 3.2 + TAU * blade / 6.0 + r * 0.09
+					var tip := inlet + ahead * (5.0 + sin(angle) * r * 0.48) + across * cos(angle) * r
+					var ink := Color("#ffdb89") if enabled else Color("#a2adb9")
+					draw_rect(Rect2(tip.round(), Vector2(2, 1)), ink)
+		var shell := Color("#ae733e") if enabled else Color("#526273")
+		var rib := Color("#fff0b3") if enabled else Color("#bbc4cc")
+		for i in range(-3, 4):
+			var spread := i * minf(2.4, breadth / 16.0)
+			for j in range(5):
+				var flare := 1.0 + float(j) * 0.22
+				var flex := sin(clock * 5.0 + i * 0.8) * j * 0.28 if enabled else 0.0
+				var pt := inlet + across * (spread * flare + flex) + ahead * (j + absi(i))
+				draw_rect(Rect2(pt.round(), Vector2(2, 2)), rib if j == 4 else shell)
 	if not enabled:
 		return
 	# 薄膜从喷口舒展成三股气丝，末端渐隐。横风和竖风共享一个方向向量。

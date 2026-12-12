@@ -4,6 +4,81 @@
   "infinite": false,
   "layers": [
     {
+      "id": 18,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "class": "Scenery",
+      "type": "objectgroup",
+      "draworder": "index",
+      "name": "支气管05",
+      "objects": [
+        {
+          "id": 8,
+          "name": "左气拱_0",
+          "gid": 3000,
+          "x": 3,
+          "y": 153,
+          "width": 132,
+          "height": 98,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 9,
+          "name": "右气拱_1",
+          "gid": 3001,
+          "x": 385,
+          "y": 153,
+          "width": 132,
+          "height": 98,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 10,
+          "name": "纤泡0_2",
+          "gid": 3002,
+          "x": 52,
+          "y": 114,
+          "width": 21,
+          "height": 29,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 11,
+          "name": "纤泡0_3",
+          "gid": 3006,
+          "x": 448,
+          "y": 114,
+          "width": 21,
+          "height": 29,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 12,
+          "name": "须芽_4",
+          "gid": 3007,
+          "x": 439,
+          "y": 240,
+          "width": 49,
+          "height": 24,
+          "visible": true,
+          "rotation": 0
+        }
+      ],
+      "properties": [
+        {
+          "name": "lung_forest",
+          "type": "string",
+          "value": "airway"
+        }
+      ]
+    },
+    {
       "id": 16,
       "name": "中景背景墙",
       "type": "tilelayer",
@@ -2526,8 +2601,8 @@
       ]
     }
   ],
-  "nextlayerid": 18,
-  "nextobjectid": 8,
+  "nextlayerid": 19,
+  "nextobjectid": 13,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -2619,6 +2694,10 @@
     {
       "firstgid": 1201,
       "source": "../../tilesets/双向瓣膜.tsj"
+    },
+    {
+      "firstgid": 3000,
+      "source": "../../tilesets/金枫/支气管05.scenery.tsj"
     }
   ],
   "type": "map",

@@ -3,7 +3,7 @@ extends RefCounted
 ## 宽度只改变横梁长度。两端状态灯与中央压纹始终按原生像素绘制。
 const IDLE := Color("#ffb636")
 const ACTIVE := Color("#39f5ce")
-const INK := Color("#0a1327")
+const Art := preload("res://scripts/mechanism_art.gd")
 const CENTER_Y := -1
 static var _textures := {}
 
@@ -15,32 +15,33 @@ static func texture(width: float, down: bool, accent := IDLE) -> ImageTexture:
 	var img := Image.create(w, 8, false, Image.FORMAT_RGBA8)
 	var center := w / 2
 	var lamp := ACTIVE if down else accent
-	var gleam := lamp.lerp(Color.WHITE, 0.72)
-	# 暗边让踏板在亮石和血肉暗面都保留轮廓。两侧灯嵌在地面以下，箱子压住仍可见。
-	img.fill_rect(Rect2i(0, 4, w, 4), INK)
-	img.fill_rect(Rect2i(1, 5, w - 2, 2), Color("#3d5976"))
+	# 骨质踏面与铜扣随压力下沉，灯窗固定在地面下，箱子压住后仍可辨认。
+	img.fill_rect(Rect2i(0, 4, w, 4), Art.INK)
+	img.fill_rect(Rect2i(1, 5, w - 2, 2), Art.SHADE)
+	img.fill_rect(Rect2i(4, 5, w - 8, 1), Art.WELL)
 	for side in [1, w - 4]:
-		img.fill_rect(Rect2i(side, 5, 3, 2), lamp)
-		img.set_pixel(side + 1, 5, gleam)
+		img.fill_rect(Rect2i(side, 5, 3, 2), lamp.darkened(0.28))
+		img.fill_rect(Rect2i(side, 5, 3, 1), lamp)
+		img.set_pixel(side + 1, 5, lamp.lightened(0.65))
 	if down:
-		img.fill_rect(Rect2i(1, 3, w - 2, 2), INK)
-		img.fill_rect(Rect2i(2, 4, w - 4, 1), gleam)
-		img.fill_rect(Rect2i(4, 5, w - 8, 2), INK)
+		img.fill_rect(Rect2i(1, 3, w - 2, 2), Art.INK)
+		img.fill_rect(Rect2i(2, 4, w - 4, 1), Art.BONE)
 		img.fill_rect(Rect2i(5, 5, w - 10, 1), ACTIVE)
-		img.fill_rect(Rect2i(center - 2, 6, 4, 1), accent if accent != IDLE else ACTIVE.darkened(0.36))
+		img.fill_rect(Rect2i(center - 2, 6, 4, 1), accent if accent != IDLE else ACTIVE.darkened(0.38))
 	else:
-		img.fill_rect(Rect2i(1, 1, w - 2, 3), INK)
-		img.fill_rect(Rect2i(2, 0, w - 4, 5), INK)
-		img.fill_rect(Rect2i(3, 1, w - 6, 1), gleam)
-		img.fill_rect(Rect2i(2, 2, w - 4, 1), accent)
-		img.fill_rect(Rect2i(3, 3, w - 6, 1), accent.darkened(0.32))
-		for x in 3:
-			img.set_pixel(center - 3 + x, 1 + x, INK)
-			img.set_pixel(center + 2 - x, 1 + x, INK)
-			img.set_pixel(center - 3 + x, 2 + x, gleam)
-			img.set_pixel(center + 2 - x, 2 + x, gleam)
-		for x in [2, w - 3]:
-			img.set_pixel(x, 4, Color("#b3c7d6"))
+		img.fill_rect(Rect2i(1, 1, w - 2, 3), Art.INK)
+		img.fill_rect(Rect2i(2, 0, w - 4, 5), Art.INK)
+		img.fill_rect(Rect2i(3, 1, w - 6, 1), Art.EDGE)
+		img.fill_rect(Rect2i(2, 2, w - 4, 1), Art.BONE)
+		img.fill_rect(Rect2i(3, 3, w - 6, 1), Art.SHADE)
+		for x in [2, w - 4]:
+			img.fill_rect(Rect2i(x, 2, 2, 2), Art.BRONZE)
+			img.set_pixel(x, 2, Art.GLINT)
+			img.set_pixel(x + 1, 4, Art.BONE)
+		for i in 3:
+			for x in [center - 3 + i, center + 2 - i]:
+				img.set_pixel(x, i + 1, Art.INK)
+				img.set_pixel(x, i + 2, accent)
 	_textures[key] = ImageTexture.create_from_image(img)
 	return _textures[key]
 

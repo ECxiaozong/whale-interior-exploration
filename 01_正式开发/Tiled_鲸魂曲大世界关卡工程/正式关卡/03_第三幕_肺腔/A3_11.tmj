@@ -4,6 +4,70 @@
   "infinite": false,
   "layers": [
     {
+      "id": 15,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "class": "Scenery",
+      "type": "objectgroup",
+      "draworder": "index",
+      "name": "支气管11",
+      "objects": [
+        {
+          "id": 30,
+          "name": "肺枝_0",
+          "gid": 3000,
+          "x": 8,
+          "y": 252,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 31,
+          "name": "肺枝右_1",
+          "gid": 3001,
+          "x": 426,
+          "y": 251,
+          "width": 78,
+          "height": 223,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 32,
+          "name": "肺叶剪影_2",
+          "gid": 3002,
+          "x": 24,
+          "y": 174,
+          "width": 142,
+          "height": 124,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 33,
+          "name": "肺叶剪影_3",
+          "gid": 3002,
+          "x": 360,
+          "y": 166,
+          "width": 142,
+          "height": 124,
+          "visible": true,
+          "rotation": 0
+        }
+      ],
+      "properties": [
+        {
+          "name": "lung_forest",
+          "type": "string",
+          "value": "airway"
+        }
+      ]
+    },
+    {
       "id": 13,
       "name": "中景背景墙",
       "type": "tilelayer",
@@ -3037,8 +3101,8 @@
       ]
     }
   ],
-  "nextlayerid": 15,
-  "nextobjectid": 30,
+  "nextlayerid": 16,
+  "nextobjectid": 34,
   "orientation": "orthogonal",
   "properties": [
     {
@@ -3136,6 +3200,10 @@
     {
       "firstgid": 801,
       "source": "../../tilesets/鲸腔建筑与中景.tsj"
+    },
+    {
+      "firstgid": 3000,
+      "source": "../../tilesets/金枫/支气管11.scenery.tsj"
     }
   ],
   "type": "map",

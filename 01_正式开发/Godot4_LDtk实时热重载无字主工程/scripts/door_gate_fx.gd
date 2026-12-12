@@ -1,6 +1,7 @@
 extends Node
 ## 过图出口柔光与按逻辑像素分段绘制的锁门。
 
+const Art := preload("res://scripts/mechanism_art.gd")
 const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const GATE_SHEET := preload("res://assets/environment/props/extra_props_decor_sheet.png")
 const BONE_GATE := Vector2(80, 64)
@@ -58,6 +59,7 @@ class GateArt extends Node2D:
 	var slot := BONE_GATE
 	var sheet: Texture2D = GATE_SHEET
 	var _glow: Node2D
+	var _ribs: Texture2D
 	var _phase := 0.0
 
 	func configure(sz: Vector2, is_shy := false) -> void:
@@ -93,6 +95,9 @@ class GateArt extends Node2D:
 		draw_art(self, Color.WHITE)
 
 	func draw_art(canvas: Node2D, tint: Color) -> void:
+		if _ribs != null:
+			canvas.draw_texture(_ribs, (-_ribs.get_size() * 0.5).round(), tint)
+			return
 		var width := box_size.x
 		var length := roundi(box_size.y)
 		if length <= 0 or width <= 0.0:
@@ -132,7 +137,9 @@ class GateArt extends Node2D:
 					_glow.draw_rect(Rect2((x - 8) * px, -middle * 0.5 + y, 2.0 * px, 1.0),
 						Color(shine, 0.40 + pulse * 0.16))
 			BONE_GATE:
-				if middle >= 6:
+				if _ribs != null:
+					Art.lock_pearl(_glow, false, 2, 0.80 + pulse * 0.20)
+				elif middle >= 6:
 					_motif_glow(_glow, Rect2(5, 12, 5, 6), 0.51 + pulse * 0.13, middle)
 			SHY_GATE:
 				_draw_shy_glow(_glow, middle, pulse, 1.0)
@@ -256,6 +263,8 @@ class BoneGateFX extends GateArt:
 		_badge_req = badge
 		_configure_slot(sz, MOMENTARY_GATE if is_momentary else BONE_GATE)
 		sheet = GateMode.sheet_for(mode, GATE_SHEET, slot)
+		if badge.is_empty() and mode not in [GateMode.SHORTCUT, GateMode.TIMED] and box_size.x >= 8 and box_size.y >= 18:
+			_ribs = Art.gate(Vector2i(box_size.round()), is_momentary)
 
 	func _draw() -> void:
 		if _badge_req == "pelican":

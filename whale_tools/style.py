@@ -6,6 +6,7 @@ from pathlib import Path
 from dress_room import ACTS, STYLE_ROOT, dress_document, scene_mode
 from hard_room_metrics import evaluate_hard_metrics
 from inspect_rooms import parse_room
+from validate_room_design import Report, check_branch_parts
 from tiled_object_geometry import hard_wall_style, properties, terrain_tint
 
 from . import storage
@@ -14,6 +15,37 @@ from .tiles import WALL, FLOW
 from .world import world
 
 PASSIVE = {"Spawn", "ExitDoor", "DecorProp", "DesignNote", "AnglerLure", "DarkPocket"}
+
+
+def _lung_parts(room, issues):
+    layers = [layer for layer in room.data["layers"] if layer.get("class") == "Scenery"
+              and layer.get("type") == "objectgroup" and properties(layer).get("lung_forest")]
+    if not layers:
+        return []
+    report = Report(room.path)
+    details = []
+    for layer in layers:
+        name = layer["name"]
+        theme = properties(layer)["lung_forest"]
+        refs = [ref for ref in room.data["tilesets"]
+                if Path(ref["source"]).name == name + ".scenery.tsj"]
+        if len(refs) != 1:
+            issues.append(f"{name} 缺少唯一同名场景图集")
+            continue
+        ref = refs[0]
+        path = (room.path.parent / ref["source"]).resolve()
+        if not path.is_relative_to((room.path.parents[2] / "tilesets").resolve()) or not path.is_file():
+            issues.append(f"{name} 部件图集路径无效")
+            continue
+        atlas = storage.read(path)
+        check_branch_parts(layer, atlas, path.parent, ref["firstgid"], report)
+        sacs = {t["id"] + ref["firstgid"] for t in atlas.get("tiles", [])
+                if isinstance(t, dict) and t.get("type", t.get("class")) == "LungSac" and type(t.get("id")) == int}
+        visible = [o for o in layer.get("objects", []) if o.get("visible", True)]
+        details.append(dict(layer=name, theme=theme, parts=len(visible),
+                            sacs=sum(o.get("gid") in sacs for o in visible)))
+    issues.extend(report.errors)
+    return details
 
 
 def style(room):
@@ -38,6 +70,7 @@ def style(room):
             wrong_panel += ((raw & 0x0fffffff) - base >= 200) != (act == 5)
     placement = [w for w in metrics["warnings"] if "G12]" in w]
     issues = list(metrics["errors"])
+    scenery = _lung_parts(room, issues) if act == 3 else []
     issues.extend(w for w in metrics["warnings"] if "G15]" in w or "G16]" in w)
     if act in (2, 3) and room.tiles.layers[WALL].get("tintcolor") != terrain_tint(props):
         issues.append(f"Tiled 地形墙体缺少{profile['name']}分幕色 {terrain_tint(props)}")
@@ -53,7 +86,7 @@ def style(room):
     hidden = [name for name in ("中景背景墙", "前景修饰")
               if mirror and any(room.tiles.layers.get(name, {}).get("data", []))]
     recipe = "专用" if (STYLE_ROOT / "rooms" / (room.rid + ".json")).is_file() else "按幕"
-    return dict(room=room.rid, scene=mode, profile=profile["name"], signature=profile["signature"],
+    return dict(room=room.rid, scene=mode, scenery=scenery, profile=profile["name"], signature=profile["signature"],
                 lighting=profile["light"], examples=profile["examples"], materials=dict(materials),
                 recipe="双界专属" if mirror else recipe, hidden_layers=hidden,
                 mirror=mirror, placement=placement, issues=issues)

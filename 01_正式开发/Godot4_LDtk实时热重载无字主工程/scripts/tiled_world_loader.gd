@@ -389,13 +389,25 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 		for ref in cached.sets:
 			if not ref.path.ends_with(".scenery.tsj"): continue
 			var atlas: Dictionary = asset_cache[ref.path].doc
+			var key: String = ref.path.get_file().trim_suffix(".scenery.tsj")
+			if assets.has(key): return {}
+			var folder := _world_dir.path_join(str(ref.path)).get_base_dir().simplify_path()
+			if not atlas.has("image"):
+				var parts := {}
+				if not atlas.get("tiles") is Array: return {}
+				for tile in atlas.tiles:
+					if not tile is Dictionary or not integer(tile.get("id")) or tile.id < 0: return {}
+					if not relative_file(tile.get("image")) or tile.image != tile.image.get_file() or not tile.image.ends_with(".png"): return {}
+					if not integer(tile.get("imagewidth")) or not integer(tile.get("imageheight")): return {}
+					var gid := int(ref.first + tile.id)
+					if parts.has(gid): return {}
+					parts[gid] = tile
+				assets[key] = {"parts":parts, "folder":folder, "first":ref.first}
+				continue
 			if not integer(atlas.get("columns")) or atlas.columns <= 0 or not integer(atlas.get("tilecount")) or atlas.tilecount <= 0:
 				return {}
 			if not relative_file(atlas.get("image")) or atlas.image != atlas.image.get_file(): return {}
-			var key: String = ref.path.get_file().trim_suffix(".scenery.tsj")
-			if assets.has(key): return {}
-			assets[key] = {"atlas":atlas, "first":ref.first,
-				"image":_world_dir.path_join(ref.path).get_base_dir().path_join(atlas.image).simplify_path()}
+			assets[key] = {"atlas":atlas, "first":ref.first, "image":folder.path_join(atlas.image)}
 		room.scenery = {"layers":map.layers, "width":map.width, "assets":assets,
 			"sounds":_world_dir.path_join("../tilesets/胃潮/sounds").simplify_path()}
 	var found := {}
@@ -403,7 +415,21 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 		if not src is Dictionary:
 			return {}
 		if src.get("class") == "Scenery":
-			if not room.scenery.assets.has(src.get("name")) or src.get("width") != map.width or src.get("height") != map.height:
+			var art: Dictionary = room.scenery.assets.get(src.get("name"), {})
+			if art.has("parts"):
+				if src.get("type") != "objectgroup" or not src.get("objects") is Array or src.get("draworder") != "index":
+					return {}
+				for obj in src.objects:
+					if not obj is Dictionary or not integer(obj.get("gid")) or not integer(obj.get("x")) or not integer(obj.get("y")): return {}
+					var part: Dictionary = art.parts.get(int(obj.gid), {})
+					if part.is_empty() or obj.get("width") != part.imagewidth or obj.get("height") != part.imageheight or obj.get("rotation",0) != 0: return {}
+					if not part.get("animation",[]) is Array: return {}
+					for frame in part.get("animation",[]):
+						if not frame is Dictionary or not integer(frame.get("tileid")) or not integer(frame.get("duration")) or frame.duration < 1: return {}
+						var pose: Dictionary = art.parts.get(int(art.first + frame.tileid), {})
+						if pose.is_empty() or pose.imagewidth != part.imagewidth or pose.imageheight != part.imageheight: return {}
+				continue
+			if art.is_empty() or src.get("width") != map.width or src.get("height") != map.height:
 				return {}
 			if not src.get("data") is Array or src.data.size() != int(map.width*map.height): return {}
 			continue

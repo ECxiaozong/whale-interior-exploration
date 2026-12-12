@@ -1,0 +1,214 @@
+{
+  "type": "tileset",
+  "name": "支气管05",
+  "version": "1.10",
+  "columns": 0,
+  "grid": {
+    "orientation": "orthogonal",
+    "width": 1,
+    "height": 1
+  },
+  "objectalignment": "bottomleft",
+  "tilewidth": 132,
+  "tileheight": 98,
+  "tilecount": 8,
+  "margin": 0,
+  "spacing": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "airway_左气拱.png",
+      "imagewidth": 132,
+      "imageheight": 98,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.24
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "image": "airway_右气拱.png",
+      "imagewidth": 132,
+      "imageheight": 98,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.24
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "image": "airway_纤泡0.png",
+      "imagewidth": 21,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        },
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 11
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 17
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 2
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 2,
+          "duration": 800
+        },
+        {
+          "tileid": 3,
+          "duration": 800
+        },
+        {
+          "tileid": 4,
+          "duration": 800
+        },
+        {
+          "tileid": 5,
+          "duration": 800
+        },
+        {
+          "tileid": 4,
+          "duration": 800
+        },
+        {
+          "tileid": 3,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "image": "airway_纤泡1.png",
+      "imagewidth": 21,
+      "imageheight": 29,
+      "properties": []
+    },
+    {
+      "id": 4,
+      "image": "airway_纤泡2.png",
+      "imagewidth": 21,
+      "imageheight": 29,
+      "properties": []
+    },
+    {
+      "id": 5,
+      "image": "airway_纤泡3.png",
+      "imagewidth": 21,
+      "imageheight": 29,
+      "properties": []
+    },
+    {
+      "id": 6,
+      "image": "airway_纤泡0.png",
+      "imagewidth": 21,
+      "imageheight": 29,
+      "properties": [
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.18
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        },
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 11
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 17
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 3
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 6,
+          "duration": 800
+        },
+        {
+          "tileid": 3,
+          "duration": 800
+        },
+        {
+          "tileid": 4,
+          "duration": 800
+        },
+        {
+          "tileid": 5,
+          "duration": 800
+        },
+        {
+          "tileid": 4,
+          "duration": 800
+        },
+        {
+          "tileid": 3,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "image": "airway_须芽.png",
+      "imagewidth": 49,
+      "imageheight": 24,
+      "properties": [
+        {
+          "name": "depth",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 1.26
+        }
+      ]
+    }
+  ]
+}
