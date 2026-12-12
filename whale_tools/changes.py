@@ -46,7 +46,7 @@ def tiles(view):
         for i, gid in enumerate(layer["data"]):
             if gid:
                 body = view.tiles.grid[name][i] if name in (WALL, FLOW) else None
-                result[name, i % view.tiles.w, i // view.tiles.w] = (body, gid)
+                result[name, i % view.tiles.w, i // view.tiles.w] = (body, gid, name == WALL and view.tiles.can_drop(i))
     return result
 
 
@@ -107,10 +107,11 @@ def read_pair(room):
                   static_routes=compare_routes(before, room, old_design, design),
                   objects=changed(objects(before), objects(room)), cells=[])
     for (name, x, y), pair in changed(tiles(before), tiles(room)).items():
-        old_kind, old_gid = pair["before"] or (0, 0)
-        kind, gid = pair["after"] or (0, 0)
+        old_kind, old_gid, old_drop = pair["before"] or (0, 0, False)
+        kind, gid, drop = pair["after"] or (0, 0, False)
         report["cells"].append(dict(layer=name, x=x, y=y, before=old_gid, after=gid,
-                                    physics=name in (WALL, FLOW) and old_kind != kind,
+                                    physics=name in (WALL, FLOW) and (old_kind != kind or old_drop != drop),
+                                    old_drop=old_drop, drop=drop,
                                     old_kind=old_kind, kind=kind))
     return before, report, old_maps, maps
 

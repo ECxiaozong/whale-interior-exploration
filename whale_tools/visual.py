@@ -51,6 +51,8 @@ def plot(board, title, legend, dest, layers):
                     inset = 3 if key else scale//2-2
                     d.rounded_rectangle((left+inset,top+inset,left+scale-inset-2,top+scale-inset-2),
                                         3, fill=COLORS[key or "unknown"])
+            if kind == 5 and board.room.tiles.can_drop(y*board.w+x):
+                d.line([(left+3,top+1),(left+scale//2,top+7),(left+scale-4,top+1)], "#62ffff", 3)
     for item in board.objects:
         if item["kind"] == "ExitDoor":
             b = item["body_px"]
@@ -143,6 +145,8 @@ def draw_diff(before, room, delta, dest):
             fluid = view.tiles.grid[FLOW][i]
             color = {1:"#285498",2:"#a23855",6:"#367a96"}.get(fluid, palette[k])
             d.rectangle((x,y,x+s-2,y+s-2),fill=color)
+            if view.tiles.can_drop(i):
+                d.line([(x+1,y+1),(x+s//2,y+s//2),(x+s-2,y+1)], "#62ffff", 2)
             if fluid in (3,4,5):
                 d.text((x+3,y+2), "^<>"[fluid-3], font=font(12),fill="#6dc1df")
         for c in delta["cells"]:

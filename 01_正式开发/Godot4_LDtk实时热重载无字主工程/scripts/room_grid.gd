@@ -633,6 +633,7 @@ func configure(layer: Dictionary) -> void:
 	add_child(tiles)
 	var width := int(layer.__cWid)
 	var grid := PackedInt32Array(layer.intGridCsv)
+	var drops: PackedByteArray = layer.get("dropCsv", PackedByteArray())
 	var arch_csv := PackedInt32Array(layer.get("archCsv", []))
 	var flip_csv := PackedInt32Array(layer.get("flipCsv", []))
 	if ground:
@@ -690,6 +691,8 @@ func configure(layer: Dictionary) -> void:
 		var h := 1
 		if not (ground and kind == 2):
 			while x+w < width and grid[i+w] == kind:
+				if not drops.is_empty() and drops[i+w] != drops[i]:
+					break
 				w += 1
 			while not (ground and kind in [5, 8]) and i+(h*width)+w <= grid.size():
 				var matches := true
@@ -743,6 +746,14 @@ func configure(layer: Dictionary) -> void:
 					plank.region_rect = Rect2(Vector2.ZERO, rect.size)
 				plank.z_index = 1
 				body.add_child(plank)
+				# LDtk 和动态机关沿用原行为。Tiled 静态平台须显式标出可下穿段。
+				if not drops.is_empty():
+					var leaf := drops[i] != 0
+					body.set_meta("allow_drop", leaf)
+					plank.visible = not leaf
+					var fx := preload("res://scripts/platform_fx.gd").new()
+					fx.setup(w, leaf, kind == 8, get_parent().get("player"))
+					body.add_child(fx)
 			elif kind == 7 and aero_tier == 0 and custom_wall_sheet_path.is_empty():
 				var glaze := Sprite2D.new()
 				glaze.name = "SmoothGlaze"

@@ -117,15 +117,6 @@ func flake(p: Vector2) -> void:
 
 # Mirror the dry one-way contact requirement for the preview cue only.
 # The player remains responsible for input and collision exceptions.
-func can_hint_drop() -> bool:
-	if not is_instance_valid(hero) or not hero.is_on_floor() or hero.inflated:
-		return false
-	if hero.get_slide_collision_count()==0: return false
-	for i in hero.get_slide_collision_count():
-		var body = hero.get_slide_collision(i).get_collider()
-		if body==null or not body.is_in_group("one_way"): return false
-	return true
-
 func landing() -> void:
 	if not is_instance_valid(hero): return
 	var ground: bool = hero.is_on_floor()
@@ -167,7 +158,7 @@ func _physics_process(delta: float) -> void:
 				spawn(cue.p+Vector2(0,6),Vector2(rng.randf_range(-1,1),4),"drop",1.5,Color("e1fb66"),315)
 		elif cue.type == "Flake":
 			if fposmod(clock-cycle.peak-cue.lag,period)<delta: flake(cue.p)
-	on_slats = can_hint_drop()
+	on_slats = is_instance_valid(hero) and not hero.drop_supports().is_empty()
 	landing()
 	for k in range(particles.size()-1,-1,-1):
 		var a: Dictionary = particles[k]
@@ -197,15 +188,6 @@ func px(p:Vector2,w:int,h:int,c:Color) -> void:
 
 func _draw() -> void:
 	if not enabled:return
-	if on_slats and is_instance_valid(hero):
-		# Light runs down through the slats. Holding down makes the cue steady.
-		var held := Input.is_action_pressed(&"wr_down")
-		var t := fposmod(clock, .85) / .85
-		var pos: Vector2 = hero.position.round() + Vector2(0, 7 if held else 5+roundi(t*5))
-		var glint := Color("fff3b0") if held else Color(1.0, .79, .42, 1.0-t*t)
-		for i in 4:
-			px(pos+Vector2(i-3,i),1,2,glint)
-			px(pos+Vector2(3-i,i),1,2,glint)
 	for e in cues:
 		if e.type!="Drip":continue
 		var t: float = e.get("t",0.0)

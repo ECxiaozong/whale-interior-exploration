@@ -134,11 +134,16 @@ static func material_ids(doc: Dictionary) -> Dictionary:
 	if doc.is_empty() or not doc.get("tiles", []) is Array:
 		return {}
 	# A visual-only TSJ is valid and contributes two empty material maps.
-	var kinds := {"Terrain": {}, "Fluids": {}, "Arch": {}}
+	var kinds := {"Terrain": {}, "Fluids": {}, "Arch": {}, "Drop": {}}
 	for tile in doc.get("tiles", []):
 		if not tile is Dictionary or not integer(tile.get("id")) or tile.id < 0:
 			return {}
 		var props := properties(tile.get("properties"))
+		if props.has("drop_through"):
+			if not props.drop_through is bool or props.get("terrain_kind") != 5:
+				return {}
+			if props.drop_through:
+				kinds.Drop[int(tile.id)] = true
 		if props.has("arch_tile"):
 			if not integer(props["arch_tile"]) or props["arch_tile"] < 0 or props["arch_tile"] >= 800:
 				return {}
@@ -395,6 +400,7 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 			var gid_table: Dictionary = gids["Arch"] if is_arch_layer else (gids["Terrain"] if name_ == "FakeWall" else gids[name_])
 			var arch_table: Dictionary = gids["Arch"]
 			var csv := []
+			var drop_csv := PackedByteArray()
 			var arch_csv := []
 			var flip_csv := []
 			var has_arch := false
@@ -406,12 +412,16 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 				if not gid_table.has(gid):
 					return {}
 				csv.append(gid_table[gid])
+				if name_ == "Terrain":
+					drop_csv.append(int(gids.Drop.has(gid)))
 				var a_val: int = int(arch_table.get(gid, 0))
 				if a_val > 0:
 					has_arch = true
 				arch_csv.append(a_val)
 				flip_csv.append((raw_i >> 29) & 7)
 			layer.intGridCsv = csv
+			if name_ == "Terrain":
+				layer.dropCsv = drop_csv
 			if is_arch_layer or has_arch:
 				layer.archCsv = arch_csv
 				layer.flipCsv = flip_csv
@@ -432,7 +442,7 @@ func assemble_rooms(doc: Dictionary, files: Dictionary, previous_files := {}, pr
 		if reuse:
 			rooms[meta.id] = previous_rooms[meta.id]
 			continue
-		var gids := {"Terrain": {0: 0}, "Fluids": {0: 0}, "Arch": {0: 0}}
+		var gids := {"Terrain": {0: 0}, "Fluids": {0: 0}, "Arch": {0: 0}, "Drop": {}}
 		for ref in cached.sets:
 			var asset: Dictionary = asset_cache[ref.path]
 			if not asset.has("kinds"):

@@ -129,6 +129,7 @@ var _shot_buffer := 0.0
 var _buffered_aim := Vector2.ZERO
 var _peak_fall_vy := 0.0
 var _prev_walk_x := 0
+var learned_membrane := false
 var _drop_through_left := 0.0
 var _drop_platforms: Array[PhysicsBody2D] = []
 var _nearby_orange: Area2D
@@ -1459,24 +1460,32 @@ func _clear_drop_exceptions() -> void:
 	_drop_platforms.clear()
 	_drop_through_left = 0.0
 
-func _try_start_drop_through() -> bool:
-	if not is_on_floor() or _surface_dir != Vector2.ZERO:
-		return false
+func drop_supports() -> Array[PhysicsBody2D]:
 	var platforms: Array[PhysicsBody2D] = []
+	if not is_on_floor() or _surface_dir != Vector2.ZERO or inflated or _water_at_feet() != null:
+		return platforms
 	for i in get_slide_collision_count():
 		var col := get_slide_collision(i)
 		if col.get_normal().dot(up_direction) <= 0.7:
 			continue
 		var body := col.get_collider() as PhysicsBody2D
-		if body == null or not body.is_in_group("one_way"):
-			return false
+		# 贴着实墙或刚性台边时不能只忽略一半支撑。
+		if body == null or not body.is_in_group("one_way") or not body.get_meta("allow_drop", true):
+			return []
 		if not platforms.has(body):
 			platforms.append(body)
+	return platforms
+
+func _try_start_drop_through() -> bool:
+	var platforms := drop_supports()
 	if platforms.is_empty():
 		return false
 	for body in platforms:
 		add_collision_exception_with(body)
 		_drop_platforms.append(body)
+		if body.has_node("PlatformFX"):
+			learned_membrane = true
+			body.get_node("PlatformFX").dropped()
 	_drop_through_left = 0.16
 	global_position += -up_direction * 1.5
 	return true

@@ -38,6 +38,23 @@ class ReachTests(Fixture):
         r.carve(8, 12, 1, 1)
         self.assertTrue(reachable(r, "base", "6,15", "upper"))
 
+    def test_explicit_membrane(self):
+        r = self.make_room("A3_90")
+        r.paint("oneway", 2, 12, 28, 1)
+        r.add("Spawn", 6, 11, spawn_id="upper")
+        before = intent.revision(r)
+        r.stamp("vv", 6, 12)
+        r.paint("membrane", 8, 12, 1, 1)
+        self.assertNotEqual(before, intent.revision(r))
+        self.assertTrue(reachable(r, "base", "6,15", "upper"))
+        self.assertEqual([p["width"] for p in r.tiles.platforms()], [4, 3, 21])
+        r.dress()
+        self.assertEqual([p["material"] for p in r.tiles.platforms()], ["oneway", "membrane", "oneway"])
+        self.assertEqual(sum(t["source"].endswith("双向瓣膜.tsj") for t in r.data["tilesets"]), 1)
+        r.paint("oneway", 6, 12, 3, 1)
+        self.assertEqual(before, intent.revision(r))
+        self.assertFalse(reachable(r, "all", "6,15", "upper"))
+
     def test_ability_profiles(self):
         r = Room.create("A3_90")
         r.carve(8, 2, 3, 14)

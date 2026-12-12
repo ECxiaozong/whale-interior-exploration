@@ -5,7 +5,8 @@
   "required_abilities": [],
   "design_constraints": [
     "两条支路均可先完成",
-    "保留通往 A2_28 的回程阀"
+    "保留通往 A2_28 的回程阀",
+    "从上廊中偏左的瓣膜下穿，再穿下廊瓣膜进入 A3_06。左下风核回程阀不能反穿。冠顶拉杆下方可下穿回上廊。"
   ],
   "expected_route": [
     "任选风路或潮路",
@@ -20,5 +21,5 @@
   "playtests": [
     "test_act3_macro_loops.gd"
   ],
-  "revision": "992920a609a84f7c6ae37b3c98152e82d2ff20f438912819be45e0e827e6c6ae"
+  "revision": "b3b2e7b5dc13aef71517a2a151131139bc8555772c488f5bad0ae80f2f7cdd49"
 }

@@ -114,6 +114,10 @@ def revision(room):
             if k not in ("bgm_track", "shader_id", "design_exemptions")}
     objects = [o for o in room.entities() if o["kind"] not in ("DecorProp", "DesignNote")]
     payload = [meta, room.tiles.w, room.tiles.h, room.tiles.grid[WALL], room.tiles.grid[FLOW], objects]
+    if room.tiles.drop_gids:
+        drops = [i for i in range(room.tiles.w * room.tiles.h) if room.tiles.can_drop(i)]
+        if drops:
+            payload.append(drops)
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 

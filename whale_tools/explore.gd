@@ -64,6 +64,8 @@ func controls(goal: Vector2, strategy: int, tick: int, skills: Array) -> Array:
 			return ["left" if right else "right"] if strategy >= 16 else []
 		tick -= wait
 	if style == 0:
+		if delta.y > 16 and not hero.drop_supports().is_empty():
+			return ["down", "jump"]
 		return keys
 	if style == 1 and "puffer" in skills:
 		if not hero.inflated:

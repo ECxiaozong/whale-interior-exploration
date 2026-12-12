@@ -482,6 +482,9 @@ def check_tiled_world(path, required_rooms=()):
                 for tile in tiles:
                     require(type(tile["id"]) is int and tile["id"] >= 0, f"{source}: tile id")
                     props = tiled_properties(tile)
+                    if "drop_through" in props:
+                        require(type(props["drop_through"]) is bool and props.get("terrain_kind") == 5,
+                                f"{source}: drop_through 仅用于上沿骨台且须为布尔值")
                     if "arch_tile" in props:
                         require(type(props["arch_tile"]) is int and 0 <= props["arch_tile"] < 800, f"{source}: arch_tile")
                         kinds["Arch"].add(tile["id"])

@@ -511,7 +511,9 @@ func _update_camera_pan(dt: float) -> void:
 	if not camera_pan_pinned and not _pan_rmb_drag:
 		var still_ground: bool = player.is_on_floor() and absf(player.velocity.x) < 8.0 and not player._hat
 		if not _pan_peeking:
-			if still_ground and (held_w or held_s) and not held_a and not held_d:
+			# 键帽示范会按住 S 超过移镜阈值。站在可下穿面时，给跳跃留出完整输入时间。
+			var ready_to_drop: bool = still_ground and held_s and not player.drop_supports().is_empty()
+			if still_ground and (held_w or held_s) and not held_a and not held_d and not ready_to_drop:
 				_pan_peek_hold += dt
 				if _pan_peek_hold >= 0.32:
 					_pan_peeking = true
