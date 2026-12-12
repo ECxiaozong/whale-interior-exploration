@@ -730,6 +730,7 @@ func _respawn(force_altar := false) -> void:
 		return
 	temp_collected.clear()
 	temp_unlocked_channels.clear()
+	_reset_counterweights_at_checkpoint(false)
 	broken_rocks = saved_broken_rocks.duplicate(true)
 	hud.orange_lit = not saved_collected.is_empty() or not saved_special_oranges.is_empty()
 	enter(checkpoint_room, "", false, Vector2.ZERO, Vector2.ZERO, true)
@@ -893,11 +894,56 @@ func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary,
 		"broken_rocks": _cell_lists(broken_rocks),
 		"altar_rooms": altars, "crt_index": crt_index})
 
+func _reset_counterweights_at_checkpoint(refresh_current := true) -> bool:
+	for room_id in room_puzzles.keys():
+		var state: Dictionary = room_puzzles[room_id]
+		for eid in state.keys():
+			if state[eid] is Dictionary and state[eid].get("kind", "") == "CounterweightAnchor":
+				state.erase(eid)
+	var current_rocks_restored := false
+	for room_id in rooms.keys():
+		var level: Dictionary = rooms[room_id]
+		var cells: Array[Vector2i] = []
+		for layer in level.get("layerInstances", []):
+			if layer.get("__identifier", "") != "Entities":
+				continue
+			for ent in layer.get("entityInstances", []):
+				if ent.get("__identifier", "") != "CounterweightAnchor":
+					continue
+				var f: Dictionary = Room.Loader.fields(ent.get("fieldInstances"))
+				var w := float(ent.get("width", 16))
+				var h := float(ent.get("height", 21))
+				var px: Array = ent.get("px", [0, 0])
+				var pivot: Array = ent.get("__pivot", [0.5, 0.5])
+				var cx := float(px[0]) + (0.5 - float(pivot[0])) * w
+				var cy := float(px[1]) + (0.5 - float(pivot[1])) * h
+				var max_travel := float(f.get("max_travel_px", 128.0))
+				var c0 := int(floor((cx - w * 0.5 + 1.0) / 16.0))
+				var c1 := int(floor((cx + w * 0.5 - 1.0) / 16.0))
+				var r0 := int(floor((cy + h * 0.5) / 16.0))
+				var r1 := int(floor((cy + h * 0.5 + max_travel + 16.0) / 16.0))
+				for ry in range(r0, r1 + 1):
+					for rx in range(c0, c1 + 1):
+						cells.append(Vector2i(rx, ry))
+		if cells.is_empty():
+			continue
+		for bucket in [broken_rocks, saved_broken_rocks]:
+			if bucket.has(room_id):
+				for cell in cells:
+					if bucket[room_id].erase(cell) and room_id == current and bucket == broken_rocks:
+						current_rocks_restored = true
+	if refresh_current and is_instance_valid(room) and room.counterweight_rig != null:
+		room.counterweight_rig.reset_all()
+		if current_rocks_restored:
+			enter(current, entry, true)
+	return current_rocks_restored
+
 func _altar(area: Area2D) -> void:
 	var f: Dictionary = area.get_meta("fields")
 	var ability := str(f.ability).to_lower()
 	var oranges := collected
 	var unlocked := saved_unlocked_channels.merged(temp_unlocked_channels)
+	var restored_current_cw := _reset_counterweights_at_checkpoint(false)
 	if save_enabled and not _write_checkpoint(player.altar_spawn, oranges, unlocked, ability):
 		player.altar_spawn = checkpoint_spawn
 		return
@@ -926,6 +972,10 @@ func _altar(area: Area2D) -> void:
 		shake_camera(2.2, 0.16)
 	area.set_meta("attuned_act",int(f.act))
 	minimap.mark_altar(current)
+	if is_instance_valid(room) and room.counterweight_rig != null:
+		room.counterweight_rig.reset_all()
+		if restored_current_cw:
+			enter(current, entry, true)
 
 func _sync_special_health_limit(refill := false) -> void:
 	var bonus_hearts := int(saved_special_oranges.size() / SPECIAL_ORANGES_PER_HEART)

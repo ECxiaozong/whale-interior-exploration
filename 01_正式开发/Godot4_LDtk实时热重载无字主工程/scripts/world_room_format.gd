@@ -20,7 +20,8 @@ const FIELDS := {
 	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"], # 可选 lever_mode 见下方校验
 	"RollingUrchin":[], "Act5Downwind":[], "Act5WindUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[],
 	"KeyChest":["channel"], "KeyDoor":["channel"], "AeroBubble":[],
-	"GlassWall":[], "PelicanBoss":[], "ShrimpDropPlatform":["channel","drop_px"], "GlowSwarm":[]
+	"GlassWall":[], "PelicanBoss":[], "ShrimpDropPlatform":["channel","drop_px"], "GlowSwarm":[],
+	"CounterweightAnchor":["channel"], "CounterweightTray":["channel"]
 }
 
 const MIRROR_BRIDGE_MOVEMENT := {"move_dx": 0.0, "move_dy": 0.0, "move_speed": 40.0}
@@ -175,6 +176,16 @@ static func valid_entity(e: Dictionary) -> bool:
 			return false
 	if e.__identifier == "ShrimpDropPlatform":
 		if not positive_dimension(f.drop_px) or float(f.drop_px) > 384.0 or str(f.channel).strip_edges().is_empty():
+			return false
+	if e.__identifier == "CounterweightAnchor":
+		var travel: Variant = f.get("max_travel_px", 128.0)
+		var pulley_y: Variant = f.get("pulley_y", 0.0)
+		if str(f.channel).strip_edges().is_empty() or not positive_dimension(travel) or float(travel) > 512.0:
+			return false
+		if not finite_number(pulley_y) or float(pulley_y) < 0.0:
+			return false
+	if e.__identifier == "CounterweightTray":
+		if str(f.channel).strip_edges().is_empty() or not f.get("guard_rails", true) is bool:
 			return false
 	if e.__identifier == "MirrorBridge":
 		for key in MIRROR_BRIDGE_MOVEMENT:

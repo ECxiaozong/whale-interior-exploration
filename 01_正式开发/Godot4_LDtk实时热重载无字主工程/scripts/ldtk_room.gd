@@ -18,6 +18,7 @@ const BiolumArt := preload("res://scripts/biolum_art.gd")
 const CamPuzzle := preload("res://scripts/camera_puzzle_fx.gd")
 const TogglePuzzle := preload("res://scripts/toggle_block_fx.gd")
 const ShrimpDrop := preload("res://scripts/shrimp_drop_platform.gd")
+const CounterweightPulley := preload("res://scripts/counterweight_pulley_fx.gd")
 const Act1Eco := preload("res://scripts/act1_ecology_fx.gd")
 const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
@@ -52,7 +53,7 @@ const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Ve
 const SHAFT_ENTRY_GRACE := 0.18
 const PROP_KIND := {"Crate":"bone_crate","Plate":"bone_platform",
 	"Salt":"salt","AcidRaft":"bone_platform","Orange":"orange","Altar":"altar_white","Spike":"fishbone",
-	"LoosePlug":"spring_plug","HeavyAnchor":"rust_anchor","MirrorBridge":"bone_platform","PurpleCandle":"candle","HoldoutGate":"altar_blood"}
+	"LoosePlug":"spring_plug","HeavyAnchor":"rust_anchor","CounterweightAnchor":"rust_anchor","MirrorBridge":"bone_platform","PurpleCandle":"candle","HoldoutGate":"altar_blood"}
 const SPIRITS := {
 	"shrimp":preload("res://assets/npc/spirits_and_skeletons/shrimp_spirit.tres"),
 	"puffer":preload("res://assets/npc/spirits_and_skeletons/puffer_spirit.tres"),
@@ -66,6 +67,7 @@ const GLOW_COLORS := {
 	"Plate": Color(0.30, 0.68, 0.57, 0.14),
 	"Salt": Color(1.0, 0.91, 0.74, 0.16),
 	"HeavyAnchor": Color(0.98, 0.76, 0.56, 0.16),
+	"CounterweightAnchor": Color(0.98, 0.76, 0.56, 0.16),
 }
 const CANDLE_RADIUS_TILES := 1.6
 const UNLIT_CANDLE_SCALE := 0.48
@@ -77,6 +79,7 @@ const FLASH_PEAK_ENERGY := 2.65
 const ACTIVE_PLATE := Color(0.40, 0.98, 0.77, 0.42)
 
 var precise_wall_texture: Texture2D
+var counterweight_rig: CounterweightPulley
 var brain_mirror: BrainMirror
 var visibility_mask: ColorRect
 var dark_canvas: CanvasModulate
@@ -386,6 +389,11 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			cavern_decor.visible = false
 		atmosphere = Atmosphere.new()
 		atmosphere.setup(self, player, int(settings.act), bool(settings.dark_room), Vector2(float(data.pxWid), float(data.pxHei)))
+	if by_kind.has("CounterweightAnchor") or by_kind.has("CounterweightTray"):
+		counterweight_rig = CounterweightPulley.new()
+		counterweight_rig.name = "CounterweightPulleyRig"
+		add_child(counterweight_rig)
+		counterweight_rig.setup(by_kind.get("CounterweightAnchor", []), by_kind.get("CounterweightTray", []), player, float(data.pxHei))
 	if dark_canvas != null and not is_aero():
 		dark_occluders = DarkOccluderFX.new()
 		dark_occluders.setup(grid)
@@ -464,6 +472,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node.sync_to_physics = false
 		"ShrimpDropPlatform":
 			node = ShrimpDrop.new()
+		"CounterweightAnchor":
+			node = CounterweightPulley.AnchorNode.new()
+		"CounterweightTray":
+			node = CounterweightPulley.TrayNode.new()
 		"AcidRaft":
 			node = AnimatableBody2D.new()
 			size.x = maxf(32,size.x)
@@ -597,7 +609,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	if not by_kind.has(kind):
 		by_kind[kind] = []
 	by_kind[kind].append(node)
-	if node is CollisionObject2D and kind not in ["RollingUrchin", "KeyDoor", "EchoMimic", "ShrimpDropPlatform"]:
+	if node is CollisionObject2D and kind not in ["RollingUrchin", "KeyDoor", "EchoMimic", "ShrimpDropPlatform", "CounterweightAnchor", "CounterweightTray"]:
 		var col_size := size
 		var col_offset := Vector2.ZERO
 		if kind in ["Crate", "Salt"]:
@@ -631,6 +643,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		(node as Act5Downwind).configure(size)
 	if kind == "ShrimpDropPlatform":
 		(node as ShrimpDrop).configure(size, float(f.drop_px))
+	if kind == "CounterweightAnchor":
+		(node as CounterweightPulley.AnchorNode).configure(str(f.channel), size, float(f.get("max_travel_px", 128.0)), float(f.get("pulley_y", 0.0)))
+	if kind == "CounterweightTray":
+		(node as CounterweightPulley.TrayNode).configure(str(f.channel), size, bool(f.get("guard_rails", true)))
 	if PROP_KIND.has(kind):
 		prop(node,PROP_KIND[kind],str(f.get("direction","")).to_lower() if kind == "Spike" else "",size)
 	if kind == "Crate" and f.get("surface", "hard_rough") != "hard_rough":
@@ -885,6 +901,10 @@ func snapshot_puzzle(leaving := false) -> Dictionary:
 		if node.has_released():
 			state[node.get_meta("iid")] = {"kind": "ShrimpDropPlatform", "origin": node.get_meta("origin"),
 				"size": node.get_meta("size"), "fields": node.get_meta("fields")}
+	for node: CounterweightPulley.AnchorNode in by_kind.get("CounterweightAnchor", []):
+		if node.travel > 0.05:
+			state[node.get_meta("iid")] = {"kind": "CounterweightAnchor", "origin": node.get_meta("origin"),
+				"size": node.get_meta("size"), "fields": node.get_meta("fields"), "travel": node.travel}
 	if not toggle_phases.is_empty():
 		state["__toggle_phases"] = toggle_phases.duplicate()
 	return state
@@ -912,6 +932,10 @@ func restore_puzzle(state: Dictionary) -> void:
 			if node.get_meta("origin") == record.origin and node.get_meta("size") == record.size \
 					and node.get_meta("fields") == record.fields:
 				(node as ShrimpDrop).restore_released()
+		elif record.kind == "CounterweightAnchor":
+			if counterweight_rig != null and node.get_meta("origin") == record.origin \
+					and node.get_meta("size") == record.size and node.get_meta("fields") == record.fields:
+				counterweight_rig.set_anchor_travel(node as CounterweightPulley.AnchorNode, float(record.get("travel", 0.0)))
 		elif record.kind in ["Crate", "Salt"]:
 			if node.get_meta("origin") != record.origin:
 				continue
@@ -1887,6 +1911,14 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 				if box.collision_layer != 0 and area.intersects(_box_bounds(box)):
 					pressed = true
 					break
+			if not pressed:
+				for cw in by_kind.get("CounterweightAnchor", []):
+					if is_instance_valid(cw) and cw.collision_layer != 0:
+						var cw_size: Vector2 = (cw as CounterweightPulley.AnchorNode).anchor_size
+						var cw_rect := Rect2(cw.position - cw_size * 0.5, cw_size + Vector2(0.0, 2.0))
+						if area.intersects(cw_rect):
+							pressed = true
+							break
 		if not pressed and not crate_only:
 			var pr := Rect2(plate.global_position - Vector2(8, 8), Vector2(16, 16))
 			for ur in by_kind.get("RollingUrchin", []):
