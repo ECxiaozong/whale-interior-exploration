@@ -24,11 +24,22 @@ func jump_with(code: Key) -> void:
 	key_event(code, false)
 	await ticks(60)
 
+func check_lighting(can_drop: bool) -> void:
+	var count := 0
+	for body in game.room.grid.get_children():
+		var fx = body.get_node_or_null("PlatformFX")
+		if fx == null or fx.leaf != can_drop: continue
+		count += 1
+		check(fx.material == null, "骨托与瓣膜应随房间光照，不自发光")
+		check(not fx.hint, "远处的平台不应显示教学按键")
+	check(count > 0, "房间应包含待验收的平台")
+
 func south_well() -> void:
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60
 	game.enter("A1_05", "from_west")
 	await ticks(45)
+	check_lighting(false)
 	await walk(13.5, 0, 24)
 	# ANTI_CHEESE: 空手从西入口不能借骨台绕过脆岩和东闸，直达第二幕。
 	check(hero.is_on_floor() and not hero.shrimp_unlocked and hero.position.y < 209, "南井上沿")
@@ -57,8 +68,11 @@ func gallery() -> void:
 	await ticks(45)
 	game.enter("A3_13", "from_A2_28")
 	await ticks(45)
-	await walk(17.5, 0, 45, 600)
+	check_lighting(true)
+	await walk(17.5, 0, 6, 600)
 	var leaf = support_fx()
+	if not check(leaf != null and not leaf.hint, "刚踏上瓣膜不能立刻弹出按键"): return
+	await ticks(39)
 	if not check(leaf != null and leaf.hint, "总厅上廊停步后出现键帽"):
 		return
 	key_event(KEY_DOWN, true)
