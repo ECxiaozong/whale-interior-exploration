@@ -27,9 +27,6 @@ class Lever extends Toggle.ToggleSwitchNode:
 	func tick_switch(dt: float, player: Node2D, _boxes: Array) -> void:
 		_pulse = maxf(0.0, _pulse - dt * 4.2)
 		_hint_phase += dt * 5.0
-		var pressed := Input.is_physical_key_pressed(KEY_E)
-		var just_pressed := pressed and not _key_was_down
-		_key_was_down = pressed
 		if get_meta("fields", {}).get("step_control", false):
 			var standing: bool = player.is_on_floor() and can_interact(player)
 			if standing and not _in_range:
@@ -38,8 +35,6 @@ class Lever extends Toggle.ToggleSwitchNode:
 			queue_redraw()
 			_sync_light()
 			return
-		if just_pressed:
-			interact_now(player)
 		var ready: bool = can_interact(player) and player.interaction_target() == self
 		if ready or ready != _in_range:
 			_in_range = ready

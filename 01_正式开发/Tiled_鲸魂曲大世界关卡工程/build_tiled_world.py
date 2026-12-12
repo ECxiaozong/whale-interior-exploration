@@ -41,6 +41,7 @@ OBJECT_LABELS = NAMES | dict(
     Act3FogBreath="肺息黑雾", Act3PufferShrine="河豚授能演出", Act3LungFan="肺腔生物风扇",
     Act3WindJelly="风道机关水母", Act3SlowGate="缓归移动机关", Act3Seesaw="肺腔跷跷板",
     Act3MirrorV14="错位倒影控制器", Act3JellyBoss="电母首领", GlowSwarm="荧光飞虫群",
+    CounterweightAnchor="配重锚", CounterweightTray="配重托盘",
 )
 OBJECT_NAME_ALIASES = {"设计便签":"DesignNote","备注占位":"DesignNote","宝箱":"KeyChest","钥匙门":"KeyDoor",
                        "鲸脑翻面拉杆":"ToggleSwitch"}
@@ -59,6 +60,7 @@ OBJECT_COLORS = {
     "Act3FogBreath":"#596d82", "Act3PufferShrine":"#7be0c4", "Act3LungFan":"#7fd4ff",
     "Act3WindJelly":"#e988fa", "Act3SlowGate":"#ff9f7f", "Act3Seesaw":"#d6b37c",
     "Act3MirrorV14":"#91c8ff", "Act3JellyBoss":"#ff7494", "GlowSwarm":"#e988fa",
+    "CounterweightAnchor":"#d9a65a", "CounterweightTray":"#83dca6",
 }
 IDS = tuple(f"R{i:02}" for i in range(1, 31)) + ("SEA",)
 ACT_DIRS = (

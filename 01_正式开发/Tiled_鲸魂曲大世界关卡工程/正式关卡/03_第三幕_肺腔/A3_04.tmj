@@ -2745,7 +2745,7 @@
     },
     {
       "firstgid": 1121,
-      "source": "../../../../../../Codex/2026-12-03/https-github-com-ecxiaozong-whale-interior/work/team-integration/01_正式开发/Tiled_鲸魂曲大世界关卡工程/tilesets/墙面2x2材质.tsj"
+      "source": "../../tilesets/墙面2x2材质.tsj"
     }
   ],
   "tilewidth": 16,

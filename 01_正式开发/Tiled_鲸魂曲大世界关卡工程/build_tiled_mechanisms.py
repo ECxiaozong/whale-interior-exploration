@@ -60,8 +60,7 @@ def variant_for(obj, fields, act, timed_targets=(), gate_targets=None):
         echo = fields.get("accepts_echo", obj.get("name") == "替身压板")
         linked = fields.get("show_link") and (gate_targets is None or plate_target(fields) in gate_targets)
         variant = ("linked_echo" if echo else "linked") if linked else ("echo" if echo else "plain")
-        if fields.get("high_visibility"):
-            variant += "_bright"
+        # high_visibility 只增强运行时光晕，沿用同一块压板缩略图。
     elif kind == "Gate":
         timed = fields.get("requires_plates", 0) > 0 and any(t in timed_targets for t in gate_keys(obj, fields))
         mode = fields.get("gate_mode", "沿用旧配置")
@@ -123,9 +122,8 @@ def decor_sprites():
 def sample_fields(kind, variant):
     fields = {"channel": "preview"}
     if kind == "Plate":
-        mode = variant.removesuffix("_bright")
-        fields.update(linked_gate=None, show_link=mode.startswith("linked"),
-                      accepts_echo=mode.endswith("echo"), high_visibility=variant.endswith("_bright"))
+        fields.update(linked_gate=None, show_link=variant.startswith("linked"),
+                      accepts_echo=variant.endswith("echo"))
     elif kind == "Crate":
         fields["surface"] = variant
     elif kind == "ToggleSwitch":

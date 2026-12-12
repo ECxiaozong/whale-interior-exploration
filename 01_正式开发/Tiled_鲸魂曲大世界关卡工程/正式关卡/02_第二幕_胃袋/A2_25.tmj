@@ -562,7 +562,7 @@
         }, 
         {
          "firstgid":1121,
-         "source":"..\/..\/..\/..\/..\/..\/Codex\/2026-12-03\/https-github-com-ecxiaozong-whale-interior\/work\/team-integration\/01_\u6b63\u5f0f\u5f00\u53d1\/Tiled_\u9cb8\u9b42\u66f2\u5927\u4e16\u754c\u5173\u5361\u5de5\u7a0b\/tilesets\/\u5899\u97622x2\u6750\u8d28.tsj"
+         "source":"../../tilesets/\u5899\u97622x2\u6750\u8d28.tsj"
         }],
  "tilewidth":16,
  "type":"map",

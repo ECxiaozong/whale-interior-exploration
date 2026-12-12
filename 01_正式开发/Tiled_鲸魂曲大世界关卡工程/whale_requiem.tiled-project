@@ -1665,6 +1665,50 @@
         "永久捷径门"
       ],
       "valuesAsFlags": false
+    },
+    {
+      "id": 119,
+      "name": "CounterweightAnchor",
+      "type": "class",
+      "color": "#d9a65a",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 120,
+      "name": "配重锚",
+      "type": "class",
+      "color": "#d9a65a",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 121,
+      "name": "CounterweightTray",
+      "type": "class",
+      "color": "#83dca6",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 122,
+      "name": "配重托盘",
+      "type": "class",
+      "color": "#83dca6",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
     }
   ]
 }

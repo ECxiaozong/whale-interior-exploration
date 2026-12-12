@@ -330,6 +330,15 @@
          "value":"follow"
         }, 
         {
+         "name":"id","type":"string","value":"A3_03"
+        },
+        {
+         "name":"mirror_y","type":"int","value":-1
+        },
+        {
+         "name":"shader_id","type":"int","value":3
+        },
+        {
          "name":"showcase_title",
          "type":"string",
          "value":"\u80ba\u606f\u9ed1\u96fe\u8ff7\u5bab"
@@ -382,7 +391,8 @@
         {
          "firstgid":721,
          "source":"..\/..\/tilesets\/\u9cb8\u8154\u5efa\u7b51\u4e0e\u4e2d\u666f.tsj"
-        }],
+        },
+        {"firstgid": 1121, "source": "../../tilesets/\u5899\u97622x2\u6750\u8d28.tsj"}],
  "tilewidth":16,
  "type":"map",
  "version":"1.11",
