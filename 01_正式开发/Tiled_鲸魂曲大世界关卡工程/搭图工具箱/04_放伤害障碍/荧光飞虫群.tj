@@ -1,0 +1,37 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "荧光飞虫群（领地追击）",
+    "type": "GlowSwarm",
+    "class": "GlowSwarm",
+    "x": 0,
+    "y": 0,
+    "width": 112,
+    "height": 64,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "swarm_count",
+        "type": "int",
+        "value": 14
+      },
+      {
+        "name": "chase_speed",
+        "type": "float",
+        "value": 78
+      },
+      {
+        "name": "stun_seconds",
+        "type": "float",
+        "value": 1
+      },
+      {
+        "name": "return_delay",
+        "type": "float",
+        "value": 0.5
+      }
+    ]
+  }
+}

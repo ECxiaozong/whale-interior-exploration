@@ -22,7 +22,7 @@ const ENTITY_CLASSES := {
 	"暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
 	"设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
 	"钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor",
-	"玻璃墙": "GlassWall", "鹈鹕首领": "PelicanBoss", "虾炮吊台": "ShrimpDropPlatform"
+	"玻璃墙": "GlassWall", "鹈鹕首领": "PelicanBoss", "虾炮吊台": "ShrimpDropPlatform", "荧光飞虫群": "GlowSwarm"
 }
 
 # Retain parsed documents across polls, but fingerprint every reachable file once per poll.
@@ -294,6 +294,8 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			})
 		if kind == "DarkPocket" and not props.has("reveal_strength"):
 			props["reveal_strength"] = 1.0
+		if kind == "GlowSwarm":
+			props.merge({"swarm_count": 14, "chase_speed": 78.0, "stun_seconds": 1.0, "return_delay": 0.5, "home_x": 0.0, "home_y": 0.0})
 		if kind == "EchoMimic" and not props.has("shy_occlusion"):
 			props["shy_occlusion"] = false
 		if kind == "Gate" and not props.has("requires_badge"):

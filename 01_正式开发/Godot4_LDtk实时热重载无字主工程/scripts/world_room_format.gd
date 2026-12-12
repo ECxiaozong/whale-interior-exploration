@@ -19,7 +19,7 @@ const FIELDS := {
 	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"], # 可选 lever_mode 见下方校验
 	"RollingUrchin":[], "Act5Downwind":[], "Act5WindUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[],
 	"KeyChest":["channel"], "KeyDoor":["channel"], "AeroBubble":[],
-	"GlassWall":[], "PelicanBoss":[], "ShrimpDropPlatform":["channel","drop_px"]
+	"GlassWall":[], "PelicanBoss":[], "ShrimpDropPlatform":["channel","drop_px"], "GlowSwarm":[]
 }
 
 const MIRROR_BRIDGE_MOVEMENT := {"move_dx": 0.0, "move_dy": 0.0, "move_speed": 40.0}
@@ -205,6 +205,16 @@ static func valid_entity(e: Dictionary) -> bool:
 	if e.__identifier == "DarkPocket":
 		var strength: Variant = f.get("reveal_strength", 1.0)
 		if not (strength is int or strength is float) or not is_finite(float(strength)) or strength < 0 or strength > 1:
+			return false
+	if e.__identifier == "GlowSwarm":
+		if not integer(f.get("swarm_count", 14)) or int(f.get("swarm_count", 14)) < 1:
+			return false
+		if not positive_dimension(f.get("chase_speed", 78.0)) or not positive_dimension(f.get("stun_seconds", 1.0)):
+			return false
+		var rd: Variant = f.get("return_delay", 0.5)
+		if not finite_number(rd) or float(rd) < 0.0:
+			return false
+		if not finite_number(f.get("home_x", 0.0)) or not finite_number(f.get("home_y", 0.0)):
 			return false
 	if e.__identifier == "Gate":
 		if not f.get("requires_badge", "") is String:

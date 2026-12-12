@@ -36,6 +36,7 @@ const DesignNoteMarker := preload("res://scripts/design_note_marker.gd")
 const GateAwareGhost := preload("res://scripts/gate_aware_ghost.gd")
 const KeyChestFX := preload("res://scripts/key_chest_fx.gd")
 const GlassWallFX := preload("res://scripts/glass_wall_fx.gd")
+const GlowSwarmFX := preload("res://scripts/glow_swarm_fx.gd")
 const PelicanBossFX := preload("res://scripts/pelican_boss_fx.gd")
 const DarkOccluderFX := preload("res://scripts/dark_occluder_fx.gd")
 const PreviewOverlayFX := preload("res://scripts/preview_overlay_fx.gd")
@@ -551,6 +552,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var gw := GlassWallFX.new()
 			gw.configure(size, str(f.get("tint", "#8be8ff")))
 			node = gw
+		"GlowSwarm":
+			var gs := GlowSwarmFX.new()
+			gs.configure(size, f)
+			node = gs
 		"PelicanBoss":
 			var pb := PelicanBossFX.new()
 			pb.configure(pos, size, f, player, self, badges_owned.has("pelican"))
@@ -1051,6 +1056,10 @@ func on_shot(target: Object, point: Vector2) -> void:
 				push_dir = Vector2.RIGHT
 			jelly.set_meta("knock", push_dir * 18.0)
 			jelly.set_meta("zap_left", 0.25)
+	var hero_center_shot: Vector2 = player.body_rect().get_center()
+	for swarm in by_kind.get("GlowSwarm", []):
+		if is_instance_valid(swarm):
+			(swarm as GlowSwarmFX).on_shrimp_shot(point, hero_center_shot)
 	if dark_canvas != null and visibility_mask == null and shrimp_flash_light != null:
 		flash_left = FLASH_SECONDS
 		var hero_c: Vector2 = player.body_rect().get_center()
@@ -1639,6 +1648,9 @@ func _physics_process(dt: float) -> void:
 	for dp in by_kind.get("DarkPocket", []):
 		if is_instance_valid(dp):
 			(dp as Act1Eco.DarkPocketNode).tick_pocket(dt, player)
+	for swarm in by_kind.get("GlowSwarm", []):
+		if is_instance_valid(swarm):
+			(swarm as GlowSwarmFX).tick_swarm(dt, player)
 	for sw in by_kind.get("ToggleSwitch", []):
 		if is_instance_valid(sw):
 			(sw as TogglePuzzle.ToggleSwitchNode).tick_switch(dt, player, toggle_actors)

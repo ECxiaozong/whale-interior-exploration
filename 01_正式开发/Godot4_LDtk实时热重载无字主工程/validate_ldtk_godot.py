@@ -49,7 +49,7 @@ TILED_ENTITY_FIELDS = {**ENTITY_FIELDS, "AeroBubble": "", "DecorProp": "sprite",
                        "ToggleSwitch": "channel", "ToggleBlock": "channel phase",
                        "RollingUrchin": "", "Act5Downwind": "", "Act5WindUrchin": "", "DarkPocket": "", "Sunbeam": "", "DesignNote": "",
                       "KeyChest": "channel", "KeyDoor": "channel", "GlassWall": "", "PelicanBoss": "",
-                      "ShrimpDropPlatform": "channel drop_px"}
+                      "ShrimpDropPlatform": "channel drop_px", "GlowSwarm": ""}
 LEVEL_FIELDS = {"act", "bgm_track", "shader_id", "mirror_y"}
 TILED_ENTITY_FIELDS.update({
     "Act2Solid": "surface", "Act2AcidPool": "",
@@ -441,7 +441,7 @@ def check_tiled_world(path, required_rooms=()):
         "鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
         "向下风（第五幕专用）": "Act5Downwind", "滚动海胆": "RollingUrchin", "海胆（05适用）": "Act5WindUrchin", "海胆(05适用)": "Act5WindUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
         "设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
-        "钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor", "虾炮吊台": "ShrimpDropPlatform",
+        "钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor", "虾炮吊台": "ShrimpDropPlatform", "荧光飞虫群": "GlowSwarm",
     }
     materials, spawns, exits = {}, {}, []
     cache = {}

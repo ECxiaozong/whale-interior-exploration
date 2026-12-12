@@ -30,7 +30,7 @@ FIXED_ART = {
     "GazeEye", "ShyGate", "Altar", "Orange", "ElectricJelly", "RollingUrchin", "AbyssalEye", "HoldoutGate",
 }
 LAYER_NAMES = {"机关与实体", "Entities"}
-LOGIC_REGIONS = {"Spawn", "ExitDoor", "DarkPocket", "Sunbeam", "DesignNote"}
+LOGIC_REGIONS = {"Spawn", "ExitDoor", "DarkPocket", "Sunbeam", "DesignNote", "GlowSwarm"}
 # Tile IDs are saved in maps. Append new variants to this list.
 AERO_SAMPLE = ("AeroBubble", "idle", 16, 16)
 SAMPLES = [
