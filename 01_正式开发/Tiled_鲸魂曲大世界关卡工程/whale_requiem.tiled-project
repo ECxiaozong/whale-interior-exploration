@@ -111,6 +111,17 @@
           "name": "requires_plates",
           "type": "int",
           "value": 2
+        },
+        {
+          "name": "gate_mode",
+          "type": "string",
+          "value": "沿用旧配置",
+          "propertyType": "闸门行为"
+        },
+        {
+          "name": "gate_seconds",
+          "type": "float",
+          "value": 2.0
         }
       ]
     },
@@ -450,6 +461,17 @@
           "name": "requires_plates",
           "type": "int",
           "value": 2
+        },
+        {
+          "name": "gate_mode",
+          "type": "string",
+          "value": "沿用旧配置",
+          "propertyType": "闸门行为"
+        },
+        {
+          "name": "gate_seconds",
+          "type": "float",
+          "value": 2.0
         }
       ]
     },
@@ -1607,6 +1629,42 @@
       "drawFill": true,
       "useAs": ["object"],
       "members": []
+    },
+    {
+      "id": 116,
+      "name": "GlowSwarm",
+      "type": "class",
+      "color": "#e988fa",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 117,
+      "name": "荧光飞虫群",
+      "type": "class",
+      "color": "#e988fa",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": []
+    },
+    {
+      "id": 118,
+      "name": "闸门行为",
+      "type": "enum",
+      "storageType": "string",
+      "values": [
+        "沿用旧配置",
+        "持续门",
+        "限时门",
+        "解谜门",
+        "永久捷径门"
+      ],
+      "valuesAsFlags": false
     }
   ]
 }

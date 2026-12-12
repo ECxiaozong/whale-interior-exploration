@@ -298,8 +298,9 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props.merge({"swarm_count": 14, "chase_speed": 78.0, "stun_seconds": 1.0, "return_delay": 0.5, "home_x": 0.0, "home_y": 0.0})
 		if kind == "EchoMimic" and not props.has("shy_occlusion"):
 			props["shy_occlusion"] = false
-		if kind == "Gate" and not props.has("requires_badge"):
-			props["requires_badge"] = ""
+		if kind == "Gate":
+			props.merge(GateMode.DEFAULTS)
+			props.merge({"requires_badge": ""})
 		if kind == "GlassWall" and not props.has("tint"):
 			props["tint"] = "#8be8ff"
 		if kind == "PelicanBoss":

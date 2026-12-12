@@ -522,6 +522,22 @@ def check_tiled_world(path, required_rooms=()):
                 if kind == "Act5Downwind":
                     require(tiled_properties(room)["act"] == 5, f"{rel}: 向下风仅限第五幕")
                 objects[oid] = kind
+                if kind == "Gate":
+                    mode = fields.get("gate_mode", "沿用旧配置")
+                    duration = fields.get("gate_seconds", 2.0)
+                    count = fields.get("requires_plates")
+                    where = f"{rel}: Gate #{oid}"
+                    require(mode in ("沿用旧配置", "持续门", "限时门", "解谜门", "永久捷径门"), f"{where} gate_mode 无效")
+                    require(type(duration) in (int, float) and math.isfinite(duration) and duration > 0,
+                            f"{where} gate_seconds 必须为正数")
+                    if mode != "沿用旧配置":
+                        require(type(count) in (int, float) and math.isfinite(count) and count >= 0 and count == int(count)
+                                and str(fields.get("channel", "")).strip(), f"{where} 需要频道和非负整数板数")
+                        require(mode not in ("持续门", "限时门") or (count > 0 and not fields.get("requires_badge")),
+                                f"{where} 持续门和限时门需要压板，不能绑定徽章")
+                        if "unlock_key" in fields:
+                            require(isinstance(fields["unlock_key"], str) and fields["unlock_key"].strip(),
+                                    f"{where} unlock_key 不能为空")
                 if kind == "ToggleSwitch":
                     shot_only = fields.get("shot_only", False)
                     require(type(shot_only) is bool and (not shot_only or fields.get("lever_mode", "") == ""),

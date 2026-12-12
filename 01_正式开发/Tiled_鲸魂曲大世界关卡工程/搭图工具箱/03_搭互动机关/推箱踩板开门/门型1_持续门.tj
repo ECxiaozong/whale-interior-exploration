@@ -1,0 +1,33 @@
+{
+  "type": "template",
+  "object": {
+    "name": "持续门",
+    "type": "Gate",
+    "class": "闸门",
+    "width": 16,
+    "height": 53,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "ch1"
+      },
+      {
+        "name": "requires_plates",
+        "type": "int",
+        "value": 1
+      },
+      {
+        "name": "gate_mode",
+        "type": "string",
+        "value": "持续门",
+        "propertytype": "闸门行为"
+      }
+    ],
+    "gid": 5
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
+  }
+}

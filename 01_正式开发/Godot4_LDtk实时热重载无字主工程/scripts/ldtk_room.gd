@@ -19,6 +19,7 @@ const CamPuzzle := preload("res://scripts/camera_puzzle_fx.gd")
 const TogglePuzzle := preload("res://scripts/toggle_block_fx.gd")
 const ShrimpDrop := preload("res://scripts/shrimp_drop_platform.gd")
 const Act1Eco := preload("res://scripts/act1_ecology_fx.gd")
+const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
 const LurkingEyeFX := preload("res://scripts/lurking_eye_fx.gd")
@@ -281,10 +282,12 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 
 	# 计时压板全部登记后再选择门贴图，和碰撞判定共用同一条规则。
 	for gate: StaticBody2D in by_kind.get("Gate", []):
+		var gate_fields: Dictionary = gate.get_meta("fields")
+		var mode: String = gate_fields.get("gate_mode", GateMode.AUTO)
 		var vis := DoorGateFX.GateSlideVisual.new()
 		vis.name = "GateVis_" + str(gate.get_meta("iid"))
 		var art: Node2D
-		if is_aero():
+		if is_aero() and mode == GateMode.AUTO:
 			var glass := Aero.GlassGate.new()
 			glass.name = "Art"
 			glass.extent = gate.get_meta("size")
@@ -293,7 +296,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		else:
 			var b_art := DoorGateFX.BoneGateFX.new()
 			b_art.name = "Art"
-			b_art.configure(gate.get_meta("size"), _momentary_gate(gate), str(gate.get_meta("fields").get("requires_badge", "")))
+			b_art.configure(gate.get_meta("size"), _momentary_gate(gate), str(gate_fields.get("requires_badge", "")), mode)
 			for pocket in by_kind.get("DarkPocket", []):
 				if pocket.room_rect().has_point(gate.position):
 					b_art.bind_pocket(pocket)
@@ -306,8 +309,12 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			var keys := ["gate:" + str(gate.get_meta("iid")), "channel:" + str(gate.get_meta("fields").channel)]
 			var inputs: Array = by_kind.get("Plate", []).filter(func(p): return _plate_target(p.get_meta("fields")) in keys)
 			if not inputs.is_empty():
+				if mode != GateMode.AUTO:
+					for plate in inputs:
+						plate.set_meta("gate_controls_hold", true)
 				var wiring := PlateGateWiringFX.new()
 				add_child(wiring)
+				gate.set_meta("locks_open", not _momentary_gate(gate))
 				wiring.setup(gate, inputs, required, grid.solids, by_kind.get("DarkPocket", []), mirror_y_px())
 				gate.set_meta("plate_wiring", wiring)
 		if gate.visible and not _momentary_gate(gate) and str(gate.get_meta("fields").get("requires_badge", "")).is_empty():
@@ -947,7 +954,7 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 			var ch := str(fields.channel)
 			var unlock_key := room_id + ":" + ch
 			if kind == "Gate":
-				unlock_key = str(fields.get("unlock_key", unlock_key))
+				unlock_key = GateMode.record_key(room_id, fields)
 			if kind == "PurpleCandle":
 				var sync_key := str(fields.get("sync_key", ""))
 				var indicator := bool(fields.get("indicator_only", false))
@@ -1750,11 +1757,7 @@ func _plate_target(fields: Dictionary) -> String:
 	return "channel:" + str(fields.channel)
 
 func _momentary_gate(gate: StaticBody2D) -> bool:
-	var fields: Dictionary = gate.get_meta("fields")
-	if fields.get("momentary", false):
-		return true
-	return int(fields.requires_plates) > 0 and (timed_plate_targets.has("gate:" + str(gate.get_meta("iid")))
-		or timed_plate_targets.has("channel:" + str(fields.channel)))
+	return GateMode.momentary(gate, timed_plate_targets)
 
 func _send_link(origin: Vector2, target: StaticBody2D, tint: Color, flash: bool) -> SwitchLink:
 	var pulse := SwitchLink.new()
@@ -1849,7 +1852,7 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 				if is_instance_valid(ur) and Rect2((ur as Node2D).global_position - Vector2(7, 7), Vector2(14, 14)).intersects(pr):
 					pressed = true
 					break
-		var hold_seconds := float(f.get("hold_seconds", 0.0))
+		var hold_seconds := 0.0 if plate.has_meta("gate_controls_hold") else float(f.get("hold_seconds", 0.0))
 		var hold_left := 0.0
 		if hold_seconds > 0.0:
 			hold_left = hold_seconds if pressed else maxf(0.0, float(plate.get_meta("hold_left", 0.0)) - dt)
@@ -1914,6 +1917,8 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 		var required := int(f.requires_plates)
 		var enough_plates := required > 0 and count >= required
 		var momentary := _momentary_gate(gate)
+		if f.get("gate_mode") == GateMode.TIMED:
+			enough_plates = GateMode.timed_signal(gate, enough_plates, dt)
 		if momentary and not enough_plates and not gate.visible:
 			gate.show()
 			gate.collision_layer = 1

@@ -15,6 +15,17 @@
         "name": "requires_plates",
         "type": "int",
         "value": 2
+      },
+      {
+        "name": "gate_mode",
+        "type": "string",
+        "value": "沿用旧配置",
+        "propertytype": "闸门行为"
+      },
+      {
+        "name": "gate_seconds",
+        "type": "float",
+        "value": 2.0
       }
     ],
     "gid": 21

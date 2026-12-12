@@ -43,10 +43,17 @@ function variantFor(object, kind, body, act, timedTargets, gateTargets) {
         const mode = linked ? (echo ? "linked_echo" : "linked") : (echo ? "echo" : "plain")
         return mode + (field("high_visibility") ? "_bright" : "")
     }
-    case "Gate":
+    case "Gate": {
+        // Tiled 1.12 的枚举返回 PropertyValue，未加载项目的旧地图返回字符串。
+        const raw = field("gate_mode")
+        const mode = raw?.typeName === "闸门行为"
+            ? ["沿用旧配置", "持续门", "限时门", "解谜门", "永久捷径门"][raw.value] : raw
+        if (mode && mode !== "沿用旧配置")
+            return ["持续门", "限时门"].includes(mode) ? "energy" : "bone"
         return field("momentary") || (field("requires_plates") > 0 &&
             (timedTargets.has("gate:" + object.id) || timedTargets.has("channel:" + field("channel"))))
             ? "energy" : "bone"
+    }
     case "Crate":
         return field("surface") || "hard_rough"
     case "ToggleSwitch":

@@ -40,7 +40,7 @@ OBJECT_LABELS = NAMES | dict(
     GlassWall="玻璃墙", PelicanBoss="鹈鹕首领", Act5WindUrchin="风道海胆", Act5Downwind="向下风（第五幕专用）",
     Act3FogBreath="肺息黑雾", Act3PufferShrine="河豚授能演出", Act3LungFan="肺腔生物风扇",
     Act3WindJelly="风道机关水母", Act3SlowGate="缓归移动机关", Act3Seesaw="肺腔跷跷板",
-    Act3MirrorV14="错位倒影控制器", Act3JellyBoss="电母首领",
+    Act3MirrorV14="错位倒影控制器", Act3JellyBoss="电母首领", GlowSwarm="荧光飞虫群",
 )
 OBJECT_NAME_ALIASES = {"设计便签":"DesignNote","备注占位":"DesignNote","宝箱":"KeyChest","钥匙门":"KeyDoor",
                        "鲸脑翻面拉杆":"ToggleSwitch"}
@@ -58,7 +58,7 @@ OBJECT_COLORS = {
     "GlassWall":"#8be8ff", "PelicanBoss":"#ff7494",
     "Act3FogBreath":"#596d82", "Act3PufferShrine":"#7be0c4", "Act3LungFan":"#7fd4ff",
     "Act3WindJelly":"#e988fa", "Act3SlowGate":"#ff9f7f", "Act3Seesaw":"#d6b37c",
-    "Act3MirrorV14":"#91c8ff", "Act3JellyBoss":"#ff7494",
+    "Act3MirrorV14":"#91c8ff", "Act3JellyBoss":"#ff7494", "GlowSwarm":"#e988fa",
 }
 IDS = tuple(f"R{i:02}" for i in range(1, 31)) + ("SEA",)
 ACT_DIRS = (
@@ -290,6 +290,10 @@ def make_map(level, lookups, ids):
         layers=exported, tilesets=REFS, nextlayerid=4, nextobjectid=1+max(ids.values()))
 
 
+GATE_MODES = ["沿用旧配置", "持续门", "限时门", "解谜门", "永久捷径门"]
+GATE_ENUM = dict(name="闸门行为", type="enum", storageType="string", values=GATE_MODES, valuesAsFlags=False)
+
+
 def editor_files(out, definitions):
     classes = []
     members_by_kind = {
@@ -309,10 +313,15 @@ def editor_files(out, definitions):
                 members.append(prop(f["identifier"], float(value) if f["__type"]=="Float" else value))
         if kind == "PurpleCandle":
             members.extend([prop("indicator_only", False), prop("sync_key", "")])
+        if kind == "Gate":
+            members += [dict(prop("gate_mode", GATE_MODES[0]), propertyType=GATE_ENUM["name"]), prop("gate_seconds", 2.0)]
         members_by_kind[kind] = members
         classes.append(object_class(idx,label,kind,members))
         w,h = (16,48) if kind=="ExitDoor" else (14,4) if kind=="Plate" else (e["width"],e["height"])
-        obj = dict(name=label,type=label,width=w,height=h,properties=members)
+        # 项目类成员使用 propertyType，JSON 模板使用 propertytype。
+        template_fields = [dict(prop(m["name"], m["value"], m["type"]), propertytype=m["propertyType"])
+                           if "propertyType" in m else m for m in members]
+        obj = dict(name=label,type=label,width=w,height=h,properties=template_fields)
         template = dict(type="template",object=obj)
         gid = object_gid(kind,{p["name"]:p["value"] for p in members})
         if gid:
@@ -326,6 +335,7 @@ def editor_files(out, definitions):
     aliases.update(OBJECT_NAME_ALIASES)
     for name,kind in aliases.items():
         classes.append(object_class(len(classes)+1,name,kind,members_by_kind.get(kind,[])))
+    classes.append(dict(id=len(classes)+1, **GATE_ENUM))
     write(out/PROJECT,dict(folders=PROJECT_FOLDERS,extensionsPath=EXTENSIONS,automappingRulesFile="",propertyTypes=classes))
 
 

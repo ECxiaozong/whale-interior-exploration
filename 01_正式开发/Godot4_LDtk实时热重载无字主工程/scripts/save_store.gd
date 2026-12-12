@@ -30,6 +30,24 @@ static func read_save(world_path: String, override_path := "") -> Dictionary:
 		return {}
 	return json.data
 
+# 开捷径只合并这一条记录，不能把本轮未交祭坛的进度顺带写入磁盘。
+static func commit_shortcut(world_path: String, override_path: String, key: String, start: String, feet: Vector2) -> Error:
+	var state := read_save(world_path, override_path)
+	if state.is_empty():
+		# 首次祭坛前也可以解锁，但不要把无法解析的旧档当作空档覆盖。
+		if FileAccess.file_exists(path_for_world(world_path, override_path)) or (
+				override_path.is_empty() and FileAccess.file_exists(_legacy_path(world_path))):
+			return ERR_FILE_CORRUPT
+		var abilities := {}
+		for spirit in ABILITIES:
+			abilities[spirit] = false
+		state = {"checkpoint_room": start, "checkpoint_spawn": [feet.x, feet.y], "abilities": abilities,
+			"saved_collected": [], "saved_unlocked_channels": [], "visited_cells": {}, "altar_rooms": [], "crt_index": 1}
+	if key in state.saved_unlocked_channels:
+		return OK
+	state.saved_unlocked_channels.append(key)
+	return write_save(world_path, state, override_path)
+
 static func write_save(world_path: String, state: Dictionary, override_path := "") -> Error:
 	var data := state.merged({"schema_version": SCHEMA_VERSION}, true)
 	if not _valid(data):

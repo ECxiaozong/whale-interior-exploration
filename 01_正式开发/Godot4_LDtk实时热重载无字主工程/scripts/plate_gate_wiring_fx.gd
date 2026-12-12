@@ -1,5 +1,6 @@
 extends Node2D
 ## One room-local circuit per gate. The existing links remain the timing authority.
+const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const Pulse := preload("res://scripts/switch_link_fx.gd")
 const Weight := preload("res://scripts/weight_link_fx.gd")
 const IDLE := Color("#274c5c")
@@ -39,6 +40,8 @@ var mirror_row: int
 var clock := 0.0
 var flash_left := 0.0
 var was_open := false
+var latched := false
+var remaining := 1.0
 
 func setup(target: StaticBody2D, inputs: Array, required: int, solids: Array[Rect2], zones: Array, axis: float) -> void:
 	gate = target
@@ -118,6 +121,10 @@ func tick(dt: float, feedback: bool) -> void:
 	if not gate.visible and not was_open and feedback:
 		flash_left = 0.26
 	was_open = not gate.visible
+	var f: Dictionary = gate.get_meta("fields")
+	latched = was_open and gate.get_meta("locks_open", false)
+	if f.get("gate_mode") == GateMode.TIMED:
+		remaining = float(gate.get_meta("gate_time_left", 0.0)) / float(f.get("gate_seconds", GateMode.DEFAULTS.gate_seconds))
 	lit.fill(0)
 	var occupied := {}
 	for i in plates.size():
@@ -183,15 +190,19 @@ func _draw() -> void:
 func _draw_socket(p: Vector2i, powered: bool) -> void:
 	# 琥珀空环呼应压板，信号到达后填成发光的海珠。明暗和轮廓都能区分进度。
 	var frame := Color("#10192c")
-	var rim := FLOW if powered else Color("#e8b867")
+	var counting := was_open and remaining < 1.0
+	var rim := Pulse.AMBER if counting else (FLOW if powered else Color("#e8b867"))
 	var well := Color("#142139")
 	_pixel(p - Vector2i(3, 4), Vector2i(6, 8), frame)
 	_pixel(p - Vector2i(4, 3), Vector2i(8, 6), frame)
 	_pixel(p - Vector2i(2, 3), Vector2i(4, 6), rim.darkened(0.32))
 	_pixel(p - Vector2i(3, 2), Vector2i(6, 4), rim)
 	_pixel(p - Vector2i(2, 3), Vector2i(4, 1), rim.lightened(0.35))
-	_pixel(p - Vector2i(2, 2), Vector2i(4, 4), FLOW if powered else well)
-	if powered:
+	_pixel(p - Vector2i(2, 2), Vector2i(4, 4), FLOW if powered and not counting else well)
+	if counting:
+		var rows := clampi(ceili(remaining * 4), 1, 4)
+		_pixel(p + Vector2i(-2, 2 - rows), Vector2i(4, rows), Pulse.AMBER)
+	elif powered:
 		_pixel(p - Vector2i.ONE, Vector2i(2, 2), FULL)
 		if flash_left > 0:
 			_pixel(p - Vector2i(2, 2), Vector2i(4, 4), Color(FULL, flash_left / 0.26))
@@ -204,7 +215,9 @@ func _draw_path(path: Array, head: float, strength: float, offset: int) -> void:
 		if not crossing and (i % 2 != 0 if cores.size() == 1 else i % 5 >= 3):
 			continue
 		var color := Color(MULTI_IDLE if cores.size() > 1 else IDLE, 0.85)
-		if i <= head:
+		if latched:
+			color.a *= 0.35 + 0.65 * flash_left / 0.26
+		elif i <= head:
 			var spark := maxf(0, 1.0 - posmod(floori(clock * 60) - i - offset, 24) / 9.0)
 			color = color.lerp(FLOW.lerp(Pulse.AMBER, spark), strength * (0.6 + 0.4 * spark))
 		if flash_left > 0 and (cores.size() > 1 or head >= 0):

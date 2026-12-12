@@ -84,6 +84,30 @@ class TiledReferenceTests(unittest.TestCase):
                 tile = sheet["tiles"][obj["gid"] - link["firstgid"]]
                 self.assertEqual((obj["width"], obj["height"]), (tile["imagewidth"], tile["imageheight"]))
 
+    def test_gate_mode_templates_and_legacy_preview(self):
+        modes = ["持续门", "限时门", "解谜门", "永久捷径门"]
+        project = mechanisms.read(ROOT / "whale_requiem.tiled-project")
+        types = {item["name"]: item for item in project["propertyTypes"]}
+        self.assertEqual(types["闸门行为"]["values"], ["沿用旧配置", *modes])
+        for name in ("Gate", "闸门"):
+            props = {m["name"]: m for m in types[name]["members"]}
+            self.assertEqual(props["gate_mode"]["propertyType"], "闸门行为")
+            self.assertEqual(props["gate_mode"]["value"], "沿用旧配置")
+        tiles = mechanisms.read(mechanisms.SHEET)["tiles"]
+        for i, mode in enumerate(modes, 1):
+            path = next(mechanisms.TOOLBOX.rglob(f"门型{i}_{mode}.tj"))
+            doc = mechanisms.read(path)
+            obj, fields = mechanisms.template_objects(path, doc)
+            self.assertEqual(fields["gate_mode"], mode)
+            self.assertEqual(fields["requires_plates"], 1)
+            expected = "energy" if i <= 2 else "bone"
+            self.assertEqual(mechanisms.tile_sample(tiles[obj["gid"]-1])[1], expected)
+            fields["momentary"] = i > 2
+            self.assertEqual(mechanisms.variant_for(obj, fields, 1)[1], expected)
+        legacy = {"type":"Gate", "id":12, "width":16, "height":48}
+        self.assertEqual(mechanisms.variant_for(legacy, {"requires_plates":1}, 1, {("gate",12)})[1], "energy")
+        self.assertEqual(mechanisms.variant_for(legacy, {"requires_plates":1}, 1)[1], "bone")
+
     def test_formal_mechanisms_use_native_tiles(self):
         tiles = mechanisms.read(mechanisms.SHEET)["tiles"]
         by_sample = {mechanisms.tile_sample(tile): tile for tile in tiles}

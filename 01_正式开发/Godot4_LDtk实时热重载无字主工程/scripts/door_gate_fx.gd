@@ -1,6 +1,7 @@
 extends Node
 ## 过图出口柔光与按逻辑像素分段绘制的锁门。
 
+const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const GATE_SHEET := preload("res://assets/environment/props/extra_props_decor_sheet.png")
 const BONE_GATE := Vector2(80, 64)
 const SHY_GATE := Vector2(96, 64)
@@ -55,6 +56,7 @@ class DoorwayPortalFX extends Node2D:
 class GateArt extends Node2D:
 	var box_size := Vector2(16, 48)
 	var slot := BONE_GATE
+	var sheet: Texture2D = GATE_SHEET
 	var _glow: Node2D
 	var _phase := 0.0
 
@@ -123,11 +125,12 @@ class GateArt extends Node2D:
 		var px := box_size.x / 16.0
 		match slot:
 			MOMENTARY_GATE:
+				var shine := Color("#fff1b0") if sheet != GATE_SHEET else Color("#a1ffe3")
 				for beam in 2:
 					var y := floorf(fposmod(_phase * middle / 8.0 + beam * middle * 0.5, middle))
 					var x := 3 + BEAM_OFFSET + beam * 6
 					_glow.draw_rect(Rect2((x - 8) * px, -middle * 0.5 + y, 2.0 * px, 1.0),
-						Color(0.63, 1.0, 0.89, 0.40 + pulse * 0.16))
+						Color(shine, 0.40 + pulse * 0.16))
 			BONE_GATE:
 				if middle >= 6:
 					_motif_glow(_glow, Rect2(5, 12, 5, 6), 0.51 + pulse * 0.13, middle)
@@ -155,7 +158,7 @@ class GateArt extends Node2D:
 		var above := (middle - motif_height) / 2
 		var source_y := CAP_HEIGHT + (MIDDLE_HEIGHT - motif_height) / 2
 		var center_row := -middle * 0.5 + above + source.position.y - source_y
-		canvas.draw_texture_rect_region(GATE_SHEET,
+		canvas.draw_texture_rect_region(sheet,
 			Rect2((source.position.x - 8.0) * px, center_row, source.size.x * px, source.size.y),
 			Rect2(slot + source.position, source.size), Color(1.0, 1.0, 1.0, alpha))
 
@@ -163,7 +166,7 @@ class GateArt extends Node2D:
 		if height <= 0:
 			return
 		if slot != MOMENTARY_GATE:
-			canvas.draw_texture_rect_region(GATE_SHEET, Rect2(-width * 0.5, y, width, height),
+			canvas.draw_texture_rect_region(sheet, Rect2(-width * 0.5, y, width, height),
 				Rect2(slot + Vector2(0, src_y), Vector2(16, src_height)), tint)
 			return
 		# 两端各保留 5 行原宽门框。出光口从第 4 行开始，与光束一起取居中的 12 列。
@@ -171,7 +174,7 @@ class GateArt extends Node2D:
 		if src_y == 0 or bottom:
 			var rows := mini(5, height)
 			var offset := height - rows if bottom else 0
-			canvas.draw_texture_rect_region(GATE_SHEET, Rect2(-width * 0.5, y + offset, width, rows),
+			canvas.draw_texture_rect_region(sheet, Rect2(-width * 0.5, y + offset, width, rows),
 				Rect2(slot + Vector2(0, src_y + offset), Vector2(16, rows)), tint)
 			height -= 3
 			if not bottom:
@@ -179,7 +182,7 @@ class GateArt extends Node2D:
 				src_y += 3
 		if height > 0:
 			var px := width / 16.0
-			canvas.draw_texture_rect_region(GATE_SHEET, Rect2(-6 * px, y, 12 * px, height),
+			canvas.draw_texture_rect_region(sheet, Rect2(-6 * px, y, 12 * px, height),
 				Rect2(slot + Vector2(2 - BEAM_OFFSET, src_y), Vector2(12, height)), tint)
 
 
@@ -249,9 +252,10 @@ class BoneGateFX extends GateArt:
 	var _badge_req := ""
 	var _pillar_tex: ImageTexture
 
-	func configure(sz: Vector2, is_momentary := false, badge := "") -> void:
+	func configure(sz: Vector2, is_momentary := false, badge := "", mode := GateMode.AUTO) -> void:
 		_badge_req = badge
 		_configure_slot(sz, MOMENTARY_GATE if is_momentary else BONE_GATE)
+		sheet = GateMode.sheet_for(mode, GATE_SHEET, slot)
 
 	func _draw() -> void:
 		if _badge_req == "pelican":

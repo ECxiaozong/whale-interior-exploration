@@ -144,9 +144,15 @@ def validate_editor(path):
     project=read(path/build.PROJECT)
     normalized_project={**project,"folders":[f for f in project.get("folders",[]) if f!="参考_动物井"]}
     subset(normalized_project,dict(folders=build.PROJECT_FOLDERS,extensionsPath=build.EXTENSIONS,automappingRulesFile=""),"Tiled 项目")
-    classes={t["name"]:t for t in project["propertyTypes"]}
+    classes={t["name"]:t for t in project["propertyTypes"] if t["type"] == "class"}
+    enums=[t for t in project["propertyTypes"] if t["type"] == "enum"]
+    check(len(enums)==1,"闸门行为枚举缺失或重复")
+    subset(enums[0],build.GATE_ENUM,"闸门行为")
+    for label in ("Gate","闸门"):
+        mode = next(member for member in classes[label]["members"] if member["name"]=="gate_mode")
+        check(mode["propertyType"]=="闸门行为" and mode["value"]==build.GATE_MODES[0],"闸门下拉选项缺失")
     expected = set(build.OBJECT_LABELS) | set(build.OBJECT_LABELS.values()) | set(build.OBJECT_NAME_ALIASES)
-    check(set(classes)==expected and len(project["propertyTypes"])==len(expected),"项目机关类型配色不完整")
+    check(set(classes)==expected and len(project["propertyTypes"])==len(expected)+len(enums),"项目机关类型配色不完整")
     for kind, label in build.OBJECT_LABELS.items():
         color = build.OBJECT_COLORS.get(kind,"#94cfc4")
         check(classes[kind]["color"]==classes[label]["color"]==color, kind+"中英文类型配色不同")

@@ -1,12 +1,13 @@
 extends RefCounted
 ## Shared room contract and single-read filesystem snapshots for both editors.
+const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const FIELDS := {
 	"Act2Solid":["surface"], "Act2AcidPool":[],
 	"Act3FogBreath":[], "Act3PufferShrine":[], "Act3LungFan":[], "Act3WindJelly":[],
 	"Act3SlowGate":[], "Act3Seesaw":[], "Act3MirrorV14":[], "Act3JellyBoss":[],
 	"Spawn":["spawn_id"], "ExitDoor":["target_room","target_spawn","direction"],
 	"Crate":["channel"], # 可选 surface 见下方校验
-	"Plate":["channel","linked_gate"], "Gate":["channel","requires_plates"],
+	"Plate":["channel","linked_gate"], "Gate":["channel","requires_plates"], # 可选 gate_mode、gate_seconds、unlock_key 见下方校验
 	"Salt":["channel"], "AcidRaft":["channel","range_px"], "Orange":["orange_id"],
 	"SpecialOrange":["orange_id","variant"],
 	"Altar":["ability","act"], "Spike":["direction"], "HeavyAnchor":["channel","is_final"],
@@ -217,7 +218,17 @@ static func valid_entity(e: Dictionary) -> bool:
 		if not finite_number(f.get("home_x", 0.0)) or not finite_number(f.get("home_y", 0.0)):
 			return false
 	if e.__identifier == "Gate":
-		if not f.get("requires_badge", "") is String:
+		var mode: Variant = f.get("gate_mode", GateMode.AUTO)
+		if not mode is String or mode not in GateMode.MODES or not f.get("requires_badge", "") is String:
+			return false
+		if mode != GateMode.AUTO:
+			if not integer(f.requires_plates) or f.requires_plates < 0 or str(f.channel).strip_edges().is_empty():
+				return false
+			if mode in [GateMode.HELD, GateMode.TIMED] and (f.requires_plates == 0 or not str(f.get("requires_badge", "")).is_empty()):
+				return false
+			if f.has("unlock_key") and (not f.unlock_key is String or f.unlock_key.strip_edges().is_empty()):
+				return false
+		if not positive_dimension(f.get("gate_seconds", GateMode.DEFAULTS.gate_seconds)):
 			return false
 	if e.__identifier == "GlassWall":
 		if not f.get("tint", "#8be8ff") is String:

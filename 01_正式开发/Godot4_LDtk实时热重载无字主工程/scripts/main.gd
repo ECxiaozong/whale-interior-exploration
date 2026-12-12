@@ -1,6 +1,7 @@
 extends Node
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Room := preload("res://scripts/ldtk_room.gd")
+const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
 const Picker := preload("res://scripts/dev_level_picker.gd")
 const RoomTransitionFX := preload("res://scripts/room_transition_fx.gd")
@@ -803,6 +804,30 @@ func _restore_checkpoint(state: Dictionary) -> void:
 func _remember_channel(channel: String) -> void:
 	if channel.begins_with("candle_sync:"):
 		saved_unlocked_channels[channel] = true
+		return
+	# 显式门型优先于旧频道命名。多段门共用一条解锁记录。
+	var explicit := false
+	for gate in room.by_kind.get("Gate", []):
+		var f: Dictionary = gate.get_meta("fields")
+		if str(f.channel) != channel or f.get("gate_mode") not in [GateMode.PUZZLE, GateMode.SHORTCUT]:
+			continue
+		explicit = true
+		var record := GateMode.record_key(current, f)
+		if saved_unlocked_channels.has(record):
+			continue
+		if f.gate_mode == GateMode.SHORTCUT:
+			saved_unlocked_channels[record] = true
+			temp_unlocked_channels.erase(record)
+			if save_enabled and not _world_path.is_empty():
+				# 初始房内已有箱子压板时，恢复机关早于首次出生点登记。
+				var ready := rooms.has(checkpoint_room)
+				var err := SaveStore.commit_shortcut(_world_path, override_path, record,
+					checkpoint_room if ready else current, checkpoint_spawn if ready else room.safe_spawn(""))
+				if err != OK:
+					push_warning("捷径暂时仅在本局生效，下一次祭坛将重试保存：" + error_string(err))
+		else:
+			temp_unlocked_channels[record] = true
+	if explicit:
 		return
 	var key := current + ":" + channel
 	if channel == "a2_11_crate_drop" or channel.begins_with("perm_"):
