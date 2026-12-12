@@ -1,0 +1,116 @@
+"""验证范围和证据链。只在临时副本中回放历史坏落点。"""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from whale import Room
+from whale_tools import intent, regression, sandbox, scope, transitions, verify
+from whale_tools.cli import parser
+
+
+class Verification(unittest.TestCase):
+    def test_git_paths(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(scope, "ROOT", Path(temp)):
+            def git(*args):
+                return subprocess.check_output(["git", "-C", temp, *args])
+            git("init", "-q")
+            paths = [Path(temp) / name for name in ("旧房", "修改", "新增", "未跟踪")]
+            for p in paths[:2]:
+                p.write_text("{}")
+            git("add", ".")
+            git("-c", "user.name=unit", "-c", "user.email=unit@example.org", "commit", "-qm", "base")
+            paths[0].unlink()
+            paths[2].write_text("{}")
+            git("add", ".")
+            paths[1].write_text("[]")
+            paths[3].write_text("{}")
+            changed, prior = scope.delta("HEAD")
+            self.assertEqual(set(changed), set(paths))
+            self.assertEqual(prior(paths[0]), {})
+            self.assertIsNone(prior(paths[2]))
+            self.assertRaises(ValueError, scope.delta, "--help")
+
+    def test_impact_and_deduplication(self):
+        path = Room("A3_13").path
+        with patch.object(scope, "delta", return_value=([path], lambda _: None)):
+            plan, rooms, edges = scope.select(parser().parse_args(["verify", "--changed"]))
+        self.assertEqual(plan["direct"], ["A3_13"])
+        self.assertIn("A2_28", rooms)
+        self.assertIn("A3_11", rooms)
+        self.assertEqual(plan["scripts"].count("test_act3_macro_loops.gd"), 1)
+        self.assertTrue(any(e["source"] == "A3_11" and e["target"] == "A3_13" for e in edges))
+
+    def test_world_only_change_and_no_matching_changes(self):
+        old = scope.world().data
+        moved = next(m for m in old["maps"] if m["fileName"].endswith("/A3_13.tmj"))
+        moved["x"] += 16
+        args = parser().parse_args(["verify", "--since", "HEAD", "--plan"])
+        with patch.object(scope, "delta", return_value=([scope.FORMAL / sandbox.WORLD], lambda _: old)):
+            plan = verify.verify(args)
+        self.assertEqual(plan["scope"]["direct"], ["A3_13"])
+        self.assertEqual(plan["mode"], "plan")
+        args.plan = False
+        with patch.object(scope, "delta", return_value=([], None)):
+            result = verify.verify(args)
+        self.assertFalse(result["executed"])
+        self.assertNotIn("passed", result)
+
+    def test_static_report_does_not_claim_playthrough(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(transitions, "run") as engine:
+            args = parser().parse_args(["verify", "--room", "A3_13", "--static-only", "--out", temp])
+            result = verify.verify(args)
+            engine.assert_not_called()
+            self.assertEqual(result["status"], "static_only")
+            self.assertEqual(result["coverage"]["counts"]["observed"], 0)
+            self.assertFalse(result["coverage"]["runtime_executed"])
+            self.assertIn("仅静态检查", Path(result["html"]).read_text())
+            issues = result["regressions"]
+            self.assertEqual(sum(issues["by_category"].values()), issues["existing"])
+            self.assertEqual(regression.category("room | warning | [空穴硬指标 G08]"), "G08")
+
+    def test_signal_direction_and_unlocks(self):
+        design = dict(crossings=[dict(door=1, script="route", orders=[["a", "b"], ["b", "a"]])])
+        door = dict(door=1, source="x", target="y", spawn="entrance", mode="authored", direction="left")
+        edges = [door, door | dict(door=2, mode="seam")]
+        event = dict(source="x", target="y", spawn="entrance", direction=[0, 0], unlocked=["a","b"])
+        test = dict(script="route", passed=True, crossings=[event])
+        def ok():
+            transitions.summarize(edges, [test])
+            return verify.evaluate("x", design, edges, [test])[0]["passed"]
+        self.assertFalse(ok())
+        self.assertFalse(edges[1]["crossed"])
+        test["crossings"].append(event | dict(unlocked=["b","other","a"]))
+        self.assertTrue(ok())
+        test["crossings"].append(event | dict(unlocked=["a"]))
+        self.assertFalse(ok())
+        test.update(passed=False, crossings=[event])
+        self.assertFalse(ok())
+
+    def test_invalid_contract(self):
+        r = Room("A3_13")
+        data = intent.read(r)
+        for field, bad in (("arrivals", dict(spawn="missing")), ("crossings", dict(door=99999)),
+                           ("crossings", dict(orders=[["a"], ["a","b"]]))):
+            with self.assertRaises(ValueError):
+                intent.validate(r, data | {field:[data[field][0] | bad]})
+
+    @unittest.skipUnless(os.environ.get("WHALE_TEST_GODOT"), "需 WHALE_TEST_GODOT")
+    def test_bad_return_spawn(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(sandbox, "HOME", Path(temp)):
+            sandbox.create("test")
+            args = parser().parse_args(["world", "transitions", "--from", "A3_11", "--to", "A3_13",
+                                        "--godot", os.environ["WHALE_TEST_GODOT"]])
+            with sandbox.use("test"):
+                result = verify.verify(args)
+                self.assertTrue(result["passed"])
+                self.assertEqual(result["summary"]["landings"], {"stable": 1})
+                r = Room("A3_13")
+                marker = next(o for o in r.objects if o["id"] == 16)
+                marker.update(x=27*16, y=15*16)
+                r.path.write_bytes(r.file.encode())
+                result = verify.verify(args)
+                self.assertFalse(result["passed"])
+                self.assertEqual(result["summary"]["landings"], {"fall_reset": 1})

@@ -12,16 +12,19 @@ from .sandbox import copy_project, WORLD
 from .visual import draw_trace
 
 
-def prepare(binary, temp, observe=False):
+def prepare(binary, temp, observe=False, *, crossings=False):
     project = Path(temp) / ENGINE.name
     copy_project(storage.FORMAL.parent, Path(temp) / TILED.name)
+    if crossings and (TILED / "示例").is_dir():
+        shutil.copytree(TILED / "示例", Path(temp) / TILED.name / "示例")
     for sub in ("assets", "scenes", "scripts", "tests", ".godot"):
         if (ENGINE / sub).exists():
             shutil.copytree(ENGINE / sub, project / sub, ignore=shutil.ignore_patterns("editor"))
-    if observe:
-        shutil.copyfile(Path(__file__).with_name("trace_observer.gd"), project / "whale_observer.gd")
+    if observe or crossings:
+        observer = "crossings.gd" if crossings else "trace_observer.gd"
+        shutil.copyfile(Path(__file__).with_name(observer), project / "whale_observer.gd")
     config = (ENGINE / "project.godot").read_text(encoding="utf-8")
-    if observe:
+    if observe or crossings:
         config = config.replace("[autoload]", '[autoload]\nWhaleObserver="*res://whale_observer.gd"', 1)
     (project / "project.godot").write_text(config, encoding="utf-8")
     cmd = [binary, "--headless", "--audio-driver", "Dummy", "--path", project]

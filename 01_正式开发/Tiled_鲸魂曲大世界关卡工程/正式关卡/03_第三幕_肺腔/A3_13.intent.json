@@ -22,5 +22,28 @@
   "playtests": [
     "test_act3_macro_loops.gd"
   ],
-  "revision": "185dbe4dae1b8baf7898ae8db92c57700e5471bb97072c5166bc43bb42c0602e"
+  "revision": "185dbe4dae1b8baf7898ae8db92c57700e5471bb97072c5166bc43bb42c0602e",
+  "arrivals": [
+    {
+      "source": "A3_11",
+      "spawn": "from_A3_11",
+      "floor_frames": 90
+    }
+  ],
+  "crossings": [
+    {
+      "door": 15,
+      "script": "test_act3_macro_loops.gd",
+      "orders": [
+        [
+          "A3_08:perm_lung_core_a",
+          "A3_10:perm_lung_core_b"
+        ],
+        [
+          "A3_10:perm_lung_core_b",
+          "A3_08:perm_lung_core_a"
+        ]
+      ]
+    }
+  ]
 }

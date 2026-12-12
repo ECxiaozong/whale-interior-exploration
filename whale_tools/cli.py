@@ -49,6 +49,27 @@ def parser():
             p.add_argument("--diff", action="store_true", help="列出逐格和对象变化，搭配 --dry-run 预览")
         return p
 
+    verify = groups.add_parser("verify", help="按改动或指定范围检查接缝、落点、路线与意图")
+    verify.set_defaults(cmd="verify")
+    travel = command(worlds, "transitions", "按来源、目标检查双向换房落点", False)
+    travel.add_argument("--from", dest="source")
+    travel.add_argument("--to", dest="target")
+    travel.add_argument("--playtest", action="store_true", help="同时采集真实过门信号")
+    coverage = command(designs, "coverage", "列出设计记录、静态和实走断言覆盖", False)
+    for action in (verify, travel, coverage):
+        scope = action.add_mutually_exclusive_group(required=action is verify)
+        scope.add_argument("--act", type=int, choices=range(1, 7))
+        scope.add_argument("--room")
+        scope.add_argument("--all", action="store_true")
+        scope.add_argument("--changed", action="store_true", help="比较工作区和 HEAD，沙盒比较正式区")
+        scope.add_argument("--since", metavar="REF", help="比较工作区和指定 Git 提交")
+        if action is not coverage:
+            action.add_argument("--godot", default="")
+            action.add_argument("--frames", type=int, default=120)
+            action.add_argument("--out", type=Path)
+            action.add_argument("--plan", action="store_true", help="只列待执行的检查")
+    verify.add_argument("--static-only", action="store_true", help="只跑静态检查，跳过实机证据")
+
     for op, desc in (("create", "复制 Tiled 数据到独立沙盒"), ("status", "检查变更和冲突"),
                      ("apply", "合入所列房间，默认只预览")):
         p = command(boxes, op, desc, False)
@@ -75,7 +96,8 @@ def parser():
     command(worlds, "platforms", "逐入口复核下穿依赖和单向回路", False).add_argument("--ability", default="base")
     command(worlds, "audit", "筛查各幕风格偏差、空房、连续过道和重复布局", False).add_argument("--act", type=int, choices=range(1, 7))
     command(rooms, "style", "检查本幕材质与景深，列出样板间").add_argument("--strict", action="store_true")
-    command(worlds, "regressions", "比较设计问题和缺图块引用基线", False)
+    command(worlds, "regressions", "比较设计问题和缺图块引用基线", False).add_argument(
+        "--details", action="store_true", help="按房间和类型汇总存量问题")
     command(rooms, "examples", "只读设计案例与路线断言", False)
     command(rooms, "list", "列出房间和世界位置", False).add_argument("--act", type=int)
     command(rooms, "inspect", "分析拓扑、空间和跳跃").add_argument("--ascii", action="store_true")
@@ -177,6 +199,9 @@ def fields(args):
 def execute(a):
     cmd = a.cmd
     opts = dict(dry_run=getattr(a, "dry_run", False), detail=getattr(a, "diff", False))
+    if cmd in ("verify", "transitions", "coverage"):
+        from .verify import verify
+        return verify(a)
     if a.group == "sandbox":
         if a.sandbox:
             raise ValueError("沙盒管理命令不能嵌套 --sandbox")
@@ -195,7 +220,10 @@ def execute(a):
             if info["problems"]:
                 return dict(passed=False, **info)
             result = intent.audit(room) if design["checks"] else dict(model="metadata", passed=bool(design.get("playtests")))
-            result.update(intent_state=info["intent_state"], playtests=design.get("playtests", []), played=False)
+            result.update(intent_state=info["intent_state"], playtests=design.get("playtests", []), played=False,
+                          verification="static_only" if design["checks"] else "metadata_only",
+                          verify_command=f"./whale verify --room {room.rid}",
+                          runtime_pending=len(design.get("arrivals", [])) + len(design.get("crossings", [])))
             result["passed"] &= info["intent_state"] != "stale"
             return result
         return intent.save(room, getattr(a, "file", None), **opts)
@@ -207,7 +235,7 @@ def execute(a):
             from .style import audit
             return audit(a.act)
         if cmd == "regressions":
-            return regression.compare()
+            return regression.compare(details=a.details)
         if cmd == "check":
             return checks.check_world(a.seams)
         if cmd == "graph":
@@ -302,6 +330,10 @@ def main(argv=None):
             result["sandbox"] = args.sandbox
         if not machine and args.cmd == "inspect" and args.ascii:
             print("\n".join(result.pop("ascii")))
+        if not machine and args.cmd in ("verify", "transitions") and "summary" in result:
+            from .report import brief
+            print(brief(result))
+            return int(not result["passed"])
         print(json.dumps(result, ensure_ascii=False, indent=None if machine else 2,
                          default=lambda v: sorted(v) if isinstance(v, set) else str(v)))
         return int(isinstance(result, dict) and result.get("passed") is False)
