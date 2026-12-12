@@ -20,7 +20,10 @@ static func configure(_pos: Vector2, size: Vector2, fields: Dictionary, player: 
 	fan.default_on = fields.get("default_on", true)
 	var direction := Vector2(fields.get("dir_x", 0), fields.get("dir_y", -1)).normalized()
 	fan.flow = direction * float(fields.get("speed", 10.5))
-	fan.z_index = -1
+	fan.z_index = 2 if fan.channel == "tier_fans" else -1
+	var pigment := CanvasItemMaterial.new()
+	pigment.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	fan.material = pigment
 	fan.monitoring = false
 	return fan
 
@@ -64,16 +67,24 @@ func _draw() -> void:
 	var length_px := extent.abs().dot(ahead.abs())
 	var breadth := extent.abs().dot(across.abs())
 	var inlet := -ahead * (length_px * 0.5 - 2.0)
+	if channel == "tier_fans":
+		draw_rect(Rect2(inlet-Vector2(10,6),Vector2(20,12)), Color("#263949"))
+		draw_rect(Rect2(inlet-Vector2(9,5),Vector2(18,10)), Color("#537785"))
+		for i in 3:
+			var ray := Vector2.from_angle(clock*4.0+i*TAU/3.0)
+			for r in range(2,7):
+				draw_rect(Rect2((inlet+ray*r).round(), Vector2(2,2)),Color("#ffdb89"))
+		draw_rect(Rect2(inlet-Vector2.ONE,Vector2(3,3)),Color("#ecc78a"))
 	if not geyser:
 		# Six rotating lamellae inside the mouth; their tips curl with the flow.
 		for blade in 6:
 			for r in range(1, 8):
 				var angle := clock * 3.2 + TAU * blade / 6.0 + r * 0.09
 				var tip := inlet + ahead * (5.0 + sin(angle) * r * 0.48) + across * cos(angle) * r
-				var ink := Color("#72b2ac") if enabled else Color("#4a5a63")
+				var ink := Color("#ffdb89") if enabled else Color("#a2adb9")
 				draw_rect(Rect2(tip.round(), Vector2(2, 1)), ink)
-	var shell := Color("#3b5264") if enabled else Color("#2e3746")
-	var rib := Color("#8bc9bd") if enabled else Color("#56606d")
+	var shell := Color("#ae733e") if enabled else Color("#526273")
+	var rib := Color("#fff0b3") if enabled else Color("#bbc4cc")
 	for i in range(-3, 4):
 		var spread := i * minf(2.4, breadth / 16.0)
 		for j in range(5):

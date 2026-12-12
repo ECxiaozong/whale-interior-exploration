@@ -16,6 +16,21 @@ class ContactRib extends Node2D:
 			draw_rect(Rect2((along * offset).round(), Vector2(2, 2)), tone)
 			draw_rect(Rect2((along * (offset + 1) + across * 2).round(), Vector2.ONE), tone)
 
+class Shoal extends Node2D:
+	var age := 0.0
+
+	func _process(delta: float) -> void:
+		age += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		for i in 9:
+			var phase := age * (0.3 + i%3*0.07) + i*1.7
+			var p := Vector2(374+sin(phase)*42, 193+i%4*12+sin(phase*2)*2).round()
+			var tail := -1 if cos(phase)>0 else 3
+			draw_rect(Rect2(p, Vector2(3,1)), Color("#649894"))
+			draw_rect(Rect2(p+Vector2(tail,-1), Vector2(1,2)), Color("#496e80"))
+
 var room: Node2D
 var hero: Node2D
 var horizontal := false
@@ -50,6 +65,10 @@ func _ready() -> void:
 	light.color = Color("#82ecda")
 	light.energy = 0.42
 	add_child(light)
+	if get_meta("fields").get("aquarium",false):
+		var fish := Shoal.new()
+		room.add_child.call_deferred(fish)
+		fish.z_index = 1
 	_bind_wind_controls.call_deferred()
 
 func _bind_wind_controls() -> void:
@@ -166,7 +185,9 @@ func _physics_process(dt: float) -> void:
 	var wind := _wind()
 	var stroke := Vector2.RIGHT * vx_dir if horizontal else Vector2.DOWN * vy_dir
 	var hit := move_and_collide(stroke * swim_speed * dt)
-	if hit != null:
+	if horizontal and get_meta("fields").get("aquarium",false) and position.x < 277 and vx_dir < 0:
+		vx_dir = 1
+	elif hit != null:
 		if horizontal:
 			vx_dir *= -1
 		else:

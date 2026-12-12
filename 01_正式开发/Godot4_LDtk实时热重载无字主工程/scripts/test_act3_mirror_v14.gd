@@ -103,7 +103,10 @@ func traverse() -> void:
 		missing.erase("C" + str(i+1))
 		check(Mirror.next_stage(2,missing) == 2, "missing C contact " + str(i+1))
 
+	await ticks(360)
+	check(twin.crab.frame_coords == Vector2i(5, 4) and not twin.body_sprite.visible, "idle crab fully tucked")
 	await stride(1,140)
+	check(twin.crab.frame_coords.y != 4, "crab emerges on movement")
 	check(puzzle.stage == 0 and twin.position.x < x_at(7) and hero.position.x < x_at(13), "both A gates stop the walk")
 	await march(hero,10)
 	await ticks(3)
@@ -121,7 +124,10 @@ func traverse() -> void:
 	if not check(puzzle.stage == 2, "B plates engage after landing together"):
 		return
 
+	await ticks(360)
+	check(twin.crab.frame_coords == Vector2i(5, 4) and not twin.body_sprite.visible, "idle crab fully tucked")
 	await stride(1,140)
+	check(twin.crab.frame_coords.y != 4, "crab emerges on movement")
 	var barrier := puzzle.g.position.x
 	jump_input()
 	await stride(1,10)

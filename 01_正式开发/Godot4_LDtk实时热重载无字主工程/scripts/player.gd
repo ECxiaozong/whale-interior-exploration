@@ -684,9 +684,32 @@ func bounce_from_aero(boost: float) -> void:
 	_peak_fall_vy = 0.0
 	_squash = Vector2(0.78, 1.24)
 
+func _level_bank_surface(direction: int) -> float:
+	# Sample behind the feet as the body straddles the water/land seam.
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = global_position + Vector2(-direction * (_shape.size.x * 0.5 + 2), 4)
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	query.collision_mask = collision_mask
+	for contact in get_world_2d().direct_space_state.intersect_point(query):
+		var area := contact.collider as Area2D
+		if area == null or not area.is_in_group("water"):
+			continue
+		var level := _waterline(area)
+		if absf(global_position.y - level) > 4:
+			continue
+		var toe := Vector2(global_position.x + direction * tile * 2, level)
+		var ray := PhysicsRayQueryParameters2D.create(toe - Vector2(0, 5), toe + Vector2(0, 5), collision_mask, [get_rid()])
+		var floor_hit := get_world_2d().direct_space_state.intersect_ray(ray)
+		if not floor_hit.is_empty() and floor_hit.collider is StaticBody2D and absf(floor_hit.position.y - level) < 0.1:
+			return level
+	return INF
+
 func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	var wet := water != null
 	var before := global_position
+	var surface_dash := inflated and gravity_sign > 0.0 and _pulse_left > 0 and not is_zero_approx(_pulse_vx)
+	var bank_level := _level_bank_surface(x) if inflated and x != 0 and gravity_sign > 0 and not surface_dash else INF
 	var ground_dash := gravity_sign > 0.0 and _pulse_left > 0 and is_finite(_ground_recoil_y) and not wet and not inflated and _surface_dir == Vector2.ZERO
 	if _surface_dir != Vector2.ZERO:
 		_transport_vx = 0.0
@@ -720,6 +743,8 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			elif inflated:
 				speed = float(cfg.puffer.walk_speed)
 			velocity.x = x * speed * tile
+		if is_finite(bank_level):
+			velocity.x = x * float(cfg.water.walk_speed) * tile
 		_transport_vx = 0.0
 		if _pulse_left > 0:
 			var step_idx := maxi(0, _pulse_total - _pulse_left)
@@ -806,7 +831,25 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 				_spawn_dust(_center() + up_direction * (_shape.size.y * 0.5), 3, wet)
 				sound("hippo_land", 0.65)
 		if ground_dash and requested_vx * _recoil_total_px > 0.0:
-			_cross_level_lip(before.x + requested_vx * dt, requested_vx, dt)
+			_cross_level_lip(before.x + requested_vx * dt, requested_vx, dt, _ground_recoil_y, 1.0)
+		elif is_finite(bank_level) and is_on_wall():
+			_cross_level_lip(before.x + requested_vx * dt, requested_vx, dt, bank_level, 4.0)
+		elif surface_dash and is_on_wall() and requested_vx * _pulse_vx > 0.0:
+			var pool := water
+			if pool == null:
+				# At the crest the foot point is dry. Sample just inside the pool.
+				var query := PhysicsPointQueryParameters2D.new()
+				query.position = before + Vector2(0, 3)
+				query.collision_mask = collision_mask
+				query.collide_with_areas = true
+				query.collide_with_bodies = false
+				for contact in get_world_2d().direct_space_state.intersect_point(query):
+					var area := contact.collider as Area2D
+					if area != null and area.is_in_group("water"):
+						pool = area
+						break
+			if pool != null and absf(before.y - _waterline(pool)) <= 4.0:
+				_cross_level_lip(before.x + requested_vx * dt, requested_vx, dt, _waterline(pool), 4.0)
 		if _grip != null and _grip.is_in_group("loose_plug"):
 			var pull_input := Vector2(x, -1 if jump else y)
 			var movement := global_position - before
@@ -844,7 +887,7 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	if is_on_floor():
 		air_shot_ready = true
 
-func _cross_level_lip(end_x: float, vx: float, dt: float) -> void:
+func _cross_level_lip(end_x: float, vx: float, dt: float, surface_y: float, max_dip: float) -> void:
 	# 跨窄缝时重力可能让脚底擦到同高砖角。只补本帧被挡的水平距离。
 	var remaining := Vector2(end_x - global_position.x, 0)
 	if remaining.x * signf(vx) <= EPS:
@@ -861,7 +904,7 @@ func _cross_level_lip(end_x: float, vx: float, dt: float) -> void:
 			continue
 		var top := wall.to_global(Vector2(0, -bounds.size.y * 0.5)).y
 		var dip := body_rect().end.y - top
-		if absf(top - _ground_recoil_y) > safe_margin * 3 or dip < -safe_margin or dip > 1.0:
+		if absf(top - surface_y) > safe_margin * 3 or dip < -safe_margin or dip > max_dip:
 			continue
 		var lift := Vector2.UP * (dip + safe_margin * 2)
 		if test_move(global_transform, lift, null, EPS) or test_move(global_transform.translated(lift), remaining, null, EPS):

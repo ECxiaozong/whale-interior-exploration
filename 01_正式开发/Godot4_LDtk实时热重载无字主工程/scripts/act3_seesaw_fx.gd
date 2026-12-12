@@ -9,6 +9,8 @@ var landed := false
 var release_y := INF
 var last_fall_speed := 0.0
 var airborne_crates := {}
+var stop := StaticBody2D.new()
+var returning := {}
 var low_rise := 88.0
 var high_rise := 182.0
 var last_launch_height := 0.0
@@ -26,6 +28,17 @@ static func configure(_pos: Vector2, size: Vector2, f: Dictionary, player: Node2
 func _ready() -> void:
 	set_meta("surface", "hard_rough")
 	previous_puff = hero.inflated
+	# A low wheel stop leaves two tiles of standing room beside the gate.
+	stop.top_level = true
+	stop.collision_mask = 0
+	add_child(stop)
+	stop.global_position = global_position + Vector2(beam_size.x * 0.5 + 34, -beam_size.y * 0.5 - 3)
+	preload("res://scripts/room_grid.gd").collision(stop, Vector2(4, 6))
+	stop.add_collision_exception_with(hero)
+	var cap := Polygon2D.new()
+	cap.polygon = PackedVector2Array([Vector2(-2,3), Vector2(-2,-3), Vector2(2,-3), Vector2(4,3)])
+	cap.color = Color("#e1ad67")
+	stop.add_child(cap)
 
 func _arm_at(foot: Vector2, tolerance: float) -> float:
 	var local := to_local(foot)
@@ -37,6 +50,23 @@ func _supports(crate: CharacterBody2D, size: Vector2) -> bool:
 	var foot := crate.global_position + Vector2.DOWN * (size.y * 0.5 + 7.0)
 	var query := PhysicsRayQueryParameters2D.create(crate.global_position, foot, 1, [crate.get_rid()])
 	return get_world_2d().direct_space_state.intersect_ray(query).get("collider") == self
+
+# Crates can land beyond the curb or be restored there from an earlier visit.
+# Slide them back along the deck without moving the hero or the upper load.
+func _clear_gate_landing(crate: CharacterBody2D, dt: float) -> void:
+	var size: Vector2 = crate.get_meta("size")
+	var deck := global_position.y - beam_size.y * 0.5
+	var feet := crate.global_position.y + size.y * 0.5
+	var limit := stop.global_position.x - 2.0 - size.x * 0.5
+	var excess := crate.global_position.x - limit
+	if excess < 0.4 or absf(feet - deck) > 2.0:
+		if returning.erase(crate):
+			crate.remove_collision_exception_with(stop)
+		return
+	if not returning.has(crate):
+		returning[crate] = true
+		crate.add_collision_exception_with(stop)
+	crate.move_and_collide(Vector2.LEFT * minf(excess, 120.0 * dt), false, 0.001)
 
 func _physics_process(dt: float) -> void:
 	var hull: Rect2 = hero.body_rect()
@@ -54,6 +84,7 @@ func _physics_process(dt: float) -> void:
 	for crate: CharacterBody2D in room.by_kind.get("Crate", []):
 		if not crate.visible or crate.collision_layer == 0:
 			continue
+		_clear_gate_landing(crate, dt)
 		if airborne_crates.has(crate):
 			# The player's crate solver owns gravity and vertical collisions.
 			# Supply the lateral part of the impulse only until the next landing.

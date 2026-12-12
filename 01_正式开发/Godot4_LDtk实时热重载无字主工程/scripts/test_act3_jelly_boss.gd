@@ -13,7 +13,7 @@ var hit_count := 0
 var observed_hits: Array[int] = []
 
 func run() -> void:
-	if await start_act3("A3_11", "from_A3_13", Rect2i(768,2016,512,576)):
+	if await start_act3("A3_11", "from_A3_13", Rect2i(768,2304,512,288)):
 		for node in game.room.by_kind.Act3JellyBoss:
 			if node is Jelly:
 				boss = node
@@ -91,11 +91,11 @@ func hit(index: int) -> bool:
 	return check(false, "wind broke spike " + str(index))
 
 func return_to_updraft() -> bool:
-	if not await wait_state(Jelly.State.WARNING,1.35) or not await go(362,528):
+	if not await wait_state(Jelly.State.WARNING,1.35) or not await go(362,256):
 		return false
-	if not await wait_state(Jelly.State.WEAK) or not await go(340,528):
+	if not await wait_state(Jelly.State.WEAK) or not await go(340,256):
 		return false
-	return await go(221,496,true)
+	return await go(221,224,true)
 
 func fight() -> void:
 	# ANTI_CHEESE: overlap alone, a different switch, and a previously used
@@ -109,7 +109,7 @@ func fight() -> void:
 		check(not jet.is_in_group("wind"), "jet never enters hero wind sampling")
 
 	# Bottom plinth, then up to C. Move off its right edge on the same deck.
-	if not await go(100,528,true) or not await go(174,528) or not await go(221,496,true):
+	if not await go(100,256,true) or not await go(174,256) or not await go(221,224,true):
 		return
 	await ticks(2)
 	check(boss.active == 2, "C switch held by feet")
@@ -121,12 +121,12 @@ func fight() -> void:
 	Input.action_release(&"wr_right")
 	# ANTI_CHEESE: first frame beyond the switch edge cuts the jet.
 	check(hero.is_on_floor() and boss.active == -1, "stepping off cuts wind immediately")
-	if not await go(221,496):
+	if not await go(221,224):
 		return
 	jump_input()
 	await ticks(2)
 	check(not hero.is_on_floor() and boss.active == -1, "jump releases switch")
-	if not await go(221,496) or not await return_to_updraft() or not await hit(2):
+	if not await go(221,224) or not await return_to_updraft() or not await hit(2):
 		return
 	# ANTI_CHEESE: lure it back, dodge a second discharge, and blow the
 	# weak boss all the way to the already broken tooth in another cycle.
@@ -138,38 +138,38 @@ func fight() -> void:
 		await physics_frame
 	if not check(boss.center.y <= boss.origin.y + 50*Jelly.S and boss.active == 2 and boss.state == Jelly.State.WEAK and boss.used.count(true) == 1, "second powered collision leaves the tooth spent"):
 		return
-	if not await go(243,496):
+	if not await go(243,224):
 		return
 	var at_tooth := boss.center
 	await ticks(4)
 	check(boss.active == -1 and boss.center.is_equal_approx(at_tooth) and boss.state == Jelly.State.WEAK, "unpowered contact cannot score a hit")
 
 	# Ascend the left wall. Hold A through one real discharge.
-	if not await go(193,496) or not await go(116,192+500*Jelly.S,true,true):
+	if not await go(193,224) or not await go(116,-80+500*Jelly.S,true,true):
 		return
-	if not await go(158,192+365*Jelly.S,true,true) or not await go(111,192+230*Jelly.S,true,true):
+	if not await go(158,-80+365*Jelly.S,true,true) or not await go(111,-58+230*Jelly.S,true,true):
 		return
-	if not await go(72,192+230*Jelly.S) or not await hit(0):
+	if not await go(72,-58+230*Jelly.S) or not await hit(0):
 		return
 	# Cross using both center ledges. Visit the right high perch, then drop onto B.
-	if not await go(166,192+365*Jelly.S) or not await go(207,192+365*Jelly.S):
+	if not await go(166,-80+365*Jelly.S) or not await go(207,-80+365*Jelly.S):
 		return
-	if not await go(297,192+345*Jelly.S,true,true) or not await go(337,192+345*Jelly.S):
+	if not await go(297,-80+345*Jelly.S,true,true) or not await go(337,-80+345*Jelly.S):
 		return
-	if not await go(405,192+230*Jelly.S,true,true) or not await go(474,192+440*Jelly.S):
+	if not await go(405,-58+230*Jelly.S,true,true) or not await go(474,-80+440*Jelly.S):
 		return
-	if not await go(434,192+440*Jelly.S):
+	if not await go(434,-80+440*Jelly.S):
 		return
 	# Let B draw the warning into the horizontal band. Escape left and up,
 	# then return via the same ledge during the seven-second weak window.
 	if not boss.used[1] and boss.state != Jelly.State.WEAK:
 		if not await wait_state(Jelly.State.WARNING,1.45):
 			return
-		if not await go(403,192+440*Jelly.S) or not await go(307,192+345*Jelly.S,true,true):
+		if not await go(403,-80+440*Jelly.S) or not await go(307,-80+345*Jelly.S,true,true):
 			return
-		if not await wait_state(Jelly.State.WEAK) or not await go(337,192+345*Jelly.S):
+		if not await wait_state(Jelly.State.WEAK) or not await go(337,-80+345*Jelly.S):
 			return
-		if not await go(434,192+440*Jelly.S,true):
+		if not await go(434,-80+440*Jelly.S):
 			return
 	if not boss.used[1] and not await hit(1):
 		return
@@ -180,7 +180,7 @@ func fight() -> void:
 	check(observed_hits == [2,0,1] and hit_count == 3, "three distinct weak wind impacts")
 	check(boss.seal.body.collision_layer == 0, "final recovery opens exit")
 	# Step off the right deck, then approach the low seam from inside the room.
-	if not await go(488,544):
+	if not await go(488,272):
 		return
 	await stride(1,30)
 	check(travelled == "A3_12/from_A3_11", "exit crossed on foot")

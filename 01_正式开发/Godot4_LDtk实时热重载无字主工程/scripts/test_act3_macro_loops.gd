@@ -118,21 +118,21 @@ func upper_gallery() -> void:
 	if hero.inflated:
 		await change_form()
 	# The tide chute bends inward before emptying on the west side of L1.
-	if hero.position.y < 11 * 16 and hero.position.x > 54 * 16:
-		await walk(57.5, 0, 48)
-	if hero.position.y > 18 * 16:
-		await walk(30.5, 0, 2)
+	if hero.position.y < 3 * 16 and hero.position.x > 25 * 16:
+		await walk(27.5, 0, 48)
+	if hero.position.y > 10 * 16:
+		await walk(7.5, 0, 2)
 		await change_form()
-		if not await wait_for(func(): return hero.position.y < 13.5 * 16, "rise through the bronchial trunk"):
+		if not await wait_for(func(): return hero.position.y < 8.8 * 16, "rise through the bronchial trunk"):
 			return
 		await change_form()
 	await ticks(60)
 
 func lower_gallery() -> void:
 	await upper_gallery()
-	await walk(23.5, 0, 5, 600)
+	await walk(7.5, 0, 5, 600)
 	await drop_through_gallery()
-	check(hero.position.y >= 29 * 16, "drop through the membrane to the lower gallery")
+	check(hero.position.y >= 13 * 16, "drop through the membrane to the lower gallery")
 
 func branch_a() -> void:
 	await upper_gallery()
@@ -149,7 +149,7 @@ func branch_a() -> void:
 
 func branch_b() -> void:
 	await upper_gallery()
-	await walk(9, 0, 3, 600)
+	await walk(2.5, 0, 3, 600)
 	await change_form()
 	if not await wait_for(func(): return game.current == "A3_09", "ascend the tide inlet"):
 		return
@@ -167,7 +167,7 @@ func try_one_core(wind_first: bool) -> void:
 	# tunnel. A alone must stop at B, and B alone must stop at A.
 	var missing := blade("lung_core_b" if wind_first else "lung_core_a")
 	var earned := blade("lung_core_a" if wind_first else "lung_core_b")
-	await walk(52, 0, 1, 650)
+	await walk(28, 0, 1, 650)
 	jump_input()
 	await stride(1, 25)
 	if not check(game.current == "A3_13" and is_instance_valid(missing) and is_instance_valid(earned), "reach the locked boss threshold"):
@@ -177,9 +177,9 @@ func try_one_core(wind_first: bool) -> void:
 
 func open_valve_and_return() -> void:
 	await upper_gallery()
-	await walk(30.5, 0, 3, 600)
+	await walk(13.5, 0, 3, 600)
 	await change_form()
-	if not await wait_for(func(): return hero.position.y < 7.9 * 16, "rise above the crown lever"):
+	if not await wait_for(func(): return hero.position.y < 3.9 * 16, "rise above the crown lever"):
 		return
 	await change_form()
 	await ticks(50)
@@ -187,7 +187,7 @@ func open_valve_and_return() -> void:
 	if not check(game.saved_unlocked_channels.has(VALVE_KEY), "open L1 from the bronchial crown"):
 		return
 	await drop_through_gallery()
-	await walk(64, 0, 15, 750)
+	await walk(32, 0, 15, 750)
 	if not check(game.current == "A2_28" and game.entry == "from_A3_13"
 		and blade("lung_west_valve").collision_layer == 0, "cross the open valve to Act 2"):
 		return
@@ -209,10 +209,10 @@ func finish_campaign() -> void:
 	if failures:
 		return
 	await lower_gallery()
-	await walk(52, 0, 20, 600)
+	await walk(28, 0, 20, 600)
 	if not await wait_for(func(): return game.current == "A3_11", "cross both physical boss blades"):
 		return
-	await ticks(85)
+	await walk(1.45, 0, 45)
 	for part in game.room.by_kind.Act3JellyBoss:
 		if part is Jelly:
 			boss = part
@@ -220,7 +220,7 @@ func finish_campaign() -> void:
 		return
 	# Descend the left-hand one-way decks to the original arena approach.
 	for _deck in 4:
-		if hero.position.y >= 32.9 * 16:
+		if hero.position.y >= 15.9 * 16:
 			break
 		await drop_through_gallery()
 	travelled = ""

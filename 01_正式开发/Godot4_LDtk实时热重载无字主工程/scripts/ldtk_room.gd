@@ -570,6 +570,11 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	node.set_meta("fields",f)
 	if kind == "Orange" and f.get("visible_through_wall", false):
 		node.z_index = 3
+	if kind == "PurpleCandle" and f.get("channel") == "lung_song_gallery":
+		var tablet := PropFX.Act3MuralFX.SongGallery.new()
+		tablet.name = "SongGallery"
+		tablet.position = Vector2(256, 108) - pos
+		node.add_child(tablet)
 	node.set_meta("size",size)
 	entities[e.iid] = node
 	if not by_kind.has(kind):
@@ -914,6 +919,14 @@ func pending_keys() -> Array[String]:
 	return pending
 
 func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channels := true) -> void:
+	if room_id == "A3_05":
+		var count := 0
+		for key in unlocked:
+			if ":candle_lit:" in str(key) and not str(key).begins_with("A3_05:") and unlocked[key]:
+				count += 1
+		for candle in by_kind.get("PurpleCandle", []):
+			if candle.has_node("SongGallery"):
+				candle.get_node("SongGallery").set_bubbles(count)
 	if unlocked.has("badge:pelican") or unlocked.has("A2_13:pelican_badge") or unlocked.has("A2_13C:pelican_badge"):
 		badges_owned["pelican"] = true
 		for pb: PelicanBossFX in by_kind.get("PelicanBoss", []):
@@ -1197,6 +1210,8 @@ func _set_candle_lit(candle: Area2D) -> void:
 	glow.scale /= UNLIT_CANDLE_SCALE
 	glow.self_modulate = LIT_CANDLE
 	candle.set_meta("lit", true)
+	if candle.has_node("SongGallery"):
+		candle.get_node("SongGallery").reveal()
 	candle.get_node("Art").region_rect = prop_rect("candle", "flame_1")
 
 func light_candle(candle: Area2D) -> void:

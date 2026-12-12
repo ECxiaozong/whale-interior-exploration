@@ -34,6 +34,14 @@ class Lever extends Toggle.ToggleSwitchNode:
 		var pressed := Input.is_physical_key_pressed(KEY_E)
 		var just_pressed := pressed and not _key_was_down
 		_key_was_down = pressed
+		if get_meta("fields", {}).get("step_control", false):
+			var standing: bool = player.is_on_floor() and can_interact(player)
+			if standing and not _in_range:
+				interact_now(player)
+			_in_range = standing
+			queue_redraw()
+			_sync_light()
+			return
 		if just_pressed:
 			interact_now(player)
 		var ready := can_interact(player)
@@ -54,6 +62,10 @@ class Lever extends Toggle.ToggleSwitchNode:
 			_light.energy = 0.32 if phase == 0 else 0.0
 
 	func _draw() -> void:
+		if get_meta("fields", {}).get("step_control", false):
+			draw_rect(Rect2(-8,3,16,5),Color("#283848"))
+			draw_rect(Rect2(-7,3 if phase else 1,14,3),Color("#8adac2") if phase else Color("#c89470"))
+			return
 		var state := (2 if latching else 0) + phase
 		if not _textures.has(state):
 			_textures[state] = _make_texture(state)

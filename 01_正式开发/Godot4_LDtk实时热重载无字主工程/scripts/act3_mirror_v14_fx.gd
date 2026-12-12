@@ -15,12 +15,59 @@ class Twin extends Player:
 	var upper_box: CharacterBody2D
 	var pushing_down_step := false
 
+	const IDLE_SECONDS := 5.0
+	const TUCK_SECONDS := 0.4
+	var crab := Sprite2D.new()
+	var still_time := 0.0
+	var last_feet: Vector2
+	var last_shot: int
+	var gait_time := 0.0
+
+	func _ready() -> void:
+		super._ready()
+		body_sprite.hide()
+		crab.texture = preload("res://assets/sprites/mimic_crab.png")
+		var ink := CanvasItemMaterial.new()
+		ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		crab.material = ink
+		crab.self_modulate = Color(1.16, 1.18, 1.12, 1.0)
+		crab.hframes = 6
+		crab.vframes = 5
+		crab.scale = body_sprite.scale
+		crab.position = Vector2(0, -7.5)
+		crab.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_visual.add_child(crab)
+		last_feet = source.position
+		last_shot = source.mimic_shot_seq
+
+	# Only the artwork retreats. Keep the upper body on its plate.
+	func _animate_crab(delta: float) -> void:
+		var active := source.position.distance_squared_to(last_feet) > 0.0001 or source.mimic_move_x != 0
+		active = active or source._jump_requested or source.mimic_shot_seq != last_shot
+		last_feet = source.position
+		last_shot = source.mimic_shot_seq
+		gait_time += delta
+		var airborne := engaged and not is_on_floor()
+		still_time = 0.0 if active or airborne else minf(still_time + delta, IDLE_SECONDS + TUCK_SECONDS)
+		crab.flip_h = facing < 0
+		if still_time >= IDLE_SECONDS:
+			var tuck := clampi(1 + int((still_time - IDLE_SECONDS) * 5.0 / TUCK_SECONDS), 1, 5)
+			crab.frame_coords = Vector2i(tuck, 4)
+		elif airborne:
+			crab.frame_coords = Vector2i(0 if velocity.y < -30 else (2 if velocity.y > 30 else 1), 2)
+		elif moving_crate or absf(velocity.x) > 1.0:
+			crab.frame_coords = Vector2i(int(gait_time * 10) % 6, 3 if moving_crate else 1)
+		else:
+			crab.frame_coords = Vector2i(int(gait_time * 3) % 6, 0)
+
+
 	func _physics_process(delta: float) -> void:
 		if upper_box:
 			remove_collision_exception_with(upper_box)
 		if not engaged:
 			engaged = source.position.x >= position.x - 2 and source.position.y > position.y + 32
 			if not engaged:
+				_animate_crab(delta)
 				return
 		shrimp_unlocked = source.shrimp_unlocked
 		camera_pan_locked = source.camera_pan_locked
@@ -30,6 +77,7 @@ class Twin extends Player:
 		_shot_aim = source._shot_aim
 		_push_off_step(delta)
 		super._physics_process(delta)
+		_animate_crab(delta)
 
 	# The high stair ends one tile above the top of a box parked against its
 	# riser. Keep pushing its near corner while stepping down beside it.
@@ -179,7 +227,6 @@ func _bind_parts() -> void:
 	twin = avatar as Twin
 	twin.remove_from_group("player")
 	twin.position = room.spawns.mirror_origin
-	twin.modulate = Color("#85dbe9cc")
 	twin.room_root = room
 	twin.source = hero
 	twin.upper_box = crates[0]

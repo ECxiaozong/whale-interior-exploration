@@ -1,27 +1,30 @@
-{
-  "type": "template",
-  "object": {
-    "name": "祭坛_普通存档点",
-    "type": "Altar",
-    "class": "祭坛",
-    "width": 16,
-    "height": 21,
-    "properties": [
-      {
-        "name": "ability",
-        "type": "string",
-        "value": ""
-      },
-      {
-        "name": "act",
-        "type": "int",
-        "value": 1
-      }
-    ],
-    "gid": 24
-  },
-  "tileset": {
-    "firstgid": 1,
-    "source": "../../tilesets/常用机关.tsj"
-  }
+{ "object":
+    {
+     "gid":24,
+     "height":21,
+     "id":1,
+     "name":"\u796d\u575b_\u666e\u901a\u5b58\u6863\u70b9",
+     "opacity":1,
+     "properties":[
+            {
+             "name":"ability",
+             "type":"string",
+             "value":""
+            }, 
+            {
+             "name":"act",
+             "type":"int",
+             "value":1
+            }],
+     "rotation":0,
+     "type":"\u796d\u575b",
+     "visible":true,
+     "width":16
+    },
+ "tileset":
+    {
+     "firstgid":1,
+     "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
+    },
+ "type":"template"
 }

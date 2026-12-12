@@ -1,37 +1,29 @@
 extends Node2D
 
-const PERIOD := 2.6
-const GUST := 2.4
-const NEAR_RADIUS := 28.0
+const FIRST_GUST := 5.0
+const PERIOD := 11.4
+const GUST := 6.4
+const NEAR_RADIUS := 3.0 * 16.0
+const FAR_RADIUS := 8.0 * 16.0
 const VEIL := """
 shader_type canvas_item;
 render_mode unshaded;
 uniform vec2 extent;
 uniform vec2 eye;
 uniform float radius;
-uniform float phase;
+uniform vec2 source;
+uniform float wave;
 uniform float breath;
 uniform vec4 soot : source_color = vec4(0.02353, 0.03529, 0.06275, 1.0);
 
-float grain(vec2 p) {
-	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
-}
 void fragment() {
 	vec2 p = floor(UV * extent);
-	float wisp = sin(p.y * 0.095 + sin(p.x * 0.032 - phase * 4.0));
-	float edge = length(p - eye) + wisp * 2.0;
-	float cover = smoothstep(radius - 4.0, radius + 5.0, edge);
-	float front = phase * (extent.x + 160.0) - 80.0;
-	float sweep = 1.0 - smoothstep(8.0, 92.0, abs(p.x - front));
-	vec2 stream = vec2(p.x - front, p.y + floor(wisp * 2.0));
-	float row = floor(stream.y / 9.0);
-	float dash = step(mod(stream.x + grain(vec2(row, 1.0)) * 91.0, 61.0), 11.0);
-	dash *= step(mod(stream.y, 9.0), 0.1) * breath;
-	float puff = sweep * breath * (0.06 + 0.10 * grain(floor(p / 5.0)));
-	vec3 ink = soot.rgb * (1.0 + 0.12 * wisp);
-	float mist = cover * (0.991 - 0.20 * breath);
-	float light = clamp(dash * (0.14 + sweep * 0.45) + puff, 0.0, 1.0);
-	COLOR = vec4(mix(ink, vec3(0.33, 0.63, 0.65), light / max(0.001, mist + light)), max(mist, light));
+	float reach = 1.0 - smoothstep(wave, wave + 48.0, distance(p, source));
+	float r = mix(48.0, radius, reach);
+	float cover = smoothstep(r - 16.0, r + 16.0, distance(p, eye));
+	float plume = (1.0 - smoothstep(8.0, 40.0, distance(p, source))) * breath;
+	float streak = step(0.96, fract(p.y * 0.137)) * step(0.94, fract((p.x - wave * 0.4 + p.y * 17.0) / 76.0));
+	COLOR = vec4(soot.rgb + vec3(0.12,0.19,0.2) * streak * breath, cover * (0.91 - 0.12 * plume));
 }
 """
 
@@ -39,7 +31,8 @@ var hero: Node2D
 var veil := ShaderMaterial.new()
 var extent: Vector2
 var elapsed := 0.0
-
+var cleared := false
+var panel := ColorRect.new()
 static func configure(_pos: Vector2, size: Vector2, _fields: Dictionary, player: Node2D, _room: Node2D) -> Node2D:
 	var fog := new()
 	fog.hero = player
@@ -48,32 +41,42 @@ static func configure(_pos: Vector2, size: Vector2, _fields: Dictionary, player:
 	var shader := Shader.new()
 	shader.code = VEIL
 	fog.veil.shader = shader
-	var panel := ColorRect.new()
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.position = -size * 0.5
-	panel.size = size
-	panel.material = fog.veil
-	fog.add_child(panel)
+	fog.veil.set_shader_parameter("source", Vector2(0, size.y * 0.45))
+	fog.panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fog.panel.position = -size * 0.5
+	fog.panel.size = size
+	fog.panel.material = fog.veil
+	fog.add_child(fog.panel)
 	fog.veil.set_shader_parameter("extent", size)
 	fog.veil.set_shader_parameter("radius", NEAR_RADIUS)
 	return fog
 
 func is_wind_gust_active() -> bool:
-	return elapsed >= PERIOD and fposmod(elapsed - PERIOD, PERIOD) < GUST
+	return not cleared and elapsed >= FIRST_GUST and fposmod(elapsed - FIRST_GUST, PERIOD) < GUST
 
 func _breath() -> float:
 	if not is_wind_gust_active():
 		return 0.0
-	var age := fposmod(elapsed - PERIOD, PERIOD)
-	return smoothstep(0.0, 0.70, age) * (1.0 - smoothstep(1.70, GUST, age))
+	var age := fposmod(elapsed - FIRST_GUST, PERIOD)
+	return smoothstep(0.0, 2.0, age) * (1.0 - smoothstep(4.0, GUST, age))
 
 func fog_reveal_radius_px() -> float:
-	return lerpf(NEAR_RADIUS, maxf(NEAR_RADIUS, extent.length() * 0.60), _breath())
+	return lerpf(NEAR_RADIUS, FAR_RADIUS, _breath())
 
 func _physics_process(delta: float) -> void:
+	if not cleared and get_parent().channels.get("lung_breath_mural", false):
+		cleared = true
+		if elapsed == 0.0:
+			panel.hide()
+		else:
+			create_tween().tween_property(panel, "modulate:a", 0.0, 1.2).set_trans(Tween.TRANS_SINE)
+	if cleared:
+		set_physics_process(false)
+		return
 	elapsed += delta
+	var age := fposmod(elapsed - FIRST_GUST, PERIOD)
 	var center: Vector2 = hero.body_rect().get_center()
 	veil.set_shader_parameter("eye", to_local(center) + extent * 0.5)
 	veil.set_shader_parameter("radius", fog_reveal_radius_px())
-	veil.set_shader_parameter("phase", fposmod(elapsed - PERIOD, PERIOD) / GUST)
+	veil.set_shader_parameter("wave", age * 220.0)
 	veil.set_shader_parameter("breath", _breath())

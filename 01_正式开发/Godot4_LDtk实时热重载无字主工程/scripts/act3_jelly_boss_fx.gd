@@ -164,7 +164,7 @@ func _physics_process(delta: float) -> void:
 					room.unlock_key_channel("perm_jelly_v3")
 				else:
 					_enter(State.CHASE)
-	center = center.clamp(origin + Vector2(40,40)*S, origin + Vector2(920,600)*S)
+	center = center.clamp(origin + Vector2(40,40)*S, origin + Vector2(920,465)*S)
 	queue_redraw()
 
 func _stroke(a: Vector2, b: Vector2, ink: Color) -> void:

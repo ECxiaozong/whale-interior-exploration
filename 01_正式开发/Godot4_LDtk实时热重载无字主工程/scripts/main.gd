@@ -269,6 +269,9 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		# 重开或换世界已清空 current，不能把旧房写回新一局。
 		if not current.is_empty():
 			room_puzzles[current] = room.snapshot_puzzle()
+			if room.get_meta("reset_seesaw_crates", false):
+				for crate in room.by_kind.get("Crate", []):
+					room_puzzles[current].erase(crate.get_meta("iid"))
 			carried_keys = room.pending_keys()
 		player.clear_room_contacts()
 		if reuse:
@@ -699,6 +702,8 @@ func _finish_travel(previous: int, id: String, spawn_id: String, direction: Vect
 
 func _reset_requested() -> void:
 	if room:
+		if room.by_kind.has("Act3Seesaw"):
+			room.set_meta("reset_seesaw_crates", true)
 		_request_travel(current,entry)
 
 func _request_respawn() -> void:

@@ -116,10 +116,10 @@ func light_lower_wick() -> void:
 	check(game.current == "A3_01" and game.entry == "from_A2_05", "沿同一西口步入第三幕")
 
 func visit_lung() -> void:
-	await walk(50)
-	check(game.current == "A3_01" and hero.position.x < 51 * 16, "从肺门走到内厅")
-	await walk(55, 1)
-	await walk(64)
+	await walk(21.5)
+	check(game.current == "A3_01" and hero.position.x < 22 * 16, "从肺门走到内厅")
+	await walk(25, 1)
+	await walk(32)
 	check(game.current == "A2_05" and game.entry == "from_A3_01" and not game.room.by_kind.Gate[0].visible,
 		"从肺腔东门原路返回圣井，双烛闸保持开启")
 	await walk(7)
