@@ -2682,6 +2682,7 @@
           "y": 240
         },
         {
+          "properties": [{"name": "orange_id", "type": "string", "value": "A5_03_orange_216"}],
           "id": 216,
           "template": "../../搭图工具箱/06_放补给与收藏/回血红橘子.tj",
           "x": 464,

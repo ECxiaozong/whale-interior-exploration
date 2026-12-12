@@ -104,6 +104,48 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 				node.set_meta("bio_glow", 1.0 if always_lit else 0.0)
 	return node
 
+# 跨房烛保留火芯，接收端只显示镶嵌的灯石。箱形承盘只在有效配重落位后亮起。
+class SignalMark extends Node2D:
+	var shape: String
+	var active := false
+
+	func _init(kind: String) -> void:
+		name = "SignalMark"
+		shape = kind
+		z_index = 1
+
+	func set_active(value: bool) -> void:
+		active = value
+		queue_redraw()
+
+	func _draw() -> void:
+		var ink := Color("#10172d")
+		var rim := Color("#8379b9") if shape != "crate" else Color("#c39558")
+		var light := Color("#95ffdf") if active else Color("#f1d09c")
+		if shape == "crate":
+			if not active:
+				draw_rect(Rect2(-5, -10, 10, 9), ink)
+				draw_rect(Rect2(-4, -9, 8, 7), rim)
+				draw_rect(Rect2(-3, -8, 6, 5), ink)
+				for x in 5:
+					draw_rect(Rect2(x - 2, x - 8, 1, 1), light)
+					draw_rect(Rect2(2 - x, x - 8, 1, 1), light)
+			for side in [-1, 1]:
+				draw_rect(Rect2(side * 8 - 1, -3, 2, 4), light)
+			return
+		if shape == "indicator":
+			draw_rect(Rect2(-6, -4, 12, 9), ink)
+			draw_rect(Rect2(-5, -5, 10, 9), rim)
+			draw_rect(Rect2(-4, -4, 8, 7), ink)
+			for y in range(-3, 3):
+				var half := 3 - floori(absf(y + 0.5))
+				draw_rect(Rect2(-half, y, half * 2, 1), Color("#f4baff") if active else Color("#514576"))
+			if active:
+				draw_rect(Rect2(-1, -2, 2, 3), Color("#fff5ff"))
+		for side in [-1, 1]:
+			draw_rect(Rect2(side * 6 - 1, 3, 2, 3), rim)
+			draw_rect(Rect2(side * 5 - 2, 5, 4, 1), light)
+
 static func setup_plate(node: Node2D, size: Vector2, f: Dictionary, idle_glow: Color) -> void:
 	_setup_plate_art(node, size)
 	var art := node.get_node("Art") as Sprite2D

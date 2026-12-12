@@ -211,7 +211,7 @@ def inspect_room(doc, report, force_hard=False, whitebox=False):
         if tint and terrain.get("tintcolor") != tint and not legacy_palette:
             report.errors.append(f"地形墙体的 tintcolor 应为 {tint}")
     if formal and refs:
-        if len(sources - {"../../tilesets/常用机关.tsj", "../../tilesets/鲸腔建筑与中景.tsj"}) != 8:
+        if len(sources - {"../../tilesets/双向瓣膜.tsj", "../../tilesets/常用机关.tsj", "../../tilesets/鲸腔建筑与中景.tsj"}) != 8:
             report.errors.append("正式关卡须引用八套基础瓦片集")
     for ref in refs or []:
         source = ref["source"]

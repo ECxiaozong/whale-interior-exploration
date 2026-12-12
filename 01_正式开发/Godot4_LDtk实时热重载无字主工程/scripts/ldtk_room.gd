@@ -18,7 +18,9 @@ const BiolumArt := preload("res://scripts/biolum_art.gd")
 const CamPuzzle := preload("res://scripts/camera_puzzle_fx.gd")
 const TogglePuzzle := preload("res://scripts/toggle_block_fx.gd")
 const ShrimpDrop := preload("res://scripts/shrimp_drop_platform.gd")
+const CounterweightPulley := preload("res://scripts/counterweight_pulley_fx.gd")
 const Act1Eco := preload("res://scripts/act1_ecology_fx.gd")
+const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
 const LurkingEyeFX := preload("res://scripts/lurking_eye_fx.gd")
@@ -36,6 +38,7 @@ const DesignNoteMarker := preload("res://scripts/design_note_marker.gd")
 const GateAwareGhost := preload("res://scripts/gate_aware_ghost.gd")
 const KeyChestFX := preload("res://scripts/key_chest_fx.gd")
 const GlassWallFX := preload("res://scripts/glass_wall_fx.gd")
+const GlowSwarmFX := preload("res://scripts/glow_swarm_fx.gd")
 const PelicanBossFX := preload("res://scripts/pelican_boss_fx.gd")
 const DarkOccluderFX := preload("res://scripts/dark_occluder_fx.gd")
 const PreviewOverlayFX := preload("res://scripts/preview_overlay_fx.gd")
@@ -50,7 +53,7 @@ const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Ve
 const SHAFT_ENTRY_GRACE := 0.18
 const PROP_KIND := {"Crate":"bone_crate","Plate":"bone_platform",
 	"Salt":"salt","AcidRaft":"bone_platform","Orange":"orange","Altar":"altar_white","Spike":"fishbone",
-	"LoosePlug":"spring_plug","HeavyAnchor":"rust_anchor","MirrorBridge":"bone_platform","PurpleCandle":"candle","HoldoutGate":"altar_blood"}
+	"LoosePlug":"spring_plug","HeavyAnchor":"rust_anchor","CounterweightAnchor":"rust_anchor","MirrorBridge":"bone_platform","PurpleCandle":"candle","HoldoutGate":"altar_blood"}
 const SPIRITS := {
 	"shrimp":preload("res://assets/npc/spirits_and_skeletons/shrimp_spirit.tres"),
 	"puffer":preload("res://assets/npc/spirits_and_skeletons/puffer_spirit.tres"),
@@ -64,6 +67,7 @@ const GLOW_COLORS := {
 	"Plate": Color(0.30, 0.68, 0.57, 0.14),
 	"Salt": Color(1.0, 0.91, 0.74, 0.16),
 	"HeavyAnchor": Color(0.98, 0.76, 0.56, 0.16),
+	"CounterweightAnchor": Color(0.98, 0.76, 0.56, 0.16),
 }
 const CANDLE_RADIUS_TILES := 1.6
 const UNLIT_CANDLE_SCALE := 0.48
@@ -75,6 +79,7 @@ const FLASH_PEAK_ENERGY := 2.65
 const ACTIVE_PLATE := Color(0.40, 0.98, 0.77, 0.42)
 
 var precise_wall_texture: Texture2D
+var counterweight_rig: CounterweightPulley
 var brain_mirror: BrainMirror
 var visibility_mask: ColorRect
 var dark_canvas: CanvasModulate
@@ -262,6 +267,15 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			for ent in layer.entityInstances:
 				make_entity(ent,offset)
 
+	for gate in by_kind.get("Act3SlowGate", []):
+		if gate.fields.get("crate_plates", false):
+			for plate in by_kind.get("Plate", []):
+				if plate.get_meta("fields").channel in gate.required and not plate.has_meta("crate_only"):
+					plate.set_meta("crate_only", true)
+					var mark := PropFX.SignalMark.new("crate")
+					mark.position.y = roundf(plate.get_meta("size").y * 0.5) - 5.0
+					plate.add_child(mark)
+
 	if BrainMirror.enabled(settings, by_kind.get("ToggleSwitch", [])):
 		brain_mirror = BrainMirror.new()
 		add_child(brain_mirror)
@@ -280,10 +294,12 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 
 	# 计时压板全部登记后再选择门贴图，和碰撞判定共用同一条规则。
 	for gate: StaticBody2D in by_kind.get("Gate", []):
+		var gate_fields: Dictionary = gate.get_meta("fields")
+		var mode: String = gate_fields.get("gate_mode", GateMode.AUTO)
 		var vis := DoorGateFX.GateSlideVisual.new()
 		vis.name = "GateVis_" + str(gate.get_meta("iid"))
 		var art: Node2D
-		if is_aero():
+		if is_aero() and mode == GateMode.AUTO:
 			var glass := Aero.GlassGate.new()
 			glass.name = "Art"
 			glass.extent = gate.get_meta("size")
@@ -292,7 +308,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		else:
 			var b_art := DoorGateFX.BoneGateFX.new()
 			b_art.name = "Art"
-			b_art.configure(gate.get_meta("size"), _momentary_gate(gate), str(gate.get_meta("fields").get("requires_badge", "")))
+			b_art.configure(gate.get_meta("size"), _momentary_gate(gate), str(gate_fields.get("requires_badge", "")), mode)
 			for pocket in by_kind.get("DarkPocket", []):
 				if pocket.room_rect().has_point(gate.position):
 					b_art.bind_pocket(pocket)
@@ -305,8 +321,12 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			var keys := ["gate:" + str(gate.get_meta("iid")), "channel:" + str(gate.get_meta("fields").channel)]
 			var inputs: Array = by_kind.get("Plate", []).filter(func(p): return _plate_target(p.get_meta("fields")) in keys)
 			if not inputs.is_empty():
+				if mode != GateMode.AUTO:
+					for plate in inputs:
+						plate.set_meta("gate_controls_hold", true)
 				var wiring := PlateGateWiringFX.new()
 				add_child(wiring)
+				gate.set_meta("locks_open", not _momentary_gate(gate))
 				wiring.setup(gate, inputs, required, grid.solids, by_kind.get("DarkPocket", []), mirror_y_px())
 				gate.set_meta("plate_wiring", wiring)
 		if gate.visible and not _momentary_gate(gate) and str(gate.get_meta("fields").get("requires_badge", "")).is_empty():
@@ -369,6 +389,11 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			cavern_decor.visible = false
 		atmosphere = Atmosphere.new()
 		atmosphere.setup(self, player, int(settings.act), bool(settings.dark_room), Vector2(float(data.pxWid), float(data.pxHei)))
+	if by_kind.has("CounterweightAnchor") or by_kind.has("CounterweightTray"):
+		counterweight_rig = CounterweightPulley.new()
+		counterweight_rig.name = "CounterweightPulleyRig"
+		add_child(counterweight_rig)
+		counterweight_rig.setup(by_kind.get("CounterweightAnchor", []), by_kind.get("CounterweightTray", []), player, float(data.pxHei))
 	if dark_canvas != null and not is_aero():
 		dark_occluders = DarkOccluderFX.new()
 		dark_occluders.setup(grid)
@@ -447,6 +472,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node.sync_to_physics = false
 		"ShrimpDropPlatform":
 			node = ShrimpDrop.new()
+		"CounterweightAnchor":
+			node = CounterweightPulley.AnchorNode.new()
+		"CounterweightTray":
+			node = CounterweightPulley.TrayNode.new()
 		"AcidRaft":
 			node = AnimatableBody2D.new()
 			size.x = maxf(32,size.x)
@@ -499,7 +528,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			if sw_ch == "":
 				sw_ch = "default"
 			var sw_ph := int(toggle_phases.get(sw_ch, 0))
-			sw.shot_only = mode.is_empty() and bool(f.get("shot_only", false))
+			sw.jelly_sensor = mode.is_empty() and bool(f.get("jelly_sensor", false))
+			sw.shot_only = mode.is_empty() and not sw.jelly_sensor and bool(f.get("shot_only", false))
 			sw.configure(sw_ch, sw_ph)
 			if sw.shot_only:
 				sw.toggled.connect(_on_shot_only_switch)
@@ -551,6 +581,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var gw := GlassWallFX.new()
 			gw.configure(size, str(f.get("tint", "#8be8ff")))
 			node = gw
+		"GlowSwarm":
+			var gs := GlowSwarmFX.new()
+			gs.configure(size, f)
+			node = gs
 		"PelicanBoss":
 			var pb := PelicanBossFX.new()
 			pb.configure(pos, size, f, player, self, badges_owned.has("pelican"))
@@ -580,7 +614,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	if not by_kind.has(kind):
 		by_kind[kind] = []
 	by_kind[kind].append(node)
-	if node is CollisionObject2D and kind not in ["RollingUrchin", "KeyDoor", "EchoMimic", "ShrimpDropPlatform"]:
+	if node is CollisionObject2D and kind not in ["RollingUrchin", "KeyDoor", "EchoMimic", "ShrimpDropPlatform", "CounterweightAnchor", "CounterweightTray"]:
 		var col_size := size
 		var col_offset := Vector2.ZERO
 		if kind in ["Crate", "Salt"]:
@@ -614,6 +648,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		(node as Act5Downwind).configure(size)
 	if kind == "ShrimpDropPlatform":
 		(node as ShrimpDrop).configure(size, float(f.drop_px))
+	if kind == "CounterweightAnchor":
+		(node as CounterweightPulley.AnchorNode).configure(str(f.channel), size, float(f.get("max_travel_px", 128.0)), float(f.get("pulley_y", 0.0)))
+	if kind == "CounterweightTray":
+		(node as CounterweightPulley.TrayNode).configure(str(f.channel), size, bool(f.get("guard_rails", true)))
 	if PROP_KIND.has(kind):
 		prop(node,PROP_KIND[kind],str(f.get("direction","")).to_lower() if kind == "Spike" else "",size)
 	if kind == "Crate" and f.get("surface", "hard_rough") != "hard_rough":
@@ -736,6 +774,11 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var d_vec: Vector2 = DOOR_DIRECTIONS.get(str(f.direction).to_lower(), Vector2.RIGHT)
 			d_art.configure(size, d_vec)
 			node.add_child(d_art)
+		"PurpleCandle":
+			if not str(f.get("sync_key", "")).is_empty():
+				var indicator := bool(f.get("indicator_only", false))
+				node.get_node("Art").visible = not indicator
+				node.add_child(PropFX.SignalMark.new("indicator" if indicator else "source"))
 		"Plate":
 			if float(f.get("hold_seconds", 0.0)) > 0.0:
 				timed_plate_targets[_plate_target(f)] = true
@@ -836,12 +879,24 @@ func disable(node: CollisionObject2D) -> void:
 	node.collision_layer = 0
 
 # 仅存值，按房间内稳定的实体编号匹配，绝不持有旧房节点。
-func snapshot_puzzle() -> Dictionary:
+# 只在实际离房或主动回祭坛时清理试摆。压住机关的配重与已溶盐块保留。
+func _keep_weight(box: CharacterBody2D) -> bool:
+	if box.collision_layer == 0:
+		return true
+	for plate in by_kind.get("Plate", []):
+		var extent: Vector2 = plate.get_meta("size")
+		if Rect2(plate.position - extent * 0.5, extent).intersects(_box_bounds(box)):
+			return true
+	return false
+
+func snapshot_puzzle(leaving := false) -> Dictionary:
 	var state := {}
 	for kind in ["Crate", "Salt", "KeyChest", "KeyDoor"]:
 		for node in by_kind.get(kind, []):
 			var id = node.get_meta("iid")
 			if kind in ["Crate", "Salt"]:
+				if leaving and not _keep_weight(node):
+					continue
 				state[id] = {"kind": kind, "origin": node.get_meta("origin"), "position": node.position}
 				if brain_mirror != null and kind == "Crate":
 					state[id]["gravity_sign"] = node.get_meta("gravity_sign")
@@ -851,6 +906,10 @@ func snapshot_puzzle() -> Dictionary:
 		if node.has_released():
 			state[node.get_meta("iid")] = {"kind": "ShrimpDropPlatform", "origin": node.get_meta("origin"),
 				"size": node.get_meta("size"), "fields": node.get_meta("fields")}
+	for node: CounterweightPulley.AnchorNode in by_kind.get("CounterweightAnchor", []):
+		if node.travel > 0.05:
+			state[node.get_meta("iid")] = {"kind": "CounterweightAnchor", "origin": node.get_meta("origin"),
+				"size": node.get_meta("size"), "fields": node.get_meta("fields"), "travel": node.travel}
 	if not toggle_phases.is_empty():
 		state["__toggle_phases"] = toggle_phases.duplicate()
 	return state
@@ -878,6 +937,10 @@ func restore_puzzle(state: Dictionary) -> void:
 			if node.get_meta("origin") == record.origin and node.get_meta("size") == record.size \
 					and node.get_meta("fields") == record.fields:
 				(node as ShrimpDrop).restore_released()
+		elif record.kind == "CounterweightAnchor":
+			if counterweight_rig != null and node.get_meta("origin") == record.origin \
+					and node.get_meta("size") == record.size and node.get_meta("fields") == record.fields:
+				counterweight_rig.set_anchor_travel(node as CounterweightPulley.AnchorNode, float(record.get("travel", 0.0)))
 		elif record.kind in ["Crate", "Salt"]:
 			if node.get_meta("origin") != record.origin:
 				continue
@@ -955,7 +1018,7 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 			var ch := str(fields.channel)
 			var unlock_key := room_id + ":" + ch
 			if kind == "Gate":
-				unlock_key = str(fields.get("unlock_key", unlock_key))
+				unlock_key = GateMode.record_key(room_id, fields)
 			if kind == "PurpleCandle":
 				var sync_key := str(fields.get("sync_key", ""))
 				var indicator := bool(fields.get("indicator_only", false))
@@ -990,15 +1053,22 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 		if not ch.is_empty() and not channels.has(ch) and _candle_channel_complete(ch):
 			_unlock_channel(ch)
 
+# 只有模板的通用名称限定在来源房间。已取出的随行钥匙带着原房号过门。
+# 原始频道继续负责存档，兼容已开的旧锁。
+func _key_token(ch: String) -> String:
+	if ch in ["key1", "key_1"]:
+		return str(level.identifier) + ":" + ch
+	return ch
+
 func grant_key(ch: String, start_pos: Vector2, following := false) -> void:
 	var k := KeyChestFX.FollowerKeyNode.new()
-	k.configure(ch, start_pos, KeyChestFX.key_texture(), following)
+	k.configure(_key_token(ch), start_pos, KeyChestFX.key_texture(), following)
 	add_child(k)
 	active_keys.append(k)
 
 func consume_key(ch: String) -> Node2D:
 	for k in active_keys:
-		if is_instance_valid(k) and not k.used and (k.channel == ch or ch.is_empty() or k.channel.is_empty()):
+		if is_instance_valid(k) and not k.used and k.channel == _key_token(ch):
 			k.used = true
 			return k
 	return null
@@ -1064,6 +1134,10 @@ func on_shot(target: Object, point: Vector2) -> void:
 				push_dir = Vector2.RIGHT
 			jelly.set_meta("knock", push_dir * 18.0)
 			jelly.set_meta("zap_left", 0.25)
+	var hero_center_shot: Vector2 = player.body_rect().get_center()
+	for swarm in by_kind.get("GlowSwarm", []):
+		if is_instance_valid(swarm):
+			(swarm as GlowSwarmFX).on_shrimp_shot(point, hero_center_shot)
 	if dark_canvas != null and visibility_mask == null and shrimp_flash_light != null:
 		flash_left = FLASH_SECONDS
 		var hero_c: Vector2 = player.body_rect().get_center()
@@ -1101,7 +1175,7 @@ func on_shot(target: Object, point: Vector2) -> void:
 		for sw in switches:
 			if not is_instance_valid(sw):
 				continue
-			if sw is LeverFX.Lever:
+			if sw is LeverFX.Lever or sw.jelly_sensor:
 				continue
 			var sw_pos: Vector2 = (sw as Node2D).global_position
 			if sw.shot_only:
@@ -1212,6 +1286,8 @@ func _set_candle_lit(candle: Area2D) -> void:
 	candle.set_meta("lit", true)
 	if candle.has_node("SongGallery"):
 		candle.get_node("SongGallery").reveal()
+	if candle.has_node("SignalMark"):
+		candle.get_node("SignalMark").set_active(true)
 	candle.get_node("Art").region_rect = prop_rect("candle", "flame_1")
 
 func light_candle(candle: Area2D) -> void:
@@ -1343,7 +1419,7 @@ func update_hidden_oranges() -> void:
 func _update_pocket_plate(plate: Node2D, illumination: float) -> void:
 	plate.get_node("Art").modulate = Color.WHITE * lerpf(0.04, 1.0, illumination)
 	plate.get_node("Glow").modulate.a = illumination
-	for detail in [&"PlateRim", &"EchoStrip"]:
+	for detail in [&"PlateRim", &"EchoStrip", &"SignalMark"]:
 		var accent := plate.get_node_or_null(NodePath(detail)) as CanvasItem
 		if accent != null:
 			accent.modulate.a = illumination
@@ -1654,6 +1730,9 @@ func _physics_process(dt: float) -> void:
 	for dp in by_kind.get("DarkPocket", []):
 		if is_instance_valid(dp):
 			(dp as Act1Eco.DarkPocketNode).tick_pocket(dt, player)
+	for swarm in by_kind.get("GlowSwarm", []):
+		if is_instance_valid(swarm):
+			(swarm as GlowSwarmFX).tick_swarm(dt, player)
 	for sw in by_kind.get("ToggleSwitch", []):
 		if is_instance_valid(sw):
 			(sw as TogglePuzzle.ToggleSwitchNode).tick_switch(dt, player, toggle_actors)
@@ -1753,11 +1832,7 @@ func _plate_target(fields: Dictionary) -> String:
 	return "channel:" + str(fields.channel)
 
 func _momentary_gate(gate: StaticBody2D) -> bool:
-	var fields: Dictionary = gate.get_meta("fields")
-	if fields.get("momentary", false):
-		return true
-	return int(fields.requires_plates) > 0 and (timed_plate_targets.has("gate:" + str(gate.get_meta("iid")))
-		or timed_plate_targets.has("channel:" + str(fields.channel)))
+	return GateMode.momentary(gate, timed_plate_targets)
 
 func _send_link(origin: Vector2, target: StaticBody2D, tint: Color, flash: bool) -> SwitchLink:
 	var pulse := SwitchLink.new()
@@ -1826,8 +1901,11 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 				break
 	for plate in by_kind.get("Plate",[]):
 		var f: Dictionary = plate.get_meta("fields")
+		var crate_only: bool = plate.has_meta("crate_only")
 		var pressed := false
 		for body in plate.get_overlapping_bodies():
+			if crate_only:
+				break
 			if body is CamPuzzle.EchoMimicNode:
 				if not f.get("accepts_echo", false) or (body.shy and body.in_sight()):
 					continue
@@ -1843,16 +1921,26 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			var size: Vector2 = plate.get_meta("size")
 			var area := Rect2(plate.position - size * 0.5, size)
 			for box in boxes:
+				if crate_only and box.get_meta("kind") != "Crate":
+					continue
 				if box.collision_layer != 0 and area.intersects(_box_bounds(box)):
 					pressed = true
 					break
-		if not pressed:
+			if not pressed:
+				for cw in by_kind.get("CounterweightAnchor", []):
+					if is_instance_valid(cw) and cw.collision_layer != 0:
+						var cw_size: Vector2 = (cw as CounterweightPulley.AnchorNode).anchor_size
+						var cw_rect := Rect2(cw.position - cw_size * 0.5, cw_size + Vector2(0.0, 2.0))
+						if area.intersects(cw_rect):
+							pressed = true
+							break
+		if not pressed and not crate_only:
 			var pr := Rect2(plate.global_position - Vector2(8, 8), Vector2(16, 16))
 			for ur in by_kind.get("RollingUrchin", []):
 				if is_instance_valid(ur) and Rect2((ur as Node2D).global_position - Vector2(7, 7), Vector2(14, 14)).intersects(pr):
 					pressed = true
 					break
-		var hold_seconds := float(f.get("hold_seconds", 0.0))
+		var hold_seconds := 0.0 if plate.has_meta("gate_controls_hold") else float(f.get("hold_seconds", 0.0))
 		var hold_left := 0.0
 		if hold_seconds > 0.0:
 			hold_left = hold_seconds if pressed else maxf(0.0, float(plate.get_meta("hold_left", 0.0)) - dt)
@@ -1877,6 +1965,8 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 						c_box.collision_mask = 0
 						break
 			plate.set_meta("down", down)
+			if crate_only:
+				plate.get_node("SignalMark").set_active(down)
 			if plate.has_node("EchoStrip"):
 				plate.get_node("EchoStrip").set_pressed(down)
 			plate.get_node("Glow").self_modulate = ACTIVE_PLATE if down else plate.get_meta("idle_glow",GLOW_COLORS.Plate)
@@ -1917,6 +2007,8 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 		var required := int(f.requires_plates)
 		var enough_plates := required > 0 and count >= required
 		var momentary := _momentary_gate(gate)
+		if f.get("gate_mode") == GateMode.TIMED:
+			enough_plates = GateMode.timed_signal(gate, enough_plates, dt)
 		if momentary and not enough_plates and not gate.visible:
 			gate.show()
 			gate.collision_layer = 1
@@ -2096,13 +2188,13 @@ func set_backdrop_shader(mat: ShaderMaterial) -> void:
 func _update_orange_prompt() -> void:
 	var near: Area2D = null
 	var y_off := -14.0
-	if is_instance_valid(player):
-		if player.has_method("nearby_altar"):
-			near = player.nearby_altar()
-			if near != null:
-				y_off = -float(near.get_meta("size", Vector2(32, 32)).y) * 0.5 - 10.0
-		if near == null and player.has_method("nearby_orange"):
-			near = player.nearby_orange()
+	if is_instance_valid(player) and player.has_method("interaction_target"):
+		var target: Node2D = player.interaction_target()
+		if target != null and target == player.nearby_altar():
+			near = target
+			y_off = -float(near.get_meta("size", Vector2(32, 32)).y) * 0.5 - 10.0
+		elif target == player.nearby_orange():
+			near = target
 	if near == null:
 		if _orange_prompt != null:
 			_orange_prompt.hide()

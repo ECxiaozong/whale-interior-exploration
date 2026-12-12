@@ -19,6 +19,7 @@ class ToggleSwitchNode extends Area2D:
 	var phase := 0
 	var cooldown := 0.30
 	var shot_only := false
+	var jelly_sensor := false
 	var _cd_left := 0.0
 	var _pulse := 0.0
 	var _was_pressed := false
@@ -48,7 +49,7 @@ class ToggleSwitchNode extends Area2D:
 		_light.energy = 0.45 + _pulse * 0.45
 
 	func trigger_switch(force := false) -> bool:
-		return false if shot_only else _commit_trigger(force)
+		return false if shot_only or jelly_sensor else _commit_trigger(force)
 
 	func trigger_from_shot() -> bool:
 		return shot_only and _commit_trigger(false)
@@ -68,7 +69,7 @@ class ToggleSwitchNode extends Area2D:
 			_pulse = maxf(0.0, _pulse - dt * 3.2)
 		_sync_light()
 		queue_redraw()
-		if shot_only:
+		if shot_only or jelly_sensor:
 			return
 		var box_rect := Rect2(global_position - Vector2(8.0, 8.0), Vector2(16.0, 16.0))
 		var pressed := false
@@ -134,6 +135,15 @@ class ToggleSwitchNode extends Area2D:
 		return _sw_tex[ph & 1]
 
 	func _draw() -> void:
+		if jelly_sensor:
+			var bell := Color("#adffde") if phase == 1 else Color("#8db8dc")
+			draw_rect(Rect2(-5, -4, 10, 7), Color("#122036"))
+			draw_rect(Rect2(-3, -4, 6, 1), bell)
+			draw_rect(Rect2(-4, -3, 8, 2), bell)
+			draw_rect(Rect2(-5, -1, 10, 2), bell)
+			for x in [-3, 0, 3]:
+				draw_rect(Rect2(x, 2, 1, 3 if x == 0 else 2), bell)
+			return
 		var t := float(Time.get_ticks_msec()) * 0.004
 		var bob := roundf(sin(t + global_position.x * 0.05) * 1.2)
 		var edge := COLOR_A_EDGE if phase == 0 else COLOR_B_EDGE

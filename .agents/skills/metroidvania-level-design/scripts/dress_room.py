@@ -76,7 +76,7 @@ def ensure_arch_firstgid(doc: dict, tmj_path: Path) -> int:
     return arch_first
 
 
-def decode_physics_grid(doc: dict, tmj_path: Path) -> list[int]:
+def decode_physics_grid(doc: dict, tmj_path: Path, membranes=None) -> list[int]:
     kind_map = {0: 0}
     for ref in doc.get("tilesets", []):
         first = int(ref.get("firstgid", 1))
@@ -86,6 +86,8 @@ def decode_physics_grid(doc: dict, tmj_path: Path) -> list[int]:
         tdoc = json.loads(tsj.read_text(encoding="utf-8"))
         for t in tdoc.get("tiles", []):
             pr = props_dict(t)
+            if membranes is not None and pr.get("drop_through") is True:
+                membranes.add(first + int(t["id"]))
             if "terrain_kind" in pr:
                 kind_map[first + int(t["id"])] = int(pr["terrain_kind"])
     terrain = next(l for l in doc["layers"] if l["name"] == "地形墙体")
@@ -247,7 +249,8 @@ def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None) -> dic
     act = int(mprops.get("act", 1))
     row_base = 10 if act == 5 else 0
     arch_first = ensure_arch_firstgid(doc, tmj_path)
-    phys = decode_physics_grid(doc, tmj_path)
+    membranes = set()
+    phys = decode_physics_grid(doc, tmj_path, membranes)
     anchors = extract_anchors(doc, tmj_path)
     cfg = recipe if recipe is not None else room_recipe(doc, tmj_path, phys, anchors)
 
@@ -284,14 +287,16 @@ def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None) -> dic
 
     new_terrain = list(old_terrain["data"])
     # 搜集连续单向台条带并按位置赋予 木栈桥 / 鲸肋骨桥 / 锈铁栈桥
+    # 只为刚性台换皮，不能把相邻瓣膜并入同一段。
+    rigid = [kind == 5 and (gid & 0x0FFFFFFF) not in membranes for kind, gid in zip(phys, new_terrain)]
     visited_ow = set()
     bridges = []
     for y in range(h):
         for x in range(w):
             idx = y * w + x
-            if phys[idx] == 5 and idx not in visited_ow:
+            if rigid[idx] and idx not in visited_ow:
                 x1 = x
-                while x1 + 1 < w and phys[y * w + x1 + 1] == 5:
+                while x1 + 1 < w and rigid[y * w + x1 + 1]:
                     x1 += 1
                 for cx in range(x, x1 + 1):
                     visited_ow.add(y * w + cx)

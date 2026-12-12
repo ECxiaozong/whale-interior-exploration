@@ -241,7 +241,12 @@ def execute(a):
     if cmd == "inspect":
         result = parse_room(r.path)
         result.update(intent.describe(r))
+        result["platforms"] = list(r.tiles.platforms())
         rows = result.pop("overlay")
+        for p in result["platforms"]:
+            if p["material"] == "membrane":
+                for x in range(p["x"], p["x"]+p["width"]):
+                    rows[p["y"]][x] = "v"
         if a.ascii:
             result["ascii"] = ["".join(row) for row in rows]
         return result

@@ -103,7 +103,6 @@ var _inside_acid := false
 var _inside_altar: Area2D
 var _jump_requested := false
 var _toggle_requested := false
-var _reset_requested := false
 var _shot_aim := Vector2.ZERO
 var _hat := false
 var _squash := Vector2.ONE
@@ -130,6 +129,7 @@ var _shot_buffer := 0.0
 var _buffered_aim := Vector2.ZERO
 var _peak_fall_vy := 0.0
 var _prev_walk_x := 0
+var learned_membrane := false
 var _drop_through_left := 0.0
 var _drop_platforms: Array[PhysicsBody2D] = []
 var _nearby_orange: Area2D
@@ -219,8 +219,6 @@ func handle_action(event: InputEvent) -> void:
 			_jump_held_phys = false
 	elif event.is_action_pressed("wr_inflate"):
 		_toggle_requested = true
-	elif event.is_action_pressed("wr_reset"):
-		_reset_requested = true
 	elif event.is_action_pressed("wr_shoot") and not pad_trigger_down:
 		var arrow_v := _physical_arrow_vec() if twin_stick_arrows else Vector2i.ZERO
 		var aim := Vector2(arrow_v) if arrow_v != Vector2i.ZERO else _read_move_vec()
@@ -241,6 +239,8 @@ func handle_action(event: InputEvent) -> void:
 				_shot_aim = aim_dir.normalized()
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		_e_was_down = Input.is_physical_key_pressed(KEY_E)
 	if what == NOTIFICATION_PAUSED:
 		_clear_input()
 		pad_trigger_down = false
@@ -303,10 +303,6 @@ func _physics_process(dt: float) -> void:
 	if flash_ticks > 0:
 		flash_ticks -= 1
 		_sync_flash()
-	if _reset_requested:
-		_clear_input()
-		reset_room()
-		return
 	if _hitstop > 0:
 		if _carry_box != null and not Input.is_action_pressed("wr_cling"):
 			_hat = false
@@ -411,11 +407,10 @@ func _physics_process(dt: float) -> void:
 		stable_frames = 0
 	else:
 		_record_safe_floor()
-	_poll_orange_interact()
+	_poll_interaction()
 	_update_visual()
 
 func _clear_input() -> void:
-	_reset_requested = false
 	_jump_requested = false
 	_toggle_requested = false
 	_shot_aim = Vector2.ZERO
@@ -1508,24 +1503,32 @@ func _clear_drop_exceptions() -> void:
 	_drop_platforms.clear()
 	_drop_through_left = 0.0
 
-func _try_start_drop_through() -> bool:
-	if not is_on_floor() or _surface_dir != Vector2.ZERO:
-		return false
+func drop_supports() -> Array[PhysicsBody2D]:
 	var platforms: Array[PhysicsBody2D] = []
+	if not is_on_floor() or _surface_dir != Vector2.ZERO or inflated or _water_at_feet() != null:
+		return platforms
 	for i in get_slide_collision_count():
 		var col := get_slide_collision(i)
 		if col.get_normal().dot(up_direction) <= 0.7:
 			continue
 		var body := col.get_collider() as PhysicsBody2D
-		if body == null or not body.is_in_group("one_way"):
-			return false
+		# 贴着实墙或刚性台边时不能只忽略一半支撑。
+		if body == null or not body.is_in_group("one_way") or not body.get_meta("allow_drop", true):
+			return []
 		if not platforms.has(body):
 			platforms.append(body)
+	return platforms
+
+func _try_start_drop_through() -> bool:
+	var platforms := drop_supports()
 	if platforms.is_empty():
 		return false
 	for body in platforms:
 		add_collision_exception_with(body)
 		_drop_platforms.append(body)
+		if body.has_node("PlatformFX"):
+			learned_membrane = true
+			body.get_node("PlatformFX").dropped()
 	_drop_through_left = 0.16
 	global_position += -up_direction * 1.5
 	return true
@@ -1636,9 +1639,37 @@ func try_interact_altar() -> bool:
 	altar_touched.emit(altar)
 	return true
 
-func _poll_orange_interact() -> void:
-	var e_down := Input.is_physical_key_pressed(KEY_E)
-	if e_down and not _e_was_down:
-		if not try_interact_altar():
-			try_eat_orange()
-	_e_was_down = e_down
+# 提示和按键共享目标。距离近似时优先拨杆，避免翻面顺带吃果或覆盖祭坛。
+func interaction_target() -> Node2D:
+	var target: Node2D = nearby_altar()
+	var center := _center()
+	var best := center.distance_to(target.global_position) if target != null else INF
+	var orange := nearby_orange()
+	if orange != null and center.distance_to(orange.global_position) < best:
+		target = orange
+		best = center.distance_to(orange.global_position)
+	if room_root != null and "by_kind" in room_root:
+		for lever in room_root.by_kind.get("ToggleSwitch", []):
+			if not lever.has_method("can_interact") or not lever.can_interact(self):
+				continue
+			var distance := center.distance_to(lever.global_position) - 4.0
+			if distance < best:
+				best = distance
+				target = lever
+	return target
+
+func _poll_interaction() -> void:
+	var down := Input.is_physical_key_pressed(KEY_E)
+	var pressed := down and not _e_was_down
+	_e_was_down = down
+	if not pressed:
+		return
+	var target := interaction_target()
+	if target == null:
+		return
+	if target == nearby_altar():
+		try_interact_altar()
+	elif target == nearby_orange():
+		try_eat_orange()
+	else:
+		target.interact_now(self)

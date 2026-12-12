@@ -6,7 +6,9 @@
     "shrimp",
     "puffer"
   ],
-  "design_constraints": [],
+  "design_constraints": [
+    "左下风井可主动下穿，回到总厅。"
+  ],
   "expected_route": [
     "由总厅进入",
     "将低箱弹入承重盘",
@@ -21,5 +23,5 @@
   "playtests": [
     "test_act3_mid_puzzles.gd"
   ],
-  "revision": "988cd3b0d36cf9ee40c79e47cb1a56330a483cbd2ebd772b0bc8a2a8d26d7e79"
+  "revision": "1604dbb16ffd606d58aed136952b124a55457898e37af0243162057a3fd7c635"
 }

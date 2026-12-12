@@ -57,6 +57,8 @@ def choose(kind, name, fields):
 def set_fields(instance, kind, fields):
     types = {p["name"]: p["type"] for obj in describe(kind).values()
              for p in obj.get("properties", [])} if kind in catalog() else {}
+    if kind == "Gate":
+        types["unlock_key"] = "string"
     if kind == "Plate":
         types["hold_seconds"] = "float"
     values = {p["name"]: p for p in instance.get("properties", [])}
@@ -72,6 +74,11 @@ def set_fields(instance, kind, fields):
         if t == "float" and not math.isfinite(value):
             raise ValueError(f"{key} 必须为有限数")
         values[key] = prop(key, value, t)
+        if kind == "Gate" and key == "gate_mode":
+            from build_tiled_world import GATE_ENUM
+            if value not in GATE_ENUM["values"]:
+                raise ValueError(f"未知闸门行为 {value}")
+            values[key]["propertytype"] = GATE_ENUM["name"]
     if fields:
         instance["properties"] = list(values.values())
 

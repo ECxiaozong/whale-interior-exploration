@@ -2,6 +2,7 @@
  "height":18,
  "infinite":false,
  "layers":[
+
         {
          "data":[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 833, 834, 831, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             0, 0, 0, 831, 832, 0, 0, 0, 0, 0, 0, 0, 0, 0, 834, 831, 832, 0, 0, 0, 0, 0, 834, 831, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -329,29 +330,14 @@
          "value":"follow"
         }, 
         {
-         "name":"design_exemptions",
-         "type":"string",
-         "value":"G08:\u4e2d\u592e\u9cb8\u808b\u6865\u4e0b\u7a7f\u76f4\u8fbe\u51fa\u53e3\uff0c\u5de6\u7ed5\u70b9\u70db\u663e\u753b\uff0c\u53f3\u4fa7\u652f\u7ba1\u85cf\u6a58\u5b50\u3002"
-        }, 
-        {
-         "name":"id",
-         "type":"string",
-         "value":"A3_03"
-        }, 
-        {
-         "name":"mirror_y",
-         "type":"int",
-         "value":-1
-        }, 
-        {
-         "name":"shader_id",
-         "type":"int",
-         "value":3
-        }, 
-        {
          "name":"showcase_title",
          "type":"string",
          "value":"\u80ba\u606f\u9ed1\u96fe\u8ff7\u5bab"
+        }, 
+        {
+         "name":"design_exemptions",
+         "type":"string",
+         "value":"critical_step:\u96fe\u4e2d\u652f\u6c14\u7ba1\u4ece\u9ad8\u5904\u843d\u5411\u4e0b\u5c42\uff0c\u975e\u5fc5\u6500\u7684\u56de\u8def\u6709\u66ff\u4ee3\u51fa\u53e3; G08:\u76f8\u8fde\u652f\u7ba1\u5728\u547c\u6c14\u65f6\u663e\u51fa\u56de\u73af\uff0c\u4f9b\u73a9\u5bb6\u9009\u8def\u8fd4\u56de\u4e2d\u592e\u9cb8\u808b\u7a97"
         }],
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
@@ -396,10 +382,6 @@
         {
          "firstgid":721,
          "source":"..\/..\/tilesets\/\u9cb8\u8154\u5efa\u7b51\u4e0e\u4e2d\u666f.tsj"
-        }, 
-        {
-         "firstgid":1121,
-         "source":"..\/..\/..\/..\/..\/..\/Codex\/2026-12-03\/https-github-com-ecxiaozong-whale-interior\/work\/team-integration\/01_\u6b63\u5f0f\u5f00\u53d1\/Tiled_\u9cb8\u9b42\u66f2\u5927\u4e16\u754c\u5173\u5361\u5de5\u7a0b\/tilesets\/\u5899\u97622x2\u6750\u8d28.tsj"
         }],
  "tilewidth":16,
  "type":"map",

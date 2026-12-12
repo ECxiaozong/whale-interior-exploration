@@ -97,7 +97,10 @@
 | `.` | 净空，地形 air、流体 none |
 | `# B F M` | 硬骨 hard、脆岩 brittle、柔肉 flesh、黏液 slime |
 | `= T S _` | 单向台 oneway、门牙 tooth、光滑硬壁 hard_smooth、下沿骨台 low_plank |
+| `v` | 双向瓣膜 membrane，向上跳穿，普通形态在干燥台面上按住 S 再按空格下穿 |
 | `~ a ^ < > m` | 清水 water、胃酸 acid、上升风 up、左风 left、右风 right、镜面水 mirror |
+
+`room inspect --ascii` 的 `platforms` 按平台段列出左端、宽度和材质。回程锁用 `oneway` 或 `low_plank`。需要主动下行时，用 `room.paint("membrane", x, y, w, 1)` 画整段上沿台。自动精装会保留瓣膜。静态搜索的 `drop` 只代表候选，贴边混合接触和跨房下落仍要实走验证。
 
 ```python
 from whale import Room

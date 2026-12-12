@@ -418,6 +418,7 @@
                 }, 
                 {
                  "gid":1073742429,
+                 "properties": [{"name": "orange_id", "type": "string", "value": "A5_16_orange_33"}],
                  "id":33,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/06_\u653e\u8865\u7ed9\u4e0e\u6536\u85cf\/\u56de\u8840\u7ea2\u6a58\u5b50.tj",
                  "x":48,

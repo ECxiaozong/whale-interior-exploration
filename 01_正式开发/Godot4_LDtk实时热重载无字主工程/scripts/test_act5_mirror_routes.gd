@@ -259,7 +259,7 @@ func bridge_route() -> void:
 	await walk(24.7)
 	await walk(21, 1)
 	await walk(17.35, 1)
-	check(deaths == before and hero.is_on_floor() and game.saved_special_oranges.has("9"), "经三段隐形桥取得奇异橘子")
+	check(deaths == before and hero.is_on_floor() and game.saved_special_oranges.has("21"), "经三段隐形桥取得独立的 21 号奇异橘子")
 
 func inflate_input() -> void:
 	button(&"wr_inflate", true)

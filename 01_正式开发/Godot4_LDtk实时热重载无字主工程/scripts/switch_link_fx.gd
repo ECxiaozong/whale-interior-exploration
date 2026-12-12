@@ -58,7 +58,7 @@ func sustain(plate: Area2D, feedback: bool) -> void:
 static func charge(plate: Area2D) -> float:
 	if not plate.get_meta("down", false):
 		return 0.0
-	var seconds := float(plate.get_meta("fields").get("hold_seconds", 0.0))
+	var seconds := 0.0 if plate.has_meta("gate_controls_hold") else float(plate.get_meta("fields").get("hold_seconds", 0.0))
 	if seconds <= 0:
 		return 1.0
 	return lerpf(0.16, 1.0, clampf(float(plate.get_meta("hold_left", 0.0)) / seconds, 0, 1))

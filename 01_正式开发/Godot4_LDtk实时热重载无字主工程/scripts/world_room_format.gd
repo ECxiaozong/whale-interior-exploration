@@ -1,12 +1,13 @@
 extends RefCounted
 ## Shared room contract and single-read filesystem snapshots for both editors.
+const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const FIELDS := {
 	"Act2Solid":["surface"], "Act2AcidPool":[],
 	"Act3FogBreath":[], "Act3PufferShrine":[], "Act3LungFan":[], "Act3WindJelly":[],
 	"Act3SlowGate":[], "Act3Seesaw":[], "Act3MirrorV14":[], "Act3JellyBoss":[],
 	"Spawn":["spawn_id"], "ExitDoor":["target_room","target_spawn","direction"],
 	"Crate":["channel"], # 可选 surface 见下方校验
-	"Plate":["channel","linked_gate"], "Gate":["channel","requires_plates"],
+	"Plate":["channel","linked_gate"], "Gate":["channel","requires_plates"], # 可选 gate_mode、gate_seconds、unlock_key 见下方校验
 	"Salt":["channel"], "AcidRaft":["channel","range_px"], "Orange":["orange_id"],
 	"SpecialOrange":["orange_id","variant"],
 	"Altar":["ability","act"], "Spike":["direction"], "HeavyAnchor":["channel","is_final"],
@@ -19,7 +20,8 @@ const FIELDS := {
 	"ToggleSwitch":["channel"], "ToggleBlock":["channel","phase"], # 可选 lever_mode 见下方校验
 	"RollingUrchin":[], "Act5Downwind":[], "Act5WindUrchin":[], "DarkPocket":[], "Sunbeam":[], "DesignNote":[],
 	"KeyChest":["channel"], "KeyDoor":["channel"], "AeroBubble":[],
-	"GlassWall":[], "PelicanBoss":[], "ShrimpDropPlatform":["channel","drop_px"]
+	"GlassWall":[], "PelicanBoss":[], "ShrimpDropPlatform":["channel","drop_px"], "GlowSwarm":[],
+	"CounterweightAnchor":["channel"], "CounterweightTray":["channel"]
 }
 
 const MIRROR_BRIDGE_MOVEMENT := {"move_dx": 0.0, "move_dy": 0.0, "move_speed": 40.0}
@@ -175,6 +177,16 @@ static func valid_entity(e: Dictionary) -> bool:
 	if e.__identifier == "ShrimpDropPlatform":
 		if not positive_dimension(f.drop_px) or float(f.drop_px) > 384.0 or str(f.channel).strip_edges().is_empty():
 			return false
+	if e.__identifier == "CounterweightAnchor":
+		var travel: Variant = f.get("max_travel_px", 128.0)
+		var pulley_y: Variant = f.get("pulley_y", 0.0)
+		if str(f.channel).strip_edges().is_empty() or not positive_dimension(travel) or float(travel) > 512.0:
+			return false
+		if not finite_number(pulley_y) or float(pulley_y) < 0.0:
+			return false
+	if e.__identifier == "CounterweightTray":
+		if str(f.channel).strip_edges().is_empty() or not f.get("guard_rails", true) is bool:
+			return false
 	if e.__identifier == "MirrorBridge":
 		for key in MIRROR_BRIDGE_MOVEMENT:
 			if not finite_number(f.get(key, MIRROR_BRIDGE_MOVEMENT[key])):
@@ -206,8 +218,28 @@ static func valid_entity(e: Dictionary) -> bool:
 		var strength: Variant = f.get("reveal_strength", 1.0)
 		if not (strength is int or strength is float) or not is_finite(float(strength)) or strength < 0 or strength > 1:
 			return false
+	if e.__identifier == "GlowSwarm":
+		if not integer(f.get("swarm_count", 14)) or int(f.get("swarm_count", 14)) < 1:
+			return false
+		if not positive_dimension(f.get("chase_speed", 78.0)) or not positive_dimension(f.get("stun_seconds", 1.0)):
+			return false
+		var rd: Variant = f.get("return_delay", 0.5)
+		if not finite_number(rd) or float(rd) < 0.0:
+			return false
+		if not finite_number(f.get("home_x", 0.0)) or not finite_number(f.get("home_y", 0.0)):
+			return false
 	if e.__identifier == "Gate":
-		if not f.get("requires_badge", "") is String:
+		var mode: Variant = f.get("gate_mode", GateMode.AUTO)
+		if not mode is String or mode not in GateMode.MODES or not f.get("requires_badge", "") is String:
+			return false
+		if mode != GateMode.AUTO:
+			if not integer(f.requires_plates) or f.requires_plates < 0 or str(f.channel).strip_edges().is_empty():
+				return false
+			if mode in [GateMode.HELD, GateMode.TIMED] and (f.requires_plates == 0 or not str(f.get("requires_badge", "")).is_empty()):
+				return false
+			if f.has("unlock_key") and (not f.unlock_key is String or f.unlock_key.strip_edges().is_empty()):
+				return false
+		if not positive_dimension(f.get("gate_seconds", GateMode.DEFAULTS.gate_seconds)):
 			return false
 	if e.__identifier == "GlassWall":
 		if not f.get("tint", "#8be8ff") is String:

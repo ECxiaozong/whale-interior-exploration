@@ -7,12 +7,8 @@ class Lever extends Toggle.ToggleSwitchNode:
 	var latching := false
 	var inverted := false
 	var _in_range := false
-	var _key_was_down := false
 	var _hint_phase := 0.0
 	static var _textures := {}
-
-	func _ready() -> void:
-		_key_was_down = Input.is_physical_key_pressed(KEY_E)
 
 	func can_interact(player: Node2D) -> bool:
 		if not is_instance_valid(player) or (latching and phase == 1):
@@ -44,7 +40,7 @@ class Lever extends Toggle.ToggleSwitchNode:
 			return
 		if just_pressed:
 			interact_now(player)
-		var ready := can_interact(player)
+		var ready: bool = can_interact(player) and player.interaction_target() == self
 		if ready or ready != _in_range:
 			_in_range = ready
 			queue_redraw()

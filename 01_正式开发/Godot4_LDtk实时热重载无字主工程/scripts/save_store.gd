@@ -30,6 +30,27 @@ static func read_save(world_path: String, override_path := "") -> Dictionary:
 		return {}
 	return json.data
 
+# 永久奖励只合并单项，首次存档也不提交本轮临时进度或伪造祭坛。
+static func commit_reward(world_path: String, override_path: String, field: String, key: String, start: String, feet: Vector2) -> Error:
+	if field not in ["saved_unlocked_channels", "saved_special_oranges"] or key.is_empty():
+		return ERR_INVALID_PARAMETER
+	var state := read_save(world_path, override_path)
+	if state.is_empty():
+		# 首次祭坛前也可以解锁，但不要把无法解析的旧档当作空档覆盖。
+		if FileAccess.file_exists(path_for_world(world_path, override_path)) or (
+				override_path.is_empty() and FileAccess.file_exists(_legacy_path(world_path))):
+			return ERR_FILE_CORRUPT
+		var abilities := {}
+		for spirit in ABILITIES:
+			abilities[spirit] = false
+		state = {"checkpoint_room": start, "checkpoint_spawn": [feet.x, feet.y], "abilities": abilities,
+			"saved_collected": [], "saved_unlocked_channels": [], "visited_cells": {}, "altar_rooms": [], "crt_index": 1}
+	var records: Array = state.get_or_add(field, [])
+	if key in records:
+		return OK
+	records.append(key)
+	return write_save(world_path, state, override_path)
+
 static func write_save(world_path: String, state: Dictionary, override_path := "") -> Error:
 	var data := state.merged({"schema_version": SCHEMA_VERSION}, true)
 	if not _valid(data):

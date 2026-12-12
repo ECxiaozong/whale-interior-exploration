@@ -1,5 +1,5 @@
 extends CanvasLayer
-## ESC 纯无字像素暂停与设置菜单（#5）：含继续、重开、回祭坛、BGM/SFX 音量、CRT 滤镜、全按键图鉴与退出。
+## ESC 纯无字像素暂停与设置菜单（#5）：含继续、回祭坛、BGM/SFX 音量、CRT 滤镜、全按键图鉴与退出。
 ## 严格遵守纯无字像素铁律（零可见文字控件）。
 
 const Keycaps := preload("res://scripts/pixel_keycap_fx.gd")
@@ -8,7 +8,7 @@ const ICONS := preload("res://assets/ui/hud_icons_sheet.png")
 var _main: Node
 var _canvas: MenuCanvas
 var selected := 0
-const ITEM_COUNT := 7 # 0:Resume 1:ResetRoom 2:ToAltar 3:BGM 4:SFX 5:CRT 6:Quit
+const ITEM_COUNT := 6 # 继续、回祭坛、音乐、音效、滤镜、退出
 
 func _init() -> void:
 	name = "PauseMenuFX"
@@ -58,17 +58,13 @@ func _activate_row(idx: int) -> void:
 		0: set_open(false)
 		1:
 			set_open(false)
-			if _main.has_method("_reset_requested"): _main._reset_requested()
-		2:
-			set_open(false)
-			if _main.has_method("respawn"): _main.respawn()
-		3: _adjust_volume(true, 0.1)
-		4: _adjust_volume(false, 0.1)
+			_main.return_to_altar()
+		2: _adjust_volume(true, 0.1)
+		3: _adjust_volume(false, 0.1)
+		4:
+			_main.set_crt_mode((int(_main.get("crt_index")) + 1) % 3)
+			if _main.get("picker") != null: _main.picker._sync()
 		5:
-			if _main.has_method("_apply_crt_mode"):
-				_main._apply_crt_mode((int(_main.get("crt_index")) + 1) % 3)
-				if _main.get("picker") != null: _main.picker._sync()
-		6:
 			get_tree().paused = false
 			get_tree().quit()
 	_canvas.queue_redraw()
@@ -89,12 +85,12 @@ func handle_input(event: InputEvent) -> bool:
 			selected = (selected + 1) % ITEM_COUNT
 			_canvas.queue_redraw()
 			return true
-		if kc in [KEY_LEFT, KEY_A] and selected in [3, 4]:
-			_adjust_volume(selected == 3, -0.1)
+		if kc in [KEY_LEFT, KEY_A] and selected in [2, 3]:
+			_adjust_volume(selected == 2, -0.1)
 			_canvas.queue_redraw()
 			return true
-		if kc in [KEY_RIGHT, KEY_D] and selected in [3, 4]:
-			_adjust_volume(selected == 3, 0.1)
+		if kc in [KEY_RIGHT, KEY_D] and selected in [2, 3]:
+			_adjust_volume(selected == 2, 0.1)
 			_canvas.queue_redraw()
 			return true
 		if kc in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
@@ -115,13 +111,13 @@ func handle_input(event: InputEvent) -> bool:
 			var rr: Rect2 = _canvas.row_rects[i]
 			if rr.has_point(mp):
 				selected = i
-				if i in [3, 4]:
+				if i in [2, 3]:
 					var bar: Rect2 = _canvas.bar_rects.get(i, Rect2())
 					if bar.has_area():
 						var ratio := clampf((mp.x - bar.position.x) / bar.size.x, 0.0, 1.0)
 						var audio := get_tree().root.get_node_or_null("AudioManager")
 						if audio != null:
-							if i == 3: audio.set_bgm_volume(ratio)
+							if i == 2: audio.set_bgm_volume(ratio)
 							else: audio.set_sfx_volume(ratio)
 						_canvas.queue_redraw()
 						return true
@@ -147,7 +143,7 @@ class MenuCanvas extends Control:
 		draw_rect(panel, Color("#5ad6e2"), false, 2.0)
 		draw_rect(panel.grow(-4), Color("#264f63"), false, 1.0)
 		var sc := 2.0 if pw >= 560.0 else 1.5
-		# 左侧：7 项操作与设置按钮
+		# 左侧：6 项操作与设置按钮
 		var lx := px + 24.0
 		var lw := floorf(pw * 0.48)
 		var audio := get_tree().root.get_node_or_null("AudioManager")
@@ -155,11 +151,11 @@ class MenuCanvas extends Control:
 		var sfx_v: float = float(audio.get("sfx_volume")) if audio != null else 1.0
 		var crt_i: int = int(menu._main.get("crt_index")) if is_instance_valid(menu._main) else 1
 		var rows := [
-			["PLAY", "ESC"], ["RESET", "R"], ["ALTAR", "E"],
+			["PLAY", "ESC"], ["ALTAR", "E"],
 			["NOTE", "BGM"], ["SPK", "SFX"], ["CRT", "C"], ["PWR", "Q"]
 		]
-		var row_h := floorf((ph - 44.0) / 7.0)
-		for i in 7:
+		var row_h := floorf((ph - 44.0) / float(rows.size()))
+		for i in rows.size():
 			var rr := Rect2(lx, py + 22.0 + float(i) * row_h, lw, row_h - 6.0)
 			row_rects.append(rr)
 			var sel: bool = (i == menu.selected)
@@ -170,8 +166,8 @@ class MenuCanvas extends Control:
 				Color("#ffe26d") if sel else Color("#80d8e8"))
 			Keycaps.draw_keycap(self, Vector2(rr.position.x + 28.0 * sc, cy), rows[i][1], sc * 0.9,
 				Color("#ffe26d") if sel else Color("#7bf4ff"), false, 1.0)
-			if i in [3, 4]:
-				var v := bgm_v if i == 3 else sfx_v
+			if i in [2, 3]:
+				var v := bgm_v if i == 2 else sfx_v
 				var bx := rr.position.x + 76.0 * sc
 				var bw := maxf(48.0, rr.end.x - bx - 12.0)
 				var bar := Rect2(bx, rr.get_center().y - 5.0, bw, 10.0)
@@ -182,7 +178,7 @@ class MenuCanvas extends Control:
 					var sw := (bw - 4.0) / 10.0
 					var sr := Rect2(bar.position.x + 2.0 + float(seg) * sw, bar.position.y + 2.0, sw - 2.0, 6.0)
 					draw_rect(sr, Color("#6cf5ff") if (float(seg) + 0.5) / 10.0 <= v else Color("#183246"))
-			elif i == 5:
+			elif i == 4:
 				for p in 3:
 					var pr := Rect2(rr.end.x - 52.0 + float(p) * 14.0, rr.get_center().y - 5.0, 10.0, 10.0)
 					draw_rect(pr, Color("#ffd36b") if p <= crt_i else Color("#183246"))

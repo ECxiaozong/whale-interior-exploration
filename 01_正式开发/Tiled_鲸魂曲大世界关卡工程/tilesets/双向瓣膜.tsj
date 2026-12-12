@@ -1,0 +1,27 @@
+{
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "type": "tileset",
+  "name": "双向瓣膜",
+  "tilewidth": 16,
+  "tileheight": 16,
+  "columns": 1,
+  "tilecount": 1,
+  "imagewidth": 16,
+  "imageheight": 16,
+  "image": "../assets/membrane_preview.png",
+  "margin": 0,
+  "spacing": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "type": "双向瓣膜",
+      "class": "双向瓣膜",
+      "properties": [
+        {"name": "terrain_kind", "type": "int", "value": 5},
+        {"name": "drop_through", "type": "bool", "value": true},
+        {"name": "说明", "type": "string", "value": "从下向上跳穿，站稳后按住 S 再按空格下穿"}
+      ]
+    }
+  ]
+}

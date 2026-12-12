@@ -1,0 +1,24 @@
+{
+  "type": "template",
+  "object": {
+    "name": "配重托盘（单向带护栏升降台）",
+    "type": "CounterweightTray",
+    "class": "配重托盘",
+    "width": 48,
+    "height": 10,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "pulley1"
+      },
+      {
+        "name": "guard_rails",
+        "type": "bool",
+        "value": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "type": "template",
+  "object": {
+    "name": "配重锚（打碎底下脆岩下沉）",
+    "type": "CounterweightAnchor",
+    "class": "配重锚",
+    "width": 16,
+    "height": 21,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "pulley1"
+      },
+      {
+        "name": "max_travel_px",
+        "type": "float",
+        "value": 128.0
+      },
+      {
+        "name": "pulley_y",
+        "type": "float",
+        "value": 0.0
+      }
+    ],
+    "gid": 100
+  },
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
+  }
+}

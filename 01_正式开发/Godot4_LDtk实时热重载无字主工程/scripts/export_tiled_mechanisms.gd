@@ -120,7 +120,8 @@ func setup_art(node: Node2D, sample: Dictionary) -> void:
 			node._halo.hide()
 		"Gate":
 			var gate := GateArt.BoneGateFX.new()
-			gate.configure(node.get_meta("size"), sample.variant == "energy")
+			var mode: String = {"timed": GateArt.GateMode.TIMED, "shortcut": GateArt.GateMode.SHORTCUT}.get(sample.variant, GateArt.GateMode.AUTO)
+			gate.configure(node.get_meta("size"), sample.variant in ["energy", "timed"], "", mode)
 			node.add_child(gate)
 			gate.set_process(false)
 		"Plate":

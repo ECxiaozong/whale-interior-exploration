@@ -153,6 +153,8 @@ class Map:
             ground = (below > 0 and below not in clear) or below in (5, 8)
             fluid = self.flow[y*self.w+x]
             wet = fluid in (1, 6)
+            if below == 5 and not wet and self.room.tiles.can_drop((y+1)*self.w+x):
+                visit((x, y+1), origin, "drop", True)
             lift = puff and (wet or fluid == 3)
             grip = octo and any(self.kind(x+dx, y+dy) in (1, 3) for dx, dy in ((1,0),(-1,0),(0,-1)))
             afloat = floatable(x,y)

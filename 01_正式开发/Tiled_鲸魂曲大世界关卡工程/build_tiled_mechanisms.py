@@ -30,7 +30,7 @@ FIXED_ART = {
     "GazeEye", "ShyGate", "Altar", "Orange", "ElectricJelly", "RollingUrchin", "AbyssalEye", "HoldoutGate",
 }
 LAYER_NAMES = {"机关与实体", "Entities"}
-LOGIC_REGIONS = {"Spawn", "ExitDoor", "DarkPocket", "Sunbeam", "DesignNote"}
+LOGIC_REGIONS = {"Spawn", "ExitDoor", "DarkPocket", "Sunbeam", "DesignNote", "GlowSwarm"}
 # Tile IDs are saved in maps. Append new variants to this list.
 AERO_SAMPLE = ("AeroBubble", "idle", 16, 16)
 SAMPLES = [
@@ -64,7 +64,9 @@ def variant_for(obj, fields, act, timed_targets=(), gate_targets=None):
             variant += "_bright"
     elif kind == "Gate":
         timed = fields.get("requires_plates", 0) > 0 and any(t in timed_targets for t in gate_keys(obj, fields))
-        variant = "energy" if fields.get("momentary") or timed else "bone"
+        mode = fields.get("gate_mode", "沿用旧配置")
+        energy = (fields.get("momentary") or timed) if mode == "沿用旧配置" else mode in ("持续门", "限时门")
+        variant = "energy" if energy else "bone"
     elif kind == "Crate":
         variant = fields.get("surface") or "hard_rough"
     elif kind == "ToggleSwitch":

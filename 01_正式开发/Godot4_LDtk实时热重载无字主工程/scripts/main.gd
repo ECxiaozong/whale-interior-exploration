@@ -1,6 +1,7 @@
 extends Node
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Room := preload("res://scripts/ldtk_room.gd")
+const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
 const Picker := preload("res://scripts/dev_level_picker.gd")
 const RoomTransitionFX := preload("res://scripts/room_transition_fx.gd")
@@ -268,7 +269,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 			minimap._sync()
 		# 重开或换世界已清空 current，不能把旧房写回新一局。
 		if not current.is_empty():
-			room_puzzles[current] = room.snapshot_puzzle()
+			room_puzzles[current] = room.snapshot_puzzle(current != id or at_checkpoint)
 			if room.get_meta("reset_seesaw_crates", false):
 				for crate in room.by_kind.get("Crate", []):
 					room_puzzles[current].erase(crate.get_meta("iid"))
@@ -513,7 +514,9 @@ func _update_camera_pan(dt: float) -> void:
 	if not camera_pan_pinned and not _pan_rmb_drag:
 		var still_ground: bool = player.is_on_floor() and absf(player.velocity.x) < 8.0 and not player._hat
 		if not _pan_peeking:
-			if still_ground and (held_w or held_s) and not held_a and not held_d:
+			# 键帽示范会按住 S 超过移镜阈值。站在可下穿面时，给跳跃留出完整输入时间。
+			var ready_to_drop: bool = still_ground and held_s and not player.drop_supports().is_empty()
+			if still_ground and (held_w or held_s) and not held_a and not held_d and not ready_to_drop:
 				_pan_peek_hold += dt
 				if _pan_peek_hold >= 0.32:
 					_pan_peeking = true
@@ -714,16 +717,25 @@ func _request_respawn() -> void:
 	player.set_physics_process(false)
 	_respawn.call_deferred()
 
-func _respawn() -> void:
+func return_to_altar() -> void:
+	if death_pending or not is_instance_valid(room) or not rooms.has(checkpoint_room):
+		return
+	death_pending = true
+	room.exiting = true
+	player.set_physics_process(false)
+	_respawn.call_deferred(true)
+
+func _respawn(force_altar := false) -> void:
 	if not death_pending:
 		return
-	if room.settings.get("entry_checkpoint", false):
+	if not force_altar and room.settings.get("entry_checkpoint", false):
 		enter(current, entry)
 		player.revive_at(player.room_spawn)
 		death_pending = false
 		return
 	temp_collected.clear()
 	temp_unlocked_channels.clear()
+	_reset_counterweights_at_checkpoint(false)
 	broken_rocks = saved_broken_rocks.duplicate(true)
 	hud.orange_lit = not saved_collected.is_empty() or not saved_special_oranges.is_empty()
 	enter(checkpoint_room, "", false, Vector2.ZERO, Vector2.ZERO, true)
@@ -809,6 +821,24 @@ func _remember_channel(channel: String) -> void:
 	if channel.begins_with("candle_sync:"):
 		saved_unlocked_channels[channel] = true
 		return
+	# 显式门型优先于旧频道命名。多段门共用一条解锁记录。
+	var explicit := false
+	for gate in room.by_kind.get("Gate", []):
+		var f: Dictionary = gate.get_meta("fields")
+		if str(f.channel) != channel or f.get("gate_mode") not in [GateMode.PUZZLE, GateMode.SHORTCUT]:
+			continue
+		explicit = true
+		var record := GateMode.record_key(current, f)
+		if saved_unlocked_channels.has(record):
+			continue
+		if f.gate_mode == GateMode.SHORTCUT:
+			saved_unlocked_channels[record] = true
+			temp_unlocked_channels.erase(record)
+			_commit_reward("saved_unlocked_channels", record)
+		else:
+			temp_unlocked_channels[record] = true
+	if explicit:
+		return
 	var key := current + ":" + channel
 	if channel == "a2_11_crate_drop" or channel.begins_with("perm_"):
 		saved_unlocked_channels[key] = true
@@ -825,15 +855,17 @@ func _on_badge_collected(badge_id: String) -> void:
 	if is_instance_valid(player):
 		player.sound("altar_save_chime")
 	shake_camera(2.0, 0.14)
-	if save_enabled and not _world_path.is_empty():
-		var committed := SaveStore.read_save(_world_path, override_path)
-		if rooms.has(committed.get("checkpoint_room", "")):
-			var merged := {}
-			for ch in committed.get("saved_unlocked_channels", []):
-				merged[ch] = true
-			merged[key] = true
-			committed["saved_unlocked_channels"] = merged.keys()
-			_persist(committed)
+	_commit_reward("saved_unlocked_channels", key)
+
+func _commit_reward(field: String, key: String) -> void:
+	if not save_enabled or _world_path.is_empty():
+		return
+	# 出生房的配重可能在首次登记出生点前就已触发。
+	var ready := rooms.has(checkpoint_room)
+	var err := SaveStore.commit_reward(_world_path, override_path, field, key,
+		checkpoint_room if ready else current, checkpoint_spawn if ready else room.safe_spawn(""))
+	if err != OK:
+		push_warning("奖励仅在本局生效，下次祭坛将重试保存：" + error_string(err))
 
 func _persist(state: Dictionary) -> bool:
 	var err := SaveStore.write_save(_world_path, state, override_path)
@@ -867,11 +899,56 @@ func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary,
 		"broken_rocks": _cell_lists(broken_rocks),
 		"altar_rooms": altars, "crt_index": crt_index})
 
+func _reset_counterweights_at_checkpoint(refresh_current := true) -> bool:
+	for room_id in room_puzzles.keys():
+		var state: Dictionary = room_puzzles[room_id]
+		for eid in state.keys():
+			if state[eid] is Dictionary and state[eid].get("kind", "") == "CounterweightAnchor":
+				state.erase(eid)
+	var current_rocks_restored := false
+	for room_id in rooms.keys():
+		var level: Dictionary = rooms[room_id]
+		var cells: Array[Vector2i] = []
+		for layer in level.get("layerInstances", []):
+			if layer.get("__identifier", "") != "Entities":
+				continue
+			for ent in layer.get("entityInstances", []):
+				if ent.get("__identifier", "") != "CounterweightAnchor":
+					continue
+				var f: Dictionary = Room.Loader.fields(ent.get("fieldInstances"))
+				var w := float(ent.get("width", 16))
+				var h := float(ent.get("height", 21))
+				var px: Array = ent.get("px", [0, 0])
+				var pivot: Array = ent.get("__pivot", [0.5, 0.5])
+				var cx := float(px[0]) + (0.5 - float(pivot[0])) * w
+				var cy := float(px[1]) + (0.5 - float(pivot[1])) * h
+				var max_travel := float(f.get("max_travel_px", 128.0))
+				var c0 := int(floor((cx - w * 0.5 + 1.0) / 16.0))
+				var c1 := int(floor((cx + w * 0.5 - 1.0) / 16.0))
+				var r0 := int(floor((cy + h * 0.5) / 16.0))
+				var r1 := int(floor((cy + h * 0.5 + max_travel + 16.0) / 16.0))
+				for ry in range(r0, r1 + 1):
+					for rx in range(c0, c1 + 1):
+						cells.append(Vector2i(rx, ry))
+		if cells.is_empty():
+			continue
+		for bucket in [broken_rocks, saved_broken_rocks]:
+			if bucket.has(room_id):
+				for cell in cells:
+					if bucket[room_id].erase(cell) and room_id == current and bucket == broken_rocks:
+						current_rocks_restored = true
+	if refresh_current and is_instance_valid(room) and room.counterweight_rig != null:
+		room.counterweight_rig.reset_all()
+		if current_rocks_restored:
+			enter(current, entry, true)
+	return current_rocks_restored
+
 func _altar(area: Area2D) -> void:
 	var f: Dictionary = area.get_meta("fields")
 	var ability := str(f.ability).to_lower()
 	var oranges := collected
 	var unlocked := saved_unlocked_channels.merged(temp_unlocked_channels)
+	var restored_current_cw := _reset_counterweights_at_checkpoint(false)
 	if save_enabled and not _write_checkpoint(player.altar_spawn, oranges, unlocked, ability):
 		player.altar_spawn = checkpoint_spawn
 		return
@@ -900,6 +977,10 @@ func _altar(area: Area2D) -> void:
 		shake_camera(2.2, 0.16)
 	area.set_meta("attuned_act",int(f.act))
 	minimap.mark_altar(current)
+	if is_instance_valid(room) and room.counterweight_rig != null:
+		room.counterweight_rig.reset_all()
+		if restored_current_cw:
+			enter(current, entry, true)
 
 func _sync_special_health_limit(refill := false) -> void:
 	var bonus_hearts := int(saved_special_oranges.size() / SPECIAL_ORANGES_PER_HEART)
@@ -926,11 +1007,7 @@ func _special_orange(area: Area2D) -> void:
 		hud.flash_left = 0.22
 	Room.FX.play(room, &"orange_heal_sparkle", area.position)
 	room.pixel_burst(room, area.position, Room.SpecialArt.glow_color(variant), -18.0)
-	if save_enabled and not _world_path.is_empty():
-		var committed := SaveStore.read_save(_world_path, override_path)
-		if rooms.has(committed.get("checkpoint_room", "")):
-			committed["saved_special_oranges"] = saved_special_oranges.keys()
-			_persist(committed)
+	_commit_reward("saved_special_oranges", key)
 	if minimap != null:
 		minimap._redraw()
 

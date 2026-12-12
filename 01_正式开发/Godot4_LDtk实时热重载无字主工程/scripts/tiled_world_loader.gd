@@ -22,7 +22,8 @@ const ENTITY_CLASSES := {
 	"暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
 	"设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",
 	"钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor",
-	"玻璃墙": "GlassWall", "鹈鹕首领": "PelicanBoss", "虾炮吊台": "ShrimpDropPlatform"
+	"玻璃墙": "GlassWall", "鹈鹕首领": "PelicanBoss", "虾炮吊台": "ShrimpDropPlatform", "荧光飞虫群": "GlowSwarm",
+	"配重锚": "CounterweightAnchor", "配重托盘": "CounterweightTray"
 }
 
 # Retain parsed documents across polls, but fingerprint every reachable file once per poll.
@@ -134,11 +135,16 @@ static func material_ids(doc: Dictionary) -> Dictionary:
 	if doc.is_empty() or not doc.get("tiles", []) is Array:
 		return {}
 	# A visual-only TSJ is valid and contributes two empty material maps.
-	var kinds := {"Terrain": {}, "Fluids": {}, "Arch": {}}
+	var kinds := {"Terrain": {}, "Fluids": {}, "Arch": {}, "Drop": {}}
 	for tile in doc.get("tiles", []):
 		if not tile is Dictionary or not integer(tile.get("id")) or tile.id < 0:
 			return {}
 		var props := properties(tile.get("properties"))
+		if props.has("drop_through"):
+			if not props.drop_through is bool or props.get("terrain_kind") != 5:
+				return {}
+			if props.drop_through:
+				kinds.Drop[int(tile.id)] = true
 		if props.has("arch_tile"):
 			if not integer(props["arch_tile"]) or props["arch_tile"] < 0 or props["arch_tile"] >= 800:
 				return {}
@@ -258,6 +264,7 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 	var has_spawn := false
 	if not objects is Array:
 		return []
+	var map_fields := properties(cached.get("map", {}).get("properties", []))
 	for instance in objects:
 		if not instance is Dictionary or not integer(instance.get("id")) or ids.has(instance.id):
 			return []
@@ -280,6 +287,10 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 		var half_height := float(obj.height) * 0.5
 		var center := [obj.x + obj.width * 0.5, obj.y - half_height if tile_object else obj.y + half_height]
 		var props: Dictionary = obj.properties
+		if kind == "Altar" and map_fields.has("act") and not properties(instance.get("properties", [])).has("act"):
+			props["act"] = map_fields.act
+		if kind == "Orange" and props.get("orange_id") == "orange_1" and map_fields.has("id"):
+			props["orange_id"] = "%s_orange_%d" % [map_fields.id, int(obj.id)]
 		if kind == "ToggleSwitch" and not props.has("lever_mode"):
 			props["lever_mode"] = ""
 		if kind == "MirrorBridge":
@@ -294,10 +305,17 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			})
 		if kind == "DarkPocket" and not props.has("reveal_strength"):
 			props["reveal_strength"] = 1.0
+		if kind == "GlowSwarm":
+			props.merge({"swarm_count": 14, "chase_speed": 78.0, "stun_seconds": 1.0, "return_delay": 0.5, "home_x": 0.0, "home_y": 0.0})
+		if kind == "CounterweightAnchor":
+			props.merge({"max_travel_px": 128.0, "pulley_y": 0.0})
+		if kind == "CounterweightTray":
+			props.merge({"guard_rails": true})
 		if kind == "EchoMimic" and not props.has("shy_occlusion"):
 			props["shy_occlusion"] = false
-		if kind == "Gate" and not props.has("requires_badge"):
-			props["requires_badge"] = ""
+		if kind == "Gate":
+			props.merge(GateMode.DEFAULTS)
+			props.merge({"requires_badge": ""})
 		if kind == "GlassWall" and not props.has("tint"):
 			props["tint"] = "#8be8ff"
 		if kind == "PelicanBoss":
@@ -387,6 +405,7 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 			var gid_table: Dictionary = gids["Arch"] if is_arch_layer else (gids["Terrain"] if name_ == "FakeWall" else gids[name_])
 			var arch_table: Dictionary = gids["Arch"]
 			var csv := []
+			var drop_csv := PackedByteArray()
 			var arch_csv := []
 			var flip_csv := []
 			var has_arch := false
@@ -398,12 +417,16 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 				if not gid_table.has(gid):
 					return {}
 				csv.append(gid_table[gid])
+				if name_ == "Terrain":
+					drop_csv.append(int(gids.Drop.has(gid)))
 				var a_val: int = int(arch_table.get(gid, 0))
 				if a_val > 0:
 					has_arch = true
 				arch_csv.append(a_val)
 				flip_csv.append((raw_i >> 29) & 7)
 			layer.intGridCsv = csv
+			if name_ == "Terrain":
+				layer.dropCsv = drop_csv
 			if is_arch_layer or has_arch:
 				layer.archCsv = arch_csv
 				layer.flipCsv = flip_csv
@@ -424,7 +447,7 @@ func assemble_rooms(doc: Dictionary, files: Dictionary, previous_files := {}, pr
 		if reuse:
 			rooms[meta.id] = previous_rooms[meta.id]
 			continue
-		var gids := {"Terrain": {0: 0}, "Fluids": {0: 0}, "Arch": {0: 0}}
+		var gids := {"Terrain": {0: 0}, "Fluids": {0: 0}, "Arch": {0: 0}, "Drop": {}}
 		for ref in cached.sets:
 			var asset: Dictionary = asset_cache[ref.path]
 			if not asset.has("kinds"):

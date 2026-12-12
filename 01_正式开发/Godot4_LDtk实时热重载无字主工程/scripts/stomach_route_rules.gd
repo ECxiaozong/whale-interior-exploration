@@ -1,5 +1,6 @@
 extends "stomach_route_effects.gd"
 
+const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const PERMANENT_SHORTCUT_GATES := {
 	"A2_91": "heart_roof_gate",
 	"A2_93": "stomach_lower_shortcut_gate",
@@ -62,7 +63,10 @@ func _physics_process(dt: float) -> void:
 
 func _keep_shortcut_gate_open(channel: String) -> void:
 	if channel == PERMANENT_SHORTCUT_GATES.get(game.current, ""):
-		game.saved_unlocked_channels[game.current + ":" + channel] = true
+		for gate in game.room.by_kind.get("Gate", []):
+			var f: Dictionary = gate.get_meta("fields")
+			if str(f.channel) == channel and f.get("gate_mode", GateMode.AUTO) == GateMode.AUTO:
+				game.saved_unlocked_channels[game.current + ":" + channel] = true
 
 func _install_markers(room: Node) -> void:
 	for block in room.by_kind.get("ToggleBlock", []):
