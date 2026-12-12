@@ -1,6 +1,8 @@
 extends RefCounted
 ## 先按向下的齿床拼合牙槽，再整体旋转。牙根向墙内多嵌 5px，尖端与 Tiled 碰撞面齐平。
 const ROOT := 5
+const LONG_WIDTH := 13
+const SHORT_WIDTH := 11
 const INK := Color("#0a1024")
 const COLORS := {
 	"#": INK, "b": Color("#203051"), "s": Color("#416082"), "i": Color("#77a5b2"),
@@ -73,15 +75,20 @@ static func texture(size: Vector2i, direction: Vector2, broken: bool) -> ImageTe
 	img.fill_rect(Rect2i(0, 3, width, 3), COLORS.b)
 	img.fill_rect(Rect2i(1, 4, width-2, 3), COLORS.s if broken else COLORS.d)
 	img.fill_rect(Rect2i(1, 6, width-2, 1), COLORS.i if broken else COLORS.r)
-	# 左右长牙内弯，短牙退到第二排，中间一枚直齿标出撞击中心。
+	# 窄齿床只保留两枚弯牙和中央直齿，完整和破碎状态共用同一组牙位。
+	var compact := width < 3 * LONG_WIDTH + 2 * SHORT_WIDTH
+	var slots := [0, 2, 4] if compact else [0, 1, 2, 3, 4]
 	for i: int in [1, 3, 0, 4, 2]:
+		var slot := slots.find(i)
+		if slot < 0:
+			continue
 		var motif := FANG if i == 2 else HOOK
 		if broken:
 			motif = SHARD
 		var short := i % 2 == 1
-		var span := mini(13, roundi(width / 5.0) + 1) - (2 if short else 0)
+		var span := SHORT_WIDTH if short else LONG_WIDTH
 		var rows := mini(height, 10-i%3) if broken else height - (4 if short else 0)
-		var left := roundi((i+0.5)*width/5.0 - span*0.5)
+		var left := roundi((slot + 0.5) * width / slots.size() - span * 0.5)
 		for y in rows:
 			var line: String = motif[roundi(y*(motif.size()-1.0)/(rows-1.0))]
 			for x in span:
