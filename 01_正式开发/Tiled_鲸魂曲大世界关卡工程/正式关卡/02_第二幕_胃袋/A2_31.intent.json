@@ -1,0 +1,24 @@
+{
+  "room": "A2_31",
+  "theme": "断池东岸双井",
+  "purpose": "保持直落断池的节奏，允许途中向右停靠，在侧台反冲取橘子，从清水池折回。",
+  "required_abilities": [],
+  "design_constraints": [
+    "保留上下游入口、出生点和存档锚点",
+    "主路不要求虾炮，支路可无伤返回"
+  ],
+  "expected_route": [
+    "从落道进入",
+    "直接下落向左出门，或从右侧观察台入水后跳回",
+    "进入断池"
+  ],
+  "forbidden_routes": [
+    "从井壁提前进入拼镜室",
+    "必须反冲或蹬墙才能离开"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act2_deep_stomach_loop.gd"
+  ],
+  "revision": "617f2ccde940a3d1697a0597ce08bb3fe9f0b00794798185c5de69ba7a79fece"
+}

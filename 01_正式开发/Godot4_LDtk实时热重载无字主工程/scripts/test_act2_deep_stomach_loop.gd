@@ -7,7 +7,7 @@ func result_name() -> String:
 	return "ACT2_DEEP_STOMACH_LOOP"
 
 func route_sections() -> Array[Callable]:
-	return [locked_shortcuts, enter_deep_stomach, cross_pool, cross_switchbacks,
+	return [locked_shortcuts, explore_chutes, enter_deep_stomach, cross_pool, cross_switchbacks,
 		cross_ribs, climb_rebound_well, climb_shard_well, open_west_exit,
 		open_side_shortcuts, jelly_beats, test_anti_cheese_a2_03_cap, western_ascent]
 
@@ -27,6 +27,52 @@ func locked_shortcuts() -> void:
 	await walk(28, 0, 32)
 	check(game.current == "A2_91" and hero.position.x > 31 * 16 and game.room.by_kind.Gate[0].visible,
 		"从拼镜侧进顶道时，闸门把玩家和压板隔开")
+
+# 从原有出生点开始，试探侧路后必须能回到断池。主路由 enter_deep_stomach 单独覆盖。
+func explore_chutes() -> void:
+	hero.shrimp_unlocked = true
+	game.enter("A2_21", "from_A2_13")
+	await ticks(5)
+	await walk(18.8, 0, 30)
+	# ANTI_CHEESE: 同一落脚点只起跳，不开虾，落回下层而非上层橘子支路。
+	await walk(26.0, 1, 20, 64)
+	if not check(game.current == "A2_21" and hero.position.y > 22 * 16, "普通跳落回主路"):
+		return
+	await walk(33.0, 0, 40)
+	await walk(10.5, 0, 30, 260)
+	if not check(game.current == "A2_21" and hero.position.x < 17 * 16 and hero.position.y > 30 * 16,
+			"从下层折回水龛，不得穿入拼镜室"):
+		return
+	await walk(15.5, 0, 12, 90)
+	await walk(19.0, 1, 24, 100)
+	await walk(38.0, 0, 40, 240)
+	if not check(game.current == "A2_31", "水龛可返回主落井"):
+		return
+	game.enter("A2_21", "from_A2_13")
+	await ticks(5)
+	await walk(18.8, 0, 30)
+	await walk(26.0, 2, 25, 85)
+	await walk(32.5, 1, 20, 70)
+	await walk(37.5, 1, 20, 70)
+	if not check(game.current == "A2_21" and hero.position.distance_to(Vector2(37.5, 9) * 16) < 8,
+			"虾炮反冲登上折肋，抵达橘子"):
+		return
+	await walk(41.5, 0, 80, 75)
+	await walk(38.0, 0, 55, 70)
+	if not check(game.current == "A2_31", "上路从东井汇合"):
+		return
+	game.enter("A2_31", "from_chute")
+	await ticks(5)
+	await walk(12.0, 0, 25, 80)
+	await walk(19.5, 2, 25, 85)
+	if not check(game.current == "A2_31" and hero.position.distance_to(Vector2(19.5, 15) * 16) < 8,
+			"直井侧跳到观察台的橘子"):
+		return
+	await walk(24, 0, 65, 70)
+	await walk(19.0, 0, 15, 100)
+	await walk(14.5, 1, 15, 100)
+	await walk(0.0, 0, 12, 250)
+	check(game.current == "A2_30" and hero.half_hearts == hero.health_limit, "东侧落水后无伤回到断池")
 
 func enter_deep_stomach() -> void:
 	hero.shrimp_unlocked = true

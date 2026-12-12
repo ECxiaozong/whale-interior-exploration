@@ -252,6 +252,23 @@ def _check_trim_and_chains(layers: dict, phys_grid: list[int], w: int, h: int, a
     return errors
 
 
+def _phase_tank(comp, fluids, entities):
+    """仅识别 jelly_phase_niche.gd 实际驱动的封闭水母显示龛。"""
+    if len(comp) != 4 or any(fluids.get(cell) != 1 for cell in comp):
+        return False
+    notes = [e for e in entities if e["kind"] == "DesignNote"]
+    phases = {e["props"].get("jelly_phase") for e in notes}
+    lamps = {e["props"].get("countdown_index") for e in notes if e["cells"] & comp}
+    if not {0, 1} <= phases or not {0, 1, 2, 3} <= lamps:
+        return False
+    for e in entities:
+        channel = e["props"].get("jelly_niche_channel")
+        if channel and e["kind"] == "ElectricJelly" and e["cells"] & comp:
+            return any(b["kind"] == "ToggleBlock" and b["props"].get("channel") == channel
+                       for b in entities)
+    return False
+
+
 def _check_anti_patrick_and_cavities(
     w: int, h: int, phys: list[int], fluids: dict, props: dict,
     spawns: set, doors: set, rewards: set, puzzles: set, dark_rects: list[set], gate_cells: set, entities=()
@@ -272,7 +289,7 @@ def _check_anti_patrick_and_cavities(
     if entry_seeds:
         reachable_max = _flood(entry_seeds, open_all, links)
         for comp in _components(open_all - reachable_max):
-            if len(comp) >= 2 and not comp <= indicators:
+            if len(comp) >= 2 and not comp <= indicators and not _phase_tank(comp, fluids, entities):
                 warns.append(f"[空穴硬指标 G06] 墙内存在无法进入的封闭死腔 {min(comp)}（共 {len(comp)} 格，必须填实为厚岩）")
 
     # G07a: 脆岩背后的独立支腔必须有出口/收集品/机关
@@ -673,7 +690,7 @@ def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False, 
         elif kind in ("DarkPocket", "暗线黑幕区"):
             dark_rects.append(cells)
         else:
-            if kind in REWARD_KINDS:
+            if kind in REWARD_KINDS or (kind == "DesignNote" and props.get("numbered_stomach") and "mirror_shard" in eprops):
                 rewards.update(cells)
             if kind in PUZZLE_INTERACT:
                 puzzles.update(cells)

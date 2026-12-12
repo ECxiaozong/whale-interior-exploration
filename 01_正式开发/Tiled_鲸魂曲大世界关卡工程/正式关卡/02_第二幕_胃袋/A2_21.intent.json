@@ -1,0 +1,25 @@
+{
+  "room": "A2_21",
+  "theme": "折肋落道",
+  "purpose": "战后直接下落，或借虾登上断肋取橘子，从东井汇回。下层可回访水龛。",
+  "required_abilities": [],
+  "design_constraints": [
+    "保留上下游入口、出生点和存档锚点",
+    "主路不要求虾炮，支路可无伤返回"
+  ],
+  "expected_route": [
+    "北口可立刻折返鹈鹕房",
+    "从西侧经下层至南井",
+    "虾炮登上东侧断肋后也从南井汇合"
+  ],
+  "forbidden_routes": [
+    "从首个落脚点只用普通跳登上高台",
+    "从水龛穿进拼镜室"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act2_deep_stomach_loop.gd",
+    "test_pelican_reentry_gate.gd"
+  ],
+  "revision": "4714bec2b561d2acc7daf8c20f7bf45557ea638a491662f29465600c3e9b3766"
+}

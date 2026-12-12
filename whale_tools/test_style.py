@@ -1,0 +1,110 @@
+"""按幕精装、只读风格复核和受限的前两幕视觉更新。"""
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from copy import deepcopy
+
+from whale import Room, build
+from whale_tools import style, checks, sandbox, solve, storage
+from whale_tools.tiles import WALL
+
+PLANS = Path(__file__).with_name("examples") / "acts"
+
+
+class Styles(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        home = patch.object(sandbox, "HOME", self.root)
+        home.start()
+        self.addCleanup(home.stop)
+        sandbox.create("visual")
+        self.entered = sandbox.use("visual")
+        self.entered.__enter__()
+        self.addCleanup(self.entered.__exit__, None, None, None)
+
+    def test_frozen_requires_opt_in_and_cannot_change_collision_or_objects(self):
+        r = Room("A1_01")
+        before = deepcopy(r.tiles.grid)
+        r.dress()
+        self.assertEqual(r.tiles.grid, before)
+        with self.assertRaises(ValueError):
+            r.save()
+        self.assertTrue(r.save(polish=True, dry_run=True)["dry_run"])
+        r.save(polish=True)
+        r = Room(r.rid)
+        r.dress()
+        self.assertFalse(r.save(polish=True)["changes"])
+        r.carve(0, 0, 32, 18)
+        with self.assertRaisesRegex(ValueError, "保留玩法"):
+            r.save(polish=True)
+        r = Room("A1_01")
+        r.objects[0]["x"] += 16
+        with self.assertRaisesRegex(ValueError, "保留玩法"):
+            storage.verify_polish(r.file)
+
+    def test_manual_override_round_trip_and_flips(self):
+        r = Room("A2_30")
+        original = deepcopy(r.data)
+        r.dress()
+        self.assertEqual(original, r.data)
+        self.assertFalse(style.style(r)["issues"])
+        i = r.tiles.grid[WALL].index(1)
+        old = style.style(r)["materials"]
+        r.tiles.layers[WALL]["data"][i] ^= 0x80000000
+        self.assertEqual(style.style(r)["materials"], old)
+        next(p for p in r.data["properties"] if p["name"] == "shader_id")["value"] = 4
+        self.assertTrue(any("着色器" in s for s in style.style(r)["issues"]))
+
+    def test_six_different_recipes_preserve_materials(self):
+        from dress_room import dress_document
+        from whale_tools.tiles import Tiles
+        r = Room("A2_01")
+        variants = set()
+        for act in range(1, 7):
+            data = deepcopy(r.data)
+            next(p for p in data["properties"] if p["name"] == "act")["value"] = act
+            dress_document(data, r.path)
+            tiles = Tiles(r.path, data)
+            self.assertEqual(tiles.grid, r.tiles.grid)
+            variants.add(tuple(tiles.layers["中景背景墙"]["data"]))
+        self.assertEqual(len(variants), 6)
+
+    def test_registered_samples_and_shortcut_diagnostics(self):
+        samples = sorted(PLANS.glob("*.json"))
+        self.assertEqual({p.stem for p in samples}, {"A4_81", "A4_82", "A6_81", "A6_82"})
+        for path in samples:
+            build(path.stem, storage.read(path), dry_run=False)
+            r = Room(path.stem)
+            r.dress()
+            r.save()
+            self.assertFalse(style.style(r)["issues"])
+            if engine := os.environ.get("WHALE_TEST_GODOT"):
+                result = solve.solve(r, spawn="start", target=2, ability="base", attempts=4,
+                                     frames=400, godot=engine, out=self.root / "test")
+                self.assertTrue(result["passed"], path.stem)
+        report = style.audit(2)
+        self.assertTrue(all(row["room"].startswith("A2_") for row in report["rooms"]))
+        self.assertNotIn(("A2_21", "A2_31"), report["linked_passages"])
+        self.assertNotIn("A2_21", report["route_review"])
+        self.assertNotIn("A2_31", report["route_review"])
+        for act in (4, 6):
+            folder = storage.room_path(f"A{act}_01").parent
+            reports = {r["room"]: r for r in checks.check(folder)}
+            for path in samples:
+                if path.stem.startswith(f"A{act}_"):
+                    result = reports[path.stem]
+                    self.assertFalse(result["errors"] + result["warnings"], result)
+
+    def test_jelly_tank_requires_live_channel_and_countdown(self):
+        from hard_room_metrics import evaluate_hard_metrics
+        room = Room("A2_92")
+        def sealed():
+            return [w for w in evaluate_hard_metrics(room.path, room.data, True)["warnings"] if "G06]" in w]
+        self.assertFalse(sealed())
+        room.objects[:] = [o for o in room.objects if not any(
+            f["name"] == "countdown_index" for f in o.get("properties", []))]
+        self.assertTrue(sealed())
