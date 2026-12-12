@@ -1,0 +1,17 @@
+{
+  "type": "template",
+  "object": {
+    "name": "鲸脑_镜宫回廊",
+    "type": "DecorProp",
+    "width": 512,
+    "height": 288,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "organ_memory_vault"
+      }
+    ],
+    "class": "装饰与补充物"
+  }
+}

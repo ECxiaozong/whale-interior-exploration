@@ -1,0 +1,81 @@
+{
+  "tile_px": 16,
+  "sheet_size": [
+    192,
+    256
+  ],
+  "sprites": {
+    "organ_enamel_arch": [
+      0,
+      0,
+      64,
+      64
+    ],
+    "organ_baleen": [
+      64,
+      0,
+      64,
+      64
+    ],
+    "organ_tusk": [
+      128,
+      0,
+      64,
+      64
+    ],
+    "organ_fold": [
+      0,
+      64,
+      64,
+      64
+    ],
+    "organ_wreck": [
+      64,
+      64,
+      64,
+      64
+    ],
+    "organ_sac": [
+      128,
+      64,
+      64,
+      64
+    ],
+    "organ_alveoli": [
+      0,
+      128,
+      64,
+      64
+    ],
+    "organ_membrane": [
+      64,
+      128,
+      64,
+      64
+    ],
+    "organ_vent": [
+      128,
+      128,
+      64,
+      64
+    ],
+    "organ_ivory_arch": [
+      0,
+      192,
+      64,
+      64
+    ],
+    "organ_nerve_arch": [
+      64,
+      192,
+      64,
+      64
+    ],
+    "organ_synapse": [
+      128,
+      192,
+      64,
+      64
+    ]
+  }
+}

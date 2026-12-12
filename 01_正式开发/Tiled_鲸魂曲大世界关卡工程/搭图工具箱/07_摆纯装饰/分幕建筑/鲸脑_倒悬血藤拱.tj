@@ -1,0 +1,17 @@
+{
+  "type": "template",
+  "object": {
+    "name": "鲸脑_倒悬血藤拱",
+    "type": "DecorProp",
+    "width": 64,
+    "height": 64,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "organ_nerve_arch"
+      }
+    ],
+    "class": "装饰与补充物"
+  }
+}

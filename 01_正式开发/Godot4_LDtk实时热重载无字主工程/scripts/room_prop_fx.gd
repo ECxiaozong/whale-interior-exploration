@@ -7,6 +7,8 @@ const SkullLanternFX := preload("res://scripts/skull_lantern_fx.gd")
 const HoppingBeanFX := preload("res://scripts/hopping_bean_fx.gd")
 const Act3MuralFX := preload("res://scripts/act3_mural_fx.gd")
 const Act5TemplePropsFX := preload("res://scripts/act5_temple_props_fx.gd")
+const ORGAN_PROPS := preload("res://assets/environment/props/organ_landmarks.png")
+const MEMORY_VAULT := preload("res://assets/environment/act5_temple/bg_memory_vault.png")
 const EXTRA_PROPS := preload("res://assets/environment/props/extra_props_decor_sheet.png")
 
 static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, additive_material: Callable) -> Node2D:
@@ -24,6 +26,15 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		var bean := HoppingBeanFX.new()
 		bean.configure(pos, Atmosphere.light_texture(), additive_material.call())
 		node = bean
+	elif sp_name == "organ_memory_vault":
+		# 单屏静态远景压在原神殿背景之上，始终让出中景、机关和镜轴。
+		var vault := Sprite2D.new()
+		vault.z_index = -11
+		vault.texture = MEMORY_VAULT
+		vault.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		vault.scale = size / MEMORY_VAULT.get_size()
+		vault.modulate = Color(0.72, 0.69, 0.74)
+		node = vault
 	elif sp_name == "mural_whale_sacrifice":
 		node = Act3MuralFX.build(size)
 	elif sp_name in ["mural_pelican", "mural_shrimp_grant"]:
@@ -45,11 +56,13 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 	else:
 		node = Node2D.new()
 		node.z_index = 6 if is_foreground else -2
-		var extra_doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/environment/props/extra_props_decor_sheet.json"))
+		var organ := sp_name.begins_with("organ_")
+		var sheet := "res://assets/environment/props/organ_landmarks.json" if organ else "res://assets/environment/props/extra_props_decor_sheet.json"
+		var extra_doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(sheet))
 		if extra_doc is Dictionary and extra_doc.get("sprites", {}).has(sp_name):
 			var box: Array = extra_doc.sprites[sp_name]
 			var art := Sprite2D.new()
-			art.texture = EXTRA_PROPS
+			art.texture = ORGAN_PROPS if organ else EXTRA_PROPS
 			art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			art.region_enabled = true
 			art.region_rect = Rect2(box[0], box[1], box[2], box[3])

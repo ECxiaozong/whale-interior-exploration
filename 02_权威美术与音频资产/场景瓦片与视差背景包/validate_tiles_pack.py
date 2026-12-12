@@ -31,8 +31,8 @@ def require(ok,msg):
 def tile(im,x,y):
     return im.crop((16*x,16*y,16*x+16,16*y+16))
 
-def check_decor_slices(sheet):
-    meta = json.loads((ROOT / 'props/extra_props_decor_sheet.json').read_text(encoding='utf-8'))
+def check_decor_slices(sheet, stem='extra_props_decor_sheet'):
+    meta = json.loads((ROOT / f'props/{stem}.json').read_text(encoding='utf-8'))
     require(meta['tile_px'] == 16 and meta['sheet_size'] == list(sheet.size), 'decor sheet metadata')
     alpha = sheet.getchannel('A')
     remaining = alpha.copy()
@@ -52,6 +52,7 @@ def static_checks(results):
     sizes={'tilesets/wall_2x2_autotile_sheet.png':(320,160),'tilesets/fluid_water_acid_sheet.png':(80,32),
            'tilesets/cavern_arch_midground_sheet.png':(320,320),
            'props/props_sheet.png':(256,64),'props/extra_props_decor_sheet.png':(160,96),
+           'props/organ_landmarks.png':(192,256),
            'source/organ_relief.png':(480,192),
            '00_瓦片与视差总览检视图.png':(1920,1080)}
     for act in ACTS:
@@ -61,6 +62,7 @@ def static_checks(results):
     temple_opaque = {
         'act5_temple/act5_lower_materials.png': (512, 64),
         'act5_temple/act5_upper_materials.png': (512, 64),
+        'act5_temple/bg_memory_vault.png': (512, 288),
         'act5_temple/bg_lower_cthulhu.png': (512, 144),
         'act5_temple/bg_upper_sanctuary.png': (512, 144),
         'act5_temple/tile_flesh_lower.png': (64, 64),
@@ -91,6 +93,10 @@ def static_checks(results):
                 hidden=im.getchannel('A').point(lambda a:255 if a==0 else 0)
                 require(Image.composite(rgb,Image.new('RGB',im.size),hidden).getbbox() is None,path+' hidden RGB')
     results.append(f'{len(sizes)} 张 PNG 全部通过签名、完整解码、RGBA、尺寸和透明底检查。')
+    landmarks = images['props/organ_landmarks.png']
+    require(check_decor_slices(landmarks, 'organ_landmarks') == 12, '分幕建筑数量')
+    require(not any(landmarks.getchannel('A').histogram()[1:255]), '分幕建筑须为硬透明')
+    results.append('分幕建筑 12 个切片通过透明度、重叠和空白检查，镜宫回廊为单屏不透明远景。')
     decor_count = check_decor_slices(images['props/extra_props_decor_sheet.png'])
     results.append(f'装饰图集的 {decor_count} 个切片均按 16 px 网格对齐，互不重叠，覆盖全部可见像素。')
     for act in ACTS:
@@ -269,7 +275,8 @@ def main():
     except (ValueError,OSError,RuntimeError,KeyError,subprocess.TimeoutExpired) as exc:
         results.append('未通过完整验收。'+str(exc))
     inventory=['tilesets/　墙面和流体图集、TileSet、最近邻 TileMapLayer 场景。',
-               'props/　道具图集与同名 JSON 切片清单。',
+               'props/　道具、分幕建筑图集与同名 JSON 切片清单。',
+               'act5_temple/　双界神殿材质、装饰与单屏镜宫回廊。',
                'parallax/　六个器官目录，每幕三张背景和可实例化场景。大脑另含巨眼资源，frutiger_aero/ 收录三张世界树全景图。',
                '包根目录　1920 × 1080 总览图、README、生成器和验证器。source/ 保存六幕明度底纹，qa/ 保存引擎探针。']
     def bullets(items):return '\n'.join('- '+s for s in items)

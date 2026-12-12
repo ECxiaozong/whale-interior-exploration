@@ -1,0 +1,17 @@
+{
+  "type": "template",
+  "object": {
+    "name": "肺腔_呼吸膜",
+    "type": "DecorProp",
+    "width": 64,
+    "height": 64,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "organ_membrane"
+      }
+    ],
+    "class": "装饰与补充物"
+  }
+}

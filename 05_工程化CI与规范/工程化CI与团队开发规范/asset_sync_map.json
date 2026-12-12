@@ -351,6 +351,15 @@
     ],
     "03_宣发与出海交付/宣传片与实机GIF素材包/gifs/06_whale_ghost_boss_chase_escape.gif": [
       "03_宣发与出海交付/官网与宣发展示页/assets/gifs/06_whale_ghost_boss_chase_escape.gif"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/props/organ_landmarks.png": [
+      "01_正式开发/Godot4_LDtk实时热重载无字主工程/assets/environment/props/organ_landmarks.png"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/props/organ_landmarks.json": [
+      "01_正式开发/Godot4_LDtk实时热重载无字主工程/assets/environment/props/organ_landmarks.json"
+    ],
+    "02_权威美术与音频资产/场景瓦片与视差背景包/act5_temple/bg_memory_vault.png": [
+      "01_正式开发/Godot4_LDtk实时热重载无字主工程/assets/environment/act5_temple/bg_memory_vault.png"
     ]
   }
 }

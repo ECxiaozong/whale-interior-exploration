@@ -1,0 +1,17 @@
+{
+  "type": "template",
+  "object": {
+    "name": "口腔_齿龈拱门",
+    "type": "DecorProp",
+    "width": 64,
+    "height": 64,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "organ_enamel_arch"
+      }
+    ],
+    "class": "装饰与补充物"
+  }
+}
