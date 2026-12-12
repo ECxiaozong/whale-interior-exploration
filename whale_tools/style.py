@@ -1,11 +1,12 @@
 """房间视觉诊断和全图路线筛查。候选需要结合意图与实机复核。"""
 from collections import Counter, defaultdict
+from copy import deepcopy
 from pathlib import Path
 
-from dress_room import ACTS, STYLE_ROOT
+from dress_room import ACTS, STYLE_ROOT, dress_document, scene_mode
 from hard_room_metrics import evaluate_hard_metrics
 from inspect_rooms import parse_room
-from tiled_object_geometry import properties, terrain_tint
+from tiled_object_geometry import hard_wall_style, properties, terrain_tint
 
 from . import storage
 from .room import Room
@@ -17,8 +18,9 @@ PASSIVE = {"Spawn", "ExitDoor", "DecorProp", "DesignNote", "AnglerLure", "DarkPo
 
 def style(room):
     props = properties(room.data)
-    if room.rid.startswith("FA_") or props.get("visual_theme") == "frutiger_aero":
-        return dict(room=room.rid, profile="鲸背隐藏区", issues=[], custom=True)
+    mode = scene_mode(room.data, room.path)
+    if mode == "aero":
+        return dict(room=room.rid, profile="鲸背隐藏区", issues=[], custom=True, scene=mode, recipe="独立造景")
     act = room.act
     profile = ACTS[str(act)]
     metrics = evaluate_hard_metrics(room.path, room.data, force_hard=True)
@@ -30,35 +32,37 @@ def style(room):
     for raw, kind in zip(wall, room.tiles.grid[WALL], strict=True):
         if kind != 1:
             continue
-        gid = raw & 0x0fffffff
-        if base is None or not base <= gid < base + 400:
-            materials["legacy"] += 1
-            continue
-        panel, tile = divmod(gid - base, 200)
-        wrong_panel += (panel == 1) != (act == 5)
-        materials["beam" if tile >= 100 else "rock" if tile % 20 < 10 else "stone"] += 1
+        material = hard_wall_style(raw, base)
+        materials[material] += 1
+        if material != "legacy":
+            wrong_panel += ((raw & 0x0fffffff) - base >= 200) != (act == 5)
+    placement = [w for w in metrics["warnings"] if "G12]" in w]
     issues = list(metrics["errors"])
     issues.extend(w for w in metrics["warnings"] if "G15]" in w or "G16]" in w)
     if act in (2, 3) and room.tiles.layers[WALL].get("tintcolor") != terrain_tint(props):
         issues.append(f"Tiled 地形墙体缺少{profile['name']}分幕色 {terrain_tint(props)}")
     if act == 3 and sum(materials.values()) and materials["stone"] * 2 < sum(materials.values()):
         issues.append("肺腔白石不足硬骨的一半，复核竖肋和胃袋过渡区")
-    mirror = act == 5 and (metrics["axis"] is not None or 6 in room.tiles.grid[FLOW])
+    mirror = mode == "temple"
     if not mirror and wrong_panel:
         issues.append(f"{wrong_panel} 格硬骨使用了其他幕的建筑面板")
     if props.get("shader_id") != act:
         issues.append(f"着色器 {props.get('shader_id')} 与幕号 {act} 不同，请核对是否为刻意变调")
     if not mirror and not any(room.tiles.layers.get("中景背景墙", {}).get("data", [])):
         issues.append("没有铺设中景背景墙")
-    return dict(room=room.rid, profile=profile["name"], signature=profile["signature"],
+    hidden = [name for name in ("中景背景墙", "前景修饰")
+              if mirror and any(room.tiles.layers.get(name, {}).get("data", []))]
+    recipe = "专用" if (STYLE_ROOT / "rooms" / (room.rid + ".json")).is_file() else "按幕"
+    return dict(room=room.rid, scene=mode, profile=profile["name"], signature=profile["signature"],
                 lighting=profile["light"], examples=profile["examples"], materials=dict(materials),
-                recipe="专用" if (STYLE_ROOT/"rooms"/(room.rid+".json")).is_file() else "按幕",
-                mirror=mirror, issues=issues)
+                recipe="双界专属" if mirror else recipe, hidden_layers=hidden,
+                mirror=mirror, placement=placement, issues=issues)
 
 
 def audit(act=None):
     rows = []
     layouts = defaultdict(list)
+    rebuild_review = []
     for entry in world().data["maps"]:
         path = storage.FORMAL / entry["fileName"]
         if act is not None and not path.stem.startswith(f"A{act}_"):
@@ -82,7 +86,17 @@ def audit(act=None):
             flags.append("大房间窄通道")
         if space["geom_open_pct"] > 55 and info["arch"] not in ("Sanctuary", "Hub"):
             flags.append("大面积留白，核对房间用途")
-        rows.append(style(room) | dict(screens=screens, archetype=info["arch"], exits=exits,
+        visual = style(room)
+        if visual["scene"] == "cavern":
+            # 只读预测，区分编辑器上的现有铺法和按当前配方重铺的结果。
+            try:
+                proposal = dress_document(deepcopy(room.data), room.path)
+                visual["rebuild_changes"] = proposal["rebuild_changes"]
+                if "message" in proposal and any(proposal["rebuild_changes"].values()):
+                    rebuild_review.append(room.rid)
+            except ValueError as exc:
+                visual["issues"].append(str(exc))
+        rows.append(visual | dict(screens=screens, archetype=info["arch"], exits=exits,
                     actions=actions, space=space, review=flags))
     by_id = {r["room"]: r for r in rows}
     pairs = set()
@@ -91,7 +105,10 @@ def audit(act=None):
             for target in r["exits"]:
                 if target in by_id and "仅通行，复核过渡节奏" in by_id[target]["review"]:
                     pairs.add(tuple(sorted((r["room"], target))))
-    return dict(count=len(rows), style_review=[r["room"] for r in rows if r["issues"]],
+    return dict(count=len(rows), rebuild_review=rebuild_review,
+                placement_review=[r["room"] for r in rows if r.get("placement")],
+                hidden_layers=[r["room"] for r in rows if r.get("hidden_layers")],
+                style_review=[r["room"] for r in rows if r["issues"]],
                 route_review=[r["room"] for r in rows if r["review"]],
                 same_layout=[ids for ids in layouts.values() if len(ids)>1],
                 linked_passages=sorted(pairs), rooms=rows)

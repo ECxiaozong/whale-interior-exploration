@@ -21,7 +21,7 @@
 
 Agent 施工优先使用根目录 [Whale CLI 和 Python API](whale_tools/README.md)。先运行 `python3 whale.py room inspect <房号> --ascii --json` 读取旧房，批量搭建用 `from whale import Room`。写入前可用 `--dry-run --diff` 核对范围。批量试搭优先使用[独立沙盒与实走轨迹](whale_tools/analysis.md)。先读 `room inspect` 中的 intent，按入口运行 `room reachability` 和 `room cheese`，静态候选须用 Godot 回放核实。工具不代替下方的设计、白模确认、看图与实走验收。
 
-施工 Agent 负责维护核心谜题的设计意图。用 `room build` 的 `intent` 或 `Room.save(intent=...)` 随房间更新，依据用户要求、Tiled 备注与实走证据，缺少证据时保留草稿。沙盒改图后看 `room diff` 和 `room impact`。没有专用脚本时可用 `room solve` 探路，`unknown` 不能证明封路。无改动的旧房无需补档。按[分幕样板与验收说明](whale_tools/styles.md)选材。先用 `room style` 与 `world audit` 筛查，再用 `room dress --auto` 读取专用或分幕配方，前两幕纯视觉精修另加 `--polish`。
+施工 Agent 负责维护核心谜题的设计意图。用 `room build` 的 `intent` 或 `Room.save(intent=...)` 随房间更新，依据用户要求、Tiled 备注与实走证据，缺少证据时保留草稿。沙盒改图后看 `room diff` 和 `room impact`。没有专用脚本时可用 `room solve` 探路，`unknown` 不能证明封路。无改动的旧房无需补档。按[分幕样板与验收说明](whale_tools/styles.md)选材。全项目统一碰撞含义、机关状态和可读性。各幕可独立设计建筑轮廓、材质、背景和光线。小机关可复用程序像素绘制。先用 `room style` 与 `world audit` 筛查，再用 `room dress --auto` 精装普通白模或查看现状与配方差异，明确重铺才用 `--rebuild` 或 `--recipe`，前两幕纯视觉精修另加 `--polish`。
 
 **当前开发范围**：第一、二幕保留剧情、核心机制和主线连接，开放认领后的美术统一、空间精修与低价值房间重构。改结构须核对存档、回程和相关实走。当前关卡开发集中在第 3–6 幕，每幕打磨 5–8 屏精品关卡。[现行有效文档与历史蓝图索引](04_策划文档与会议纪要/00_现行有效文档与历史蓝图索引.md)
 
@@ -32,8 +32,8 @@ Agent 施工优先使用根目录 [Whale CLI 和 Python API](whale_tools/README.
    - `正式关卡/0x_第x幕/*.tmj` 距工程根为 **2 层** → 基础 8 套瓦片集及可选 `常用机关.tsj`、`鲸腔建筑与中景.tsj` 的 `source` 必须是 **`../../tilesets/<图集名>.tsj`**；
    - 不要把 `.tmj` 放在 `正式关卡/` 根层或 3 层深目录，否则会报找不到 `.tsj`！
 3. **必备 3 图层 + 动物井式多材质与中景图层（中文名精确匹配）**：
-   - `地形墙体`（`tilelayer`）：物理材质含 1=硬骨、2=可碎脆岩、3=柔肉、4=黏液、5=单向骨台、6=封口门牙、7=不碎光滑硬壁（`hard_smooth`）；搭完物理骨架后**严禁手算视觉 GID 或留满屏单一绿砖**，直接运行 `python3 01_正式开发/Tiled_鲸魂曲大世界关卡工程/dress_room.py <房间> --auto`（或 `--recipe`）自动混刷 `鲸腔建筑与中景.tsj` 的 `~70% 有机粗骨岩 × ~20% 古神白石砖 × ~10% 沉船木铁梁` 与异质单向台；
-   - `中景背景墙`（新建房标配无碰撞 `tilelayer`，`z=-2`）：由 `dress_room.py` 或 Tiled 铺设占空腔 `18%–70%` 的低对比室内后壁（粗岩内壁、古神暗砖壁龛、镂空鲸肋窗格、沉船舱板与实顶吊链，边缘用 Bayer 抖动自然收口）；
+   - `地形墙体`（`tilelayer`）：物理材质含 1=硬骨、2=可碎脆岩、3=柔肉、4=黏液、5=单向骨台、6=封口门牙、7=不碎光滑硬壁（`hard_smooth`）；搭完物理骨架后**严禁手算视觉 GID 或留满屏单一绿砖**，直接运行 `python3 01_正式开发/Tiled_鲸魂曲大世界关卡工程/dress_room.py <房间> --auto`（或 `--recipe`）按本幕构图和房间配方选配粗骨岩、白石砖、木铁梁与异质单向台。普通洞腔遵守 G15/G16。第五幕双界镜殿使用上下独立材质与背景，实机隐藏普通中景和修饰。鲸背沿用独立造景；
+   - `中景背景墙`（普通洞腔标配无碰撞 `tilelayer`，`z=-2`）：由 `dress_room.py` 或 Tiled 铺设占空腔 `18%–70%` 的低对比室内后壁（粗岩内壁、古神暗砖壁龛、镂空鲸肋窗格、沉船舱板与实顶吊链，边缘用 Bayer 抖动自然收口）；
    - `前景修饰`（可选无碰撞 `tilelayer`，`z=1`）：放置严格贴实墙的 45° 洞顶斜切角、白石拱托角与跳台斜撑（悬空或反弯会被校验器直接 `ERROR` 拦截）；
    - `流体与风道`（`tilelayer`）：使用 `流体与风道.tsj`（1=清水、2=胃酸、3=上升风、4=向左风、5=向右风、6=镜面水）；
    - `机关与实体`（`objectgroup`）：新关卡从 `搭图工具箱/` 拖入 `.tj`，沿用模板的中英文 `type`/`class` 与 `properties`。`常用预设模板/` 和 `templates/` 保留已有地图的模板引用；

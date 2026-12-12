@@ -124,7 +124,7 @@ print(room.save(dry_run=True))  # 不落盘。实际保存调用 room.save()
 1. 先放出生点，再用 `./whale world register A3_95 --at 2000,2000 --dry-run` 检查世界格坐标。实际位置按项目拓扑选择，注册会拒绝重叠。未注册房可做 Tiled 直渲，实机截图需已注册。
 2. 两间房已注册、同幕且共墙时，用 `./whale room connect A3_95 A3_96 --side right --at 10 --depth 2 --dry-run --diff`。从第一间的顶部或左侧数格，自动换算第二间的偏移。两边各挖默认深 2 格、宽或高 3 格的通道，创建双向出口和出生点。洞内侧须已挖通，遇到机关会中止。命令不自动加地板、风道或移动既有机关，同一对房间的第二组出入口需单独设计。
 3. 草图或指定结构先跑 `room check 房号 --whitebox`、`room inspect 房号 --ascii` 和 `room render 房号`，核对全景并交用户确认。确认前不精装、不推送。
-4. `room dress 房号 --auto` 或 `--recipe 配方.json` 会重铺整房的视觉层，先预览。再跑 `room check 房号 --strict`、`world check --seams` 和 `room render 房号 --mode godot`。单房检查默认 strict + hard。截图返回实际模式与 PNG 路径，auto 可能回退到 Tiled，godot 模式不接受回退。
+4. `room dress 房号 --auto` 为普通白模选材，已有精装保留并报告差异。明确整房重铺时用 `--rebuild` 或 `--recipe 配方.json`，先加 `--dry-run --diff` 预览。再跑 `room check 房号 --strict`、`world check --seams` 和 `room render 房号 --mode godot`。单房检查默认 strict + hard。截图返回实际模式与 PNG 路径，auto 可能回退到 Tiled，godot 模式不接受回退。
 5. `./whale room playtest A2_13 --script test_a2_13_soft_air_recoil.gd` 先执行反瞬移静态检查，再运行整个 Godot 脚本。仅有一个标记测试直接提到该房号时可省略脚本名。新谜题仍需编写正解与反偷鸡回放，静态可达性和接缝检查不能证明玩家走得通。
 
 ## 维护

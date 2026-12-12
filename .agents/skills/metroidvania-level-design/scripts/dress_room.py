@@ -3,8 +3,8 @@
 
 核心保证：
 1. 100% 物理零改动：严格校验改造前后每一格的 terrain_kind (硬骨/脆岩/软肉/黏液/单向台/光滑壁) 完全一致；
-2. 自动多材质混刷：按空间配方或自动分区生成「~70% 有机粗骨岩(47-tile + 4内岩混刷) × ~20% 古神白石砖 × ~10% 沉船木铁梁」及异质单向台；
-3. 自动生成《动物井》式室内中景后壁 (z=-2, 占空腔 25%~48%)：自动带 Bayer 像素抖动残边、镂空肋骨/花砖透气窗，并自动向上搜寻真实实心洞顶悬挂铁链/骨链；
+2. 按幕分区和房间配方选材。已有精装默认保留，--rebuild 明确按配方重铺；
+3. 自动生成《动物井》式室内中景后壁 (z=-2, 占空腔 18%~70%)：自动带 Bayer 像素抖动残边、镂空肋骨/花砖透气窗，并自动向上搜寻真实实心洞顶悬挂铁链/骨链；
 4. 零穿帮 45° 洞角与斜撑修饰 (z=1)：严格校验上下左右邻格实墙支撑，杜绝任何悬空木架、反弯石拱或遮挡 3 格门洞。
 
 用法：
@@ -12,6 +12,7 @@
   python3 .agents/skills/metroidvania-level-design/scripts/dress_room.py A2_01 --recipe recipe.json
 """
 import argparse
+from copy import deepcopy
 import json
 import os
 import sys
@@ -23,7 +24,7 @@ from inspect_rooms import find_repo_root, props_dict, resolve_targets
 TILED_ROOT = str(find_repo_root() / "01_正式开发/Tiled_鲸魂曲大世界关卡工程")
 if TILED_ROOT not in sys.path:
     sys.path.append(TILED_ROOT)
-from tiled_object_geometry import terrain_tint
+from tiled_object_geometry import map_bindings, temple_axis_px, terrain_tint
 
 OFFSETS = ((0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1))
 ORG_INNER = ((1, 1), (7, 4), (8, 4), (9, 4))
@@ -235,15 +236,72 @@ def auto_recipe(w: int, h: int, phys: list[int], anchors: dict, act: int = 1, mi
             "wood_rects": wood_rects, "mid_zones": mid_zones}
 
 
-def dress_tmj(tmj_path: Path, recipe: dict | None = None) -> dict:
+def dress_tmj(tmj_path: Path, recipe: dict | None = None, *, rebuild=False) -> dict:
     doc = json.loads(tmj_path.read_text(encoding="utf-8"))
-    result = dress_document(doc, tmj_path, recipe)
-    tmj_path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    result = dress_document(doc, tmj_path, recipe, rebuild=rebuild)
+    if result["status"] == "applied":
+        tmj_path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return result
 
 
-def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None) -> dict:
-    """原地精装内存中的地图，由调用者决定何时保存。"""
+def scene_mode(doc, path):
+    meta = props_dict(doc)
+    if meta.get("visual_theme") == "frutiger_aero":
+        return "aero"
+    water_y = -1
+    if meta.get("act") == 5 and int(meta.get("mirror_y", -1)) < 0:
+        mirror_gids = set()
+        for first, sheet in map_bindings(path, doc):
+            if sheet.stem == "流体与风道":
+                tiles = json.loads(sheet.read_text(encoding="utf-8"))["tiles"]
+                mirror_gids.update(first + t["id"] for t in tiles if props_dict(t).get("fluid_kind") == 6)
+        flow = next((l["data"] for l in doc["layers"] if l["name"] == "流体与风道"), [])
+        water_y = next((i // doc["width"] * 16 for i, gid in enumerate(flow)
+                        if int(gid) & 0x0FFFFFFF in mirror_gids), -1)
+    return "temple" if temple_axis_px(meta, water_y) > 0 else "cavern"
+
+
+def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None, *, rebuild=False) -> dict:
+    """已铺的视觉层是正式成果。先在副本上计算差异，普通自动精装不能抹掉已有分区。"""
+    mode = scene_mode(doc, tmj_path)
+    if mode == "aero":
+        raise ValueError("鲸背隐藏区使用独立造景，不能套用六幕自动配方")
+    if mode == "temple":
+        if recipe is not None or rebuild:
+            raise ValueError("镜殿由上下界材质和背景生成，普通中景与修饰在实机隐藏，不能用洞腔配方重铺")
+        return dict(room=tmj_path.stem, status="temple", message="保留双界专属材质、镜轴及原有图层")
+
+    trial = deepcopy(doc)
+    result = _generate(trial, tmj_path, recipe)
+    before = {l["name"]: l["data"] for l in doc["layers"] if "data" in l}
+    after = {l["name"]: l["data"] for l in trial["layers"] if "data" in l}
+    changes = {}
+    for name in ("地形墙体", "中景背景墙", "前景修饰"):
+        data = after[name]
+        old = before.get(name, [0] * len(data))
+        changes[name] = sum(x != y for x, y in zip(old, data, strict=True))
+    base = next((t["firstgid"] for t in doc["tilesets"]
+                 if Path(t["source"]).stem == "鲸腔建筑与中景"), None)
+    built = (any(before.get("中景背景墙", [])) or any(before.get("前景修饰", []))
+             or (base is not None and any(base <= (int(v) & 0x0FFFFFFF) < base + 400
+                                          for v in before["地形墙体"])))
+    if built and recipe is None and not rebuild:
+        # 允许恢复编辑器的分幕色，保留原图层的透明度、翻转、顺序和手工细节。
+        tint = terrain_tint(props_dict(doc))
+        wall = next(l for l in doc["layers"] if l["name"] == "地形墙体")
+        if tint and wall.get("tintcolor") != tint:
+            wall["tintcolor"] = tint
+            status = "applied"
+        else:
+            status = "preserved"
+        return dict(room=tmj_path.stem, status=status, rebuild_changes=changes,
+                    message="保留已有精装。重铺差异仅供预览，明确替换时使用 --rebuild 或 --recipe")
+    status = "applied" if trial != doc else "unchanged"
+    doc.update(trial)
+    return dict(result, status=status, rebuild_changes=changes)
+
+
+def _generate(doc: dict, tmj_path: Path, recipe: dict | None) -> dict:
     w, h = doc["width"], doc["height"]
     mprops = props_dict(doc)
     act = int(mprops.get("act", 1))
@@ -263,7 +321,7 @@ def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None) -> dic
     temple_rects = cfg.get("temple_rects", [])
     wood_rects = cfg.get("wood_rects", [])
 
-    # 1. 前景硬骨分区 (1=有机粗骨岩 70%, 2=古神白石砖 20%, 3=沉船木铁实梁 10%)，保留脆岩/软肉/黏液/光滑壁原 GID
+    # 1. 前景硬骨分区 (1=有机粗骨岩, 2=古神白石砖, 3=沉船木铁实梁)，保留脆岩/软肉/黏液/光滑壁原 GID
     old_terrain = next(l for l in doc["layers"] if l["name"] == "地形墙体")
     style = [0] * (w * h)
     fixed = {}
@@ -497,14 +555,16 @@ def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None) -> dic
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("targets", nargs="+", help="房间号(如 A3_02)、.tmj 路径或目录")
-    ap.add_argument("--recipe", type=Path, default=None, help="可选自定义空间分区 JSON 配方")
-    ap.add_argument("--auto", action="store_true", help="按门洞/祭坛/脆岩自动推导 70/20/10 多材质与中景分区")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--recipe", type=Path, help="按指定 JSON 配方重铺")
+    mode.add_argument("--auto", action="store_true", help="按幕精装白模，保留已有分区")
+    mode.add_argument("--rebuild", action="store_true", help="按当前房间或分幕配方替换已有精装")
     args = ap.parse_args(argv)
     repo = find_repo_root()
     recipe = json.loads(args.recipe.read_text(encoding="utf-8")) if args.recipe else None
     for p in resolve_targets(args.targets, repo):
-        res = dress_tmj(p, recipe)
-        print(f"[DRESSED] {res['room']}: 去重图块={res['distinct_tiles']}种, 中景占空腔={res['mid_air_pct']}%")
+        res = dress_tmj(p, recipe, rebuild=args.rebuild)
+        print(json.dumps(res, ensure_ascii=False))
 
 
 if __name__ == "__main__":

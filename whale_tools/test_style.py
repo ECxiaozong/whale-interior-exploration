@@ -96,6 +96,37 @@ class Styles(unittest.TestCase):
         next(p for p in r.data["properties"] if p["name"] == "shader_id")["value"] = 4
         self.assertTrue(any("着色器" in s for s in style.style(r)["issues"]))
 
+    def test_auto_preserves_existing_art_and_reports_explicit_rebuild(self):
+        r = Room("A2_01")
+        wall = r.tiles.layers[WALL]
+        i = r.tiles.grid[WALL].index(1)
+        wall["data"][i] ^= 0x80000000
+        before = deepcopy(r.data)
+        result = r.dress()
+        self.assertEqual(result["status"], "preserved")
+        self.assertEqual(r.data, before)
+        self.assertGreater(result["rebuild_changes"][WALL], 0)
+        self.assertEqual(r.dress(rebuild=True)["rebuild_changes"], result["rebuild_changes"])
+        self.assertNotEqual(r.data, before)
+        self.assertEqual(r.tiles.grid, Room(r.rid).tiles.grid)
+        self.assertFalse(any(r.dress()["rebuild_changes"].values()))
+
+    def test_temple_keeps_authored_layers_without_adding_invisible_tiles(self):
+        from tiled_object_geometry import temple_axis_px
+        self.assertEqual(temple_axis_px(dict(act=5, mirror_y=9)), 144)
+        self.assertEqual(temple_axis_px(dict(act=5), 112), 112)
+        self.assertEqual(temple_axis_px(dict(act=3, mirror_y=144)), -1)
+        for rid in ("A5_22", "A5_07"):
+            r = Room(rid)
+            original = deepcopy(r.data)
+            report = style.style(r)
+            self.assertEqual(report["scene"], "temple")
+            self.assertEqual(bool(report["hidden_layers"]), rid == "A5_22")
+            self.assertEqual(r.dress()["status"], "temple")
+            self.assertEqual(r.data, original)
+            with self.assertRaisesRegex(ValueError, "镜殿"):
+                r.dress(rebuild=True)
+
     def test_six_different_recipes_preserve_materials(self):
         from dress_room import dress_document
         from whale_tools.tiles import Tiles
@@ -104,7 +135,7 @@ class Styles(unittest.TestCase):
         for act in range(1, 7):
             data = deepcopy(r.data)
             next(p for p in data["properties"] if p["name"] == "act")["value"] = act
-            dress_document(data, r.path)
+            dress_document(data, r.path, rebuild=True)
             tiles = Tiles(r.path, data)
             self.assertEqual(tiles.grid, r.tiles.grid)
             variants.add(tuple(tiles.layers["中景背景墙"]["data"]))

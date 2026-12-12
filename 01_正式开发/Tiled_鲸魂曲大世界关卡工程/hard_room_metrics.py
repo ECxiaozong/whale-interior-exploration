@@ -13,7 +13,8 @@ import re
 from collections import Counter, deque
 from pathlib import Path
 
-from tiled_object_geometry import body_geometry, map_bindings, properties, resolve_object
+from tiled_object_geometry import (body_geometry, hard_wall_style, map_bindings, properties,
+                                  resolve_object, temple_axis_px)
 
 ALLOWED_EXEMPT_TAGS = {
     "G01", "G02", "G03", "G04", "G05", "G08", "G09", "G10", "G11", "G15", "G16",
@@ -610,19 +611,12 @@ def _check_visual_richness(layers: dict, phys: list[int], arch_first: int | None
     style_counts = Counter()
     for idx, k in enumerate(phys):
         if k == 1 and idx < len(tdata):
-            gid = int(tdata[idx]) & 0x0FFFFFFF
-            if arch_first is not None and arch_first <= gid < arch_first + 400:
-                tid = gid - arch_first
-                gx, gy = tid % 20, (tid // 20) % 10
-                st = "organic" if (gy < 5 and gx < 10) else ("temple" if (gy < 5 and gx >= 10) else "wood")
-            else:
-                st = "legacy_brick"
-            style_counts[st] += 1
+            style_counts[hard_wall_style(tdata[idx], arch_first)] += 1
     total_hard = sum(style_counts.values())
     if total_hard >= 40:
         top_style, top_n = style_counts.most_common(1)[0]
         if top_n / total_hard > 0.86:
-            warns.append(f"[造景硬指标 G15] 前景墙体材质单一：{top_style} 占比 {top_n/total_hard:.0%}>86%（需混搭 70% 有机粗骨岩 × 20% 遗迹白石 × 10% 木铁梁）")
+            warns.append(f"[造景硬指标 G15] 前景墙体材质单一：{top_style} 占比 {top_n/total_hard:.0%}>86%（按本幕构图分区，检查主材、辅材和过渡处）")
 
     air_n = max(1, sum(1 for k in phys if k == 0))
     mid_data = layers.get("中景背景墙", {}).get("data", [])
@@ -712,11 +706,8 @@ def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False, 
     enforce = force_hard or (arch_first is not None) or (formal and act in (3, 4, 5, 6) and not is_unbuilt_act36_stub)
     if enforce and props.get("visual_theme") != "frutiger_aero":
         # ldtk_room.gd / room_grid.gd: 神殿双材质着色，隐藏旧中景和前景修饰。
-        raw = int(props.get("mirror_y", -1))
-        axis = raw * 16 if 0 < raw <= 40 else raw
-        if axis < 0:
-            axis = min((y*16 for (_, y), fk in fluids.items() if fk == 6), default=-1)
-        if act == 5 and axis > 0:
+        axis = temple_axis_px(props, min((y*16 for (_, y), fk in fluids.items() if fk == 6), default=-1))
+        if axis > 0:
             if axis >= h*16 or not any(phys[:w*(axis//16)]) or not any(phys[w*math.ceil(axis/16):]):
                 warns.append("[造景硬指标 G15] 双层神殿须在房间内设置镜轴，且上下两侧均有地形")
         else:

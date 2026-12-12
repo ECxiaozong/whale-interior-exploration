@@ -64,9 +64,9 @@ class Room(Entities):
     def stamp(self, text, x=0, y=0):
         self.tiles.stamp(text, x, y)
 
-    def dress(self, recipe=None):
+    def dress(self, recipe=None, *, rebuild=False):
         doc = deepcopy(self.data)
-        result = dress_document(doc, self.path, recipe)
+        result = dress_document(doc, self.path, recipe, rebuild=rebuild)
         self.tiles = Tiles(self.path, doc)
         self.data = self.file.data = doc
         return result

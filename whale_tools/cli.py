@@ -114,10 +114,11 @@ def parser():
     p = command(rooms, "check", "严格设计检查，警告也失败")
     p.add_argument("--whitebox", action="store_true")
     p.add_argument("--strict", action="store_true", help="默认启用 strict + hard")
-    p = command(rooms, "dress", "整房重铺视觉层，草图房先确认白模", write=True)
+    p = command(rooms, "dress", "按幕精装，草图房先确认白模", write=True)
     p.add_argument("--polish", action="store_true", help="前两幕已认领房间仅更新视觉，保留碰撞与全部机关")
     mode = p.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--auto", action="store_true")
+    mode.add_argument("--auto", action="store_true", help="已有精装只预览重铺差异，修复分幕色")
+    mode.add_argument("--rebuild", action="store_true", help="按配方重铺已有视觉层，先用 --dry-run --diff 预览")
     mode.add_argument("--recipe", type=Path)
     p = command(rooms, "render", "全景截图")
     p.add_argument("--mode", choices=("auto", "godot", "tiled"), default="auto")
@@ -280,7 +281,7 @@ def execute(a):
         text = sys.stdin.read() if a.file == "-" else Path(a.file).read_text(encoding="utf-8")
         r.stamp(text, *a.at)
     elif cmd == "dress":
-        extra = r.dress(storage.read(a.recipe) if a.recipe else None)
+        extra = r.dress(storage.read(a.recipe) if a.recipe else None, rebuild=a.rebuild)
     elif cmd == "add":
         extra["id"] = r.add(a.kind, *a.at, size=a.size, template=a.template, **fields(a))
     elif cmd == "update":

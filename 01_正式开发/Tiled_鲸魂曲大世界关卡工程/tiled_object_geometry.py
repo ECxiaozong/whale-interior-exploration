@@ -5,6 +5,25 @@ MECHANISM_TILESET = "常用机关.tsj"
 ACT_TINTS = dict(zip(range(2, 7), ("#4dff52", "#a8f0ff", "#ff5e7a", "#c48aff", "#ffd26a")))
 
 
+def temple_axis_px(settings, water_y=-1):
+    """与 Godot 的 mirror_y_px 一致。双界场景与翻面机关可独立启用。"""
+    if settings.get("act") != 5 or settings.get("visual_theme") == "frutiger_aero":
+        return -1
+    axis = int(settings.get("mirror_y", -1))
+    if axis < 0:
+        return water_y
+    return axis * 16 if 0 < axis <= 40 else axis
+
+
+def hard_wall_style(raw, arch_first):
+    """硬骨的编辑器外观，两个建筑面板共用格位。镜殿实机另用上下两张材质图。"""
+    gid = int(raw) & 0x0FFFFFFF
+    if arch_first is None or not arch_first <= gid < arch_first + 400:
+        return "legacy"
+    tile = (gid - arch_first) % 200
+    return "beam" if tile >= 100 else "rock" if tile % 20 < 10 else "stone"
+
+
 def terrain_tint(settings):
     if settings.get("visual_theme") == "frutiger_aero":
         return "#70f5ff"
