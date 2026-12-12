@@ -1,0 +1,33 @@
+{
+  "room": "A1_S3",
+  "theme": "上颚骨室 · 抽箱成阶",
+  "purpose": "回访咽喉暗道，用章鱼将堵住秘龛的箱塔拆成登高的台阶，取得六号奇异橘子。",
+  "required_abilities": [
+    "octopus"
+  ],
+  "design_constraints": [
+    "从 A1_06 破岩进入需要虾炮，室内抽箱和跳跃只需章鱼。",
+    "底箱和中箱可抓，顶箱光滑。抽箱后从左到右分别高二、四、六格，保留左侧完整拉拽行程。"
+  ],
+  "expected_route": [
+    "向左拉出底箱，跳过它，等剩下两箱落地。",
+    "再向左拉出中箱，跳回底箱，沿三个箱顶和右岸阶梯向右上攀登。",
+    "拿到六号奇异橘子，向左原路返回 A1_06。"
+  ],
+  "forbidden_routes": [
+    "只抽底箱就能穿过右侧洞口。",
+    "不用章鱼，靠虾炮或河豚从箱塔上方绕过。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_west",
+      "target": 55,
+      "ability": "shrimp",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_throat.gd"
+  ],
+  "revision": "8264714a2952efdb53492381a6add6d2ecdd3bfaf92893daf32775d56cf0300f"
+}

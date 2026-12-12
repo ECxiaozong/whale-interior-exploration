@@ -117,6 +117,23 @@ class HardRoomMetricsTests(unittest.TestCase):
                       dict(mirror_y=9, brain_mirror=True), [entity], set(), set())
             self.assertEqual(any("G12" in m for m in messages), warn)
 
+    def test_crate_stack_requires_unbroken_ground_contact(self):
+        def crate(x, y, offset=0):
+            return dict(id=y, kind="Crate", props={}, cells={(x, y)}, center=(x, y),
+                        geom=dict(x=x*16, y=y*16 + offset, w=16, h=16))
+
+        def warnings(boxes):
+            phys = [0]*576
+            phys[10*32+5] = 1
+            messages = hard._check_puzzles_and_flow(32, 18, phys, {}, {}, boxes, set(), set())
+            return sum("G12" in msg for msg in messages)
+
+        stack = [crate(5, y) for y in (7, 8, 9)]
+        self.assertEqual(warnings(stack), 0)
+        self.assertEqual(warnings(stack[:-1]), 2)
+        self.assertEqual(warnings([crate(6, 8), stack[-1]]), 1)
+        self.assertEqual(warnings([crate(5, 8, -1), stack[-1]]), 1)
+
     def test_steps_use_local_gravity(self):
         solid = {(4, 6), (5, 12), (12, 11), (13, 14)}
         ordinary = set(design.gravity_steps(solid, 32, 18, set(), None))

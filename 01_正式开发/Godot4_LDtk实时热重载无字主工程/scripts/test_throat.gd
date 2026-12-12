@@ -1,5 +1,6 @@
+## @playthrough_test
 extends SceneTree
-## 咽喉往返和上颚骨室。通关使用真实输入，能力绕行测试从机关旁开始。
+## 咽喉往返和上颚骨室。通关使用真实输入，从房间入口检查能力绕行和回程。
 const WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
 var game
 var hero
@@ -67,7 +68,7 @@ func shaft() -> void:
 func sealed() -> bool:
 	# 逐像素检查右侧唯一通道。即使无限抬升也不能从上、下绕过。
 	for y in range(1, int(game.room.level.pxHei) + 1):
-		if game.room.clear_at(Vector2(18.9 * 16, y), hero.body_rect().size):
+		if game.room.clear_at(Vector2(21.9 * 16, y), hero.body_rect().size):
 			return false
 	return true
 
@@ -83,7 +84,7 @@ func lock_test() -> void:
 	var bottom: CharacterBody2D = boxes[0]
 	var middle: CharacterBody2D = boxes[1]
 	var cap: CharacterBody2D = boxes[2]
-	await walk(16.55)
+	await walk(18.56)
 	hero.shrimp_unlocked = true
 	hero.puffer_unlocked = true
 	for aim in [Vector2.RIGHT, Vector2.DOWN]:
@@ -98,52 +99,56 @@ func lock_test() -> void:
 	hero._set_size(false)
 	hero.shrimp_unlocked = false
 	hero.puffer_unlocked = false
-	await walk(16.55)
-	check(sealed() and absf(bottom.position.x-288)<1, "虾枪和河豚不能移箱或绕行")
+	await walk(18.56)
+	# ANTI_CHEESE: 射击和膨胀不能移开箱塔，只抽走底箱仍须封住整个洞口。
+	check(sealed() and absf(bottom.position.x-328)<1, "虾枪和河豚不能移箱或绕行")
 	hero.octopus_unlocked = true
 	Input.action_press("wr_cling")
 	await ticks(12)
 	check(hero._grip == bottom and sealed(), "只吸住不会解谜")
-	await walk(15.75)
+	await walk(17.65)
 	Input.action_release("wr_cling")
 	var paused := bottom.position
 	await ticks(35)
-	check(paused.x < 17.6*16 and bottom.position.distance_to(paused)<0.5
-		and absf(cap.position.y-96)<1, "松手停在半途，仍有支撑就不落")
-	await pull_to(9.55)
-	check(sealed() and absf(cap.position.y - 128)<1 and absf(middle.position.y-176)<1, "第一次抽箱只落一层")
-	await walk(11.2,true)
-	await walk(16.55)
-	await pull_to(14.15)
-	check(absf(cap.position.y-160)<1 and middle.position.x<16*16, "第二次抽箱后落成台阶")
-	await walk(15.8,true)
-	await walk(18,true)
-	await walk(22.45)
-	await walk(24.5,true)
-	await walk(27,true)
+	check(paused.x < 20.0*16 and bottom.position.distance_to(paused)<0.5
+		and absf(cap.position.y-112)<1, "松手停在半途，仍有支撑就不落")
+	await pull_to(10.41)
+	check(sealed() and absf(cap.position.y - 144) < 1 and absf(middle.position.y - 224) < 1, "第一次抽箱只落一层")
+	await walk(12.5, true)
+	await walk(18.56)
+	await pull_to(14.34)
+	check(not sealed() and absf(cap.position.y - 208) < 1 and bottom.position.x < middle.position.x
+		and middle.position.x < cap.position.x, "第二次抽箱后露出右侧洞口")
+	var landings := [12.5, 16.15, 20.5, 23.0, 25.0, 27.0]
+	for i in landings.size():
+		await walk(landings[i], true)
+		check(hero.is_on_floor() and absf(hero.position.y - (14 - 2 * i) * 16) < 1, "每次普通跳上升两格，逐级踩过三箱和右岸")
 	check(game.saved_special_oranges.has("6"), "仅用章鱼和普通跳到达右上秘果")
-	await walk(13.2)
-	await walk(11.2,true)
-	await walk(8.5)
-	await walk(6.55,true)
-	await walk(4.55,true)
-	await walk(2.55,true)
+	await walk(13.15)
+	for x in [8.55, 7.0, 5.0, 3.0]:
+		await walk(x, true)
 	await walk(0)
 	check(game.current == "A1_06", "暗室原路返回")
 	await walk(32)
 	# 离房重试会清除没有压住机关的箱子，秘果进度保留。
 	check(game.current == "A1_S3" and sealed() and game.saved_special_oranges.has("6"), "回访恢复箱锁并保留秘果")
 	for i in 3:
-		check(game.room.by_kind.Crate[i].position.distance_to(Vector2(18, [11, 9, 6][i]) * 16) < 1, "三只箱子归位")
+		check(game.room.by_kind.Crate[i].position.distance_to(Vector2(20.5, [15, 12, 7][i]) * 16) < 1, "三只箱子归位")
 
 func revisit_shaft() -> void:
 	game.enter("A1_07", "from_north")
 	await ticks(20)
-	var spike: Area2D = game.room.by_kind.Spike[0]
-	hero._respawn_at(spike.position + Vector2.DOWN * 8)
-	await ticks(35)
+	Input.action_press("wr_right")
+	for i in 60:
+		await physics_frame
+		if hero.half_hearts < 4:
+			break
+	Input.action_release("wr_right")
 	check(hero.half_hearts == 2, "误触壁刺扣一颗心")
-	hero._respawn_at(Vector2(21.5,30)*16)
+	game.enter("A1_07", "from_south")
+	await ticks(15)
+	await walk(18.4)
+	await walk(21.5, true)
 	hero.shrimp_unlocked = true
 	await ticks(10)
 	hero._shot_aim = Vector2.RIGHT

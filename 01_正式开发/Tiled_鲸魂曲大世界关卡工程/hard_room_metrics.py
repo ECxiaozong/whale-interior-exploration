@@ -451,6 +451,7 @@ def _check_puzzles_and_flow(
     mirror = axis is not None
     ceilings = list(_ceiling_edges(phys, w)) if mirror else []
     triggers, gates, crates, plates, hazards = [], [], [], [], set()
+    grounded_crates, pending_crates = [], []
     target_channels = set()
     puzzle_types = set()
 
@@ -506,8 +507,26 @@ def _check_puzzles_and_flow(
                 if (gm["y"] if inverted else gm["y"] + gm["h"]) == axis:
                     opposite = {(x, y + (-1 if inverted else 1)) for x, y in e["cells"]}
                     supported |= bool(opposite) and opposite <= open_all - solid_or_ow
-            if not supported:
+            if not mirror and k in ("Crate", "骨箱"):
+                if supported:
+                    grounded_crates.append(gm)
+                else:
+                    pending_crates.append(e)
+            elif not supported:
                 warns.append(f"[流程硬指标 G12] 贴地机关悬空穿帮：{k} @({cx},{cy}) {reason}")
+
+    # 普通重力下从已落地的骨箱向上逐层检查。只认物理面接触，不能用图块外框或同格代替。
+    while grounded_crates and pending_crates:
+        base = grounded_crates.pop()
+        for e in pending_crates.copy():
+            box = e["geom"]
+            if (abs(box["y"] + box["h"] - base["y"]) < 0.01
+                    and box["x"] < base["x"] + base["w"] and base["x"] < box["x"] + box["w"]):
+                grounded_crates.append(box)
+                pending_crates.remove(e)
+    for e in pending_crates:
+        cx, cy = e["center"]
+        warns.append(f"[流程硬指标 G12] 贴地机关悬空穿帮：{e['kind']} @({cx},{cy}) 底部无实墙/跳台/浮台或落地骨箱支撑")
 
     # G12b: 出生点贴脸杀 (距尖刺/水母/海胆/胃酸 <= 1 格)
     acid_cells = {c for c, fk in fluids.items() if fk == 2}
