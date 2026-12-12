@@ -103,7 +103,6 @@ var _inside_acid := false
 var _inside_altar: Area2D
 var _jump_requested := false
 var _toggle_requested := false
-var _reset_requested := false
 var _shot_aim := Vector2.ZERO
 var _hat := false
 var _squash := Vector2.ONE
@@ -219,8 +218,6 @@ func handle_action(event: InputEvent) -> void:
 			_jump_held_phys = false
 	elif event.is_action_pressed("wr_inflate"):
 		_toggle_requested = true
-	elif event.is_action_pressed("wr_reset"):
-		_reset_requested = true
 	elif event.is_action_pressed("wr_shoot") and not pad_trigger_down:
 		var arrow_v := _physical_arrow_vec() if twin_stick_arrows else Vector2i.ZERO
 		var aim := Vector2(arrow_v) if arrow_v != Vector2i.ZERO else _read_move_vec()
@@ -241,6 +238,8 @@ func handle_action(event: InputEvent) -> void:
 				_shot_aim = aim_dir.normalized()
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		_e_was_down = Input.is_physical_key_pressed(KEY_E)
 	if what == NOTIFICATION_PAUSED:
 		_clear_input()
 		pad_trigger_down = false
@@ -303,10 +302,6 @@ func _physics_process(dt: float) -> void:
 	if flash_ticks > 0:
 		flash_ticks -= 1
 		_sync_flash()
-	if _reset_requested:
-		_clear_input()
-		reset_room()
-		return
 	if _hitstop > 0:
 		if _carry_box != null and not Input.is_action_pressed("wr_cling"):
 			_hat = false
@@ -411,11 +406,10 @@ func _physics_process(dt: float) -> void:
 		stable_frames = 0
 	else:
 		_record_safe_floor()
-	_poll_orange_interact()
+	_poll_interaction()
 	_update_visual()
 
 func _clear_input() -> void:
-	_reset_requested = false
 	_jump_requested = false
 	_toggle_requested = false
 	_shot_aim = Vector2.ZERO
@@ -1593,9 +1587,37 @@ func try_interact_altar() -> bool:
 	altar_touched.emit(altar)
 	return true
 
-func _poll_orange_interact() -> void:
-	var e_down := Input.is_physical_key_pressed(KEY_E)
-	if e_down and not _e_was_down:
-		if not try_interact_altar():
-			try_eat_orange()
-	_e_was_down = e_down
+# 提示和按键共享目标。距离近似时优先拨杆，避免翻面顺带吃果或覆盖祭坛。
+func interaction_target() -> Node2D:
+	var target: Node2D = nearby_altar()
+	var center := _center()
+	var best := center.distance_to(target.global_position) if target != null else INF
+	var orange := nearby_orange()
+	if orange != null and center.distance_to(orange.global_position) < best:
+		target = orange
+		best = center.distance_to(orange.global_position)
+	if room_root != null and "by_kind" in room_root:
+		for lever in room_root.by_kind.get("ToggleSwitch", []):
+			if not lever.has_method("can_interact") or not lever.can_interact(self):
+				continue
+			var distance := center.distance_to(lever.global_position) - 4.0
+			if distance < best:
+				best = distance
+				target = lever
+	return target
+
+func _poll_interaction() -> void:
+	var down := Input.is_physical_key_pressed(KEY_E)
+	var pressed := down and not _e_was_down
+	_e_was_down = down
+	if not pressed:
+		return
+	var target := interaction_target()
+	if target == null:
+		return
+	if target == nearby_altar():
+		try_interact_altar()
+	elif target == nearby_orange():
+		try_eat_orange()
+	else:
+		target.interact_now(self)

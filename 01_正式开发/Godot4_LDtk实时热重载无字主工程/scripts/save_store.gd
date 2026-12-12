@@ -30,8 +30,10 @@ static func read_save(world_path: String, override_path := "") -> Dictionary:
 		return {}
 	return json.data
 
-# 开捷径只合并这一条记录，不能把本轮未交祭坛的进度顺带写入磁盘。
-static func commit_shortcut(world_path: String, override_path: String, key: String, start: String, feet: Vector2) -> Error:
+# 永久奖励只合并单项，首次存档也不提交本轮临时进度或伪造祭坛。
+static func commit_reward(world_path: String, override_path: String, field: String, key: String, start: String, feet: Vector2) -> Error:
+	if field not in ["saved_unlocked_channels", "saved_special_oranges"] or key.is_empty():
+		return ERR_INVALID_PARAMETER
 	var state := read_save(world_path, override_path)
 	if state.is_empty():
 		# 首次祭坛前也可以解锁，但不要把无法解析的旧档当作空档覆盖。
@@ -43,9 +45,10 @@ static func commit_shortcut(world_path: String, override_path: String, key: Stri
 			abilities[spirit] = false
 		state = {"checkpoint_room": start, "checkpoint_spawn": [feet.x, feet.y], "abilities": abilities,
 			"saved_collected": [], "saved_unlocked_channels": [], "visited_cells": {}, "altar_rooms": [], "crt_index": 1}
-	if key in state.saved_unlocked_channels:
+	var records: Array = state.get_or_add(field, [])
+	if key in records:
 		return OK
-	state.saved_unlocked_channels.append(key)
+	records.append(key)
 	return write_save(world_path, state, override_path)
 
 static func write_save(world_path: String, state: Dictionary, override_path := "") -> Error:

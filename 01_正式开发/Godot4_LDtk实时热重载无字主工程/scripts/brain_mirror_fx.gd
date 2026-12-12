@@ -234,7 +234,6 @@ func reset_side(feet: Vector2) -> void:
 	initial_player_side = side_at(feet.y)
 	apply_side(initial_player_side, true)
 	for lever in levers:
-		lever._key_was_down = Input.is_physical_key_pressed(KEY_E)
 		lever._in_range = false
 		lever.queue_redraw()
 

@@ -258,6 +258,7 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 	var has_spawn := false
 	if not objects is Array:
 		return []
+	var map_fields := properties(cached.get("map", {}).get("properties", []))
 	for instance in objects:
 		if not instance is Dictionary or not integer(instance.get("id")) or ids.has(instance.id):
 			return []
@@ -280,6 +281,10 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 		var half_height := float(obj.height) * 0.5
 		var center := [obj.x + obj.width * 0.5, obj.y - half_height if tile_object else obj.y + half_height]
 		var props: Dictionary = obj.properties
+		if kind == "Altar" and map_fields.has("act") and not properties(instance.get("properties", [])).has("act"):
+			props["act"] = map_fields.act
+		if kind == "Orange" and props.get("orange_id") == "orange_1" and map_fields.has("id"):
+			props["orange_id"] = "%s_orange_%d" % [map_fields.id, int(obj.id)]
 		if kind == "ToggleSwitch" and not props.has("lever_mode"):
 			props["lever_mode"] = ""
 		if kind == "MirrorBridge":

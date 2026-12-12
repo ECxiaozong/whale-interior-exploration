@@ -109,8 +109,9 @@ def check_project():
     actions = dict(re.findall(r"^(\w+)=\{([^}]+)\}", sections["input"], re.M))
     keys = {"wr_left": [65, 4194319], "wr_right": [68, 4194321], "wr_up": [87, 4194320],
             "wr_down": [83, 4194322], "wr_jump": [32, 90], "wr_shoot": [74, 88],
-            "wr_inflate": [70, 75, 67], "wr_cling": [4194325, 76, 86], "wr_reset": [82], "patterns": [4194334],
+            "wr_inflate": [70, 75, 67], "wr_cling": [4194325, 76, 86], "patterns": [4194334],
             "room_jump": [4194332], "reload_room": [4194333], "pause_game": [4194305]}
+    require("wr_reset" not in actions, "不向玩家提供单键重置房间")
     for action, codes in keys.items():
         actual = set(map(int, re.findall(r'"physical_keycode":(\d+)', actions[action])))
         require(set(codes) <= actual, action)
@@ -444,6 +445,7 @@ def check_tiled_world(path, required_rooms=()):
         "钥匙宝箱": "KeyChest", "宝箱": "KeyChest", "钥匙锁门": "KeyDoor", "钥匙门": "KeyDoor", "虾炮吊台": "ShrimpDropPlatform", "荧光飞虫群": "GlowSwarm",
     }
     materials, spawns, exits = {}, {}, []
+    pickups = {}
     cache = {}
     for entry in entries:
         rel = Path(entry["fileName"])
@@ -522,6 +524,19 @@ def check_tiled_world(path, required_rooms=()):
                 if kind == "Act5Downwind":
                     require(tiled_properties(room)["act"] == 5, f"{rel}: 向下风仅限第五幕")
                 objects[oid] = kind
+                if kind in ("Orange", "SpecialOrange"):
+                    identity = fields.get("orange_id")
+                    if kind == "Orange" and identity == "orange_1":
+                        identity = f"{rid}_orange_{oid}"
+                    require(isinstance(identity, str) and identity.strip(), f"{rid} #{oid} 缺少橘子标识")
+                    keys = [(kind, identity)]
+                    if kind == "SpecialOrange":
+                        variant = fields.get("variant")
+                        require(type(variant) is int and variant > 0, f"{rid} #{oid} 奇异橘子编号须为正整数")
+                        keys.append((kind, str(variant)))
+                    for key in set(keys):
+                        require(key not in pickups, f"{rid} #{oid} 与 {pickups.get(key)} 重复使用 {key}")
+                        pickups[key] = f"{rid} #{oid}"
                 if kind == "Gate":
                     mode = fields.get("gate_mode", "沿用旧配置")
                     duration = fields.get("gate_seconds", 2.0)
@@ -679,7 +694,7 @@ func _initialize() -> void:
                     "template probe entity kinds")
             fields = [{f["__identifier"]: f["__value"] for f in e["fieldInstances"]} for e in entities]
             require(fields[3:] == [{"sprite": "decor"}, {"channel": "plug"}], "decor/plug properties")
-            for e, f, width, orange_id in zip(entities[1:3], fields[1:3], (16, 12), ("orange_1", "override")):
+            for e, f, width, orange_id in zip(entities[1:3], fields[1:3], (16, 12), ("probe_orange_2", "override")):
                 expected = {"orange_id": orange_id}
                 if height != 16:
                     expected["revision"] = "edited"

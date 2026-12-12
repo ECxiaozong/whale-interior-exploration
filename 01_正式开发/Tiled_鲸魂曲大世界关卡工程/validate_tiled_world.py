@@ -16,6 +16,7 @@ from PIL import Image
 
 sys.dont_write_bytecode = True
 import build_tiled_world as build
+from tiled_object_geometry import body_geometry, map_bindings, properties, resolve_object
 
 ROOT = build.HERE
 read = build.read
@@ -552,6 +553,55 @@ def check_open_seam(src, dst, door, direction, label):
     raise ValueError(f"{label} 出口两侧地形未打通或开口错位")
 
 
+def interaction_notes(rid, room_path, room, objects):
+    """仅提醒可能冲突的交互距离，镜面朝向、遮挡和可站立性仍需实走。"""
+    bindings = map_bindings(room_path, room)
+    targets = []
+    default_keys = Counter()
+    for obj in objects:
+        merged, fields, tile = resolve_object(room_path, obj, bindings)
+        kind = merged.get("type") or merged.get("class")
+        if kind in ("KeyChest", "钥匙宝箱", "宝箱", "KeyDoor", "钥匙门", "钥匙锁门"):
+            channel = fields.get("channel")
+            if channel in ("key1", "key_1"):
+                default_keys[channel, kind in ("KeyChest", "钥匙宝箱", "宝箱")] += 1
+        if kind in ("Altar", "祭坛"):
+            if "act" in properties(obj) and fields["act"] != properties(room)["act"]:
+                yield f"{rid} 祭坛 #{obj['id']} 的幕号和房间不同"
+            radius = 24
+        elif kind in ("Orange", "橘子"):
+            radius = 22
+        elif kind in ("ToggleSwitch", "交替开关", "鲸脑翻面拉杆") and fields.get("lever_mode"):
+            radius = 18
+        else:
+            continue
+        rect = body_geometry(merged, tile)
+        targets.append((obj["id"], (rect["x"] + rect["width"]/2, rect["y"] + rect["height"]/2), radius))
+    for (a, pos_a, ra), (b, pos_b, rb) in combinations(targets, 2):
+        if math.dist(pos_a, pos_b) <= ra + rb:
+            yield f"{rid} #{a} 与 #{b} 的 E 范围可能交叠，请确认能分别选中"
+    for (channel, chest), count in default_keys.items():
+        if count > 1:
+            yield f"{rid} 有 {count} 个{'宝箱' if chest else '锁'}共用默认频道 {channel}，独立谜题请分组"
+
+
+def legacy_marker_notes(settings, markers, niches):
+    # 与 jelly_phase_niche、stomach_route_rules 的实际索引范围一致。
+    for rid in sorted(niches):
+        for field, count in (("jelly_phase", 2), ("countdown_index", 4)):
+            indices = Counter(f[field] for f in markers[rid] if field in f)
+            if indices != Counter(range(count)):
+                yield f"{rid} 水母机关需要 {field} 便签 0 至 {count-1} 各一处，请检查缺失或重复"
+    for target in sorted({s["mirror_shard_room"] for s in settings.values() if s.get("mirror_shard_room")}):
+        if not any(f.get("preview_mirror") for f in markers.get(target, [])):
+            yield f"{target} 缺少镜面便签 preview_mirror"
+        shards = Counter(f["mirror_shard"] for rid, notes in markers.items()
+                         if settings[rid].get("mirror_shard_room") == target
+                         for f in notes if "mirror_shard" in f)
+        if shards != Counter(range(1, 6)):
+            yield f"{target} 需要镜片便签 1 至 5 各一处，请检查缺失或重复"
+
+
 def validate_current(path, strict_open):
     engine = ROOT.parent / "Godot4_LDtk实时热重载无字主工程"
     sys.path.insert(0, str(engine))
@@ -562,12 +612,14 @@ def validate_current(path, strict_open):
     runtime.check_tiled_world(path)
     rooms, exits, cache = {}, [], {}
     settings = {}
+    markers, niches = {}, set()
     for e in read(path)["maps"]:
         p = path.parent / e["fileName"]
         room = read(p)
         props = runtime.tiled_properties(room)
         rid = props["id"]
         settings[rid] = props
+        markers[rid] = []
         x, y, w, h = (e[k] for k in ("x", "y", "width", "height"))
         for name, ((ox, oy), (ow, oh), _) in rooms.items():
             check(x >= ox+ow or ox >= x+w or y >= oy+oh or oy >= y+h, f"{rid} 和 {name} 重叠")
@@ -580,14 +632,23 @@ def validate_current(path, strict_open):
         for layer in room["layers"]:
             if layer["name"] not in ("机关与实体", "Entities"):
                 continue
+            for note in interaction_notes(rid, p, room, layer["objects"]):
+                print("搭图提示", note)
             for instance in layer["objects"]:
                 obj, fields = runtime.tiled_object(instance, p, sets, cache)
-                if (obj.get("type") or obj.get("class")) not in ("ExitDoor", "出口"):
+                kind = obj.get("type") or obj.get("class")
+                if kind in ("DesignNote", "设计备注", "设计便签", "备注占位"):
+                    markers[rid].append(fields)
+                if fields.get("jelly_niche_channel"):
+                    niches.add(rid)
+                if kind not in ("ExitDoor", "出口"):
                     continue
                 rect = (obj["x"] + layer.get("offsetx", 0),
                         obj["y"] + layer.get("offsety", 0) - (obj["height"] if obj.get("gid") else 0),
                         obj["width"], obj["height"])
                 exits.append((rid, fields["target_room"], rect, fields))
+    for note in legacy_marker_notes(settings, markers, niches):
+        print("搭图提示", note)
     if strict_open:
         pending = portals = 0
         problems = []

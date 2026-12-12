@@ -269,7 +269,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 			minimap._sync()
 		# 重开或换世界已清空 current，不能把旧房写回新一局。
 		if not current.is_empty():
-			room_puzzles[current] = room.snapshot_puzzle()
+			room_puzzles[current] = room.snapshot_puzzle(current != id or at_checkpoint)
 			carried_keys = room.pending_keys()
 		player.clear_room_contacts()
 		if reuse:
@@ -710,10 +710,18 @@ func _request_respawn() -> void:
 	player.set_physics_process(false)
 	_respawn.call_deferred()
 
-func _respawn() -> void:
+func return_to_altar() -> void:
+	if death_pending or not is_instance_valid(room) or not rooms.has(checkpoint_room):
+		return
+	death_pending = true
+	room.exiting = true
+	player.set_physics_process(false)
+	_respawn.call_deferred(true)
+
+func _respawn(force_altar := false) -> void:
 	if not death_pending:
 		return
-	if room.settings.get("entry_checkpoint", false):
+	if not force_altar and room.settings.get("entry_checkpoint", false):
 		enter(current, entry)
 		player.revive_at(player.room_spawn)
 		death_pending = false
@@ -818,13 +826,7 @@ func _remember_channel(channel: String) -> void:
 		if f.gate_mode == GateMode.SHORTCUT:
 			saved_unlocked_channels[record] = true
 			temp_unlocked_channels.erase(record)
-			if save_enabled and not _world_path.is_empty():
-				# 初始房内已有箱子压板时，恢复机关早于首次出生点登记。
-				var ready := rooms.has(checkpoint_room)
-				var err := SaveStore.commit_shortcut(_world_path, override_path, record,
-					checkpoint_room if ready else current, checkpoint_spawn if ready else room.safe_spawn(""))
-				if err != OK:
-					push_warning("捷径暂时仅在本局生效，下一次祭坛将重试保存：" + error_string(err))
+			_commit_reward("saved_unlocked_channels", record)
 		else:
 			temp_unlocked_channels[record] = true
 	if explicit:
@@ -845,15 +847,17 @@ func _on_badge_collected(badge_id: String) -> void:
 	if is_instance_valid(player):
 		player.sound("altar_save_chime")
 	shake_camera(2.0, 0.14)
-	if save_enabled and not _world_path.is_empty():
-		var committed := SaveStore.read_save(_world_path, override_path)
-		if rooms.has(committed.get("checkpoint_room", "")):
-			var merged := {}
-			for ch in committed.get("saved_unlocked_channels", []):
-				merged[ch] = true
-			merged[key] = true
-			committed["saved_unlocked_channels"] = merged.keys()
-			_persist(committed)
+	_commit_reward("saved_unlocked_channels", key)
+
+func _commit_reward(field: String, key: String) -> void:
+	if not save_enabled or _world_path.is_empty():
+		return
+	# 出生房的配重可能在首次登记出生点前就已触发。
+	var ready := rooms.has(checkpoint_room)
+	var err := SaveStore.commit_reward(_world_path, override_path, field, key,
+		checkpoint_room if ready else current, checkpoint_spawn if ready else room.safe_spawn(""))
+	if err != OK:
+		push_warning("奖励仅在本局生效，下次祭坛将重试保存：" + error_string(err))
 
 func _persist(state: Dictionary) -> bool:
 	var err := SaveStore.write_save(_world_path, state, override_path)
@@ -946,11 +950,7 @@ func _special_orange(area: Area2D) -> void:
 		hud.flash_left = 0.22
 	Room.FX.play(room, &"orange_heal_sparkle", area.position)
 	room.pixel_burst(room, area.position, Room.SpecialArt.glow_color(variant), -18.0)
-	if save_enabled and not _world_path.is_empty():
-		var committed := SaveStore.read_save(_world_path, override_path)
-		if rooms.has(committed.get("checkpoint_room", "")):
-			committed["saved_special_oranges"] = saved_special_oranges.keys()
-			_persist(committed)
+	_commit_reward("saved_special_oranges", key)
 	if minimap != null:
 		minimap._redraw()
 

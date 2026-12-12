@@ -579,20 +579,23 @@
                  "y":528
                 }, 
                 {
+                 "properties": [{"name": "orange_id", "type": "string", "value": "A2_28_orange_27"}],
                  "id":27,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/06_\u653e\u8865\u7ed9\u4e0e\u6536\u85cf\/\u56de\u8840\u7ea2\u6a58\u5b50.tj",
                  "x":112,
                  "y":352
                 }, 
                 {
+                 "properties": [{"name": "orange_id", "type": "string", "value": "A2_28_orange_28"}],
                  "id":28,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/06_\u653e\u8865\u7ed9\u4e0e\u6536\u85cf\/\u56de\u8840\u7ea2\u6a58\u5b50.tj",
                  "x":128,
                  "y":96
                 }, 
                 {
+                 "properties": [{"name": "orange_id", "type": "string", "value": "special_20"}, {"name": "variant", "type": "int", "value": 20}],
                  "id":29,
-                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/06_\u653e\u8865\u7ed9\u4e0e\u6536\u85cf\/\u5947\u5f02\u6a58\u5b50\uff08\u6bcf\u79cd\u5168\u56fe\u4e00\u679a\uff09\/03_\u80c3\u9178\u8367\u5149\u6a58(\u7b2c\u4e8c\u5e55\u80c3\u888b).tj",
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/06_\u653e\u8865\u7ed9\u4e0e\u6536\u85cf\/\u5947\u5f02\u6a58\u5b50\uff08\u6bcf\u79cd\u5168\u56fe\u4e00\u679a\uff09\/01_\u6f6e\u6c50\u73cd\u73e0\u6a58(\u7b2c\u4e00\u5e55\u53e3\u8154).tj",
                  "x":416,
                  "y":240
                 }, 

@@ -264,6 +264,15 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			for ent in layer.entityInstances:
 				make_entity(ent,offset)
 
+	for gate in by_kind.get("Act3SlowGate", []):
+		if gate.fields.get("crate_plates", false):
+			for plate in by_kind.get("Plate", []):
+				if plate.get_meta("fields").channel in gate.required and not plate.has_meta("crate_only"):
+					plate.set_meta("crate_only", true)
+					var mark := PropFX.SignalMark.new("crate")
+					mark.position.y = roundf(plate.get_meta("size").y * 0.5) - 5.0
+					plate.add_child(mark)
+
 	if BrainMirror.enabled(settings, by_kind.get("ToggleSwitch", [])):
 		brain_mirror = BrainMirror.new()
 		add_child(brain_mirror)
@@ -507,7 +516,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			if sw_ch == "":
 				sw_ch = "default"
 			var sw_ph := int(toggle_phases.get(sw_ch, 0))
-			sw.shot_only = mode.is_empty() and bool(f.get("shot_only", false))
+			sw.jelly_sensor = mode.is_empty() and bool(f.get("jelly_sensor", false))
+			sw.shot_only = mode.is_empty() and not sw.jelly_sensor and bool(f.get("shot_only", false))
 			sw.configure(sw_ch, sw_ph)
 			if sw.shot_only:
 				sw.toggled.connect(_on_shot_only_switch)
@@ -743,6 +753,11 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var d_vec: Vector2 = DOOR_DIRECTIONS.get(str(f.direction).to_lower(), Vector2.RIGHT)
 			d_art.configure(size, d_vec)
 			node.add_child(d_art)
+		"PurpleCandle":
+			if not str(f.get("sync_key", "")).is_empty():
+				var indicator := bool(f.get("indicator_only", false))
+				node.get_node("Art").visible = not indicator
+				node.add_child(PropFX.SignalMark.new("indicator" if indicator else "source"))
 		"Plate":
 			if float(f.get("hold_seconds", 0.0)) > 0.0:
 				timed_plate_targets[_plate_target(f)] = true
@@ -843,12 +858,24 @@ func disable(node: CollisionObject2D) -> void:
 	node.collision_layer = 0
 
 # 仅存值，按房间内稳定的实体编号匹配，绝不持有旧房节点。
-func snapshot_puzzle() -> Dictionary:
+# 只在实际离房或主动回祭坛时清理试摆。压住机关的配重与已溶盐块保留。
+func _keep_weight(box: CharacterBody2D) -> bool:
+	if box.collision_layer == 0:
+		return true
+	for plate in by_kind.get("Plate", []):
+		var extent: Vector2 = plate.get_meta("size")
+		if Rect2(plate.position - extent * 0.5, extent).intersects(_box_bounds(box)):
+			return true
+	return false
+
+func snapshot_puzzle(leaving := false) -> Dictionary:
 	var state := {}
 	for kind in ["Crate", "Salt", "KeyChest", "KeyDoor"]:
 		for node in by_kind.get(kind, []):
 			var id = node.get_meta("iid")
 			if kind in ["Crate", "Salt"]:
+				if leaving and not _keep_weight(node):
+					continue
 				state[id] = {"kind": kind, "origin": node.get_meta("origin"), "position": node.position}
 				if brain_mirror != null and kind == "Crate":
 					state[id]["gravity_sign"] = node.get_meta("gravity_sign")
@@ -989,15 +1016,22 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 		if not ch.is_empty() and not channels.has(ch) and _candle_channel_complete(ch):
 			_unlock_channel(ch)
 
+# 只有模板的通用名称限定在来源房间。已取出的随行钥匙带着原房号过门。
+# 原始频道继续负责存档，兼容已开的旧锁。
+func _key_token(ch: String) -> String:
+	if ch in ["key1", "key_1"]:
+		return str(level.identifier) + ":" + ch
+	return ch
+
 func grant_key(ch: String, start_pos: Vector2, following := false) -> void:
 	var k := KeyChestFX.FollowerKeyNode.new()
-	k.configure(ch, start_pos, KeyChestFX.key_texture(), following)
+	k.configure(_key_token(ch), start_pos, KeyChestFX.key_texture(), following)
 	add_child(k)
 	active_keys.append(k)
 
 func consume_key(ch: String) -> Node2D:
 	for k in active_keys:
-		if is_instance_valid(k) and not k.used and (k.channel == ch or ch.is_empty() or k.channel.is_empty()):
+		if is_instance_valid(k) and not k.used and k.channel == _key_token(ch):
 			k.used = true
 			return k
 	return null
@@ -1104,7 +1138,7 @@ func on_shot(target: Object, point: Vector2) -> void:
 		for sw in switches:
 			if not is_instance_valid(sw):
 				continue
-			if sw is LeverFX.Lever:
+			if sw is LeverFX.Lever or sw.jelly_sensor:
 				continue
 			var sw_pos: Vector2 = (sw as Node2D).global_position
 			if sw.shot_only:
@@ -1213,6 +1247,8 @@ func _set_candle_lit(candle: Area2D) -> void:
 	glow.scale /= UNLIT_CANDLE_SCALE
 	glow.self_modulate = LIT_CANDLE
 	candle.set_meta("lit", true)
+	if candle.has_node("SignalMark"):
+		candle.get_node("SignalMark").set_active(true)
 	candle.get_node("Art").region_rect = prop_rect("candle", "flame_1")
 
 func light_candle(candle: Area2D) -> void:
@@ -1344,7 +1380,7 @@ func update_hidden_oranges() -> void:
 func _update_pocket_plate(plate: Node2D, illumination: float) -> void:
 	plate.get_node("Art").modulate = Color.WHITE * lerpf(0.04, 1.0, illumination)
 	plate.get_node("Glow").modulate.a = illumination
-	for detail in [&"PlateRim", &"EchoStrip"]:
+	for detail in [&"PlateRim", &"EchoStrip", &"SignalMark"]:
 		var accent := plate.get_node_or_null(NodePath(detail)) as CanvasItem
 		if accent != null:
 			accent.modulate.a = illumination
@@ -1826,8 +1862,11 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 				break
 	for plate in by_kind.get("Plate",[]):
 		var f: Dictionary = plate.get_meta("fields")
+		var crate_only: bool = plate.has_meta("crate_only")
 		var pressed := false
 		for body in plate.get_overlapping_bodies():
+			if crate_only:
+				break
 			if body is CamPuzzle.EchoMimicNode:
 				if not f.get("accepts_echo", false) or (body.shy and body.in_sight()):
 					continue
@@ -1843,10 +1882,12 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			var size: Vector2 = plate.get_meta("size")
 			var area := Rect2(plate.position - size * 0.5, size)
 			for box in boxes:
+				if crate_only and box.get_meta("kind") != "Crate":
+					continue
 				if box.collision_layer != 0 and area.intersects(_box_bounds(box)):
 					pressed = true
 					break
-		if not pressed:
+		if not pressed and not crate_only:
 			var pr := Rect2(plate.global_position - Vector2(8, 8), Vector2(16, 16))
 			for ur in by_kind.get("RollingUrchin", []):
 				if is_instance_valid(ur) and Rect2((ur as Node2D).global_position - Vector2(7, 7), Vector2(14, 14)).intersects(pr):
@@ -1877,6 +1918,8 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 						c_box.collision_mask = 0
 						break
 			plate.set_meta("down", down)
+			if crate_only:
+				plate.get_node("SignalMark").set_active(down)
 			if plate.has_node("EchoStrip"):
 				plate.get_node("EchoStrip").set_pressed(down)
 			plate.get_node("Glow").self_modulate = ACTIVE_PLATE if down else plate.get_meta("idle_glow",GLOW_COLORS.Plate)
@@ -2098,13 +2141,13 @@ func set_backdrop_shader(mat: ShaderMaterial) -> void:
 func _update_orange_prompt() -> void:
 	var near: Area2D = null
 	var y_off := -14.0
-	if is_instance_valid(player):
-		if player.has_method("nearby_altar"):
-			near = player.nearby_altar()
-			if near != null:
-				y_off = -float(near.get_meta("size", Vector2(32, 32)).y) * 0.5 - 10.0
-		if near == null and player.has_method("nearby_orange"):
-			near = player.nearby_orange()
+	if is_instance_valid(player) and player.has_method("interaction_target"):
+		var target: Node2D = player.interaction_target()
+		if target != null and target == player.nearby_altar():
+			near = target
+			y_off = -float(near.get_meta("size", Vector2(32, 32)).y) * 0.5 - 10.0
+		elif target == player.nearby_orange():
+			near = target
 	if near == null:
 		if _orange_prompt != null:
 			_orange_prompt.hide()
