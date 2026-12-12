@@ -1,0 +1,23 @@
+{
+  "room": "A3_03E",
+  "theme": "鲸肋东廊",
+  "purpose": "让倒影房出口接上黑雾的上层入口，并给下层回访者一条向上折返的路线。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [],
+  "expected_route": [
+    "从 A3_02 落到上廊，向西入雾",
+    "从雾室下层回访时沿三级台阶上行",
+    "向上破岩，反冲回上廊"
+  ],
+  "forbidden_routes": [
+    "落井直接把玩家送到雾室下层出口"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act3_early_flow.gd",
+    "test_act3_macro_loops.gd"
+  ],
+  "revision": "56c3b6b10782c1feed7395828a368fab2c44fe6ad14d01b7a63ec01a33f540ca"
+}

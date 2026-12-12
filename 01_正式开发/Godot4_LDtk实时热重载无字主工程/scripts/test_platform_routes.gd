@@ -47,7 +47,7 @@ func support_fx():
 	return bodies[0].get_node("PlatformFX") if bodies.size() == 1 else null
 
 func gallery() -> void:
-	game.enter("A3_13", "from_A3_05")
+	game.enter("A2_05", "start")
 	await ticks(45)
 	await walk(12.5, 0, 45)
 	key_event(KEY_S, true)
@@ -55,7 +55,9 @@ func gallery() -> void:
 	check(hero.camera_pan_locked, "多屏房的普通骨台仍可用 S 移镜")
 	key_event(KEY_S, false)
 	await ticks(45)
-	await walk(23.5, 0, 45, 600)
+	game.enter("A3_13", "from_A2_28")
+	await ticks(45)
+	await walk(17.5, 0, 45, 600)
 	var leaf = support_fx()
 	if not check(leaf != null and leaf.hint, "总厅上廊停步后出现键帽"):
 		return
@@ -64,7 +66,7 @@ func gallery() -> void:
 	check(leaf.wrong_arrow and not leaf.confirm, "瞄准方向下不能点亮移动键")
 	key_event(KEY_DOWN, false)
 	await jump_with(KEY_DOWN)
-	check(hero.is_on_floor() and absf(hero.position.y-240) < 0.1 and leaf.hint, "误按方向键加跳仍留在上廊")
+	check(hero.is_on_floor() and absf(hero.position.y-144) < 0.1 and leaf.hint, "误按方向键加跳仍留在上廊")
 	key_event(KEY_S, true)
 	await ticks(58)
 	check(leaf.confirm and not hero.learned_membrane and not hero.camera_pan_locked, "跟随键帽长按 S 不应锁入移镜")
@@ -74,7 +76,7 @@ func gallery() -> void:
 	await ticks(6)
 	key_event(KEY_S, false)
 	await ticks(60)
-	await walk(19.8, 0, 52)
+	await walk(17.0, 0, 52)
 	leaf = support_fx()
 	if not check(leaf != null and hero.learned_membrane and not leaf.hint, "成功下穿后不再重复提示"):
 		return

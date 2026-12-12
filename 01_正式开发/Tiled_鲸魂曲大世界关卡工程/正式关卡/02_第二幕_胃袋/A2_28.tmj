@@ -450,6 +450,11 @@
                  "opacity":1,
                  "properties":[
                         {
+                         "name":"use_authored_spawn",
+                         "type":"bool",
+                         "value":true
+                        },
+                        {
                          "name":"blocked_by_gate_id",
                          "type":"int",
                          "value":15

@@ -87,7 +87,7 @@ func traverse() -> void:
 	# off-center arrival must drop through to the lower lane without a ledge.
 	var hull: Vector2 = hero.body_rect().size
 	for offset: float in [-32.0, 0.0, 32.0]:
-		var entry_feet: Vector2 = game.room.doorway_spawn("from_A3_01", "A3_01", Vector2.DOWN, Vector2(offset,0), hull)
+		var entry_feet: Vector2 = game.room.doorway_spawn("from_A3_01", "A3_01W", Vector2.DOWN, Vector2(offset,0), hull)
 		for y in range(16, 240, 4):
 			if not check(game.room.clear_at(Vector2(entry_feet.x,y),hull), "clear vertical arrival shaft"):
 				return
@@ -177,4 +177,4 @@ func traverse() -> void:
 		return
 	await march(hero,53)
 	await stride(1,60)
-	check(travelled == "A3_03/from_A3_02", "walk into authored exit chute")
+	check(travelled == "A3_03E/from_A3_02", "walk into authored exit chute")

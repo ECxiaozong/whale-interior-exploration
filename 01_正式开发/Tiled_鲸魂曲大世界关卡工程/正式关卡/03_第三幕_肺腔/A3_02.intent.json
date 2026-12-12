@@ -13,7 +13,7 @@
     "先完成双角色错位配对",
     "借跳跃同时压板",
     "在四处接触成立后进入下一组机关",
-    "走入通向 A3_03 的落井"
+    "从东井进入 A3_03E 的上廊"
   ],
   "forbidden_routes": [
     "跳过前序机关",
@@ -24,5 +24,5 @@
   "playtests": [
     "test_act3_mirror_v14.gd"
   ],
-  "revision": "9c21910cb172ef2f9d10cc5871c530affe1113b1886b8bafe06c175d135c0240"
+  "revision": "954fd6ed1c6301d49668cbe65a8eebf6572da0d247712c12ec6892fca87a312d"
 }

@@ -7,9 +7,9 @@ const WindJelly := preload("res://scripts/act3_wind_jelly_fx.gd")
 const SlowGate := preload("res://scripts/act3_slow_gate_fx.gd")
 const Seesaw := preload("res://scripts/act3_seesaw_fx.gd")
 const PLACEMENT := {
-	"A3_06": Rect2i(192,1728,512,288), "A3_13": Rect2i(0,1440,512,288),
+	"A3_06": Rect2i(208,1728,512,288), "A3_13": Rect2i(0,1440,512,288),
 	"A3_07": Rect2i(160,2016,512,288), "A3_07S": Rect2i(672,2016,512,288),
-	"A3_08": Rect2i(-320,1728,512,288), "A3_09": Rect2i(0,1152,512,288),
+	"A3_08": Rect2i(-304,1728,512,288), "A3_09": Rect2i(0,1152,512,288),
 	"A3_10": Rect2i(512,1152,512,288)
 }
 var exit_target := ""
@@ -161,8 +161,9 @@ func wind_maze() -> void:
 	if not await wait_for(func(): return hero.is_on_floor(), "land in the original lower starting chamber"):
 		return
 	# ANTI_CHEESE: the three red boxes in the sketch are physical terrain.
-	await stride_to(20, 130)
-	if not check(hero.position.x < 16 * 16 and wall_between(Vector2(14,16), Vector2(20,16))
+	await stride_to(23.5, 230)
+	await jump_to(23.5)
+	if not check(hero.position.y > 15 * 16 and wall_between(Vector2(23,16), Vector2(23,12))
 			and wall_between(Vector2(12,13), Vector2(12,10))
 			and wall_between(Vector2(23,6), Vector2(23,10)), "all three cuts are sealed by rock"):
 		return
@@ -242,42 +243,26 @@ func seesaw_recovery() -> void:
 	var left: CharacterBody2D = game.room.by_kind.Crate[0]
 	var right: CharacterBody2D = game.room.by_kind.Crate[1]
 	var initial := [left.position, right.position]
-	# Reproduce both underside traps, then escape through the outboard ledges.
-	for x in [9.0, 23.0]:
-		hero._respawn_at(Vector2(x, 17) * 16)
-		await ticks(6)
-		var target := 5.5 if x < 16 else 27.8
-		await stride_to(target, 90)
-		await ticks(5)
-		key(KEY_SPACE, true)
-		await ticks(30)
-		key(KEY_SPACE, false)
-		await ticks(40)
-		check(hero.is_on_floor() and absf(hero.position.y / 16 - 14) < 0.1, "escape under beam")
-	right.position.x = 26.05 * 16
-	hero._respawn_at(Vector2(25.1, 14) * 16)
+	# Push the left load off its rest, then leave through the actual return
+	# membrane. Room-local puzzle pieces must reset on the next visit.
+	await stride_to(8.0)
+	await ticks(50)
+	if not check(left.position.x > initial[0].x + 16 and not gate("").latched, "disturb one crate without opening the gate"):
+		return
+	await jump_to(2.5)
+	await ticks(15)
+	await drop_through_gallery()
+	if not check(game.current == "A3_13" and game.entry == "from_A3_09", "return through the tide inlet"):
+		return
+	await walk(2.5, 0, 15)
+	await tap(&"wr_inflate")
+	if not await wait_for(func(): return game.current == "A3_09", "reenter the seesaw from below"):
+		return
 	await ticks(5)
-	await stride_to(28.5, 90)
-	check(right.position.x > initial[1].x + 12 and right.position.x <= 26.6 * 16, "stop leaves room at gate")
-	# Gate-side trap: start directly under the crate and recover using only jump and left.
-	right.position = Vector2(28.5, 13.5) * 16
-	hero._respawn_at(Vector2(28.5, 17) * 16)
-	await ticks(20)
-	check(right.position.x <= 26.6 * 16, "recover a crate already against the gate")
-	key(KEY_SPACE, true)
-	await ticks(30)
-	key(KEY_SPACE, false)
-	await ticks(40)
-	check(hero.is_on_floor() and absf(hero.position.y / 16 - 14) < 0.1 and hero.position.x > right.position.x, "jump up behind the recovered crate")
-	await stride_to(25, 75)
-	check(right.position.x < 25.2 * 16, "push crate back toward beam")
-	left.position.x -= 12
-	var old_id: int = game.room.get_instance_id()
-	await tap(&"wr_reset")
-	await ticks(40)
-	check(game.room.get_instance_id() != old_id, "reset rebuilt the room")
 	for i in 2:
-		check(game.room.by_kind.Crate[i].position.distance_to(initial[i]) < 0.5, "reset restores both crates")
+		check(game.room.by_kind.Crate[i].position.distance_to(initial[i]) < 0.5, "reentry restores both crates")
+	if hero.inflated:
+		await tap(&"wr_inflate")
 
 func seesaw() -> void:
 	if not await start_case("A3_09", "A3_13"):
@@ -329,16 +314,24 @@ func seesaw() -> void:
 	if not check(plank.last_launch_height == plank.low_rise and low.position.y <= 11 * 16
 			and low_apex > 5 * 16 and not gate("").latched, "ordinary impact cannot release the two-pan latch"):
 		return
-	# Jump the waiting right crate to get behind it, then roll it onto the arm.
+	# Walk under the raised beam and recover at the gate without resetting.
+	await stride_to(28.5, 105)
+	await ticks(12)
+	if not check(hero.position.y > 16 * 16 and high.position.x <= 26.6 * 16, "curb leaves standing room under the east landing"):
+		return
 	key(KEY_SPACE, true)
 	await ticks(13)
 	Input.action_press(&"wr_down")
 	await tap(&"wr_shoot")
 	Input.action_release(&"wr_down")
-	await stride_to(27.5)
+	await stride_to(28.4)
 	key(KEY_SPACE, false)
-	await ticks(40)
+	await ticks(60)
+	if not check(hero.is_on_floor() and absf(hero.position.y - 14 * 16) < 1 and hero.position.x > high.position.x, "jump out behind the waiting crate"):
+		return
 	await stride_to(23.6)
+	if not check(high.position.x < 25.2 * 16, "push the crate back onto the beam"):
+		return
 	await ticks(40)
 	await jump_to(19.5)
 	await stride_to(8.8)

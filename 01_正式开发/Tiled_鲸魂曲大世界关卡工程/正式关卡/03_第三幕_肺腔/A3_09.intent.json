@@ -7,7 +7,7 @@
     "puffer"
   ],
   "design_constraints": [
-    "左下风井可主动下穿，回到总厅。"
+    "左下风井可主动下穿，回到总厅后重新进房，两只箱子回到装载台。"
   ],
   "expected_route": [
     "由总厅进入",
@@ -23,5 +23,5 @@
   "playtests": [
     "test_act3_mid_puzzles.gd"
   ],
-  "revision": "1604dbb16ffd606d58aed136952b124a55457898e37af0243162057a3fd7c635"
+  "revision": "24a1974c1c9300bb0a0a45f0488748633dff923d8c60332f92f5ad31b8dfd22c"
 }

@@ -7,7 +7,8 @@
   ],
   "design_constraints": [
     "保留酸面上方的低顶",
-    "实走检查涉酸前后的生命值与过门状态"
+    "实走检查涉酸前后的生命值与过门状态",
+    "两岸龛台允许下穿，沿东岸过门后可乘风升入总厅。"
   ],
   "expected_route": [
     "从西侧入场",
@@ -40,5 +41,5 @@
   "playtests": [
     "test_act3_early_flow.gd"
   ],
-  "revision": "d83117de250dd0134da5187e285c2bfb01c1f497d158ffe2ad12b8449d9e8e14"
+  "revision": "b1c7bf67ed44c959d5368721a569bc13a4350e28fcb5b2b60c498a6ab89ac870"
 }

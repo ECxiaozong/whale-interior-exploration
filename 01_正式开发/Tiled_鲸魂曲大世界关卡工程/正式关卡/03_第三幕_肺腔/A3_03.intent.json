@@ -5,10 +5,10 @@
   "required_abilities": [],
   "design_constraints": [
     "保留近身小视野、阵风揭示和再次收窄三个阶段",
-    "雾中左侧短瓣膜通授能圆腔，右侧瓣膜通裂岩果龛。"
+    "中间瓣膜通向授能圆腔，右侧瓣膜通向裂岩果龛，下廊可返回东廊。"
   ],
   "expected_route": [
-    "从 A3_02 入场",
+    "从 A3_03E 上廊进入",
     "观察雾气收放",
     "在视野打开时辨认向下的路",
     "进入 A3_04"
@@ -20,5 +20,5 @@
   "playtests": [
     "test_act3_early_flow.gd"
   ],
-  "revision": "de1e6eb98a5ce35d993f267e1f6dd9571429950be360efb320b6d47a0417abaa"
+  "revision": "45c908342b63f6157a26882b6ef9b9df3ab883569cf131ddfa053d85fa8def55"
 }

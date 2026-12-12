@@ -6,7 +6,7 @@ const Sacrifice := preload("res://scripts/act3_mural_fx.gd")
 const FOOTPRINTS := {
 	"A3_01": Rect2i(-512, 576, 512, 288), "A3_03": Rect2i(-1024, 1152, 512, 288),
 	"A3_04": Rect2i(-1024, 1440, 512, 288), "A3_05": Rect2i(-512, 1440, 512, 288),
-	"A3_06": Rect2i(192, 1728, 512, 288), "A3_12": Rect2i(1280, 2304, 512, 288)
+	"A3_06": Rect2i(208, 1728, 512, 288), "A3_12": Rect2i(1280, 2304, 512, 288)
 }
 var acid_deaths := 0
 var bottom_exit := false
@@ -15,7 +15,7 @@ func result_name() -> String:
 	return "ACT3_EARLY_FLOW"
 
 func route_sections() -> Array[Callable]:
-	return [load_worker_rooms, try_acid_without_puffer, read_breath_and_descend,
+	return [load_worker_rooms, try_acid_without_puffer, side_galleries, read_breath_and_descend,
 		meet_spirit, rise_to_orange, open_east_lung, compare_gallery_jumps, cross_shallows_in_puffer,
 		take_wind_branch, return_from_geyser_inlet, ride_four_geysers, return_from_fan_inlet, inspect_sacrifice]
 
@@ -68,14 +68,56 @@ func try_acid_without_puffer() -> void:
 		and furthest > 5 * 16 and furthest < 27 * 16 and game.current != "A3_13",
 		"本体跳跃叠加一次空中反冲，触酸死亡且未抵达东岸")
 
+func jump_through_rock(edge: float) -> void:
+	jump_input()
+	await ticks(14)
+	fire_input(Vector2.DOWN)
+	await ticks(9)
+	await walk(edge, 0, 40)
+
+func side_galleries() -> void:
+	game.enter("A3_01W", "from_A3_01")
+	await ticks(45)
+	await walk(18.5)
+	# ANTI_CHEESE: 上方补给隔着脆岩，不能直接跃射穿进果龛。
+	await jump_through_rock(20.5)
+	if not check(hero.position.y > 14 * 16, "未破岩时留在主路"):
+		return
+	await walk(18.5)
+	jump_input()
+	await ticks(12)
+	await shoot(Vector2.UP)
+	await jump_through_rock(21)
+	await walk(25.5)
+	check(hero.nearby_orange() != null, "西廊上方破岩取补给")
+	await walk(18.5)
+	check(hero.is_on_floor() and hero.position.y > 14 * 16, "从原缺口回到西廊")
+
+	game.enter("A3_03", "from_A3_03E")
+	await ticks(45)
+	await walk(32, 0, 35)
+	if not check(game.current == "A3_03E" and game.entry == "from_A3_03", "从雾室下层进入东廊"):
+		return
+	await walk(18.2)
+	for x in [21.0, 24.5, 27.5]:
+		await walk(x, 1)
+	await shoot(Vector2.UP)
+	await jump_through_rock(25)
+	if not check(hero.is_on_floor() and absf(hero.position.y - 80) < 1, "下廊经三级骨阶返回上廊"):
+		return
+	await walk(0, 0, 15, 480)
+	check(game.current == "A3_03" and game.entry == "from_A3_03E_high", "东廊上层回到雾室高处")
+
 func read_breath_and_descend() -> void:
 	game.enter("A3_03", "from_A3_02")
 	await ticks(45)
 	await walk(21.5, 0, 45)
+	await drop_through_gallery()
 	await walk(27.5, 0, 45)
+	await shoot(Vector2.DOWN)
 	check(hero.nearby_orange() != null, "右侧支管可到达橘子")
-	await walk(22.5, 1, 40)
-	await walk(17.25, 0, 45)
+	await walk(22.5, 2, 40)
+	await walk(17.25, 1, 45)
 	check(game.current == "A3_04", "橘子支路回到中央出口")
 	game.enter("A3_03", "from_A3_02")
 	await ticks(45)
@@ -371,9 +413,14 @@ func challenge_wind_grate(core_owned: bool) -> void:
 		"the receiving valve supports the player and only opens from below")
 
 func take_wind_branch() -> void:
+	if hero.inflated and hero.position.y > 10 * 16:
+		for _frame in 120:
+			if hero.position.y < 8.8 * 16:
+				break
+			await physics_frame
 	if hero.inflated:
 		await change_form()
-	await walk(7.5, 0, 2, 650)
+	await walk(17.0, 0, 2, 650)
 	await drop_through_gallery()
 	await challenge_wind_grate(false)
 	if failures:

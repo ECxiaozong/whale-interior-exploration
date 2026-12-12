@@ -1,0 +1,23 @@
+{
+  "room": "A3_01W",
+  "theme": "肺门西廊",
+  "purpose": "沿下层主路找到落井，在入井前可选择破岩取补给。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [],
+  "expected_route": [
+    "从东侧沿下廊向西",
+    "可向上击穿薄岩，跃射取橘后从原口落回",
+    "从左下落井进入 A3_02"
+  ],
+  "forbidden_routes": [
+    "不破岩就从下方进入果龛"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act3_early_flow.gd",
+    "test_act3_macro_loops.gd"
+  ],
+  "revision": "b8c148afde5bb3e292f5dae7c1c51dea8cdeceb7a4649851dcb9342a3d4646f0"
+}

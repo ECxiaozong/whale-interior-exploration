@@ -7,7 +7,7 @@
     "风核进度应在 A3_13 生效"
   ],
   "expected_route": [
-    "从 A3_07 进入",
+    "从 A3_07 升入下层，沿风核下方的隔层向左寻找起动杆",
     "依次打开迷宫锁",
     "取中央橘子撤门",
     "取风核",
@@ -21,5 +21,5 @@
   "playtests": [
     "test_act3_mid_puzzles.gd"
   ],
-  "revision": "5efcf911bf77094b701cdd1f09e98903c43c42d5afaf34d9233dd20a0a5a051c"
+  "revision": "7400637e65611d5ee12e61c3cd6e3944dadef9d267808f4c00985b70894bad10"
 }
