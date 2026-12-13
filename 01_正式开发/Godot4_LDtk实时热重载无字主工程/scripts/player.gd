@@ -1005,7 +1005,30 @@ func _push_box(direction: float, distance: float) -> void:
 		moving_crate = true
 		if box.get_meta("seated", false):
 			return
-		_slide_box(box, direction * (distance - gap))
+		var motion := direction * (distance - gap)
+		if _chain_crate(box):
+			_push_crate_row(box, motion)
+		else:
+			_slide_box(box, motion)
+
+func _chain_crate(box: CharacterBody2D) -> bool:
+	return box != null and _boxes.has(box) and box != _carry_box and box.visible \
+			and box.get_meta("kind", "") == "Crate" and box.get_meta("surface", "") == "hard_rough" \
+			and not box.get_meta("seated", false) and not _box_slides.has(box)
+
+# 只传递平推时剩下的位移。最前面的箱子让出多少空间，后面的箱子才能跟进多少。
+func _push_crate_row(box: CharacterBody2D, dx: float) -> void:
+	var motion := Vector2(dx, 0.0)
+	var hit := box.move_and_collide(motion, true, EPS)
+	if hit != null and hit.get_normal().x * dx < 0.0:
+		var other := hit.get_collider() as CharacterBody2D
+		var remaining := hit.get_remainder().x
+		if _chain_crate(other) and other.up_direction == box.up_direction \
+				and (other.global_position.x - box.global_position.x) * dx > 0.0 \
+				and absf(other.global_position.y - box.global_position.y) < tile * 0.5 \
+				and absf(remaining) > EPS and remaining * dx > 0.0:
+			_push_crate_row(other, remaining)
+	box.move_and_collide(motion, false, EPS)
 
 func _slide_box(box: CharacterBody2D, dx: float) -> void:
 	if box.get_meta("surface", "hard_rough") == "hard_rough":
@@ -1038,7 +1061,8 @@ func _move_boxes(dt: float) -> void:
 			if absf(box.position.x - slot_x) <= 4.5 and not box.test_move(Transform2D(0.0, Vector2(slot_x, box.position.y)), Vector2(0.0, 3.0)):
 				box.position.x = move_toward(box.position.x, slot_x, 150.0 * dt)
 				_box_slides.erase(box)
-				floor_hit = box.move_and_collide(Vector2.DOWN * maxf(2.0, vy * dt))
+				# 脱离槽沿后沿用这一帧剩余的重力位移，避免先突降两像素再减速。
+				floor_hit = box.move_and_collide(floor_hit.get_remainder(), false, EPS)
 		_box_fall[box] = 0.0 if floor_hit != null else vy
 
 func _wind_at_body() -> Vector2:

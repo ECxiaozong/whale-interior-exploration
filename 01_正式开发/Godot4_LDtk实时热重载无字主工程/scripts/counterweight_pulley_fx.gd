@@ -306,6 +306,14 @@ func _step_weighing_pair(pair: Dictionary, anchor: AnchorNode, tray: TrayNode, d
 		if not is_instance_valid(actor) or not actor.visible:
 			continue
 		if _is_standing_on(actor, tray.global_position, tray.tray_size):
+			# 箱底还搭在岸上时，不能随盘下沉再被岸沿顶回。
+			if actor.is_in_group("bone_box"):
+				var box := _actor_rect(actor)
+				var edge := absf(box.get_center().x - tray.global_position.x) + box.size.x * 0.5
+				if edge > tray.tray_size.x * 0.5 and box.size.x <= tray.tray_size.x:
+					var support := actor.move_and_collide(Vector2.DOWN, true, 0.001)
+					if support != null and support.get_collider() != tray:
+						continue
 			tray_riders.append(actor)
 		elif _is_standing_on(actor, anchor.global_position, anchor.anchor_size):
 			anchor_riders.append(actor)
