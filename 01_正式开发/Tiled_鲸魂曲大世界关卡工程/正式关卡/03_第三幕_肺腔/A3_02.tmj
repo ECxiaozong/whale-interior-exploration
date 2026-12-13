@@ -995,7 +995,7 @@
                  "width":16,
                  "x":984,
                  "y":224
-                }, {"id": 41, "name": "\u901a\u5f80 A3_01", "type": "ExitDoor", "x": 32, "y": 0, "width": 48, "height": 16, "rotation": 0, "visible": true, "properties": [{"name": "direction", "type": "string", "value": "up"}, {"name": "target_room", "type": "string", "value": "A3_01"}, {"name": "target_spawn", "type": "string", "value": "from_A3_02"}]}],
+                }, {"id": 41, "name": "\u901a\u5f80 A3_01", "type": "ExitDoor", "x": 32, "y": 0, "width": 48, "height": 16, "rotation": 0, "visible": true, "properties": [{"name": "direction", "type": "string", "value": "up"}, {"name": "target_room", "type": "string", "value": "A3_01"}, {"name": "target_spawn", "type": "string", "value": "from_A3_02"}]}, {"id": 42, "name": "from_A3_03", "type": "Spawn", "x": 900, "y": 235, "width": 8, "height": 8, "rotation": 0, "visible": true, "opacity": 1, "properties": [{"name": "spawn_id", "type": "string", "value": "from_A3_03"}]}, {"id": 43, "name": "\u901a\u5f80 A3_03", "type": "ExitDoor", "x": 928, "y": 256, "width": 48, "height": 32, "rotation": 0, "visible": true, "opacity": 1, "properties": [{"name": "direction", "type": "string", "value": "down"}, {"name": "target_room", "type": "string", "value": "A3_03"}, {"name": "target_spawn", "type": "string", "value": "from_A3_02"}]}],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,

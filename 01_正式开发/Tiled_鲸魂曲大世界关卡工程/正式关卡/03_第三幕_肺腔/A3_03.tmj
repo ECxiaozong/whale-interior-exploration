@@ -267,7 +267,7 @@
                  "width":16,
                  "x":16,
                  "y":256
-                }],
+                }, {"id": 13, "name": "from_A3_02", "type": "Spawn", "x": 432, "y": 32, "width": 16, "height": 16, "rotation": 0, "visible": true, "opacity": 1, "properties": [{"name": "spawn_id", "type": "string", "value": "from_A3_02"}]}, {"id": 14, "name": "\u901a\u5f80 A3_02", "type": "ExitDoor", "x": 416, "y": 0, "width": 48, "height": 16, "rotation": 0, "visible": true, "opacity": 1, "properties": [{"name": "direction", "type": "string", "value": "up"}, {"name": "target_room", "type": "string", "value": "A3_02"}, {"name": "target_spawn", "type": "string", "value": "from_A3_03"}]}],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
