@@ -3,7 +3,7 @@
   "theme": "隐秘壁画",
   "purpose": "旋转气流揭示两幅石刻线索",
   "design_constraints": [
-    "保留用户保存的地图地形与世界坐标",
+    "上方回程落在倒影室井沿，避免尚未开启的潮核闸挡住角色",
     "旋转平台为独立场景，E进入退出，A/D每次旋转45度",
     "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
   ],
@@ -11,7 +11,7 @@
   "expected_route": [
     "right → A3_11 (from_A3_03)",
     "left → A3_04 (from_A3_03)",
-    "down → A3_06 (from_A3_03)"
+    "up → A3_02 (from_A3_03)"
   ],
   "forbidden_routes": [
     "改变谜题答案",
@@ -19,5 +19,6 @@
   ],
   "playtests": [
     "test_lung_abc.gd"
-  ]
+  ],
+  "revision": "68ef5f0a27445df2d01183fa51e287c31e3ed394b4b1dc6abd2914594b6421da"
 }

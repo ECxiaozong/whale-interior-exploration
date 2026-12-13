@@ -140,11 +140,11 @@ class SandboxWorkflow(unittest.TestCase):
             self.assertEqual([t["outcome"] for t in report["routes"]], ["unknown", "unknown", "reached"])
             success = report["routes"][-1]
             self.assertTrue(success["verified"])
-            self.assertEqual(success["destination"], ["A3_10", "from_A3_05"])
+            self.assertEqual(success["destination"], ["A3_10", "from_A3_09"])
             self.assertTrue(any("shoot" in s.get("next_inputs", []) for s in storage.read(success["trace"])))
             r.paint("hard", 5, 14, 22, 1)
             r.save()
-            changed = solve.solve(r, out=self.dest/"after", spawn="from_A3_04", target="5", ability="base", **opts)
+            changed = solve.solve(r, out=self.dest/"after", spawn="from_A3_08", target="17", ability="base", **opts)
             self.assertEqual(changed["routes"][0]["outcome"], "bypass")
             self.assertFalse(changed["passed"])
             build("A3_95", storage.read(EXAMPLE), dry_run=False)

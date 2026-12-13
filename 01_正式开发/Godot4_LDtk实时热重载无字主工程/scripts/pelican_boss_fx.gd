@@ -2,7 +2,7 @@ extends Node2D
 ## 《动物井》式巨型白鹈鹕首领（三层叠加）：
 ## ① 部件层（pelican_rig.gd）：水线裁切的半浸水羽身、无缝渐细 S 形羽颈、铰链巨喙喉囊、独立瞳孔/眼睑；
 ## ② 姿态层：姿态到姿态（pose-to-pose）关键帧 + 明确缓动 + 长静止，不用全程指数插值漂移；
-## ③ 演出层：顿帧(hitstop)、推镜、震屏、1 帧闪光、水花/羽毛/落尘粒子、水面扰动与倒影。
+## ③ 演出层：顿帧(hitstop)、推镜、震屏、局部闪光、水花/羽毛/落尘粒子、水面扰动与倒影。
 ## 节拍：长静止 → 蓄力盘颈(挤压) → 0.12s 鱼叉出击(拉伸+残影) → 命中顿帧 → 仰头滚喉吞咽 → 甩头回味。
 
 signal badge_collected(badge_id: String)
@@ -19,6 +19,7 @@ var water_y := 192.0
 var channel := "pelican_badge"
 var fish_needed := 3
 var fed_count := 0
+var _school_side := 0
 ## dormant / intro / idle / telegraph / lunge / recoil / swallow / retract / satisfied
 var state := "dormant"
 var state_t := 0.0      # 本拍已经过的时间
@@ -62,8 +63,6 @@ var _urchin_primed: Array[ImageTexture] = []
 var _feather_tex: Array[ImageTexture] = []
 var _drop_small: ImageTexture
 var _drop_big: ImageTexture
-var _rune_off: ImageTexture
-var _rune_lit: ImageTexture
 var _badge_tex: ImageTexture
 var _aura_light: PointLight2D
 var _flash_light: PointLight2D
@@ -87,8 +86,6 @@ func configure(center: Vector2, sz: Vector2, f: Dictionary, p: Node2D, r: Node2D
 		_feather_tex.append(Art.feather_particle_tex(fr))
 	_drop_small = Art.splash_drop_tex(false)
 	_drop_big = Art.splash_drop_tex(true)
-	_rune_off = Art.fish_rune_tex(false)
-	_rune_lit = Art.fish_rune_tex(true)
 	_badge_tex = Art.badge_tex()
 	rig = Rig.new()
 	var body: Texture2D = load(BODY_TEX_PATH) if ResourceLoader.exists(BODY_TEX_PATH) else Art.body_tex()
@@ -102,6 +99,10 @@ func configure(center: Vector2, sz: Vector2, f: Dictionary, p: Node2D, r: Node2D
 	_flash_light = _make_light(Color("#e8fbff"), 2.2, 0.0, _anchor + Vector2(80, -10))
 	_badge_light = _make_light(Color("#ffe278"), 1.35, 0.0, _default_badge_pos())
 	_spawn_pond_life()
+	# 让鱼群与棘刺在暗水里可读，保留鸟身随场景受光。
+	var pigment := CanvasItemMaterial.new()
+	pigment.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = pigment
 	if already_won:
 		set_already_won()
 	else:
@@ -146,6 +147,17 @@ func _sfx(id: String, trim_db := 4.0) -> void:
 		player.sound(id, trim_db)
 
 func _default_badge_pos() -> Vector2:
+	# 优先选池面最靠东的单向台，和东岸的紫烛、门闩错开。
+	var best := Vector2(-INF, 0)
+	var grid = room_root.get("grid") if is_instance_valid(room_root) else null
+	for ledge: Rect2 in grid.solids if grid != null else []:
+		var x := ledge.get_center().x
+		if ledge.size.y > 4.0 or x <= best.x or x <= pool_rect.position.x or x >= pool_rect.end.x:
+			continue
+		if ledge.position.y > arena.position.y + 20.0 and ledge.position.y < water_y:
+			best = Vector2(x, ledge.position.y - 10.0)
+	if best.is_finite():
+		return best
 	return Vector2(minf(arena.end.x - 68.0, pool_rect.end.x + 18.0), water_y - 10.0)
 
 func _make_light(col: Color, sc: float, en: float, pos: Vector2) -> PointLight2D:
@@ -219,13 +231,21 @@ func _fish_x_range() -> Vector2:
 	# 巨鸟退上左岸后，整片水域完全开放给鱼群与玩家
 	return Vector2(pool_rect.position.x + 16.0, maxf(pool_rect.position.x + 40.0, pool_rect.end.x - 16.0))
 
+# 每次扑食后，鱼群逃向相反的浅滩。游速随饱食度增加，深水仍可避开长喙。
+func _shoal(xr: Vector2) -> Vector2:
+	if _school_side < 0:
+		return Vector2(xr.x, lerpf(xr.x, xr.y, 0.27))
+	if _school_side > 0:
+		return Vector2(lerpf(xr.x, xr.y, 0.73), xr.y)
+	return xr
+
 func _spawn_pond_life() -> void:
 	var xr := _fish_x_range()
 	var y0 := pool_rect.position.y + 13.0
 	var y1 := maxf(y0 + 10.0, pool_rect.end.y - 12.0)
 	for i in 4:
 		var fy := lerpf(y0 + 4.0, minf(y1 - 4.0, y0 + 24.0), float(i % 2))
-		fishes.append({"pos": Vector2(lerpf(xr.x + 10.0, xr.y - 10.0, float(i) / 3.0), fy), "home_y": fy,
+		fishes.append({"slot": i, "pos": Vector2(lerpf(xr.x + 10.0, xr.y - 10.0, float(i) / 3.0), fy), "home_y": fy,
 			"vel": Vector2(28.0 if i % 2 == 0 else -28.0, 0.0), "state": "swim", "respawn": 0.0})
 	for i in 3:
 		var uy := lerpf(y0 + 18.0, y1 - 2.0, float((i + 1) % 2))
@@ -242,14 +262,28 @@ func _on_player_shot(_target: Object, impact: Vector2) -> void:
 		if ur.pos.distance_to(impact) <= 34.0 or ur.pos.distance_to(blast) <= 32.0:
 			ur.prime = 0.36
 			player.sound("puffer_spike_poke")
+	# 一发只惊起离冲击最近的鱼，其余鱼继续游动。
+	if state == "satisfied":
+		return
+	var closest := {}
+	var distance := INF
 	for fi in fishes:
-		if fi.state == "swim" and (fi.pos.distance_to(impact) <= 48.0 or fi.pos.distance_to(blast) <= 48.0 or fi.pos.distance_to(player.global_position) <= 50.0):
-			launch_fish(fi)
+		if fi.state != "swim":
+			continue
+		var pos: Vector2 = fi.pos
+		var d := minf(pos.distance_to(impact), pos.distance_to(blast))
+		if d <= 48.0 or pos.distance_to(player.global_position) <= 50.0:
+			if d < distance:
+				distance = d
+				closest = fi
+	if not closest.is_empty():
+		launch_fish(closest)
 
 func launch_fish(fi: Dictionary) -> void:
 	fi.state = "airborne"
 	fi.pos.y = water_y - 4.0
-	var target_x := pool_rect.position.x + 110.0
+	fi.launch_x = fi.pos.x
+	var target_x := pool_rect.get_center().x
 	fi.vel = Vector2(clampf((target_x - fi.pos.x) * 0.62, -96.0, 44.0), -242.0)
 	if state == "dormant":
 		_enter("intro")
@@ -264,7 +298,7 @@ func _physics_process(dt: float) -> void:
 	if not _pool_synced and is_instance_valid(room_root) and room_root.get("grid") != null and not room_root.grid.water_pools.is_empty():
 		_detect_pool_bounds({})
 	if _flash_light != null and _flash_light.energy > 0.0:
-		_flash_light.energy = maxf(0.0, _flash_light.energy - dt * 22.0)
+		_flash_light.energy = maxf(0.0, _flash_light.energy - dt * 11.0)
 	# 顿帧：首领、鱼、粒子、呼吸全部定格在咬合极点，只有镜头推镜/闪光继续衰减
 	if _hitstop_t > 0.0:
 		_hitstop_t = maxf(0.0, _hitstop_t - dt)
@@ -272,7 +306,7 @@ func _physics_process(dt: float) -> void:
 		return
 	_bob_t += dt
 	if _badge_arc_t > 0.0:
-		_badge_arc_t = maxf(0.0, _badge_arc_t - dt * 1.9)
+		_badge_arc_t = maxf(0.0, _badge_arc_t - dt * 1.35)
 	_step_particles(dt)
 	_step_pond(dt)
 	_step_boss(dt)
@@ -281,24 +315,41 @@ func _physics_process(dt: float) -> void:
 		_aura_light.position = _cur_head_joint + Vector2(20, 10)
 	if _badge_light != null:
 		_badge_light.position = _visual_badge_pos()
-		_badge_light.energy = 1.28 + sin(_bob_t * 5.0) * 0.25 if (badge_active and not badge_taken) else 0.0
+		_badge_light.energy = 1.28 + sin(_bob_t * 5.0) * 0.25 if (_badge_spat and badge_active and not badge_taken) else 0.0
 	queue_redraw()
 
 func _step_pond(dt: float) -> void:
 	var xr := _fish_x_range()
+	var shoal := _shoal(xr)
+	var speed := 28.0 + 8.0 * fed_count
 	var y_top := pool_rect.position.y + 11.0
 	var y_bot := maxf(y_top + 6.0, pool_rect.end.y - 10.0)
 	for fi in fishes:
+		# 分层错开回游范围，避免逃到岸边后四条鱼重叠。
+		var band := shoal
+		if _school_side:
+			var margin := (shoal.y - shoal.x) * 0.44
+			if fi.slot < 2:
+				band.y -= margin
+			else:
+				band.x += margin
 		if fi.state == "respawn":
 			fi.respawn -= dt
 			if fi.respawn <= 0.0:
 				fi.state = "swim"
-				fi.pos = Vector2(clampf(fi.pos.x, xr.x, xr.y), clampf(float(fi.home_y), y_top, y_bot))
+				fi.pos = Vector2(lerpf(band.x, band.y, 0.5), clampf(float(fi.home_y), y_top, y_bot))
+				fi.vel = Vector2(speed, 0)
 		elif fi.state == "swim":
-			fi.pos.x += fi.vel.x * dt
-			if fi.pos.x < xr.x or fi.pos.x > xr.y:
-				fi.vel.x = -fi.vel.x
-				fi.pos.x = clampf(fi.pos.x, xr.x, xr.y)
+			var shore := clampf(fi.pos.x, band.x, band.y)
+			if not is_equal_approx(fi.pos.x, shore):
+				fi.vel.x = signf(shore-fi.pos.x) * (128.0 + 24.0 * fed_count)
+				fi.pos.x = move_toward(fi.pos.x, shore, absf(fi.vel.x) * dt)
+			else:
+				fi.vel.x = signf(fi.vel.x) * speed
+				fi.pos.x += fi.vel.x * dt
+				if fi.pos.x < band.x or fi.pos.x > band.y:
+					fi.vel.x = -fi.vel.x
+					fi.pos.x = clampf(fi.pos.x, band.x, band.y)
 			fi.pos.y = clampf(float(fi.home_y) + sin(_bob_t * 3.6 + fi.pos.x * 0.05) * 2.8, y_top, y_bot)
 		elif fi.state == "airborne":
 			fi.vel.y += 285.0 * dt
@@ -307,7 +358,7 @@ func _step_pond(dt: float) -> void:
 			if fi.pos.y >= water_y + 8.0 and fi.vel.y > 0.0:
 				fi.state = "swim"
 				fi.pos = Vector2(clampf(fi.pos.x, xr.x, xr.y), clampf(float(fi.home_y), y_top, y_bot))
-				fi.vel = Vector2(28.0 if randf() > 0.5 else -28.0, 0.0)
+				fi.vel = Vector2(speed if randf() > 0.5 else -speed, 0.0)
 				_disturb_water(Vector2(fi.pos.x, water_y), 1.8, 18.0, 0.5)
 	for ur in urchins:
 		if ur.respawn > 0.0:
@@ -339,12 +390,12 @@ func _detonate_urchin(ur: Dictionary) -> void:
 			player.velocity = (p_rect.get_center() - ur.pos).normalized() * 160.0 + Vector2(0.0, -96.0)
 			player._hurt(2, "urchin_bomb", false)
 
-## 命中/砸水的多系统同帧演出：顿帧 + 1 帧闪光 + 推镜 + 震屏 + 镜头踢 + 水面扰动 + 水花羽毛
-func _trigger_impact_show(pt: Vector2, heavy: bool) -> void:
+## 命中/砸水的多系统同帧演出：顿帧 + 局部闪光 + 推镜 + 震屏 + 镜头踢 + 水面扰动 + 水花羽毛
+func _trigger_impact_show(pt: Vector2, heavy: bool, final_strike := false) -> void:
 	_hitstop_t = 0.12 if heavy else 0.07
 	if _flash_light != null:
 		_flash_light.position = pt
-		_flash_light.energy = 2.6 if heavy else 1.3
+		_flash_light.energy = 1.38 if heavy else 0.95
 	var m := _main_director()
 	if m != null:
 		if heavy and m.has_method("punch_camera_zoom"):
@@ -353,7 +404,12 @@ func _trigger_impact_show(pt: Vector2, heavy: bool) -> void:
 			m.shake_camera(3.4 if heavy else 2.4, 0.18 if heavy else 0.14)
 		if m.has_method("kick_camera"):
 			m.kick_camera(Vector2(1.0, 0.25).normalized(), 4.0 if heavy else 2.4)
-	_disturb_water(Vector2(clampf(pt.x, pool_rect.position.x + 8.0, pool_rect.end.x - 8.0), water_y), 4.4 if heavy else 3.6, 34.0, 1.0)
+	var splash := Vector2(clampf(pt.x, pool_rect.position.x + 8.0, pool_rect.end.x - 8.0), water_y)
+	if final_strike:
+		_disturb_water(splash, 6.0, 68.0)
+		_burst_particles(splash, 18, 1, 130.0, -165.0)
+	else:
+		_disturb_water(splash, 4.4 if heavy else 3.6, 34.0)
 	if is_instance_valid(room_root) and pt.y >= water_y - 26.0:
 		_pixel_fx.play(room_root, &"water_breach_spray", Vector2(pt.x, water_y))
 	_burst_particles(pt, 12 if heavy else 9, 4 if heavy else 1, 106.0, -152.0)
@@ -362,6 +418,11 @@ var _from := {}
 
 ## 进入新一拍：快照当前完整姿态作为起点关键帧（之后只在两个固定关键姿态间插值，不做逐帧追赶）
 func _enter(next: String) -> void:
+	if is_inside_tree():
+		if next == "intro":
+			get_node("/root/AudioManager").start_encounter(self, "08_pelican")
+		elif next == "satisfied":
+			get_node("/root/AudioManager").end_encounter(self)
 	state = next
 	state_t = 0.0
 	_from_head = _cur_head_joint
@@ -460,6 +521,8 @@ func _player_in_reach() -> bool:
 var _gaze_target := Vector2.ZERO
 var _gesture_t := 0.0
 var _telegraph_dur := 0.30
+const WARNING := [0.82, 0.70, 0.56]
+const LOCK_TIME := 0.32
 
 static func _crossed(t: float, dt: float, mark: float) -> bool:
 	return t - dt < mark and t >= mark
@@ -485,7 +548,7 @@ func _step_boss(dt: float) -> void:
 			if fi != null:
 				_lunge_for_player = false
 				lunge_target = (fi.pos as Vector2) + (fi.vel as Vector2) * rem + Vector2(0, 142.0 * rem * rem)
-			elif _lunge_for_player and t < _telegraph_dur * 0.72 and is_instance_valid(player):
+			elif _lunge_for_player and t < _telegraph_dur - LOCK_TIME and is_instance_valid(player):
 				lunge_target = (player.call("body_rect") as Rect2).get_center()
 			var p := _blend(_from_pose(), _pose("coil", lunge_target), _ease_out(_seg(t, 0.0, _telegraph_dur * 0.55)))
 			if t > _telegraph_dur * 0.55:
@@ -495,7 +558,7 @@ func _step_boss(dt: float) -> void:
 				var nb := _nb()
 				lunge_target.x = clampf(lunge_target.x, nb.x + 24.0, minf(pool_rect.end.x - 10.0, nb.x + 295.0))
 				lunge_target.y = clampf(lunge_target.y, arena.position.y + 42.0, water_y + 38.0)
-				_sfx("puffer_deflate", 4.0)
+				_sfx("bill_dive", 0.0)
 				_enter("lunge")
 				rig.smear.clear()
 		"lunge":
@@ -514,7 +577,7 @@ func _step_boss(dt: float) -> void:
 				p.rot += sin(t * 38.0) * 0.07
 			_set_pose(p, t < 0.1)
 			if t >= 0.42:
-				cooldown = 1.15
+				cooldown = 0.95 if fed_count == 1 else 0.60
 				_enter("idle")
 		"satisfied":
 			_beat_satisfied(t, dt)
@@ -533,19 +596,18 @@ func _beat_intro(t: float, dt: float) -> void:
 		p.jaw = 0.30 * sin(_seg(t, 1.0, 1.22) * PI)
 	_set_pose(p, t < 0.16, t >= 0.16 and t < 0.32)
 	if _crossed(t, dt, 0.16):
-		_sfx("puffer_inflate", 3.5)
+		_sfx("bill_inhale", -4.0)
 	if _crossed(t, dt, 0.40):
-		_sfx("whale_ghost_roar", 3.5)
+		_sfx("bill_call", 0.0)
 	if _crossed(t, dt, 0.95):
-		_sfx("whale_ghost_roar", 5.5)
-		_sfx("teeth_snap", 5.0)
+		_sfx("bill_clack", 0.0)
 		var m := _main_director()
 		if m != null and m.has_method("shake_camera"):
 			m.shake_camera(2.2, 0.32)
 		_dust_fall(16)
 		_disturb_water(Vector2(pool_rect.position.x + 28.0, water_y), 2.6, 40.0, 0.8)
 	if t >= 1.4:
-		cooldown = 0.85
+		cooldown = 1.25
 		_enter("idle")
 
 func _beat_idle(dt: float) -> void:
@@ -588,9 +650,8 @@ func _beat_idle(dt: float) -> void:
 		_gesture = ""
 		_lunge_for_player = (fi == null)
 		lunge_target = fi.pos if fi != null else _focus_point()
-		_telegraph_dur = 0.30 if fi != null else 0.48
-		_sfx("puffer_inflate", 4.5)
-		_sfx("whale_ghost_roar", 2.0)
+		_telegraph_dur = 0.30 if fi != null else WARNING[mini(fed_count, 2)]
+		_sfx("bill_inhale", 0.0)
 		_disturb_water(Vector2(pool_rect.position.x + 28.0, water_y), 1.6, 18.0, 0.45)
 		_enter("telegraph")
 
@@ -616,9 +677,9 @@ func _beat_lunge(t: float) -> void:
 		return
 	if t >= 0.18:
 		rig.smear.clear()
-		_sfx("teeth_snap", 5.5)
-		_sfx("puffer_water_breach", 5.0)
-		_trigger_impact_show(Vector2(sp.x, minf(water_y, sp.y + 6.0)), false)
+		_sfx("bill_clack", 0.0)
+		_sfx("puffer_water_breach", -2.0)
+		_trigger_impact_show(Vector2(sp.x, minf(water_y, sp.y + 6.0)), false, fed_count + 1 >= fish_needed)
 		_enter("recoil")
 
 func _grab_player(pt: Vector2) -> void:
@@ -631,10 +692,8 @@ func _grab_player(pt: Vector2) -> void:
 	bite.pouch = 3
 	_set_pose(bite, false, true)
 	rig.smear.clear()
-	_trigger_impact_show(pt, true)
-	_sfx("teeth_snap", 6.5)
-	_sfx("shrimp_shoot_hard", 5.0)
-	_sfx("whale_ghost_roar", 4.0)
+	_trigger_impact_show(pt, true, fed_count + 1 >= fish_needed)
+	_sfx("bill_clack", 2.0)
 	_enter("eat_player")
 
 func _beat_eat_player(t: float, dt: float) -> void:
@@ -657,9 +716,7 @@ func _beat_eat_player(t: float, dt: float) -> void:
 	else:
 		p = _blend(cough, _pose("rest"), _ease_in_out(_seg(t, 0.88, 1.10)))
 	if _crossed(t, dt, 0.24) or _crossed(t, dt, 0.50):
-		_sfx("puffer_inflate", 4.5)
-	if _crossed(t, dt, 0.38):
-		_sfx("hippo_step_flesh", 5.0)
+		_sfx("bill_swallow", -3.0)
 	_set_pose(p, false, t < 0.68, bulge)
 	if _player_grabbed and is_instance_valid(player):
 		player.global_position = _scoop_point()
@@ -671,8 +728,7 @@ func _beat_eat_player(t: float, dt: float) -> void:
 			player.velocity = Vector2(185.0, -140.0)
 			_burst_particles(sp, 12, 5, 115.0, -140.0)
 			_disturb_water(Vector2(player.global_position.x, water_y), 4.0, 32.0, 1.0)
-			_sfx("octo_k17_heavy_yank", 4.5)
-			_sfx("puffer_water_breach", 5.0)
+			_sfx("bill_spit", 0.0)
 			var m := _main_director()
 			if m != null and m.has_method("shake_camera"):
 				m.shake_camera(3.0, 0.20)
@@ -696,7 +752,7 @@ func _beat_recoil(t: float, dt: float) -> void:
 		p = _blend(dip, _pose("rest"), _ease_in_out(_seg(t, 0.52, 0.78)))
 	_set_pose(p)
 	if t >= 0.78:
-		cooldown = 1.25
+		cooldown = 0.8 if fed_count >= 2 else 1.25
 		_enter("idle")
 
 func _swallow_frame(t: float, dt: float) -> void:
@@ -717,8 +773,8 @@ func _swallow_frame(t: float, dt: float) -> void:
 			p.pouch = 0
 	if t >= 0.70 and t < 0.80:
 		p.scale = Vector2(1.05, 1.04)
-	if _crossed(t, dt, 0.22) or _crossed(t, dt, 0.55):
-		_sfx("puffer_inflate", 3.0)
+	if _crossed(t, dt, 0.22):
+		_sfx("bill_swallow", 1.0)
 	if _crossed(t, dt, 0.70):
 		_burst_particles(_anchor + Vector2(40, -30), 0, 2)
 	_set_pose(p, false, false, bulge)
@@ -744,8 +800,8 @@ func _beat_satisfied(t: float, dt: float) -> void:
 		_badge_arc_from = _scoop_point()
 		_badge_arc_t = 1.0
 		_burst_particles(_badge_arc_from, 4, 1, 50.0, -90.0)
-		_sfx("octo_pull_plug", 4.0)
-		_sfx("altar_save_chime", 4.5)
+		_sfx("bill_spit", -3.0)
+		_sfx("boss_release", 0.0)
 	_set_pose(p, t >= 2.3)
 
 func eat_fish(fi: Dictionary) -> void:
@@ -753,16 +809,20 @@ func eat_fish(fi: Dictionary) -> void:
 	fi.state = "respawn"
 	fi.respawn = 1.6
 	fed_count += 1
-	_sfx("teeth_snap", 5.5)
-	_sfx("hippo_eat_orange", 4.0)
-	_sfx("puffer_water_breach", 3.0)
+	_school_side = 0 if fed_count >= fish_needed else (-1 if fi.get("launch_x", catch_pt.x) >= pool_rect.get_center().x else 1)
+	# 同一波被惊起的鱼扎回水里，不在吞咽下一拍排队送入口中。
+	for other in fishes:
+		if other.state == "airborne":
+			other.vel = Vector2(_school_side * 105.0, 155.0)
+	_sfx("bill_clack", 0.0)
+	_sfx("puffer_water_breach", -2.0)
 	# 头骨直接定在咬合点：顿帧冻结的正是「叼住」这一帧
 	var bite := _pose("strike", catch_pt)
 	bite.jaw = 0.12
 	bite.pouch = 3
 	_set_pose(bite, false, true)
 	rig.smear.clear()
-	_trigger_impact_show(catch_pt, true)
+	_trigger_impact_show(catch_pt, true, fed_count >= fish_needed)
 	if fed_count >= fish_needed:
 		if not badge_taken:
 			badge_active = true
@@ -793,7 +853,7 @@ func _visual_badge_pos() -> Vector2:
 	return _badge_arc_from.lerp(badge_pos, u) + Vector2(0.0, -sin(u * PI) * 44.0)
 
 func _step_badge(_dt: float) -> void:
-	if not badge_active or badge_taken or not is_instance_valid(player):
+	if not badge_active or not _badge_spat or _badge_arc_t > 0.0 or badge_taken or not is_instance_valid(player):
 		return
 	if player.body_rect().intersects(Rect2(badge_pos - Vector2(13, 13), Vector2(26, 26))):
 		badge_active = false
@@ -833,11 +893,21 @@ func _draw() -> void:
 	for ur in urchins:
 		if ur.respawn > 0.0:
 			continue
-		var primed: bool = ur.prime >= 0.0 and (int(Time.get_ticks_msec() / 70) % 2 == 0)
+		var primed: bool = ur.prime >= 0.0 and (ur.prime < 0.12 or int(ur.prime * 16.0) % 2 == 1)
 		draw_texture(_urchin_primed[u_idx] if primed else _urchin_calm[u_idx], (ur.pos as Vector2).round() - Vector2(8, 8))
-	# 左岸背墙 3 枚无字祭鱼石刻（抬高至鹈鹕背部上方，清晰无遮挡）
-	for i in fish_needed:
-		draw_texture(_rune_lit if i < fed_count else _rune_off, Vector2(arena.position.x + 28.0, arena.position.y + 46.0 + float(i) * 14.0))
+	if state == "telegraph" and _lunge_for_player:
+		# 两侧水花合拢后锁定，最后一拍不再跟随玩家。
+		var locked := state_t >= _telegraph_dur - LOCK_TIME
+		var radius := 22 + roundi(14.0 * (1.0 - minf(1.0,state_t/(_telegraph_dur-LOCK_TIME))))
+		var point := Vector2(roundf(lunge_target.x), water_y)
+		var ink := Color("#ffc773") if locked else Color("#88e7e5")
+		for side in [-1,1]:
+			for i in 3:
+				var edge := point + Vector2(side * (radius + i*4), -1-i)
+				draw_rect(Rect2(edge, Vector2(3, 2)), ink)
+				draw_rect(Rect2(edge + Vector2(1, -3-i), Vector2.ONE), ink)
+			if locked:
+				draw_rect(Rect2(point+Vector2(10*side-5,-1),Vector2(10,1)), ink)
 	for pt in _particles:
 		var k := int(pt.kind)
 		var alpha := clampf(float(pt.life) / maxf(0.15, float(pt.max_life) * 0.45), 0.0, 1.0)
@@ -850,5 +920,7 @@ func _draw() -> void:
 	if badge_active and not badge_taken and _badge_spat:
 		var bp := _visual_badge_pos()
 		var b_bob := roundf(sin(_bob_t * 4.5) * 2.0) if _badge_arc_t <= 0.0 else 0.0
-		draw_rect(Rect2(roundf(bp.x - 9.0), roundf(bp.y - 9.0 + b_bob), 18.0, 18.0), Color("#ffe278", 0.18))
+		for i in 4:
+			var star := bp + Vector2.from_angle(i*PI/2.0 + _bob_t)*11.0
+			draw_rect(Rect2(star.round(), Vector2(2,2)), Color("#ffe699"))
 		draw_texture(_badge_tex, bp.round() - Vector2(7.0, 7.0 - b_bob))

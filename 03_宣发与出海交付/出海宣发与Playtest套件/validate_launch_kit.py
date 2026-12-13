@@ -101,7 +101,7 @@ def validate_assets(repack):
             targets.add(p)
             count += 1
     catalog = json.loads((AUDIO/"audio_manifest.json").read_text(encoding="utf-8"))["assets"]
-    require(len(catalog)==len({a["path"] for a in catalog})==38,"audio catalog")
+    require(len(catalog)==len({a["path"] for a in catalog})==61,"audio catalog")
     for entry in catalog:
         p = AUDIO/entry["path"]
         require(p in targets and hashlib.sha256(p.read_bytes()).hexdigest()==entry["sha256"],f"audio: {p}")
@@ -114,7 +114,7 @@ def validate_assets(repack):
         require(p in targets and header[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",header[16:24])==size,p)
     for p in (GAME/"scenes/rooms").glob("*.tscn"):
         require(p in targets, f"missing trailer capture link {p}")
-    print(f"PASS local links {count}/{count} · {len(targets)} unique files · 38 WAV hashes · 6 murals · 5 capsules · press ZIP")
+    print(f"PASS local links {count}/{count} · {len(targets)} unique files · 61 WAV hashes · 6 murals · 5 capsules · press ZIP")
     print(f"INFO {len(urls)} external documentation URLs excluded from offline link count")
 
 

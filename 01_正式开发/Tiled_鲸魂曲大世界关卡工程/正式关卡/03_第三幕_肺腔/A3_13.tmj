@@ -2838,34 +2838,7 @@
             }
           ]
         },
-        {
-          "name": "单板开门_闸门",
-          "type": "Gate",
-          "class": "闸门",
-          "width": 16,
-          "height": 32,
-          "properties": [
-            {
-              "name": "channel",
-              "type": "string",
-              "value": "perm_jelly_v3"
-            },
-            {
-              "name": "requires_plates",
-              "type": "int",
-              "value": 0
-            },
-            {
-              "name": "unlock_key",
-              "type": "string",
-              "value": "A3_13:perm_jelly_v3"
-            }
-          ],
-          "id": 23,
-          "visible": true,
-          "x": 496,
-          "y": 240
-        },
+        {"name": "单板开门_闸门", "type": "Gate", "class": "闸门", "width": 16, "height": 37, "properties": [{"name": "channel", "type": "string", "value": "perm_jelly_v3"}, {"name": "requires_plates", "type": "int", "value": 0}, {"name": "unlock_key", "type": "string", "value": "A3_13:perm_jelly_v3"}], "id": 23, "visible": true, "x": 496, "y": 272, "gid": 515},
         {
           "gid": 606,
           "height": 21,

@@ -112,16 +112,19 @@ Paths below are relative to this kit in the shared checkout. Captions distinguis
 | Audio credits / master settings | [README.md](../音频与原声带包/README.md) |
 | Track fingerprints and cue metadata | [audio_manifest.json](../音频与原声带包/audio_manifest.json) |
 
-**Sound desk.** All six score masters and all 32 one-shot effects are listed for editorial selection. Confirm excerpt and redistribution permissions with the named rights holder. The filenames for later acts contain spoilers.
+**Sound desk.** All nine score masters and all 52 one-shot effects are listed for editorial selection. Confirm excerpt and redistribution permissions with the named rights holder. The filenames for later acts contain spoilers.
 
 | Cue | Master WAV |
 | --- | --- |
 | Score · 72 BPM | [01_mouth_daylight.wav](../音频与原声带包/bgm/01_mouth_daylight.wav) |
 | Score · 64 BPM | [02_stomach_acid_drip.wav](../音频与原声带包/bgm/02_stomach_acid_drip.wav) |
-| Score · 50 BPM | [03_lung_wind_chime.wav](../音频与原声带包/bgm/03_lung_wind_chime.wav) |
+| Score · 60 BPM | [03_lung_wind_chime.wav](../音频与原声带包/bgm/03_lung_wind_chime.wav) |
 | Score · 96 BPM | [04_heart_pulse_chamber.wav](../音频与原声带包/bgm/04_heart_pulse_chamber.wav) |
 | Score · 75 BPM | [05_brain_mirror_dream.wav](../音频与原声带包/bgm/05_brain_mirror_dream.wav) |
-| Score · 145 BPM | [06_requiem_whale_chase.wav](../音频与原声带包/bgm/06_requiem_whale_chase.wav) |
+| Score · 144 BPM | [06_requiem_whale_chase.wav](../音频与原声带包/bgm/06_requiem_whale_chase.wav) |
+| Score · 90 BPM | [07_sky_garden.wav](../音频与原声带包/bgm/07_sky_garden.wav) |
+| Score · 112 BPM | [08_pelican.wav](../音频与原声带包/bgm/08_pelican.wav) |
+| Score · 100 BPM | [09_jelly.wav](../音频与原声带包/bgm/09_jelly.wav) |
 | Effect | [hippo_step_bone.wav](../音频与原声带包/sfx/hippo_step_bone.wav) |
 | Effect | [hippo_step_flesh.wav](../音频与原声带包/sfx/hippo_step_flesh.wav) |
 | Effect | [hippo_jump.wav](../音频与原声带包/sfx/hippo_jump.wav) |
@@ -154,3 +157,23 @@ Paths below are relative to this kit in the shared checkout. Captions distinguis
 | Effect | [salt_dissolve.wav](../音频与原声带包/sfx/salt_dissolve.wav) |
 | Effect | [altar_save_chime.wav](../音频与原声带包/sfx/altar_save_chime.wav) |
 | Effect | [whale_ghost_roar.wav](../音频与原声带包/sfx/whale_ghost_roar.wav) |
+| Effect | [hippo_step_bone_alt.wav](../音频与原声带包/sfx/hippo_step_bone_alt.wav) |
+| Effect | [hippo_step_flesh_alt.wav](../音频与原声带包/sfx/hippo_step_flesh_alt.wav) |
+| Effect | [menu_touch.wav](../音频与原声带包/sfx/menu_touch.wav) |
+| Effect | [switch_latch.wav](../音频与原声带包/sfx/switch_latch.wav) |
+| Effect | [mirror_turn.wav](../音频与原声带包/sfx/mirror_turn.wav) |
+| Effect | [chest_unlock.wav](../音频与原声带包/sfx/chest_unlock.wav) |
+| Effect | [relic_found.wav](../音频与原声带包/sfx/relic_found.wav) |
+| Effect | [electric_shock.wav](../音频与原声带包/sfx/electric_shock.wav) |
+| Effect | [bill_call.wav](../音频与原声带包/sfx/bill_call.wav) |
+| Effect | [bill_inhale.wav](../音频与原声带包/sfx/bill_inhale.wav) |
+| Effect | [bill_dive.wav](../音频与原声带包/sfx/bill_dive.wav) |
+| Effect | [bill_clack.wav](../音频与原声带包/sfx/bill_clack.wav) |
+| Effect | [bill_swallow.wav](../音频与原声带包/sfx/bill_swallow.wav) |
+| Effect | [bill_spit.wav](../音频与原声带包/sfx/bill_spit.wav) |
+| Effect | [jelly_rise.wav](../音频与原声带包/sfx/jelly_rise.wav) |
+| Effect | [jelly_charge.wav](../音频与原声带包/sfx/jelly_charge.wav) |
+| Effect | [jelly_arc.wav](../音频与原声带包/sfx/jelly_arc.wav) |
+| Effect | [jelly_weak.wav](../音频与原声带包/sfx/jelly_weak.wav) |
+| Effect | [jelly_fracture.wav](../音频与原声带包/sfx/jelly_fracture.wav) |
+| Effect | [boss_release.wav](../音频与原声带包/sfx/boss_release.wav) |

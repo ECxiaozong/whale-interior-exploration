@@ -87,6 +87,8 @@ func _physics_process(dt: float) -> void:
 		if room.channels.get("perm_hidden_fans", false):
 			latched = true
 	if requested and fields.get("latch", false):
+		if not latched and channel.begins_with("perm_"):
+			room.unlock_key_channel(channel)
 		latched = true
 		# Toggle phases already participate in the room's leave/return snapshot.
 		room.toggle_phases["gate:" + str(get_meta("iid"))] = 1

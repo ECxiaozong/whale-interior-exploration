@@ -274,7 +274,7 @@ class KeyChestNode extends Node2D:
 		var center: Vector2 = player.body_rect().get_center() if player.has_method("body_rect") else player.position
 		if center.distance_to(global_position) <= 15.0:
 			set_opened(true)
-			player.sound("altar_save_chime")
+			player.sound("chest_unlock")
 			room.pixel_burst(room, position + Vector2(0, -4), Color("#ffe88a"), -32.0)
 			room.grant_key(channel, position + Vector2(0, -6))
 

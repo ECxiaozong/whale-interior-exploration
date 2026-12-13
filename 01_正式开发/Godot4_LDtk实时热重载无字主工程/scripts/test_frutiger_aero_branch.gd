@@ -131,6 +131,7 @@ func check_theme(tier: int) -> void:
 		name_ + " 主题、远景层与幕编号")
 	check(room.settings.shader_id == 8 and room.settings.camera_mode == "lock" and room.settings.bgm_track == "act6_escape",
 		name_ + " 锁屏和房间配乐设置")
+	check(root.get_node("AudioManager").current_track == "07_sky_garden", name_ + " 使用鲸背独立配乐")
 	var sky := room.get_node_or_null("FrutigerAero/DaylightPanorama") as Sprite2D
 	check(sky != null and sky.texture != null and sky.texture.resource_path == AERO.SKY_PATHS[tier - 1] and sky.texture.get_width() > 0,
 		name_ + " 对应远景可用")

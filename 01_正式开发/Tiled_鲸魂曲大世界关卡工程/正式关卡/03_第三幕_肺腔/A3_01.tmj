@@ -196,7 +196,7 @@
             23, 0, 0, 0, 10, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 721, 723, 0, 0, 0, 0, 721, 722, 722,
             43, 0, 0, 0, 9, 722, 722, 722, 722, 731, 732, 732, 732, 732, 732, 732, 732, 732, 732, 732, 732, 732, 733, 788, 743, 4, 0, 0, 4, 741, 742, 808,
             732, 0, 0, 0, 9, 742, 810, 809, 808, 751, 820, 752, 816, 772, 772, 772, 772, 772, 772, 814, 819, 752, 753, 809, 807, 722, 722, 722, 722, 788, 810, 809,
-            752, 0, 0, 0, 9, 808, 809, 810, 742, 751, 820, 752, 753, 808, 809, 810, 742, 808, 809, 751, 819, 752, 753, 810, 742, 808, 731, 732, 732, 732, 732, 732,
+            752, 1135, 1135, 1135, 9, 808, 809, 810, 742, 751, 820, 752, 753, 808, 809, 810, 742, 808, 809, 751, 819, 752, 753, 810, 742, 808, 731, 732, 732, 732, 732, 732,
             752, 0, 0, 0, 9, 733, 808, 742, 810, 751, 820, 752, 753, 809, 808, 742, 810, 809, 808, 751, 819, 752, 753, 742, 810, 809, 751, 819, 752, 752, 818, 820],
          "height":18,
          "id":1,
@@ -460,51 +460,7 @@
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
  "tileheight":16,
- "tilesets":[
-        {
-         "firstgid":1,
-         "source":"..\/..\/tilesets\/\u5899\u97622x2\u6750\u8d28.tsj"
-        }, 
-        {
-         "firstgid":201,
-         "source":"..\/..\/tilesets\/\u6d41\u4f53\u4e0e\u98ce\u9053.tsj"
-        }, 
-        {
-         "firstgid":211,
-         "source":"..\/..\/tilesets\/\u673a\u5173\u9053\u5177.tsj"
-        }, 
-        {
-         "firstgid":275,
-         "source":"..\/..\/tilesets\/\u4e3b\u89d2\u4e0e\u5f62\u6001\u53c2\u8003.tsj"
-        }, 
-        {
-         "firstgid":278,
-         "source":"..\/..\/tilesets\/NPC\u4e0eBoss\u7cbe\u7075.tsj"
-        }, 
-        {
-         "firstgid":291,
-         "source":"..\/..\/tilesets\/\u4e3b\u89d2\u50cf\u7d20\u5e27.tsj"
-        }, 
-        {
-         "firstgid":335,
-         "source":"..\/..\/tilesets\/NPC\u4e0eBoss\u56fe\u96c6.tsj"
-        }, 
-        {
-         "firstgid":431,
-         "source":"..\/..\/tilesets\/\u7279\u6548\u4e0eUI\u56fe\u6807.tsj"
-        }, 
-        {
-         "firstgid":501,
-         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
-        }, 
-        {
-         "firstgid":721,
-         "source":"..\/..\/tilesets\/\u9cb8\u8154\u5efa\u7b51\u4e0e\u4e2d\u666f.tsj"
-        }, 
-        {
-         "firstgid":1121,
-         "source":"..\/..\/tilesets\/\u91d1\u67ab\/\u652f\u6c14\u7ba101.scenery.tsj"
-        }],
+ "tilesets":[{"firstgid": 1, "source": "../../tilesets/墙面2x2材质.tsj"}, {"firstgid": 201, "source": "../../tilesets/流体与风道.tsj"}, {"firstgid": 211, "source": "../../tilesets/机关道具.tsj"}, {"firstgid": 275, "source": "../../tilesets/主角与形态参考.tsj"}, {"firstgid": 278, "source": "../../tilesets/NPC与Boss精灵.tsj"}, {"firstgid": 291, "source": "../../tilesets/主角像素帧.tsj"}, {"firstgid": 335, "source": "../../tilesets/NPC与Boss图集.tsj"}, {"firstgid": 431, "source": "../../tilesets/特效与UI图标.tsj"}, {"firstgid": 501, "source": "../../tilesets/常用机关.tsj"}, {"firstgid": 721, "source": "../../tilesets/鲸腔建筑与中景.tsj"}, {"firstgid": 1121, "source": "../../tilesets/金枫/支气管01.scenery.tsj"}, {"firstgid": 1135, "source": "../../tilesets/双向瓣膜.tsj"}],
  "tilewidth":16,
  "type":"map",
  "version":"1.11",

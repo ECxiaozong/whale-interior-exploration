@@ -2645,24 +2645,6 @@
           "width": 48,
           "x": 464,
           "y": 160
-        },
-        {
-          "name": "出生点(默认start)",
-          "type": "Spawn",
-          "class": "出生点",
-          "width": 16,
-          "height": 16,
-          "properties": [
-            {
-              "name": "spawn_id",
-              "type": "string",
-              "value": "from_A2_HULK"
-            }
-          ],
-          "id": 21,
-          "visible": true,
-          "x": 416,
-          "y": 208
         }
       ],
       "opacity": 1,

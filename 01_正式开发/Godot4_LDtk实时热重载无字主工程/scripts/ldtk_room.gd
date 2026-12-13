@@ -385,6 +385,8 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		if int(settings.act) == 5 and mirror_y_px() > 0.0:
 			EnvironmentFX.add_temple_backdrop(self, backdrop, room_size, mirror_y_px())
 		grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"), mirror_y_px())
+		if settings.visual_theme == "pearl_inlay":
+			grid.apply_pearl_inlay()
 	if data.has("scenery"):
 		preload("res://scripts/gastric_scenery.gd").mount(grid, data, player)
 	if not grid.water_pools.is_empty():
@@ -1045,6 +1047,11 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 			crate.collision_mask = 0
 	if unlocked.has(room_id + ":perm_hidden_fans"):
 		channels["perm_hidden_fans"] = true
+	for gate in by_kind.get("Act3SlowGate", []):
+		var latch_channel := str(gate.fields.get("channel", ""))
+		if gate.fields.get("latch", false) and latch_channel.begins_with("perm_") and unlocked.has(room_id + ":" + latch_channel):
+			gate.latched = true
+			channels[latch_channel] = true
 	var candle_channels := {}
 	for kind in ["Gate", "LoosePlug", "HeavyAnchor", "PurpleCandle", "KeyChest", "KeyDoor"]:
 		# 旧祭坛记录只有频道，本局已有快照时按实体逐个恢复。
@@ -1276,7 +1283,7 @@ func _on_toggle_switch(ch: String, world_pos: Vector2) -> void:
 	var burst_col := TogglePuzzle.COLOR_A_EDGE if next_phase == 0 else TogglePuzzle.COLOR_B_EDGE
 	pixel_burst(self, world_pos, burst_col, 72.0)
 	if is_instance_valid(player):
-		player.sound("plate_press")
+		player.sound("switch_latch")
 	observed.emit("toggle_phase", {"channel": ch, "phase": next_phase})
 
 func _candle_persist_key(candle: Area2D) -> String:
@@ -1925,7 +1932,7 @@ func _on_gaze_activated(ch: String, eye: Node2D = null) -> void:
 		_signal_gates(eye.position, ch)
 	channels[ch] = true
 	_unlock_channel(ch)
-	player.sound("altar_save_chime")
+	player.sound("switch_latch")
 
 func update_gates(dt := 0.0, play_feedback := true) -> void:
 	var counts := {}
@@ -1987,7 +1994,10 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 		var hold_seconds := 0.0 if plate.has_meta("gate_controls_hold") else float(f.get("hold_seconds", 0.0))
 		var hold_left := 0.0
 		if hold_seconds > 0.0:
-			hold_left = hold_seconds if pressed else maxf(0.0, float(plate.get_meta("hold_left", 0.0)) - dt)
+			var previous := float(plate.get_meta("hold_left", 0.0))
+			hold_left = hold_seconds if pressed else maxf(0.0, previous - dt)
+			if play_feedback and not pressed and hold_left > 0.0 and hold_left <= 1.5 and ceilf(previous * 2) > ceilf(hold_left * 2):
+				player.sound("plate_timer_tick")
 			plate.set_meta("hold_left", hold_left)
 		var down := pressed or hold_left > 0.0
 		if hold_seconds > 0.0 and down:

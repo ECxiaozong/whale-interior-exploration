@@ -190,7 +190,7 @@ def check_assets():
     audio = ASSETS / "audio"
     clips = read(audio / "audio_manifest.json")["assets"]
     names = {c["path"] for c in clips}
-    require(len(names) == len(clips) == 38 and names == {p.relative_to(audio).as_posix() for p in audio.rglob("*.wav")}, "38 WAV files")
+    require(len(names) == len(clips) == 61 and names == {p.relative_to(audio).as_posix() for p in audio.rglob("*.wav")}, "61 WAV files")
     for clip in clips:
         path = audio / clip["path"]
         require(digest(path) == clip["sha256"], path.name)
@@ -198,7 +198,7 @@ def check_assets():
             require((stream.getnframes(), stream.getframerate(), stream.getnchannels()) ==
                     (clip["frames"], clip["sample_rate_hz"], clip["channels"]), path.name)
     require(read(ASSETS / "data/physics_calibrated.json")["simulation_hz"] == 60, "calibration")
-    print(f"Assets verified: {len(shaders)} room shaders, 38 WAVs, {len(list(ASSETS.rglob('*.png')))} PNGs")
+    print(f"Assets verified: {len(shaders)} room shaders, 61 WAVs, {len(list(ASSETS.rglob('*.png')))} PNGs")
 
 
 # Validation vocabulary used by the official LDtk 1.5.3 Draft 7 schema.
@@ -243,7 +243,7 @@ def schema_check(value, node, schema, location):
 def check_visual_theme(settings, location):
     tier = settings.get("aero_tier", 1)
     require(type(settings.get("visual_theme", "")) is str and
-            settings.get("visual_theme", "") in ("", "frutiger_aero") and
+            settings.get("visual_theme", "") in ("", "frutiger_aero", "pearl_inlay") and
             type(tier) is int and 1 <= tier <= 3, f"{location}: invalid visual theme or tier")
 
 

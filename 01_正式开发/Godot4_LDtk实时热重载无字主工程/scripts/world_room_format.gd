@@ -63,7 +63,7 @@ static func room_settings(items: Variant) -> Dictionary:
 static func valid_visual_theme(f: Dictionary) -> bool:
 	var tier: Variant = f.get("aero_tier", 1)
 	var theme: Variant = f.get("visual_theme", "")
-	return theme is String and theme in ["", "frutiger_aero"] and integer(tier) and tier >= 1 and tier <= 3
+	return theme is String and theme in ["", "frutiger_aero", "pearl_inlay"] and integer(tier) and tier >= 1 and tier <= 3
 
 static func valid_room_booleans(f: Dictionary) -> bool:
 	for key in OPTIONAL_ROOM_BOOLEANS:

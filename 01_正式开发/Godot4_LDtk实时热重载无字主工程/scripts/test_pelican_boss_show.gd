@@ -25,6 +25,7 @@ func ticks(n: int) -> void:
 func run() -> void:
 	var base_orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	game = MAIN.instantiate()
+	game.save_enabled = false
 	root.add_child(game)
 	await ticks(3)
 	hero = game.player
@@ -102,16 +103,18 @@ func run() -> void:
 			boss.launch_fish(fk)
 			boss.eat_fish(fk)
 		boss._hitstop_t = 0.0
-		boss.state_t = 2.5
-		await ticks(4)
-		check(boss.state == "satisfied" and boss.badge_active and rig._lid.visible, "喂满 3 鱼后须吐出金徽章并闭眼缩颈安睡 state=%s fed=%d badge=%s lid=%s" % [boss.state, boss.fed_count, str(boss.badge_active), str(rig._lid.visible)])
+		await ticks(156)
+		check(boss.state == "satisfied" and boss.badge_active and boss._badge_spat and boss._badge_arc_t == 0.0 and rig._lid.visible, "喂满 3 鱼后须吐出金徽章并闭眼缩颈安睡 state=%s fed=%d badge=%s lid=%s" % [boss.state, boss.fed_count, str(boss.badge_active), str(rig._lid.visible)])
 		hero._respawn_at(boss.badge_pos + Vector2.DOWN * 6.0)
 		await ticks(4)
 		check(hero.health_limit == hp_before + 2, "拾取鹈鹕金徽章须永久 +1 最大整心(+2 半心)")
 
 	game.free()
 	root.get_node("AudioManager").stop_all()
+	var drain_until := Time.get_ticks_msec() + 350
 	await create_timer(0.20, true, false, true).timeout
+	while Time.get_ticks_msec() < drain_until:
+		await process_frame
 	var leaked := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) - base_orphans
 	check(leaked <= 0, "退出时存在孤儿节点泄露: %d" % int(leaked))
 	if failures.is_empty():

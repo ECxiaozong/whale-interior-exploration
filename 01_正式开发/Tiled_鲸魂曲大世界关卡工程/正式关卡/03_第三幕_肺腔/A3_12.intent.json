@@ -13,11 +13,11 @@
     "down → A3_13 (from_A3_12)"
   ],
   "forbidden_routes": [
-    "不取风核穿过上出口"
+    "不取风核穿过下方出口"
   ],
   "checks": [],
   "playtests": [
     "test_act3_mid_puzzles.gd"
   ],
-  "revision": "e44765f194056259b4f717604d6873c2b54e6a670f3a16113adbb8c1948e8e04"
+  "revision": "de0fb6d6c9777c5f468e214c140e620147d1639dd928e7dc3e57405f9e5da0c4"
 }

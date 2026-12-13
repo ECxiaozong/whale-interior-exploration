@@ -1,7 +1,7 @@
 {
   "room": "A3_09",
   "theme": "低顶酸液横渡",
-  "purpose": "用虾炮反冲横渡酸面，进入喷泉。",
+  "purpose": "膨胀后穿过低顶酸廊，向右进入喷泉。",
   "required_abilities": [
     "shrimp",
     "puffer"
@@ -21,19 +21,19 @@
   "checks": [
     {
       "spawn": "from_A3_08",
-      "target": 5,
+      "target": 17,
       "ability": "base",
       "expect": "blocked"
     },
     {
       "spawn": "from_A3_08",
-      "target": 5,
+      "target": 17,
       "ability": "shrimp",
       "expect": "blocked"
     },
     {
       "spawn": "from_A3_08",
-      "target": 5,
+      "target": 17,
       "ability": "shrimp,puffer",
       "expect": "reachable"
     }
@@ -41,5 +41,5 @@
   "playtests": [
     "test_act3_early_flow.gd"
   ],
-  "revision": "fe6d1fc4f80924391fec3062720c4c4319c558f2dd238d7935caa1c8704b4320"
+  "revision": "ce0978f5f0440b0f8b3be6c1c169dc9a369bcd49783ecd9279d48c3688a4991b"
 }

@@ -26,6 +26,8 @@ var body_tex: Texture2D
 var neck_base_local := Vector2(34, -40)  # 颈根相对身体水线中心
 var body_origin := Vector2(-64, -54)     # 身体贴图左上角相对水线中心
 
+var _nest_back: Sprite2D
+var _nest_front: Sprite2D
 var _body: Sprite2D
 var _neck: Node2D
 var _head: Node2D
@@ -44,7 +46,10 @@ func setup(tex: Texture2D, tint: Color) -> void:
 	body_tex = tex
 	clip_children = CanvasItem.CLIP_CHILDREN_ONLY
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var nest_origin := Vector2(body_origin.x - 6, -36)
+	_nest_back = _spr(self, Art.nest_tex(false), nest_origin)
 	_body = _spr(self, body_tex, body_origin)
+	_nest_front = _spr(self, Art.nest_tex(true), nest_origin)
 	_neck = NeckDraw.new()
 	_neck.rig = self
 	add_child(_neck)
@@ -76,6 +81,8 @@ func neck_base() -> Vector2:
 
 func apply() -> void:
 	var b := (anchor + body_shift).round()
+	_nest_back.position = anchor
+	_nest_front.position = anchor
 	_body.position = b
 	_body.rotation = body_rot
 	_body.scale = body_scale
@@ -126,15 +133,19 @@ func _bez(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, t: float) -> Vecto
 	var u := 1.0 - t
 	return u * u * u * p0 + 3.0 * u * u * t * p1 + 3.0 * u * t * t * p2 + t * t * t * p3
 
-## 颈部曲线控制点：伸得越直 S 弯越小（静止时 S 形盘颈，出击时几乎拉直成鱼叉）
+## 颈根先昂起，颅底顺喙角探出。远扑仍保留一道拱弯，回收时重新叠成 S 形。
 func neck_points() -> Array:
 	var p0 := neck_base()
 	var p3 := head_joint.round() + Vector2(-6, 3).rotated(head_rot)
 	var d := p3 - p0
 	var span := d.length()
 	var perp := Vector2(-d.y, d.x).normalized()
-	var k := clampf(1.0 - (span - 52.0) / 110.0, 0.0, 1.0) * span * 0.34
-	return [p0, p0 + d * 0.33 - perp * k, p0 + d * 0.70 + perp * k * 0.85, p3]
+	var reach := smoothstep(40.0, 135.0, span)
+	var bend := perp * minf(span * 0.52, 30.0)
+	var fold := p0 + d * 0.33 - bend
+	var arch := p0 + Vector2(d.x * 0.24, minf(d.y * 0.85, 0.0) - 42.0)
+	var nape := p3 - Vector2.RIGHT.rotated(head_rot + 0.12) * span * 0.24
+	return [p0, fold.lerp(arch, reach), (p3 - d * 0.28 + bend * 0.77).lerp(nape, reach), p3]
 
 func draw_neck(ci: CanvasItem) -> void:
 	var pts := neck_points()
@@ -148,7 +159,7 @@ func draw_neck(ci: CanvasItem) -> void:
 	var samples: Array = []
 	for i in n + 1:
 		var t := float(i) / float(n)
-		var r := lerpf(13.0, 9.0, t)
+		var r := 8.0 + 7.0 * pow(1.0 - t, 2.4) + smoothstep(0.74, 1.0, t)
 		if neck_bulge >= 0.0:
 			r += 5.0 * exp(-pow((t - neck_bulge) / 0.12, 2.0))
 		samples.append([_bez(pts[0], pts[1], pts[2], pts[3], t).round(), int(round(r)), t])
@@ -161,6 +172,16 @@ func draw_neck(ci: CanvasItem) -> void:
 	for s in samples:
 		var ri: int = s[1]
 		ci.draw_texture(_disc(ri, false), s[0] - Vector2(ri, ri))
+	# 羽片沿颈部切线生长，伸展时增加能看见的层数。
+	for i in range(3, n-2, 4):
+		var tangent: Vector2 = (samples[i+1][0] - samples[i-1][0]).normalized()
+		var normal := Vector2(tangent.y, -tangent.x)
+		var center: Vector2 = samples[i][0]
+		for k in 3:
+			var root := center + normal * ((0.58 - 0.47*k) * float(samples[i][1]))
+			var tip := root - tangent * (3 + (i+k)%3) - normal * 1.6
+			ci.draw_line(root.round(), tip.round(), Color(0.15,0.30,0.39,0.40), 1.0)
+			ci.draw_line((root+normal).round(), (tip+normal).round(), Color(0.94,1.0,1.0,0.47), 1.0)
 	# 出击残影：旧颅底位置上的半透明头骨
 	var a := 0.34
 	for p in smear:

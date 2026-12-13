@@ -401,7 +401,7 @@ func flip() -> bool:
 		player._grip = null
 		player._carry_box = null
 	apply_side(sign_y)
-	player.sound("plate_press")
+	player.sound("mirror_turn")
 	return true
 
 func hit_axis(previous_y: float) -> bool:

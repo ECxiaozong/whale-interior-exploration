@@ -167,6 +167,8 @@ func _bind_parts() -> void:
 		used.fill(true)
 		_enter(State.DEFEATED)
 	rite = Ritual.mount(self, flags)
+	if rite == null and state != State.DEFEATED:
+		get_node("/root/AudioManager").start_encounter(self, "09_jelly")
 	queue_redraw()
 
 func _switch_at_feet() -> int:
@@ -179,6 +181,15 @@ func _switch_at_feet() -> int:
 	return -1
 
 func _enter(next: State) -> void:
+	match next:
+		State.WARNING: hero.sound("jelly_charge")
+		State.DISCHARGE: hero.sound("jelly_arc")
+		State.WEAK: hero.sound("jelly_weak")
+		State.HIT: hero.sound("jelly_fracture")
+		State.DEFEATED:
+			if state == State.HIT:
+				hero.sound("boss_release")
+			get_node("/root/AudioManager").end_encounter(self)
 	state = next
 	elapsed = 0.0
 	if state == State.DISCHARGE:
@@ -210,7 +221,10 @@ func _wind_hit(delta: float) -> void:
 
 # 烛火齐亮后，独眼浮雕过渡为伞盖。完全显形之前不计追击和放电时间。
 func _awaken(delta: float) -> void:
+	var prev_rise := rite.rise
 	rite.step(delta, to_local(hero.body_rect().get_center()))
+	if prev_rise == 0.0 and rite.rise > 0.0:
+		hero.sound("jelly_rise")
 	vault.material.set_shader_parameter("phase", rite.t)
 	vault.material.set_shader_parameter("focus", rite.eye - origin)
 	vault.material.set_shader_parameter("flare", 0.35 + rite.rise * 1.6)
@@ -224,6 +238,7 @@ func _awaken(delta: float) -> void:
 		bell.scale = Vector2.ONE * (1.0 + 1.25 * (1.0 - emerge) + 0.24 * sin(emerge * PI))
 		bell.modulate.a = smoothstep(0.27, 0.48, rite.rise)
 	if rite.rise >= 1.0:
+		get_node("/root/AudioManager").start_encounter(self, "09_jelly")
 		rite.queue_free()
 		rite = null
 		bell.scale = Vector2.ONE

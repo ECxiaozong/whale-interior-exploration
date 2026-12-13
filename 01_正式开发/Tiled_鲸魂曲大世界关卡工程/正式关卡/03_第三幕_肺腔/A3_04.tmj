@@ -80,7 +80,7 @@
                  "y":256
                 }, 
                 {
-                 "height":16,
+                 "height":24,
                  "id":3,
                  "name":"\u8c1c\u9898\u95e8",
                  "opacity":1,
@@ -100,10 +100,10 @@
                  "visible":true,
                  "width":48,
                  "x":32,
-                 "y":272
+                 "y":288
                 }, 
                 {
-                 "height":16,
+                 "height":21,
                  "id":4,
                  "name":"\u796d\u575b 1",
                  "opacity":1,
@@ -127,11 +127,11 @@
                  "type":"PurpleCandle",
                  "visible":true,
                  "width":16,
-                 "x":76.6666666666667,
-                 "y":190
+                 "x":72,
+                 "y":240
                 }, 
                 {
-                 "height":16,
+                 "height":21,
                  "id":5,
                  "name":"\u796d\u575b 2",
                  "opacity":1,
@@ -156,10 +156,10 @@
                  "visible":true,
                  "width":16,
                  "x":168,
-                 "y":128
+                 "y":144
                 }, 
                 {
-                 "height":16,
+                 "height":21,
                  "id":6,
                  "name":"\u796d\u575b 3",
                  "opacity":1,
@@ -184,10 +184,10 @@
                  "visible":true,
                  "width":16,
                  "x":264,
-                 "y":176
+                 "y":192
                 }, 
                 {
-                 "height":16,
+                 "height":21,
                  "id":7,
                  "name":"\u796d\u575b 4",
                  "opacity":1,
@@ -212,10 +212,10 @@
                  "visible":true,
                  "width":16,
                  "x":360,
-                 "y":224
+                 "y":240
                 }, 
                 {
-                 "height":16,
+                 "height":21,
                  "id":8,
                  "name":"\u796d\u575b 5",
                  "opacity":1,
@@ -240,7 +240,7 @@
                  "visible":true,
                  "width":16,
                  "x":440,
-                 "y":80
+                 "y":96
                 }, 
                 {
                  "height":16,

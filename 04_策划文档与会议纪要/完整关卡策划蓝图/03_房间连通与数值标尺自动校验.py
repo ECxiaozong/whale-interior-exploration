@@ -295,7 +295,7 @@ def verify_records(db):
     check([r["id"] for r in rooms]==[rid(n) for n in range(1,31)],"房号重复、缺失或次序不符")
     manifest=read(AUDIO/"audio_manifest.json")["assets"]
     assets={a["path"]:a for a in manifest}
-    check(len(assets)==len(manifest)==38,"音频清单不符")
+    check(len(assets)==len(manifest)==61,"音频清单不符")
     all_ids={r["id"] for r in rooms}
     keys={f"K{i}" for i in range(1,18)}
     check(set(db["knowledge"])==keys,"K 字典不全")
@@ -484,7 +484,7 @@ def main():
     print("PASS 归途 27/27 种分流配置与复活路径，所有可达状态均有通往结局的路径")
     print("PASS K1–K17 首教、进阶、高潮各 17/17")
     print(f"PASS 60Hz {segments} 段逐项几何/动作检查，含风区独立验算")
-    print(f"PASS {assets}/38 个不同音频 ID 实际绑定，类型、路径与触发点齐全")
+    print(f"PASS {assets}/61 个不同音频 ID 实际绑定，类型、路径与触发点齐全")
 
 if __name__=="__main__":
     try:
