@@ -25,17 +25,16 @@ const C_BEAK_HOOK := Color("#d94e28")# 喙尖橘红弯钩（现实白鹈鹕甲�
 static var _cache := {}
 
 static func _bake_rows(rows: Array, pal: Dictionary) -> ImageTexture:
-	var h := rows.size()
-	var w := String(rows[0]).length()
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for y in h:
-		var r: String = rows[y]
-		for x in mini(w, r.length()):
-			var ch := r[x]
-			if pal.has(ch):
-				img.set_pixel(x, y, pal[ch])
+	var img := Image.create(String(rows[0]).length(), rows.size(), false, Image.FORMAT_RGBA8)
+	_paint_rows(img, Vector2i.ZERO, rows, pal)
 	return ImageTexture.create_from_image(img)
+
+static func _paint_rows(img: Image, origin: Vector2i, rows: Array, pal: Dictionary) -> void:
+	for y in rows.size():
+		var r: String = rows[y]
+		for x in mini(img.get_width() - origin.x, r.length()):
+			if pal.has(r[x]):
+				img.set_pixelv(origin + Vector2i(x, y), pal[r[x]])
 
 static func _outline_alpha(img: Image, out_col: Color) -> void:
 	var w := img.get_width()
@@ -239,6 +238,14 @@ static func upper_head_tex() -> ImageTexture:
 				col = C_LORES if y > 11 else C_LIT
 			img.set_pixel(x, y, col)
 
+	# 从眼眶向后散开的枕羽，暗面与羽颈同色。
+	for plume in 5:
+		for j in 10:
+			var pos := Vector2i(13-j, 7+plume*3+roundi(sin(j*0.35)*1.5)-j/3)
+			img.set_pixelv(pos, C_RIM if plume<3 else C_LIT)
+			img.set_pixelv(pos+Vector2i.DOWN, C_LIT if plume<3 else C_MID)
+	for j in 9:
+		img.set_pixel(17+j, 10-absi(j-5)/3, C_BEAK_L)
 	# 2. 64px 超长水平骨质上喙 + 末端鹰钩状甲钉 (x=26..92)
 	for x in range(26, 93):
 		var bt := float(x - 26) / 66.0
@@ -422,13 +429,13 @@ static func fish_tex(frame := 0) -> ImageTexture:
 	var pal := {
 		".": Color(0, 0, 0, 0),
 		"o": Color("#06101c"),
-		"T": Color("#2c5168"), # 尾鳍半透青灰
-		"d": Color("#19374d"), # 深海青蓝鱼背
-		"m": Color("#3e6f8c"), # 中调青鳞
+		"T": Color("#6edbec"), # 尾鳍半透青灰
+		"d": Color("#285c89"), # 深海青蓝鱼背
+		"m": Color("#409bb8"), # 中调青鳞
 		"g": Color("#132838"), # 鳃裂弧线
-		"s": Color("#75a6bf"), # 下腹暗银
-		"S": Color("#adcfe0"), # 银腹受光
-		"H": Color("#7ecbe6"), # 侧线幽蓝微光
+		"s": Color("#528097"), # 下腹暗银
+		"S": Color("#afdeec"), # 银腹受光
+		"H": Color("#70e8fa"), # 侧线幽蓝微光
 		"W": Color("#dff7ff"), # 鳞脊高光
 		"E": Color("#05080f"), # 写实黑鱼眼
 	}
@@ -475,10 +482,10 @@ static func urchin_tex(primed := false, frame := 0) -> ImageTexture:
 	var pal := {
 		".": Color(0, 0, 0, 0),
 		"o": Color("#080d18") if not primed else Color("#4a1208"),
-		"d": Color("#1d243b") if not primed else Color("#cc3818"),
-		"m": Color("#384369") if not primed else Color("#ff7830"),
-		"s": Color("#6678a3") if not primed else Color("#ffb848"),
-		"S": Color("#b8cbe6") if not primed else Color("#fff4b0"),
+		"d": Color("#562d53") if not primed else Color("#cc3818"),
+		"m": Color("#934260") if not primed else Color("#ff7830"),
+		"s": Color("#d76a71") if not primed else Color("#ffb848"),
+		"S": Color("#ffb192") if not primed else Color("#fff4b0"),
 	}
 	_cache[key] = _bake_rows(rows, pal)
 	return _cache[key]
@@ -521,26 +528,6 @@ static func splash_drop_tex(big := false) -> ImageTexture:
 	_cache[key] = _bake_rows(rows, pal)
 	return _cache[key]
 
-static func fish_rune_tex(lit := false) -> ImageTexture:
-	var rows := [
-		"....oooooo......",
-		"...occccc0..oo..",
-		".ooccHHHccooco..",
-		"occcWWWWWcoooo..",
-		".ooccccccccooo..",
-		"...oocccc0..oo..",
-		"....oooooo......",
-	]
-	var pal := {
-		".": Color(0, 0, 0, 0),
-		"o": Color("#09111c"),
-		"0": Color("#1b2b38") if not lit else Color("#3bb2d0"),
-		"c": Color("#263d4f") if not lit else Color("#66ecff"),
-		"H": Color("#3b5d75") if not lit else Color("#c9feff"),
-		"W": Color("#4b738f") if not lit else Color("#fff6b2"),
-	}
-	return _bake_rows(rows, pal)
-
 static func badge_tex() -> ImageTexture:
 	var rows := [
 		"....oooooo....",
@@ -562,3 +549,111 @@ static func badge_tex() -> ImageTexture:
 		"W": Color("#f2fbff"), "B": Color("#f08c2e"),
 	}
 	return _bake_rows(rows, pal)
+
+# 巢底落在石台上，后沿托住尾羽，前沿遮住一小段腹羽。只在首次加载时铺枝。
+static func nest_tex(front: bool) -> ImageTexture:
+	var key := "nest_front" if front else "nest_back"
+	if _cache.has(key):
+		return _cache[key]
+	var img := Image.create(124, 36, false, Image.FORMAT_RGBA8)
+	var bark := [Color("#251e29"), Color("#4f3434"), Color("#724632"), Color("#90603e"), Color("#be8954")]
+	for x in range(10, 111):
+		var curve := pow(absf(x-62.0)/58.0, 3.0)
+		var top := 26 - roundi(8*curve) if front else 19 - roundi(9*curve)
+		var bottom := 35 - roundi(14*curve)
+		img.fill_rect(Rect2i(x, top, 1, bottom-top), bark[0])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 651 if front else 652
+	for layer in range(4, -1, -1):
+		for i in 10:
+			var x0 := i*12 + rng.randi_range(-6, 3)
+			var span := rng.randi_range(17, 32)
+			var tilt := rng.randi_range(-3, 3)
+			var base := (25 if front else 17) + layer*2 + rng.randi_range(-1, 1)
+			var trim := rng.randi_range(0, 7) + layer*2
+			var tone := rng.randi_range(2, 3)
+			for j in span:
+				var x := x0 + j
+				if x < trim or x > 122-trim:
+					continue
+				var arc := pow(absf(x-62.0)/61.0, 3.0)
+				var y := base + roundi(tilt*(2.0*j/span-1.0) - 10*arc)
+				if y > 32 or y < 1 or (x > 108 and y > 25):
+					continue
+				img.set_pixel(x, y+2, bark[0])
+				img.set_pixel(x, y+1, bark[1])
+				img.set_pixel(x, y, bark[tone] if j%9 else bark[1])
+				if j < 6 and layer < 2:
+					img.set_pixel(x, y-1, bark[4])
+	if front:
+		# 碎草横穿枝层，枝尖露出巢沿。
+		for i in 17:
+			var x0 := rng.randi_range(7, 103)
+			var y0 := 29 - roundi(11 * pow(absf(x0-62.0)/60.0, 3.0))
+			var rise := rng.randf_range(0.22, 0.57)
+			var side := 1 if i % 2 else -1
+			for j in rng.randi_range(10, 19):
+				var x := x0 + side*j
+				if x < 1 or x >= 123:
+					break
+				var y := y0 - roundi(j * rise)
+				img.set_pixel(x, y+1, bark[0])
+				img.set_pixel(x, y, bark[3] if i%3 else bark[2])
+		# 外伸的两根分叉枯枝打破巢沿的圆弧，枝梢指向池面。
+		var twig := {"a": bark[1], "b": bark[2], "c": bark[3], "d": bark[4]}
+		_paint_rows(img, Vector2i(94, 6), [
+			".................c............",
+			".................bc...........",
+			"..................bc........cd",
+			"..................abc.....cca.",
+			"...................bc..cccb...",
+			"...................dcccbba....",
+			"................cccbba........",
+			"......c......dccbbaa..........",
+			".......cb..cccbaa.............",
+			"........cccbaa.........ccccc..",
+			".......ccbbaa......dcccbb.....",
+			".....ccbbba.....cccbbba.......",
+			"...cccbba....cccbbaa..........",
+			".cccbbaa.ccccbbba.............",
+			"cbbbaa.ccbbbaa................",
+		], twig)
+		_paint_rows(img, Vector2i(0, 2), [
+			".....c..........",
+			".....bc.........",
+			"......b.........",
+			"c.....bc........",
+			".cc....b........",
+			"..bcc..bc.......",
+			"....bc.bc.......",
+			".....bccb.......",
+			"......bccb......",
+			".......abc......",
+			".cc......bc.....",
+			"...ccc...abc....",
+			"......cc..abc...",
+			"........cc.bb...",
+			"..........ccc...",
+			"...........bcc..",
+			".............cc.",
+		], twig)
+		# 一根掉落的飞羽斜插在巢口，羽轴收进枝间。
+		for i in 24:
+			var y := 7 + roundi(i*0.92)
+			var w := mini(5, mini(i, 21-i))
+			for k in range(-w, w+1):
+				if absi(k) >= 3 and (i+k/2)%5 == 0:
+					continue
+				img.set_pixel(9+i+k, y, C_MID if k < 0 else C_LIT)
+			img.set_pixel(9+i, y, C_RIM)
+		_paint_rows(img, Vector2i(67, 25), [
+			"..................bbb..",
+			"b.....b..b..b....bbbbb.",
+			"bb...b..b..b..b.bb.bbbb",
+			".bbbbbbbbbbbbbbbbbbbbbb",
+			"bb...b..b..b..b..bbbb..",
+			"b.....b..b..b.....bbbbb",
+		], {"b": Color("#a49d8e")})
+	_outline_alpha(img, C_OUT)
+	_cache[key] = ImageTexture.create_from_image(img)
+	return _cache[key]

@@ -110,10 +110,14 @@ func _test_pelican_boss_and_a2_01_gate() -> void:
 		boss.launch_fish(fish)
 		boss.eat_fish(fish)
 		await ticks(1)
-	check(boss.state == "satisfied" and boss.badge_active, "喂饱 3 条鱼后鹈鹕退回管道并掉落徽章")
+	check(boss.state == "satisfied" and boss.badge_active, "喂饱 3 条鱼后鹈鹕进入饱食状态")
 	boss._hitstop_t = 0.0
-	hero._respawn_at(boss.badge_pos + Vector2.DOWN * 6.0)
-	await ticks(4)
+	hero._respawn_at(boss.badge_pos + Vector2.DOWN * 10.0)
+	await ticks(50)
+	check(not boss._badge_spat and not boss.badge_taken and not game.saved_unlocked_channels.has("badge:pelican"), "守在落点也不能提前领徽章")
+	await ticks(32)
+	check(boss._badge_spat and boss._badge_arc_t > 0.0 and not boss.badge_taken, "飞行中不拾取")
+	await ticks(36)
 	check(game.saved_unlocked_channels.has("badge:pelican") and game.hud.has_pelican_badge, "拾取鹈鹕徽章应写入存档并亮起 HUD 图标")
 	# 带徽章回到 A2_01 接近西侧石柱门自动解锁 + 触发滑动关动画
 	game.enter("A2_01")
