@@ -876,25 +876,6 @@
                  "y":144
                 }, 
                 {
-                 "gid":605,
-                 "height":21,
-                 "id":35,
-                 "name":"\u5de6\u9f9b\u00b7\u6cb3\u9a6c\u8dc3\u5c04\u6a58",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"orange_id",
-                         "type":"string",
-                         "value":"lung_a3_05_cachex"
-                        }],
-                 "rotation":0,
-                 "type":"Orange",
-                 "visible":true,
-                 "width":16,
-                 "x":562.25,
-                 "y":27
-                }, 
-                {
                  "gid":606,
                  "height":21,
                  "id":36,
