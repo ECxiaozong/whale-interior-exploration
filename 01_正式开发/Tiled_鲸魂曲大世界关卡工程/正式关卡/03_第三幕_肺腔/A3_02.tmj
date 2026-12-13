@@ -995,7 +995,7 @@
                  "width":16,
                  "x":984,
                  "y":224
-                }],
+                }, {"id": 41, "name": "\u901a\u5f80 A3_01", "type": "ExitDoor", "x": 32, "y": 0, "width": 48, "height": 16, "rotation": 0, "visible": true, "properties": [{"name": "direction", "type": "string", "value": "up"}, {"name": "target_room", "type": "string", "value": "A3_01"}, {"name": "target_spawn", "type": "string", "value": "from_A3_02"}]}],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
