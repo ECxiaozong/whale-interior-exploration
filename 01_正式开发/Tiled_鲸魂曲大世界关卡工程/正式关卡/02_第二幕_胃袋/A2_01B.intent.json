@@ -1,23 +1,31 @@
 {
   "room": "A2_01B",
   "theme": "滴酸肋梯",
-  "purpose": "从岔口踏酸筏取钥匙。误入下层的玩家能靠普通跳折返。",
+  "purpose": "空手过酸筏取钥匙。取得虾炮后回访，从钥匙台向左反冲进藏橘暗龛。",
   "required_abilities": [],
   "design_constraints": [
-    "两侧入口都能空手取钥匙",
-    "坑底保留两格一阶的折梯"
+    "空手失足后可沿坑底折梯向右回钥匙台",
+    "左上岩檐比坑底最高一级高四格，与钥匙台横隔七格"
   ],
   "expected_route": [
-    "从东侧连续跳过三段酸筏，或从西侧坑底折返钥匙台",
-    "向下绕回锁门，返回 A2_01"
+    "从东侧跳过三段酸筏取钥匙，向下绕回锁门返回 A2_01",
+    "回访时从钥匙台向左跳，空中向右开虾炮，反冲进入 A2_02，原路可回"
   ],
   "forbidden_routes": [
     "无钥匙从下层穿门",
-    "跌落后必须重置房间"
+    "跌落后必须重置房间",
+    "空手从坑底或钥匙台跳上左侧暗龛"
   ],
-  "checks": [],
+  "checks": [
+    {
+      "spawn": "from_citrus_niche",
+      "ability": "base",
+      "target": 32,
+      "expect": "reachable"
+    }
+  ],
   "playtests": [
     "test_stomach_return_paths.gd"
   ],
-  "revision": "2b0a54aff77bef1470c0293b383e44242d17d90f6fd55254c47ed714102aaaf5"
+  "revision": "61340ec7d3a1a6a2c3bda805e3fc8dba10fa52e1aa1a000234f0c4635d2fed4a"
 }

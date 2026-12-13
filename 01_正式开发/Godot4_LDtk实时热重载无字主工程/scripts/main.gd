@@ -30,6 +30,7 @@ var player
 var checkpoint_room := ""
 var checkpoint_spawn := Vector2.ZERO
 const SPECIAL_ORANGES_PER_HEART := 4
+const MEMBRANE_TUTORIAL := "tutorial:membrane"
 var saved_collected := {}
 var temp_collected := {}
 var saved_special_oranges := {}
@@ -131,6 +132,7 @@ func _ready() -> void:
 	player.altar_touched.connect(_altar)
 	player.orange_taken.connect(_orange)
 	player.special_orange_taken.connect(_special_orange)
+	player.membrane_learned.connect(_on_membrane_learned)
 	player.died.connect(_request_respawn)
 	player.room_reset_requested.connect(_reset_requested)
 	hud.player = player
@@ -757,6 +759,8 @@ func _reset_progress() -> void:
 	saved_special_oranges.clear()
 	temp_unlocked_channels.clear()
 	saved_unlocked_channels.clear()
+	player.learned_membrane = false
+	player.membrane_hint_cooldown = 0.0
 	for ability in Room.SPIRITS:
 		player.set(ability + "_unlocked", false)
 	player.set_health_limit(player.BASE_HEALTH_LIMIT, true)
@@ -798,6 +802,7 @@ func _restore_checkpoint(state: Dictionary) -> void:
 		saved_special_oranges[str(id)] = true
 	for id in state.saved_unlocked_channels:
 		saved_unlocked_channels[id] = true
+	player.learned_membrane = saved_unlocked_channels.has(MEMBRANE_TUTORIAL)
 	for id in state.get("broken_rocks", {}):
 		var cells := {}
 		for cell in state.broken_rocks[id]:
@@ -851,6 +856,10 @@ func _remember_channel(channel: String) -> void:
 		saved_unlocked_channels[key] = true
 	elif not saved_unlocked_channels.has(key):
 		temp_unlocked_channels[key] = true
+
+func _on_membrane_learned() -> void:
+	saved_unlocked_channels[MEMBRANE_TUTORIAL] = true
+	_commit_reward("saved_unlocked_channels", MEMBRANE_TUTORIAL)
 
 func _on_badge_collected(badge_id: String) -> void:
 	var key := "badge:" + badge_id

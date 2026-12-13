@@ -6,6 +6,7 @@ signal special_orange_taken(area: Area2D)
 signal altar_touched(area: Area2D)
 signal shot_impact(target: Object, contact: Vector2)
 signal slipped
+signal membrane_learned
 signal died
 signal respawned_at_altar
 const FX := preload("res://scripts/pixel_fx.gd")
@@ -132,6 +133,7 @@ var _buffered_aim := Vector2.ZERO
 var _peak_fall_vy := 0.0
 var _prev_walk_x := 0
 var learned_membrane := false
+var membrane_hint_cooldown := 0.0
 var _drop_through_left := 0.0
 var _drop_platforms: Array[PhysicsBody2D] = []
 var _nearby_orange: Area2D
@@ -325,6 +327,7 @@ func _physics_process(dt: float) -> void:
 	_release_left = maxf(0.0, _release_left - dt)
 	_invulnerable = maxf(0.0, _invulnerable - dt)
 	_air_hang_left = maxf(0.0, _air_hang_left - dt)
+	membrane_hint_cooldown = maxf(0.0, membrane_hint_cooldown - dt)
 	if _drop_through_left > 0.0:
 		_drop_through_left = maxf(0.0, _drop_through_left - dt)
 		if _drop_through_left <= 0.0:
@@ -1539,10 +1542,12 @@ func _try_start_drop_through() -> bool:
 		add_collision_exception_with(body)
 		_drop_platforms.append(body)
 		if body.has_node("PlatformFX"):
-			learned_membrane = true
 			body.get_node("PlatformFX").dropped()
 	_drop_through_left = 0.16
 	global_position += -up_direction * 1.5
+	if not learned_membrane:
+		learned_membrane = true
+		membrane_learned.emit()
 	return true
 
 func _try_head_corner_correction(x_dir: int, pre_vy: float) -> bool:

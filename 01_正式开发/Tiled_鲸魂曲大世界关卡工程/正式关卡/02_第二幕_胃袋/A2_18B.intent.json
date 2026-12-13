@@ -1,0 +1,24 @@
+{
+  "room": "A2_18B",
+  "theme": "跨房落箱",
+  "purpose": "解开双箱配重后，可借上游推落的骨箱反冲取十二号奇异橘子。",
+  "required_abilities": [],
+  "design_constraints": [
+    "借力箱只读取 A2_11:a2_11_crate_drop，与配重箱独立",
+    "十二号奇异橘子留在五格刺坑左侧，原暗室留普通橘子"
+  ],
+  "expected_route": [
+    "在 A2_11 将骨箱推下井后跟着下井",
+    "用两只配重箱抬起沉锚，从右侧下到底层",
+    "站在落箱左侧向右开虾炮，反冲越刺取果，借左墙反冲返回"
+  ],
+  "forbidden_routes": [
+    "角色独自落井激活借力箱",
+    "无借力箱时在刺坑右缘贴地反冲取果"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act2_crate_chute.gd"
+  ],
+  "revision": "563664d3d403b79487cfde7787dbbf300e393845f14c57569ad9da8af43d1ad5"
+}

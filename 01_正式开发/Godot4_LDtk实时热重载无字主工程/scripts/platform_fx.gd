@@ -2,7 +2,9 @@ extends Node2D
 ## 局部原点在碰撞面中心。普通台保留原图集，在两端添短骨托。台体与骨托一起受房间光照。
 const C := [Color("061221"), Color("103143"), Color("185169"), Color("2487a0"),
 	Color("5bcac9"), Color("acf6e3"), Color("fffcd9")]
-const HINT_DELAY := 0.32
+const HINT_DELAY := 1.0
+const HINT_DURATION := 2.5
+const HINT_COOLDOWN := 30.0
 var hero
 var leaf := false
 var half := 0
@@ -14,6 +16,7 @@ var spring := 0.0
 var confirm := false
 var wrong_arrow := false
 var hint := false
+var offered := false
 var player_x := 0.0
 var prev_y := 0.0
 var last := false
@@ -44,12 +47,20 @@ func _physics_process(dt: float) -> void:
 	wrong_arrow = here and not down and Input.is_physical_key_pressed(KEY_DOWN)
 	if here and not last:
 		spring = 1.0
+		offered = hero.membrane_hint_cooldown > 0.0
 	spring = maxf(0, spring-dt*3.8)
 	if inside and prev_y >= 0 and feet.y < 0 and hero.velocity.y < 0:
 		opening = -1.0
 	elapsed = elapsed+dt if here and absf(hero.velocity.x) < 15 else 0.0
 	confirm = down
-	hint = elapsed > HINT_DELAY and not hero.learned_membrane
+	# 同一次站台只演示一轮，走动再停下或等到冷却结束都不重播。
+	if hero.learned_membrane or elapsed < HINT_DELAY or elapsed >= HINT_DELAY + HINT_DURATION:
+		hint = false
+	elif not offered:
+		offered = true
+		if hero.membrane_hint_cooldown <= 0.0:
+			hint = true
+			hero.membrane_hint_cooldown = HINT_COOLDOWN
 	weight = move_toward(weight, (1.0 if down else .5) if here else 0.0, dt*6.0)
 	opening = move_toward(opening, 0.0, dt*2.6)
 	prev_y = feet.y
@@ -134,7 +145,7 @@ func keycap(x: int, y: int, icon: Array, focus: bool, pressed: bool) -> void:
 
 
 func teach() -> void:
-	var tick := fposmod(elapsed-HINT_DELAY, 2.5)
+	var tick := elapsed - HINT_DELAY
 	var hold := confirm or (not wrong_arrow and tick > .40 and tick < 2.15)
 	var jump := not wrong_arrow and tick > 1.28 and tick < 1.93
 	var screen_x := get_global_transform_with_canvas().origin.x

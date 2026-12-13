@@ -5,7 +5,7 @@ func result_name() -> String:
 	return "STOMACH_RETURN_PATHS"
 
 func route_sections() -> Array[Callable]:
-	return [key_stair, acid_crossing, pulley_reward]
+	return [key_stair, acid_crossing, niche_dash, pulley_reward]
 
 func key_stair() -> void:
 	game.enter("A2_01B", "from_citrus_niche")
@@ -17,15 +17,20 @@ func key_stair() -> void:
 	if not check(game.current == "A2_01B" and game.room.by_kind.KeyDoor[0].collision_layer != 0
 			and not game.room.by_kind.KeyDoor[0].unlocked and hero.position.x < 9 * 16, "无钥匙不能从坑底离开"):
 		return
-	for step in [[6.0, 15], [4.5, 13], [7.4, 11], [7.9, 9], [10.5, 7]]:
-		await walk(step[0], 1, 40)
-		check(hero.is_on_floor() and absf(hero.position.y - 16 * step[1]) < 1, "空手从坑底登到第 %d 行" % step[1])
+	await walk(6.0, 1, 40)
+	await walk(4.5, 1, 40)
+	await walk(1.5, 1, 40, 54)
+	check(game.current == "A2_01B" and absf(hero.position.y - 11 * 16) < 1, "坑底最高一级不能普通跳上暗龛")
+	await walk(4.7, 0, 30)
+	await walk(8.5, 1, 40)
+	await walk(10.5, 1, 40)
+	check(game.room.by_kind.KeyChest[0].opened, "失足后仍能沿右侧折返取钥匙")
 	await walk(5.6, 0, 40)
 	await walk(8.2, 0, 40)
 	await walk(11.0, 0, 40)
 	check(game.current == "A2_01" and game.entry == "from_trial", "取钥匙后从底层回贲门")
 
-func acid_crossing() -> void:
+func reach_key() -> void:
 	game.enter("A2_01B", "from_fork")
 	await ticks(8)
 	await walk(27, 0, 40)
@@ -35,11 +40,36 @@ func acid_crossing() -> void:
 	await walk(15.6, 0, 2)
 	await walk(10.6, 1, 40)
 	check(not hero.shrimp_unlocked and absf(hero.position.y - 112) < 1, "普通跳越过酸池抵达钥匙台")
-	await walk(7, 0, 40)
+
+func acid_crossing() -> void:
+	await reach_key()
+	# ANTI_CHEESE: 走出钥匙台再利用宽限帧跳，仍够不到左上岩檐。
+	await walk(9.1, 0, 2)
+	Input.action_press(&"wr_left")
+	await ticks(11)
+	jump_input()
+	await ticks(62)
+	Input.action_release(&"wr_left")
+	check(game.current == "A2_01B" and hero.position.y > 10 * 16, "空手不能从钥匙台越过竖井")
 	await walk(5, 0, 40)
 	await walk(8.5, 0, 40)
 	await walk(11, 0, 40)
 	check(game.current == "A2_01" and game.entry == "from_trial" and hero.half_hearts == hero.health_limit, "从岔路无伤回贲门")
+
+func niche_dash() -> void:
+	await reach_key()
+	hero.shrimp_unlocked = true
+	await walk(9.1, 0, 2)
+	Input.action_press(&"wr_left")
+	jump_input()
+	await ticks(18)
+	fire_input(Vector2.RIGHT)
+	await ticks(54)
+	Input.action_release(&"wr_left")
+	check(game.current == "A2_02" and game.entry == "from_acid_steps", "向右开虾，反冲进左上藏橘暗龛")
+	await walk(32, 0, 36)
+	check(game.current == "A2_01B" and hero.is_on_floor() and absf(hero.position.y - 7 * 16) < 1, "暗龛可原路退回岩檐")
+	hero.shrimp_unlocked = false
 
 func pulley_reward() -> void:
 	game.enter("A2_10", "from_A2_09")
