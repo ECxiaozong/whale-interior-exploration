@@ -113,7 +113,7 @@ def scripts_for(rid, script=None):
     return matches
 
 
-def playtest(rid, script, godot, trace=None):
+def playtest(rid, script, godot, trace=None, *, all_rooms=False):
     if not script:
         from .room import Room
         from .intent import read
@@ -131,7 +131,7 @@ def playtest(rid, script, godot, trace=None):
     from . import TILED
     if trace is not None or storage.FORMAL.parent != TILED:
         from .replay import record
-        return record(binary, path, rid, trace)
+        return record(binary, path, rid, trace, all_rooms=all_rooms)
     log = run([binary, "--headless", "--audio-driver", "Dummy", "--path", ENGINE,
                "--script", "res://scripts/" + path.name], timeout=360)
     if "_PASS" not in log or re.search("SCRIPT ERROR|ERROR:|ObjectDB instances leaked|_FAIL", log):

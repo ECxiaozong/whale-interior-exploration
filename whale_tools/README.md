@@ -14,6 +14,7 @@
 | 没有专用测试时，能否从入口走到目标 | `./whale --sandbox draft room solve A3_05 --spawn from_A3_04 --ability shrimp,puffer --target 5` |
 | 地图和候选路线改了哪里 | `./whale --sandbox draft room diff A3_05 --out .whale/reports/diff` |
 | 哪些邻房、存档字段、实走脚本需要复核 | `./whale --sandbox draft room impact A3_05 --json` |
+| 两扇门进的是同一舱吗，果龛是折返还是捷径 | `./whale --sandbox draft world chambers --act 4` |
 
 ## 改完房间后复验
 
@@ -51,6 +52,7 @@
 ./whale entity list
 ./whale entity describe PressurePlate
 ./whale world graph --json
+./whale world chambers --act 4 --json
 ./whale world check --seams
 ```
 
