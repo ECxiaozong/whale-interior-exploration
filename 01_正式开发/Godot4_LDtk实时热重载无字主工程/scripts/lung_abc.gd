@@ -21,6 +21,17 @@ var coverage := {}
 var fan_speed := {}
 var beams := {}
 
+# B 区（A3_04）：古神凝视 / 黑雾掩护 / 海葵气流 / 安全走廊拉杆
+var b_eye := Vector2.ZERO
+var b_anemones: Array[Dictionary] = []
+var b_safe := Rect2()
+var b_lever := Vector2.ZERO
+var b_alert := 0.0
+var b_strike_cd := 0.0
+var b_gust_clock := 0.0
+var b_gust_on := true
+var b_gust_active := false
+
 func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 	room = owner_room
 	hero = player
@@ -47,6 +58,11 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 				var pixel_clock := PackedFloat32Array()
 				pixel_clock.resize(image.get_width()*image.get_height())
 				fog.append({"rect":Rect2(marker.position-size*.5,size), "image":image,"texture":ImageTexture.create_from_image(image),"age":pixel_clock,"paths":{}})
+			"god_eye": b_eye = marker.position
+			"fog_cover": b_anemones.append({"kind":"fog","rect":Rect2(marker.position-size*.5,size),"alpha":1.0})
+			"anemone": b_anemones.append({"kind":"anemone","pos":marker.position,"rect":Rect2(marker.position-size*.5,size)})
+			"safe_corridor": b_safe = Rect2(marker.position-size*.5,size)
+			"safety_lever": b_lever = marker.position
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 func _exit_tree() -> void:
@@ -54,6 +70,14 @@ func _exit_tree() -> void:
 		hero.set_physics_process(true)
 
 func handle_control(event: InputEvent) -> bool:
+	if zone == "B" and b_lever != Vector2.ZERO:
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+			if is_instance_valid(hero) and hero.position.distance_to(b_lever) <= 28.0:
+				b_gust_on = not b_gust_on
+				b_gust_clock = 0.0
+				hero.sound("plate_press")
+				return true
+		return false
 	if levers.is_empty() or not event is InputEventKey or not event.pressed or event.echo:
 		return not active.is_empty()
 	if event.physical_keycode == KEY_E:
@@ -111,7 +135,68 @@ func _physics_process(dt: float) -> void:
 		update_grid(dt)
 	elif zone == "A":
 		update_fog(dt)
+	elif zone == "B":
+		update_god(dt)
 	queue_redraw()
+
+func fog_alpha_at(p: Vector2) -> float:
+	var cover := 0.0
+	for item in b_anemones:
+		if item.kind == "fog" and item.rect.has_point(p):
+			cover = maxf(cover, float(item.alpha))
+	return cover
+
+func line_blocked(a: Vector2, b: Vector2) -> bool:
+	for wall: Rect2 in room.grid.solids:
+		var p0 := wall.position
+		var p1 := Vector2(wall.end.x, wall.position.y)
+		var p2 := wall.end
+		var p3 := Vector2(wall.position.x, wall.end.y)
+		if Geometry2D.segment_intersects_segment(a,b,p0,p1) != null or Geometry2D.segment_intersects_segment(a,b,p1,p2) != null or Geometry2D.segment_intersects_segment(a,b,p2,p3) != null or Geometry2D.segment_intersects_segment(a,b,p3,p0) != null:
+			return true
+	return false
+
+func god_can_see(p: Vector2) -> bool:
+	if b_eye == Vector2.ZERO:
+		return false
+	if b_safe.has_point(p):
+		return false
+	if fog_alpha_at(p) >= 0.55:
+		return false
+	return not line_blocked(b_eye, p)
+
+func update_god(dt: float) -> void:
+	# 海葵气流：每 11.4 秒吹散 6.4 秒，驱散范围内的黑雾掩护。
+	b_gust_clock += dt
+	b_gust_active = b_gust_on and fposmod(b_gust_clock, 11.4) < 6.4
+	for item in b_anemones:
+		if item.kind != "fog":
+			continue
+		var blown := false
+		if b_gust_active:
+			for src in b_anemones:
+				if src.kind == "anemone" and src.rect.intersects(item.rect):
+					blown = true
+					break
+		var target := 0.12 if blown else 1.0
+		item.alpha = move_toward(float(item.alpha), target, dt * (1.05 if blown else 0.55))
+	# 古神凝视：玩家在视野内且无掩护时蓄积警戒，满值触发一次预警+击退。
+	b_strike_cd = maxf(0.0, b_strike_cd - dt)
+	if not is_instance_valid(hero) or b_eye == Vector2.ZERO:
+		return
+	var center: Vector2 = hero.body_rect().get_center()
+	if god_can_see(center):
+		b_alert = minf(1.0, b_alert + dt / 1.5)
+	else:
+		b_alert = maxf(0.0, b_alert - dt / 1.2)
+	if b_alert >= 1.0 and b_strike_cd <= 0.0:
+		b_strike_cd = 3.0
+		b_alert = 0.0
+		var away: Vector2 = (center - b_eye).normalized()
+		if away == Vector2.ZERO:
+			away = Vector2.DOWN
+		hero.velocity = Vector2(away.x * 210.0, -150.0)
+		hero.sound("shrimp_break_rock", -3.0)
 
 func update_grid(dt: float) -> void:
 	coverage.clear()
@@ -242,9 +327,69 @@ func _draw() -> void:
 	for field in fog:
 		draw_texture_rect(field.texture,field.rect,false)
 	if zone == "B":
+		draw_b_zone()
 		for candle in room.by_kind.get("PurpleCandle",[]):
 			var id := int(candle.get_meta("fields").abc_index)
 			symbol(candle.position+Vector2(0,14),[2,1,0,2,1][id-1],Color.WHEAT)
+
+func draw_b_zone() -> void:
+	# 黑雾掩护：被海葵气流吹散时淡出。
+	for item in b_anemones:
+		if item.kind != "fog":
+			continue
+		var rect: Rect2 = item.rect
+		var alpha: float = item.alpha
+		draw_rect(rect,Color(0.098,0.086,0.133,0.93*alpha))
+		var cols := maxi(1,int(rect.size.x/4))
+		var rows := maxi(1,int(rect.size.y/4))
+		for gy in rows:
+			for gx in cols:
+				if (gx*7+gy*13)%11 == 0:
+					var q := rect.position+Vector2(gx*4,gy*4)
+					draw_rect(Rect2(q,Vector2(2,1)),Color(0.35,0.31,0.42,0.5*alpha))
+	# 海葵气流：吹散期向外喷出扇形气泡。
+	for src in b_anemones:
+		if src.kind != "anemone":
+			continue
+		var p: Vector2 = src.pos
+		draw_circle(p,7,Color("#b9e8dd"))
+		for i in range(4):
+			var spread := 10.0+i*7.0
+			draw_arc(p,spread,-1.1,1.1,12,Color("#9fe0d0",0.42),1)
+		if b_gust_active:
+			for i in range(14):
+				var t := fposmod(clock*46.0+i*23.0,74.0)
+				draw_rect(Rect2(p+Vector2(t*0.7-6.0,-4.0-t*0.28),Vector2(2,1)),Color("#d8fff2",0.55),true)
+	# 安全走廊：淡绿提示条，顶部实体墙完全挡住古神视线。
+	if b_safe != Rect2():
+		draw_rect(b_safe,Color("#4fae8e",0.10))
+		draw_rect(b_safe,Color("#7fd6b0",0.55),false,1)
+	# 中央拉杆：E 切换海葵总气流。
+	if b_lever != Vector2.ZERO:
+		var tint := Color("#9fe0d0") if b_gust_on else Color("#e0a0a0")
+		draw_rect(Rect2(b_lever-Vector2(2,-6),Vector2(4,12)),Color("#6b5a4a"))
+		draw_circle(b_lever+Vector2(0,-7 if b_gust_on else 7),3,tint)
+		if is_instance_valid(hero) and hero.position.distance_to(b_lever) <= 28.0:
+			KEYS.draw_keycap(self,b_lever+Vector2(-6,-30),"E",1.2,tint)
+	# 古神：顶部大眼，瞳孔追视玩家；警戒时睁眼泛红并出现视野扇形。
+	if b_eye != Vector2.ZERO:
+		var iris := Color("#c88f9c")
+		var glow := b_alert
+		var look := Vector2.ZERO
+		if is_instance_valid(hero):
+			look = (hero.body_rect().get_center()-b_eye).normalized().limit_length(4.0)
+		draw_line(b_eye+Vector2(-24,-16),b_eye+Vector2(-32,-26),iris,2)
+		draw_line(b_eye,b_eye+Vector2(0,-30),iris,2)
+		draw_line(b_eye+Vector2(24,-16),b_eye+Vector2(32,-26),iris,2)
+		draw_arc(b_eye,17,-PI,0,20,iris,2)
+		draw_arc(b_eye,17,0,PI,20,iris,2)
+		draw_circle(b_eye+look,6,Color("#3a1626"))
+		draw_circle(b_eye+look,2,Color("#ffd0d0").lerp(Color("#ff5a5a"),glow*0.8))
+		if glow > 0.05:
+			var beam := Color("#ff6a6a",0.16+0.34*glow)
+			if is_instance_valid(hero):
+				draw_line(b_eye,hero.body_rect().get_center(),beam,1)
+			draw_arc(b_eye,26,-PI*0.9,PI*0.9,20,Color("#ff8a8a",0.35*glow),1)
 
 
 

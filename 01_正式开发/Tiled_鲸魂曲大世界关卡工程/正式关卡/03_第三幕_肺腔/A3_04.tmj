@@ -1,4 +1,4 @@
-{ "compressionlevel":-1,
+﻿{ "compressionlevel":-1,
  "height":18,
  "infinite":false,
  "layers":[
@@ -295,7 +295,141 @@
                  "width":48,
                  "x":32,
                  "y":272
-                }],
+                },
+                {
+                 "height":16,
+                 "id":12,
+                 "name":"\u53e4\u795e",
+                 "opacity":1,
+                 "properties":[
+                  {
+                   "name":"abc_role",
+                   "type":"string",
+                   "value":"god_eye"
+                  }
+                 ],
+                 "rotation":0,
+                 "type":"DesignNote",
+                 "visible":true,
+                 "width":16,
+                 "x":248,
+                 "y":32
+                },
+                {
+                 "height":180,
+                 "id":13,
+                 "name":"\u9ed1\u96fe\u00b7\u5de6",
+                 "opacity":1,
+                 "properties":[
+                  {
+                   "name":"abc_role",
+                   "type":"string",
+                   "value":"fog_cover"
+                  }
+                 ],
+                 "rotation":0,
+                 "type":"DesignNote",
+                 "visible":true,
+                 "width":220,
+                 "x":40,
+                 "y":60
+                },
+                {
+                 "height":180,
+                 "id":14,
+                 "name":"\u9ed1\u96fe\u00b7\u53f3",
+                 "opacity":1,
+                 "properties":[
+                  {
+                   "name":"abc_role",
+                   "type":"string",
+                   "value":"fog_cover"
+                  }
+                 ],
+                 "rotation":0,
+                 "type":"DesignNote",
+                 "visible":true,
+                 "width":220,
+                 "x":260,
+                 "y":60
+                },
+                {
+                 "height":180,
+                 "id":15,
+                 "name":"\u6d77\u8475\u00b7\u5de6",
+                 "opacity":1,
+                 "properties":[
+                  {
+                   "name":"abc_role",
+                   "type":"string",
+                   "value":"anemone"
+                  }
+                 ],
+                 "rotation":0,
+                 "type":"DesignNote",
+                 "visible":true,
+                 "width":120,
+                 "x":90,
+                 "y":60
+                },
+                {
+                 "height":180,
+                 "id":16,
+                 "name":"\u6d77\u8475\u00b7\u53f3",
+                 "opacity":1,
+                 "properties":[
+                  {
+                   "name":"abc_role",
+                   "type":"string",
+                   "value":"anemone"
+                  }
+                 ],
+                 "rotation":0,
+                 "type":"DesignNote",
+                 "visible":true,
+                 "width":120,
+                 "x":310,
+                 "y":60
+                },
+                {
+                 "height":32,
+                 "id":17,
+                 "name":"\u5b89\u5168\u8d70\u5eca",
+                 "opacity":1,
+                 "properties":[
+                  {
+                   "name":"abc_role",
+                   "type":"string",
+                   "value":"safe_corridor"
+                  }
+                 ],
+                 "rotation":0,
+                 "type":"DesignNote",
+                 "visible":true,
+                 "width":464,
+                 "x":16,
+                 "y":246
+                },
+                {
+                 "height":16,
+                 "id":18,
+                 "name":"\u6d77\u8475\u62c9\u6746",
+                 "opacity":1,
+                 "properties":[
+                  {
+                   "name":"abc_role",
+                   "type":"string",
+                   "value":"safety_lever"
+                  }
+                 ],
+                 "rotation":0,
+                 "type":"DesignNote",
+                 "visible":true,
+                 "width":16,
+                 "x":248,
+                 "y":254
+                }
+                ],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
@@ -354,7 +488,7 @@
          "y":0
         }],
  "nextlayerid":8,
- "nextobjectid":12,
+ "nextobjectid":19,
  "orientation":"orthogonal",
  "properties":[
         {
