@@ -7,6 +7,10 @@ func configure(sz: Vector2) -> void:
 	z_index = 3
 
 func _draw() -> void:
+	if box_size.x > 48.0 or box_size.y > 48.0:
+		# 雾区、风区这类大范围标注只留中心锚点，否则虚线框会横穿整个房间。
+		draw_rect(Rect2(-1.0, -1.0, 2.0, 2.0), Color(1.0, 0.90, 0.56, 0.75))
+		return
 	var o := -box_size * 0.5
 	var w := roundi(box_size.x)
 	var h := roundi(box_size.y)

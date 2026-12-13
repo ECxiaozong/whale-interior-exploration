@@ -322,27 +322,9 @@
                  "y":272
                 }, 
                 {
-                 "height":16,
-                 "id":12,
-                 "name":"\u53e4\u795e",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"abc_role",
-                         "type":"string",
-                         "value":"god_eye"
-                        }],
-                 "rotation":0,
-                 "type":"DesignNote",
-                 "visible":true,
-                 "width":16,
-                 "x":248,
-                 "y":32
-                }, 
-                {
-                 "height":180,
+                 "height":144,
                  "id":13,
-                 "name":"\u9ed1\u96fe\u00b7\u5de6",
+                 "name":"\u9ed1\u96fe",
                  "opacity":1,
                  "properties":[
                         {
@@ -353,27 +335,80 @@
                  "rotation":0,
                  "type":"DesignNote",
                  "visible":true,
-                 "width":490,
-                 "x":12.6666666666667,
-                 "y":60
+                 "width":480,
+                 "x":16,
+                 "y":40
                 }, 
-                {
-                 "height":16,
-                 "id":18,
-                 "name":"\u6d77\u8475\u62c9\u6746",
+                                {
+                 "height":104,
+                 "id":19,
+                 "name":"\u6362\u5411\u98ce\u53e3",
                  "opacity":1,
                  "properties":[
                         {
-                         "name":"abc_role",
+                         "name":"channel",
                          "type":"string",
-                         "value":"safety_lever"
+                         "value":"a3_04_fan"
+                        }, 
+                                                {
+                         "name":"default_on",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                                                {
+                         "name":"dir_x",
+                         "type":"int",
+                         "value":-1
+                        }, 
+                                                {
+                         "name":"dir_y",
+                         "type":"int",
+                         "value":0
+                        }, 
+                                                {
+                         "name":"mode",
+                         "type":"string",
+                         "value":"fan"
+                        }, 
+                                                {
+                         "name":"reverse_on_toggle",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                                                {
+                         "name":"speed",
+                         "type":"float",
+                         "value":4.5
                         }],
                  "rotation":0,
-                 "type":"DesignNote",
+                 "type":"Act3LungFan",
+                 "visible":true,
+                 "width":480,
+                 "x":16,
+                 "y":16
+                }, 
+                                {
+                 "height":21,
+                 "id":20,
+                 "name":"\u6362\u98ce\u62c9\u6746",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"channel",
+                         "type":"string",
+                         "value":"a3_04_fan"
+                        }, 
+                                                {
+                         "name":"lever_mode",
+                         "type":"string",
+                         "value":"toggle"
+                        }],
+                 "rotation":0,
+                 "type":"ToggleSwitch",
                  "visible":true,
                  "width":16,
                  "x":248,
-                 "y":254
+                 "y":253.5
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -433,7 +468,7 @@
          "y":0
         }],
  "nextlayerid":8,
- "nextobjectid":19,
+ "nextobjectid":21,
  "orientation":"orthogonal",
  "properties":[
         {
@@ -470,6 +505,11 @@
          "name":"shader_id",
          "type":"int",
          "value":3
+        }, 
+        {
+         "name":"dry_horizontal_wind",
+         "type":"bool",
+         "value":true
         }],
  "renderorder":"right-down",
  "tiledversion":"1.12.2",

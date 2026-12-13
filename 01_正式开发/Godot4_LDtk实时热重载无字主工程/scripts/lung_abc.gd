@@ -21,16 +21,14 @@ var coverage := {}
 var fan_speed := {}
 var beams := {}
 
-# B 区（A3_04）：古神凝视 / 黑雾掩护 / 海葵气流 / 安全走廊拉杆
-var b_eye := Vector2.ZERO
-var b_anemones: Array[Dictionary] = []
-var b_safe := Rect2()
-var b_lever := Vector2.ZERO
-var b_alert := 0.0
-var b_strike_cd := 0.0
-var b_gust_clock := 0.0
-var b_gust_on := true
-var b_gust_active := false
+# B 区（A3_04）：屋脊换向风口 + 整块黑雾。风口与换向拉杆都是 Tiled 里的实体，
+# 这里只负责把雾画出来，并顺着风把它推向出风的一侧。
+const B_FOG := preload("res://scripts/act3_b_fog.gd")
+var b_fog := Rect2()
+var b_fog_layer: Node2D
+var b_wind := 0.0
+var b_fan_pos := Vector2.ZERO
+var b_fan_spin := 0.0
 
 func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 	room = owner_room
@@ -58,11 +56,20 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 				var pixel_clock := PackedFloat32Array()
 				pixel_clock.resize(image.get_width()*image.get_height())
 				fog.append({"rect":Rect2(marker.position-size*.5,size), "image":image,"texture":ImageTexture.create_from_image(image),"age":pixel_clock,"paths":{}})
-			"god_eye": b_eye = marker.position
-			"fog_cover": b_anemones.append({"kind":"fog","rect":Rect2(marker.position-size*.5,size),"alpha":1.0})
-			"anemone": b_anemones.append({"kind":"anemone","pos":marker.position,"rect":Rect2(marker.position-size*.5,size)})
-			"safe_corridor": b_safe = Rect2(marker.position-size*.5,size)
-			"safety_lever": b_lever = marker.position
+			"fog_cover":
+				b_fog = Rect2(marker.position-size*.5,size)
+	if zone == "B":
+		if b_fog.has_area():
+			b_fog_layer = B_FOG.new()
+			b_fog_layer.build(b_fog)
+			add_child(b_fog_layer)
+		for fan in room.by_kind.get("Act3LungFan", []):
+			if not fan is Node2D:
+				continue
+			# 换向风口只承担气流：外壳与叶轮由 B 区自绘，避免两套扇叶在同一处叠影。
+			fan.modulate.a = 0.0
+			if b_fan_pos == Vector2.ZERO:
+				b_fan_pos = fan.position
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 func _exit_tree() -> void:
@@ -70,14 +77,6 @@ func _exit_tree() -> void:
 		hero.set_physics_process(true)
 
 func handle_control(event: InputEvent) -> bool:
-	if zone == "B" and b_lever != Vector2.ZERO:
-		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
-			if is_instance_valid(hero) and hero.position.distance_to(b_lever) <= 28.0:
-				b_gust_on = not b_gust_on
-				b_gust_clock = 0.0
-				hero.sound("plate_press")
-				return true
-		return false
 	if levers.is_empty() or not event is InputEventKey or not event.pressed or event.echo:
 		return not active.is_empty()
 	if event.physical_keycode == KEY_E:
@@ -143,67 +142,30 @@ func _physics_process(dt: float) -> void:
 	elif zone == "A":
 		update_fog(dt)
 	elif zone == "B":
-		update_god(dt)
+		update_breath_wind(dt)
 	queue_redraw()
 
-func fog_alpha_at(p: Vector2) -> float:
-	var cover := 0.0
-	for item in b_anemones:
-		if item.kind == "fog" and item.rect.has_point(p):
-			cover = maxf(cover, float(item.alpha))
-	return cover
-
-func line_blocked(a: Vector2, b: Vector2) -> bool:
-	for wall: Rect2 in room.grid.solids:
-		var p0 := wall.position
-		var p1 := Vector2(wall.end.x, wall.position.y)
-		var p2 := wall.end
-		var p3 := Vector2(wall.position.x, wall.end.y)
-		if Geometry2D.segment_intersects_segment(a,b,p0,p1) != null or Geometry2D.segment_intersects_segment(a,b,p1,p2) != null or Geometry2D.segment_intersects_segment(a,b,p2,p3) != null or Geometry2D.segment_intersects_segment(a,b,p3,p0) != null:
-			return true
-	return false
-
-func god_can_see(p: Vector2) -> bool:
-	if b_eye == Vector2.ZERO:
-		return false
-	if b_safe.has_point(p):
-		return false
-	if fog_alpha_at(p) >= 0.55:
-		return false
-	return not line_blocked(b_eye, p)
-
-func update_god(dt: float) -> void:
-	# 海葵气流：每 11.4 秒吹散 6.4 秒，驱散范围内的黑雾掩护。
-	b_gust_clock += dt
-	b_gust_active = b_gust_on and fposmod(b_gust_clock, 11.4) < 6.4
-	for item in b_anemones:
-		if item.kind != "fog":
+func _fan_wind() -> float:
+	# 换向风口是一对镜像的风区，同频道互斥；把当前生效的横风合成一个标量。
+	var total := 0.0
+	for fan in room.by_kind.get("Act3LungFan", []):
+		if not is_instance_valid(fan):
 			continue
-		var blown := false
-		if b_gust_active:
-			for src in b_anemones:
-				if src.kind == "anemone" and src.rect.intersects(item.rect):
-					blown = true
-					break
-		var target := 0.12 if blown else 1.0
-		item.alpha = move_toward(float(item.alpha), target, dt * (1.05 if blown else 0.55))
-	# 古神凝视：玩家在视野内且无掩护时蓄积警戒，满值触发一次预警+击退。
-	b_strike_cd = maxf(0.0, b_strike_cd - dt)
-	if not is_instance_valid(hero) or b_eye == Vector2.ZERO:
-		return
-	var center: Vector2 = hero.body_rect().get_center()
-	if god_can_see(center):
-		b_alert = minf(1.0, b_alert + dt / 1.5)
-	else:
-		b_alert = maxf(0.0, b_alert - dt / 1.2)
-	if b_alert >= 1.0 and b_strike_cd <= 0.0:
-		b_strike_cd = 3.0
-		b_alert = 0.0
-		var away: Vector2 = (center - b_eye).normalized()
-		if away == Vector2.ZERO:
-			away = Vector2.DOWN
-		hero.velocity = Vector2(away.x * 210.0, -150.0)
-		hero.sound("shrimp_break_rock", -3.0)
+		var flow: Variant = fan.get_meta("wind_velocity", Vector2.ZERO)
+		if flow is Vector2:
+			total += flow.x
+	return total
+
+func update_breath_wind(dt: float) -> void:
+	# 雾顺着风漂，停风时只剩极慢的呼吸：玩家看雾的走向就知道风口朝哪边吹。
+	var target := _fan_wind()
+	b_wind = move_toward(b_wind, target, dt * 90.0)
+	var spin_dir := signf(target)
+	if spin_dir == 0.0:
+		spin_dir = 1.0
+	b_fan_spin += dt * (5.4 if absf(target) > 1.0 else 0.55) * spin_dir
+	if is_instance_valid(b_fog_layer):
+		b_fog_layer.wind = b_wind
 
 func update_grid(dt: float) -> void:
 	coverage.clear()
@@ -334,71 +296,82 @@ func _draw() -> void:
 	for field in fog:
 		draw_texture_rect(field.texture,field.rect,false)
 	if zone == "B":
-		draw_b_zone()
+		if b_fan_pos != Vector2.ZERO:
+			draw_b_fan()
 		for candle in room.by_kind.get("PurpleCandle",[]):
 			var id := int(candle.get_meta("fields").abc_index)
 			symbol(candle.position+Vector2(0,14),[2,1,0,2,1][id-1],Color.WHEAT)
 
-func draw_b_zone() -> void:
-	# 黑雾掩护：被海葵气流吹散时淡出。
-	for item in b_anemones:
-		if item.kind != "fog":
-			continue
-		var rect: Rect2 = item.rect
-		var alpha: float = item.alpha
-		draw_rect(rect,Color(0.098,0.086,0.133,0.93*alpha))
-		var cols := maxi(1,int(rect.size.x/4))
-		var rows := maxi(1,int(rect.size.y/4))
-		for gy in rows:
-			for gx in cols:
-				if (gx*7+gy*13)%11 == 0:
-					var q := rect.position+Vector2(gx*4,gy*4)
-					draw_rect(Rect2(q,Vector2(2,1)),Color(0.35,0.31,0.42,0.5*alpha))
-	# 海葵气流：吹散期向外喷出扇形气泡。
-	for src in b_anemones:
-		if src.kind != "anemone":
-			continue
-		var p: Vector2 = src.pos
-		draw_circle(p,7,Color("#b9e8dd"))
-		for i in range(4):
-			var spread := 10.0+i*7.0
-			draw_arc(p,spread,-1.1,1.1,12,Color("#9fe0d0",0.42),1)
-		if b_gust_active:
-			for i in range(14):
-				var t := fposmod(clock*46.0+i*23.0,74.0)
-				draw_rect(Rect2(p+Vector2(t*0.7-6.0,-4.0-t*0.28),Vector2(2,1)),Color("#d8fff2",0.55),true)
-	# 安全走廊：淡绿提示条，顶部实体墙完全挡住古神视线。
-	if b_safe != Rect2():
-		draw_rect(b_safe,Color("#4fae8e",0.10))
-		draw_rect(b_safe,Color("#7fd6b0",0.55),false,1)
-	# 中央拉杆：E 切换海葵总气流。
-	if b_lever != Vector2.ZERO:
-		var tint := Color("#9fe0d0") if b_gust_on else Color("#e0a0a0")
-		draw_rect(Rect2(b_lever-Vector2(2,-6),Vector2(4,12)),Color("#6b5a4a"))
-		draw_circle(b_lever+Vector2(0,-7 if b_gust_on else 7),3,tint)
-		if is_instance_valid(hero) and hero.position.distance_to(b_lever) <= 28.0:
-			KEYS.draw_keycap(self,b_lever+Vector2(-6,-30),"E",1.2,tint)
-	# 古神：顶部大眼，瞳孔追视玩家；警戒时睁眼泛红并出现视野扇形。
-	if b_eye != Vector2.ZERO:
-		var iris := Color("#c88f9c")
-		var glow := b_alert
-		var look := Vector2.ZERO
-		if is_instance_valid(hero):
-			look = (hero.body_rect().get_center()-b_eye).normalized().limit_length(4.0)
-		draw_line(b_eye+Vector2(-24,-16),b_eye+Vector2(-32,-26),iris,2)
-		draw_line(b_eye,b_eye+Vector2(0,-30),iris,2)
-		draw_line(b_eye+Vector2(24,-16),b_eye+Vector2(32,-26),iris,2)
-		draw_arc(b_eye,17,-PI,0,20,iris,2)
-		draw_arc(b_eye,17,0,PI,20,iris,2)
-		draw_circle(b_eye+look,6,Color("#3a1626"))
-		draw_circle(b_eye+look,2,Color("#ffd0d0").lerp(Color("#ff5a5a"),glow*0.8))
-		if glow > 0.05:
-			var beam := Color("#ff6a6a",0.16+0.34*glow)
-			if is_instance_valid(hero):
-				draw_line(b_eye,hero.body_rect().get_center(),beam,1)
-			draw_arc(b_eye,26,-PI*0.9,PI*0.9,20,Color("#ff8a8a",0.35*glow),1)
-
-
+func draw_b_fan() -> void:
+	# 屋脊换向风机：吊架 + 机匣 + 护栅 + 四片骨叶，转向跟着风口换。
+	const INK := Color("#15152b")
+	const WELL := Color("#29253e")
+	const SHADE := Color("#51445d")
+	const BONE := Color("#a69691")
+	const EDGE := Color("#e5cda5")
+	const BRONZE := Color("#b07048")
+	const MINT := Color("#a5eadb")
+	var p := b_fan_pos.round()
+	var on := absf(b_wind) > 1.0
+	var dir := signf(b_wind)
+	if dir == 0.0:
+		dir = -1.0
+	# 吊架：两根骨梁从天花板压到横托，横托再托住机匣。
+	for side in [-1, 1]:
+		var bx: float = p.x + side * 22.0 - 2.0
+		draw_rect(Rect2(bx, 16, 4, 22), INK)
+		draw_rect(Rect2(bx, 16, 1, 22), BONE)
+		draw_rect(Rect2(bx + 3.0, 16, 1, 22), SHADE)
+	draw_rect(Rect2(p.x - 30, 33, 60, 6), INK)
+	draw_rect(Rect2(p.x - 30, 33, 60, 1), BONE)
+	draw_rect(Rect2(p.x - 30, 37, 60, 1), SHADE)
+	# 机匣
+	draw_rect(Rect2(p.x - 15, 38, 30, 11), INK)
+	draw_rect(Rect2(p.x - 14, 39, 28, 9), BRONZE)
+	draw_rect(Rect2(p.x - 14, 39, 28, 1), EDGE)
+	draw_rect(Rect2(p.x - 14, 46, 28, 2), BRONZE.darkened(0.35))
+	for side in [-1, 1]:
+		draw_rect(Rect2(p.x + side * 9.0 - 1.0, 42, 2, 2), EDGE)
+	# 叶轮：四片实心骨叶，先画叶再罩护网，叶片才会读成"网后转动的轮"。
+	for blade in 4:
+		var heading := b_fan_spin + blade * TAU / 4.0
+		# 叶根窄、叶尖宽，后缘向内兜住风，四片拼出离心轮的旋向。
+		var leaf := PackedVector2Array([
+			p + Vector2.from_angle(heading) * 4.0,
+			p + Vector2.from_angle(heading + 0.13) * 15.0,
+			p + Vector2.from_angle(heading + 0.46) * 16.5,
+			p + Vector2.from_angle(heading + 0.40) * 6.5,
+		])
+		draw_colored_polygon(leaf, BONE.lightened(0.22))
+		draw_line((p + Vector2.from_angle(heading + 0.40) * 6.5).round(), (p + Vector2.from_angle(heading) * 4.0).round(), BRONZE.darkened(0.2), 1.0)
+		draw_line((p + Vector2.from_angle(heading + 0.13) * 15.0).round(), (p + Vector2.from_angle(heading + 0.46) * 16.5).round(), EDGE, 1.0)
+	# 护网：一圈内环 + 六根辐条，压在叶片之上，才像笼住叶轮的铁网。
+	draw_arc(p, 12.5, 0, TAU, 32, Color(SHADE, 0.95), 1.0)
+	for i in 6:
+		var a := TAU * float(i) / 6.0 + 0.39
+		draw_line((p + Vector2.from_angle(a) * 6.5).round(), (p + Vector2.from_angle(a) * 18.5).round(), Color(SHADE, 0.95), 1.0)
+	# 外箍
+	draw_arc(p, 19, 0, TAU, 48, INK, 5.0)
+	draw_arc(p, 19, 0, TAU, 48, BONE, 2.0)
+	draw_arc(p, 19, PI * 1.04, PI * 1.96, 26, EDGE, 1.0)
+	for i in 8:
+		var stud: Vector2 = (p + Vector2.from_angle(TAU * i / 8.0 + 0.39) * 19.0).round()
+		draw_rect(Rect2(stud - Vector2.ONE, Vector2(2, 2)), BONE)
+	# 轮毂
+	draw_circle(p, 4, WELL)
+	draw_circle(p, 2, BRONZE)
+	draw_rect(Rect2(p - Vector2.ONE, Vector2(2, 2)), EDGE)
+	if not on:
+		return
+	# 环内气流辉光 + 顺风甩出的风线，方向就是当前风口的出风侧。
+	draw_arc(p, 15, 0, TAU, 28, Color(MINT, 0.16), 1.0)
+	for i in 7:
+		var t := fposmod(clock * 78.0 + i * 41.0, 150.0)
+		var y: float = p.y - 12.0 + float(i % 5) * 6.0
+		var head: float = p.x + dir * (20.0 + t)
+		var fade: float = 0.34 * (1.0 - t / 150.0)
+		draw_line(Vector2(head, y).round(), Vector2(head + dir * 10.0, y).round(), Color(MINT, fade), 1)
+		draw_line(Vector2(head + dir * 11.0, y).round(), Vector2(head + dir * 15.0, y).round(), Color(MINT, fade * 0.55), 1)
 
 func draw_mural(r: Rect2, index: int) -> void:
 	var stone := Color("#594b40")
@@ -436,4 +409,3 @@ func engrave(p: Vector2, shape: int, scale: float, ink: Color) -> void:
 	if shape == 0:
 		draw_circle(Vector2.ZERO,1.7,ink)
 	draw_set_transform(Vector2.ZERO)
-
