@@ -8,6 +8,9 @@ const MAX_FALL_SPEED := 210.0
 const MAX_TRAVEL_LIMIT := 512.0
 const RAIL_INSET_PX := 4.0
 const RAIL_HEIGHT_PX := 7.0
+const WEIGH_SINK_SPEED := 95.0
+const WEIGH_RETURN_SPEED := 115.0
+const PARTIAL_DIP_PX := 7.0
 const PixelFX := preload("res://scripts/pixel_fx.gd")
 
 class AnchorNode extends AnimatableBody2D:
@@ -41,6 +44,13 @@ class AnchorNode extends AnimatableBody2D:
 		travel = clampf(value, 0.0, max_travel_px)
 		position = Vector2(origin_pos.x, origin_pos.y + travel)
 
+	func apply_signed_travel(value: float) -> void:
+		travel = clampf(value, -max_travel_px, max_travel_px)
+		position = Vector2(origin_pos.x, origin_pos.y + travel)
+
+	func apply_lift(lift: float) -> void:
+		apply_signed_travel(-maxf(0.0, lift))
+
 	func reset_to_origin() -> void:
 		apply_travel(0.0)
 
@@ -49,13 +59,15 @@ class TrayNode extends AnimatableBody2D:
 	var channel := "pulley1"
 	var tray_size := Vector2(48, 10)
 	var guard_rails := true
+	var required_weight := 0
 	var origin_pos := Vector2.ZERO
 	var travel := 0.0
 
-	func configure(ch: String, body_size: Vector2, with_rails: bool) -> void:
+	func configure(ch: String, body_size: Vector2, with_rails: bool, req_weight := 0) -> void:
 		channel = ch
 		tray_size = Vector2(maxf(24.0, body_size.x), maxf(8.0, body_size.y))
 		guard_rails = with_rails
+		required_weight = maxi(0, req_weight)
 		origin_pos = position
 		travel = 0.0
 		collision_layer = SOLID_MASK
@@ -77,6 +89,13 @@ class TrayNode extends AnimatableBody2D:
 	func apply_travel(value: float) -> void:
 		travel = maxf(0.0, value)
 		position = Vector2(origin_pos.x, origin_pos.y - travel)
+
+	func apply_signed_travel(value: float) -> void:
+		travel = value
+		position = Vector2(origin_pos.x, origin_pos.y - travel)
+
+	func apply_sink(sink: float) -> void:
+		apply_signed_travel(-maxf(0.0, sink))
 
 	func reset_to_origin() -> void:
 		apply_travel(0.0)
@@ -148,8 +167,13 @@ func setup(anchors: Array, trays: Array, actor: CharacterBody2D = null, room_hei
 		var wheel_y: float = anchor_node.pulley_y
 		if wheel_y <= 0.0:
 			var anchor_top: float = anchor_node.origin_pos.y - anchor_node.anchor_size.y * 0.5
-			var tray_peak: float = (tray.origin_pos.y - anchor_node.max_travel_px - tray.tray_size.y * 0.5) if tray != null else anchor_top
-			wheel_y = clampf(minf(anchor_top, tray_peak) - 20.0, 14.0, maxf(14.0, anchor_top - 12.0))
+			if tray != null and tray.required_weight > 0:
+				var anchor_peak: float = anchor_top - anchor_node.max_travel_px
+				var tray_top: float = tray.origin_pos.y - tray.tray_size.y * 0.5
+				wheel_y = clampf(minf(anchor_peak, tray_top) - 20.0, 14.0, maxf(14.0, anchor_peak - 12.0))
+			else:
+				var tray_peak: float = (tray.origin_pos.y - anchor_node.max_travel_px - tray.tray_size.y * 0.5) if tray != null else anchor_top
+				wheel_y = clampf(minf(anchor_top, tray_peak) - 20.0, 14.0, maxf(14.0, anchor_top - 12.0))
 		_pairs.append({
 			"anchor": anchor_node,
 			"tray": tray,
@@ -157,6 +181,8 @@ func setup(anchors: Array, trays: Array, actor: CharacterBody2D = null, room_hei
 			"speed": 0.0,
 			"falling": false,
 			"guarded_actors": {},
+			"last_weight": 0,
+			"ever_dropped": false,
 		})
 	queue_redraw()
 
@@ -167,9 +193,14 @@ func add_actor(actor: CharacterBody2D) -> void:
 func set_anchor_travel(anchor: AnchorNode, value: float) -> void:
 	for pair in _pairs:
 		if pair.anchor == anchor:
-			anchor.apply_travel(value)
-			if pair.tray != null:
-				(pair.tray as TrayNode).apply_travel(anchor.travel)
+			if pair.tray != null and (pair.tray as TrayNode).required_weight > 0:
+				var lift := maxf(0.0, -value)
+				anchor.apply_lift(lift)
+				(pair.tray as TrayNode).apply_sink(lift)
+			else:
+				anchor.apply_travel(value)
+				if pair.tray != null:
+					(pair.tray as TrayNode).apply_travel(anchor.travel)
 			pair.speed = 0.0
 			pair.falling = false
 			queue_redraw()
@@ -215,6 +246,10 @@ func _physics_process(dt: float) -> void:
 			continue
 		if tray != null and is_instance_valid(tray):
 			_enforce_guard_rails(pair, tray)
+			if tray.required_weight > 0:
+				if _step_weighing_pair(pair, anchor, tray, dt):
+					moved_any = true
+				continue
 		var remaining := anchor.max_travel_px - anchor.travel
 		if remaining <= 0.05 or _anchor_supported(anchor, tray):
 			if pair.falling and pair.speed > 45.0:
@@ -263,6 +298,130 @@ func _physics_process(dt: float) -> void:
 		moved_any = true
 	if moved_any:
 		queue_redraw()
+
+func _step_weighing_pair(pair: Dictionary, anchor: AnchorNode, tray: TrayNode, dt: float) -> bool:
+	var tray_riders: Array[CharacterBody2D] = []
+	var anchor_riders: Array[CharacterBody2D] = []
+	for actor in _actors:
+		if not is_instance_valid(actor) or not actor.visible:
+			continue
+		if _is_standing_on(actor, tray.global_position, tray.tray_size):
+			tray_riders.append(actor)
+		elif _is_standing_on(actor, anchor.global_position, anchor.anchor_size):
+			anchor_riders.append(actor)
+	var weight := tray_riders.size()
+	if anchor.travel > 0.5:
+		pair.ever_dropped = true
+	var cur := anchor.travel
+	var ever_dropped := bool(pair.get("ever_dropped", false))
+	# 1. 重量达到要求：托盘下沉、把锚拉起（若锚曾下落则拉回原位 0，否则从原位向上拉起 -max_travel_px）
+	if weight >= tray.required_weight:
+		var target := 0.0 if ever_dropped else -anchor.max_travel_px
+		return _move_pair_travel(pair, anchor, tray, cur, target, WEIGH_SINK_SPEED, dt, tray_riders, anchor_riders, weight)
+	# 2. 重量不足（0 <= weight < required_weight）：
+	#    锚比托盘重：若锚底下方存在明显落差（如打碎脆岩），即使托盘上有 1 个箱子也照常重力下沉并托起托盘！
+	var clear_below := _cast_clear(anchor, anchor.anchor_size - Vector2(2.0, 0.5), Vector2.DOWN, PARTIAL_DIP_PX + 6.0, anchor, tray)
+	if (ever_dropped or clear_below > PARTIAL_DIP_PX + 3.0) and not _anchor_supported(anchor, tray) and cur < anchor.max_travel_px - 0.05:
+		return _fall_anchor_step(pair, anchor, tray, dt, tray_riders, anchor_riders)
+	#    否则若锚从未下落（稳坐底面），按重量做微沉提示或回位
+	if not ever_dropped:
+		var target := -minf(PARTIAL_DIP_PX, anchor.max_travel_px * 0.25) if weight > 0 else 0.0
+		if absf(target - cur) > 0.05:
+			var spd := WEIGH_SINK_SPEED if target < cur else WEIGH_RETURN_SPEED
+			return _move_pair_travel(pair, anchor, tray, cur, target, spd, dt, tray_riders, anchor_riders, weight)
+		pair.last_weight = weight
+		return false
+	# 3. 锚曾下沉过（双向模式）且当前已落地：有部分重量时微沉提示，否则停稳
+	if weight > 0:
+		var dip_target := maxf(0.0, anchor.max_travel_px - PARTIAL_DIP_PX)
+		if cur > dip_target + 0.05:
+			return _move_pair_travel(pair, anchor, tray, cur, dip_target, WEIGH_SINK_SPEED, dt, tray_riders, anchor_riders, weight)
+		pair.last_weight = weight
+		return false
+	pair.speed = 0.0
+	pair.falling = false
+	pair.last_weight = weight
+	return false
+
+func _move_pair_travel(pair: Dictionary, anchor: AnchorNode, tray: TrayNode, cur: float, target: float, speed: float, dt: float, tray_riders: Array[CharacterBody2D], anchor_riders: Array[CharacterBody2D], weight: int) -> bool:
+	var diff := target - cur
+	if absf(diff) <= 0.05:
+		pair.last_weight = weight
+		return false
+	pair.speed = 0.0
+	pair.falling = false
+	if diff < 0.0:
+		# travel 减小：托盘下沉、锚上升
+		var step := minf(speed * dt, -diff)
+		step = minf(step, _cast_clear(tray, Vector2(tray.tray_size.x - 2.0, tray.tray_size.y), Vector2.DOWN, step, anchor, tray))
+		step = minf(step, _cast_clear(anchor, anchor.anchor_size - Vector2(2.0, 0.5), Vector2.UP, step, anchor, tray))
+		for rider in anchor_riders:
+			step = minf(step, _cast_actor_up_clear(rider, _actor_rect(rider), step, anchor, tray))
+		if step <= 0.001:
+			return false
+		var next_t := cur - step
+		anchor.apply_signed_travel(next_t)
+		tray.apply_signed_travel(next_t)
+		for rider in tray_riders:
+			rider.global_position.y += step
+		for rider in anchor_riders:
+			rider.global_position.y -= step
+	else:
+		# travel 增大：托盘上升、锚下沉
+		var step := minf(speed * dt, diff)
+		step = minf(step, _cast_clear(tray, Vector2(tray.tray_size.x - 2.0, tray.tray_size.y), Vector2.UP, step, anchor, tray))
+		step = minf(step, _cast_clear(anchor, anchor.anchor_size - Vector2(2.0, 0.5), Vector2.DOWN, step, anchor, tray))
+		for rider in tray_riders:
+			step = minf(step, _cast_actor_up_clear(rider, _actor_rect(rider), step, anchor, tray))
+		for actor in _actors:
+			if is_instance_valid(actor) and actor.visible and actor not in anchor_riders:
+				step = _avoid_crushing_under_anchor(actor, anchor, tray, step)
+		if step <= 0.001:
+			return false
+		var next_t := cur + step
+		anchor.apply_signed_travel(next_t)
+		tray.apply_signed_travel(next_t)
+		for rider in tray_riders:
+			rider.global_position.y -= step
+		for rider in anchor_riders:
+			rider.global_position.y += step
+	pair.last_weight = weight
+	return true
+
+func _fall_anchor_step(pair: Dictionary, anchor: AnchorNode, tray: TrayNode, dt: float, tray_riders: Array[CharacterBody2D], anchor_riders: Array[CharacterBody2D]) -> bool:
+	var remaining := anchor.max_travel_px - anchor.travel
+	if remaining <= 0.05 or _anchor_supported(anchor, tray):
+		if pair.falling and pair.speed > 45.0:
+			_on_anchor_landed(anchor)
+		pair.speed = 0.0
+		pair.falling = false
+		return false
+	var next_speed := minf(float(pair.speed) + FALL_ACCEL * dt, MAX_FALL_SPEED)
+	var step := minf(next_speed * dt, remaining)
+	step = minf(step, _cast_clear(anchor, anchor.anchor_size - Vector2(2.0, 0.5), Vector2.DOWN, step, anchor, tray))
+	step = minf(step, _cast_clear(tray, Vector2(tray.tray_size.x - 2.0, tray.tray_size.y), Vector2.UP, step, anchor, tray))
+	for rider in tray_riders:
+		step = minf(step, _cast_actor_up_clear(rider, _actor_rect(rider), step, anchor, tray))
+	for actor in _actors:
+		if is_instance_valid(actor) and actor.visible and actor not in anchor_riders:
+			step = _avoid_crushing_under_anchor(actor, anchor, tray, step)
+	if step <= 0.001:
+		if pair.falling and pair.speed > 45.0:
+			_on_anchor_landed(anchor)
+		pair.speed = 0.0
+		pair.falling = false
+		return false
+	pair.speed = next_speed
+	pair.falling = true
+	pair.ever_dropped = true
+	var next_t := anchor.travel + step
+	anchor.apply_signed_travel(next_t)
+	tray.apply_signed_travel(next_t)
+	for rider in tray_riders:
+		rider.global_position.y -= step
+	for rider in anchor_riders:
+		rider.global_position.y += step
+	return true
 
 func _actor_rect(actor: CharacterBody2D) -> Rect2:
 	if actor.has_method("bounds"):

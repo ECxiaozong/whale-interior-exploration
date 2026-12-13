@@ -406,6 +406,10 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		counterweight_rig.name = "CounterweightPulleyRig"
 		add_child(counterweight_rig)
 		counterweight_rig.setup(by_kind.get("CounterweightAnchor", []), by_kind.get("CounterweightTray", []), player, float(data.pxHei))
+		for box in by_kind.get("Crate", []):
+			counterweight_rig.add_actor(box)
+		for salt in by_kind.get("Salt", []):
+			counterweight_rig.add_actor(salt)
 	if dark_canvas != null and not is_aero():
 		dark_occluders = DarkOccluderFX.new()
 		dark_occluders.setup(grid)
@@ -668,7 +672,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	if kind == "CounterweightAnchor":
 		(node as CounterweightPulley.AnchorNode).configure(str(f.channel), size, float(f.get("max_travel_px", 128.0)), float(f.get("pulley_y", 0.0)))
 	if kind == "CounterweightTray":
-		(node as CounterweightPulley.TrayNode).configure(str(f.channel), size, bool(f.get("guard_rails", true)))
+		(node as CounterweightPulley.TrayNode).configure(str(f.channel), size, bool(f.get("guard_rails", true)), int(f.get("required_weight", 0)))
 	if PROP_KIND.has(kind):
 		prop(node,PROP_KIND[kind],str(f.get("direction","")).to_lower() if kind == "Spike" else "",size)
 	if kind == "Crate" and f.get("surface", "hard_rough") != "hard_rough":
@@ -2037,13 +2041,15 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 		var momentary := _momentary_gate(gate)
 		if f.get("gate_mode") == GateMode.TIMED:
 			enough_plates = GateMode.timed_signal(gate, enough_plates, dt)
-		if momentary and not enough_plates and not gate.visible:
+		var unlocked := channels.has(str(f.channel))
+		var open_signal := enough_plates or unlocked
+		if momentary and not open_signal and not gate.visible:
 			gate.show()
 			gate.collision_layer = 1
 			if play_feedback:
 				player.sound("teeth_snap")
 				pixel_burst(self, gate.position + Vector2.DOWN * gate.get_meta("size").y * 0.5, Color.WHEAT, -36.0)
-		elif gate.visible and (enough_plates or (not momentary and channels.has(str(f.channel)))):
+		elif gate.visible and open_signal:
 			# 常开门收到完整输入即锁存，短踩或切房不会丢失解锁。
 			if not momentary and not channels.has(str(f.channel)):
 				_unlock_channel(str(f.channel))

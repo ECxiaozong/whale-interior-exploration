@@ -284,8 +284,20 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			return []
 		# Orthogonal tile objects are anchored bottom-left, rectangles top-left.
 		var tile_object := (int(obj.get("gid", 0)) & 0x0fffffff) != 0
-		var half_height := float(obj.height) * 0.5
-		var center := [obj.x + obj.width * 0.5, obj.y - half_height if tile_object else obj.y + half_height]
+		var rot := posmod(int(roundf(float(obj.get("rotation", 0.0)))), 360)
+		var out_w := float(obj.width)
+		var out_h := float(obj.height)
+		var half_height := out_h * 0.5
+		var center := [obj.x + out_w * 0.5, obj.y - half_height if tile_object else obj.y + half_height]
+		if kind == "Gate" and rot in [90, 270]:
+			var dx := out_w * 0.5
+			var dy := -half_height if tile_object else half_height
+			if rot == 90:
+				center = [obj.x - dy, obj.y + dx]
+			else:
+				center = [obj.x + dy, obj.y - dx]
+			obj.width = out_h
+			obj.height = out_w
 		var props: Dictionary = obj.properties
 		if kind == "Altar" and map_fields.has("act") and not properties(instance.get("properties", [])).has("act"):
 			props["act"] = map_fields.act
