@@ -445,7 +445,12 @@ func convert_room(entry: Dictionary, cached: Dictionary, meta: Dictionary, gids:
 			if src.get("type") != "objectgroup":
 				return {}
 			layer.__type = "Entities"
-			layer.entityInstances = convert_entities(src.get("objects"), cached)
+			var objects: Array = src.get("objects", []).duplicate()
+			if meta.has("abc_zone"):
+				for extra in map.layers:
+					if extra.get("name") in ["FogRegions", "Transitions"]:
+						objects.append_array(extra.get("objects", []))
+			layer.entityInstances = convert_entities(objects, cached)
 			if layer.entityInstances.is_empty():
 				return {}
 		else:

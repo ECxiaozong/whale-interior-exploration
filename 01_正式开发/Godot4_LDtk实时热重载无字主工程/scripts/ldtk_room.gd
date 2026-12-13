@@ -101,6 +101,7 @@ var settings: Dictionary
 var player
 var entities := {}
 var by_kind := {}
+var abc_controller: Node2D
 var spawns := {}
 var channels := {}
 var salt_activation_times := {}
@@ -193,6 +194,7 @@ func step_act2_phases() -> void:
 	act2_phase_key_down = pressed
 
 func clear_contents() -> void:
+	abc_controller = null
 	act2_phase_values.clear()
 	act2_phase_key_down = false
 	entry_shaft = null
@@ -277,6 +279,10 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 					mark.position.y = roundf(plate.get_meta("size").y * 0.5) - 5.0
 					plate.add_child(mark)
 
+	if settings.has("abc_zone"):
+		abc_controller = preload("res://scripts/lung_abc.gd").new()
+		add_child(abc_controller)
+		abc_controller.setup(self, player, settings.abc_zone)
 	if BrainMirror.enabled(settings, by_kind.get("ToggleSwitch", [])):
 		brain_mirror = BrainMirror.new()
 		add_child(brain_mirror)
@@ -1311,6 +1317,9 @@ func light_candle(candle: Area2D) -> void:
 		return
 	var fields: Dictionary = candle.get_meta("fields")
 	if bool(fields.get("indicator_only", false)):
+		return
+	if is_instance_valid(abc_controller) and fields.has("abc_index"):
+		abc_controller.hit(candle)
 		return
 	var ch := str(fields.channel)
 	var sync_key := str(fields.get("sync_key", ""))

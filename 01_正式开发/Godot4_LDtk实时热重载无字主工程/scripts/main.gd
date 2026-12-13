@@ -1030,6 +1030,9 @@ func _toggle_fullscreen() -> void:
 func _input(event: InputEvent) -> void:
 	if closing or not is_instance_valid(player):
 		return
+	if is_instance_valid(room) and is_instance_valid(room.abc_controller) and room.abc_controller.handle_control(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed):
 			_toggle_fullscreen()
