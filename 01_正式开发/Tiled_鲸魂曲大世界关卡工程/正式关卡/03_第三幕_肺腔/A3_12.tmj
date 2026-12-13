@@ -3940,29 +3940,7 @@
             }
           ]
         },
-        {
-          "id": 17,
-          "type": "Gate",
-          "name": "瓣门 · perm_lung_core_a",
-          "x": 448,
-          "y": 272,
-          "width": 48,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "channel",
-              "type": "string",
-              "value": "perm_lung_core_a"
-            },
-            {
-              "name": "requires_plates",
-              "type": "int",
-              "value": 0
-            }
-          ]
-        },
+        {"id": 17, "type": "Gate", "name": "瓣门 · perm_lung_core_a", "x": 448, "y": 288, "width": 48, "height": 24, "rotation": 0, "visible": true, "properties": [{"name": "channel", "type": "string", "value": "perm_lung_core_a"}, {"name": "requires_plates", "type": "int", "value": 0}], "gid": 680},
         {
           "gid": 566,
           "name": "风井下口海葵",

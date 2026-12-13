@@ -2457,9 +2457,9 @@
           "rotation": 0,
           "type": "ExitDoor",
           "visible": true,
-          "width": 48,
-          "x": 152,
-          "y": 271
+          "width": 32,
+          "x": 160,
+          "y": 272
         }
       ],
       "opacity": 1,

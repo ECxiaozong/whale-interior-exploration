@@ -13,11 +13,11 @@
     "down → A3_02 (from_A3_01)"
   ],
   "forbidden_routes": [
-    "绕过西廊从前厅直接下落到倒影房"
+    "从入口绕过倒影房直达水槽"
   ],
   "checks": [],
   "playtests": [
     "test_act3_macro_loops.gd"
   ],
-  "revision": "0fd5e2b42e21d8d9a629c40a137e149f801071148bf03b8cd0c98cf6c2242c1f"
+  "revision": "8aacb5f3acc0b842accac2424b755d5b3fe0df92f4f792cd6725f93b41205f24"
 }

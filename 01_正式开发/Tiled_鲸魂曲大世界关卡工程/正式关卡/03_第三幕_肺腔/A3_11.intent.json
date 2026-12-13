@@ -1,23 +1,24 @@
 {
   "room": "A3_11",
   "theme": "潮汐换轨水槽",
-  "purpose": "用升降台接近停风杆，观察水母在三层水轨移动。",
+  "purpose": "从折返廊进入，借第一升降台停风，再从右侧瓣膜下穿踩板，穿过第二升降台下方重新送风。",
   "required_abilities": [
     "shrimp",
     "puffer"
   ],
   "design_constraints": [
-    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
+    "上层水母触点打开出口并永久记录潮核，重进时保持开门",
+    "左门接壁画房，顶口对齐折返廊"
   ],
   "expected_route": [
     "left → A3_03 (from_A3_11)"
   ],
   "forbidden_routes": [
-    "从下层进门直接取核"
+    "第一次送风或只踩横撤压板就取得潮核"
   ],
   "checks": [],
   "playtests": [
     "test_act3_mid_puzzles.gd"
   ],
-  "revision": "cc8da439286be55a2ee08c694a3994e45ca34c65bb1121d8f3343bb38bf3e72b"
+  "revision": "51e8aac54e84478f15a66fd30bf011b58618ac520c433b577ecabcea6eddfb0d"
 }

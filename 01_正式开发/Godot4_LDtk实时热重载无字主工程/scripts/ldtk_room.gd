@@ -1035,6 +1035,11 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 			crate.collision_mask = 0
 	if unlocked.has(room_id + ":perm_hidden_fans"):
 		channels["perm_hidden_fans"] = true
+	for gate in by_kind.get("Act3SlowGate", []):
+		var latch_channel := str(gate.fields.get("channel", ""))
+		if gate.fields.get("latch", false) and latch_channel.begins_with("perm_") and unlocked.has(room_id + ":" + latch_channel):
+			gate.latched = true
+			channels[latch_channel] = true
 	var candle_channels := {}
 	for kind in ["Gate", "LoosePlug", "HeavyAnchor", "PurpleCandle", "KeyChest", "KeyDoor"]:
 		# 旧祭坛记录只有频道，本局已有快照时按实体逐个恢复。

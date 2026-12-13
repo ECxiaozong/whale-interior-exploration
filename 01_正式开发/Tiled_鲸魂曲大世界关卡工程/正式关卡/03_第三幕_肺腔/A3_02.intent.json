@@ -1,20 +1,22 @@
 {
   "room": "A3_02",
   "theme": "错位的倒影 V14",
-  "purpose": "保留双层镜像机关，右端落井接黑雾上层。",
+  "purpose": "完成双层倒影谜题，向右进入折返廊。取得潮核后开启直达壁画房的落井。",
   "required_abilities": [],
   "design_constraints": [
     "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
   ],
   "expected_route": [
-    "right → A3_15 (from_A3_02)"
+    "up → A3_01 (from_A3_02)",
+    "right → A3_15 (from_A3_02)",
+    "down → A3_03 (from_A3_02，需潮核)"
   ],
   "forbidden_routes": [
-    "不得从井口绕开倒影谜题"
+    "未取得潮核时经回程井跳过水槽"
   ],
   "checks": [],
   "playtests": [
     "test_act3_mirror_v14.gd"
   ],
-  "revision": "2eeec25309e32e77ac6d8b8d52b5895cc6c9af14001efde2dafa999e304245fb"
+  "revision": "617414240afad984da7a27fc8132bb2c9597922364e91a358ecf614697bc8c21"
 }

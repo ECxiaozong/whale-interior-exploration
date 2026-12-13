@@ -374,56 +374,50 @@ func seesaw() -> void:
 	await wait_for(func(): return game.current == "A3_11", "two real crates release the east exit")
 
 func tiers() -> void:
-	if not await start_case("A3_11", "A3_07"):
+	const CORE := "A3_11:perm_lung_core_b"
+	if not await start_case("A3_15", "A3_02"):
+		return
+	await walk(11.0, 0, 80)
+	if not check(game.current == "A3_11" and game.entry == "from_A3_15", "从折返廊落在水槽上台"):
 		return
 	var jelly: WindJelly = game.room.by_kind.Act3WindJelly[0]
-	var lift = gate("tier_a")
-	var shutter = gate("tier_c")
-	var exit_gate = gate("tier_exit")
-	await walk(4.8)
-	await walk(7,1)
-	await walk(10,0,20)
-	await walk(14.1)
-	await walk(9.5)
-	await walk(7,1,5)
-	# ANTI_CHEESE: a alone cannot open the exit
-	var drifting := false
-	for frame in 780:
-		var before: Vector2 = jelly.position
-		var heading: int = jelly.vx_dir
-		await physics_frame
-		var movement: Vector2 = jelly.position - before
-		if absf(movement.y) > 0.3 and absf(movement.x) > 0.75:
-			check(signf(movement.x) == heading and jelly.vx_dir == heading, "升轨时保持游向")
-			drifting = true
-		if lift.progress > 0.98:
-			break
-	check(drifting and lift.progress > 0.98 and not shutter.latched, "右触点只抬升降台")
-	check(not exit_gate.latched,"第一触点不可通关")
-	await walk(10.5,1,42)
+	var lift := gate("tier_a")
+	var exit_gate := gate("perm_lung_core_b")
+	await walk(7.4)
+	await walk(5.1)
+	await walk(7.8, 1, 4)
+	if not await wait_for(func(): return lift.progress > 0.96, "右触点抬起第一升降台", 500):
+		return
+	# ANTI_CHEESE: 首次送风不能跳过中层停风与横撤压板直接解锁。
+	check(not exit_gate.latched and not game.saved_unlocked_channels.has(CORE), "首个触点不能给潮核")
+	await ticks(6)
+	await walk(9.5, 1, 40)
+	await walk(11.4, 0, 4)
 	await interact()
-	check(not bool(game.room.toggle_phases.get("tier_fans", 0)), "停风拉杆生效")
+	check(not game.room.toggle_phases.get("tier_fans", 0), "停风拉杆生效")
 	var stopped_y: float = jelly.position.y
-	await wait_for(func(): return shutter.latched, "中段开门", 580)
-	check(absf(jelly.position.y - stopped_y) < 4 and not exit_gate.latched, "中层停风，出口仍锁")
-	await walk(14.1)
-	Input.action_press(&"wr_down")
-	await ticks(3)
-	jump_input()
-	await ticks(36)
-	Input.action_release(&"wr_down")
-	await wait_for(func(): return exit_gate.progress>0.98, "顶部开门",980)
-	await walk(9.5)
-	await wait_for(func(): return lift.progress < 0.03, "等待升降台落下",780)
-	await walk(7,1,40)
-	if hero.position.y>11*16:
-		await wait_for(func(): return lift.progress>0.96,"回程升降台",780)
-	await walk(7,2,80)
-	await walk(3.5)
-	await interact()
-	check(game.saved_unlocked_channels.has("A3_11:perm_lung_core_b"),"取得潮核")
+	await walk(13.6)
+	await drop_through_gallery()
+	if not await wait_for(func(): return gate("tier_c").progress > 0.9, "左触点抬起第二升降台", 500):
+		return
+	check(absf(jelly.position.y - stopped_y) < 4 and gate("tier_d_plate").latched, "中层停风并踩板撤去横挡")
+	check(not game.saved_unlocked_channels.has(CORE), "横挡撤去还需要重新送风")
+	await walk(9.5, 0, 3)
+	await walk(7.7, 1)
+	await walk(5.1)
+	if not await wait_for(func(): return game.saved_unlocked_channels.has(CORE), "水母抵达上层触点取得潮核", 650):
+		return
+	check(exit_gate.latched, "取核时打开回程门")
+	if not await wait_for(func(): return lift.progress < 0.01 and jelly.position.x < 25 * 16, "等待升降台复位", 780):
+		return
+	await walk(7.8, 1, 42)
+	if not await wait_for(func(): return lift.progress > 0.95, "再次乘升降台回程", 780):
+		return
+	await ticks(6)
+	await walk(9.5, 1, 42)
+	await walk(6.35, 1, 42)
 	await walk(-0.1)
-	check(game.current=="A3_13","回到总厅")
+	check(game.current == "A3_03" and game.entry == "from_A3_11", "从水槽左门返回壁画房")
 
 func climb_wings(to_heart := false) -> void:
 	await walk(3.5)
@@ -504,6 +498,19 @@ func run() -> void:
 	game.watcher.set_process(false)
 	game._load_world(rooms)
 	hero = game.player
+	if "--tide-only" in OS.get_cmdline_user_args():
+		await start_case("A3_02", "A3_15")
+		check(game.room.by_kind.Gate[0].collision_layer != 0, "未取潮核不能走回程捷径")
+		await tiers()
+		if failures == 0:
+			await start_case("A3_11", "A3_03")
+			check(gate("perm_lung_core_b").latched, "重进水槽仍开门")
+			await start_case("A3_02", "A3_15")
+			await walk(60.0)
+			await drop_through_gallery()
+			check(game.current == "A3_03" and game.entry == "from_A3_02", "潮核解锁回程捷径")
+		await finish_act3("ACT3_TIDE_ROUTE")
+		return
 	Engine.physics_ticks_per_second = 240
 	Engine.time_scale = 4.0
 	var sanctuary_only := "--sanctuary-only" in OS.get_cmdline_user_args()

@@ -38,7 +38,7 @@ class Verification(unittest.TestCase):
         with patch.object(scope, "delta", return_value=([path], lambda _: None)):
             plan, rooms, edges = scope.select(parser().parse_args(["verify", "--changed"]))
         self.assertEqual(plan["direct"], ["A3_13"])
-        self.assertIn("A2_28", rooms)
+        self.assertIn("A3_12", rooms)
         self.assertIn("A3_14", rooms)
         self.assertEqual(plan["scripts"].count("test_act3_macro_loops.gd"), 1)
         self.assertTrue(any(e["source"] == "A3_14" and e["target"] == "A3_13" for e in edges))
@@ -119,7 +119,7 @@ class Verification(unittest.TestCase):
                 self.assertFalse(result["passed"])
 
     def test_act3_physical_links(self):
-        """指定回程落点也得有共墙，双井不能相通，蝶室只有一个入口。"""
+        """蝶室只有首领厅一个入口，回程走共墙，去第四幕走指定落点。"""
         from collections import Counter
         from validate_tiled_world import check_open_seam
         from whale_tools.tiles import WALL
@@ -127,9 +127,7 @@ class Verification(unittest.TestCase):
         maps = scope.entries(scope.world().data)
         rooms = {rid: Room(rid) for rid in maps}
         links = {("A3_13", "A3_14"): 1, ("A3_14", "A3_13"): 1,
-                 ("A3_13", "A3_14"): 2, ("A3_14", "A3_13"): 2,
-                 ("A3_13", "A3_14"): 1, ("A3_14", "A3_13"): 1,
-                 ("A3_14", "A2_27"): 1}
+                 ("A3_14", "A4_01"): 1}
         geometry = {}
         for rid in {rid for pair in links for rid in pair}:
             m, t = maps[rid], rooms[rid].tiles
@@ -148,6 +146,11 @@ class Verification(unittest.TestCase):
                     continue
                 found[pair] += 1
                 self.assertIn(pair, links)
+                if pair == ("A3_14", "A4_01"):
+                    self.assertTrue(f["use_authored_spawn"])
+                    self.assertEqual(f["target_spawn"], "start")
+                    continue
+                self.assertFalse(f.get("use_authored_spawn", False))
                 body = tuple(door["body_px"][k] for k in ("x", "y", "width", "height"))
                 check_open_seam(geometry[rid], geometry[pair[1]], body, f["direction"], str(pair))
         self.assertEqual(found, links)

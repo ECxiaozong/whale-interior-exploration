@@ -79,29 +79,7 @@
                  "x":16,
                  "y":256
                 }, 
-                {
-                 "height":16,
-                 "id":3,
-                 "name":"\u8c1c\u9898\u95e8",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"channel",
-                         "type":"string",
-                         "value":"abc_C"
-                        }, 
-                        {
-                         "name":"requires_plates",
-                         "type":"int",
-                         "value":0
-                        }],
-                 "rotation":0,
-                 "type":"Gate",
-                 "visible":true,
-                 "width":48,
-                 "x":256.666666666667,
-                 "y":273.333333333333
-                }, 
+                {"height": 24, "id": 3, "name": "谜题门", "opacity": 1, "properties": [{"name": "channel", "type": "string", "value": "abc_C"}, {"name": "requires_plates", "type": "int", "value": 0}], "rotation": 0, "type": "Gate", "visible": true, "width": 48, "x": 256.666666666667, "y": 289.333333333333, "gid": 681},
                 {
                  "height":16,
                  "id":4,
@@ -714,43 +692,7 @@
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
  "tileheight":16,
- "tilesets":[
-        {
-         "firstgid":1,
-         "source":"..\/..\/tilesets\/\u5899\u97622x2\u6750\u8d28.tsj"
-        }, 
-        {
-         "firstgid":201,
-         "source":"..\/..\/tilesets\/\u6d41\u4f53\u4e0e\u98ce\u9053.tsj"
-        }, 
-        {
-         "firstgid":211,
-         "source":"..\/..\/tilesets\/\u673a\u5173\u9053\u5177.tsj"
-        }, 
-        {
-         "firstgid":275,
-         "source":"..\/..\/tilesets\/\u4e3b\u89d2\u4e0e\u5f62\u6001\u53c2\u8003.tsj"
-        }, 
-        {
-         "firstgid":278,
-         "source":"..\/..\/tilesets\/NPC\u4e0eBoss\u7cbe\u7075.tsj"
-        }, 
-        {
-         "firstgid":291,
-         "source":"..\/..\/tilesets\/\u4e3b\u89d2\u50cf\u7d20\u5e27.tsj"
-        }, 
-        {
-         "firstgid":335,
-         "source":"..\/..\/tilesets\/NPC\u4e0eBoss\u56fe\u96c6.tsj"
-        }, 
-        {
-         "firstgid":431,
-         "source":"..\/..\/tilesets\/\u7279\u6548\u4e0eUI\u56fe\u6807.tsj"
-        }, 
-        {
-         "firstgid":501,
-         "source":"..\/..\/tilesets\/\u53cc\u5411\u74e3\u819c.tsj"
-        }],
+ "tilesets":[{"firstgid": 1, "source": "../../tilesets/墙面2x2材质.tsj"}, {"firstgid": 201, "source": "../../tilesets/流体与风道.tsj"}, {"firstgid": 211, "source": "../../tilesets/机关道具.tsj"}, {"firstgid": 275, "source": "../../tilesets/主角与形态参考.tsj"}, {"firstgid": 278, "source": "../../tilesets/NPC与Boss精灵.tsj"}, {"firstgid": 291, "source": "../../tilesets/主角像素帧.tsj"}, {"firstgid": 335, "source": "../../tilesets/NPC与Boss图集.tsj"}, {"firstgid": 431, "source": "../../tilesets/特效与UI图标.tsj"}, {"firstgid": 501, "source": "../../tilesets/双向瓣膜.tsj"}, {"firstgid": 502, "source": "../../tilesets/常用机关.tsj"}],
  "tilewidth":16,
  "type":"map",
  "version":"1.11",

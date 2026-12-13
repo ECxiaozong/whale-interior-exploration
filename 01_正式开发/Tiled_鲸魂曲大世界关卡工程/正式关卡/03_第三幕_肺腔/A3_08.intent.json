@@ -6,7 +6,7 @@
     "shrimp"
   ],
   "design_constraints": [
-    "河豚可从授能台起跳乘风返回四风殿，普通形态仍可从上方落入。",
+    "从风车房落入授能室，取得河豚后向右进入酸廊。",
     "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
   ],
   "expected_route": [
@@ -20,5 +20,5 @@
     "test_act3_early_flow.gd",
     "test_act3_mid_puzzles.gd"
   ],
-  "revision": "88d6bbf440d8b666213c6c87d990a551d2c2720db25037bd0811460196128d2f"
+  "revision": "28b3a97bc5dd40ac7ae1bd070ba11521d5b93956ad24f42b2cfc01510662aca3"
 }
