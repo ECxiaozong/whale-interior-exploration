@@ -243,7 +243,7 @@ def schema_check(value, node, schema, location):
 def check_visual_theme(settings, location):
     tier = settings.get("aero_tier", 1)
     require(type(settings.get("visual_theme", "")) is str and
-            settings.get("visual_theme", "") in ("", "frutiger_aero") and
+            settings.get("visual_theme", "") in ("", "frutiger_aero", "pearl_inlay") and
             type(tier) is int and 1 <= tier <= 3, f"{location}: invalid visual theme or tier")
 
 

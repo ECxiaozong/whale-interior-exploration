@@ -29,6 +29,7 @@ uniform vec4 seam : source_color;
 uniform vec4 brick_dark : source_color;
 uniform vec4 brick_light : source_color;
 uniform vec4 rim : source_color;
+uniform bool pearl_inlay = false;
 varying vec4 canvas_tint;
 
 void vertex() {
@@ -52,7 +53,24 @@ void fragment() {
 	vec3 bone = mix(seam.rgb, brick_dark.rgb, smoothstep(0.04, 0.12, luma));
 	bone = mix(bone, brick_light.rgb, smoothstep(0.12, 0.30, luma));
 	bone = mix(bone, rim.rgb, smoothstep(0.30, 0.90, luma));
-	COLOR = vec4(mix(texel.rgb, bone, mask), texel.a) * canvas_tint;
+	vec3 base = mix(texel.rgb, bone, mask);
+	// 四面板图集下半部为光滑硬壁和黏液。保留原图的釉面斜纹和湿润颗粒。
+	if (pearl_inlay && UV.y >= 0.5) {
+		bool enamel = UV.x < 0.5;
+		// 从图集取格内像素，扣掉 Godot 给每块瓦片加的防渗色留边。
+		vec2 stride = round(1.0 / (TEXTURE_PIXEL_SIZE * vec2(20.0, 10.0)));
+		vec2 px = mod(floor(UV / TEXTURE_PIXEL_SIZE), stride) - (stride - 16.0) * 0.5;
+		vec3 dark = enamel ? vec3(0.86, 0.83, 0.76) : vec3(0.05, 0.39, 0.50);
+		vec3 light = enamel ? vec3(1.35, 1.23, 1.04) : vec3(0.32, 0.96, 1.05);
+		base = mix(dark, light, smoothstep(0.04, 0.44, luma));
+		if (luma > 0.50) base = mix(base, vec3(1.24, 1.42, 1.48), 0.36);
+		// 浅色顶面、侧面倒角、深色底缝。台面与相邻砖仍逐格分开。
+		if (px.y < 2.0 || px.x < 1.0) base = light;
+		if (px.y < 1.0) base *= 1.25;
+		if (px.y >= 13.0 || px.x >= 14.0) base *= 0.69;
+		if (px.y >= 15.0 || px.x >= 15.0) base = dark * 0.36;
+	}
+	COLOR = vec4(base, texel.a) * canvas_tint;
 }
 """
 const UPPER_SHEET := preload("res://assets/environment/act5_temple/act5_upper_materials.png")
@@ -960,6 +978,14 @@ func apply_act_cavern_palette(act: int, local_lighting := false, mirror_y := -1.
 	if local_lighting and _cavern_core != null:
 		_cavern_core.material = null # 深岩与邻近无光的空气共用同一环境底色。
 
+
+# 只给地形实例换色，单向台、裂纹和其他房间继续使用原材质。
+func apply_pearl_inlay() -> void:
+	if not terrain.material is ShaderMaterial or terrain.material.shader != _bone_palette_shader or not custom_wall_sheet_path.is_empty():
+		return
+	var inlay := terrain.material.duplicate() as ShaderMaterial
+	inlay.set_shader_parameter("pearl_inlay", true)
+	terrain.material = inlay
 
 func _is_bone_core_at(x: int, y: int) -> bool:
 	if x < 0 or x >= _terrain_w or y < 0 or y >= _terrain_h:

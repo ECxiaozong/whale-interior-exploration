@@ -2651,6 +2651,11 @@
       "name": "showcase_title",
       "type": "string",
       "value": "蝶翼圣龛"
+    },
+    {
+      "name": "visual_theme",
+      "type": "string",
+      "value": "pearl_inlay"
     }
   ],
   "renderorder": "right-down",
