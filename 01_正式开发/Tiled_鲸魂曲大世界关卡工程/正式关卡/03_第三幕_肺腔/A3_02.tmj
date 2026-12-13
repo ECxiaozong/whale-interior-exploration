@@ -240,7 +240,7 @@
                 },
                 {
                  "height":8,
-                 "id":44,
+                 "id":45,
                  "name":"start",
                  "opacity":1,
                  "properties":[
@@ -1120,7 +1120,7 @@
          "y":0
         }],
  "nextlayerid":16,
- "nextobjectid":45,
+ "nextobjectid":46,
  "orientation":"orthogonal",
  "properties":[
         {
