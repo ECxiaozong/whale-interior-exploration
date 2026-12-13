@@ -59,7 +59,7 @@ TILED_ENTITY_FIELDS.update({
     "Act2PhaseBlock": "channel phase",
     "Act3FogBreath": "", "Act3PufferShrine": "", "Act3LungFan": "",
     "Act3WindJelly": "", "Act3SlowGate": "", "Act3Seesaw": "",
-    "Act3MirrorV14": "", "Act3JellyBoss": "",
+    "Act3MirrorV14": "", "Act3JellyBoss": "", "Act4Pulse": "channel score",
 })
 
 MARKERS = ("WORDLESS_HUD_PASS", "LDTK_HOT_RELOAD_PASS", "LDTK_EXTERNAL_HOT_RELOAD_PASS",
@@ -439,7 +439,7 @@ def check_tiled_world(path, required_rooms=()):
         "装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
         "晶泡跳台": "AeroBubble", "发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
         "猩红潜伏眼": "LurkingEye", "凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
-        "交替开关": "ToggleSwitch", "鲸脑翻面拉杆": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
+        "搏心乐师": "Act4Pulse", "交替开关": "ToggleSwitch", "鲸脑翻面拉杆": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
         "鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
         "向下风（第五幕专用）": "Act5Downwind", "滚动海胆": "RollingUrchin", "海胆（05适用）": "Act5WindUrchin", "海胆(05适用)": "Act5WindUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
         "设计备注": "DesignNote", "设计便签": "DesignNote", "备注占位": "DesignNote",

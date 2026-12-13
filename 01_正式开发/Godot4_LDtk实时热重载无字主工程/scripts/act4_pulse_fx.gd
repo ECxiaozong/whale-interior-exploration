@@ -1,0 +1,372 @@
+extends Node2D
+## 《双生脉搏》每小节四拍。前一小节示范，后一小节用虾炮回句。
+## 表中的数字按八分音符计。只在完整的句子中判定，不处罚进房截到的半句。
+const STEP := 60.0 / 96.0 / 2.0
+const BAR := 8 * STEP
+const LOOP := 32 * BAR
+const THREE_HEARTS := [0, 2, 6]
+const SCORES := {"call":[[4]], "echo":[[0, 4]], "rest":[[0, 4]], "trio":[THREE_HEARTS],
+	"boss":[[0, 4], THREE_HEARTS, [0, 2, 5, 7]]}
+const CLAW := preload("res://assets/sprites/shrimp_claw_vfx_sheet.png")
+const GOLD := Color("#ffd679")
+const COOL := Color("#7bffe5")
+const HOT := Color("#ff536b")
+const INK := Color("#39132c")
+const CORE := ["0110110","1231321","1233321","1223221","0122210","0012100","0001000"]
+
+@onready var room = get_parent()
+@onready var music = get_node("/root/AudioManager")
+@onready var fields: Dictionary = get_meta("fields")
+@onready var boss: bool = fields.score == "boss"
+@onready var size: Vector2 = get_meta("size")
+var stage := 0
+var hits := 0
+var broken := false
+var started := false
+var time := 0.0
+var last_slot := -1
+var bar_offset := 0.0
+var flash := 0.0
+var accent := -1
+var missing_heart := 0.0
+var wave := -1.0
+var wave_y := 0.0
+var warning := 0.0
+var failures := 0
+var engaged := false
+var cleared := false
+var voices: Array[AudioStreamPlayer] = []
+
+func _ready() -> void:
+	z_index = 4
+	var luminous := CanvasItemMaterial.new()
+	luminous.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = luminous
+	# 三种短促打击声。低频收尾和尖锐的双侧弹响留出不同频段。
+	for i in 4:
+		var voice := AudioStreamPlayer.new()
+		voice.bus = &"Feedback"
+		voice.stream = make_hit(i)
+		voice.volume_db = -5.0 if i < 3 else -17.0
+		add_child(voice)
+		voices.append(voice)
+
+static func make_hit(index: int) -> AudioStreamWAV:
+	var clip := AudioStreamWAV.new()
+	clip.mix_rate = 22050
+	clip.format = AudioStreamWAV.FORMAT_16_BITS
+	var data := PackedByteArray()
+	data.resize(8820)
+	var frequency: float = [460, 680, 98, 1880][index]
+	var phase := 0.0
+	for i in 4410:
+		var t := float(i) / clip.mix_rate
+		phase += TAU * frequency * (1.0 + 1.7 * exp(-t * 130)) / clip.mix_rate
+		var tick := sin(phase * 3.13) * exp(-t * 150.0)
+		var tone := sin(phase) * exp(-t * (24 if index == 2 else 46))
+		data.encode_s16(2 * i, roundi(21800 * (tone + 0.38 * tick) * minf(1, t * 1000)))
+	clip.data = data
+	return clip
+
+func phrase() -> Array:
+	return SCORES[fields.score][stage]
+
+func window() -> float:
+	return 0.19 if fields.score == "call" else (0.125 if boss else 0.145)
+
+# 场地取自乐师矩形，三个发亮的应答面与判定使用同一条线段。
+func _perch() -> Rect2:
+	var edge := size * 0.5
+	match stage:
+		1:
+			return Rect2(-edge.x, -edge.y + 20, 0, size.y - 68)
+		2:
+			return Rect2(0, -edge.y, edge.x, 0)
+	return Rect2(-edge.x, edge.y, size.x, 0)
+
+func _in_position() -> bool:
+	var player = room.player
+	var center: Vector2 = player.body_rect().get_center() - global_position
+	if not _perch().grow(10).has_point(center):
+		return false
+	match stage:
+		1: return player.last_cling == Vector2.LEFT
+		2: return player.last_cling == Vector2.UP
+	return player.is_on_floor()
+
+# 以乐师下缘为界，上层借道和远端的位移射击不参与听答。
+func _near_stage() -> bool:
+	var offset: Vector2 = room.player.body_rect().get_center() - global_position
+	return absf(offset.x) <= 128 and offset.y >= size.y * 0.5 and offset.y <= size.y * 0.5 + 112
+
+func _physics_process(dt: float) -> void:
+	if not is_instance_valid(room.player) or room.exiting:
+		return
+	if room.channels.has(fields.channel):
+		cleared = true
+		queue_redraw()
+		set_physics_process(false)
+		return
+	if boss:
+		_advance_wave(dt)
+		engaged = _in_position()
+	else:
+		engaged = _near_stage()
+		if not engaged:
+			started = false
+			broken = false
+			hits = 0
+	flash = maxf(0, flash - dt)
+	missing_heart = maxf(0, missing_heart - dt)
+	var now: float = music.beat_clock() if DisplayServer.get_name() != "headless" else -1.0
+	if now < 0:
+		now = fposmod(room.elapsed, LOOP)
+	time = fposmod(now - bar_offset, BAR * 2)
+	# 到位后就近接入下一个完整小节。已开唱的句子始终保留完整答句。
+	if boss and not started and engaged and last_slot == 7 and time >= BAR and time < BAR + STEP:
+		bar_offset = BAR - bar_offset
+		time -= BAR
+	var slot := floori(time / STEP)
+	# 错过最后一击就给反馈，不等下一次示范把漏拍盖掉。
+	if started and not broken and hits < phrase().size() and time > BAR + phrase()[hits] * STEP + window():
+		_miss()
+	if slot != last_slot:
+		if slot == 0 and (last_slot != -1 or time < 0.06):
+			if started and not broken and hits < phrase().size():
+				_miss()
+			hits = 0
+			broken = false
+			started = engaged
+		last_slot = slot
+		if started:
+			if slot < 8 and slot in phrase():
+				# 体心只在玩家补上第三击时真正发声。
+				if fields.score != "trio" or slot != phrase().back():
+					_strike(phrase().find(slot))
+			elif slot % 2 == 0:
+				voices[3].play()
+	queue_redraw()
+
+func _strike(index: int) -> void:
+	# 最后一个切分落在低音，和三心的收束音相同。
+	accent = 2 if index == 3 else index
+	flash = 0.17
+	voices[accent].play()
+
+func reply() -> void:
+	if not started or cleared or broken or room.channels.has(fields.channel):
+		return
+	if time < BAR - window():
+		return
+	if not (_in_position() if boss else _near_stage()):
+		return
+	if fields.score == "rest":
+		var side := -1 if hits == 0 else 1
+		if (room.player.global_position.x - global_position.x) * side < 8:
+			_miss()
+			return
+	if hits >= phrase().size() or absf(time - BAR - int(phrase()[hits]) * STEP) > window():
+		_miss()
+		return
+	_strike(hits)
+	hits += 1
+	if hits < phrase().size():
+		return
+	room.pixel_burst(room, position, COOL, -45.0)
+	if stage + 1 < SCORES[fields.score].size():
+		stage += 1
+		started = false
+		engaged = false
+		music.effect("jelly_fracture")
+		# 移动时先亮地面，再扫过一次。抵达新位置后从完整示范开始。
+		_start_wave(true)
+		return
+	cleared = true
+	wave = -1
+	room._signal_gates(position, fields.channel, COOL)
+	room._unlock_channel(fields.channel)
+	music.effect("boss_release" if boss else "altar_save_chime")
+
+func _miss() -> void:
+	broken = true
+	failures += 1
+	flash = 0.20
+	accent = -1
+	if fields.score == "trio" and hits == 2:
+		missing_heart = 1.05
+	music.effect("shrimp_shoot_soft_muffled")
+	if boss:
+		_start_wave(false)
+
+func _start_wave(transition: bool) -> void:
+	wave = 0.0
+	warning = 1.12 if transition else 0.78
+	# 失拍时锁定当下高度，蓄亮后不追踪。可跳、攀爬或松手躲开。
+	var feet: float = room.player.body_rect().end.y - global_position.y
+	wave_y = size.y * 0.5 if transition else clampf(feet, -size.y * 0.5 + 15, size.y * 0.5)
+
+func _wave_tip() -> Vector2:
+	return Vector2(size.x * 0.5 - (wave - warning) * 176, wave_y)
+
+func _advance_wave(dt: float) -> void:
+	if wave < 0:
+		return
+	wave += dt
+	if wave < warning:
+		return
+	var tip := _wave_tip()
+	if tip.x < -size.x * 0.5:
+		wave = -1
+	elif Rect2(global_position + tip - Vector2(5,15), Vector2(10,15)).intersects(room.player.body_rect()):
+		wave = -1
+		room.player._hurt(1, "pulse", false)
+
+func _heart(p: Vector2, scale_px: int, tint: Color) -> void:
+	var colors := [Color.TRANSPARENT, INK, tint.darkened(0.35), tint]
+	for y in CORE.size():
+		for x in 7:
+			var v := int(CORE[y][x])
+			if v:
+				draw_rect(Rect2((p + Vector2(x-3,y-3) * scale_px).round(), Vector2.ONE * scale_px),colors[v])
+
+func _crown(cy: float, blink: bool) -> void:
+	# 从中心向外逐片画心瓣，短暂收缩时露出内侧的金色纹路。
+	var breath := time * TAU / BAR
+	for side in [-1,1]:
+		for i in 36:
+			var x: int = side * (i * 2 + 1)
+			var rib := i % 9
+			var y := cy - 15 - roundi(8 * sin(breath + i*0.12)) - i * 0.4
+			var span := 18 + (8-absf(rib-4)*2)*1.8 - i*0.32
+			var length := roundi(span) + (4 if blink else 0)
+			var top := roundi(y)
+			draw_rect(Rect2(x,top,2,length), Color("#56203b") if rib < 3 else Color("#8f2746"))
+			draw_rect(Rect2(x,top+2,2,3),Color("#ca4156"))
+			draw_rect(Rect2(x,top+length-2,2,2),Color("#e47055"))
+			if rib == 4:
+				draw_rect(Rect2(x,top-6,2,length+9),Color("#e2a369"))
+				draw_rect(Rect2(x,top-8,2,4),Color("#fff1b6"))
+		for k in 10:
+			var y := roundi(cy) - 16 - k * 2
+			draw_rect(Rect2(side*(6+k*2)-1,y,4,3),Color("#ffcc78"))
+			draw_rect(Rect2(side*(7+k*2)-1,y,2,2),Color("#fff2c7"))
+	for i in 3:
+		_heart(Vector2(i*12-12,cy-32),1,HOT if i >= stage else INK)
+
+func _draw_perch() -> void:
+	var strip := _perch()
+	var tangent := strip.size.normalized()
+	var inward := [Vector2.UP,Vector2.RIGHT,Vector2.DOWN][stage] as Vector2
+	var phase := fposmod(time / STEP, 1.0)
+	var lit := COOL if engaged else GOLD
+	for i in range(0, int(strip.size.length()), 8):
+		var p := strip.position + tangent * i + inward * 2
+		draw_rect(Rect2(p.round() - Vector2.ONE,Vector2(3,3)),lit)
+		if not engaged or stage > 0:
+			var d := p + inward * roundf(8.0 * (1.0-phase))
+			draw_rect(Rect2(d,Vector2(2,2)),Color.WHITE)
+			for side in [-1,1]:
+				var wing: Vector2 = d + inward*2 + tangent*2*side
+				draw_rect(Rect2(wing,Vector2(2,2)),lit)
+	if wave < 0:
+		return
+	if wave < warning:
+		var wide := roundf(size.x * wave / warning)
+		draw_rect(Rect2(-size.x * 0.5, roundf(wave_y)-2, size.x,2),HOT)
+		draw_rect(Rect2(size.x * 0.5-wide,roundf(wave_y)-3,wide,2),GOLD)
+		for i in range(0, int(size.x), 8):
+			draw_rect(Rect2(i-size.x*0.5,roundf(wave_y)-14,3,1), HOT)
+	else:
+		var tip := _wave_tip().round()
+		for i in 5:
+			var h := 15 - absi(i-2)*3
+			draw_rect(Rect2(tip+Vector2(i*2-5,-h),Vector2(2,h)),HOT if i else GOLD)
+
+func _draw_trio(cy: float, beat: float, tint: Color) -> void:
+	# 先后出发、同时抵达。两束光的末端落在体心下缘。
+	for i in 2:
+		var start: float = phrase()[i]
+		var u := clampf((beat-start) / (phrase().back()-start), 0.0, 1.0)
+		for k in 11:
+			var point := Vector2((2*i-1) * (22-2*k),cy+8+mini(k,4))
+			var color := tint if k <= u*10 and beat >= start else INK
+			if u > 0.0 and k == roundi(u*10):
+				color = Color.WHITE
+			draw_rect(Rect2(point,Vector2(2,2)),color)
+	if missing_heart > 0.0:
+		for side in [-1,1]:
+			_heart(Vector2(side*22,cy-13),1,COOL)
+		_heart(Vector2(0,cy-13),1,HOT)
+
+func _draw_rest(beat: float, tint: Color) -> void:
+	# 两片瓣下方轮流亮起，过中线的光点给出留白的时长和方向。
+	var y := size.y * 0.5 + 45
+	var progress := clampf(beat / 4.0, 0.0, 1.0)
+	for side in [-1, 1]:
+		var active: bool = (side == -1) == (progress < 0.5)
+		var color := tint if active else INK
+		draw_rect(Rect2(side * 40 - 22, y, 44, 3), color)
+		for i in 5:
+			draw_rect(Rect2(side * 40 - 1, y - 10 - i * 7, 2, 3), color)
+	for i in 5:
+		var x := roundi(80 * progress) - 40 - i * 3
+		draw_rect(Rect2(x, y - 6, 3, 3), Color.WHITE if i == 0 else tint.darkened(i * 0.14))
+
+func cue_beat() -> float:
+	# 提前输入窗也属于答句，光点先回到起拍，不能继续指向上一句末尾。
+	if not started or (time < BAR and time >= BAR - window()):
+		return 0.0
+	return fposmod(time, BAR) / STEP
+
+func _draw() -> void:
+	if not is_node_ready():
+		return
+	var cy := -size.y * 0.5 + (62 if boss else 21)
+	if cleared:
+		if fields.score == "trio":
+			for side in [-1,1]:
+				_heart(Vector2(22*side,cy), 1, COOL)
+			_heart(Vector2(0,cy+5), 2, COOL)
+		else:
+			_heart(Vector2(0,cy), 1, COOL)
+		return
+	var responding := started and time >= BAR - window()
+	var tint := COOL if responding else GOLD
+	if broken:
+		tint = HOT
+	var beat := cue_beat()
+	var blink := flash > 0.08
+	if boss:
+		_crown(cy,blink)
+		_draw_perch()
+		if not started:
+			return
+	if fields.score == "rest":
+		_draw_rest(beat, tint)
+	if fields.score == "trio":
+		_draw_trio(cy,beat,tint)
+	if responding and not broken:
+		draw_texture_rect_region(CLAW,Rect2(-12,cy+27,24,24),Rect2(48,0,48,48))
+	var count := mini(3,phrase().size())
+	for i in count:
+		var index: int = [0,2,1][i] if count == 3 else i
+		var dx: float = (float(index) - (count-1)*0.5) * (36 if boss else (80 if fields.score == "rest" else 22))
+		var dy := 5 if i == 2 else 0
+		var large := (blink and i == accent)
+		var color := Color.WHITE if large else tint
+		if fields.score == "trio" and i == 2:
+			large = large or absf(beat - phrase().back()) < 0.30
+			color = tint if large else Color("#60203f")
+			if missing_heart > 0:
+				color = HOT
+		_heart(Vector2(dx,cy+dy), (3 if boss else 2) + int(large), color)
+	# 八个骨珠从左到右。金色示范，青色留给玩家补音。错拍只重唱这一句。
+	for i in 8:
+		var mark: bool = i in phrase() and not (fields.score == "trio" and i == phrase().back())
+		var done: bool = mark and responding and phrase().find(i) < hits
+		var height := 6 if mark else (3 if i%2 == 0 else 1)
+		if i % 2 == 0:
+			var downbeat := Color.WHITE if absf(beat - i) < 0.32 else tint.darkened(0.42)
+			draw_rect(Rect2(-38+i*10,cy+29,7,2), downbeat)
+		draw_rect(Rect2(-37+i*10,cy+25-height,5,height),Color.WHITE if done else (tint if mark else Color("#8a5b68")))
+	draw_rect(Rect2(-39 + roundi(beat * 10),cy+27,8,2),tint)

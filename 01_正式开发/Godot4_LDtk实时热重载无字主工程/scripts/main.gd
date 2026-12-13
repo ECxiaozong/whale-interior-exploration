@@ -323,6 +323,8 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 			var rise := room.shaft_rise_tiles(player.position, hull, spawn_id)
 			var launch: float = player._launch_speed_g(rise, gravity, get_physics_process_delta_time())
 			player.velocity.y = minf(player.velocity.y, -launch * player.tile)
+			if room.entry_shaft == null and player.octopus_unlocked and spawn.y < player.position.y:
+				player.grip_resume_y = spawn.y
 		elif direction == Vector2.DOWN:
 			player.velocity.y = minf(player.velocity.y, 260.0)
 		player.reset_physics_interpolation()

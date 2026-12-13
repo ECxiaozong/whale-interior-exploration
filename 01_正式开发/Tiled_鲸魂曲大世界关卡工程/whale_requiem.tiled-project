@@ -1709,6 +1709,50 @@
         "object"
       ],
       "members": []
+    },
+    {
+      "id": 123,
+      "name": "Act4Pulse",
+      "type": "class",
+      "color": "#ff8975",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "perm_beat"
+        },
+        {
+          "name": "score",
+          "type": "string",
+          "value": "call"
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "name": "搏心乐师",
+      "type": "class",
+      "color": "#ff8975",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": "perm_beat"
+        },
+        {
+          "name": "score",
+          "type": "string",
+          "value": "call"
+        }
+      ]
     }
   ]
 }
