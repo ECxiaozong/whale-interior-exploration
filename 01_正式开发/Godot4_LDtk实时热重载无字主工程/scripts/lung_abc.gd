@@ -47,10 +47,6 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 				var pixel_clock := PackedFloat32Array()
 				pixel_clock.resize(image.get_width()*image.get_height())
 				fog.append({"rect":Rect2(marker.position-size*.5,size), "image":image,"texture":ImageTexture.create_from_image(image),"age":pixel_clock,"paths":{}})
-	if zone == "A":
-		var backdrop := MuralWall.new()
-		backdrop.z_index = -10
-		add_child(backdrop)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 func _exit_tree() -> void:
@@ -289,25 +285,3 @@ func engrave(p: Vector2, shape: int, scale: float, ink: Color) -> void:
 		draw_circle(Vector2.ZERO,1.7,ink)
 	draw_set_transform(Vector2.ZERO)
 
-
-
-
-class MuralWall extends Node2D:
-	func _draw() -> void:
-		var r := Rect2(17,17,398,190)
-		var stone := Color("#453a39")
-		draw_rect(r,stone)
-		draw_rect(r.grow(-3),Color("#85715d"),false,2)
-		for i in range(180):
-			var p := r.position + Vector2(6+(i*37)%384,6+(i*59)%176)
-			draw_rect(Rect2(p,Vector2(1+i%7,1)),Color(stone.lightened(.22),.38))
-		# Repeated botanical and wave scratches carry no altar symbols.
-		for x in [64,106,155,337,386,438]:
-			var p := Vector2(x,175+(x%23))
-			var ink := Color("#a28a70")
-			draw_polyline(PackedVector2Array([p,p+Vector2(-3,-8),p+Vector2(3,-18),p+Vector2(1,-28)]),ink,1)
-			for j in range(3):
-				var q := p+Vector2(j%2*3,-8-j*6)
-				draw_polyline(PackedVector2Array([q+Vector2(-8,-3),q,q+Vector2(7,-5)]),ink,1)
-			for j in range(3):
-				draw_line(p+Vector2(-13,5+j*3),p+Vector2(13,5+j*3),ink.darkened(.25),1)
