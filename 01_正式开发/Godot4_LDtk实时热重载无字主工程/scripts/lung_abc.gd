@@ -86,13 +86,20 @@ func handle_control(event: InputEvent) -> bool:
 			hero.sound("plate_press")
 			hero.set_physics_process(true)
 		else:
-			for id in levers:
-				if hero.position.distance_to(levers[id]) <= 25.0 and hero.is_on_floor():
-					active = id
-					hero.sound("plate_press")
-					hero.velocity = Vector2.ZERO
-					hero.set_physics_process(false)
-					break
+			# 拉杆收紧后彼此靠得很近，取最近的一根，避免站中间时抓到相邻开关。
+			var pick := ""
+			var best := 25.0
+			if hero.is_on_floor():
+				for id in levers:
+					var reach: float = hero.position.distance_to(levers[id])
+					if reach <= best:
+						best = reach
+						pick = str(id)
+			if not pick.is_empty():
+				active = pick
+				hero.sound("plate_press")
+				hero.velocity = Vector2.ZERO
+				hero.set_physics_process(false)
 		return true
 	elif not active.is_empty():
 		if event.physical_keycode in [KEY_A, KEY_D]:

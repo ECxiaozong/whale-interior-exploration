@@ -1,4 +1,4 @@
-﻿{ "compressionlevel":-1,
+{ "compressionlevel":-1,
  "height":18,
  "infinite":false,
  "layers":[
@@ -23,14 +23,14 @@
             23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21,
             23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 29, 29, 27, 0, 21,
             23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21,
-            23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 62,
+            23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21,
             23, 0, 0, 0, 0, 0, 0, 0, 0, 6, 29, 29, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 29, 27, 0, 0, 0, 0, 0, 21,
             23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21,
-            23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 27, 0, 21,
-            23, 0, 0, 0, 0, 0, 0, 6, 27, 0, 0, 0, 0, 0, 0, 6, 29, 29, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21,
-            23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 27, 0, 0, 0, 41,
-            23, 0, 0, 0, 0, 0, 0, 0, 6, 27, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            23, 0, 0, 0, 0, 6, 27, 0, 0, 0, 0, 0, 0, 6, 28, 0, 0, 0, 0, 0, 0, 6, 29, 29, 27, 0, 0, 0, 0, 0, 0, 0,
+            23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21,
+            23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 29, 29, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21,
+            85, 29, 29, 29, 29, 29, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 29, 29, 29, 44,
+            23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            23, 0, 0, 0, 0, 0, 0, 0, 0, 6, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 27, 0, 0, 0, 0, 0, 0, 0,
             23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             87, 3, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
          "height":18,
@@ -109,6 +109,11 @@
                  "opacity":1,
                  "properties":[
                         {
+                         "name":"skull_candle",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
                          "name":"abc_index",
                          "type":"int",
                          "value":1
@@ -122,8 +127,8 @@
                  "type":"PurpleCandle",
                  "visible":true,
                  "width":16,
-                 "x":72,
-                 "y":224
+                 "x":76.6666666666667,
+                 "y":190
                 }, 
                 {
                  "height":16,
@@ -131,6 +136,11 @@
                  "name":"\u796d\u575b 2",
                  "opacity":1,
                  "properties":[
+                        {
+                         "name":"skull_candle",
+                         "type":"bool",
+                         "value":true
+                        }, 
                         {
                          "name":"abc_index",
                          "type":"int",
@@ -155,6 +165,11 @@
                  "opacity":1,
                  "properties":[
                         {
+                         "name":"skull_candle",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
                          "name":"abc_index",
                          "type":"int",
                          "value":3
@@ -178,6 +193,11 @@
                  "opacity":1,
                  "properties":[
                         {
+                         "name":"skull_candle",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
                          "name":"abc_index",
                          "type":"int",
                          "value":4
@@ -200,6 +220,11 @@
                  "name":"\u796d\u575b 5",
                  "opacity":1,
                  "properties":[
+                        {
+                         "name":"skull_candle",
+                         "type":"bool",
+                         "value":true
+                        }, 
                         {
                          "name":"abc_index",
                          "type":"int",
@@ -295,141 +320,61 @@
                  "width":48,
                  "x":32,
                  "y":272
-                },
+                }, 
                 {
                  "height":16,
                  "id":12,
                  "name":"\u53e4\u795e",
                  "opacity":1,
                  "properties":[
-                  {
-                   "name":"abc_role",
-                   "type":"string",
-                   "value":"god_eye"
-                  }
-                 ],
+                        {
+                         "name":"abc_role",
+                         "type":"string",
+                         "value":"god_eye"
+                        }],
                  "rotation":0,
                  "type":"DesignNote",
                  "visible":true,
                  "width":16,
                  "x":248,
                  "y":32
-                },
+                }, 
                 {
                  "height":180,
                  "id":13,
                  "name":"\u9ed1\u96fe\u00b7\u5de6",
                  "opacity":1,
                  "properties":[
-                  {
-                   "name":"abc_role",
-                   "type":"string",
-                   "value":"fog_cover"
-                  }
-                 ],
+                        {
+                         "name":"abc_role",
+                         "type":"string",
+                         "value":"fog_cover"
+                        }],
                  "rotation":0,
                  "type":"DesignNote",
                  "visible":true,
-                 "width":220,
-                 "x":40,
+                 "width":490,
+                 "x":12.6666666666667,
                  "y":60
-                },
-                {
-                 "height":180,
-                 "id":14,
-                 "name":"\u9ed1\u96fe\u00b7\u53f3",
-                 "opacity":1,
-                 "properties":[
-                  {
-                   "name":"abc_role",
-                   "type":"string",
-                   "value":"fog_cover"
-                  }
-                 ],
-                 "rotation":0,
-                 "type":"DesignNote",
-                 "visible":true,
-                 "width":220,
-                 "x":260,
-                 "y":60
-                },
-                {
-                 "height":180,
-                 "id":15,
-                 "name":"\u6d77\u8475\u00b7\u5de6",
-                 "opacity":1,
-                 "properties":[
-                  {
-                   "name":"abc_role",
-                   "type":"string",
-                   "value":"anemone"
-                  }
-                 ],
-                 "rotation":0,
-                 "type":"DesignNote",
-                 "visible":true,
-                 "width":120,
-                 "x":90,
-                 "y":60
-                },
-                {
-                 "height":180,
-                 "id":16,
-                 "name":"\u6d77\u8475\u00b7\u53f3",
-                 "opacity":1,
-                 "properties":[
-                  {
-                   "name":"abc_role",
-                   "type":"string",
-                   "value":"anemone"
-                  }
-                 ],
-                 "rotation":0,
-                 "type":"DesignNote",
-                 "visible":true,
-                 "width":120,
-                 "x":310,
-                 "y":60
-                },
-                {
-                 "height":32,
-                 "id":17,
-                 "name":"\u5b89\u5168\u8d70\u5eca",
-                 "opacity":1,
-                 "properties":[
-                  {
-                   "name":"abc_role",
-                   "type":"string",
-                   "value":"safe_corridor"
-                  }
-                 ],
-                 "rotation":0,
-                 "type":"DesignNote",
-                 "visible":true,
-                 "width":464,
-                 "x":16,
-                 "y":246
-                },
+                }, 
                 {
                  "height":16,
                  "id":18,
                  "name":"\u6d77\u8475\u62c9\u6746",
                  "opacity":1,
                  "properties":[
-                  {
-                   "name":"abc_role",
-                   "type":"string",
-                   "value":"safety_lever"
-                  }
-                 ],
+                        {
+                         "name":"abc_role",
+                         "type":"string",
+                         "value":"safety_lever"
+                        }],
                  "rotation":0,
                  "type":"DesignNote",
                  "visible":true,
                  "width":16,
                  "x":248,
                  "y":254
-                }
-                ],
+                }],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,

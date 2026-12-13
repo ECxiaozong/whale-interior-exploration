@@ -172,6 +172,80 @@ static func gate(extent: Vector2i, energy := false) -> ImageTexture:
 	_gates[key] = ImageTexture.create_from_image(img)
 	return _gates[key]
 
+static var _skull_candles: ImageTexture = null
+
+const SKULL_INK := {
+	"B": Color("#d9d2bd"), "b": Color("#b3a992"), "d": Color("#8b8069"),
+	"k": Color("#221a1d"), "w": Color("#e9e3d2"), "W": Color("#c9c1ab"),
+	"p": Color("#3f5578"), "P": Color("#5f7ba3"),
+	"f": Color("#ff8a3c"), "F": Color("#ffd98a"), "r": Color("#d9502b"),
+}
+
+## 四帧横排贴图，帧坐标与通用烛台完全一致（x=0/16/32/48，y=16），
+## 因此点亮、熄灭仍复用 prop_rect("candle", …) 的取帧逻辑。
+const SKULL_BODY := [
+	"....ddBBBBdd....",
+	"....dBBBBBBd....",
+	"...BBBBBBBBBB...",
+	"...BBkkBBkkBB...",
+	"...BBkkBBkkBB...",
+	"...BBBbbbbBBB...",
+	"....BBbkkbBB....",
+	"....BwbwbwbB....",
+	"...wwwwwwwwww...",
+	"..wwWWWWWWWWww..",
+	"..pPPPPPPPPPPp..",
+	".pppppppppppppp.",
+	"................",
+]
+
+const SKULL_FRAMES := [
+	[
+		"................",
+		"................",
+		"................",
+	],
+	[
+		"................",
+		".......f........",
+		"......fFf.......",
+	],
+	[
+		".......f........",
+		"......fFf.......",
+		"......fFFf......",
+	],
+	[
+		".......f........",
+		"......fFf.......",
+		".....rfFFr......",
+	],
+]
+
+## 邪神祭坛的骷髅头蜡烛：骨白颅骨坐在蓝灰烛盘上，点亮时颅顶燃火。
+static func skull_candle() -> ImageTexture:
+	if _skull_candles != null:
+		return _skull_candles
+	var img := Image.create(64, 32, false, Image.FORMAT_RGBA8)
+	for frame in SKULL_FRAMES.size():
+		var rows: Array = []
+		rows.append_array(SKULL_FRAMES[frame])
+		rows.append_array(SKULL_BODY)
+		# 熄灭帧整体压暗：与普通烛台点亮/熄灭的明暗差保持一致。
+		var dim := frame == 0
+		for y in rows.size():
+			var row: String = rows[y]
+			for x in row.length():
+				var key := row[x]
+				if not SKULL_INK.has(key):
+					continue
+				var ink: Color = SKULL_INK[key]
+				if dim:
+					ink = ink.darkened(0.32)
+				img.set_pixel(frame * 16 + x, 16 + y, ink)
+	_skull_candles = ImageTexture.create_from_image(img)
+	return _skull_candles
+
 static func lock_pearl(canvas: Node2D, active: bool, radius: int, strength := 1.0) -> void:
 	var lamp := Color("#79ffcb") if active else Color("#ffac47")
 	for j in range(-radius, radius + 1):

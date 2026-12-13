@@ -53,26 +53,27 @@ class SongGallery extends Node2D:
 		layer.create_tween().tween_property(layer, "modulate:a", 1.0, 1.4).set_trans(Tween.TRANS_SINE)
 
 	func _draw() -> void:
-		draw_rect(Rect2(-151,-62,302,124), Color("#101e31"))
+		# 画幅比原稿四周外扩 2px：石框外沿直接压住背后的长卷框，消掉发丝缝。
+		draw_rect(Rect2(-153,-64,306,128), Color("#101e31"))
 		for i in 460:
-			var x := (i * 67) % 286 - 143
-			var y := (i * 113 + i * i) % 106 - 53
+			var x := (i * 67) % 290 - 145
+			var y := (i * 113 + i * i) % 110 - 55
 			draw_rect(Rect2(x,y,1+i%4,1),Color("#192d43"))
 		for inset in [0,4]:
-			draw_rect(Rect2(-150+inset,-61+inset,300-2*inset,122-2*inset), SLATE, false, 1)
-		for x in range(-140,141,10):
-			for y in [-57,57]:
+			draw_rect(Rect2(-152+inset,-63+inset,304-2*inset,126-2*inset), SLATE, false, 1)
+		for x in range(-142,143,10):
+			for y in [-59,59]:
 				draw_rect(Rect2(x-2,y-1,4,2), Color("#466574"))
-		for x in [-125,-95,-66,66,95,125]:
+		for x in [-127,-96,-67,67,96,127]:
 			var h := 25 + absi(x) % 23
-			draw_rect(Rect2(x-6,46-h,12,h), SLATE)
-			draw_rect(Rect2(x-9,42-h,18,4), Color("#365c6b"))
-			draw_rect(Rect2(x-2,51-h,4,h-8), Color("#142b40"))
+			draw_rect(Rect2(x-6,48-h,12,h), SLATE)
+			draw_rect(Rect2(x-9,44-h,18,4), Color("#365c6b"))
+			draw_rect(Rect2(x-2,53-h,4,h-8), Color("#142b40"))
 		for radius in [28,34,41,49]:
 			draw_circle(Vector2.ZERO,radius,SLATE,false,1.0)
 		for i in 3:
-			for x in range(-142,142,2):
-				var y := roundf(39 + i*6 + sin(x*0.1+i)*2)
+			for x in range(-144,144,2):
+				var y := roundf(41 + i*6 + sin(x*0.1+i)*2)
 				draw_rect(Rect2(x,y,2,1),Color("#427285"))
 
 	func _paint_song() -> void:
