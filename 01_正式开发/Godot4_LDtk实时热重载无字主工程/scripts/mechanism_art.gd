@@ -177,26 +177,25 @@ static var _skull_candles: ImageTexture = null
 const SKULL_INK := {
 	"B": Color("#d9d2bd"), "b": Color("#b3a992"), "d": Color("#8b8069"),
 	"k": Color("#221a1d"), "w": Color("#e9e3d2"), "W": Color("#c9c1ab"),
-	"p": Color("#3f5578"), "P": Color("#5f7ba3"),
+	"C": Color("#f6eed6"), "c": Color("#d6c9a6"),
 	"f": Color("#ff8a3c"), "F": Color("#ffd98a"), "r": Color("#d9502b"),
 }
 
 ## 四帧横排贴图，帧坐标与通用烛台完全一致（x=0/16/32/48，y=16），
 ## 因此点亮、熄灭仍复用 prop_rect("candle", …) 的取帧逻辑。
+## 烛火占 0..4 行，蜡身 5..7 行，颅骨 8..15 行：颅顶凿孔把残烛插进去。
 const SKULL_BODY := [
-	"....ddBBBBdd....",
-	"....dBBBBBBd....",
+	".......Cc.......",
+	".......Cc.......",
+	".......Cc.......",
+	"....dBBkkBBd....",
 	"...BBBBBBBBBB...",
 	"...BBkkBBkkBB...",
 	"...BBkkBBkkBB...",
-	"...BBBbbbbBBB...",
-	"....BBbkkbBB....",
+	"...BBBbkkbBBB...",
 	"....BwbwbwbB....",
-	"...wwwwwwwwww...",
-	"..wwWWWWWWWWww..",
-	"..pPPPPPPPPPPp..",
-	".pppppppppppppp.",
-	"................",
+	"....ddBBBBdd....",
+	".....dddddd.....",
 ]
 
 const SKULL_FRAMES := [
@@ -204,25 +203,33 @@ const SKULL_FRAMES := [
 		"................",
 		"................",
 		"................",
+		"................",
+		"................",
 	],
 	[
+		"................",
+		"................",
 		"................",
 		".......f........",
 		"......fFf.......",
 	],
 	[
+		"................",
+		"................",
 		".......f........",
 		"......fFf.......",
 		"......fFFf......",
 	],
 	[
+		"................",
+		"................",
 		".......f........",
 		"......fFf.......",
 		".....rfFFr......",
 	],
 ]
 
-## 邪神祭坛的骷髅头蜡烛：骨白颅骨坐在蓝灰烛盘上，点亮时颅顶燃火。
+## 颅顶插烛的骷髅：骨白颅骨直接坐在地上，颅顶凿孔插一支残烛，点亮时烛芯燃火。
 static func skull_candle() -> ImageTexture:
 	if _skull_candles != null:
 		return _skull_candles

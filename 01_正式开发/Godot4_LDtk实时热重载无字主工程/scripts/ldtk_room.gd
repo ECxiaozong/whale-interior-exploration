@@ -677,7 +677,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		(node as CounterweightPulley.TrayNode).configure(str(f.channel), size, bool(f.get("guard_rails", true)), int(f.get("required_weight", 0)))
 	if PROP_KIND.has(kind):
 		var art_id := str(PROP_KIND[kind])
-		# 标记了 skull_candle 的祭坛烛改用骷髅头造型（第三幕 A3_04 邪神祭坛）。
+		# 标记了 skull_candle 的烛台改用「颅顶插烛的骷髅」造型（第三幕 A3_04）。
 		if art_id == "candle" and bool(f.get("skull_candle", false)):
 			art_id = "skull_candle"
 		prop(node,art_id,str(f.get("direction","")).to_lower() if kind == "Spike" else "",size)
