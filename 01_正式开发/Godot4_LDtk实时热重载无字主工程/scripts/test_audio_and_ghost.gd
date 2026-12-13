@@ -38,6 +38,7 @@ func _run() -> void:
 	audio.effect_played.connect(func(id: String): played.append(id))
 	await _test_effects(audio)
 	await _test_music(audio)
+	_test_mix(audio)
 	_test_audio_exit()
 	_test_ghost(1)
 	_test_ghost(-1)
@@ -132,6 +133,35 @@ func _test_music(audio: Node) -> void:
 		check(ref.get_ref() == null, "stopped player freed")
 	await process_frame
 	check(audio.get_child_count() == 0, "a cancelled fade cannot restart playback")
+
+func _test_mix(audio: Node) -> void:
+	audio.enter_room("act1_mouth", false)
+	audio._process(0.6)
+	audio.set_bgm_volume(0)
+	audio.enter_room("act2_stomach", false)
+	audio._process(0.6)
+	var bus := AudioServer.get_bus_index(&"Score")
+	check(AudioServer.is_bus_mute(bus) and audio._music_players.size() == 1, "muted transition completes")
+	audio.set_bgm_volume(1)
+	audio.enter_room("act2_stomach", false)
+	check(is_instance_valid(audio.music) and audio.music.playing and not AudioServer.is_bus_mute(bus), "unmute restores playback")
+	audio.enter_room("act6_escape", true)
+	check(audio.current_track == "07_sky_garden", "whale back has its own music")
+	audio.start_encounter(audio, "09_jelly")
+	audio.effect("jelly_charge")
+	audio.enter_room("act6_escape", false)
+	check(not audio._voices[0].playing, "charging does not follow room exit")
+	audio.end_encounter(audio)
+	check(audio.current_track == "06_requiem_whale_chase", "stale encounter cannot change next room")
+	audio.stop_all()
+	audio.effect("hippo_jump", 0.0, true)
+	audio.effect("plate_press", 0.0, true)
+	check(audio.get_child(0).bus == &"Submerged" and audio.get_child(1).bus == &"Feedback", "mechanism feedback stays clear")
+	for i in 14:
+		audio.effect("altar_save_chime")
+	audio.effect("jelly_charge")
+	check(played.back() == "jelly_charge" and audio.get_child_count() == 12, "warning displaces low priority playback")
+	audio.stop_all()
 
 func _test_audio_exit() -> void:
 	var manager := preload("res://scripts/audio_manager.gd").new()

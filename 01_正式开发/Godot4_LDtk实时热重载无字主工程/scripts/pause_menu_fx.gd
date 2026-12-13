@@ -49,7 +49,7 @@ func _adjust_volume(is_bgm: bool, delta: float) -> void:
 		audio.set_bgm_volume(float(audio.get("bgm_volume")) + delta)
 	elif not is_bgm and audio.has_method("set_sfx_volume"):
 		audio.set_sfx_volume(float(audio.get("sfx_volume")) + delta)
-		audio.effect("plate_press")
+		audio.effect("menu_touch")
 
 func _activate_row(idx: int) -> void:
 	if not is_instance_valid(_main):

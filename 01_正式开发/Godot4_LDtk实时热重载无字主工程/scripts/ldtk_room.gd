@@ -1264,7 +1264,7 @@ func _on_toggle_switch(ch: String, world_pos: Vector2) -> void:
 	var burst_col := TogglePuzzle.COLOR_A_EDGE if next_phase == 0 else TogglePuzzle.COLOR_B_EDGE
 	pixel_burst(self, world_pos, burst_col, 72.0)
 	if is_instance_valid(player):
-		player.sound("plate_press")
+		player.sound("switch_latch")
 	observed.emit("toggle_phase", {"channel": ch, "phase": next_phase})
 
 func _candle_persist_key(candle: Area2D) -> String:
@@ -1913,7 +1913,7 @@ func _on_gaze_activated(ch: String, eye: Node2D = null) -> void:
 		_signal_gates(eye.position, ch)
 	channels[ch] = true
 	_unlock_channel(ch)
-	player.sound("altar_save_chime")
+	player.sound("switch_latch")
 
 func update_gates(dt := 0.0, play_feedback := true) -> void:
 	var counts := {}
@@ -1975,7 +1975,10 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 		var hold_seconds := 0.0 if plate.has_meta("gate_controls_hold") else float(f.get("hold_seconds", 0.0))
 		var hold_left := 0.0
 		if hold_seconds > 0.0:
-			hold_left = hold_seconds if pressed else maxf(0.0, float(plate.get_meta("hold_left", 0.0)) - dt)
+			var previous := float(plate.get_meta("hold_left", 0.0))
+			hold_left = hold_seconds if pressed else maxf(0.0, previous - dt)
+			if play_feedback and not pressed and hold_left > 0.0 and hold_left <= 1.5 and ceilf(previous * 2) > ceilf(hold_left * 2):
+				player.sound("plate_timer_tick")
 			plate.set_meta("hold_left", hold_left)
 		var down := pressed or hold_left > 0.0
 		if hold_seconds > 0.0 and down:

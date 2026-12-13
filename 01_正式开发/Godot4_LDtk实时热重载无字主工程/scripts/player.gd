@@ -298,6 +298,8 @@ func _clear_shock_fx() -> void:
 	if sparks != null:
 		sparks.free()
 
+var _sound_submerged := false
+
 func _physics_process(dt: float) -> void:
 	if _shock_left > 0.0:
 		_shock_left = maxf(0.0, _shock_left - dt)
@@ -357,6 +359,7 @@ func _physics_process(dt: float) -> void:
 	_aim_indicator_left = maxf(0.0, _aim_indicator_left - dt)
 	moving_crate = false
 	var water := _water_at_feet()
+	_sound_submerged = water != null and _center().y > _waterline(water)
 	_track_float(water)
 	_update_grip()
 	var fired := false
@@ -1249,7 +1252,7 @@ func sync_spawn_gravity(feet: Vector2) -> void:
 		set_gravity_sign(1.0)
 
 func sound(id: String, trim_db := 0.0) -> void:
-	get_node("/root/AudioManager").effect(id, trim_db)
+	get_node("/root/AudioManager").effect(id, trim_db, _sound_submerged)
 
 func _flash(anim: StringName, where: Vector2, aim: Vector2) -> void:
 	var flash := AnimatedSprite2D.new()

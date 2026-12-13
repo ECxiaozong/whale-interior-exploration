@@ -356,7 +356,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	mount_shader(_effective_shader_id())
 	if slide:
 		transition_fx.start(direction, player, room)
-	get_node("/root/AudioManager").change_music(str(room.settings.bgm_track))
+	get_node("/root/AudioManager").enter_room(str(room.settings.bgm_track), room.is_aero())
 
 func _effective_shader_id() -> int:
 	if room == null:
@@ -641,6 +641,8 @@ func mount_shader(id: int) -> void:
 		picture.material = mat
 
 func _process(dt: float) -> void:
+	if picture.material is ShaderMaterial and picture.material.shader == SHADERS[3]:
+		picture.material.set_shader_parameter("clock_seconds", get_node("/root/AudioManager").beat_clock())
 	if _zoom_punch_hold > 0.0:
 		_zoom_punch_hold = maxf(0.0, _zoom_punch_hold - dt)
 	elif _zoom_punch_left > 0.0:
@@ -858,7 +860,7 @@ func _on_badge_collected(badge_id: String) -> void:
 		hud.has_pelican_badge = saved_unlocked_channels.has("badge:pelican")
 		hud.flash_left = 0.55
 	if is_instance_valid(player):
-		player.sound("altar_save_chime")
+		player.sound("relic_found")
 	shake_camera(2.0, 0.14)
 	_commit_reward("saved_unlocked_channels", key)
 
@@ -1005,9 +1007,9 @@ func _special_orange(area: Area2D) -> void:
 	_sync_special_health_limit(true)
 	hud.special_count = saved_special_oranges.size()
 	hud.orange_lit = true
+	player.sound("relic_found")
 	if after_bonus > before_bonus:
 		hud.flash_left = 0.55
-		player.sound("altar_save_chime")
 		shake_camera(2.2, 0.14)
 	else:
 		hud.flash_left = 0.22

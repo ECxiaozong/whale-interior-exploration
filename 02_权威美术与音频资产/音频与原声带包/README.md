@@ -1,46 +1,33 @@
 # 鲸魂曲 · Whale Requiem
 
-游戏原声与交互音效。六首区域配乐共 **3 分 06.8 秒**，均可从头至尾循环。32 个交互音效按游戏事件单次触发。所有 WAV 都是 44,100 Hz、16-bit 有符号线性 PCM，配乐为立体声，音效为单声道。
+九首配乐共 **13 分 12.7 秒**，另有 52 个单声道短音效。权威母带均为 44.1 kHz、16-bit PCM，由项目内的乐谱和拟音程序离线合成。游戏直接播放已导入的音频，无需在玩家设备上运行 Python。
 
-## 六幕试听与循环
+## 区域与首领曲目
 
-| 幕 | 曲目 | 速度与结构 | 时长 | 听觉线索 |
-|---|---|---|---:|---|
-| 口腔 | [齿隙天光](bgm/01_mouth_daylight.wav) | 72 BPM · 3/4 × 12 | 30 s | A–C–G–F 四音呼唤落在毛毡琴般的柔音上，第二小节留出回望齿隙的空间。 |
-| 胃囊 | [酸池滴漏](bgm/02_stomach_acid_drip.wav) | 64 BPM · 4/4 × 8 | 30 s | D 低音持续，降 E 贴近主音。左右错落的液滴和偏拍低鼓让祭坛周围渐显异样。 |
-| 肺气道 | [肋间的风](bgm/03_lung_wind_chime.wav) | 50 BPM · 3/4 × 8 | 28.8 s | 长气流托起 G 利底亚和弦，清亮的升 C 与管音轮流浮出。 |
-| 心脏 | [第二声心跳](bgm/04_heart_pulse_chamber.wav) | 96 BPM · 4/4 × 12 | 30 s | 每两拍有一组主搏与副搏。中段缩短脉冲音符，弦音在收缩间隙抬升。 |
-| 大脑 | [镜下有梦](bgm/05_brain_mirror_dream.wav) | 75 BPM · 4/4 × 10 | 32 s | 右侧玻璃琴先发声，左侧低八度倒影反向运动、倒放起音，局部再偏移半音。 |
-| 倒放归途 | [逆潮安魂曲](bgm/06_requiem_whale_chase.wav) | 145 BPM · 3/4 × 29 | 36 s | 口腔的四音动机进入 D 小调。三个八小节段落逐次加声部、抬高八度，最后五小节收回属和声，接回追逐首拍。 |
+| 场景 | 曲名 | 速度 | 时长 | 编配与触发 |
+|---|---|---|---|---|
+| 口腔 | [潮光初照](bgm/01_mouth_daylight.wav) | 72 BPM · 3/4 | 100 秒 | 毛毡琴与拨弦。第一句旋律在终幕回归。 |
+| 胃袋 | [沉船下的花园](bgm/02_stomach_acid_drip.wav) | 64 BPM · 4/4 | 120 秒 | 用木腔敲击和低弦留出空间，第三段抽掉部分鼓点。 |
+| 肺腔 | [沿风而上](bgm/03_lung_wind_chime.wav) | 60 BPM · 3/4 | 96 秒 | 长笛气声、泛音和疏落的冰铃。 |
+| 心脏 | [双生脉搏](bgm/04_heart_pulse_chamber.wav) | 96 BPM · 4/4 | 80 秒 | 主搏每拍一次，副搏落在拍内 26% 处。房间着色器读取实际播放时钟。 |
+| 大脑 | [梦的背面](bgm/05_brain_mirror_dream.wav) | 75 BPM · 4/4 | 102.4 秒 | 玻璃琴与倒放的弦音分居左右，第三段下移半音。 |
+| 终幕 | [逆流](bgm/06_requiem_whale_chase.wav) | 144 BPM · 3/4 | 70 秒 | 快速拨弦与皮鼓重述口腔旋律。 |
+| 鲸背 | [晴空浮岛](bgm/07_sky_garden.wav) | 90 BPM · 4/4 | 80 秒 | 进入鲸背时按房间已有的日光主题选曲，与终幕分开。 |
+| 鹈鹕 | [摆渡人](bgm/08_pelican.wav) | 112 BPM · 3/4 | 67.5 秒 | 苏醒后响起，喂饱后回到胃袋配乐。 |
+| 水母 | [闭眼祷歌](bgm/09_jelly.wav) | 100 BPM · 4/4 | 76.8 秒 | 骨烛仪式完成或已苏醒重试时响起，第三次撞刺后的消散结束时恢复肺腔音乐。 |
 
-全曲以四分音符计 BPM。延音、跨小节起音、房间反射和节拍回声均环绕到同一采样缓冲区。文件在末拍与下一轮第一拍之间对齐，响度统一为 −18.0 LUFS-I。场景切换可用两个播放器短暂交叉淡化，同一首曲内部由播放器原生循环。
+## 动作与播放
 
-## 交互音与接线
+[清单](audio_manifest.json)逐项记录触发、增益、帧数、哈希与测量结果。首尾采样点、斜率和跨缝能量均参与验证。音乐母带为 −20 LUFS-I，播放器默认再降 6 dB。相邻房间同曲持续播放，换曲用 0.48 秒交叉淡化。音乐设置作用在 Score 总线上。
 
-[音效目录](sfx/) 按角色或机关命名。[元数据清单](audio_manifest.json) 的每条记录都给出相对路径、用途、游戏触发条件、建议播放增益、时长、帧数、声道数、BPM、调式和循环点。自由时值音效的 BPM 为 `null`，音高滑动或噪声类拟音的调式为 `null`。所有 SFX 的文件采样峰值均为 −3.00 dBFS。建议增益是游戏播放时额外施加的 dB 值。
-
-| 组别 | 数量 | 触发与选音 |
-|---|---:|---|
-| 小河马 | 8 | 硬骨与软肉按脚下材质选音。起跳、落地、推箱、受伤、死亡各由对应事件播放。吃橘子的两口脆响后跟随上行 F 大调和弦，对应回复一心。 |
-| 手枪虾 | 6 | 开枪按接触材质与介质选空气、硬实体、软肉或水下音。硬命中首帧起音，游戏逻辑执行两帧顿帧，音频尾响连续播放。破岩和点烛各有一次状态反馈。 |
-| 河豚 | 5 | 鼓起、收起、进入气流和深潜破水分别触发。鱼骨刺实际扣半心时用专用轻扎漏气音，避免同时叠普通受伤声。乘风音仅在入风事件播放一次。 |
-| 章鱼 | 6 | 帽子弹出、吸牢、换腕、粘液滑脱、拔轻栓各有独立音。K17 成功使用组合音，其中已写入吸盘、后坐力和重锚余振，可替代该次普通虾击与拔栓声。 |
-| 机关与世界 | 7 | 牙齿闭合、压板按下、倒数、开门、溶盐、祭坛存档、鲸魂低吼分别触发。祭坛白光短吟跟随存档回满血事件。鲸魂低吼跟随苏醒或追近演出，头部命中另走伤害判定。 |
+- 硬骨与软肉各两种落脚声，轮换采样并微调音高。跳落、推箱、反冲和变身按动作分组。角色中心入水后，移动音经过 Submerged 低通，再送入 Motion 的轻混响。
+- 开关、踏板、门、镜面、菜单、宝箱、收藏和存档分别选音。机关与危险提示经 Feedback 直接送往 SFX。受伤、放电预警和开门等关键声音在 12 个声部用满时可替换普通声部。
+- 鹈鹕使用独立的喙声、吸气、扑击、吞咽和吐出声。水母从显形、蓄电、放电、虚弱到撞刺分别触发。离开房间时停止未完的攻击提示。
+- 胃潮的局部环境声仍由 Tiled 目录的六个 PCM 驱动，独立于本清单。
 
 ## Godot 4
 
-1. 将本包的 `bgm/`、`sfx/` 和 `audio_manifest.json` 放入项目资源目录，例如 `res://audio/`。
-2. 选中六首 BGM，在 Import 中使用 **PCM (Uncompressed)**，保留原采样率和立体声，关闭 Force 8 Bit、Edit Trim 和 Edit Normalize。将 Edit Loop Mode 设为 **Forward**，Loop Begin 填 `0`，Loop End 填 `-1`（文件末尾），点击 Reimport。32 个 SFX 采用相同 PCM 设置，Loop Mode 选 **Disabled**。[Godot WAV 导入设置](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_audio_samples.html)
-3. 为音乐准备一个 `AudioStreamPlayer`，短音效用独立播放器或播放器池。将解析清单得到的条目及目标播放器传入以下函数。位置相关的机关、脚步可交给 `AudioStreamPlayer2D` 做空间定位。
-
-```gdscript
-func play_entry(player: AudioStreamPlayer, entry: Dictionary) -> void:
-    player.stream = load("res://audio/" + str(entry["path"])) as AudioStreamWAV
-    player.volume_db = float(entry["recommended_gain_db"])
-    player.play()
-```
-
-区域音乐由 Forward 持续播放；追逐期间由终幕曲接管音乐层，越过旧区域边界时保留当前播放器。WAV 内另带标准 RIFF `smpl` 块，供支持采样循环标记的编辑器读取。[Godot AudioStreamWAV](https://docs.godotengine.org/en/stable/classes/class_audiostreamwav.html)
+主工程从 assets/audio 读取清单。导入保持 44.1 kHz、原声道和未裁剪时长，项目当前 WAV 压缩模式为 2。AudioManager 在运行时按清单的首尾帧开启整段正向循环。场景选曲走 enter_room，首领状态走 start_encounter 和 end_encounter。播放音效使用 effect，第三个参数表示是否浸水。清单内的文件名也是事件 ID，改名时同步检查调用处。
 
 ## 网页 Web Audio
 
@@ -85,13 +72,19 @@ await preload(mouth);
 
 ## 离线重建与质检
 
-在本目录运行。依赖 Python 3、NumPy 和 SciPy。本次制作使用 Python 3.9.6、NumPy 2.0.2、SciPy 1.13.1，脚本内含乐谱、音色、固定随机种子及拟音时序，全部声音由本地合成。
+在本目录执行，制作环境为 Python 3.13.13、NumPy 2.5.5、SciPy 1.18.1。score.py 保存配器与谱面，foley.py 保存拟音。build_audio.py 负责母带、循环标记、清单和质检。
+
+只读核对当前母带和清单可运行
 
 ```sh
-/usr/bin/python3 -B build_audio.py --verify
-/usr/bin/python3 -B build_audio.py
+python3 -B build_audio.py --verify
 ```
 
-第一条只读回现有 WAV，核对 38 个文件的格式、长度、清单、SHA-256、有效电平和 4 倍过采样真峰值。对 SFX 另查精确采样峰值及整数采样总和；对 BGM 另查整小节总帧数、双声道两端零值、跨零方向、相邻斜率、接缝前后 50 ms 能量和内嵌循环标记。第二条重建全部 WAV，回读通过后重写清单。在其他机器上可将解释器替换为已安装依赖的 Python。
+修改配器或音色后执行下列命令会重建所有 WAV 和清单。需要保留试验版本时先在副本中重建。
 
-本次交付 **38/38 通过**。六首 BGM 双声道接缝跳变与两侧斜率差均为 **0 LSB**；32 个 SFX 的整数采样均值均为 **0**。全包最高 4 倍过采样真峰值为 **−2.75 dBTP**。FFmpeg 已独立解码全部文件，并以 EBU R128 复测六曲，六首均为 **−18.0 LUFS-I**。每个文件的测量值见清单中的 `qc`。游戏场景中的叠音平衡和触发时机仍需结合实机演出试听。
+```sh
+python3 -B build_audio.py
+python3 -B build_audio.py --verify
+```
+
+新增文件时同步更新工程映射表、宣发索引及清单数量检查。用仓库同步工具分发至 Godot 并更新 source_sha256.json，再运行 Godot 导入及 test_audio_and_ghost.gd。对照游戏内混音时保持相同的主音量，避免直接比较单个母带的响度。
