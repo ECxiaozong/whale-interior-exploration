@@ -13,7 +13,7 @@ var hit_count := 0
 var observed_hits: Array[int] = []
 
 func run() -> void:
-	if await start_act3("A3_13", "from_west_shaft", Rect2i(896,2304,512,288)):
+	if await start_act3("A3_13", "from_A3_12", Rect2i(512,2304,512,288)):
 		game.checkpoint_room = game.current
 		game.checkpoint_spawn = hero.room_spawn
 		await test_ritual()
@@ -28,27 +28,30 @@ func locate_boss() -> bool:
 
 func test_ritual() -> void:
 	# ANTI_CHEESE: 在零核和两种单核条件下，贴近烛台开火都不能点亮。
+	var audio := root.get_node("AudioManager")
 	var a := Jelly.Ritual.CORE_A
 	var b := Jelly.Ritual.CORE_B
 	for keys in [[], [a], [b], [a, b]]:
 		game.saved_unlocked_channels.clear()
 		for key in keys:
 			game.saved_unlocked_channels[key] = true
-		game.enter("A3_13", "from_west_shaft")
+		game.enter("A3_13", "from_A3_12")
 		await ticks(10)
 		if not locate_boss() or not check(boss.rite != null and boss.rite.unlocked == (keys.size() == 2), "双核解除封印"):
 			return
 		if keys.size() == 2:
 			break
-		if not await go(100,256,true) or not await go(174,256) or not await go(260,224,true):
+		if not await approach_plinth() or not await go(260,224,true):
 			return
 		fire_input(Vector2.UP)
 		await ticks(48)
 		check(boss.rite.fires == 0 and not boss.bell.visible, "封座不响应虾炮")
+	check(audio.current_track == "03_lung_wind_chime", "点烛前保持肺腔音乐")
 	if not await summon_jelly():
 		return
 	await ticks(158)
 	check(boss.rite == null and boss.bell.visible, "水母从壁画显形")
+	check(audio.current_track == "09_jelly", "显形后进入战斗音乐")
 	var old_room = game.room
 	for i in 2700:
 		if not is_instance_valid(old_room):
@@ -59,6 +62,7 @@ func test_ritual() -> void:
 	await ticks(8)
 	if not locate_boss() or not check(boss.rite == null and boss.bell.visible and hero.half_hearts == hero.health_limit, "重试免点烛"):
 		return
+	check(audio.current_track == "09_jelly", "重试恢复战斗音乐")
 	game.room.travel.connect(func(target: String, marker: String, _dir: Vector2, _offset: Vector2):
 		travelled = target + "/" + marker)
 	physics_frame.connect(observe)
@@ -68,7 +72,7 @@ func test_ritual() -> void:
 func summon_jelly(left_already_lit := false) -> bool:
 	if not check(boss.rite != null and boss.rite.candles.size() == 3 and boss.rite.unlocked, "三座骨烛可点"):
 		return false
-	if not await go(100,256,true) or not await go(174,256) or not await go(260,224,true):
+	if not await approach_plinth() or not await go(260,224,true):
 		return false
 	fire_input(Vector2.UP)
 	await ticks(44)
@@ -132,6 +136,12 @@ func observe() -> void:
 
 # Walk, or jump with at most one downward shot. Requesting a landing height
 # makes each segment assert the real one-way collision it depends upon.
+func approach_plinth() -> bool:
+	# 从右上风廊入口沿东侧落井下到基座。旧路线从西侧入场。
+	if hero.position.x > 384.0:
+		return await go(480,-80+440*Jelly.S) and await go(340,256)
+	return await go(100,256,true) and await go(174,256)
+
 func go(x: float, landing: float, jumping := false, boost := false) -> bool:
 	if not is_instance_valid(boss):
 		return check(false, "encounter survived")
@@ -191,7 +201,7 @@ func fight(from_plinth := false) -> void:
 		check(not jet.is_in_group("wind"), "jet never enters hero wind sampling")
 
 	# Bottom plinth, then up to C. Move off its right edge on the same deck.
-	if not from_plinth and (not await go(100,256,true) or not await go(174,256) or not await go(221,224,true)):
+	if not from_plinth and (not await approach_plinth() or not await go(221,224,true)):
 		return
 	await ticks(2)
 	check(boss.active == 2, "C switch held by feet")
@@ -208,7 +218,10 @@ func fight(from_plinth := false) -> void:
 	jump_input()
 	await ticks(2)
 	check(not hero.is_on_floor() and boss.active == -1, "jump releases switch")
-	if not await go(221,224) or not await return_to_updraft() or not await hit(2):
+	# 趁离开开关的跳跃直接向西躲开第一次放电，虚弱时折回。
+	if not await go(118,256) or not await wait_state(Jelly.State.WEAK):
+		return
+	if not await go(174,256) or not await go(221,224,true) or not await hit(2):
 		return
 	# ANTI_CHEESE: lure it back, dodge a second discharge, and blow the
 	# weak boss all the way to the already broken tooth in another cycle.
@@ -257,6 +270,7 @@ func fight(from_plinth := false) -> void:
 		return
 	if not await wait_state(Jelly.State.DEFEATED):
 		return
+	check(root.get_node("AudioManager").current_track == "03_lung_wind_chime", "胜利后恢复区域音乐")
 	check(visited.size() == 7, "all seven authored platforms reached by input")
 	check(moving_without_wind and not movement_fault, "pressure never accelerated chase, warning or discharge")
 	check(observed_hits == [2,0,1] and hit_count == 3, "three distinct weak wind impacts")
@@ -266,4 +280,4 @@ func fight(from_plinth := false) -> void:
 	if not await go(488,272):
 		return
 	await stride(1,30)
-	check(travelled == "A3_14/from_A3_11", "exit crossed on foot")
+	check(travelled == "A3_14/from_A3_13", "exit crossed on foot")
