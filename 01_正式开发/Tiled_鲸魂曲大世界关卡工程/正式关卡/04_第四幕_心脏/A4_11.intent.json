@@ -1,0 +1,30 @@
+{
+  "room": "A4_11",
+  "theme": "落钟楼",
+  "purpose": "在钟摆般交替的横瓣之间左右换线。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留回到上一处安全落脚点的通路。"
+  ],
+  "expected_route": [
+    "从东岸进入，右侧膜下的红橘台可原地跳回。西井先下左瓣，在落台换到右瓣，下一层再向左。",
+    "从低音室东井反向上跳取右舱奇异橘子。"
+  ],
+  "forbidden_routes": [
+    "从西井打穿下层隔壁取果。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A4_10",
+      "target": "18,30",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ],
+  "revision": "e3e96ca00a2d827f14c6bdcc5d51b157771140742b71c01323acc473a25b7487"
+}

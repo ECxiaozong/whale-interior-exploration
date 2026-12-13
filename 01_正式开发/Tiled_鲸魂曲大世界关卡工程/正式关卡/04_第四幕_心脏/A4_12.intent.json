@@ -1,0 +1,30 @@
+{
+  "room": "A4_12",
+  "theme": "低音室",
+  "purpose": "记住两声间隔，上方井门只能从远端借道。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留回到上一处安全落脚点的通路。"
+  ],
+  "expected_route": [
+    "西井穿两道膜，按示范复奏两声。",
+    "上层由东折回，井口向上跳进钟楼。"
+  ],
+  "forbidden_routes": [
+    "从低音室底部穿过双音门或钻入上层。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A4_11",
+      "target": "27,1",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ],
+  "revision": "16e39a263d37091a654b7c44fb377920fa499df62aeb09cc0034b18e54996655"
+}

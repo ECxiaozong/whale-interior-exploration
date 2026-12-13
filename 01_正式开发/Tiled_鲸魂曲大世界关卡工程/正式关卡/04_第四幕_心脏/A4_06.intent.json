@@ -1,0 +1,22 @@
+{
+  "room": "A4_06",
+  "theme": "双层唱席",
+  "purpose": "先从下层看到上方独立的高廊，拿到章鱼拔重锚后从上层重访。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "上下层以连续实岩分隔，左侧两个门各有独立落点。"
+  ],
+  "expected_route": [
+    "等下层顶瓣虚化，跳起向上射中水晶，开闸进入东井。反向可射另一侧水晶。上层越过中柱，向东到冠冕厅。"
+  ],
+  "forbidden_routes": [
+    "由下层借反冲或章鱼爬上高廊。"
+  ],
+  "checks": [],
+  "revision": "70919b007933c303a92b6c465808bb6d1616898ef80cd59bb8bab1527c0bbc27",
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ]
+}

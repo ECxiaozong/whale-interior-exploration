@@ -1,0 +1,32 @@
+{
+  "room": "A4_14",
+  "theme": "三心祭室",
+  "purpose": "两颗鳃心先后发声，光流汇合时无声的体心也会收缩。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留回到上一处安全落脚点的通路。"
+  ],
+  "expected_route": [
+    "沿用单音和双音房的回奏规则。两侧鳃心在第 1、3 格弹响，第 7 格中央体心无声收缩。",
+    "青色时回奏两声，等两束光相遇再补低音。漏答后两侧保留青色，体心留红色余像。",
+    "下层先看见东侧下沉果龛。授能后由圣龛西口进上层，跳出果龛，候拍穿过双瓣。"
+  ],
+  "forbidden_routes": [
+    "只回奏两声。",
+    "用等间距三连代替等待体心收缩。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A4_13",
+      "target": "31,5",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ],
+  "revision": "86e9678fdbc2d15af6a6124183ab7beebd0ae9cf113aac4574bd26e536bb204d"
+}

@@ -1,0 +1,31 @@
+{
+  "room": "A4_16",
+  "theme": "反牵室",
+  "purpose": "从背面打开永久回流门，在上层看见尚未拿到的果实。",
+  "required_abilities": [
+    "shrimp",
+    "octopus"
+  ],
+  "design_constraints": [
+    "保留回到上一处安全落脚点的通路。"
+  ],
+  "expected_route": [
+    "先去东侧吸住重锚，向锚打出反冲，西门返回心房。",
+    "从心房的东侧上口再入独立暗龛。"
+  ],
+  "forbidden_routes": [
+    "从下层打穿暗龛，或从上层绕开重锚。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A4_15",
+      "target": "6,7",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ],
+  "revision": "a6cbda846727480d394dc463c1eb3027f139bd1b0e9400377fed5366b8c70e8c"
+}

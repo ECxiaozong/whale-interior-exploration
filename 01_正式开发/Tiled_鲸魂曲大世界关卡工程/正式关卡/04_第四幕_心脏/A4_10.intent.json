@@ -1,0 +1,30 @@
+{
+  "room": "A4_10",
+  "theme": "倒灌水榭",
+  "purpose": "把河豚浮力当作升降机，出水后改向。",
+  "required_abilities": [
+    "puffer"
+  ],
+  "design_constraints": [
+    "保留回到上一处安全落脚点的通路。"
+  ],
+  "expected_route": [
+    "穿过下层瓣门，在长水柱收拢到西侧，鼓起上浮，出水收身落在西岸。",
+    "学会章鱼后沿西岸井左壁取回声池暗果。"
+  ],
+  "forbidden_routes": [
+    "从底层不浮起就走到西门。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A4_09",
+      "target": "0,13",
+      "ability": "shrimp",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ],
+  "revision": "05255fbbc120a535f51f06b621fe0317f262e6a7e545fb7e5fa5aeff35561a9f"
+}
