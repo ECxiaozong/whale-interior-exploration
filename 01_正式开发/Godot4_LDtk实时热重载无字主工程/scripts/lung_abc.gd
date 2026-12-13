@@ -30,6 +30,13 @@ var b_wind := 0.0
 var b_fan_pos := Vector2.ZERO
 var b_fan_spin := 0.0
 
+# C 区（A3_05）：左上竖井里的上升气流。只托「正在上升」的身体 ——
+# 从上层的孔掉下来仍按正常重力下坠，所以不会被气流顶回去。
+const LIFT_SPEED := 210.0
+const LIFT_ACCEL := 1600.0
+var lift_rect := Rect2()
+var lift_drift := 0.0
+
 func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 	room = owner_room
 	hero = player
@@ -58,6 +65,8 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 				fog.append({"rect":Rect2(marker.position-size*.5,size), "image":image,"texture":ImageTexture.create_from_image(image),"age":pixel_clock,"paths":{}})
 			"fog_cover":
 				b_fog = Rect2(marker.position-size*.5,size)
+			"lift_shaft":
+				lift_rect = Rect2(marker.position-size*.5,size)
 	if zone == "B":
 		if b_fog.has_area():
 			b_fog_layer = B_FOG.new()
@@ -139,6 +148,7 @@ func _physics_process(dt: float) -> void:
 	clock += dt
 	if zone == "C":
 		update_grid(dt)
+		update_shaft_lift(dt)
 	elif zone == "A":
 		update_fog(dt)
 	elif zone == "B":
@@ -166,6 +176,23 @@ func update_breath_wind(dt: float) -> void:
 	b_fan_spin += dt * (5.4 if absf(target) > 1.0 else 0.55) * spin_dir
 	if is_instance_valid(b_fog_layer):
 		b_fog_layer.wind = b_wind
+
+func update_shaft_lift(dt: float) -> void:
+	lift_drift = fposmod(lift_drift + dt * 30.0, 24.0)
+	if not lift_rect.has_area() or not is_instance_valid(hero):
+		return
+	if not lift_rect.intersects(hero.body_rect()):
+		return
+	# 只在上升段托举：一从竖井口起跳就被气流接住，匀速托到顶层洞口；
+	# 落下时 vy>0 不介入，仍是正常自由落体。
+	if hero.velocity.y >= 0.0:
+		return
+	hero.velocity.y = clampf(hero.velocity.y - LIFT_ACCEL * dt, -LIFT_SPEED, 0.0)
+	# 竖井 4 格宽、顶层洞口只有正中 2 格，偏一点升上去就撞石沿掉回井底。
+	# 只在洞口高度（y<56）扶正：这一段井道里没有石台，横移不会把人顶进实体。
+	if hero.position.y < 56.0:
+		var step: float = clampf(48.0 - hero.position.x, -1.0, 1.0) * 220.0 * dt
+		hero.position.x += step
 
 func update_grid(dt: float) -> void:
 	coverage.clear()
@@ -301,6 +328,29 @@ func _draw() -> void:
 		for candle in room.by_kind.get("PurpleCandle",[]):
 			var id := int(candle.get_meta("fields").abc_index)
 			symbol(candle.position+Vector2(0,14),[2,1,0,2,1][id-1],Color.WHEAT)
+	elif zone == "C" and lift_rect.has_area():
+		draw_shaft_lift()
+
+func draw_shaft_lift() -> void:
+	# 竖井里的上升气流：一条中间亮、两侧融进石壁的淡风柱，柱内一串往上飘的短划。
+	const TINT := Color("#bfe6de")
+	var x0 := lift_rect.position.x
+	var w := lift_rect.size.x
+	var h := lift_rect.size.y
+	for i in 5:
+		var inset: float = w * 0.5 * (float(i) / 4.0)
+		draw_rect(Rect2(x0 + inset, lift_rect.position.y, w - inset * 2.0, h), Color(TINT, 0.018 + 0.012 * float(i)))
+	# 短划按间距取相位，飘出顶部时正好被下一根接上，不会整列跳一格。
+	var rows := 14
+	var gap := h / float(rows)
+	var phase := fposmod(lift_drift, gap)
+	for i in rows:
+		var y: float = lift_rect.position.y + fposmod(phase + float(i) * gap, h)
+		var sway := sin(clock * 1.6 + float(i) * 1.3) * 3.5
+		var cx: float = x0 + w * (0.22 + 0.56 * float((i * 5) % 7) / 6.0) + sway
+		var edge: float = 1.0 - absf(cx - (x0 + w * 0.5)) / (w * 0.5)
+		var alpha: float = 0.12 + 0.30 * clampf(edge, 0.0, 1.0)
+		draw_line(Vector2(roundf(cx), roundf(y)), Vector2(roundf(cx), roundf(y - 11.0)), Color(TINT, alpha), 1.0)
 
 func draw_b_fan() -> void:
 	# 屋脊换向风机：吊架 + 机匣 + 护栅 + 四片骨叶，转向跟着风口换。

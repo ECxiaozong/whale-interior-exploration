@@ -409,7 +409,26 @@
                  "width":16,
                  "x":248,
                  "y":253.5
-                }],
+                }, 
+                {
+                 "height":16,
+                 "id":21,
+                 "name":"\u6765\u81ea A3_05",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"spawn_id",
+                         "type":"string",
+                         "value":"from_A3_05"
+                        }],
+                 "rotation":0,
+                 "type":"Spawn",
+                 "visible":true,
+                 "width":16,
+                 "x":96,
+                 "y":240
+                }
+                ],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
@@ -468,7 +487,7 @@
          "y":0
         }],
  "nextlayerid":8,
- "nextobjectid":21,
+ "nextobjectid":22,
  "orientation":"orthogonal",
  "properties":[
         {

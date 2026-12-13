@@ -106,7 +106,7 @@
                  "visible":true,
                  "width":16,
                  "x":48,
-                 "y":-13.3333333333333
+                 "y":16
                 }, 
                 {
                  "height":24,
@@ -661,7 +661,59 @@
                  "width":16,
                  "x":271.333333333333,
                  "y":223.666666666667
-                }],
+                }, 
+                {
+                 "height":272,
+                 "id":26,
+                 "name":"\u5347\u964d\u6c14\u6d41",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"abc_role",
+                         "type":"string",
+                         "value":"lift_shaft"
+                        }],
+                 "rotation":0,
+                 "type":"DesignNote",
+                 "visible":true,
+                 "width":64,
+                 "x":16,
+                 "y":0
+                },
+                {
+                 "height":16,
+                 "id":27,
+                 "name":"\u901a\u5f80 A3_04",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"direction",
+                         "type":"string",
+                         "value":"up"
+                        }, 
+                        {
+                         "name":"target_room",
+                         "type":"string",
+                         "value":"A3_04"
+                        }, 
+                        {
+                         "name":"target_spawn",
+                         "type":"string",
+                         "value":"from_A3_05"
+                        }, 
+                        {
+                         "name":"use_authored_spawn",
+                         "type":"bool",
+                         "value":true
+                        }],
+                 "rotation":0,
+                 "type":"ExitDoor",
+                 "visible":true,
+                 "width":48,
+                 "x":32,
+                 "y":0
+                }
+                ],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
@@ -720,7 +772,7 @@
          "y":0
         }],
  "nextlayerid":9,
- "nextobjectid":26,
+ "nextobjectid":28,
  "orientation":"orthogonal",
  "properties":[
         {
