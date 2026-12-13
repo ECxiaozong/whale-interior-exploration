@@ -421,7 +421,7 @@
                  "width":16,
                  "x":472,
                  "y":224
-                }],
+                }, {"id": 19, "name": "\u6765\u81ea A3_06", "type": "Spawn", "x": 448, "y": 16, "width": 16, "height": 16, "rotation": 0, "visible": true, "properties": [{"name": "spawn_id", "type": "string", "value": "from_A3_06"}]}],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
