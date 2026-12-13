@@ -2368,7 +2368,7 @@
       "x": 0,
       "y": 0,
       "opacity": 1,
-      "visible": true,
+      "visible": false,
       "objects": [
         {
           "id": 68,

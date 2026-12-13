@@ -9,7 +9,7 @@
       "type": "objectgroup",
       "x": 0,
       "y": 0,
-      "visible": true,
+      "visible": false,
       "opacity": 1,
       "properties": [
         {
@@ -1626,7 +1626,7 @@
         912,
         994,
         0,
-        968,
+        0,
         0,
         0,
         0,
@@ -3395,7 +3395,7 @@
         0,
         0,
         0,
-        946,
+        0,
         0,
         0,
         0,
