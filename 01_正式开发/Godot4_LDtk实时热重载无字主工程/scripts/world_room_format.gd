@@ -192,7 +192,10 @@ static func valid_entity(e: Dictionary) -> bool:
 		if not finite_number(pulley_y) or float(pulley_y) < 0.0:
 			return false
 	if e.__identifier == "CounterweightTray":
+		var req_w: Variant = f.get("required_weight", 0)
 		if str(f.channel).strip_edges().is_empty() or not f.get("guard_rails", true) is bool:
+			return false
+		if not finite_number(req_w) or int(req_w) < 0:
 			return false
 	if e.__identifier == "MirrorBridge":
 		for key in MIRROR_BRIDGE_MOVEMENT:
