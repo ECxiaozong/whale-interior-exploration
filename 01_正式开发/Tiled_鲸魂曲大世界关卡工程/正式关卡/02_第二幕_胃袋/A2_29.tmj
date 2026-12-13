@@ -272,12 +272,6 @@
                  "width":16,
                  "x":368,
                  "y":147
-                }, 
-                {
-                 "id":8,
-                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u63a8\u7bb1\u8e29\u677f\u5f00\u95e8\/\u53ef\u63a8\u786c\u9aa8\u7bb1.tj",
-                 "x":160,
-                 "y":240
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -377,7 +371,7 @@
         {
          "firstgid":721,
          "source":"..\/..\/tilesets\/\u9cb8\u8154\u5efa\u7b51\u4e0e\u4e2d\u666f.tsj"
-        },
+        }, 
         {
          "firstgid":1121,
          "source":"..\/..\/tilesets\/\u53cc\u5411\u74e3\u819c.tsj"

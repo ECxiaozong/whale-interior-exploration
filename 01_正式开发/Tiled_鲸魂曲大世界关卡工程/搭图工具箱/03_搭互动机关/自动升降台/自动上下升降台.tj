@@ -1,0 +1,44 @@
+{
+  "type": "template",
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
+  },
+  "object": {
+    "gid": 19,
+    "name": "自动上下升降台",
+    "type": "Act2Platform",
+    "class": "自动上下升降台",
+    "width": 48,
+    "height": 10,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "lift1"
+      },
+      {
+        "name": "range_px",
+        "type": "int",
+        "value": 0
+      },
+      {
+        "name": "lift_height",
+        "type": "float",
+        "value": 64.0
+      },
+      {
+        "name": "cycle_seconds",
+        "type": "float",
+        "value": 4.0
+      },
+      {
+        "name": "phase_offset",
+        "type": "float",
+        "value": 0.0
+      }
+    ]
+  }
+}

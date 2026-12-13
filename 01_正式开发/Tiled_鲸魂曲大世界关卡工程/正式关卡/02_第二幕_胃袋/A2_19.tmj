@@ -360,6 +360,14 @@
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/06_\u653e\u8865\u7ed9\u4e0e\u6536\u85cf\/\u56de\u8840\u7ea2\u6a58\u5b50.tj",
                  "x":384,
                  "y":112
+                }, 
+                {
+                 "height":48,
+                 "id":115,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/04_\u653e\u4f24\u5bb3\u969c\u788d\/\u8367\u5149\u98de\u866b\u7fa4.tj",
+                 "width":176,
+                 "x":272,
+                 "y":144
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -368,7 +376,7 @@
          "y":0
         }],
  "nextlayerid":61,
- "nextobjectid":115,
+ "nextobjectid":116,
  "orientation":"orthogonal",
  "properties":[
         {

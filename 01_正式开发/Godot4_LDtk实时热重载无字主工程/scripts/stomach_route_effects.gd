@@ -38,7 +38,8 @@ func _physics_process(dt: float) -> void:
 			_draw_bubble(raft)
 		elif fields.has("lift_height"):
 			var origin: Vector2 = raft.get_meta("origin")
-			var t := elapsed / float(fields.cycle_seconds)
+			var cycle := maxf(0.2, float(fields.get("cycle_seconds", 4.0)))
+			var t := (elapsed + float(fields.get("phase_offset", 0.0))) / cycle
 			raft.position = origin + Vector2(0, -float(fields.lift_height) * (0.5 - 0.5 * cos(TAU * t)))
 		elif fields.has("slide_unlock_channel"):
 			var origin: Vector2 = raft.get_meta("origin")

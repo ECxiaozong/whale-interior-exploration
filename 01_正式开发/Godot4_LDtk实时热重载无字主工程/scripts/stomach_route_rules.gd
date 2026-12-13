@@ -27,12 +27,13 @@ func _physics_process(dt: float) -> void:
 		return
 	var room: Node = game.room
 	var settings: Dictionary = room.settings
-	var has_crumble := false
+	var has_act2_platform := false
 	for raft in room.by_kind.get("Act2Platform", []):
-		if raft.get_meta("fields").has("crumble_delay"):
-			has_crumble = true
+		var rf: Dictionary = raft.get_meta("fields")
+		if rf.has("crumble_delay") or rf.has("lift_height") or rf.has("bubble_height"):
+			has_act2_platform = true
 			break
-	if not settings.numbered_stomach and not has_crumble:
+	if not settings.numbered_stomach and not has_act2_platform:
 		return
 	var rebuilt: bool = room.grid.get_instance_id() != last_grid_id
 	super._physics_process(dt)
