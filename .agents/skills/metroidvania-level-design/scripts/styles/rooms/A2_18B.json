@@ -1,0 +1,21 @@
+{
+  "size": [32, 36],
+  "recipe": {
+    "temple_rects": [[17,0,4,4],[24,3,8,1],[24,7,8,3],[20,12,6,2],[11,25,6,2],[10,30,3,2],[17,30,6,2],[26,26,5,4],[9,27,3,4]],
+    "wood_rects": [[2,5,7,3],[7,12,12,4],[12,16,10,2],[19,13,11,2],[7,21,5,3],[24,23,6,2],[15,26,4,2]],
+    "mid_zones": [
+      {"theme":"rib_window","rect":[6,2,7,4]},
+      {"theme":"shipwreck","rect":[8,10,5,3]},
+      {"theme":"temple","rect":[18,0,2,4]},
+      {"theme":"temple","rect":[25,4,7,3]},
+      {"theme":"temple","rect":[20,9,4,3]},
+      {"theme":"shipwreck","rect":[14,13,4,3]},
+      {"theme":"rib_window","rect":[25,14,4,5]},
+      {"theme":"rock","rect":[27,19,2,5]},
+      {"theme":"shipwreck","rect":[7,19,5,3]},
+      {"theme":"shipwreck","rect":[11,22,5,3]},
+      {"theme":"rib_window","rect":[21,24,6,4]},
+      {"theme":"rock","rect":[17,27,4,3]}
+    ]
+  }
+}

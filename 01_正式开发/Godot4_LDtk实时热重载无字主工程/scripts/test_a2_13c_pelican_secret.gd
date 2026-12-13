@@ -30,8 +30,7 @@ func cross_upper_door() -> void:
 	await idle_at_entry("from_A2_13B")
 
 func cross_left_door() -> void:
-	# Start with the upstream candle gate unlocked so the left approach is playable.
-	game.saved_unlocked_channels["A2_13:foregut_underflow"] = true
+	# 未点烛时，西返门外仍有退回池岸的空间。
 	game.enter("A2_13", "from_A2_13C")
 	await walk(32, 0, 0)
 	await idle_at_entry("from_A2_13")

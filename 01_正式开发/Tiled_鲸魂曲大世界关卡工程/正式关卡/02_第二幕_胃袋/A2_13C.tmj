@@ -151,6 +151,29 @@
                  "width":512,
                  "x":0,
                  "y":0
+                },
+                {
+                 "gid":606,
+                 "height":21,
+                 "id":2,
+                 "name":"\u5723\u6bbf\u5f15\u5149\u7d2b\u70db",
+                 "properties":[
+                        {
+                         "name":"channel",
+                         "type":"string",
+                         "value":"foregut_underflow"
+                        },
+                        {
+                         "name":"sync_key",
+                         "type":"string",
+                         "value":"foregut_underflow"
+                        }],
+                 "rotation":0,
+                 "type":"PurpleCandle",
+                 "visible":true,
+                 "width":16,
+                 "x":416,
+                 "y":192
                 }, 
                 {
                  "gid":504,
@@ -410,12 +433,12 @@
         {
          "name":"showcase_goal",
          "type":"string",
-         "value":"\u56db\u5c4f\u5171\u7528\u4e00\u4e2a\u70db\u95f8\u3002\u897f\u4e0a\u5c42\u901a\u786c\u9aa8\u5cb8\uff0c\u897f\u4e0b\u5c42\u4ece\u95f8\u524d\u671b\u89c1\u70db\u82af\u3002\u7a7f\u8fc7\u4e1c\u5ba4\u843d\u5230\u70db\u65c1\uff0c\u6253\u5f00\u897f\u8fd4\u901a\u8def\u3002\u5357\u9762\u4e24\u9053\u4e95\u63a5\u6df1\u5c42\u56de\u8def\u3002"
+         "value":"\u5728\u53f3\u5cb8\u501f\u867e\u5149\u70b9\u4eae\u897f\u8fd4\u7d2b\u70db\uff0c\u5582\u9971\u9e48\u9e55\u540e\u51ed\u5fbd\u7ae0\u5f00\u542f\u4e1c\u4e95\u3002\u5de6\u5cb8\u7fbd\u540e\u85cf\u6709\u79d8\u679c\u3002"
         }, 
         {
          "name":"showcase_title",
          "type":"string",
-         "value":"\u56de\u6d41\u5927\u8154"
+         "value":"\u767d\u9e48\u9e55\u5723\u6bbf"
         }, 
         {
          "name":"waterfall_col",

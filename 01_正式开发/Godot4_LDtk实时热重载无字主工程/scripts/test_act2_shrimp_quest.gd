@@ -1,3 +1,4 @@
+## @playthrough_test
 extends SceneTree
 ## 正式地图连续试玩。运动、跳跃和射击均通过游戏输入，机关由房间自行结算。
 const WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
@@ -177,7 +178,7 @@ func enter_outer_hall() -> void:
 		"落管左岸与井口各有一盏垂须灯")
 	await walk(16.5)
 	await walk(26, 1, 48, 65)
-	check(game.current == "A2_10" and hero.position.x < 25 * 16, "东侧已封死，土狼跳不到旧东口")
+	check(game.current == "A2_10" and hero.position.x < 25 * 16, "空手越不过落管，也够不到上层秘果廊")
 	await walk(22.5, 0, 100)
 	if not check(game.current == "A2_12" and game.entry == "from_A2_10" and not hero.shrimp_unlocked, "空手绕不过落管，进入圣堂外厅"):
 		return
@@ -193,6 +194,7 @@ func enter_outer_hall() -> void:
 	var gate: StaticBody2D = game.room.by_kind.Gate[0]
 	check(hero.position.x > gate.position.x and spirit.position.x < gate.position.x and gate.collision_layer != 0,
 		"虾灵在骨栅内殿一侧")
+	# ANTI_CHEESE: 身在外厅时能看见虾灵，不能越栅授能或向东过关。
 	await walk(13.5, 1, 30, 65)
 	check(game.current == "A2_12" and hero.position.x > gate.position.x and not hero.shrimp_unlocked,
 		"沿骨栅尝试空手跳入仍无法取得虾灵")
@@ -212,7 +214,7 @@ func cross_folds() -> void:
 	var lower_stop = game.room.entities["121"]
 	var crate: PhysicsBody2D = game.room.entities["105"]
 	var gate: StaticBody2D = game.room.entities["101"]
-	# 1. 贪心验证：未拨动一楼实体拉杆直接登二楼推箱，被蓝相竖闸死死挡住
+	# ANTI_CHEESE: 未拨杆时直接登二楼推箱，蓝相挡闸应阻止落箱。
 	await walk(20.65, 1)
 	await walk(23.55, 1)
 	await walk(20.2, 1)

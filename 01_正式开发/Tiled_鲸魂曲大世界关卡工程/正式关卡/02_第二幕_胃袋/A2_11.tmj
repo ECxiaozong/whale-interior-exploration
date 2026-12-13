@@ -295,7 +295,7 @@
                  "y":112
                 }, 
                 {
-                    "id":24,
+                    "id":16,
                     "properties":[
                         {
                             "name":"channel",
@@ -308,7 +308,7 @@
                     "y":192
                 },
                 {
-                 "id":16,
+                 "id":25,
                  "properties":[
                         {
                          "name":"channel",
@@ -394,7 +394,7 @@
          "y":0
         }],
  "nextlayerid":53,
- "nextobjectid":25,
+ "nextobjectid":26,
  "orientation":"orthogonal",
  "properties":[
         {

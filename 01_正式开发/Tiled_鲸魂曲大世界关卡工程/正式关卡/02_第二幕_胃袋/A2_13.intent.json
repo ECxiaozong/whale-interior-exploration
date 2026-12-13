@@ -1,0 +1,35 @@
+{
+  "room": "A2_13",
+  "theme": "柔肉试射井",
+  "purpose": "让玩家区分踩柔肉开炮与起跳后向下开炮。西龛提供可选的跨房钥匙。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留脆盖下红橘及西龛下的补给。",
+    "东闸外留出重返鹈鹕房的空间。"
+  ],
+  "expected_route": [
+    "跳离柔肉向下射空，分两级登北井。",
+    "西龛取钥匙后到东廊西井找秘果。",
+    "在鹈鹕右岸点烛后由东闸回到主厅。"
+  ],
+  "forbidden_routes": [
+    "普通跳或贴柔肉开炮直上四格台。",
+    "未点烛穿过东闸。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A2_12",
+      "ability": "shrimp",
+      "target": "45",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_a2_13_soft_air_recoil.gd",
+    "test_act2_return_locks.gd",
+    "test_act2_shrimp_quest.gd"
+  ],
+  "revision": "6fe222b5b335ecdc9a0dd7ca412957531787f5e9696bc3a2cf5aec28d34b15d1"
+}

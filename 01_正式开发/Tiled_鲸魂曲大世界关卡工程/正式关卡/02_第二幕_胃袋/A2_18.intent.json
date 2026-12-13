@@ -1,24 +1,27 @@
 {
   "room": "A2_18",
-  "theme": "观潮厅与沉锚",
-  "purpose": "副井只通上廊。下厅首访要在没有虾灵时横越酸池，进入圣堂内殿。",
+  "theme": "观潮厅 · 沉锚与折返暗道",
+  "purpose": "初访限时越酸到内殿，回访用沉锚压板。上廊与中层暗道各自连回圣堂。",
   "required_abilities": [],
   "design_constraints": [
-    "保留深坑压板与配重",
-    "西岸压板松开后保持六秒",
-    "主井骨台禁止下穿"
+    "保留深坑压板、沉锚与西岸六秒压板。",
+    "主井骨台禁止下穿。",
+    "中层窄道两端须保持连通。"
   ],
   "expected_route": [
-    "从 A2_19 登上西岸压板",
-    "踩中间落脚点和锚顶跨过酸池，经东侧闸门进入内殿"
+    "从 A2_19 登西岸压板，六秒内踩过落脚点与锚顶，穿闸进入内殿。",
+    "持虾后可破岩落锚。",
+    "中层一格道可往返圣堂。"
   ],
   "forbidden_routes": [
-    "从主井按下穿直接进入下厅",
-    "未触发压板就穿过东闸"
+    "从主井直接下穿到下厅。",
+    "未触发压板就穿过东闸。"
   ],
   "checks": [],
   "playtests": [
-    "test_platform_routes.gd"
+    "test_platform_routes.gd",
+    "test_act2_return_locks.gd",
+    "test_act2_shrimp_quest.gd"
   ],
-  "revision": "b40662305f6057be16dd46ab39d35a36047a53c04774fb24db6302a9c1726463"
+  "revision": "9be645d186e0214b66a7e7fe13b9dc472a0a8d04f2e0a8dba45682b16cb123d4"
 }

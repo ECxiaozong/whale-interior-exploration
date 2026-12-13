@@ -1,0 +1,37 @@
+{
+  "room": "A2_13C",
+  "theme": "白鹈鹕圣殿",
+  "purpose": "喂饱白鹈鹕得徽章，右岸紫烛另开西返路，羽后保留独立收藏。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "紫烛和徽章分开结算。",
+    "保留两岸、羽后秘果及已胜利存档的回访状态。"
+  ],
+  "expected_route": [
+    "前厅落井入池。",
+    "右岸点烛，由左岸开通回柔肉井的路。",
+    "喂鱼得徽章后由东井离开。"
+  ],
+  "forbidden_routes": [
+    "未持徽章进入东井。",
+    "入场直接拾取十六号奇异橘。",
+    "未点烛左出后被困。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A2_13B",
+      "ability": "shrimp",
+      "target": "10",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_act2_return_locks.gd",
+    "test_a2_13c_pelican_secret.gd",
+    "test_pelican_reentry_gate.gd",
+    "test_stomach_outer_loop.gd"
+  ],
+  "revision": "08e2662df01f3c37aa10bb3b0edb59a0b7afabf654ea1dc35c2c85e3440f5af6"
+}

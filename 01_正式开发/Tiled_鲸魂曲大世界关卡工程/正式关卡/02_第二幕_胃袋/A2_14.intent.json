@@ -1,0 +1,37 @@
+{
+  "room": "A2_14",
+  "theme": "幽火暗廊 · 初见虾光",
+  "purpose": "让破岩时的虾光顺带点亮第一烛，给出北闸开启的反馈。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留颅灯、北口烛闸与独立的横廊拉杆。",
+    "井底柔肉吸收反冲，两侧垂壁防止借硬骨斜入，保留上方瓣膜回程。",
+    "下厅颅灯仅在两道垂壁之间巡游。"
+  ],
+  "expected_route": [
+    "登上裂岩前平台，射击点烛进入悬阁。",
+    "从东塔涉水回来，由背面拨杆开横廊。",
+    "从悬阁回落后下穿瓣膜，沿井底向两侧离开。"
+  ],
+  "forbidden_routes": [
+    "未点烛穿北口。",
+    "首次从西塔直接横穿东塔。",
+    "从下厅连续反冲穿上瓣膜跳过首烛。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A2_13",
+      "ability": "shrimp",
+      "target": "12",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_stomach_outer_loop.gd",
+    "test_act2_return_locks.gd",
+    "test_platform_routes.gd"
+  ],
+  "revision": "c634a508ad3748300d730d79fc58a8cb3a25c1662dfb591424a46420f1f62f76"
+}

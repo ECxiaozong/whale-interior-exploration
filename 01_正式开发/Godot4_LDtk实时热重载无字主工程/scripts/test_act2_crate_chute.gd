@@ -22,6 +22,7 @@ func chute() -> void:
 		await restart(slot)
 		hero.shrimp_unlocked = true
 		await without_box()
+		Store.clear_save(WORLD, slot)
 	if failures == 0:
 		await restart(slot)
 		hero.shrimp_unlocked = true
@@ -56,20 +57,12 @@ func salt_raft() -> void:
 	check(not game.saved_unlocked_channels.has(DROP), "盐块不会激活井底借力箱")
 
 func descend_vault() -> void:
-	# 落井后先解队友的双箱配重。下层借力箱必须独立于这两只箱子。
-	await ticks(95)
-	var anchor = game.room.by_kind.CounterweightAnchor[0]
-	var start_y: float = anchor.position.y
-	await walk(11.4, 0, 35)
-	await walk(14.75, 0, 1)
-	await walk(11.9, 1, 45)
-	await walk(8.9, 1, 35)
-	await walk(13.7, 0, 70)
-	check(start_y - anchor.position.y > 30, "双箱压盘，沉锚抬升")
-	await walk(17.5, 1, 90)
-	await walk(24.4, 0, 120)
-	await walk(19.5, 0, 75)
-	await walk(17.55, 1, 125)
+	await ticks(120)
+	check(hero.is_on_floor() and hero.position.y >= 27.9 * 16 and absf(hero.position.x - 18.5 * 16) < 8,
+			"顺两格直井落到刺坑右侧")
+	check(game.room.by_kind.Crate.size() == 1 and landing_box() != null
+			and game.room.by_kind.get("CounterweightTray", []).is_empty()
+			and game.room.by_kind.get("CounterweightAnchor", []).is_empty(), "仅保留井底跨房借力箱")
 
 func fire_across() -> void:
 	await descend_vault()
@@ -98,10 +91,14 @@ func without_box() -> void:
 			"空井没有借力点")
 	await fire_across()
 	check(hero.position.x > 12 * 16 and not game.saved_special_oranges.has("12"), "无箱不能借力取果")
+	await ticks(50)
+	await climb_with_key()
+	if failures == 0:
+		await exit_to_gallery()
 
 func push_and_cross(slot: String) -> void:
 	hero.observed.connect(func(event, _data):
-		check(event != "player_damage", "从破盖到取果往返全程无伤"))
+		check(event != "player_damage", "从破盖到两枚果实及出门全程无伤"))
 	game.enter("A2_02", "from_next")
 	await ticks(8)
 	await walk(9.3, 0, 40)
@@ -146,6 +143,13 @@ func revisit(slot: String) -> void:
 	Input.action_release(&"wr_right")
 	await ticks(12)
 	check(hero.position.x > 17 * 16 and hero.half_hearts == hero.health_limit, "取果后借左墙反冲越刺返回")
+	await climb_with_key()
+	if failures == 0:
+		await optional_phase_loft()
+	if failures == 0:
+		await exit_to_gallery()
+	if failures:
+		return
 	await restart(slot)
 	check(game.saved_unlocked_channels.has(DROP), "重启后保留落箱记录")
 	game.enter("A2_11", "from_A2_02")
@@ -154,3 +158,51 @@ func revisit(slot: String) -> void:
 	game.enter("A2_18B", "from_A2_11_chute")
 	await ticks(8)
 	check(landing_box().collision_layer != 0, "下游保留借力点")
+
+func climb_with_key() -> void:
+	await walk(21.5, 1)
+	await walk(23.5)
+	await walk(25, 1)
+	await walk(22.5, 1)
+	await walk(17, 1)
+	await walk(13.5)
+	if not check(game.room.pending_keys().has("A2_18B:key1"), "从右侧回登，西行开宝箱拿钥匙"):
+		return
+	await walk(16.9, 1)
+	await walk(22, 1)
+	await walk(25.5, 1)
+	await walk(22.5, 1)
+	await walk(26.5, 1)
+	await walk(25.5)
+	await walk(22.5, 1)
+	await walk(21.4, 2)
+	await walk(22.5)
+	check(absf(hero.position.y - 12 * 16) < 1, "取钥匙后回到祭坛")
+
+func exit_to_gallery() -> void:
+	await walk(21, 1)
+	await walk(25.5, 2)
+	await walk(32)
+	check(game.current == "A2_18" and game.entry == "from_A2_18B", "用钥匙开东门回观潮厅")
+
+func optional_phase_loft() -> void:
+	await walk(21, 1)
+	await walk(15.5, 1)
+	await walk(13.4)
+	jump_input()
+	await ticks(15)
+	await shoot(Vector2.UP)
+	check(game.room.toggle_phases.get("ab_18b", 0) == 1, "向上打水晶切到橙相")
+	await walk(11.9)
+	jump_input()
+	await ticks(16)
+	fire_input(Vector2.DOWN)
+	await ticks(7)
+	await walk(10.5)
+	check(hero.is_on_floor() and absf(hero.position.y - 8 * 16) < 1, "落在西侧橙相踏台")
+	await walk(8.5, 1)
+	await walk(5)
+	check(game.saved_special_oranges.has("23"), "切相进入西侧暗阁取二十三号秘果")
+	await walk(13.5)
+	await walk(17.5, 1)
+	await walk(21.5, 1)

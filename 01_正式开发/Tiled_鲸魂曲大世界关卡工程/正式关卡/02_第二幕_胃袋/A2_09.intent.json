@@ -1,0 +1,24 @@
+{
+  "room": "A2_09",
+  "theme": "裂墙下厅",
+  "purpose": "初访从裂墙和顶龛下方经过，回程从背面解开箱板。",
+  "required_abilities": [],
+  "design_constraints": [
+    "保留副井下穿教学及读档后的提示状态。"
+  ],
+  "expected_route": [
+    "越酸沟，等滴酸，向东到落管。",
+    "副井三段下穿到观潮上廊。",
+    "从西面破墙推箱压板，取九号奇异橘。"
+  ],
+  "forbidden_routes": [
+    "东侧隔箱打穿西墙。",
+    "空手穿透中井脆盖。"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_platform_routes.gd",
+    "test_act2_shrimp_quest.gd"
+  ],
+  "revision": "950eb98485fe53856f7ac683797fa348c9e80f089e60fe76c27cba4266ac0397"
+}

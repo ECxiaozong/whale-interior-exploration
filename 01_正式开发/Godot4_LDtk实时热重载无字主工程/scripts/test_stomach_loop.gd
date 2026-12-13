@@ -122,9 +122,13 @@ func light_lower_wick() -> void:
 	check(game.current == "A3_01" and game.entry == "from_A2_05", "沿同一西口步入第三幕")
 
 func visit_lung() -> void:
+	# 肺门东岸有两格深的凹槽，双向都要跳出。
+	await walk(27)
+	await walk(24, 1)
 	await walk(21.5)
 	check(game.current == "A3_01" and hero.position.x < 22 * 16, "从肺门走到内厅")
 	await walk(25, 1)
+	await walk(30, 1)
 	await walk(32)
 	check(game.current == "A2_05" and game.entry == "from_A3_01" and not game.room.by_kind.Gate[0].visible,
 		"从肺腔东门原路返回圣井，双烛闸保持开启")

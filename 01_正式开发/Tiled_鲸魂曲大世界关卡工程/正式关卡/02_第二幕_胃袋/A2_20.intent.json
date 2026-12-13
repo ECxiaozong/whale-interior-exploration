@@ -1,0 +1,24 @@
+{
+  "room": "A2_20",
+  "theme": "胃摺双舱室 · 架桥落箱",
+  "purpose": "同一只箱子既能解主路，也能先探东龛，玩家自己决定顺序。",
+  "required_abilities": [],
+  "design_constraints": [
+    "保留一箱、两板、两门和暗龛。",
+    "两条路线都能空手完成。"
+  ],
+  "expected_route": [
+    "拨杆架桥，将箱子从二层推入西槽，开闸去升井。",
+    "也可先让箱子落到东侧，取十五号奇异橘，再拨杆推回西槽。"
+  ],
+  "forbidden_routes": [
+    "单人踩板后走到西门仍可过闸。",
+    "取果后无法用原箱开西门。"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_a2_20_east_loop.gd",
+    "test_act2_shrimp_quest.gd"
+  ],
+  "revision": "6acfeafb6ee68c098bba63ab81a1fe3228f0b1180cbfbcafe75efdb4b3520872"
+}
