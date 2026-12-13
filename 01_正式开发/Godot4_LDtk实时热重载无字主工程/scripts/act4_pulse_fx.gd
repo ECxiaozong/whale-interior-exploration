@@ -5,6 +5,7 @@ const STEP := 60.0 / 96.0 / 2.0
 const BAR := 8 * STEP
 const LOOP := 32 * BAR
 const THREE_HEARTS := [0, 2, 6]
+const TRIO_SCATTER_SECONDS := 0.32
 const SCORES := {"call":[[4]], "echo":[[0, 4]], "rest":[[0, 4]], "trio":[THREE_HEARTS],
 	"boss":[[0, 4], THREE_HEARTS, [0, 2, 5, 7]]}
 const CLAW := preload("res://assets/sprites/shrimp_claw_vfx_sheet.png")
@@ -29,6 +30,10 @@ var bar_offset := 0.0
 var flash := 0.0
 var accent := -1
 var missing_heart := 0.0
+var trio_feedback := ""
+var trio_feedback_left := 0.0
+var trio_early_beat := 0.0
+var trio_miss_voice: AudioStreamPlayer
 var wave := -1.0
 var wave_y := 0.0
 var warning := 0.0
@@ -50,6 +55,31 @@ func _ready() -> void:
 		voice.volume_db = -5.0 if i < 3 else -17.0
 		add_child(voice)
 		voices.append(voice)
+	if fields.score == "trio":
+		# 和开炮同帧也能听见。失败声不占用虾炮组的冷却和体心的低音。
+		trio_miss_voice = AudioStreamPlayer.new()
+		trio_miss_voice.bus = &"Feedback"
+		trio_miss_voice.stream = make_trio_miss()
+		trio_miss_voice.volume_db = -6.0
+		add_child(trio_miss_voice)
+
+static func make_trio_miss() -> AudioStreamWAV:
+	# 单次下滑的闷音。短起音和渐弱尾音避免听成两次击打。
+	var clip := AudioStreamWAV.new()
+	clip.mix_rate = 22050
+	clip.format = AudioStreamWAV.FORMAT_16_BITS
+	var samples := roundi(clip.mix_rate * 0.18)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	var phase := 0.0
+	for i in samples:
+		var t := float(i) / clip.mix_rate
+		phase += TAU * (146.0 + 205.0 * exp(-t * 21.0)) / clip.mix_rate
+		var envelope := minf(t * 200.0, 1.0) * exp(-t * 17.0) * (1.0 - smoothstep(0.13, 0.18, t))
+		var tone := sin(phase) + 0.31 * sin(phase * 2.19)
+		data.encode_s16(i * 2, roundi(22400.0 * envelope * tone))
+	clip.data = data
+	return clip
 
 static func make_hit(index: int) -> AudioStreamWAV:
 	var clip := AudioStreamWAV.new()
@@ -99,6 +129,11 @@ func _near_stage() -> bool:
 	var offset: Vector2 = room.player.body_rect().get_center() - global_position
 	return absf(offset.x) <= 128 and offset.y >= size.y * 0.5 and offset.y <= size.y * 0.5 + 112
 
+func _clear_trio_feedback() -> void:
+	trio_feedback = ""
+	trio_feedback_left = 0.0
+	trio_early_beat = 0.0
+
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(room.player) or room.exiting:
 		return
@@ -116,8 +151,14 @@ func _physics_process(dt: float) -> void:
 			started = false
 			broken = false
 			hits = 0
+			if trio_miss_voice != null:
+				_clear_trio_feedback()
+				missing_heart = 0.0
+				if trio_miss_voice.playing:
+					trio_miss_voice.stop()
 	flash = maxf(0, flash - dt)
 	missing_heart = maxf(0, missing_heart - dt)
+	trio_feedback_left = maxf(0, trio_feedback_left - dt)
 	var now: float = music.beat_clock() if DisplayServer.get_name() != "headless" else -1.0
 	if now < 0:
 		now = fposmod(room.elapsed, LOOP)
@@ -137,6 +178,8 @@ func _physics_process(dt: float) -> void:
 			hits = 0
 			broken = false
 			started = engaged
+			# 只让体心红影跨句，上一句的时机提示到此为止。
+			_clear_trio_feedback()
 		last_slot = slot
 		if started:
 			if slot < 8 and slot in phrase():
@@ -154,7 +197,12 @@ func _strike(index: int) -> void:
 	voices[accent].play()
 
 func reply() -> void:
-	if not started or cleared or broken or room.channels.has(fields.channel):
+	if not started or cleared or room.channels.has(fields.channel):
+		return
+	if broken:
+		# 超时已经结算，只回应同一答句中迟到的第一次开火。
+		if trio_feedback == "missing" and time >= BAR and not room.exiting and _near_stage():
+			_trio_late()
 		return
 	if time < BAR - window():
 		return
@@ -166,7 +214,7 @@ func reply() -> void:
 			_miss()
 			return
 	if hits >= phrase().size() or absf(time - BAR - int(phrase()[hits]) * STEP) > window():
-		_miss()
+		_miss(true)
 		return
 	_strike(hits)
 	hits += 1
@@ -187,14 +235,31 @@ func reply() -> void:
 	room._unlock_channel(fields.channel)
 	music.effect("boss_release" if boss else "altar_save_chime")
 
-func _miss() -> void:
+func _trio_late() -> void:
+	trio_feedback = "late"
+	trio_feedback_left = TRIO_SCATTER_SECONDS
+
+func _miss(from_shot := false) -> void:
 	broken = true
 	failures += 1
 	flash = 0.20
 	accent = -1
-	if fields.score == "trio" and hits == 2:
-		missing_heart = 1.05
-	music.effect("shrimp_shoot_soft_muffled")
+	if fields.score == "trio":
+		if hits == 2:
+			missing_heart = 1.05
+			var until_heart: float = BAR + phrase().back() * STEP - time
+			if not from_shot:
+				trio_feedback = "missing"
+			elif until_heart > 0.0:
+				trio_feedback = "early"
+				trio_early_beat = cue_beat()
+				trio_feedback_left = until_heart + 0.18
+			else:
+				_trio_late()
+		trio_miss_voice.pitch_scale = 1.16 if trio_feedback == "early" else 1.0
+		trio_miss_voice.play()
+	else:
+		music.effect("shrimp_shoot_soft_muffled")
 	if boss:
 		_start_wave(false)
 
@@ -298,6 +363,31 @@ func _draw_trio(cy: float, beat: float, tint: Color) -> void:
 			_heart(Vector2(side*22,cy-13),1,COOL)
 		_heart(Vector2(0,cy-13),1,HOT)
 
+func _draw_trio_timing(cy: float) -> void:
+	if trio_feedback_left <= 0.0:
+		return
+	if trio_feedback == "early":
+		# 把按下瞬间的光头沿原轨迹下沿钉住，原光流继续向中间汇合。
+		for i in 2:
+			var start: float = phrase()[i]
+			var progress := clampf((trio_early_beat - start) / (phrase().back() - start), 0.0, 1.0)
+			var k := roundi(progress * 10.0)
+			var p := Vector2((2*i-1)*(22-2*k), cy+11+mini(k,4))
+			draw_rect(Rect2(p-Vector2.ONE, Vector2(5,5)), INK)
+			draw_rect(Rect2(p, Vector2(3,3)), Color.WHITE)
+	elif trio_feedback == "late":
+		var u := 1.0 - trio_feedback_left / TRIO_SCATTER_SECONDS
+		# 散光离开原光流，避开下方八分音符。深边使白芯在红影上仍可辨认。
+		var radius := 3 + roundi(33.0 * (1.0 - (1.0-u)*(1.0-u)))
+		for side in [-1, 1]:
+			var p := Vector2(side * radius, cy + 14)
+			var center := Color.WHITE.lerp(HOT, smoothstep(0.65, 1.0, u))
+			draw_rect(Rect2(p - Vector2(3,2), Vector2(7,5)), INK)
+			draw_rect(Rect2(p - Vector2(2,1), Vector2(5,3)), center)
+			for j in [-1, 1]:
+				var tail := p + Vector2(-side*5, j * roundi(4.0*u + 1.0))
+				draw_rect(Rect2(tail - Vector2.ONE, Vector2(3,2)), GOLD.lerp(HOT, u))
+
 func _draw_rest(beat: float, tint: Color) -> void:
 	# 两片瓣下方轮流亮起，过中线的光点给出留白的时长和方向。
 	var y := size.y * 0.5 + 45
@@ -360,6 +450,8 @@ func _draw() -> void:
 			if missing_heart > 0:
 				color = HOT
 		_heart(Vector2(dx,cy+dy), (3 if boss else 2) + int(large), color)
+	if fields.score == "trio":
+		_draw_trio_timing(cy)
 	# 八个骨珠从左到右。金色示范，青色留给玩家补音。错拍只重唱这一句。
 	for i in 8:
 		var mark: bool = i in phrase() and not (fields.score == "trio" and i == phrase().back())

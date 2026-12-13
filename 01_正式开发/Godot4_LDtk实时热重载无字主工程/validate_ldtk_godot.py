@@ -529,6 +529,9 @@ def check_tiled_world(path, required_rooms=()):
                 if kind == "Act5Downwind":
                     require(tiled_properties(room)["act"] == 5, f"{rel}: 向下风仅限第五幕")
                 objects[oid] = kind
+                if kind == "DecorProp" and fields.get("sprite") == "echo_conch":
+                    echo = fields.get("echo_variant", 0)
+                    require(type(echo) is int and echo >= 0, f"{rid} #{oid} 回声螺编号须为非负整数")
                 if kind in ("Orange", "SpecialOrange"):
                     identity = fields.get("orange_id")
                     if kind == "Orange" and identity == "orange_1":

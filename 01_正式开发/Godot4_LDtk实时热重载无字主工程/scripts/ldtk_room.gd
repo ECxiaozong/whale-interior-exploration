@@ -1751,6 +1751,8 @@ func _physics_process(dt: float) -> void:
 			continue
 		if decor is SkullLanternFX:
 			(decor as SkullLanternFX).step_lantern(dt)
+		elif decor is PropFX.EchoConchFX:
+			(decor as PropFX.EchoConchFX).step(dt, hull.get_center(), player.octopus_unlocked, special_collected, elapsed)
 		elif decor is HoppingBeanFX:
 			(decor as HoppingBeanFX).step_bean(dt, player, flash_left > 0.05)
 		elif decor.has_meta("bio_art"):

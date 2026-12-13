@@ -24,6 +24,7 @@ const FIELDS := {
 	"CounterweightAnchor":["channel"], "CounterweightTray":["channel"]
 }
 
+const ECHO_CONCH_DEFAULTS := {"echo_variant": 0}
 const MIRROR_BRIDGE_MOVEMENT := {"move_dx": 0.0, "move_dy": 0.0, "move_speed": 40.0}
 const OPTIONAL_ROOM_BOOLEANS := [
 	"dark_room", "brain_mirror", "dry_horizontal_wind", "defer_cross_act",
@@ -271,6 +272,10 @@ static func valid_entity(e: Dictionary) -> bool:
 		if not f.get("indicator_only", false) is bool or not f.get("sync_key", "") is String:
 			return false
 	if e.__identifier == "DecorProp":
+		if f.get("sprite") == "echo_conch":
+			var key_id: Variant = f.get("echo_variant", ECHO_CONCH_DEFAULTS.echo_variant)
+			if not integer(key_id) or key_id < 0:
+				return false
 		if not f.get("always_lit", false) is bool or not f.get("foreground", false) is bool:
 			return false
 		if str(f.get("patrol_axis", "x")).to_lower() not in ["x", "y"]:

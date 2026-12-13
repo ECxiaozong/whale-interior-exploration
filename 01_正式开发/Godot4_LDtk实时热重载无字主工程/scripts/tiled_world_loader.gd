@@ -305,6 +305,8 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props["orange_id"] = "%s_orange_%d" % [map_fields.id, int(obj.id)]
 		if kind == "ToggleSwitch" and not props.has("lever_mode"):
 			props["lever_mode"] = ""
+		if kind == "DecorProp" and props.get("sprite") == "echo_conch":
+			props.merge(ECHO_CONCH_DEFAULTS)
 		if kind == "Act4Pulse":
 			props.merge({"score":"call", "channel":"perm_beat"})
 		if kind == "Act3LungFan":

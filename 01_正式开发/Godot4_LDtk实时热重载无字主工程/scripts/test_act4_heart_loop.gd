@@ -126,6 +126,7 @@ func learn_grip() -> void:
 	await drop_valve()
 	await drop_valve()
 	await walk(15)
+	check_shell(false, false, false)
 	await answer([[0,4]])
 	await walk(32)
 	if not check(game.current == "A4_13", "双音开门到切分隙"):
@@ -144,6 +145,7 @@ func learn_grip() -> void:
 	await ticks(120)
 	if not check(hero.octopus_unlocked and game.checkpoint_room == "A4_15", "章鱼授能并记录祭坛"):
 		return
+	check_shell(true, false, true)
 	await upper_route()
 	if failures:
 		return
@@ -267,11 +269,43 @@ func solve_trio() -> void:
 	# ANTI_CHEESE: 上轮评审复现的等分三连，第二下就应被拒绝。
 	if not await listen_for_call():
 		return
-	await ticks(156)
+	await ticks(119)
+	check(trio.accent == 1 and trio.flash == 0, "示范第七格只有体心收缩，不示范低音")
+	await ticks(37)
 	for i in 3:
 		fire_input(Vector2.UP)
-		await ticks(50)
+		await ticks(50 if i < 2 else 12)
 	check(not trio.cleared and game.room.by_kind.Gate[0].visible, "等距三连不能替代体心")
+	# ANTI_CHEESE: 1、3、5 前两击有效，白点要停在按早处，不能靠补射翻案。
+	var before: int = trio.failures
+	await repeat_line([0,2,4])
+	var frozen: float = trio.trio_early_beat
+	check(trio.broken and trio.hits == 2 and trio.trio_feedback == "early"
+		and absf(frozen - 4) < 0.12, "抢拍停在第五格")
+	check(trio.trio_miss_voice.bus == &"Feedback" and trio.trio_miss_voice.playing,
+		"抢拍音独立于虾炮冷却")
+	await ticks(32)
+	fire_input(Vector2.UP)
+	await ticks(4)
+	check(trio.trio_early_beat == frozen and trio.cue_beat() > 6 and trio.trio_feedback_left > 0
+		and trio.failures == before + 1 and not trio.cleared, "光继续汇合，补射不重判")
+	# ANTI_CHEESE: 超时后第一次补射只触发散光，后续开火不能重播或重新判罚。
+	before = trio.failures
+	await repeat_line([0,2])
+	await ticks(82)
+	check(trio.broken and trio.trio_feedback == "missing" and trio.trio_feedback_left == 0,
+		"超时仅留红影")
+	fire_input(Vector2.UP)
+	await ticks(3)
+	check(trio.trio_feedback == "late" and trio.trio_feedback_left > 0, "迟到只散光一次")
+	await ticks(14)
+	fire_input(Vector2.UP)
+	await ticks(4)
+	check(trio.trio_feedback == "late" and trio.trio_feedback_left == 0
+		and trio.failures == before + 1 and game.room.by_kind.Gate[0].visible, "追加迟答不刷新散光也不放行")
+	if not await listen_for_call():
+		return
+	check(trio.trio_feedback == "" and trio.missing_heart > 0, "换句清空时机提示，只保留红影")
 	# ANTI_CHEESE: 只答两个可听音。体心红影必须跨到下一次示范。
 	await repeat_line([0,2])
 	check(trio.hits == 2 and not trio.cleared, "两个可听音不足以解开三心")
@@ -279,8 +313,19 @@ func solve_trio() -> void:
 	for i in 135:
 		if trio.missing_heart > 0:
 			red_frames += 1
+			if trio.trio_feedback_left > 0:
+				check(false, "漏拍不应出现抢拍或迟答光效")
+				return
 		await physics_frame
 	check(red_frames >= 50 and game.room.by_kind.Gate[0].visible, "漏拍保留体心提示")
+	# 在靠近西侧边界处再次抢拍，趁提示仍应可见时离场。
+	await walk(8.6, 0, 5)
+	await repeat_line([0,2,4])
+	check(trio.trio_feedback_left > 0 and trio.missing_heart > 0, "离场前抢拍提示亮起")
+	await walk(6.5, 0, 3)
+	check(not trio.engaged and trio.time > trio.BAR and trio.trio_feedback == ""
+		and trio.trio_feedback_left == 0 and trio.missing_heart == 0, "离场立即清空白点和红影")
+	await walk(14)
 	await repeat_line([0,2,6],Vector2.UP,4)
 	await ticks(40)
 	check(trio.cleared and not game.room.by_kind.Gate[0].visible, "稍晚回奏仍能开门")
@@ -296,6 +341,15 @@ func turn_onto_ceiling(x: float) -> void:
 	await walk(x,0,8)
 	Input.action_release(&"wr_cling")
 	await ticks(40)
+
+func check_shell(awake: bool, collected: bool, called: bool) -> void:
+	for shell in game.room.by_kind.get("DecorProp", []):
+		if shell.get_meta("fields").get("sprite") != "echo_conch":
+			continue
+		check(shell.variant_id == 46 and shell.awake == awake and shell.collected == collected
+			and shell.called == called and shell.halo.visible != collected, "回声螺与授能、果龛和音画状态一致")
+		return
+	check(false, "缺少回声螺")
 
 func upper_route() -> void:
 	await walk(7.53)
@@ -314,14 +368,17 @@ func upper_route() -> void:
 	if not check(game.current == "A4_12" and hero.position.y < 7*16, "逆行三室到达低音室上层"):
 		return
 	await walk(27.5)
+	check_shell(true, false, true)
 	await walk(27.5,1)
 	await walk(27.5,2)
 	await walk(25.5)
 	await walk(22,1)
 	await walk(18)
 	check(game.current == "A4_11" and game.saved_special_oranges.has("46"), "借道上层取钟楼隔舱橘子")
+	check_shell(false, true, true)
 	await walk(27.5)
 	await drop_valve()
+	check_shell(false, true, false)
 	await walk(32)
 	await walk(12.9)
 	await walk(17,1)
@@ -333,6 +390,7 @@ func upper_route() -> void:
 	await walk(32)
 	await walk(10)
 	check(game.current == "A4_15" and hero.is_on_floor(), "沿高廊回授能点")
+	check_shell(false, true, false)
 
 func side_chamber() -> void:
 	game.enter("A4_07","from_A4_06")
@@ -645,6 +703,17 @@ func face_maestro() -> void:
 	await fight()
 	if failures:
 		return
+	await walk(32)
+	if not check(game.current == "A4_21" and game.entry == "from_A4_20", "先从下层看见余音井果龛"):
+		return
+	await walk(4.5)
+	# ANTI_CHEESE: 在果龛正下方向上射击，隔着实岩不能取果。
+	await shoot(Vector2.UP)
+	check(not game.saved_special_oranges.has("48"), "下层直射不能取果")
+	await walk(0)
+	if not check(game.current == "A4_20" and game.entry == "from_A4_21", "由下门折回司祭厅"):
+		return
+	check(not game.room.by_kind.Gate[0].visible, "折返时破冠通道保持开放")
 	await walk(26.85)
 	await float_up(110)
 	Input.action_press(&"wr_cling")
