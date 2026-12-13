@@ -12,7 +12,7 @@ const PLACEMENT := {
 	"A3_12": Rect2i(208, 2016, 512, 288),
 	"A3_07": Rect2i(0, 1152, 512, 288),
 	"A3_11": Rect2i(512, 1152, 512, 288),
-	"A3_14": Rect2i(1408, 2224, 624, 368),
+	"A3_14": Rect2i(1024, 2240, 624, 368),
 	"A3_13": Rect2i(512, 1728, 512, 288)
 }
 
@@ -425,7 +425,7 @@ func tiers() -> void:
 	await walk(-0.1)
 	check(game.current=="A3_13","回到总厅")
 
-func climb_wings() -> void:
+func climb_wings(to_heart := false) -> void:
 	await walk(3.5)
 	await interact()
 	check(game.temp_collected.has("A3_11S_orange_1"), "左侧橘子可取")
@@ -444,6 +444,10 @@ func climb_wings() -> void:
 		await ticks(42)
 	await interact()
 	check(game.temp_collected.has("A3_11S_orange_2"), "沿右侧瓣膜落回地面并取果")
+	if to_heart:
+		await walk(39.5)
+		check(game.current == "A4_01" and game.entry == "start", "由右翼进入第四幕")
+		return
 	for step in 5:
 		if hero.position.y > 5.2*16:
 			await walk(35.5,2,72)
@@ -453,7 +457,7 @@ func climb_wings() -> void:
 		await drop_through_gallery()
 		await ticks(42)
 	await walk(0)
-	check(game.current=="A3_13" and game.entry=="from_A3_11S","三枚果实到手后由唯一出口返回")
+	check(game.current=="A3_13" and game.entry=="from_A3_14","三枚果实到手后沿左翼返回水母厅")
 
 
 func check_wind_exits(rooms: Dictionary) -> void:
@@ -502,19 +506,26 @@ func run() -> void:
 	hero = game.player
 	Engine.physics_ticks_per_second = 240
 	Engine.time_scale = 4.0
-	check_wind_exits(rooms)
+	var sanctuary_only := "--sanctuary-only" in OS.get_cmdline_user_args()
 	for id: String in PLACEMENT:
+		if sanctuary_only and id != "A3_14":
+			continue
 		var level: Dictionary = rooms[id]
 		check(Rect2i(level.worldX, level.worldY, level.pxWid, level.pxHei) == PLACEMENT[id],
 			id + " registered world footprint")
-	for section: Callable in [return_shafts, hidden_loop, wind_maze, seesaw_recovery, seesaw, tiers]:
-		await section.call()
+	if not sanctuary_only:
+		check_wind_exits(rooms)
+		for section: Callable in [return_shafts, hidden_loop, wind_maze, seesaw_recovery, seesaw, tiers]:
+			await section.call()
 	await start_case("A3_14", "A3_13")
 	await climb_wings()
+	if sanctuary_only:
+		await start_case("A3_14", "A3_13")
+		await climb_wings(true)
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60
 	game.free()
 	await finish_playthrough_audio()
 	if failures == 0:
-		print("ACT3_MID_PUZZLES_PASS")
+		print("ACT3_SANCTUARY_PASS" if sanctuary_only else "ACT3_MID_PUZZLES_PASS")
 	quit(0 if failures == 0 else 1)

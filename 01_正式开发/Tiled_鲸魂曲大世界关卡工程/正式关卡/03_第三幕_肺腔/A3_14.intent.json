@@ -20,7 +20,7 @@
     "从其他房间或回程井进入"
   ],
   "checks": [],
-  "revision": "49f1560f03fc9045fae105c891ca2af549f92a0c744ce60863f332e1216a5155",
+  "revision": "93f71feb8f499ed20ac0257347b07d58bedd47563c3dd6ea63542609fe221580",
   "playtests": [
     "test_act3_mid_puzzles.gd",
     "test_act3_macro_loops.gd"
