@@ -7,7 +7,7 @@ func result_name() -> String:
 	return "ACT2_RETURN_LOCKS"
 
 func route_sections() -> Array[Callable]:
-	return [west_key, candle_return, middle_passage, candle_shaft, tower_link, skilled_orange]
+	return [west_key, candle_return, middle_passage, candle_shaft, tower_link, pulley_return, skilled_orange]
 
 func candle_shaft() -> void:
 	game.enter("A2_14", "from_A2_13")
@@ -27,6 +27,59 @@ func candle_shaft() -> void:
 		if not check(game.current == "A2_14" and not game.room.channels.has("a2_14_exit")
 				and absf(hero.position.y - 12 * 16) < 1, "未点烛不能由井底反冲上悬阁"):
 			return
+
+func pulley_return() -> void:
+	game.reset_save_and_restart()
+	game.enter("A2_19", "from_A2_20")
+	await ticks(48)
+	await climb_return_wells()
+	if not check(game.current == "A2_18", "从折返井进入观潮厅"):
+		return
+	hero.shrimp_unlocked = true
+	var hp: int = hero.half_hearts
+	var anchor = game.room.by_kind.CounterweightAnchor[0]
+	var gate = game.room.by_kind.Gate[0]
+	await walk(8.35, 0, 36)
+	check(gate.collision_layer != 0, "未踩板时东闸关闭")
+	await walk(10, 1, 40)
+	await walk(12.5, 1)
+	await walk(11.5)
+	await walk(13.5)
+	for x in [14.5, 15.5]:
+		await walk(x)
+		for layer in 3:
+			# ANTI_CHEESE: 仍有支撑时，不能提前沉锚。
+			if not check(is_zero_approx(anchor.travel), "最后一块支撑断裂前锚不下沉"):
+				return
+			if layer == 2:
+				jump_input()
+				await ticks(10)
+			await shoot(Vector2.UP)
+	await walk(12.55)
+	await walk(11.5, 1)
+	await walk(10, 1)
+	await walk(12.5, 1)
+	await ticks(440)
+	if not check(game.current == "A2_18" and game.broken_rocks.A2_18.size() == 6
+			and not game.room.entities["127"].get_meta("down") and game.room.entities["121"].get_meta("down")
+			and gate.collision_layer == 0, "离开深坑且西板六秒超时后，沉锚独立压住深板开闸"):
+		return
+	# 等下一滴酸落地，避免把能否过闸和进房时的滴酸相位绑在一起。
+	var drip = game.room.by_kind.Act2AcidDrop[0]
+	for frame in 200:
+		if not drip.get_meta("landed"):
+			break
+		await physics_frame
+	if not check(await wait_for_drop(), "锚井滴酸落地后起跳"):
+		return
+	await ticks(10)
+	await walk(16.55, 1, 40)
+	await walk(19.5, 1, 32)
+	await walk(23.65, 2, 36)
+	await walk(26, 1, 28)
+	await walk(32)
+	check(game.current == "A2_12" and game.entry == "from_A2_18_service" and hero.half_hearts == hp,
+			"托盘升起后，仍能无伤越酸穿闸回到圣堂")
 
 func skilled_orange() -> void:
 	# 当前用例关闭存档，单独验证未取钥匙时的高阶走法。

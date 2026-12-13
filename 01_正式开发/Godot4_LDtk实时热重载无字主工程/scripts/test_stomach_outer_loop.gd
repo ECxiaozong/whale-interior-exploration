@@ -180,6 +180,11 @@ func return_east() -> void:
 		return
 	await walk(32)
 	await walk(14.5, 0, 90)
+	# ANTI_CHEESE: 从西廊折返时停在井口，未主动下穿不能进入首领房。
+	if not check(game.current == "A2_13B" and not hero.drop_supports().is_empty(), "前厅井口应能站稳"):
+		return
+	await drop_through_membrane()
+	await ticks(60)
 	check(game.current == "A2_13C" and game.entry == "from_A2_13B", "从前厅经落井到达白鹈鹕圣殿")
 
 

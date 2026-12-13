@@ -31,6 +31,12 @@ func jump_input() -> void:
 	button(&"wr_jump", true)
 	button(&"wr_jump", false)
 
+func drop_through_membrane() -> void:
+	Input.action_press(&"wr_down")
+	jump_input()
+	await ticks(5)
+	Input.action_release(&"wr_down")
+
 func fire_input(aim: Vector2) -> void:
 	var held: Array[StringName] = []
 	for action in MOVE_ACTIONS:

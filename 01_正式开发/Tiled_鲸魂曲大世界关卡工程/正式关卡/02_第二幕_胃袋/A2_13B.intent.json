@@ -5,14 +5,15 @@
   "required_abilities": [],
   "design_constraints": [],
   "expected_route": [
-    "前厅照常存档、下井或西返",
+    "从东塔落地，向右到祭坛存档或向西回开捷径。在南井瓣膜上按下加跳进入圣殿。",
     "登上东壁矮阶，向右用虾炮打碎脚边的脆岩，穿过暗道",
     "从船底返回时落在裂隙西侧，即使旧档没有碎岩记录也能安全回到祭坛"
   ],
   "forbidden_routes": [
     "不能直接从祭坛跑进船内",
     "未获得虾灵不能打通暗道",
-    "不得从沉船绕过南井首领或西侧烛闸"
+    "不得从沉船绕过南井首领或西侧烛闸",
+    "从东塔自然下落或横穿前厅时意外跌入首领房。"
   ],
   "checks": [
     {
@@ -26,7 +27,7 @@
     "test_gastric_branch.gd",
     "test_stomach_outer_loop.gd"
   ],
-  "revision": "7453083c878e49fdc7d1cfccca268e278b20fc1c4e6f5a2d0cd141edaf011cfa",
+  "revision": "5ca3859c7fe9457d69b4304b07f057cc0da5949ee3944ff964f207b25e6c80e3",
   "arrivals": [
     {
       "source": "A2_HULK",
