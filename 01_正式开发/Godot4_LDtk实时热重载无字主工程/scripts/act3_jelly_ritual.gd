@@ -1,7 +1,7 @@
 extends Node2D
 const RELIEF := preload("res://scripts/act3_jelly_relief.gdshader")
-const CORE_A := "A3_08:perm_lung_core_a"
-const CORE_B := "A3_10:perm_lung_core_b"
+const CORE_A := "A3_12:perm_lung_core_a"
+const CORE_B := "A3_11:perm_lung_core_b"
 const CHANNEL := "perm_jelly_votive"
 const SKULL := [
 	"....bbbbbbb....",

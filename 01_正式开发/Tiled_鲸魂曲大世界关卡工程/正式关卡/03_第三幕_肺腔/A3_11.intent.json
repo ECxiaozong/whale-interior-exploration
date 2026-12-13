@@ -1,33 +1,23 @@
 {
   "room": "A3_11",
-  "theme": "水母追猎",
-  "purpose": "集齐风核与潮核后以三盏骨烛唤醒壁画中的水母，再将虚弱的水母送向三处不同的刺床。",
+  "theme": "潮汐换轨水槽",
+  "purpose": "用升降台接近停风杆，观察水母在三层水轨移动。",
   "required_abilities": [
     "shrimp",
     "puffer"
   ],
   "design_constraints": [
-    "骨烛不阻挡通行，未集齐两核时保持封印",
-    "三烛齐亮只召唤一次，战败重试直接进入战斗",
-    "三处刺床各只能造成一次有效撞击",
-    "右上回程井与东侧蝶室同时解锁，第四幕入口暂封",
-    "西井通往总厅，东井回胃。击败水母前禁止从东井或蝶室离开。"
+    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
   ],
   "expected_route": [
-    "从西井进入，壁画的独眼跟随玩家",
-    "在三处骷髅烛台旁用虾炮点亮骨烛",
-    "躲开电击",
-    "三次引向尖刺",
-    "东入蝶室或上行回程"
+    "left → A3_03 (from_A3_11)"
   ],
   "forbidden_routes": [
-    "缺少核心或未点齐三烛就唤醒水母",
-    "未破三处尖刺进入蝶室"
+    "从下层进门直接取核"
   ],
   "checks": [],
   "playtests": [
-    "test_act3_jelly_boss.gd",
-    "test_act3_macro_loops.gd"
+    "test_act3_mid_puzzles.gd"
   ],
-  "revision": "83ac8c30bdab24b500719dd5143f51e234df69c75aeb78b1ee9c07d6de57f224"
+  "revision": "cc8da439286be55a2ee08c694a3994e45ca34c65bb1121d8f3343bb38bf3e72b"
 }

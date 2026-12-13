@@ -1,53 +1,30 @@
 {
   "room": "A3_13",
-  "theme": "支气管总厅",
-  "purpose": "在双核门前存档，分别走风廊和肋骨秤。",
+  "theme": "水母追猎",
+  "purpose": "集齐风核与潮核后以三盏骨烛唤醒壁画中的水母，再将虚弱的水母送向三处不同的刺床。",
   "required_abilities": [
     "shrimp",
     "puffer"
   ],
   "design_constraints": [
-    "两条支路均可先完成",
-    "保留通往 A2_28 的回程阀",
-    "从中间上下两层瓣膜下穿进入 A3_08，左下风核回程阀不能反穿。",
-    "总厅祭坛位于双闸之前"
+    "骨烛不阻挡通行，未集齐两核时保持封印",
+    "三烛齐亮只召唤一次，战败重试直接进入战斗",
+    "三处刺床各只能造成一次有效撞击",
+    "右上回程井与东侧蝶室同时解锁，第四幕入口暂封",
+    "西井通往总厅，东井回胃。击败水母前禁止从东井或蝶室离开。",
+    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
   ],
   "expected_route": [
-    "从喷泉落入上层",
-    "任选双核顺序",
-    "在下层祭坛存档",
-    "经双核闸落入双井西侧",
-    "水母战"
+    "right → A3_14 (from_A3_13)"
   ],
   "forbidden_routes": [
-    "单核进入首领房"
+    "缺少核心或未点齐三烛就唤醒水母",
+    "未破三处尖刺进入蝶室"
   ],
   "checks": [],
   "playtests": [
+    "test_act3_jelly_boss.gd",
     "test_act3_macro_loops.gd"
   ],
-  "revision": "eec9b7afd4577d6e24dc9d52580a67777185c75f5c86b78ece5e0684b0fdb194",
-  "arrivals": [
-    {
-      "source": "A3_14",
-      "spawn": "from_A3_14",
-      "floor_frames": 90
-    }
-  ],
-  "crossings": [
-    {
-      "door": 15,
-      "script": "test_act3_macro_loops.gd",
-      "orders": [
-        [
-          "A3_08:perm_lung_core_a",
-          "A3_10:perm_lung_core_b"
-        ],
-        [
-          "A3_10:perm_lung_core_b",
-          "A3_08:perm_lung_core_a"
-        ]
-      ]
-    }
-  ]
+  "revision": "83ac8c30bdab24b500719dd5143f51e234df69c75aeb78b1ee9c07d6de57f224"
 }

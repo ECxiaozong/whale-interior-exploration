@@ -283,6 +283,12 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		abc_controller = preload("res://scripts/lung_abc.gd").new()
 		add_child(abc_controller)
 		abc_controller.setup(self, player, settings.abc_zone)
+	if by_kind.get("PurpleCandle", []).any(func(candle): return str(candle.get_meta("fields").get("sync_key", "")).begins_with("lung_song_")):
+		var song := preload("res://scripts/act3_song_progress.gd").new()
+		song.name = "LungSongProgress"
+		add_child(song)
+		song.setup(self)
+
 	if BrainMirror.enabled(settings, by_kind.get("ToggleSwitch", [])):
 		brain_mirror = BrainMirror.new()
 		add_child(brain_mirror)
@@ -612,7 +618,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	node.set_meta("fields",f)
 	if kind == "Orange" and f.get("visible_through_wall", false):
 		node.z_index = 3
-	if kind == "PurpleCandle" and f.get("channel") == "lung_song_gallery":
+	if kind == "PurpleCandle" and f.get("channel") == "lung_song_gallery" and str(level.identifier) == "A3_09" and not by_kind.get("PurpleCandle", []).any(func(candle): return candle.has_node("SongGallery")):
 		var tablet := PropFX.Act3MuralFX.SongGallery.new()
 		tablet.name = "SongGallery"
 		tablet.position = Vector2(256, 108) - pos
@@ -687,6 +693,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 				node.hide()
 				node.set_meta("discovered",false)
 			if collected.has(f.orange_id):
+				node.set_meta("song_collected", true)
 				disable(node)
 		"SpecialOrange":
 			var variant := SpecialArt.variant_id(int(f.get("variant", 1)))
@@ -1002,14 +1009,8 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 	var forest = grid.get_node_or_null("LungForest") if is_instance_valid(grid) else null
 	if forest != null:
 		forest.restore_veins(unlocked)
-	if room_id == "A3_05":
-		var count := 0
-		for key in unlocked:
-			if ":candle_lit:" in str(key) and not str(key).begins_with("A3_05:") and unlocked[key]:
-				count += 1
-		for candle in by_kind.get("PurpleCandle", []):
-			if candle.has_node("SongGallery"):
-				candle.get_node("SongGallery").set_bubbles(count)
+	if has_node("LungSongProgress"):
+		get_node("LungSongProgress").restore(unlocked)
 	if unlocked.has("badge:pelican") or unlocked.has("A2_13:pelican_badge") or unlocked.has("A2_13C:pelican_badge"):
 		badges_owned["pelican"] = true
 		for pb: PelicanBossFX in by_kind.get("PelicanBoss", []):

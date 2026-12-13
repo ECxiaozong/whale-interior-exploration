@@ -27,7 +27,7 @@ class Styles(unittest.TestCase):
         self.addCleanup(self.entered.__exit__, None, None, None)
 
     def test_lung_parts_check_the_actual_tiled_instances(self):
-        room = Room("A3_09")
+        room = Room("A3_07")
         result = style.style(room)
         self.assertEqual(result["scenery"][0]["sacs"], 4)
         self.assertFalse(result["issues"])
@@ -61,7 +61,7 @@ class Styles(unittest.TestCase):
             with self.subTest(room=room.stem):
                 r = Room(room.stem)
                 self.assertFalse(style.style(r)["issues"])
-                if room.stem != "A3_05":
+                if room.stem != "A3_09":
                     continue
                 original = deepcopy(r.data)
                 r.tiles.layers[WALL].pop("tintcolor")
@@ -75,7 +75,7 @@ class Styles(unittest.TestCase):
     def test_tiled_preview_tints_terrain_without_changing_fluid(self):
         from PIL import Image
         from render_rooms import pillow_render_tmj
-        r = Room("A3_05")
+        r = Room("A3_09")
         wall = r.tiles.layers[WALL]
         flow = deepcopy(r.tiles.grid["流体与风道"])
         first = self.root / "tinted.png"

@@ -1,4 +1,5 @@
 extends Node2D
+const KEYS := preload("res://scripts/pixel_keycap_fx.gd")
 const ROTOR := preload("res://scenes/lung_abc_rotor.tscn")
 const DIR := [Vector2i(1,0),Vector2i(1,1),Vector2i(0,1),Vector2i(-1,1),Vector2i(-1,0),Vector2i(-1,-1),Vector2i(0,-1),Vector2i(1,-1)]
 const TINT := [Color("#E58A80"),Color("#E2BF70"),Color("#78C59D"),Color("#7FAEE2"),Color("#B99ADE")]
@@ -45,7 +46,11 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 				image.fill(Color("#191622"))
 				var pixel_clock := PackedFloat32Array()
 				pixel_clock.resize(image.get_width()*image.get_height())
-				fog.append({"rect":Rect2(marker.position-size*.5,size), "image":image,"texture":ImageTexture.create_from_image(image),"age":pixel_clock})
+				fog.append({"rect":Rect2(marker.position-size*.5,size), "image":image,"texture":ImageTexture.create_from_image(image),"age":pixel_clock,"paths":{}})
+	if zone == "A":
+		var backdrop := MuralWall.new()
+		backdrop.z_index = -10
+		add_child(backdrop)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 func _exit_tree() -> void:
@@ -58,11 +63,13 @@ func handle_control(event: InputEvent) -> bool:
 	if event.physical_keycode == KEY_E:
 		if not active.is_empty():
 			active = ""
+			hero.sound("plate_press")
 			hero.set_physics_process(true)
 		else:
 			for id in levers:
 				if hero.position.distance_to(levers[id]) <= 25.0 and hero.is_on_floor():
 					active = id
+					hero.sound("plate_press")
 					hero.velocity = Vector2.ZERO
 					hero.set_physics_process(false)
 					break
@@ -133,27 +140,44 @@ func update_grid(dt: float) -> void:
 	if held >= .5 and not solved:
 		open_gate()
 
+func fog_reach(field: Dictionary, heading: int) -> PackedFloat32Array:
+	if field.paths.has(heading):
+		return field.paths[heading]
+	var image: Image = field.image
+	var paths := PackedFloat32Array()
+	paths.resize(image.get_width()*image.get_height())
+	paths.fill(-1.0)
+	var origin: Vector2 = rotors["A"].position
+	var ray := Vector2(DIR[heading]).normalized()
+	for y in image.get_height():
+		for x in image.get_width():
+			var point: Vector2 = field.rect.position + Vector2(x*4+2,y*4+2)
+			var delta := point-origin
+			var distance := delta.dot(ray)
+			if distance <= 0 or absf(delta.cross(ray)) > minf(132.0, 20.0+distance*.9):
+				continue
+			var clear := true
+			for wall: Rect2 in room.grid.solids:
+				if wall.has_point(point) or Geometry2D.segment_intersects_segment(origin,point,wall.position,Vector2(wall.end.x,wall.position.y)) != null or Geometry2D.segment_intersects_segment(origin,point,wall.position,Vector2(wall.position.x,wall.end.y)) != null or Geometry2D.segment_intersects_segment(origin,point,wall.end,Vector2(wall.end.x,wall.position.y)) != null or Geometry2D.segment_intersects_segment(origin,point,wall.end,Vector2(wall.position.x,wall.end.y)) != null:
+					clear = false
+					break
+			if clear:
+				paths[y*image.get_width()+x] = distance
+	field.paths[heading] = paths
+	return paths
+
 func update_fog(dt: float) -> void:
-	var rotor = rotors["A"]
-	var direction: Vector2 = Vector2(DIR[rotor.direction]).normalized()
 	for field in fog:
 		var img: Image = field.image
 		var age: PackedFloat32Array = field.age
+		var reach := fog_reach(field, int(rotors["A"].direction))
 		for y in img.get_height():
 			for x in img.get_width():
 				var i := y*img.get_width()+x
-				var p: Vector2 = field.rect.position + Vector2(x*4+2,y*4+2)
-				var relative: Vector2 = p-rotor.position
-				var distance := relative.dot(direction)
-				var in_wind := distance > 0 and absf(relative.cross(direction)) < 69.0
-				if in_wind:
-					for wall in room.grid.solids:
-						if Geometry2D.segment_intersects_segment(rotor.position,p,wall.position,Vector2(wall.end.x,wall.position.y)) != null or Geometry2D.segment_intersects_segment(rotor.position,p,wall.position,Vector2(wall.position.x,wall.end.y)) != null or Geometry2D.segment_intersects_segment(rotor.position,p,wall.end,Vector2(wall.end.x,wall.position.y)) != null or Geometry2D.segment_intersects_segment(rotor.position,p,wall.end,Vector2(wall.position.x,wall.end.y)) != null:
-							in_wind = false
-							break
+				var in_wind := reach[i] >= 0
 				age[i] = maxf(0,age[i])+dt if in_wind else minf(0,age[i])-dt
 				var color := img.get_pixel(x,y)
-				if in_wind and age[i] >= distance / 192.0:
+				if in_wind and age[i] >= reach[i] / 192.0:
 					color.a = move_toward(color.a,0,dt/.65)
 				elif not in_wind and age[i] <= -.35:
 					color.a = move_toward(color.a,1,dt/1.2)
@@ -180,6 +204,15 @@ func _draw() -> void:
 		var p: Vector2 = levers[id]
 		var i := "ABCDE".find(id)
 		var tint: Color = TINT[i].lightened(.35) if active == id else TINT[i]
+		if active == id:
+			draw_rect(Rect2(p-Vector2(12,10),Vector2(24,20)),Color(tint,.3))
+			draw_arc(rotors[id].position,18,0,TAU,24,tint,2)
+			draw_line(p-Vector2(0,20),rotors[id].position,Color(tint,.25),1)
+			KEYS.draw_keycap(self,p+Vector2(-21,-31),"A",1.0,tint)
+			KEYS.draw_keycap(self,p+Vector2(-6,-31),"E",1.0,tint,true)
+			KEYS.draw_keycap(self,p+Vector2(9,-31),"D",1.0,tint)
+		elif active.is_empty() and hero.position.distance_to(p) <= 25.0:
+			KEYS.draw_keycap(self,p+Vector2(-6,-31),"E",1.35,tint)
 		draw_rect(Rect2(p+Vector2(-7,4),Vector2(14,3)),tint.darkened(.45))
 		draw_line(p+Vector2(0,5),p+Vector2(4,-4),tint,3)
 		symbol(p-Vector2(0,13),i,tint)
@@ -189,14 +222,17 @@ func _draw() -> void:
 		var delta: Vector2 = beams[id]-start
 		for i in range(int(delta.length()/13)):
 			var p := start + delta.normalized() * (i*13+fmod(clock*35,13))
-			draw_line(p,p+delta.normalized()*4,Color(.59,.83,.82,.55))
+			draw_line(p,p+delta.normalized()*4,Color(TINT["ABCDE".find(id)],.8),2)
 	if zone == "A" and rotors.has("A"):
 		var rotor = rotors["A"]
 		var ray := Vector2(DIR[rotor.direction]).normalized()
-		for i in range(22):
-			var p: Vector2 = rotor.position + ray * (i*12+fmod(clock*35,12))
-			if p.x > 16 and p.x < 496 and p.y > 16 and p.y < 272:
-				draw_line(p,p+ray*5,Color(.59,.83,.82,.55))
+		for lane in range(-3,4):
+			for i in range(24):
+				var distance := i*8.0+fmod(clock*35,8)
+				var across := Vector2(-ray.y,ray.x)
+				var spread := lane*(2+distance*.11)+sin(clock*3+i*.4+lane)*1.5
+				var p: Vector2 = rotor.position + ray*distance + across*spread
+				draw_line(p.round(),(p+ray*4).round(),Color(TINT[0],(1.0-distance/200)*.48),1)
 	for number in fans:
 		var p: Vector2 = fans[number]
 		var speed: float = fan_speed.get(number,0)
@@ -206,26 +242,7 @@ func _draw() -> void:
 			var v := Vector2.RIGHT.rotated(i*PI/2+clock*6*speed)
 			draw_line(p+v*2,p+v*7,tint,2)
 	for i in murals.size():
-		var r := murals[i]
-		draw_rect(r,Color("#594758"))
-		draw_rect(r.grow(-3),Color("#a08b82"),false,2)
-		if i == 0:
-			for j in range(5):
-				var p := r.position+Vector2(11+j*18, [55,36,44,55,25][j])
-				draw_rect(Rect2(p+Vector2(-6,8),Vector2(12,3)),Color("#c2aba0"))
-				if j%2 == 0:
-					draw_rect(Rect2(p+Vector2(-2,-5),Vector2(5,5)),Color("#272332"))
-					draw_rect(Rect2(p,Vector2(4,8)),Color("#272332"))
-				else:
-					draw_rect(Rect2(p+Vector2(-6,4),Vector2(13,4)),Color("#272332"))
-				symbol(p+Vector2(0,-12),[2,1,0,2,1][j],Color("#e4b9a1"))
-		else:
-			for j in range(3):
-				symbol(r.position+Vector2(20+j*28,40),[1,2,0][j],Color("#e4b9a1"))
-				if j < 2:
-					var p := r.position+Vector2(31+j*28,40)
-					draw_line(p,p+Vector2(7,0),Color.WHEAT)
-					draw_line(p+Vector2(4,-3),p+Vector2(7,0),Color.WHEAT)
+		draw_mural(murals[i],i)
 	for field in fog:
 		draw_texture_rect(field.texture,field.rect,false)
 	if zone == "B":
@@ -234,3 +251,63 @@ func _draw() -> void:
 			symbol(candle.position+Vector2(0,14),[2,1,0,2,1][id-1],Color.WHEAT)
 
 
+
+func draw_mural(r: Rect2, index: int) -> void:
+	var stone := Color("#594b40")
+	var gilt := Color("#cbb08b")
+	draw_rect(r,stone.darkened(.3))
+	draw_rect(r.grow(-2),stone)
+	draw_rect(r.grow(-4),gilt.darkened(.34),false)
+	for i in range(43):
+		var p := r.position + Vector2(5 + (i*29)%118, 5 + (i*17)%85)
+		draw_rect(Rect2(p,Vector2(1+i%4,1)),Color(stone.lightened(.23),.3))
+	if index == 0:
+		for i in range(5):
+			var p := r.position + Vector2(16+i*24,[68,37,53,68,28][i])
+			draw_line(p+Vector2(-9,7),p+Vector2(9,7),gilt.darkened(.28),1)
+			if i%2 == 0:
+				draw_circle(p+Vector2(-3,-10),3,gilt)
+				draw_polyline(PackedVector2Array([p+Vector2(-3,-6),p+Vector2(-4,0),p+Vector2(2,3),p+Vector2(-5,5)]),gilt,2)
+				draw_polyline(PackedVector2Array([p+Vector2(-2,-4),p+Vector2(3,0),p+Vector2(7,-5)]),gilt,2)
+			else:
+				draw_circle(p+Vector2(6,0),3,gilt)
+				draw_polyline(PackedVector2Array([p+Vector2(2,2),p+Vector2(-4,0),p+Vector2(-8,-5)]),gilt,2)
+				draw_line(p+Vector2(-4,0),p+Vector2(-9,4),gilt,2)
+				draw_line(p+Vector2(-3,0),p+Vector2(0,-6),gilt,2)
+			engrave(p+Vector2(0,15),[2,1,0,2,1][i],.72,gilt)
+	else:
+		for i in range(3):
+			var p := r.position+Vector2(22+i*42,47)
+			engrave(p,[1,2,0][i],1.8,gilt)
+			if i < 2:
+				draw_polyline(PackedVector2Array([p+Vector2(13,0),p+Vector2(28,0),p+Vector2(24,-3),p+Vector2(28,0),p+Vector2(24,3)]),gilt,1.5)
+
+func engrave(p: Vector2, shape: int, scale: float, ink: Color) -> void:
+	draw_set_transform(p,0,Vector2.ONE*scale)
+	symbol(Vector2.ZERO,shape,ink)
+	if shape == 0:
+		draw_circle(Vector2.ZERO,1.7,ink)
+	draw_set_transform(Vector2.ZERO)
+
+
+
+
+class MuralWall extends Node2D:
+	func _draw() -> void:
+		var r := Rect2(17,17,398,190)
+		var stone := Color("#453a39")
+		draw_rect(r,stone)
+		draw_rect(r.grow(-3),Color("#85715d"),false,2)
+		for i in range(180):
+			var p := r.position + Vector2(6+(i*37)%384,6+(i*59)%176)
+			draw_rect(Rect2(p,Vector2(1+i%7,1)),Color(stone.lightened(.22),.38))
+		# Repeated botanical and wave scratches carry no altar symbols.
+		for x in [64,106,155,337,386,438]:
+			var p := Vector2(x,175+(x%23))
+			var ink := Color("#a28a70")
+			draw_polyline(PackedVector2Array([p,p+Vector2(-3,-8),p+Vector2(3,-18),p+Vector2(1,-28)]),ink,1)
+			for j in range(3):
+				var q := p+Vector2(j%2*3,-8-j*6)
+				draw_polyline(PackedVector2Array([q+Vector2(-8,-3),q,q+Vector2(7,-5)]),ink,1)
+			for j in range(3):
+				draw_line(p+Vector2(-13,5+j*3),p+Vector2(13,5+j*3),ink.darkened(.25),1)

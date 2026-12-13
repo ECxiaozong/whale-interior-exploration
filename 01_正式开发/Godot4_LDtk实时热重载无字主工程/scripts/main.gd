@@ -820,6 +820,7 @@ func _restore_checkpoint(state: Dictionary) -> void:
 func _remember_channel(channel: String) -> void:
 	if channel.begins_with("candle_sync:"):
 		saved_unlocked_channels[channel] = true
+		_commit_reward("saved_unlocked_channels", channel)
 		return
 	# 显式门型优先于旧频道命名。多段门共用一条解锁记录。
 	var explicit := false
@@ -975,7 +976,8 @@ func _altar(area: Area2D) -> void:
 				sp.hide()
 		var ceremony := preload("res://scripts/ability_ceremony_fx.gd").new()
 		ceremony.name = "AbilityCeremonyFX"
-		ceremony.setup(ability, area.position, player)
+		var ceremony_pos: Vector2 = area.ceremony_origin() if area.has_method("ceremony_origin") else area.position
+		ceremony.setup(ability, ceremony_pos, player)
 		room.add_child(ceremony)
 		hud.flash_left = 0.55
 		shake_camera(2.2, 0.16)

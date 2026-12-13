@@ -3,11 +3,11 @@
   "theme": "错位的倒影 V14",
   "purpose": "保留双层镜像机关，右端落井接黑雾上层。",
   "required_abilities": [],
-  "design_constraints": [],
+  "design_constraints": [
+    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
+  ],
   "expected_route": [
-    "同步双影和箱子",
-    "全部开门",
-    "落到雾室"
+    "right → A3_15 (from_A3_02)"
   ],
   "forbidden_routes": [
     "不得从井口绕开倒影谜题"

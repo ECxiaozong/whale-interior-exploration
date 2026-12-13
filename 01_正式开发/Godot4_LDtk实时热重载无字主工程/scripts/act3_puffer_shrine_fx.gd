@@ -80,10 +80,12 @@ static func configure(_pos: Vector2, size: Vector2, fields: Dictionary, player: 
 func _ready() -> void:
 	var fields: Dictionary = get_meta("fields")
 	fields.merge({"ability": "puffer", "act": 3})
+	if hero.puffer_unlocked:
+		stage = Stage.ATTUNED
 
 func _physics_process(delta: float) -> void:
 	queue_redraw()
-	if room.exiting:
+	if room.exiting or stage == Stage.ATTUNED:
 		return
 	var feet := to_local(hero.global_position)
 	if stage == Stage.DORMANT:
@@ -101,6 +103,8 @@ func _physics_process(delta: float) -> void:
 	if held and not interact_held and can_offer():
 		hero.altar_spawn = room.safe_spawn(bank)
 		hero.altar_touched.emit(self)
+		if stage == Stage.ATTUNED:
+			return
 	interact_held = held
 	if age >= 1.35:
 		if not spirit.visible:
@@ -195,3 +199,11 @@ func _draw_chamber() -> void:
 				for step in 3:
 					draw_rect(Rect2(tip+Vector2(-step,step),Vector2(2+step*2,1)),Color("#98c4c6"))
 	draw_set_transform(Vector2.ZERO)
+
+func ceremony_origin() -> Vector2:
+	var origin := position + spirit.position
+	stage = Stage.ATTUNED
+	spirit.hide()
+	glow.energy = 0.0
+	queue_redraw()
+	return origin

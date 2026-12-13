@@ -96,7 +96,7 @@ func gallery() -> void:
 		return
 	await jump_with(KEY_S)
 	await ticks(60)
-	check(game.current == "A3_08" and game.entry == "from_A3_13", "第二次下穿进入避刺风廊")
+	check(game.current == "A3_12" and game.entry == "from_A3_13", "第二次下穿进入避刺风廊")
 
 func stomach_shaft() -> void:
 	game.enter("A2_09", "from_A2_10")
@@ -133,7 +133,7 @@ func returns() -> void:
 			return
 		await jump_with(KEY_S)
 		check(game.current == step[0] and absf(hero.position.y-16*step[3]) < 0.1, "离开入口夹层")
-	for step in [["A3_09", "from_A3_13", "A3_13"], ["A2_28", "from_27", "A2_27"]]:
+	for step in [["A3_07", "from_A3_13", "A3_13"], ["A2_28", "from_27", "A2_27"]]:
 		game.enter(step[0], step[1])
 		await ticks(48)
 		await jump_with(KEY_S)

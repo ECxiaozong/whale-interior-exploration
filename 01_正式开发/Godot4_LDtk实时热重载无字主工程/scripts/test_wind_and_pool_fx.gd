@@ -48,7 +48,7 @@ func run() -> void:
 	root.add_child(game)
 	current_scene = game
 	game.watcher.set_process(false)
-	game.enter("A3_09","from_A3_13")
+	game.enter("A3_07","from_A3_13")
 	await ticks(60)
 	var room = game.room
 	var feet: Vector2 = game.player.position
@@ -74,7 +74,7 @@ func run() -> void:
 	check(not Tiled.valid_entity(invalid), "换向必须指定频道")
 	invalid.fieldInstances = []
 	check(Tiled.valid_entity(invalid), "旧风口没有新增字段也可加载")
-	game.enter("A3_04","start")
+	game.enter("A3_08","start")
 	await ticks(4)
 	check(game.room.grid.fluids.modulate.a == 1.0 and game.room.water_fx != null, "混合房风迹不继承水砖透明度")
 	game.free()

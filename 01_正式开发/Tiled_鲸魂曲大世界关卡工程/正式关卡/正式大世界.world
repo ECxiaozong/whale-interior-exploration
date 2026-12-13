@@ -561,56 +561,56 @@
       "y": 864
     },
     {
-      "fileName": "03_第三幕_肺腔/A3_04.tmj",
+      "fileName": "03_第三幕_肺腔/A3_08.tmj",
       "height": 288,
       "width": 512,
       "x": -512,
       "y": 1728
     },
     {
-      "fileName": "03_第三幕_肺腔/A3_05.tmj",
+      "fileName": "03_第三幕_肺腔/A3_09.tmj",
       "height": 288,
       "width": 512,
       "x": 0,
+      "y": 1728
+    },
+    {
+      "fileName": "03_第三幕_肺腔/A3_10.tmj",
+      "height": 288,
+      "width": 512,
+      "x": 512,
       "y": 1728
     },
     {
       "fileName": "03_第三幕_肺腔/A3_06.tmj",
       "height": 288,
       "width": 512,
-      "x": 512,
-      "y": 1728
-    },
-    {
-      "fileName": "03_第三幕_肺腔/A3_07S.tmj",
-      "height": 288,
-      "width": 512,
       "x": 0,
       "y": 1440
     },
     {
-      "fileName": "03_第三幕_肺腔/A3_08.tmj",
+      "fileName": "03_第三幕_肺腔/A3_12.tmj",
       "height": 288,
       "width": 512,
       "x": 512,
       "y": 2016
     },
     {
-      "fileName": "03_第三幕_肺腔/A3_09.tmj",
+      "fileName": "03_第三幕_肺腔/A3_07.tmj",
       "height": 288,
       "width": 512,
       "x": 512,
       "y": 1440
-    },
-    {
-      "fileName": "03_第三幕_肺腔/A3_10.tmj",
-      "height": 288,
-      "width": 512,
-      "x": 0,
-      "y": 2016
     },
     {
       "fileName": "03_第三幕_肺腔/A3_11.tmj",
+      "height": 288,
+      "width": 512,
+      "x": 512,
+      "y": 1152
+    },
+    {
+      "fileName": "03_第三幕_肺腔/A3_13.tmj",
       "height": 288,
       "width": 512,
       "x": 512,
@@ -618,13 +618,6 @@
     },
     {
       "fileName": "03_第三幕_肺腔/A3_14.tmj",
-      "x": -512,
-      "y": 2016,
-      "width": 512,
-      "height": 288
-    },
-    {
-      "fileName": "03_第三幕_肺腔/A3_11S.tmj",
       "height": 288,
       "width": 512,
       "x": 1024,
@@ -645,23 +638,30 @@
       "y": 848
     },
     {
-      "fileName": "03_第三幕_肺腔/A3_ABC_A.tmj",
+      "fileName": "03_第三幕_肺腔/A3_03.tmj",
       "height": 288,
       "width": 512,
       "x": 0,
       "y": 1152
     },
     {
-      "fileName": "03_第三幕_肺腔/A3_ABC_B.tmj",
+      "fileName": "03_第三幕_肺腔/A3_04.tmj",
       "height": 288,
       "width": 512,
       "x": -512,
       "y": 1152
     },
     {
-      "fileName": "03_第三幕_肺腔/A3_ABC_C.tmj",
+      "fileName": "03_第三幕_肺腔/A3_05.tmj",
       "x": -512,
       "y": 1440,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "03_第三幕_肺腔/A3_15.tmj",
+      "x": 512,
+      "y": 864,
       "width": 512,
       "height": 288
     }

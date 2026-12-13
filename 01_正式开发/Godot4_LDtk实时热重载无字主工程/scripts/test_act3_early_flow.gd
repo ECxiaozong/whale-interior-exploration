@@ -7,9 +7,9 @@ const FOOTPRINTS := {
 	"A3_01W": Rect2i(-1536, 576, 1024, 288),
 	"A3_03": Rect2i(-1024, 1152, 512, 288),
 	"A3_03E": Rect2i(-512, 1152, 512, 288),
-	"A3_04": Rect2i(-512, 1440, 512, 288),
-	"A3_05": Rect2i(0, 1440, 512, 288),
-	"A3_06": Rect2i(512, 1440, 512, 288)
+	"A3_08": Rect2i(-512, 1440, 512, 288),
+	"A3_09": Rect2i(0, 1440, 512, 288),
+	"A3_10": Rect2i(512, 1440, 512, 288)
 }
 
 var acid_deaths := 0
@@ -50,7 +50,7 @@ func _observe_health(event: String, details: Dictionary) -> void:
 		acid_deaths += 1
 
 func try_acid_without_puffer() -> void:
-	game.enter("A3_05", "from_A3_04")
+	game.enter("A3_09", "from_A3_04")
 	await ticks(12)
 	await walk(4.5, 0, 2)
 	var before_shots: int = hero.mimic_shot_seq
@@ -60,7 +60,7 @@ func try_acid_without_puffer() -> void:
 	for i in 100:
 		if i == 12:
 			fire_input(Vector2.LEFT)
-		if game.current != "A3_05" or acid_deaths > 0:
+		if game.current != "A3_09" or acid_deaths > 0:
 			break
 		furthest = maxf(furthest, hero.position.x)
 		await physics_frame
@@ -69,7 +69,7 @@ func try_acid_without_puffer() -> void:
 	# ANTI_CHEESE: start at the lip with shrimp already unlocked. Jump and fire
 	# backwards in midair; the low roof and 22-tile acid surface defeat the attempt.
 	check(not hero.puffer_unlocked and hero.mimic_shot_seq > before_shots and acid_deaths == 1
-		and furthest > 5 * 16 and furthest < 27 * 16 and game.current != "A3_06",
+		and furthest > 5 * 16 and furthest < 27 * 16 and game.current != "A3_10",
 		"本体跳跃叠加一次空中反冲，触酸死亡且未抵达东岸")
 
 func jump_through_rock(edge: float) -> void:
@@ -168,7 +168,7 @@ func four_fans() -> void:
 	check(hatch.latched, "四扣开闸")
 	await walk(25.5)
 	await walk(17.5)
-	check(game.current == "A3_04" and game.entry == "from_A3_03E", "落入授能室")
+	check(game.current == "A3_08" and game.entry == "from_A3_03E", "落入授能室")
 
 func meet_spirit() -> void:
 	var shrine: Node = game.room.by_kind.Act3PufferShrine[0]
@@ -205,7 +205,7 @@ func meet_spirit() -> void:
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 	await ticks(4)
-	check(hero.puffer_unlocked and game.checkpoint_room == "A3_04"
+	check(hero.puffer_unlocked and game.checkpoint_room == "A3_08"
 		and game.room.has_node("AbilityCeremonyFX"), "主动与河豚灵互动，授能并在悬台存档")
 
 func change_form() -> void:
@@ -276,7 +276,7 @@ func open_east_lung() -> void:
 		if floori(hero.body_rect().get_center().y / 16.0) == 13:
 			break
 	await shoot(Vector2.RIGHT)
-	var broken: Dictionary = game.broken_rocks.get("A3_04", {})
+	var broken: Dictionary = game.broken_rocks.get("A3_08", {})
 	if not check(hero.inflated and broken.has(Vector2i(26, 14)) and broken.has(Vector2i(26, 13)),
 			"河豚虾炮击穿东口上下两块脆岩"):
 		return
@@ -293,12 +293,12 @@ func open_east_lung() -> void:
 	for _i in 12:
 		fire_input(Vector2.LEFT)
 		await ticks(14)
-		if game.current != "A3_04":
+		if game.current != "A3_08":
 			break
-	check(game.current == "A3_05" and game.entry == "from_A3_04", "穿过真实裂口进入低顶酸廊")
+	check(game.current == "A3_09" and game.entry == "from_A3_04", "穿过真实裂口进入低顶酸廊")
 
 func compare_gallery_jumps() -> void:
-	game.enter("A3_05", "from_A3_04")
+	game.enter("A3_09", "from_A3_04")
 	await ticks(35)
 	if hero.inflated:
 		await change_form()
@@ -329,7 +329,7 @@ func compare_gallery_jumps() -> void:
 			if hero.position.x >= 28.5 * 16:
 				break
 	await ticks(50)
-	if not check(game.current == "A3_05" and hero.is_on_floor(), "浮渡到右岸"):
+	if not check(game.current == "A3_09" and hero.is_on_floor(), "浮渡到右岸"):
 		return
 	await walk(28.5, 0, 12)
 	await change_form()
@@ -348,7 +348,7 @@ func compare_gallery_jumps() -> void:
 	await ticks(50)
 	Input.action_release(&"wr_down")
 	check(hero.is_on_floor() and hero.position.y > 14.9 * 16, "点烛后返回右岸")
-	game.enter("A3_05", "from_A3_04")
+	game.enter("A3_09", "from_A3_04")
 	await ticks(35)
 	check(game.room.by_kind.PurpleCandle[0].get_node("SongGallery").illuminated, "回房保留长卷")
 
@@ -369,7 +369,7 @@ func float_across_acid(expected_deaths: int) -> void:
 	var surface_shots := 0
 	var last_shot: int = hero.mimic_shot_seq
 	for i in 800:
-		if game.current != "A3_05":
+		if game.current != "A3_09":
 			break
 		if i % 14 == 0:
 			if hero.position.x >= 25.2 * 16:
@@ -382,12 +382,12 @@ func float_across_acid(expected_deaths: int) -> void:
 			else:
 				fire_input(Vector2.LEFT)
 		await physics_frame
-		if game.current == "A3_05" and hero.position.x > 7 * 16 and hero.position.x < 25 * 16:
+		if game.current == "A3_09" and hero.position.x > 7 * 16 and hero.position.x < 25 * 16:
 			floated = floated or absf(hero.position.y - 15 * 16) < 6.0
 			if hero.mimic_shot_seq > last_shot:
 				surface_shots += 1
 		last_shot = hero.mimic_shot_seq
-	check(game.current == "A3_06" and game.entry == "from_A3_05" and hero.inflated and floated
+	check(game.current == "A3_10" and game.entry == "from_A3_05" and hero.inflated and floated
 		and surface_shots >= 2 and hero.half_hearts == life and acid_deaths == expected_deaths,
 		"在酸面连续向后开炮，无伤浮渡东岸")
 
@@ -400,7 +400,7 @@ func challenge_wind_grate(core_owned: bool) -> void:
 	var life: int = hero.half_hearts
 	await drop_through_gallery()
 	await ticks(45)
-	check(game.saved_unlocked_channels.has("A3_08:perm_lung_core_a") == core_owned
+	check(game.saved_unlocked_channels.has("A3_12:perm_lung_core_a") == core_owned
 		and game.current == "A3_13" and hero.is_on_floor() and hero.half_hearts == life
 		and absf(hero.position.x / 16 - 11.5) < 0.5 and absf(hero.position.y / 16 - 14) < 0.25,
 		"the receiving valve supports the player and only opens from below")
@@ -421,10 +421,10 @@ func take_wind_branch() -> void:
 	await walk(17.0, 0, 12)
 	await drop_through_gallery()
 	for _frame in 120:
-		if game.current == "A3_08":
+		if game.current == "A3_12":
 			break
 		await physics_frame
-	check(game.current == "A3_08" and game.entry == "from_A3_13", "穿过下层风叶井，落到避刺风廊")
+	check(game.current == "A3_12" and game.entry == "from_A3_13", "穿过下层风叶井，落到避刺风廊")
 
 func drop_through_gallery() -> void:
 	Input.action_press(&"wr_down")

@@ -1,6 +1,7 @@
 extends Area2D
 
 var petals := []
+var visual_only := false
 var flow: Vector2
 var base_flow: Vector2
 var reverse_on_toggle := false
@@ -16,6 +17,7 @@ var clock := 0.0
 static func configure(_pos: Vector2, size: Vector2, fields: Dictionary, player: Node2D, owner_room: Node2D) -> Node2D:
 	var fan := new()
 	fan.room = owner_room
+	fan.visual_only = fields.get("visual_only", false)
 	fan.hero = player
 	fan.extent = size
 	fan.geyser = fields.get("mode", "fan") == "geyser"
@@ -49,8 +51,8 @@ func _sync_flow() -> void:
 	flow = next_flow
 	enabled = next
 	queue_redraw()
-	set_meta("wind_velocity", flow if enabled else Vector2.ZERO)
-	if enabled and not is_in_group("wind"):
+	set_meta("wind_velocity", flow if enabled and not visual_only else Vector2.ZERO)
+	if enabled and not visual_only and not is_in_group("wind"):
 		add_to_group("wind")
 	elif not enabled and is_in_group("wind"):
 		remove_from_group("wind")
@@ -61,7 +63,7 @@ func _physics_process(delta: float) -> void:
 		clock += delta
 		# The next breath supports a new kick only inside the active plume.
 		var bounds := Rect2(global_position - extent * 0.5, extent)
-		if hero.inflated and bounds.intersects(hero.body_rect()):
+		if not visual_only and hero.inflated and bounds.intersects(hero.body_rect()):
 			hero.air_shot_ready = true
 		queue_redraw()
 
@@ -118,6 +120,13 @@ func _draw() -> void:
 				var flex := sin(clock * 5.0 + i * 0.8) * j * 0.28 if enabled else 0.0
 				var pt := inlet + across * (spread * flare + flex) + ahead * (j + absi(i))
 				draw_rect(Rect2(pt.round(), Vector2(2, 2)), rib if j == 4 else shell)
+	if not geyser:
+		var hub := -ahead * (length_px * 0.5 - 3.0)
+		draw_circle(hub, 8, Color("#263949"))
+		for blade in 4:
+			var ray := Vector2.from_angle(clock*4.0 + blade*TAU/4.0)
+			draw_line((hub+ray*2).round(), (hub+ray*6).round(), Color("#e6c58a"), 2)
+		draw_rect(Rect2(hub-Vector2.ONE,Vector2(2,2)),Color("#fff0b3"))
 	if not enabled:
 		return
 	# 薄膜从喷口舒展成三股气丝，末端渐隐。横风和竖风共享一个方向向量。

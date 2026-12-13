@@ -1,23 +1,23 @@
 {
   "room": "A3_03",
-  "theme": "肺息黑雾迷宫",
-  "purpose": "观察呼气打开视野，从下层入东殿。",
-  "required_abilities": [
-    "shrimp"
+  "theme": "隐秘壁画",
+  "purpose": "旋转气流揭示两幅石刻线索",
+  "design_constraints": [
+    "保留用户保存的地图地形与世界坐标",
+    "旋转平台为独立场景，E进入退出，A/D每次旋转45度",
+    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
   ],
-  "design_constraints": [],
+  "required_abilities": [],
   "expected_route": [
-    "由倒影落入东上角",
-    "观察雾散",
-    "穿过瓣膜",
-    "向东进入四风殿"
+    "right → A3_11 (from_A3_03)",
+    "left → A3_04 (from_A3_03)",
+    "down → A3_06 (from_A3_03)"
   ],
   "forbidden_routes": [
-    "从入口平走直达东殿"
+    "改变谜题答案",
+    "跳过核心机关直达出口"
   ],
-  "checks": [],
   "playtests": [
-    "test_act3_early_flow.gd"
-  ],
-  "revision": "11d461889cc82678f0aaa1ec7a3fb6e22382983ac35ed1ef7b0756f868ce81ce"
+    "test_lung_abc.gd"
+  ]
 }

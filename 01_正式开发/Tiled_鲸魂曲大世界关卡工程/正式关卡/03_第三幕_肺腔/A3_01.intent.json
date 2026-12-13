@@ -5,10 +5,12 @@
   "required_abilities": [
     "shrimp"
   ],
-  "design_constraints": [],
+  "design_constraints": [
+    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
+  ],
   "expected_route": [
-    "从 A2_05 进入，经过祭坛",
-    "从西口进入 A3_01W"
+    "right → A2_05 (from_A3_01)",
+    "down → A3_02 (from_A3_01)"
   ],
   "forbidden_routes": [
     "绕过西廊从前厅直接下落到倒影房"

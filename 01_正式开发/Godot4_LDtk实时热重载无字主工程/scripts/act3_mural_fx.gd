@@ -27,7 +27,6 @@ class SongGallery extends Node2D:
 	var illuminated := false
 	var layer := Node2D.new()
 	const JADE := Color("#70b1b5")
-	const AMBER := Color("#f6c582")
 	const SLATE := Color("#244354")
 
 	func _init() -> void:
@@ -37,7 +36,7 @@ class SongGallery extends Node2D:
 		material = pigment
 		layer.use_parent_material = true
 		layer.draw.connect(_paint_song)
-		layer.modulate.a = 0.0
+		layer.modulate.a = 1.0
 		add_child(layer)
 
 	var earlier_candles := 0
@@ -77,21 +76,21 @@ class SongGallery extends Node2D:
 				draw_rect(Rect2(x,y,2,1),Color("#427285"))
 
 	func _paint_song() -> void:
-		var inks := {"b":JADE,"l":Color("#397592"),"s":Color("#e0ebca"),"e":AMBER}
+		var inks := {"b":JADE,"l":Color("#397592"),"s":Color("#e0ebca"),"e":Color("#c293ff")}
 		for y in WHALE.size():
 			for x in WHALE[y].length():
 				var c: String = WHALE[y][x]
 				if inks.has(c):
-					layer.draw_rect(Rect2(x*4-84,y*4-21,4,4),inks[c])
-		var lit := earlier_candles + int(illuminated)
-		for i in maxi(3,lit):
-			var p := Vector2(-124 + (i%24)*10, -32 - (i%3)*3 - (i/24)*10)
-			var ink := AMBER if i < lit else SLATE
-			for row in [" xx ","x  x","x  x"," xx "].size():
-				var pattern: String = [" xx ","x  x","x  x"," xx "][row]
-				for col in pattern.length():
-					if pattern[col]=="x":
+					layer.draw_rect(Rect2(80-x*4,y*4-21,4,4),inks[c])
+		for i in 2:
+			var p := Vector2(-112-i*16, -28-i*12)
+			var ink := Color("#c293ff") if i < earlier_candles else Color("#503f69")
+			var pattern := [" xx ","x  x","x  x"," xx "]
+			for row in pattern.size():
+				for col in pattern[row].length():
+					if pattern[row][col] == "x":
 						layer.draw_rect(Rect2(p+Vector2(col,row)*2,Vector2(2,2)),ink)
+
 
 
 # A small fragment of the sacrificial tablet, before the whale fell silent.

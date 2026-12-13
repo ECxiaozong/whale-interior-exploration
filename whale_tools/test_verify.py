@@ -127,8 +127,8 @@ class Verification(unittest.TestCase):
         maps = scope.entries(scope.world().data)
         rooms = {rid: Room(rid) for rid in maps}
         links = {("A3_13", "A3_14"): 1, ("A3_14", "A3_13"): 1,
-                 ("A3_11", "A3_14"): 2, ("A3_14", "A3_11"): 2,
-                 ("A3_11", "A3_11S"): 1, ("A3_11S", "A3_11"): 1,
+                 ("A3_13", "A3_14"): 2, ("A3_14", "A3_13"): 2,
+                 ("A3_13", "A3_14"): 1, ("A3_14", "A3_13"): 1,
                  ("A3_14", "A2_27"): 1}
         geometry = {}
         for rid in {rid for pair in links for rid in pair}:
@@ -144,7 +144,7 @@ class Verification(unittest.TestCase):
                     continue
                 f = door["fields"]
                 pair = rid, f["target_room"]
-                if pair not in links and "A3_11S" not in pair:
+                if pair not in links and "A3_14" not in pair:
                     continue
                 found[pair] += 1
                 self.assertIn(pair, links)

@@ -13,7 +13,7 @@ var hit_count := 0
 var observed_hits: Array[int] = []
 
 func run() -> void:
-	if await start_act3("A3_11", "from_west_shaft", Rect2i(896,2304,512,288)):
+	if await start_act3("A3_13", "from_west_shaft", Rect2i(896,2304,512,288)):
 		game.checkpoint_room = game.current
 		game.checkpoint_spawn = hero.room_spawn
 		await test_ritual()
@@ -34,7 +34,7 @@ func test_ritual() -> void:
 		game.saved_unlocked_channels.clear()
 		for key in keys:
 			game.saved_unlocked_channels[key] = true
-		game.enter("A3_11", "from_west_shaft")
+		game.enter("A3_13", "from_west_shaft")
 		await ticks(10)
 		if not locate_boss() or not check(boss.rite != null and boss.rite.unlocked == (keys.size() == 2), "双核解除封印"):
 			return
@@ -95,8 +95,8 @@ func summon_jelly(left_already_lit := false) -> bool:
 	fire_input(Vector2.UP)
 	await ticks(12)
 	check(boss.rite.fires == 3 and boss.rite.rise > 0.0 and not boss.bell.visible, "第三盏触发显形")
-	check(boss.seal.body.collision_layer != 0 and game.saved_unlocked_channels.has("A3_11:perm_jelly_votive")
-		and not game.saved_unlocked_channels.has("A3_11:perm_jelly_v3"), "召唤不能代替击败")
+	check(boss.seal.body.collision_layer != 0 and game.saved_unlocked_channels.has("A3_13:perm_jelly_votive")
+		and not game.saved_unlocked_channels.has("A3_13:perm_jelly_v3"), "召唤不能代替击败")
 	return failures == 0
 
 func observe() -> void:
@@ -266,4 +266,4 @@ func fight(from_plinth := false) -> void:
 	if not await go(488,272):
 		return
 	await stride(1,30)
-	check(travelled == "A3_11S/from_A3_11", "exit crossed on foot")
+	check(travelled == "A3_14/from_A3_11", "exit crossed on foot")

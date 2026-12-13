@@ -7,12 +7,12 @@ const WindJelly := preload("res://scripts/act3_wind_jelly_fx.gd")
 const SlowGate := preload("res://scripts/act3_slow_gate_fx.gd")
 const Seesaw := preload("res://scripts/act3_seesaw_fx.gd")
 const PLACEMENT := {
-	"A3_06": Rect2i(512, 1440, 512, 288),
-	"A3_07S": Rect2i(0, 1728, 512, 288),
-	"A3_08": Rect2i(208, 2016, 512, 288),
-	"A3_09": Rect2i(0, 1152, 512, 288),
-	"A3_10": Rect2i(512, 1152, 512, 288),
-	"A3_11S": Rect2i(1408, 2224, 624, 368),
+	"A3_10": Rect2i(512, 1440, 512, 288),
+	"A3_06": Rect2i(0, 1728, 512, 288),
+	"A3_12": Rect2i(208, 2016, 512, 288),
+	"A3_07": Rect2i(0, 1152, 512, 288),
+	"A3_11": Rect2i(512, 1152, 512, 288),
+	"A3_14": Rect2i(1408, 2224, 624, 368),
 	"A3_13": Rect2i(512, 1728, 512, 288)
 }
 
@@ -84,7 +84,7 @@ func hold_arrival(id: String) -> bool:
 func return_shafts() -> void:
 	hero.shrimp_unlocked = true
 	await read_breath_and_descend()
-	if game.current != "A3_04":
+	if game.current != "A3_08":
 		return
 	await meet_spirit()
 	await walk(17.5)
@@ -114,7 +114,7 @@ func return_shafts() -> void:
 		"反冲离开风柱，收身落在西廊地面")
 
 func hidden_loop() -> void:
-	await start_case("A3_07S","A3_13")
+	await start_case("A3_06","A3_13")
 	var b = gate("hs_b")
 	var c = gate("hs_c")
 	var d = gate("hs_d")
@@ -152,7 +152,7 @@ func hidden_loop() -> void:
 		return
 	await stride_to(32)
 	await wait_for(func(): return game.current == "A3_13","暗廊回到总厅")
-	await start_case("A3_07S", "A3_13")
+	await start_case("A3_06", "A3_13")
 	for ch in ["hs_b", "hs_c", "hs_d"]:
 		check(gate(ch).progress > 0.99, "暗廊重进保留闸门 " + ch)
 
@@ -162,7 +162,7 @@ func wall_between(a: Vector2, b: Vector2) -> bool:
 	return not hit.is_empty() and hit.collider.is_in_group("safe_floor")
 
 func wind_maze() -> void:
-	if not await start_case("A3_08", "A3_13"):
+	if not await start_case("A3_12", "A3_13"):
 		return
 	if hero.inflated:
 		await tap(&"wr_inflate")
@@ -236,13 +236,13 @@ func wind_maze() -> void:
 	await ticks(90)
 	# ANTI_CHEESE: push against the exhaust valve before touching the core.
 	await stride_to(29.5, 210)
-	if not check(game.current == "A3_08" and absf(hero.position.x / 16 - 26) < 1.0
-			and not game.saved_unlocked_channels.has("A3_08:perm_lung_core_a"),
+	if not check(game.current == "A3_12" and absf(hero.position.x / 16 - 26) < 1.0
+			and not game.saved_unlocked_channels.has("A3_12:perm_lung_core_a"),
 			"the unclaimed core seals the only return shaft"):
 		return
 	await stride_to(23.5)
 	await interact()
-	if not check(game.saved_unlocked_channels.has("A3_08:perm_lung_core_a"), "take the wind core on the landing"):
+	if not check(game.saved_unlocked_channels.has("A3_12:perm_lung_core_a"), "take the wind core on the landing"):
 		return
 	await stride_to(29.5)
 	await tap(&"wr_inflate")
@@ -259,7 +259,7 @@ func wind_maze() -> void:
 	await challenge_wind_grate(true)
 
 func seesaw_recovery() -> void:
-	if not await start_case("A3_09", "A3_13"):
+	if not await start_case("A3_07", "A3_13"):
 		return
 	var left: CharacterBody2D = game.room.by_kind.Crate[0]
 	var right: CharacterBody2D = game.room.by_kind.Crate[1]
@@ -277,7 +277,7 @@ func seesaw_recovery() -> void:
 		return
 	await walk(2.5, 0, 15)
 	await tap(&"wr_inflate")
-	if not await wait_for(func(): return game.current == "A3_09", "reenter the seesaw from below"):
+	if not await wait_for(func(): return game.current == "A3_07", "reenter the seesaw from below"):
 		return
 	await ticks(5)
 	for i in 2:
@@ -286,7 +286,7 @@ func seesaw_recovery() -> void:
 		await tap(&"wr_inflate")
 
 func seesaw() -> void:
-	if not await start_case("A3_09", "A3_13"):
+	if not await start_case("A3_07", "A3_13"):
 		return
 	if not hero.inflated:
 		await tap(&"wr_inflate")
@@ -371,10 +371,10 @@ func seesaw() -> void:
 	await stride_to(21.5)
 	await jump_to(27.5)
 	await stride_to(32)
-	await wait_for(func(): return game.current == "A3_10", "two real crates release the east exit")
+	await wait_for(func(): return game.current == "A3_11", "two real crates release the east exit")
 
 func tiers() -> void:
-	if not await start_case("A3_10", "A3_09"):
+	if not await start_case("A3_11", "A3_07"):
 		return
 	var jelly: WindJelly = game.room.by_kind.Act3WindJelly[0]
 	var lift = gate("tier_a")
@@ -421,7 +421,7 @@ func tiers() -> void:
 	await walk(7,2,80)
 	await walk(3.5)
 	await interact()
-	check(game.saved_unlocked_channels.has("A3_10:perm_lung_core_b"),"取得潮核")
+	check(game.saved_unlocked_channels.has("A3_11:perm_lung_core_b"),"取得潮核")
 	await walk(-0.1)
 	check(game.current=="A3_13","回到总厅")
 
@@ -453,14 +453,14 @@ func climb_wings() -> void:
 		await drop_through_gallery()
 		await ticks(42)
 	await walk(0)
-	check(game.current=="A3_11" and game.entry=="from_A3_11S","三枚果实到手后由唯一出口返回")
+	check(game.current=="A3_13" and game.entry=="from_A3_11S","三枚果实到手后由唯一出口返回")
 
 
 func check_wind_exits(rooms: Dictionary) -> void:
 	var routes := {
-		"A3_13": ["A3_06/up", "A3_08/down"],
-		"A3_06": ["A3_13/down"],
-		"A3_08": ["A3_13/up"]
+		"A3_13": ["A3_10/up", "A3_12/down"],
+		"A3_10": ["A3_13/down"],
+		"A3_12": ["A3_13/up"]
 	}
 	for id in rooms:
 		for layer in rooms[id].layerInstances:
@@ -468,8 +468,8 @@ func check_wind_exits(rooms: Dictionary) -> void:
 				if entity.__identifier != "ExitDoor":
 					continue
 				var target = World.fields(entity.fieldInstances).target_room
-				if target == "A3_11S":
-					check(id == "A3_11", "只有追猎厅能进蝶室")
+				if target == "A3_14":
+					check(id == "A3_13", "只有追猎厅能进蝶室")
 				check(target not in ["A3_07", "A3_12"], "无旧房残留出口")
 
 	for id: String in routes:
@@ -480,7 +480,7 @@ func check_wind_exits(rooms: Dictionary) -> void:
 					continue
 				var fields := World.fields(entity.fieldInstances)
 				if routes.has(fields.target_room):
-					check(bool(fields.get("use_authored_spawn", false)) == (id == "A3_13" and fields.target_room == "A3_08"),
+					check(bool(fields.get("use_authored_spawn", false)) == (id == "A3_13" and fields.target_room == "A3_12"),
 						id + " uses the intended landing to " + str(fields.target_room))
 					seen.append(str(fields.target_room) + "/" + str(fields.direction))
 		seen.sort()
@@ -509,7 +509,7 @@ func run() -> void:
 			id + " registered world footprint")
 	for section: Callable in [return_shafts, hidden_loop, wind_maze, seesaw_recovery, seesaw, tiers]:
 		await section.call()
-	await start_case("A3_11S", "A3_11")
+	await start_case("A3_14", "A3_13")
 	await climb_wings()
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60

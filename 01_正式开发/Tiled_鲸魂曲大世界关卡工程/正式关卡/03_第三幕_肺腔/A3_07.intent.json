@@ -1,0 +1,27 @@
+{
+  "room": "A3_07",
+  "theme": "双臂肋骨秤",
+  "purpose": "通过轻落与重砸把两个骨箱送到不同高度。",
+  "required_abilities": [
+    "puffer",
+    "shrimp"
+  ],
+  "design_constraints": [
+    "离房重置两箱",
+    "左侧缺口保留撤退通道",
+    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
+  ],
+  "expected_route": [
+    "left → A3_06 (from_A3_07)",
+    "down → A3_10 (from_A3_07)",
+    "right → A2_28 (from_A3_07)"
+  ],
+  "forbidden_routes": [
+    "未压住两盘就通过闸门"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act3_mid_puzzles.gd"
+  ],
+  "revision": "370b63dd813904df71697fea74b879907f718dd9b108877b04e81168bb5820b5"
+}

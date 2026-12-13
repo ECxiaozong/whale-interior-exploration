@@ -1,8 +1,8 @@
 ## @playthrough_test
 extends "res://scripts/test_act3_mid_puzzles.gd"
 
-const WIND_KEY := "A3_08:perm_lung_core_a"
-const TIDE_KEY := "A3_10:perm_lung_core_b"
+const WIND_KEY := "A3_12:perm_lung_core_a"
+const TIDE_KEY := "A3_11:perm_lung_core_b"
 const VALVE_KEY := "A3_13:perm_lung_valve"
 
 # Each campaign starts at its named entrance with the Act 2 shrimp. All subsequent
@@ -113,7 +113,7 @@ func enter_hub() -> void:
 	game.room.travel.connect(remember_travel)
 	await follow_fog()
 	check(travelled == "A3_03E/from_A3_03", "雾室真实东出口通向四风殿")
-	if failures or not check(game.current == "A3_04" and game.entry == "from_A3_03E", "四扣落井进入授能室"):
+	if failures or not check(game.current == "A3_08" and game.entry == "from_A3_03E", "四扣落井进入授能室"):
 		return
 	await meet_spirit()
 	if failures:
@@ -159,7 +159,7 @@ func branch_b() -> void:
 	await upper_gallery()
 	await walk(2.5, 0, 3, 600)
 	await change_form()
-	if not await wait_for(func(): return game.current == "A3_09", "ascend the tide inlet"):
+	if not await wait_for(func(): return game.current == "A3_07", "ascend the tide inlet"):
 		return
 	await seesaw()
 	if failures:
@@ -232,7 +232,7 @@ func retreat_from_arena() -> void:
 			return
 		await physics_frame
 	await walk(28, 0, 20)
-	await wait_for(func(): return game.current == "A3_11", "walk back into the arena")
+	await wait_for(func(): return game.current == "A3_13", "walk back into the arena")
 
 func finish_campaign(retreat: bool) -> void:
 	if not check(game.current == "A3_13" and game.saved_unlocked_channels.has(WIND_KEY)
@@ -244,7 +244,7 @@ func finish_campaign(retreat: bool) -> void:
 		return
 	await lower_gallery()
 	await walk(28, 0, 20, 600)
-	if not await wait_for(func(): return game.current == "A3_11", "cross both physical boss blades"):
+	if not await wait_for(func(): return game.current == "A3_13", "cross both physical boss blades"):
 		return
 	await walk(1.45, 0, 55)
 	if retreat:
@@ -265,11 +265,11 @@ func finish_campaign(retreat: bool) -> void:
 	physics_frame.connect(observe)
 	await fight(true)
 	physics_frame.disconnect(observe)
-	if failures or not check(game.current == "A3_11S", "击败水母进入蝶室"):
+	if failures or not check(game.current == "A3_14", "击败水母进入蝶室"):
 		return
 	await ticks(45)
 	await walk(0)
-	if not check(game.current == "A3_11", "蝶室返回追猎厅"):
+	if not check(game.current == "A3_13", "蝶室返回追猎厅"):
 		return
 	await ticks(2)
 	if not locate_boss() or not check(boss.rite == null and boss.state == Jelly.State.DEFEATED, "战胜后重进不再召唤"):

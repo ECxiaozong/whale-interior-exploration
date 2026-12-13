@@ -1,0 +1,19 @@
+{
+  "room": "A3_15",
+  "theme": "折返过路廊",
+  "purpose": "连接上层倒影长廊与迁移后的A3_11",
+  "required_abilities": [],
+  "design_constraints": [
+    "32×18整砖房，从实心墙体挖出通路",
+    "左侧接A3_02，右下落口对齐A3_11顶口"
+  ],
+  "expected_route": [
+    "从左侧进入",
+    "沿短廊右行",
+    "从右下落口进入A3_11"
+  ],
+  "forbidden_routes": [
+    "从实心外墙穿越"
+  ],
+  "checks": []
+}

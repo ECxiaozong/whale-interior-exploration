@@ -205,12 +205,12 @@ class TeamTests(unittest.TestCase):
         self.assertTrue(self.git(self.bob, "ls-files", "-u"))
 
     def test_room_intent_belongs_to_designer(self):
-        intent = TILED_ROOMS / "03_第三幕_肺腔/A3_05.intent.json"
+        intent = TILED_ROOMS / "03_第三幕_肺腔/A3_09.intent.json"
         self.write(self.alice, intent, "{")
         self.assertIn("JSON 不完整", self.tool(self.alice, "push", "--role", "designer", "--dry-run", ok=False))
         self.write(self.alice, intent, "{}")
         preview = self.tool(self.alice, "push", "--role", "designer", "--dry-run")
-        self.assertIn("第三幕关卡设计（肺腔）：A3_05", preview)
+        self.assertIn("第三幕关卡设计（肺腔）：A3_09", preview)
         self.assertIn("其他分工", self.tool(self.alice, "push", "--role", "code", "--dry-run", ok=False))
 
     def test_validators(self):

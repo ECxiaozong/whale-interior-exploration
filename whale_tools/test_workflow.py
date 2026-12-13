@@ -114,7 +114,7 @@ class SandboxWorkflow(unittest.TestCase):
 
     def test_detect_accidental_shortcut_and_report(self):
         with sandbox.use("sandbox"):
-            room = Room("A3_05")
+            room = Room("A3_09")
             self.assertEqual(intent.issues(room), [])
             self.assertTrue(intent.audit(room)["passed"])
             room.paint("hard", 5, 14, 22, 1)
@@ -134,13 +134,13 @@ class SandboxWorkflow(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("WHALE_TEST_GODOT"), "设置 WHALE_TEST_GODOT 运行引擎探索回归")
     def test_real_search_replay_and_bypass(self):
         with sandbox.use("sandbox"):
-            r = Room("A3_05")
+            r = Room("A3_09")
             opts = dict(attempts=3, godot=os.environ["WHALE_TEST_GODOT"])
             report = solve.solve(r, out=self.dest/"original", **opts)
             self.assertEqual([t["outcome"] for t in report["routes"]], ["unknown", "unknown", "reached"])
             success = report["routes"][-1]
             self.assertTrue(success["verified"])
-            self.assertEqual(success["destination"], ["A3_06", "from_A3_05"])
+            self.assertEqual(success["destination"], ["A3_10", "from_A3_05"])
             self.assertTrue(any("shoot" in s.get("next_inputs", []) for s in storage.read(success["trace"])))
             r.paint("hard", 5, 14, 22, 1)
             r.save()

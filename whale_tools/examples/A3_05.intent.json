@@ -1,5 +1,5 @@
 {
-  "room": "A3_05",
+  "room": "A3_09",
   "theme": "低顶酸廊",
   "purpose": "让玩家在离开授能房后，利用河豚漂浮穿过长酸池。",
   "required_abilities": ["puffer"],

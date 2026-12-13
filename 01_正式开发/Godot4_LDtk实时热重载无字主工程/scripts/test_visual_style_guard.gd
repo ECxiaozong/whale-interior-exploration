@@ -29,7 +29,7 @@ func check_crates_and_levers() -> void:
 	const Lever := preload("res://scripts/lever_fx.gd").Lever
 	const Mirror := preload("res://scripts/brain_mirror_fx.gd").FlipLever
 	const Art := preload("res://scripts/mechanism_art.gd")
-	for rid in ["A1_S3", "A3_09"]:
+	for rid in ["A1_S3", "A3_07"]:
 		game.enter(rid)
 		for box in game.room.by_kind.Crate:
 			var sprite := box.get_node("Art") as Sprite2D
@@ -49,13 +49,13 @@ func check_crates_and_levers() -> void:
 func check_lung_lighting() -> void:
 	const Presets := preload("res://scripts/cavern_neon_rim.gd")
 	const Art := preload("res://scripts/mechanism_art.gd")
-	for rid in ["A3_08", "A3_09", "A3_10", "A3_13"]:
+	for rid in ["A3_12", "A3_07", "A3_11", "A3_13"]:
 		game.enter(rid)
 		await ticks(3)
 		var forest = game.room.grid.get_node_or_null("LungForest")
 		var lights = game.room.atmosphere
 		check(forest != null and forest.material == null, rid + " 树皮应接受场景点光")
-		if rid == "A3_09":
+		if rid == "A3_07":
 			check(forest.living and forest.has_node("Breath") and forest.sacs.size()==4,"四簇肺泡和独立枝叶")
 			for arm in game.room.by_kind.Act3Seesaw:
 				check(not arm.has_bark and arm.branch_art.beam.get_width()==arm.beam_size.x,"秤梁不重复盖树皮")
@@ -79,15 +79,15 @@ func check_lung_lighting() -> void:
 			check(forest.veins.size() == 2,"总厅应有两条独立脉络")
 			for mask in 4:
 				var channels := {}
-				if mask & 1: channels["A3_08:perm_lung_core_a"] = true
-				if mask & 2: channels["A3_10:perm_lung_core_b"] = true
+				if mask & 1: channels["A3_12:perm_lung_core_a"] = true
+				if mask & 2: channels["A3_11:perm_lung_core_b"] = true
 				forest.restore_veins(channels)
 				var lit := 0
 				for vein in forest.veins:
 					if vein.visible: lit += 1
 				check(lit == channels.size(),"单核只亮对应树脉")
 			forest.restore_veins({})
-		if rid == "A3_10":
+		if rid == "A3_11":
 			check(lights._prop_lights.any(func(item): return item.get("pool_jelly",false)), "水母游动时应有局部反光")
 		check(lights._ambient.color.is_equal_approx(Presets.PRESETS.act_3.ambient), rid + " 不应覆盖肺腔环境光")
 		var sacs: Array = lights._prop_lights.filter(func(item): return item.get("sac", false))
