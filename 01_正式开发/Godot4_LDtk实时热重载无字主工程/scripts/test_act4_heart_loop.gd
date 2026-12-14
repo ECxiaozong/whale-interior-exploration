@@ -807,9 +807,9 @@ func return_path() -> void:
 	await drop_valve()
 	check(hero.position.y > 15 * 16, "橘龛落回入口，绕过脉动门")
 	await walk(0, 0, 32, 420)
-	check(game.current == "A3_14" and hero.position.x > 30 * 16, "回到蝶翼圣龛右翼")
+	check(game.current == "A3_14" and hero.position.x > 30 * 16, "回到双角圣龛右侧")
 	await walk(31.5)
-	check(game.current == "A4_01" and game.entry == "start", "从圣龛右翼再入门廊")
+	check(game.current == "A4_01" and game.entry == "start", "从圣龛右侧再入门廊")
 
 func reverse_wings() -> void:
 	# 从两翼的汇合点分别回到中殿，覆盖未授能就原路撤退的情况。

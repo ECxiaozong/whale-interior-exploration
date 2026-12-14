@@ -1,0 +1,15 @@
+{
+  "type": "tileset",
+  "name": "双角圣龛_幽光",
+  "image": "双角圣龛_幽光.png",
+  "imagewidth": 128,
+  "imageheight": 64,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "columns": 8,
+  "tilecount": 32,
+  "spacing": 0,
+  "margin": 0,
+  "tiles": [],
+  "version": "1.10"
+}

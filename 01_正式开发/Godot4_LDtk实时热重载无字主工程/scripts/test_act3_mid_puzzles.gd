@@ -472,7 +472,7 @@ func check_wind_exits(rooms: Dictionary) -> void:
 					continue
 				var target = World.fields(entity.fieldInstances).target_room
 				if target == "A3_14":
-					check(id == "A3_13", "只有追猎厅能进蝶室")
+					check(id in ["A3_13", "A4_01"], "双角圣龛只与水母厅和心脏门廊相连")
 				check(target not in ["A3_07", "A3_12"], "无旧房残留出口")
 
 	for id: String in routes:

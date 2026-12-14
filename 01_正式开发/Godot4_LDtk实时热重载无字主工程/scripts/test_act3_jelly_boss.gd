@@ -283,6 +283,6 @@ func fight(from_plinth := false) -> void:
 		return
 	await stride(1,30)
 	check(travelled == "A3_14/from_A3_13", "exit crossed on foot")
-	if check(game.current == "A3_14", "击败水母后进入蝶翼圣龛"):
+	if check(game.current == "A3_14", "击败水母后进入双角圣龛"):
 		var inlay := game.room.grid.terrain.material as ShaderMaterial
 		check(inlay != null and inlay.get_shader_parameter("pearl_inlay") == true, "圣龛实体砖启用珠母嵌色")
