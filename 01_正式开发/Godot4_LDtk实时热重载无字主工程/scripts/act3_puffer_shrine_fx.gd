@@ -87,9 +87,11 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 	if room.exiting or stage == Stage.ATTUNED:
 		return
-	var feet := to_local(hero.global_position)
 	if stage == Stage.DORMANT:
-		if not hero.is_on_floor() or absf(feet.x) > extent.x * 0.5 or absf(feet.y + extent.y * 0.5) > 3.0:
+		var body: Rect2 = hero.body_rect()
+		var feet := to_local(Vector2(body.get_center().x, body.end.y))
+		var arrival_zone := Rect2(-extent * 0.5, extent).grow(3.0)
+		if not arrival_zone.has_point(feet):
 			return
 		stage = Stage.ERUPTING
 		hero._shake(3.4, 0.42)

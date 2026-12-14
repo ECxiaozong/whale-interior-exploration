@@ -315,6 +315,10 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		player.sync_spawn_gravity(player.position)
 		if direction.x != 0.0:
 			room.arrival_velocity_x = player.velocity.x
+		elif direction == Vector2.UP and current == "A3_05" and previous_id == "A3_08" and room.clear_at(room.spawns[spawn_id], hull):
+			# The mural chamber receives this shaft on the lower walkway beside the gate.
+			player.position = room.spawns[spawn_id]
+			player.velocity = Vector2.ZERO
 		elif direction == Vector2.UP:
 			# Preserve faster ascents and give a spent jump enough lift to clear the receiving sill.
 			var gravity: float = player.cfg.movement.gravity

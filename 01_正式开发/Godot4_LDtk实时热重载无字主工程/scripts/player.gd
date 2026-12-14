@@ -1036,6 +1036,32 @@ func _slide_box(box: CharacterBody2D, dx: float) -> void:
 		return
 	preload("res://scripts/soft_crate_fx.gd").slide(box, dx, get_rid())
 
+# Only the leading face can crush. A rider with room to move stays on the lift.
+func check_moving_crush(bounds: Rect2, motion: Vector2) -> bool:
+	if motion.is_zero_approx():
+		return false
+	var axis := motion.normalized()
+	var body := body_rect()
+	var closing := bounds.end + motion - body.position
+	var reverse := body.end - (bounds.position + motion)
+	var overlap := bounds.end.min(body.end) - bounds.position.max(body.position)
+	var depth: float
+	if absf(axis.y) >= absf(axis.x):
+		if overlap.x <= 0.5 or (body.get_center().y - bounds.get_center().y) * axis.y <= 0:
+			return false
+		depth = closing.y if axis.y > 0 else reverse.y
+	else:
+		if overlap.y <= 0.5 or (body.get_center().x - bounds.get_center().x) * axis.x <= 0:
+			return false
+		depth = closing.x if axis.x > 0 else reverse.x
+	if depth <= 0.0:
+		return false
+	var hit := KinematicCollision2D.new()
+	if not test_move(global_transform, axis * (depth + safe_margin), hit) or hit.get_normal().dot(axis) > -0.5:
+		return false
+	_hurt(1, "crush")
+	return true
+
 func _move_boxes(dt: float) -> void:
 	for key in _boxes:
 		var box := key as CharacterBody2D
@@ -1044,7 +1070,9 @@ func _move_boxes(dt: float) -> void:
 		var remaining: Vector2 = _box_slides.get(box, Vector2.ZERO)
 		if remaining != Vector2.ZERO:
 			var step := remaining.limit_length(float(cfg.shrimp.box_slide_speed) * tile * dt)
+			var start := Rect2(box.global_position - Vector2(box.get_meta("size")) * 0.5, box.get_meta("size"))
 			var collision := box.move_and_collide(step)
+			check_moving_crush(start, step if collision == null or collision.get_collider() == self else collision.get_travel())
 			if collision != null or remaining.length() <= step.length() + EPS:
 				_box_slides.erase(box)
 			else:
@@ -1054,7 +1082,10 @@ func _move_boxes(dt: float) -> void:
 				continue
 		var vy := minf(float(cfg.movement.fall_speed) * tile, float(_box_fall[box]) + float(cfg.movement.gravity) * tile * dt)
 		# 下落时的碰撞余量须小于角色脚底间隙，否则角色会把落槽箱顶挤低，平走撞上槽沿。
-		var floor_hit := box.move_and_collide(-box.up_direction * vy * dt, false, EPS)
+		var fall := -box.up_direction * vy * dt
+		var start := Rect2(box.global_position - Vector2(box.get_meta("size")) * 0.5, box.get_meta("size"))
+		var floor_hit := box.move_and_collide(fall, false, EPS)
+		check_moving_crush(start, fall if floor_hit == null or floor_hit.get_collider() == self else floor_hit.get_travel())
 		if floor_hit != null and vy >= 0.0 and box.up_direction == Vector2.UP:
 			# 推箱滑过 1 格压板凹槽时自动顺滑对中落坑（类似推箱子/塞尔达手感，避免被 1px 砖角卡住）
 			var slot_x := floorf(box.position.x / tile) * tile + tile * 0.5
@@ -1156,6 +1187,8 @@ func _process_areas() -> bool:
 		var area := hit.collider as Area2D
 		if area.is_in_group("orange") and area.visible and area.collision_layer != 0:
 			_nearby_orange = area
+			if area.get_meta("fields", {}).get("song_reward", false):
+				try_eat_orange()
 		if area.is_in_group("special_orange") and area.visible and area.collision_layer != 0:
 			area.collision_layer = 0
 			_change_health(health_limit, "special_orange")
@@ -1179,6 +1212,16 @@ func _record_safe_floor() -> void:
 	if not is_on_floor() or _surface_dir != Vector2.ZERO:
 		stable_frames = 0
 		return
+	# Keep the previous landing while a crate is directly above the player.
+	var body := body_rect()
+	for box in _boxes:
+		if not is_instance_valid(box) or not box.visible or box == _carry_box:
+			continue
+		var size: Vector2 = box.get_meta("size")
+		var bounds := Rect2(box.global_position - size * 0.5, size)
+		if bounds.end.x > body.position.x and bounds.position.x < body.end.x and (box.global_position - body.get_center()).dot(box.up_direction) > 0:
+			stable_frames = 0
+			return
 	# Require support at both outer feet plus the center. Movable and brittle
 	# geometry never belongs to safe_floor. Hazard overlap is checked first.
 	for offset in [-1.0, 0.0, 1.0]:

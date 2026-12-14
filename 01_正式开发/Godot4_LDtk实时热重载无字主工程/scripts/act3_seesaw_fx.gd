@@ -37,10 +37,24 @@ func _ready() -> void:
 	stop.global_position = global_position + Vector2(beam_size.x * 0.5 + 34, -beam_size.y * 0.5 - 3)
 	preload("res://scripts/room_grid.gd").collision(stop, Vector2(4, 6))
 	stop.add_collision_exception_with(hero)
-	var cap := Polygon2D.new()
-	cap.polygon = PackedVector2Array([Vector2(-2,3), Vector2(-2,-3), Vector2(2,-3), Vector2(4,3)])
-	cap.color = Color("#e1ad67")
-	stop.add_child(cap)
+	stop.draw.connect(_draw_stop)
+
+func _draw_stop() -> void:
+	# A bolted iron shoe with a bronze wear plate facing the crate.
+	var outline := Color("#1a2233")
+	var iron := Color("#465064")
+	var bronze := Color("#967054")
+	stop.draw_rect(Rect2(-2, -3, 5, 6), outline)
+	stop.draw_rect(Rect2(3, -1, 2, 4), outline)
+	stop.draw_rect(Rect2(-4, 1, 11, 2), outline)
+	stop.draw_rect(Rect2(-1, -3, 3, 1), Color("#d5b18a"))
+	stop.draw_rect(Rect2(-2, -2, 1, 3), bronze)
+	stop.draw_rect(Rect2(-1, -2, 3, 3), iron)
+	stop.draw_rect(Rect2(2, -1, 1, 2), bronze)
+	stop.draw_rect(Rect2(3, 0, 1, 1), iron)
+	stop.draw_rect(Rect2(-3, 1, 9, 1), iron)
+	stop.draw_rect(Rect2(0, -1, 1, 1), Color("#b8c2c5"))
+	stop.draw_rect(Rect2(5, 1, 1, 1), bronze)
 
 func _arm_at(foot: Vector2, tolerance: float) -> float:
 	var local := to_local(foot)

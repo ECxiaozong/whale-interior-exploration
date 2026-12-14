@@ -7,6 +7,7 @@ var fields: Dictionary
 var travel := Vector2.ZERO
 var progress := 0.0
 var hold_left := 0.0
+var cycle_rising := true
 var latched := false
 var required := PackedStringArray()
 var valve: Texture2D
@@ -79,20 +80,25 @@ func _requested() -> bool:
 
 func _physics_process(dt: float) -> void:
 	var requested := _requested()
-	# 暗廊尾扣完成后连同两扇缓归门一起放行。
 	var channel: String = fields.get("channel", "")
 	if channel in ["hs_b", "hs_c", "hs_d"]:
-		if channel == "hs_d" and requested and not latched:
-			room.unlock_key_channel("perm_hidden_fans")
-		if room.channels.get("perm_hidden_fans", false):
+		latched = room.channels.get("hidden_orange_collected", false)
+		# A contact starts a full trip. Only contact at the bottom starts another.
+		if not latched:
+			if progress == 0.0:
+				if not requested:
+					return
+				cycle_rising = true
+			elif progress == 1.0:
+				cycle_rising = false
+			requested = cycle_rising
+	else:
+		if requested and fields.get("latch", false):
+			if not latched and channel.begins_with("perm_"):
+				room.unlock_key_channel(channel)
 			latched = true
-	if requested and fields.get("latch", false):
-		if not latched and channel.begins_with("perm_"):
-			room.unlock_key_channel(channel)
-		latched = true
-		# Toggle phases already participate in the room's leave/return snapshot.
-		room.toggle_phases["gate:" + str(get_meta("iid"))] = 1
-	latched = latched or bool(room.toggle_phases.get("gate:" + str(get_meta("iid")), 0))
+			room.toggle_phases["gate:" + str(get_meta("iid"))] = 1
+		latched = latched or bool(room.toggle_phases.get("gate:" + str(get_meta("iid")), 0))
 	if latched and progress == 0.0 and not requested:
 		progress = 1.0
 		pearl.queue_redraw()
@@ -103,16 +109,17 @@ func _physics_process(dt: float) -> void:
 	if not opening:
 		speed = float(fields.get("return_speed", 18.0 if fields.get("slow_return", true) else speed))
 	var next := move_toward(progress, float(int(opening)), dt * speed / maxf(travel.length(), 1.0))
-	if is_equal_approx(next, progress):
+	if next == progress:
 		return
 	var destination: Vector2 = get_meta("origin") + travel * next
 	var size: Vector2 = get_meta("size")
 	var bounds := Rect2(destination - size * 0.5, size).grow(-0.5)
-	if not opening and bounds.intersects(hero.body_rect()):
-		return
 	for crate in room.by_kind.get("Crate", []):
 		if bounds.intersects(room._box_bounds(crate)):
 			return
+	var crushed: bool = hero.check_moving_crush(Rect2(position - size * 0.5, size), destination - position)
+	if not crushed and not opening and bounds.intersects(hero.body_rect()):
+		return
 	if (progress > 0.05) != (next > 0.05):
 		pearl.queue_redraw()
 	progress = next

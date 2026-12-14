@@ -1,6 +1,7 @@
 extends Node2D
 const KEYS := preload("res://scripts/pixel_keycap_fx.gd")
 const ROTOR := preload("res://scenes/lung_abc_rotor.tscn")
+const MECH_ART := preload("res://scripts/mechanism_art.gd")
 const DIR := [Vector2i(1,0),Vector2i(1,1),Vector2i(0,1),Vector2i(-1,1),Vector2i(-1,0),Vector2i(-1,-1),Vector2i(0,-1),Vector2i(1,-1)]
 const TINT := [Color("#E58A80"),Color("#E2BF70"),Color("#78C59D"),Color("#7FAEE2"),Color("#B99ADE")]
 const ORDER := [5,1,3]
@@ -11,6 +12,7 @@ var rotors := {}
 var levers := {}
 var fans := {}
 var murals: Array[Rect2] = []
+var mural_index: Array[int] = []
 var fog := []
 var active := ""
 var lit := []
@@ -21,14 +23,25 @@ var coverage := {}
 var fan_speed := {}
 var beams := {}
 
-# B 区（A3_04）：屋脊换向风口 + 整块黑雾。风口与换向拉杆都是 Tiled 里的实体，
-# 这里只负责把雾画出来，并顺着风把它推向出风的一侧。
+# B 区（A3_04）：屋脊上的壁画风扇 + 整块黑雾。风口与换向拉杆都是 Tiled 里的实体，
+# 这里负责风扇的朝向、风带与雾的散聚，并判定烛火是否正被风扫到。
 const B_FOG := preload("res://scripts/act3_b_fog.gd")
+# 五个可停的朝向：右、右下、下、左下、左。风带只沿当前朝向铺开。
+const B_AIMS := [Vector2(1.0, 0.05), Vector2(1.0, 0.9), Vector2(0.0, 1.0), Vector2(-1.0, 0.9), Vector2(-1.0, 0.15)]
+const B_REACH := 335.0
+const B_HALF := 11.0
+const B_SPREAD := 0.33
 var b_fog := Rect2()
 var b_fog_layer: Node2D
-var b_wind := 0.0
 var b_fan_pos := Vector2.ZERO
 var b_fan_spin := 0.0
+var b_aim := 1
+var b_dir := Vector2(1.0, 0.9).normalized()
+var b_open := 1.0
+var b_lever: Node2D
+var b_lever_pos := Vector2.ZERO
+var b_candles: Array = []
+var b_busy := false
 
 # C 区（A3_05）：左上竖井里的上升气流。只托「正在上升」的身体 ——
 # 从上层的孔掉下来仍按正常重力下坠，所以不会被气流顶回去。
@@ -56,7 +69,9 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 				rotors[f.abc_id] = rotor
 			"lever": levers[f.abc_id] = marker.position
 			"fan": fans[int(f.index)] = marker.position
-			"mural": murals.append(Rect2(marker.position-size*.5,size))
+			"mural":
+				murals.append(Rect2(marker.position-size*.5,size))
+				mural_index.append(int(f.get("index",murals.size()-1)))
 			"fog":
 				var image := Image.create(int(size.x/4),int(size.y/4),false,Image.FORMAT_RGBA8)
 				image.fill(Color("#191622"))
@@ -68,17 +83,7 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 			"lift_shaft":
 				lift_rect = Rect2(marker.position-size*.5,size)
 	if zone == "B":
-		if b_fog.has_area():
-			b_fog_layer = B_FOG.new()
-			b_fog_layer.build(b_fog)
-			add_child(b_fog_layer)
-		for fan in room.by_kind.get("Act3LungFan", []):
-			if not fan is Node2D:
-				continue
-			# 换向风口只承担气流：外壳与叶轮由 B 区自绘，避免两套扇叶在同一处叠影。
-			fan.modulate.a = 0.0
-			if b_fan_pos == Vector2.ZERO:
-				b_fan_pos = fan.position
+		_b_setup()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 func _exit_tree() -> void:
@@ -86,6 +91,8 @@ func _exit_tree() -> void:
 		hero.set_physics_process(true)
 
 func handle_control(event: InputEvent) -> bool:
+	if zone == "B" and b_lever_pos != Vector2.ZERO:
+		return _control_b(event)
 	if levers.is_empty() or not event is InputEventKey or not event.pressed or event.echo:
 		return not active.is_empty()
 	if event.physical_keycode == KEY_E:
@@ -117,6 +124,9 @@ func handle_control(event: InputEvent) -> bool:
 	return false
 
 func hit(candle: Area2D) -> void:
+	if zone == "B":
+		_hit_b(candle)
+		return
 	var id := int(candle.get_meta("fields").abc_index)
 	if solved or id in lit:
 		return
@@ -155,27 +165,171 @@ func _physics_process(dt: float) -> void:
 		update_breath_wind(dt)
 	queue_redraw()
 
-func _fan_wind() -> float:
-	# 换向风口是一对镜像的风区，同频道互斥；把当前生效的横风合成一个标量。
-	var total := 0.0
+func _b_setup() -> void:
+	# 风口只借位置与矩形：扇体、风带与雾都由 B 区自绘，避免和实体自带的扇叶叠影。
+	# 同时撤掉它对玩家的推力——这一房的风只吹雾、吹烛，不把人推下台。
 	for fan in room.by_kind.get("Act3LungFan", []):
-		if not is_instance_valid(fan):
+		if not fan is Node2D:
 			continue
-		var flow: Variant = fan.get_meta("wind_velocity", Vector2.ZERO)
-		if flow is Vector2:
-			total += flow.x
-	return total
+		fan.modulate.a = 0.0
+		fan.set_physics_process(false)
+		if fan.is_in_group("wind"):
+			fan.remove_from_group("wind")
+		fan.set_meta("wind_velocity", Vector2.ZERO)
+		if b_fan_pos == Vector2.ZERO:
+			b_fan_pos = fan.position
+	b_aim = clampi(b_aim, 0, B_AIMS.size() - 1)
+	b_dir = B_AIMS[b_aim].normalized()
+	for sw in room.by_kind.get("ToggleSwitch", []):
+		var fields: Dictionary = sw.get_meta("fields", {})
+		if str(fields.get("channel", "")) == "a3_04_fan":
+			b_lever = sw
+			b_lever_pos = sw.position
+			break
+	b_candles.clear()
+	var points: Array = []
+	for candle in room.by_kind.get("PurpleCandle", []):
+		b_candles.append(candle)
+		points.append(candle.position)
+	if b_fog.has_area() and b_fan_pos != Vector2.ZERO:
+		b_fog_layer = B_FOG.new()
+		add_child(b_fog_layer)
+		b_fog_layer.build(b_fog, b_fan_pos, b_dir, B_REACH, B_HALF, B_SPREAD, points)
+		_update_fog_lit()
+
+func _control_b(event: InputEvent) -> bool:
+	# 与壁画房同一套手感：站到拉杆旁按 E 扶住，A/D 把扇头转到下一个朝向，再按 E 松手。
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return active == "B"
+	if event.physical_keycode == KEY_E:
+		if active == "B":
+			active = ""
+			# 松手时把 E 记成仍按着，免得同一帧又被拉杆判成一次拨动。
+			hero.set("_e_was_down", true)
+			hero.set_physics_process(true)
+			return true
+		if hero.is_on_floor() and absf(hero.position.x - b_lever_pos.x) <= 22.0 \
+				and absf(hero.position.y - b_lever_pos.y - 8.0) <= 14.0:
+			active = "B"
+			hero.velocity = Vector2.ZERO
+			hero.set_physics_process(false)
+			return true
+		return false
+	if active == "B" and event.physical_keycode in [KEY_A, KEY_D]:
+		var step := 1 if event.physical_keycode == KEY_D else -1
+		b_aim = wrapi(b_aim + step, 0, B_AIMS.size())
+		b_dir = B_AIMS[b_aim].normalized()
+		if is_instance_valid(b_fog_layer):
+			b_fog_layer.set_aim(b_dir)
+		hero.sound("plate_press")
+		return true
+	return active == "B"
+
+func _hit_b(candle: Area2D) -> void:
+	if solved or b_busy:
+		return
+	if candle.get_meta("lit", false):
+		return
+	var id := int(candle.get_meta("fields").abc_index)
+	if id in lit:
+		return
+	if is_instance_valid(b_fog_layer) and b_fog_layer.in_wind(candle.position + Vector2(0, -9)):
+		# 风里的烛：点得着，但只闪一下就被吹灭，也不计入顺序。
+		room._set_candle_lit(candle)
+		hero.sound("shrimp_ignite_candle")
+		_gust_out(candle)
+		return
+	room._set_candle_lit(candle)
+	hero.sound("shrimp_ignite_candle")
+	lit.append(id)
+	_update_fog_lit()
+	if lit.size() >= ORDER.size():
+		if lit == ORDER:
+			open_gate()
+		else:
+			_wrong_out()
+
+func _gust_out(candle: Area2D) -> void:
+	if candle.has_meta("gusting"):
+		return
+	candle.set_meta("gusting", true)
+	var art: Sprite2D = candle.get_node("Art")
+	await _wait(0.16)
+	if not is_inside_tree():
+		return
+	art.region_rect = room.prop_rect("candle", "flame_3")
+	await _wait(0.07)
+	if not is_inside_tree():
+		return
+	art.region_rect = room.prop_rect("candle", "flame_2")
+	await _wait(0.07)
+	if not is_inside_tree():
+		return
+	hero.sound("puffer_deflate", -9.0)
+	room.pixel_burst(self, candle.position + Vector2(0, -12), Color("#c9a6ff"), -9.0)
+	_finish_snuff(candle)
+	candle.set_meta("gusting", false)
+
+func _wrong_out() -> void:
+	# 点满三根才结算：顺序对了开门，错了三根一起闪灭，重来。
+	b_busy = true
+	await _wait(0.5)
+	if not is_inside_tree():
+		return
+	hero.sound("puffer_deflate", -4.0)
+	for candle in b_candles:
+		if candle.get_meta("lit", false):
+			_snuff_flicker(candle)
+	await _wait(0.55)
+	if not is_inside_tree():
+		return
+	lit.clear()
+	_update_fog_lit()
+	b_busy = false
+
+func _snuff_flicker(candle: Area2D) -> void:
+	var art: Sprite2D = candle.get_node("Art")
+	art.region_rect = room.prop_rect("candle", "flame_3")
+	await _wait(0.08)
+	if not is_inside_tree():
+		return
+	art.region_rect = room.prop_rect("candle", "flame_2")
+	await _wait(0.08)
+	if not is_inside_tree():
+		return
+	room.pixel_burst(self, candle.position + Vector2(0, -12), Color("#b98cff"), -8.0)
+	_finish_snuff(candle)
+
+func _finish_snuff(candle: Area2D) -> void:
+	candle.set_meta("lit", false)
+	var glow: Sprite2D = candle.get_node("Glow")
+	glow.scale *= room.UNLIT_CANDLE_SCALE
+	glow.self_modulate = room.GLOW_COLORS.PurpleCandle
+	candle.get_node("Art").region_rect = room.prop_rect("candle", "unlit")
+	if candle.has_node("CandleLight"):
+		candle.get_node("CandleLight").queue_free()
+	_update_fog_lit()
+
+func _update_fog_lit() -> void:
+	if not is_instance_valid(b_fog_layer):
+		return
+	for i in b_candles.size():
+		b_fog_layer.set_lit(i, bool(b_candles[i].get_meta("lit", false)))
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
 
 func update_breath_wind(dt: float) -> void:
-	# 雾顺着风漂，停风时只剩极慢的呼吸：玩家看雾的走向就知道风口朝哪边吹。
-	var target := _fan_wind()
-	b_wind = move_toward(b_wind, target, dt * 90.0)
-	var spin_dir := signf(target)
-	if spin_dir == 0.0:
-		spin_dir = 1.0
-	b_fan_spin += dt * (5.4 if absf(target) > 1.0 else 0.55) * spin_dir
-	if is_instance_valid(b_fog_layer):
-		b_fog_layer.wind = b_wind
+	if b_open < 1.0:
+		b_open = move_toward(b_open, 1.0, dt * 2.0)
+	b_fan_spin += dt * (2.0 + 6.5 * b_open)
+	if not is_instance_valid(b_fog_layer):
+		return
+	b_fog_layer.open = b_open
+	# 朝向只在换档时重建风带遮罩；这里调用是幂等的。
+	b_fog_layer.set_aim(b_dir)
+	for i in b_candles.size():
+		b_fog_layer.set_lit(i, bool(b_candles[i].get_meta("lit", false)))
 
 func update_shaft_lift(dt: float) -> void:
 	lift_drift = fposmod(lift_drift + dt * 30.0, 24.0)
@@ -319,15 +473,21 @@ func _draw() -> void:
 			var v := Vector2.RIGHT.rotated(i*PI/2+clock*6*speed)
 			draw_line(p+v*2,p+v*7,tint,2)
 	for i in murals.size():
-		draw_mural(murals[i],i)
+		draw_mural(murals[i],mural_index[i] if i < mural_index.size() else i)
 	for field in fog:
 		draw_texture_rect(field.texture,field.rect,false)
 	if zone == "B":
 		if b_fan_pos != Vector2.ZERO:
+			draw_b_wind()
 			draw_b_fan()
-		for candle in room.by_kind.get("PurpleCandle",[]):
-			var id := int(candle.get_meta("fields").abc_index)
-			symbol(candle.position+Vector2(0,14),[2,1,0,2,1][id-1],Color.WHEAT)
+		# 只有被风扫开的格子里，烛台的刻纹才露出来；雾里的烛只留紫芒。
+		for candle in b_candles:
+			if not is_instance_valid(b_fog_layer):
+				break
+			if b_fog_layer.in_wind(candle.position + Vector2(0, -9)):
+				var id := int(candle.get_meta("fields").abc_index)
+				symbol(candle.position + Vector2(0, 14), [2, 1, 0, 2, 1][id - 1], Color.WHEAT)
+		draw_b_hints()
 	elif zone == "C" and lift_rect.has_area():
 		draw_shaft_lift()
 
@@ -353,75 +513,134 @@ func draw_shaft_lift() -> void:
 		draw_line(Vector2(roundf(cx), roundf(y)), Vector2(roundf(cx), roundf(y - 11.0)), Color(TINT, alpha), 1.0)
 
 func draw_b_fan() -> void:
-	# 屋脊换向风机：吊架 + 机匣 + 护栅 + 四片骨叶，转向跟着风口换。
-	const INK := Color("#15152b")
-	const WELL := Color("#29253e")
-	const SHADE := Color("#51445d")
+	# 壁画风扇：嵌在屋脊石雕里的圆扇盘。石框、描金与刻痕沿用壁画房的语言，
+	# 扇头随拉杆转到五个停位之一，风只从扇口那一侧喷出去。
+	const INK := Color("#100f1e")
+	const STONE := Color("#594b40")
+	const STONE_D := Color("#3d342d")
+	const GILT := Color("#cbb08b")
+	const GILT_D := Color("#8a7358")
 	const BONE := Color("#a69691")
 	const EDGE := Color("#e5cda5")
 	const BRONZE := Color("#b07048")
 	const MINT := Color("#a5eadb")
 	var p := b_fan_pos.round()
-	var on := absf(b_wind) > 1.0
-	var dir := signf(b_wind)
-	if dir == 0.0:
-		dir = -1.0
-	# 吊架：两根骨梁从天花板压到横托，横托再托住机匣。
+	# 吊架：两根骨梁从天花板压到石碑顶沿。
 	for side in [-1, 1]:
-		var bx: float = p.x + side * 22.0 - 2.0
-		draw_rect(Rect2(bx, 16, 4, 22), INK)
-		draw_rect(Rect2(bx, 16, 1, 22), BONE)
-		draw_rect(Rect2(bx + 3.0, 16, 1, 22), SHADE)
-	draw_rect(Rect2(p.x - 30, 33, 60, 6), INK)
-	draw_rect(Rect2(p.x - 30, 33, 60, 1), BONE)
-	draw_rect(Rect2(p.x - 30, 37, 60, 1), SHADE)
-	# 机匣
-	draw_rect(Rect2(p.x - 15, 38, 30, 11), INK)
-	draw_rect(Rect2(p.x - 14, 39, 28, 9), BRONZE)
-	draw_rect(Rect2(p.x - 14, 39, 28, 1), EDGE)
-	draw_rect(Rect2(p.x - 14, 46, 28, 2), BRONZE.darkened(0.35))
-	for side in [-1, 1]:
-		draw_rect(Rect2(p.x + side * 9.0 - 1.0, 42, 2, 2), EDGE)
-	# 叶轮：四片实心骨叶，先画叶再罩护网，叶片才会读成"网后转动的轮"。
+		var bx: float = p.x + side * 25.0 - 2.0
+		draw_rect(Rect2(bx, 12, 4, 26), INK)
+		draw_rect(Rect2(bx, 12, 1, 26), BONE)
+		draw_rect(Rect2(bx + 3.0, 12, 1, 26), STONE_D)
+	var x0 := p.x - 34.0
+	var y0 := p.y - 33.0
+	var x1 := p.x + 34.0
+	var y1 := p.y + 33.0
+	# 石碑（切角）与内框
+	var plaque := PackedVector2Array([
+		Vector2(x0 + 6, y0), Vector2(x1 - 6, y0), Vector2(x1, y0 + 6), Vector2(x1, y1 - 6),
+		Vector2(x1 - 6, y1), Vector2(x0 + 6, y1), Vector2(x0, y1 - 6), Vector2(x0, y0 + 6)])
+	draw_colored_polygon(plaque, STONE_D)
+	var face := PackedVector2Array()
+	for v in plaque:
+		face.append(Vector2(v.x + (p.x - v.x) * 0.055, v.y + (p.y - v.y) * 0.055))
+	draw_colored_polygon(face, STONE)
+	var frame := PackedVector2Array()
+	for v in face:
+		frame.append(Vector2(v.x + (p.x - v.x) * 0.09, v.y + (p.y - v.y) * 0.09))
+	frame.append(frame[0])
+	draw_polyline(frame, Color(GILT, 0.85), 1.0)
+	# 石面凿痕与四角纹样
+	for i in 18:
+		var q := Vector2(x0 + 8 + float((i * 37) % 52), y0 + 7 + float((i * 23) % 50))
+		if q.distance_to(p) < 26.0:
+			continue
+		draw_rect(Rect2(q.round(), Vector2(1 + i % 3, 1)), Color(STONE.lightened(0.22), 0.35))
+	for corner in [Vector2(x0 + 9, y0 + 9), Vector2(x1 - 9, y0 + 9), Vector2(x0 + 9, y1 - 9), Vector2(x1 - 9, y1 - 9)]:
+		engrave(corner.round(), 0, 0.55, Color(GILT, 0.55))
+	# 扇井
+	draw_circle(p, 23, Color("#161322"))
+	draw_arc(p, 23, 0, TAU, 40, Color(GILT_D, 0.9), 1.0)
+	# 井外的放射刻线：留出五个停位，其余刻成短芒，读起来是碑面上的日轮。
+	for i in 12:
+		if i % 3 == 0:
+			continue
+		var a := TAU * float(i) / 12.0 + 0.26
+		draw_line((p + Vector2.from_angle(a) * 24.0).round(),
+			(p + Vector2.from_angle(a) * 29.0).round(), Color(GILT_D, 0.55), 1.0)
+	draw_arc(p, 24, 0, TAU, 40, Color(BRONZE, 0.55), 1.0)
+	for i in 8:
+		var stud := (p + Vector2.from_angle(TAU * i / 8.0 + PI / 8.0) * 23.0).round()
+		draw_rect(Rect2(stud - Vector2.ONE, Vector2(2, 2)), Color(BONE, 0.9))
+	# 四片骨叶
 	for blade in 4:
 		var heading := b_fan_spin + blade * TAU / 4.0
-		# 叶根窄、叶尖宽，后缘向内兜住风，四片拼出离心轮的旋向。
 		var leaf := PackedVector2Array([
-			p + Vector2.from_angle(heading) * 4.0,
-			p + Vector2.from_angle(heading + 0.13) * 15.0,
-			p + Vector2.from_angle(heading + 0.46) * 16.5,
-			p + Vector2.from_angle(heading + 0.40) * 6.5,
-		])
-		draw_colored_polygon(leaf, BONE.lightened(0.22))
-		draw_line((p + Vector2.from_angle(heading + 0.40) * 6.5).round(), (p + Vector2.from_angle(heading) * 4.0).round(), BRONZE.darkened(0.2), 1.0)
-		draw_line((p + Vector2.from_angle(heading + 0.13) * 15.0).round(), (p + Vector2.from_angle(heading + 0.46) * 16.5).round(), EDGE, 1.0)
-	# 护网：一圈内环 + 六根辐条，压在叶片之上，才像笼住叶轮的铁网。
-	draw_arc(p, 12.5, 0, TAU, 32, Color(SHADE, 0.95), 1.0)
-	for i in 6:
-		var a := TAU * float(i) / 6.0 + 0.39
-		draw_line((p + Vector2.from_angle(a) * 6.5).round(), (p + Vector2.from_angle(a) * 18.5).round(), Color(SHADE, 0.95), 1.0)
-	# 外箍
-	draw_arc(p, 19, 0, TAU, 48, INK, 5.0)
-	draw_arc(p, 19, 0, TAU, 48, BONE, 2.0)
-	draw_arc(p, 19, PI * 1.04, PI * 1.96, 26, EDGE, 1.0)
-	for i in 8:
-		var stud: Vector2 = (p + Vector2.from_angle(TAU * i / 8.0 + 0.39) * 19.0).round()
-		draw_rect(Rect2(stud - Vector2.ONE, Vector2(2, 2)), BONE)
-	# 轮毂
-	draw_circle(p, 4, WELL)
+			p + Vector2.from_angle(heading) * 4.5,
+			p + Vector2.from_angle(heading + 0.14) * 17.0,
+			p + Vector2.from_angle(heading + 0.48) * 18.5,
+			p + Vector2.from_angle(heading + 0.42) * 7.0])
+		draw_colored_polygon(leaf, BONE.lightened(0.20))
+		draw_line((p + Vector2.from_angle(heading + 0.42) * 7.0).round(),
+			(p + Vector2.from_angle(heading) * 4.5).round(), BRONZE.darkened(0.15), 1.0)
+		draw_line((p + Vector2.from_angle(heading + 0.14) * 17.0).round(),
+			(p + Vector2.from_angle(heading + 0.48) * 18.5).round(), EDGE, 1.0)
+	draw_circle(p, 4, Color("#29253e"))
 	draw_circle(p, 2, BRONZE)
 	draw_rect(Rect2(p - Vector2.ONE, Vector2(2, 2)), EDGE)
-	if not on:
+	# 五个停位的刻度：当前朝向描金加长，其余只留暗记。
+	for i in B_AIMS.size():
+		var d: Vector2 = B_AIMS[i].normalized()
+		var near := i == b_aim
+		var a := p + d * (30.0 if near else 28.0)
+		var b := p + d * (35.0 if near else 31.0)
+		draw_line(a.round(), b.round(), Color(GILT if near else GILT_D, 0.95 if near else 0.55), 1.0)
+		if near:
+			draw_rect(Rect2((b - Vector2.ONE).round(), Vector2(2, 2)), EDGE)
+	# 扇口：骨制喇叭顺着朝向探出碑面。
+	var dir := b_dir
+	var across := Vector2(-dir.y, dir.x)
+	var mouth := p + dir * 20.0
+	var tip := p + dir * 33.0
+	draw_colored_polygon(PackedVector2Array([
+		mouth + across * 7.0, mouth - across * 7.0, tip - across * 9.5, tip + across * 9.5]), INK)
+	draw_colored_polygon(PackedVector2Array([
+		mouth + across * 5.5, mouth - across * 5.5, tip - across * 8.0, tip + across * 8.0]), BRONZE)
+	draw_line((mouth + across * 5.5).round(), (tip - across * 8.0).round(), EDGE, 1.0)
+	draw_line((mouth - across * 5.5).round(), (tip + across * 8.0).round(), BRONZE.darkened(0.35), 1.0)
+	draw_circle(tip, 2.5, INK)
+	draw_arc(tip, 3.0, 0, TAU, 12, Color(MINT, 0.35 + 0.2 * sin(clock * 5.0)), 1.0)
+
+func draw_b_wind() -> void:
+	# 风带：从扇口顺着朝向甩出去的一束短划，越远越淡，被照亮的雾才跟着走。
+	var strength := clampf(b_open, 0.0, 1.0)
+	if strength <= 0.02:
 		return
-	# 环内气流辉光 + 顺风甩出的风线，方向就是当前风口的出风侧。
-	draw_arc(p, 15, 0, TAU, 28, Color(MINT, 0.16), 1.0)
-	for i in 7:
-		var t := fposmod(clock * 78.0 + i * 41.0, 150.0)
-		var y: float = p.y - 12.0 + float(i % 5) * 6.0
-		var head: float = p.x + dir * (20.0 + t)
-		var fade: float = 0.34 * (1.0 - t / 150.0)
-		draw_line(Vector2(head, y).round(), Vector2(head + dir * 10.0, y).round(), Color(MINT, fade), 1)
-		draw_line(Vector2(head + dir * 11.0, y).round(), Vector2(head + dir * 15.0, y).round(), Color(MINT, fade * 0.55), 1)
+	var dir := b_dir
+	var across := Vector2(-dir.y, dir.x)
+	var origin := b_fan_pos + dir * 30.0
+	var span := B_REACH - 46.0
+	for lane in range(-2, 3):
+		for i in 7:
+			var t := fposmod(clock * 84.0 + float(i) * 47.0 + float(lane) * 19.0, span)
+			var width := 8.0 + (t + 34.0) * B_SPREAD
+			var pos := origin + dir * t + across * (float(lane) * width * 0.34)
+			if pos.x < 14.0 or pos.x > 498.0 or pos.y < 12.0 or pos.y > 258.0:
+				continue
+			var fade := 0.30 * strength * (1.0 - t / span)
+			draw_line(pos.round(), (pos + dir * 6.0).round(), Color("#a5eadb", fade), 1.0)
+
+func draw_b_hints() -> void:
+	# 拉杆上的按键提示画在雾之上，免得被黑雾吞掉。
+	if b_lever_pos == Vector2.ZERO:
+		return
+	var p := b_lever_pos + Vector2(0, -6)
+	var tint := TINT[0].lightened(0.25)
+	if active == "B":
+		KEYS.draw_keycap(self, p + Vector2(-21, -33), "A", 1.0, tint)
+		KEYS.draw_keycap(self, p + Vector2(-6, -33), "E", 1.0, tint, true)
+		KEYS.draw_keycap(self, p + Vector2(9, -33), "D", 1.0, tint)
+	elif active.is_empty() and hero.position.distance_to(b_lever_pos) <= 34.0:
+		KEYS.draw_keycap(self, p + Vector2(-6, -33), "E", 1.35, tint)
 
 func draw_mural(r: Rect2, index: int) -> void:
 	var stone := Color("#594b40")
@@ -430,7 +649,8 @@ func draw_mural(r: Rect2, index: int) -> void:
 	draw_rect(r.grow(-2),stone)
 	draw_rect(r.grow(-4),gilt.darkened(.34),false)
 	for i in range(43):
-		var p := r.position + Vector2(5 + (i*29)%118, 5 + (i*17)%85)
+		# 凿痕按碑面尺寸取模，小碑也不会把碎点甩到墙面上。
+		var p := r.position + Vector2(5 + (i*29) % maxi(1,int(r.size.x) - 10), 5 + (i*17) % maxi(1,int(r.size.y) - 10))
 		draw_rect(Rect2(p,Vector2(1+i%4,1)),Color(stone.lightened(.23),.3))
 	if index == 0:
 		for i in range(5):
@@ -446,12 +666,53 @@ func draw_mural(r: Rect2, index: int) -> void:
 				draw_line(p+Vector2(-4,0),p+Vector2(-9,4),gilt,2)
 				draw_line(p+Vector2(-3,0),p+Vector2(0,-6),gilt,2)
 			engrave(p+Vector2(0,15),[2,1,0,2,1][i],.72,gilt)
-	else:
+	elif index == 1:
 		for i in range(3):
 			var p := r.position+Vector2(22+i*42,47)
 			engrave(p,[1,2,0][i],1.8,gilt)
 			if i < 2:
 				draw_polyline(PackedVector2Array([p+Vector2(13,0),p+Vector2(28,0),p+Vector2(24,-3),p+Vector2(28,0),p+Vector2(24,3)]),gilt,1.5)
+	else:
+		# 风与烛：造型沿用 A3_04 的「颅顶插烛」骨烛，一眼认得出是烛、不是符号。
+		# 左边那支点着、火苗被横风压弯；右边那支已被吹灭、只剩一缕残烟。
+		# 无字提示——风口扫过的烛会被吹灭。
+		var s := minf(r.size.x / 60.0, r.size.y / 54.0)
+		var o := r.position + (r.size - Vector2(60.0, 54.0) * s) * 0.5
+		var tex: Texture2D = MECH_ART.skull_candle()
+		var cell := Rect2(0, 16, 16, 16)
+		for i in 2:
+			var at: Vector2 = o + Vector2(16.0 + float(i) * 28.0, 45.0) * s
+			var dst := Rect2((at - Vector2(10, 20) * s).round(), (Vector2(20, 20) * s).round())
+			# 先在外缘压一道影，再叠本体：看着像凿进碑面的浅浮雕，而不是贴上去的图。
+			draw_texture_rect_region(tex, Rect2(dst.position + Vector2(0, 1), dst.size), cell, Color(0.15, 0.12, 0.11, 0.60))
+			draw_texture_rect_region(tex, dst, cell, Color(0.93, 0.85, 0.72, 0.95))
+		# 横风：三道短划 + 一个箭头，从左边压到两烛之间。
+		for i in 3:
+			var y: float = o.y + (24.0 + float(i) * 3.0) * s
+			draw_polyline(PackedVector2Array([
+				Vector2(o.x + 26.0 * s, y).round(),
+				Vector2(o.x + 30.0 * s, y + sin(float(i) * 1.5) * 0.7 * s).round()]), Color(gilt, 0.55), 1.0)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(o.x + 30.0 * s, o.y + 25.0 * s).round(),
+			Vector2(o.x + 33.0 * s, o.y + 27.0 * s).round(),
+			Vector2(o.x + 30.0 * s, o.y + 29.0 * s).round()]), Color(gilt, 0.80))
+		# 点着的那支：焰心凿亮，越往上越往右偏，末端散成两点残烟。
+		var flame := Color("#ff8a3c")
+		var core := Color("#ffd98a")
+		var rows := [[-2, 5, flame], [-2, 5, core], [-1, 5, core], [0, 5, core],
+			[1, 4, flame], [2, 4, flame], [3, 3, flame], [4, 2, flame], [5, 1, flame]]
+		for i in rows.size():
+			var w: float = float(rows[i][1])
+			draw_rect(Rect2((o + Vector2(16.0 + float(rows[i][0]), 31.0 - float(i)) * s).round(),
+				Vector2(maxf(1.0, w * s), maxf(1.0, s))), rows[i][2])
+		draw_rect(Rect2((o + Vector2(22, 24) * s).round(), Vector2(maxf(1.0, s), maxf(1.0, s))), Color(flame, 0.50))
+		draw_rect(Rect2((o + Vector2(24, 22) * s).round(), Vector2(maxf(1.0, s), maxf(1.0, s))), Color(gilt, 0.32))
+		# 熄灭的那支：一缕卷上去的残烟。
+		draw_polyline(PackedVector2Array([
+			(o + Vector2(44, 31) * s).round(), (o + Vector2(42, 28) * s).round(),
+			(o + Vector2(45, 25) * s).round(), (o + Vector2(43, 22) * s).round(),
+			(o + Vector2(45, 19) * s).round()]), Color(gilt, 0.55), 1.0)
+		draw_rect(Rect2((o + Vector2(46, 17) * s).round(), Vector2(maxf(1.0, s), maxf(1.0, s))), Color(gilt, 0.30))
 
 func engrave(p: Vector2, shape: int, scale: float, ink: Color) -> void:
 	draw_set_transform(p,0,Vector2.ONE*scale)

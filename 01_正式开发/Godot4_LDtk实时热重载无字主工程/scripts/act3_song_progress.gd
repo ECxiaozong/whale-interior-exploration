@@ -26,4 +26,12 @@ func _refresh() -> void:
 			continue
 		var solid := lit.size() == KEYS.size()
 		fruit.collision_layer = 4 if solid else 0
-		fruit.modulate.a = 1.0 if solid else 0.28
+		var art := fruit.get_node("Art") as Sprite2D
+		if solid:
+			art.material = null
+		elif art.material == null:
+			var shader := Shader.new()
+			shader.code = "shader_type canvas_item; void fragment(){ vec4 t = texture(TEXTURE, UV); float v = max(t.r,max(t.g,t.b)); COLOR = vec4(vec3(0.72,0.42,1.0)*v,t.a*0.55); }"
+			var ghost := ShaderMaterial.new()
+			ghost.shader = shader
+			art.material = ghost

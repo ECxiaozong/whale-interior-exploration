@@ -80,7 +80,7 @@
                  "y":256
                 }, 
                 {
-                 "height":24,
+                 "height":14.6666666666666,
                  "id":3,
                  "name":"\u8c1c\u9898\u95e8",
                  "opacity":1,
@@ -99,8 +99,8 @@
                  "type":"Gate",
                  "visible":true,
                  "width":48,
-                 "x":32,
-                 "y":288
+                 "x":34,
+                 "y":274
                 }, 
                 {
                  "height":21,
@@ -318,11 +318,11 @@
                  "type":"ExitDoor",
                  "visible":true,
                  "width":48,
-                 "x":32,
-                 "y":272
+                 "x":33.3333333333333,
+                 "y":273.333333333333
                 }, 
                 {
-                 "height":144,
+                 "height":250,
                  "id":13,
                  "name":"\u9ed1\u96fe",
                  "opacity":1,
@@ -335,9 +335,9 @@
                  "rotation":0,
                  "type":"DesignNote",
                  "visible":true,
-                 "width":480,
-                 "x":16,
-                 "y":40
+                 "width":488,
+                 "x":12,
+                 "y":12
                 }, 
                 {
                  "height":104,

@@ -878,6 +878,8 @@ func attach_glow(node: Node2D, kind: String, size: Vector2, custom_color: Varian
 	node.move_child(glow, 0)
 
 func mark_special_collected(node: Area2D) -> void:
+	if node.get_meta("fields").get("orange_id") == "lung_special_17_hidden4":
+		channels["hidden_orange_collected"] = true
 	node.collision_layer = 0
 	var art := node.get_node_or_null("Art") as Sprite2D
 	if art != null:
@@ -1027,6 +1029,9 @@ func pending_keys() -> Array[String]:
 	return pending
 
 func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channels := true) -> void:
+	# The west passage now connects to A3_07 independently of the old A3_13 valve.
+	if room_id == "A2_28":
+		channels["lung_west_valve"] = true
 	var forest = grid.get_node_or_null("LungForest") if is_instance_valid(grid) else null
 	if forest != null:
 		forest.restore_veins(unlocked)
@@ -1048,8 +1053,6 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 		elif str(crate.get_meta("fields", {}).get("channel", "")) == "a2_11_crate_drop" and unlocked.has(room_id + ":a2_11_crate_drop"):
 			disable(crate)
 			crate.collision_mask = 0
-	if unlocked.has(room_id + ":perm_hidden_fans"):
-		channels["perm_hidden_fans"] = true
 	for gate in by_kind.get("Act3SlowGate", []):
 		var latch_channel := str(gate.fields.get("channel", ""))
 		if gate.fields.get("latch", false) and latch_channel.begins_with("perm_") and unlocked.has(room_id + ":" + latch_channel):
@@ -1508,6 +1511,11 @@ func _process(dt: float) -> void:
 		EnvironmentFX.move_backdrop(backdrop, get_viewport(), float(level.pxHei))
 
 func outside_gate_travel(bounds: Rect2) -> bool:
+	for gate in by_kind.get("Act3SlowGate", []):
+		var size: Vector2 = gate.get_meta("size")
+		var start := Rect2(Vector2(gate.get_meta("origin")) - size * 0.5, size)
+		if start.merge(Rect2(start.position + gate.travel, size)).grow(1.0).intersects(bounds):
+			return false
 	for gate in by_kind.get("Act2Platform", []):
 		var fields: Dictionary = gate.get_meta("fields")
 		if fields.channel != "gate_slide":
@@ -1683,6 +1691,14 @@ func _physics_process(dt: float) -> void:
 	step_act2_platforms(hull, dt)
 	if step_act2_acid(hull, dt):
 		return
+	# The upper end of the existing return shaft leads back into the geyser room.
+	if level.identifier == "A3_12" and player.velocity.y < 0.0:
+		var mouth: Vector2 = spawns["from_A3_10"]
+		var center := hull.get_center()
+		if absf(center.x - mouth.x) <= 24.0 and center.y <= mouth.y + 16.0:
+			exiting = true
+			travel.emit("A3_10", "from_A3_12", Vector2.UP, Vector2(center.x - mouth.x, 0))
+			return
 	for door in by_kind.get("ExitDoor",[]):
 		var size: Vector2 = door.get_meta("size")
 		if not hull.intersects(Rect2(door.position - size * 0.5, size)):

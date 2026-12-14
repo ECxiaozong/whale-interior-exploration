@@ -416,7 +416,7 @@
                  "y":224
                 }, 
                 {
-                 "height":207,
+                 "height":191,
                  "id":23,
                  "name":"\u9cc3\u74e3\u4e0a\u5347\u6c14\u6d41",
                  "opacity":1,
@@ -456,7 +456,7 @@
                  "visible":true,
                  "width":48,
                  "x":257,
-                 "y":-47
+                 "y":-31
                 }, 
                 {
                  "height":16,
