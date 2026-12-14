@@ -215,6 +215,24 @@
                  "width":32,
                  "x":160,
                  "y":272
+                },
+                {
+                 "height":16,
+                 "id":21,
+                 "name":"\u6765\u81ea A3_11",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"spawn_id",
+                         "type":"string",
+                         "value":"from_A3_11"
+                        }],
+                 "rotation":0,
+                 "type":"Spawn",
+                 "visible":true,
+                 "width":16,
+                 "x":200,
+                 "y":224
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -223,7 +241,7 @@
          "y":0
         }],
  "nextlayerid":19,
- "nextobjectid":21,
+ "nextobjectid":22,
  "orientation":"orthogonal",
  "properties":[
         {

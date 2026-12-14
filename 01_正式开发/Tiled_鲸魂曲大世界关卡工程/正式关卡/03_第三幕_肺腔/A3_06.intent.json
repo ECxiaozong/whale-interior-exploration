@@ -10,8 +10,7 @@
     "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
   ],
   "expected_route": [
-    "right → A3_07 (from_A3_06)",
-    "down → A3_09 (from_A3_06)"
+    "right → A3_07 (from_A3_06)"
   ],
   "forbidden_routes": [
     "跳过回流触点直接开终闸"

@@ -83,8 +83,8 @@ class SongGallery extends Node2D:
 				var c: String = WHALE[y][x]
 				if inks.has(c):
 					layer.draw_rect(Rect2(80-x*4,y*4-21,4,4),inks[c])
-		for i in 2:
-			var p := Vector2(-112-i*16, -28-i*12)
+		for i in 3:
+			var p := Vector2(-108-i*15, -25-i*11)
 			var ink := Color("#c293ff") if i < earlier_candles else Color("#503f69")
 			var pattern := [" xx ","x  x","x  x"," xx "]
 			for row in pattern.size():

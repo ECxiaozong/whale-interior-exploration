@@ -159,7 +159,7 @@ func in_wind(point: Vector2) -> bool:
 	if d <= 3.0 or d > reach:
 		return false
 	var s := absf(delta.dot(Vector2(-aim.y, aim.x)))
-	return s <= half_width + d * spread - 4.0
+	return s <= half_width + d * spread + 4.0 # Include the width of the flame at the visible edge.
 
 
 func _process(delta: float) -> void:

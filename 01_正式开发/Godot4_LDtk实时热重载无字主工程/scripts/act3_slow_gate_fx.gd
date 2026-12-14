@@ -58,28 +58,29 @@ func _requested() -> bool:
 			if fruit.get_meta("fields").orange_id == fields.orange_id:
 				return fruit.collision_layer == 0
 		return false
-	if fields.get("crate_plates", false):
-		# A player standing on the second plate cannot stand in for its crate.
-		for channel in required:
-			var weighted := false
-			for plate in room.by_kind.get("Plate", []):
-				if plate.get_meta("fields").channel != channel:
-					continue
-				var plate_size: Vector2 = plate.get_meta("size")
-				var pad := Rect2(plate.position - plate_size * 0.5, plate_size)
-				for crate in room.by_kind.get("Crate", []):
-					if pad.intersects(room._box_bounds(crate)):
-						weighted = true
-			if not weighted:
-				return false
-		return not required.is_empty()
 	for channel in required:
 		if not _active(channel.strip_edges()):
 			return false
 	return not required.is_empty()
 
+func _weighted_pan_count() -> int:
+	var count := 0
+	for plate in room.by_kind.get("Plate", []):
+		if str(plate.get_meta("fields").channel) not in required:
+			continue
+		var size: Vector2 = plate.get_meta("size")
+		var pad := Rect2(plate.position - size * 0.5, size)
+		for crate in room.by_kind.get("Crate", []):
+			if pad.intersects(room._box_bounds(crate)):
+				count += 1
+				break
+	return count
+
 func _physics_process(dt: float) -> void:
-	var requested := _requested()
+	var crate_gate := bool(fields.get("crate_plates", false))
+	var pans := _weighted_pan_count() if crate_gate else 0
+	var complete := pans > 0 and pans == required.size() if crate_gate else _requested()
+	var requested: bool = complete or (pans > 0 and fields.get("open_on_one_plate", false))
 	var channel: String = fields.get("channel", "")
 	if channel in ["hs_b", "hs_c", "hs_d"]:
 		latched = room.channels.get("hidden_orange_collected", false)
@@ -93,12 +94,16 @@ func _physics_process(dt: float) -> void:
 				cycle_rising = false
 			requested = cycle_rising
 	else:
-		if requested and fields.get("latch", false):
-			if not latched and channel.begins_with("perm_"):
+		if complete and fields.get("latch", false):
+			if not latched and channel.begins_with("perm_") and not room.channels.get(channel, false):
 				room.unlock_key_channel(channel)
 			latched = true
 			room.toggle_phases["gate:" + str(get_meta("iid"))] = 1
 		latched = latched or bool(room.toggle_phases.get("gate:" + str(get_meta("iid")), 0))
+		if crate_gate and channel.begins_with("perm_"):
+			if latched and not room.channels.get(channel, false):
+				room.unlock_key_channel(channel)
+			latched = latched or bool(room.channels.get(channel, false))
 	if latched and progress == 0.0 and not requested:
 		progress = 1.0
 		pearl.queue_redraw()

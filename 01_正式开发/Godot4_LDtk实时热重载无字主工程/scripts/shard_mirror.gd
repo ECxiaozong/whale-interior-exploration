@@ -142,25 +142,29 @@ func _draw_reflection(glass: Rect2) -> void:
 	var relative := player.global_position - global_position
 	if absf(relative.x) > extent.x * .72 or absf(relative.y) > extent.y:
 		return
-	var x := roundf(clampf(relative.x, glass.position.x + 10, glass.end.x - 10))
-	var foot_y := roundf(clampf(relative.y, glass.position.y + 27, glass.end.y - 4))
-	var pivot := Vector2(x, foot_y - 21)
-	var bone := Color("#dfd3c1")
-	var shade := Color("#aa91a2")
-	draw_rect(Rect2(pivot + Vector2(-6, 0), Vector2(12, 7)), bone)
-	draw_rect(Rect2(pivot + Vector2(-7, 2), Vector2(14, 4)), bone)
-	draw_rect(Rect2(pivot + Vector2(-4, 7), Vector2(8, 3)), bone)
-	for sign_x in [-1, 1]:
-		var side := float(sign_x)
-		draw_rect(Rect2(pivot + Vector2(side * 3 - 1, 3), Vector2(3, 2)), Color("#2b1328"))
-		draw_rect(Rect2(pivot + Vector2(side * 3, 3), Vector2(1, 1)), Color("#ff503f"))
-		for step in 6:
-			var arm := Vector2(side * roundf(4.0 + 3.0 * step / 5.0), 11 + step)
-			draw_rect(Rect2(pivot + arm, Vector2.ONE), shade)
-		for step in 5:
-			var leg := Vector2(side * roundf(2.0 + 2.0 * step / 4.0), 17 + step)
-			draw_rect(Rect2(pivot + leg, Vector2.ONE), bone)
-	draw_rect(Rect2(pivot + Vector2(-1, 8), Vector2(2, 1)), Color("#513b50"))
-	draw_rect(Rect2(pivot + Vector2(-1, 10), Vector2(2, 8)), shade)
-	for rib in range(3):
-		draw_rect(Rect2(pivot + Vector2(-4 + rib, 11 + rib * 2), Vector2(8 - 2 * rib, 1)), bone)
+	var x := roundf(clampf(relative.x, glass.position.x + 12, glass.end.x - 12))
+	var foot_y := roundf(clampf(relative.y, glass.position.y + 15, glass.end.y - 4))
+	var origin := Vector2(x - 12, foot_y - 13)
+	# Side view with a broad muzzle, curved tusk, barrel ribs and four short legs.
+	var rows := [
+		".....bbb................",
+		"....bbebbb..bbbbbbbbb...",
+		".bbbbbbbbsbbbsbsbsbsbbb.",
+		"bbbbssbbbb..bsbsbsbsb.sb",
+		"bbb...bbbs..bsbsbsbsb..s",
+		".bt..bbb.b..bsbsbsbsb...",
+		"..tbbbb..bb..bbbbbbb....",
+		".........sb...s..s.bb...",
+		".........sb...s..s..b...",
+		"........s.b..s...s..b...",
+		"........s.b..s..s...b...",
+		".......ss.b.ss..ss..b...",
+		".........bb........bb...",
+	]
+	var inks := {"b": Color("#dfd3c1"), "s": Color("#aa91a2"), "t": Color("#fff1cf"), "e": Color("#ff503f")}
+	for y in rows.size():
+		var row: String = rows[y]
+		for col in row.length():
+			var pixel := row.substr(col, 1)
+			if inks.has(pixel):
+				draw_rect(Rect2(origin + Vector2(col, y), Vector2.ONE), inks[pixel])

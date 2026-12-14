@@ -171,6 +171,13 @@ func _bind_parts() -> void:
 		get_node("/root/AudioManager").start_encounter(self, "09_jelly")
 	queue_redraw()
 
+func blocks_return() -> bool:
+	if state == State.DEFEATED:
+		return false
+	if rite == null:
+		return true
+	return rite.unlocked and rite.candles.all(func(candle): return candle.get_meta("lit", false))
+
 func _switch_at_feet() -> int:
 	if hero.is_on_floor():
 		var feet := to_local(hero.global_position)

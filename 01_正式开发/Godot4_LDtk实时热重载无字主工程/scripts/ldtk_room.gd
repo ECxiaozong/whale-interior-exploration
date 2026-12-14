@@ -115,7 +115,6 @@ var elapsed := 0.0
 var exiting := false
 var _orange_prompt: Sprite2D
 var _orange_prompt_tex: ImageTexture
-var mural_shaft_return := false
 var entry_shaft: Area2D
 var arrival_velocity_x := 0.0
 var revealed := false
@@ -199,7 +198,6 @@ func clear_contents() -> void:
 	abc_controller = null
 	act2_phase_values.clear()
 	act2_phase_key_down = false
-	mural_shaft_return = false
 	entry_shaft = null
 	arrival_velocity_x = 0.0
 	boss_camera_rect = Rect2()
@@ -282,10 +280,6 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 					mark.position.y = roundf(plate.get_meta("size").y * 0.5) - 5.0
 					plate.add_child(mark)
 
-	if level.identifier == "A3_06":
-		spawns["from_A3_09"] = Vector2(108, 256)
-	elif level.identifier == "A3_09":
-		spawns["from_A3_06"] = Vector2(84, 64)
 	if settings.has("abc_zone"):
 		abc_controller = preload("res://scripts/lung_abc.gd").new()
 		add_child(abc_controller)
@@ -689,6 +683,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		# 标记了 skull_candle 的烛台改用「颅顶插烛的骷髅」造型（第三幕 A3_04）。
 		if art_id == "candle" and bool(f.get("skull_candle", false)):
 			art_id = "skull_candle"
+		elif art_id == "candle" and ("candle_sync:" + str(f.get("sync_key", ""))) in preload("res://scripts/act3_song_progress.gd").KEYS:
+			art_id = "whale_candle"
 		prop(node,art_id,str(f.get("direction","")).to_lower() if kind == "Spike" else "",size)
 	if kind == "Crate" and f.get("surface", "hard_rough") != "hard_rough":
 		SoftCrate.new().bind_box(node, size, f.surface)
@@ -811,6 +807,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 		"PurpleCandle":
 			if not str(f.get("sync_key", "")).is_empty():
 				var indicator := bool(f.get("indicator_only", false))
+				if str(f.sync_key).begins_with("lung_song_"):
+					node.set_meta("lit", false)
+					node.get_node("Glow").hide()
+					node.get_node("Art").self_modulate = Color("#817887")
 				node.get_node("Art").visible = not indicator
 				node.add_child(PropFX.SignalMark.new("indicator" if indicator else "source"))
 		"Plate":
@@ -825,10 +825,10 @@ func prop(node: Node2D, id: String, state: String, size: Vector2) -> void:
 		const Art := preload("res://scripts/mechanism_art.gd")
 		art.texture = Art.crate(size) if id == "bone_crate" else Art.spikes(size, state)
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	elif id == "skull_candle":
+	elif id in ["skull_candle", "whale_candle"]:
 		# 与通用烛台共用同一套取帧坐标，所以点亮/熄灭逻辑无需分支。
-		const SkullArt := preload("res://scripts/mechanism_art.gd")
-		art.texture = SkullArt.skull_candle()
+		const CandleArt := preload("res://scripts/mechanism_art.gd")
+		art.texture = CandleArt.whale_candle() if id == "whale_candle" else CandleArt.skull_candle()
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		art.region_enabled = true
 		art.region_rect = prop_rect("candle", state)
@@ -1093,6 +1093,8 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 			channels[ch] = true
 			match kind:
 				"Gate":
+					if is_instance_valid(abc_controller) and fields.get("gate_mode") == GateMode.SHORTCUT:
+						abc_controller.solved = true
 					disable(node)
 					if node.has_meta("slide_visual"):
 						(node.get_meta("slide_visual") as DoorGateFX.GateSlideVisual).snap_state()
@@ -1348,7 +1350,9 @@ func _set_candle_lit(candle: Area2D) -> void:
 		candle.add_child(light)
 	var glow := candle.get_node("Glow") as Sprite2D
 	glow.scale /= UNLIT_CANDLE_SCALE
+	glow.show()
 	glow.self_modulate = LIT_CANDLE
+	candle.get_node("Art").self_modulate = Color.WHITE
 	candle.set_meta("lit", true)
 	if candle.has_node("SongGallery"):
 		candle.get_node("SongGallery").reveal()
@@ -1357,7 +1361,7 @@ func _set_candle_lit(candle: Area2D) -> void:
 	candle.get_node("Art").region_rect = prop_rect("candle", "flame_1")
 
 func light_candle(candle: Area2D) -> void:
-	if candle.get_meta("ignition_locked", false):
+	if candle.get_meta("ignition_locked", false) or candle.get_meta("lit", false):
 		return
 	var fields: Dictionary = candle.get_meta("fields")
 	if bool(fields.get("indicator_only", false)):
@@ -1697,19 +1701,6 @@ func _physics_process(dt: float) -> void:
 	step_act2_platforms(hull, dt)
 	if step_act2_acid(hull, dt):
 		return
-	# The upper end of the existing return shaft leads back into the geyser room.
-	var shaft_x := hull.get_center().x
-	if hull.end.y > 96 or shaft_x < 48 or shaft_x > 96 or Input.is_action_pressed("wr_up"):
-		mural_shaft_return = false
-	if shaft_x >= 48 and shaft_x <= 120:
-		if level.identifier == "A3_09" and shaft_x <= 96 and not mural_shaft_return and hull.position.y <= 16 and (player.velocity.y < 0 or Input.is_action_pressed("wr_up")):
-			exiting = true
-			travel.emit("A3_06", "from_A3_09", Vector2.UP, Vector2.ZERO)
-			return
-		if level.identifier == "A3_06" and hull.end.y >= 254 and ((shaft_x <= 80 and hull.end.y >= 272) or Input.is_action_pressed("wr_down")) and elapsed > SHAFT_ENTRY_GRACE:
-			exiting = true
-			travel.emit("A3_09", "from_A3_06", Vector2.DOWN, Vector2.ZERO)
-			return
 	if level.identifier == "A3_12" and player.velocity.y < 0.0:
 		var mouth: Vector2 = spawns["from_A3_10"]
 		var center := hull.get_center()
@@ -1731,6 +1722,8 @@ func _physics_process(dt: float) -> void:
 		if direction == Vector2.UP and hull.get_center().y > door.position.y + size.y * 0.5:
 			continue
 		if door == entry_shaft and elapsed < SHAFT_ENTRY_GRACE:
+			continue
+		if f.get("boss_return", false) and by_kind.get("Act3JellyBoss", []).any(func(part): return part.has_method("blocks_return") and part.blocks_return()):
 			continue
 		if f.has("blocked_by_gate_id"):
 			var gate = entities.get(str(int(f.blocked_by_gate_id)))
@@ -2161,11 +2154,6 @@ func clear_at(feet: Vector2, size: Vector2) -> bool:
 	return true
 
 func doorway_spawn(id: String, from_room: String, direction: Vector2, offset: Vector2, size: Vector2) -> Vector2:
-	if level.identifier == "A3_06" and from_room == "A3_09" and direction == Vector2.UP:
-		return safe_spawn("from_A3_09", size)
-	if level.identifier == "A3_09" and from_room == "A3_06" and direction == Vector2.DOWN:
-		mural_shaft_return = true
-		return safe_spawn("from_A3_06", size)
 	var marker: Vector2 = spawns[id] if spawns.has(id) else safe_spawn(id, size)
 	var reference := marker
 	var nearest := INF

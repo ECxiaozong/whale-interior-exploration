@@ -1397,6 +1397,34 @@
                  "width":16,
                  "x":16,
                  "y":272
+                },
+                {
+                 "height":16,
+                 "id":68,
+                 "name":"\u901a\u5f80 A3_15",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"direction",
+                         "type":"string",
+                         "value":"up"
+                        }, 
+                        {
+                         "name":"target_room",
+                         "type":"string",
+                         "value":"A3_15"
+                        }, 
+                        {
+                         "name":"target_spawn",
+                         "type":"string",
+                         "value":"from_A3_11"
+                        }],
+                 "rotation":0,
+                 "type":"ExitDoor",
+                 "visible":true,
+                 "width":32,
+                 "x":160,
+                 "y":0
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -1405,7 +1433,7 @@
          "y":0
         }],
  "nextlayerid":16,
- "nextobjectid":68,
+ "nextobjectid":69,
  "orientation":"orthogonal",
  "properties":[
         {

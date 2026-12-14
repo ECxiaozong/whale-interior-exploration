@@ -152,6 +152,9 @@ func open_gate() -> void:
 	solved = true
 	for gate in room.by_kind.get("Gate",[]):
 		room.disable(gate)
+		var fields: Dictionary = gate.get_meta("fields")
+		if fields.get("gate_mode") == room.GateMode.SHORTCUT:
+			room.unlock_key_channel(str(fields.channel))
 	hero.sound("gate_open")
 
 func _physics_process(dt: float) -> void:
@@ -163,6 +166,7 @@ func _physics_process(dt: float) -> void:
 		update_fog(dt)
 	elif zone == "B":
 		update_breath_wind(dt)
+		_blow_out_exposed()
 	queue_redraw()
 
 func _b_setup() -> void:
@@ -225,81 +229,42 @@ func _control_b(event: InputEvent) -> bool:
 		return true
 	return active == "B"
 
+func _in_wind(candle: Area2D) -> bool:
+	return is_instance_valid(b_fog_layer) and b_fog_layer.in_wind(candle.position + Vector2(0, -9))
+
+func _blow_out_exposed() -> void:
+	for candle in b_candles:
+		if candle.get_meta("lit", false) and _in_wind(candle):
+			lit.erase(int(candle.get_meta("fields").abc_index))
+			_finish_snuff(candle)
+			room.pixel_burst(self, candle.position + Vector2(0, -12), Color("#c9a6ff"), -9.0)
+
 func _hit_b(candle: Area2D) -> void:
-	if solved or b_busy:
+	if solved or b_busy or candle.get_meta("lit", false):
 		return
-	if candle.get_meta("lit", false):
-		return
-	var id := int(candle.get_meta("fields").abc_index)
-	if id in lit:
-		return
-	if is_instance_valid(b_fog_layer) and b_fog_layer.in_wind(candle.position + Vector2(0, -9)):
-		# 风里的烛：点得着，但只闪一下就被吹灭，也不计入顺序。
-		room._set_candle_lit(candle)
-		hero.sound("shrimp_ignite_candle")
-		_gust_out(candle)
+	_blow_out_exposed()
+	if _in_wind(candle):
+		# Only a spark survives in the air stream.
+		room.pixel_burst(self, candle.position + Vector2(0, -12), Color("#c9a6ff"), -9.0)
+		hero.sound("puffer_deflate", -9.0)
 		return
 	room._set_candle_lit(candle)
 	hero.sound("shrimp_ignite_candle")
-	lit.append(id)
+	lit.append(int(candle.get_meta("fields").abc_index))
 	_update_fog_lit()
-	if lit.size() >= ORDER.size():
+	if lit.size() == ORDER.size():
 		if lit == ORDER:
 			open_gate()
 		else:
-			_wrong_out()
-
-func _gust_out(candle: Area2D) -> void:
-	if candle.has_meta("gusting"):
-		return
-	candle.set_meta("gusting", true)
-	var art: Sprite2D = candle.get_node("Art")
-	await _wait(0.16)
-	if not is_inside_tree():
-		return
-	art.region_rect = room.prop_rect("candle", "flame_3")
-	await _wait(0.07)
-	if not is_inside_tree():
-		return
-	art.region_rect = room.prop_rect("candle", "flame_2")
-	await _wait(0.07)
-	if not is_inside_tree():
-		return
-	hero.sound("puffer_deflate", -9.0)
-	room.pixel_burst(self, candle.position + Vector2(0, -12), Color("#c9a6ff"), -9.0)
-	_finish_snuff(candle)
-	candle.set_meta("gusting", false)
-
-func _wrong_out() -> void:
-	# 点满三根才结算：顺序对了开门，错了三根一起闪灭，重来。
-	b_busy = true
-	await _wait(0.5)
-	if not is_inside_tree():
-		return
-	hero.sound("puffer_deflate", -4.0)
-	for candle in b_candles:
-		if candle.get_meta("lit", false):
-			_snuff_flicker(candle)
-	await _wait(0.55)
-	if not is_inside_tree():
-		return
-	lit.clear()
-	_update_fog_lit()
-	b_busy = false
-
-func _snuff_flicker(candle: Area2D) -> void:
-	var art: Sprite2D = candle.get_node("Art")
-	art.region_rect = room.prop_rect("candle", "flame_3")
-	await _wait(0.08)
-	if not is_inside_tree():
-		return
-	art.region_rect = room.prop_rect("candle", "flame_2")
-	await _wait(0.08)
-	if not is_inside_tree():
-		return
-	room.pixel_burst(self, candle.position + Vector2(0, -12), Color("#b98cff"), -8.0)
-	_finish_snuff(candle)
-
+			b_busy = true
+			hero.sound("puffer_deflate", -4.0)
+			for wick in b_candles:
+				if wick.get_meta("lit", false):
+					room.pixel_burst(self, wick.position + Vector2(0, -12), Color("#b98cff"), -8.0)
+					_finish_snuff(wick)
+			lit.clear()
+			# Ignore remaining targets in this same shot.
+			set_deferred("b_busy", false)
 func _finish_snuff(candle: Area2D) -> void:
 	candle.set_meta("lit", false)
 	var glow: Sprite2D = candle.get_node("Glow")

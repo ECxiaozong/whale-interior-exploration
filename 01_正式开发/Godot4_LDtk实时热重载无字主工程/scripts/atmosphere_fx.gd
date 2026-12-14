@@ -229,7 +229,9 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 			var flame_offset := Vector2(0, 6) if candle.get_meta("mirror_inverted", false) else Vector2(0, -6)
 			var lt := _spawn_light(candle.position + flame_offset, Color("#cc7eff"), c_energy, c_scale)
 			if lt != null:
-				_prop_lights.append({"node": candle, "light": lt, "base": 0.72, "phase": candle.position.x * 0.05, "candle": true})
+				var song_candle := str(candle.get_meta("fields", {}).get("sync_key", "")).begins_with("lung_song_")
+				lt.enabled = lit or not song_candle
+				_prop_lights.append({"song_candle": song_candle, "node": candle, "light": lt, "base": 0.72, "phase": candle.position.x * 0.05, "candle": true})
 	for decor in by_kind.get("DecorProp", []):
 		if not is_instance_valid(decor):
 			continue
@@ -499,6 +501,9 @@ func _process(dt: float) -> void:
 				lt.energy = item.base * (0.90 + 0.10 * sin(t * 2.6 + item.phase))
 		elif item.get("candle", false):
 			var lit: bool = node.get_meta("lit", false)
+			if item.get("song_candle", false) and not lit:
+				lt.enabled = false
+				continue
 			if _dark_room:
 				# 暗室里点亮后由 PurpleCandle 自带 CandleLight 接管，未点亮时仅保留极微弱紫蕊微光。
 				lt.enabled = not lit

@@ -1939,6 +1939,24 @@
                  "x":192,
                  "y":128
                 }, 
+{
+  "rotation": 0,
+  "properties": [
+    {
+      "type": "string",
+      "name": "spawn_id",
+      "value": "from_A3_13"
+    }
+  ],
+  "x": 472,
+  "visible": true,
+  "name": "来自 A3_13",
+  "width": 16,
+  "id": 132,
+  "y": 224,
+  "height": 16,
+  "type": "Spawn"
+},
                 {
                  "height":16,
                  "id":120,
@@ -2078,7 +2096,7 @@
          "y":0
         }],
  "nextlayerid":16,
- "nextobjectid":132,
+ "nextobjectid":133,
  "orientation":"orthogonal",
  "properties":[
         {

@@ -229,6 +229,48 @@ const SKULL_FRAMES := [
 	],
 ]
 
+static var _whale_candle: ImageTexture
+
+static func whale_candle() -> ImageTexture:
+	if _whale_candle != null:
+		return _whale_candle
+	var rows := [
+		"................",
+		"................",
+		"................",
+		".........k......",
+		"........WWw.....",
+		"........Www.....",
+		"........W.w.....",
+		".t..t...Www.....",
+		".tttt..tttttt...",
+		"..tt..tTTTTTTt..",
+		"...tttTTTTTTTTt.",
+		"....tTTTTTTTeTTt",
+		".....tTTTtTbbbbt",
+		"......tbbttbbbt.",
+		".......tttTttt..",
+		"..........tt....",
+	]
+	var palette := {"k": Color("#463748"), "W": Color("#fff1d2"), "w": Color("#cfae81"),
+		"t": Color("#395f70"), "T": Color("#68aaa9"), "b": Color("#c2d8c7"), "e": Color("#182d40")}
+	var sheet := Image.create(64, 32, false, Image.FORMAT_RGBA8)
+	for frame in 4:
+		var offset := Vector2i(frame * 16, 16)
+		for y in rows.size():
+			for x in rows[y].length():
+				var key: String = rows[y][x]
+				if palette.has(key):
+					sheet.set_pixelv(offset + Vector2i(x, y), palette[key])
+		if frame > 0:
+			var flame := Color("#d399ff")
+			sheet.set_pixelv(offset + Vector2i(9 + frame % 2, 1), flame)
+			sheet.set_pixelv(offset + Vector2i(9, 2), flame)
+			sheet.set_pixelv(offset + Vector2i(10, 2), flame)
+			sheet.set_pixelv(offset + Vector2i(9, 3), Color("#fff0cb"))
+	_whale_candle = ImageTexture.create_from_image(sheet)
+	return _whale_candle
+
 ## 颅顶插烛的骷髅：骨白颅骨直接坐在地上，颅顶凿孔插一支残烛，点亮时烛芯燃火。
 static func skull_candle() -> ImageTexture:
 	if _skull_candles != null:

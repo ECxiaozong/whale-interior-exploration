@@ -315,8 +315,8 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		player.sync_spawn_gravity(player.position)
 		if direction.x != 0.0:
 			room.arrival_velocity_x = player.velocity.x
-		elif direction == Vector2.UP and current == "A3_05" and previous_id == "A3_08" and room.clear_at(room.spawns[spawn_id], hull):
-			# The mural chamber receives this shaft on the lower walkway beside the gate.
+		elif direction == Vector2.UP and ((current == "A3_05" and previous_id == "A3_08") or (current == "A3_15" and previous_id == "A3_11")) and room.clear_at(room.spawns[spawn_id], hull):
+			# These shafts receive the player on a solid walkway beside the opening.
 			player.position = room.spawns[spawn_id]
 			player.velocity = Vector2.ZERO
 		elif direction == Vector2.UP:

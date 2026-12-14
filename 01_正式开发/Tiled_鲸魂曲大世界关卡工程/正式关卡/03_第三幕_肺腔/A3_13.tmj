@@ -702,6 +702,44 @@
                  "x":464,
                  "y":16
                 }, 
+{
+  "rotation": 0,
+  "properties": [
+    {
+      "type": "string",
+      "name": "direction",
+      "value": "up"
+    },
+    {
+      "type": "string",
+      "name": "target_room",
+      "value": "A3_12"
+    },
+    {
+      "type": "string",
+      "name": "target_spawn",
+      "value": "from_A3_13"
+    },
+    {
+      "type": "bool",
+      "name": "use_authored_spawn",
+      "value": true
+    },
+    {
+      "type": "bool",
+      "name": "boss_return",
+      "value": true
+    }
+  ],
+  "x": 448,
+  "visible": true,
+  "name": "返回 A3_12",
+  "width": 48,
+  "id": 37,
+  "y": 0,
+  "height": 16,
+  "type": "ExitDoor"
+},
                 {
                  "height":32,
                  "id":35,
@@ -755,7 +793,7 @@
          "y":0
         }],
  "nextlayerid":16,
- "nextobjectid":37,
+ "nextobjectid":38,
  "orientation":"orthogonal",
  "properties":[
         {
