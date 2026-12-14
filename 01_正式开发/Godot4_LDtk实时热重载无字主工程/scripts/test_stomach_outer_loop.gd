@@ -1,6 +1,6 @@
 extends "res://scripts/test_act2_shrimp_quest.gd"
 ## @playthrough_test
-## 从虾灵圣堂东口攀上西塔，实走塔冠，再经东井开回程闸。
+## 从虾灵圣堂东口攀上西塔，实走塔冠，再经东井开回程闸并抵达鹈鹕房。
 
 func result_name() -> String:
 	return "STOMACH_OUTER"
@@ -43,6 +43,8 @@ func west_shaft() -> void:
 	await walk(9.5, 0, 12, 36)
 	check(hero.position.x > 13 * 16 and game.room.by_kind.Gate[0].visible, "西塔封口不能直接通过")
 	await shoot(Vector2.LEFT)
+	if not check(game.room.channels.has("a2_14_exit") and not game.room.by_kind.Gate[0].visible, "破岩时点亮首烛，开启北闸"):
+		return
 	await walk(9.5)
 	await walk(9.5, 2)
 	if not check(game.current == "A2_17", "击碎脆岩并点烛后进入悬阁"):
@@ -174,7 +176,16 @@ func return_east() -> void:
 	if not check(game.current == "A2_13B", "从捷径再次进入前厅"):
 		return
 	await walk(0)
-	check(game.current == "A2_13A" and game.room.channels.has("a2_13a_east_shortcut"), "回程闸持久开启")
+	if not check(game.current == "A2_13A" and game.room.channels.has("a2_13a_east_shortcut"), "回程闸持久开启"):
+		return
+	await walk(32)
+	await walk(14.5, 0, 90)
+	# ANTI_CHEESE: 从西廊折返时停在井口，未主动下穿不能进入首领房。
+	if not check(game.current == "A2_13B" and not hero.drop_supports().is_empty(), "前厅井口应能站稳"):
+		return
+	await drop_through_membrane()
+	await ticks(60)
+	check(game.current == "A2_13C" and game.entry == "from_A2_13B", "从前厅经落井到达白鹈鹕圣殿")
 
 
 func wait_for_east_gap(jelly: Area2D) -> void:

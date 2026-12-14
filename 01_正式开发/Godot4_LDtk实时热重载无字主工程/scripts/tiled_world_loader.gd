@@ -8,7 +8,7 @@ const ENTITY_CLASSES := {
 	"肺息黑雾": "Act3FogBreath", "河豚授能演出": "Act3PufferShrine",
 	"肺腔生物风扇": "Act3LungFan", "风道机关水母": "Act3WindJelly",
 	"缓归移动机关": "Act3SlowGate", "肺腔跷跷板": "Act3Seesaw",
-	"错位倒影控制器": "Act3MirrorV14", "电母首领": "Act3JellyBoss",
+	"错位倒影控制器": "Act3MirrorV14", "电母首领": "Act3JellyBoss", "搏心乐师": "Act4Pulse",
 	"出生点": "Spawn", "出口": "ExitDoor", "骨箱": "Crate", "压力板": "Plate", "闸门": "Gate",
 	"盐块": "Salt", "酸液浮台": "AcidRaft", "橘子": "Orange", "奇异橘子": "SpecialOrange", "祭坛": "Altar", "尖刺": "Spike",
 	"重锚": "HeavyAnchor", "动物灵": "Spirit", "深渊巨眼": "AbyssalEye", "鲸魂触发": "WhaleGhostTrigger",
@@ -305,6 +305,10 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props["orange_id"] = "%s_orange_%d" % [map_fields.id, int(obj.id)]
 		if kind == "ToggleSwitch" and not props.has("lever_mode"):
 			props["lever_mode"] = ""
+		if kind == "DecorProp" and props.get("sprite") == "echo_conch":
+			props.merge(ECHO_CONCH_DEFAULTS)
+		if kind == "Act4Pulse":
+			props.merge({"score":"call", "channel":"perm_beat"})
 		if kind == "Act3LungFan":
 			props.merge({"reverse_on_toggle":false})
 		if kind == "ToggleBlock":

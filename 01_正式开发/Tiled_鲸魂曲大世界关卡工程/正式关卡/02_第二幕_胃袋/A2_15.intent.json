@@ -1,0 +1,24 @@
+{
+  "room": "A2_15",
+  "theme": "回流东塔",
+  "purpose": "用最后一盏紫烛收束暗塔路线，给玩家下行与折返的选择。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留下井瓣膜与西塔横廊两条路。"
+  ],
+  "expected_route": [
+    "从塔冠下穿至东岸，开炮点亮紫烛。",
+    "下井抵达前厅，或越过井口涉水西行开横闸。"
+  ],
+  "forbidden_routes": [
+    "未点烛横穿回环骨门。"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_stomach_outer_loop.gd",
+    "test_act2_return_locks.gd"
+  ],
+  "revision": "b8a5298f793d4453fe6af8b3e4676954586bb4faaf9ed1750f12085b95176e48"
+}

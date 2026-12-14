@@ -1,0 +1,20 @@
+{
+  "room": "A4_07",
+  "theme": "逆搏井",
+  "purpose": "在两座升台间选择返程或探入悬铃楼底仓。",
+  "required_abilities": [],
+  "design_constraints": [
+    "升降路径不放刺，错过时机可在干地等下一轮。"
+  ],
+  "expected_route": [
+    "下层西行回祭坛，右侧升台升到中段时向右跳进侧仓。"
+  ],
+  "forbidden_routes": [
+    "从侧仓进入悬铃楼的主路。"
+  ],
+  "checks": [],
+  "revision": "432ee0ef3d4b9284a3d9ab553f09f79bed652ecaa0d57d944f81fc92cc83a907",
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ]
+}

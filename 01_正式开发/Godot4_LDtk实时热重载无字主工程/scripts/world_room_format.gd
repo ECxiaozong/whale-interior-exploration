@@ -4,7 +4,7 @@ const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const FIELDS := {
 	"Act2Solid":["surface"], "Act2AcidPool":[],
 	"Act3FogBreath":[], "Act3PufferShrine":[], "Act3LungFan":[], "Act3WindJelly":[], # 风扇可选 reverse_on_toggle，兼容旧房
-	"Act3SlowGate":[], "Act3Seesaw":[], "Act3MirrorV14":[], "Act3JellyBoss":[],
+	"Act3SlowGate":[], "Act3Seesaw":[], "Act3MirrorV14":[], "Act3JellyBoss":[], "Act4Pulse":["channel","score"],
 	"Spawn":["spawn_id"], "ExitDoor":["target_room","target_spawn","direction"],
 	"Crate":["channel"], # 可选 surface 见下方校验
 	"Plate":["channel","linked_gate"], "Gate":["channel","requires_plates"], # 可选 gate_mode、gate_seconds、unlock_key 见下方校验
@@ -24,6 +24,7 @@ const FIELDS := {
 	"CounterweightAnchor":["channel"], "CounterweightTray":["channel"]
 }
 
+const ECHO_CONCH_DEFAULTS := {"echo_variant": 0}
 const MIRROR_BRIDGE_MOVEMENT := {"move_dx": 0.0, "move_dy": 0.0, "move_speed": 40.0}
 const OPTIONAL_ROOM_BOOLEANS := [
 	"dark_room", "brain_mirror", "dry_horizontal_wind", "defer_cross_act",
@@ -171,6 +172,8 @@ static func valid_entity(e: Dictionary) -> bool:
 		return false
 	if e.__identifier == "ToggleBlock" and not f.get("one_way",false) is bool:
 		return false
+	if e.__identifier == "Act4Pulse":
+		return f.channel is String and not f.channel.strip_edges().is_empty() and f.score in ["call","echo","rest","trio","boss"]
 	if e.__identifier == "Act3LungFan":
 		if not f.get("reverse_on_toggle", false) is bool:
 			return false
@@ -269,6 +272,10 @@ static func valid_entity(e: Dictionary) -> bool:
 		if not f.get("indicator_only", false) is bool or not f.get("sync_key", "") is String:
 			return false
 	if e.__identifier == "DecorProp":
+		if f.get("sprite") == "echo_conch":
+			var key_id: Variant = f.get("echo_variant", ECHO_CONCH_DEFAULTS.echo_variant)
+			if not integer(key_id) or key_id < 0:
+				return false
 		if not f.get("always_lit", false) is bool or not f.get("foreground", false) is bool:
 			return false
 		if str(f.get("patrol_axis", "x")).to_lower() not in ["x", "y"]:

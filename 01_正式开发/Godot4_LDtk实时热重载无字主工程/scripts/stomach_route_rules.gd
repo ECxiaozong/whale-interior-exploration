@@ -33,7 +33,8 @@ func _physics_process(dt: float) -> void:
 		if rf.has("crumble_delay") or rf.has("lift_height") or rf.has("bubble_height"):
 			has_act2_platform = true
 			break
-	if not settings.numbered_stomach and not has_act2_platform:
+	var timed_valves: bool = settings.get("act") == 4 and room.by_kind.has("ToggleBlock")
+	if not settings.numbered_stomach and not has_act2_platform and not timed_valves:
 		return
 	var rebuilt: bool = room.grid.get_instance_id() != last_grid_id
 	super._physics_process(dt)

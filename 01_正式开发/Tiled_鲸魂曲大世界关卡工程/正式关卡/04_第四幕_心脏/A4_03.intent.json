@@ -1,0 +1,20 @@
+{
+  "room": "A4_03",
+  "theme": "静脉回廊",
+  "purpose": "观察双瓣的相位差，在两瓣之间停步。",
+  "required_abilities": [],
+  "design_constraints": [
+    "两瓣之间留干地，暗龛不放主线必需品。"
+  ],
+  "expected_route": [
+    "从下层等待空隙西行，或借升台穿过上层取橘，再从西井下潜。"
+  ],
+  "forbidden_routes": [
+    "从上廊穿过实心隔层直落出口。"
+  ],
+  "checks": [],
+  "revision": "cf82e64122ddfba007e513f5ed04474ba618757d454f32f0a6d8247513408b57",
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ]
+}

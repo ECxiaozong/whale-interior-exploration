@@ -186,6 +186,21 @@ def room_recipe(doc, path, phys, anchors):
     return auto_recipe(doc["width"], doc["height"], phys, anchors, int(meta.get("act", 1)), int(meta.get("mirror_y", -1)))
 
 
+def heart_door_window(w, h, phys, dx, dy):
+    """把肋窗的两根内肋嵌在门厅上下实墙之间，遇到深井或单向膜就让开。"""
+    if not 2 <= dy < h - 2:
+        return None
+    for inset in (2, 1, 0):
+        left = dx + inset if dx < w // 2 else dx - inset - 3
+        if not 0 <= left <= w - 4:
+            continue
+        if all(phys[y * w + x] in (1, 3, 4, 7) for x in (left + 1, left + 2)
+               for y in (dy - 2, dy + 2)) and all(
+                phys[y * w + x] == 0 for x in (left + 1, left + 2) for y in range(dy - 1, dy + 2)):
+            return {"rect": [left, dy - 1, 4, 3], "theme": "rib_window"}
+    return None
+
+
 def auto_recipe(w: int, h: int, phys: list[int], anchors: dict, act: int = 1, mirror_y: int = -1) -> dict:
     """当未传 recipe.json 时，按幕次与房内锚点自动规划分幕多材质与中景叙事区。"""
     if act == 5:
@@ -193,9 +208,17 @@ def auto_recipe(w: int, h: int, phys: list[int], anchors: dict, act: int = 1, mi
     temple_rects, wood_rects, mid_zones = [], [], []
     for sx, sy in anchors["shrines"]:
         temple_rects.append([max(0, sx - 5), max(0, sy - 4), min(w, 11), min(h, 8)])
+        if act == 4:
+            # 神龛只衬托祭坛本身，留出上方动脉和两侧攀爬面。
+            if abs(sx % 32 - 15.5) >= 5:
+                mid_zones.append({"rect": [max(1, sx - 2), sy - 3, 5, 5], "theme": "temple"})
+            continue
         mid_zones.append({"rect": [max(1, sx - 4), max(1, sy - 4), 9, 5], "theme": "temple"})
     for dx, dy, dw, dh in anchors["doors"]:
-        if dh >= 2 and act != 3:  # 水平门厅：门框上下做古神白石或沉船木框
+        if act == 4:
+            if dh == 3 and (window := heart_door_window(w, h, phys, dx, dy)):
+                mid_zones.append(window)
+        elif dh >= 2 and act != 3:  # 水平门厅：门框上下做古神白石或沉船木框
             is_east = dx >= w // 2
             box = [max(0, dx - (8 if is_east else 0)), max(0, dy - 3), 9, 8]
             (temple_rects if is_east else wood_rects).append(box)
@@ -203,7 +226,7 @@ def auto_recipe(w: int, h: int, phys: list[int], anchors: dict, act: int = 1, mi
                               "theme": "temple" if is_east else "shipwreck"})
     # 脆岩周边自动配沉船木铁加固框
     for idx, k in enumerate(phys):
-        if k == 2:
+        if k == 2 and act != 4:
             bx, by = idx % w, idx // w
             wood_rects.append([max(0, bx - 3), max(0, by - 1), 5, 3])
             mid_zones.append({"rect": [max(1, bx - 2), max(1, by - 2), 6, 6], "theme": "shipwreck"})
@@ -365,7 +388,7 @@ def _generate(doc: dict, tmj_path: Path, recipe: dict | None) -> dict:
                     visited_ow.add(y * w + cx)
                 span = x1 - x + 1
                 kind_b = "wood" if span >= 6 else ("rib" if y < h // 2 else "iron")
-                if act == 3 and recipe is None:
+                if act in (3, 4) and recipe is None:
                     kind_b = "rib"
                 base_gx = {"wood": 0, "rib": 3, "iron": 6}[kind_b]
                 for cx in range(x, x1 + 1):
@@ -518,6 +541,8 @@ def _generate(doc: dict, tmj_path: Path, recipe: dict | None) -> dict:
                     set_trim(x, y, 8 if (x & 1) else 9, 7 if (x & 1) else 9)
 
     for x0, x1, by, _ in bridges:
+        if act == 4 and recipe is None:
+            continue  # 瓣口不装木斜撑，保留井下通道的完整轮廓。
         if by + 1 < h:
             if phys[(by + 1) * w + x0] == 0 and is_solid(x0 - 1, by + 1):
                 set_trim(x0, by + 1, 6, 7)

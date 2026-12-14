@@ -20,6 +20,7 @@ const TogglePuzzle := preload("res://scripts/toggle_block_fx.gd")
 const ShrimpDrop := preload("res://scripts/shrimp_drop_platform.gd")
 const CounterweightPulley := preload("res://scripts/counterweight_pulley_fx.gd")
 const Act1Eco := preload("res://scripts/act1_ecology_fx.gd")
+const HeartPulse := preload("res://scripts/act4_pulse_fx.gd")
 const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
@@ -612,6 +613,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			boss_camera_rect = Rect2(pos - size * 0.5, size)
 			pb.set_meta("room_space", true)
 			node = pb
+		"Act4Pulse":
+			node = HeartPulse.new()
 		"Act3FogBreath", "Act3PufferShrine", "Act3LungFan", "Act3WindJelly", "Act3SlowGate", "Act3Seesaw", "Act3MirrorV14", "Act3JellyBoss":
 			node = Act3LungRegistry.spawn(kind, self, player, pos, size, f)
 		_:
@@ -1157,7 +1160,15 @@ static func _shot_target_distance(origin: Vector2, end: Vector2, center: Vector2
 			distance = minf(distance, origin.distance_squared_to(hit))
 	return distance
 
+func resting_shot_aim(fallback: Vector2) -> Vector2:
+	for conductor in by_kind.get("Act4Pulse", []):
+		if conductor.boss and conductor.stage > 0 and conductor.engaged and not conductor.cleared:
+			return player.last_cling
+	return fallback
+
 func on_shot(target: Object, point: Vector2) -> void:
+	for conductor in by_kind.get("Act4Pulse", []):
+		conductor.reply()
 	for eye: LurkingEyeFX in by_kind.get("LurkingEye", []):
 		eye.spook(1.2)
 	# 实际射线只碰实体。旧调用方可直接传紫烛和贴近它的闪光坐标。
@@ -1740,6 +1751,8 @@ func _physics_process(dt: float) -> void:
 			continue
 		if decor is SkullLanternFX:
 			(decor as SkullLanternFX).step_lantern(dt)
+		elif decor is PropFX.EchoConchFX:
+			(decor as PropFX.EchoConchFX).step(dt, hull.get_center(), player.octopus_unlocked, special_collected, elapsed)
 		elif decor is HoppingBeanFX:
 			(decor as HoppingBeanFX).step_bean(dt, player, flash_left > 0.05)
 		elif decor.has_meta("bio_art"):

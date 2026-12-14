@@ -9,7 +9,7 @@ func result_name() -> String:
 	return "PELICAN_REENTRY_GATE"
 
 func route_sections() -> Array[Callable]:
-	return [bank_alone_cannot_feed, beat_pelican_and_return, restore_old_saves]
+	return [bank_alone_cannot_feed, retry_after_defeat, beat_pelican_and_return, restore_old_saves]
 
 func east_gate() -> StaticBody2D:
 	for gate: StaticBody2D in game.room.by_kind.get("Gate", []):
@@ -35,6 +35,10 @@ func reach_east_bank() -> void:
 
 func drop_to_a2_21() -> bool:
 	await walk(30.0, 0, 80)
+	if not check(game.current == BOSS_ROOM and not hero.drop_supports().is_empty(), "经过东闸后能在井口停留"):
+		return false
+	await drop_through_membrane()
+	await ticks(80)
 	return check(game.current == "A2_21" and game.entry == "from_A2_13", "越过东闸应落入 A2_21 北井")
 
 func bank_alone_cannot_feed() -> void:
@@ -49,6 +53,42 @@ func bank_alone_cannot_feed() -> void:
 		await ticks(15)
 	check(root.get_node("AudioManager").current_track == "08_pelican", "鹈鹕苏醒后应切换战斗曲")
 	check(boss.fed_count == 1 and not boss.badge_active and east_gate().collision_layer != 0, "贴闸连射无法喂饱鹈鹕")
+	game.reset_save_and_restart()
+
+func retry_after_defeat() -> void:
+	game.enter("A2_13B", "from_A2_15")
+	hero.shrimp_unlocked = true
+	var altar: String = game.checkpoint_room
+	var hp: int = hero.half_hearts
+	await ticks(70)
+	await walk(14.5, 0, 90)
+	await drop_through_membrane()
+	for frame in 60:
+		if game.current != "A2_13B":
+			break
+		await physics_frame
+	if not check(game.current == BOSS_ROOM, "未存档也能下井"):
+		return
+	var before: int = game.room.get_instance_id()
+	await reach_east_bank()
+	await walk(31.0, 0, 12, 45)
+	# 回到浮台承受扑击，等游戏自行结算战败。
+	for attempt in 4:
+		await walk(26.45, 0, 6)
+		await walk(22.5, 1, 0, 52)
+		for frame in 230:
+			if game.room.get_instance_id() != before:
+				break
+			await physics_frame
+		if game.room.get_instance_id() != before:
+			break
+		await reach_east_bank()
+	await ticks(1)
+	check(game.current == BOSS_ROOM and game.entry == "from_A2_13B"
+			and game.room.get_instance_id() != before and hero.half_hearts == hp
+			and game.checkpoint_room == altar and hero.shrimp_unlocked
+			and not game.saved_unlocked_channels.has(BADGE) and east_gate().collision_layer != 0,
+			"战败在本房满血重试，不换祭坛、不丢虾、不授徽章")
 	game.reset_save_and_restart()
 
 func beat_pelican_and_return() -> void:
@@ -113,6 +153,14 @@ func beat_pelican_and_return() -> void:
 		await physics_frame
 	if check_restored():
 		check(game.entry == "from_A2_21", "应由东井返回鹈鹕房")
+		await ticks(85)
+		if not check(game.current == BOSS_ROOM and hero.is_on_floor() and not hero.drop_supports().is_empty(),
+				"回井松手后应留在瓣膜上"):
+			return
+		await walk(26.7, 1)
+		if not check(game.current == BOSS_ROOM and hero.is_on_floor() and hero.position.x < 27 * 16
+				and absf(hero.position.y - 12 * 16) < 1, "从井口普通跳回右岸"):
+			return
 		await drop_to_a2_21()
 
 func restore_old_saves() -> void:

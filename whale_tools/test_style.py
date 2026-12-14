@@ -136,6 +136,39 @@ class Styles(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "镜殿"):
                 r.dress(rebuild=True)
 
+    def test_heart_keeps_artery_and_valve_clear_on_rebuild(self):
+        from whale_tools.intent import revision
+        for rid in ("A4_02", "A4_09", "A4_14", "A4_15", "A4_19", "A4_20", "A4_21"):
+            with self.subTest(room=rid):
+                room = Room(rid)
+                before = revision(room)
+                room.dress(rebuild=True)
+                self.assertEqual(revision(room), before)
+                self.assertNotIn("beam", style.style(room)["materials"])
+                mid = room.tiles.layers["中景背景墙"]["data"]
+                self.assertFalse(any(v for i, v in enumerate(mid) if 13 <= i % 32 <= 18))
+                if rid == "A4_02":
+                    trim = room.tiles.layers["前景修饰"]["data"]
+                    self.assertFalse(any(trim[15*32+14:15*32+17]))
+                self.assertEqual(room.dress(rebuild=True)["status"], "unchanged")
+
+    def test_heart_hall_windows_require_full_support(self):
+        from dress_room import auto_recipe
+        anchors = dict(shrines=[], doors=[(0, 12, 1, 3)])
+        grid = [1] * (32 * 18)
+        grid[8 * 32 + 8] = 2  # 脆岩也不能重新带入船舱。
+        for y in (11, 12, 13):
+            grid[32*y:32*y+6] = [0] * 6
+        def recipe(act):
+            return auto_recipe(32, 18, grid, anchors, act)
+        heart = recipe(4)
+        self.assertFalse(heart["wood_rects"])
+        self.assertEqual({z["theme"] for z in heart["mid_zones"]}, {"temple", "rib_window"})
+        self.assertIn("shipwreck", {z["theme"] for z in recipe(2)["mid_zones"]})
+        for surface in (0, 5):
+            grid[10*32:10*32+6] = [surface] * 6
+            self.assertNotIn("rib_window", {z["theme"] for z in recipe(4)["mid_zones"]})
+
     def test_six_different_recipes_preserve_materials(self):
         from dress_room import dress_document
         from whale_tools.tiles import Tiles

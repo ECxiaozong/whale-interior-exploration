@@ -46,6 +46,23 @@ with sandbox("lung-study"):
 - `room cheese --target ...` 专门尝试本应走不通的路线，缺省为空手。找到路线返回 1。省略目标时读取该房的路线断言，缺少意图文件时可使用同号只读案例，输出 source 标明来源。没有断言会明确报错。
 - `room playtest --trace 目录` 先检查已有带标记的正反向脚本，再在临时 Godot 工程运行原脚本。观察脚本只采集物理帧。沙盒模式始终执行隔离回放，不给目录时输出到临时目录。测试脚本需实际进入指定房间且读取目标世界。回放不会自动把静态轨迹翻译成按键，也不会代替新谜题的测试编写。
 
+### 区分房间回路与舱室折返
+
+```sh
+./whale world chambers --act 4
+./whale --sandbox lung-study world chambers --act 3 --json
+./whale room playtest A4_15 --script test_act4_heart_loop.gd --trace-all .whale/heart-run
+./whale world chambers --act 4 --trace-dir .whale/heart-run --json
+```
+
+只读当前世界中已注册的本幕房间。先比较 `room_graph` 和 `chamber_graph`。例如 A4_02 的两扇东门都到 A4_06，查看 `doors` 的 `spawn` 与 `to_chamber`，可以区分上层去冠冕厅、下层去逆搏井。房名重复时检查入口能否接到下一扇门。
+
+- 按地形四邻接分舱，脆岩按可破，单向台、低木板和瓣膜按可穿，保留小空腔。舱名中 `@` 后是从上到下、从左到右遇到的首格坐标，改图后可能变化。出口按玩法矩形覆盖的唯一舱归属，目标按指定出生点和 `room reachability` 的起点估算。若发生起点调整、无法归舱或断链，先看 `warnings`。未解析的连接不计入统计，跨幕出口单列在 `external`。
+- `adjacent` 合并同节点之间的平行门及反向门。环路秩 `cycle_rank` 等于无向去重边数减节点数再加连通块数。`one_way` 表示该层级没有反向连接的节点对。`leaves` 只有一个幕内邻居，`isolated` 没有邻居。用 `chambers[舱名].rewards` 查普通和奇异橘子。入口或跨幕出口也可能是叶舱，折返取果要确认去程和回程。
+- `--trace-dir` 可选。仅在有同一轮回放的多个 `房号-trace.json` 时适合比较。单次 `room playtest --trace` 只导出指定房间，单房文件不足以配对。`--trace-all` 按固定 60 fps 采集同一轮途经的所有已注册房间，另为指定房间绘图。选用没有旧轨迹的目录，先检查回放是否通过。固定帧回放不用于评估真实音频延迟。重复物理帧会报错。相邻帧跨房、出发舱与目标出生点只匹配一扇门，且上一帧中心距门矩形各轴不超过一格时，计为 `trace.candidates`。轨迹没有世界版本或换房信号，仍可能混入重置。未匹配的门也可能只是缺少采样。
+
+静态环路无法证明当前能力下的通行性。实际接缝、动态机关、倒影重力和穿门证据用 `world transitions` 或 `verify` 复核。是否能凭地标想起旧锁需要另做试玩。
+
 ### 逐入口排查平台和回程锁
 
 ```sh

@@ -33,11 +33,15 @@ def prepare(binary, temp, observe=False, *, crossings=False):
     return project, cmd
 
 
-def record(binary, script, rid, dest):
+def record(binary, script, rid, dest, *, all_rooms=False):
     dest = Path(dest or tempfile.mkdtemp(prefix="whale-route-")).resolve()
     dest.mkdir(parents=True, exist_ok=True)
+    if all_rooms and any(dest.glob("*-trace.json")):
+        raise ValueError("目录已有回放轨迹，请指定新目录以免混合不同轮次")
     with tempfile.TemporaryDirectory(prefix="whale-godot-") as temp:
         project, cmd = prepare(binary, temp, observe=True)
+        if all_rooms:
+            cmd.extend(["--fixed-fps", "60"])
         run = subprocess.run([*cmd, "--script", "res://scripts/" + script.name],
                              capture_output=True, text=True, timeout=360)
         log = (run.stdout + run.stderr).strip()
@@ -45,17 +49,20 @@ def record(binary, script, rid, dest):
         if not source.is_file():
             raise ValueError("未生成真实回放记录\n" + log)
         expected = (Path(temp) / TILED.name / "正式关卡" / WORLD).resolve()
-        samples = []
+        registered = {Path(m["fileName"]).stem for m in storage.read(expected)["maps"]} if all_rooms else {rid}
+        by_room = {}
         for line in source.read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
-            if row["room"] == rid:
+            if row["room"] in registered:
                 if Path(row.pop("world")).resolve() != expected:
                     raise ValueError(f"测试没有读取指定世界 {expected}")
-                samples.append(row)
+                by_room.setdefault(row["room"], []).append(row)
+        samples = by_room.get(rid)
         if not samples:
             raise ValueError(f"测试未进入 {rid}\n{log}")
         path = dest / (rid+"-trace.json")
-        path.write_text(json.dumps(samples,ensure_ascii=False), encoding="utf-8")
+        for name, rows in by_room.items():
+            (dest / (name + "-trace.json")).write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
         png = draw_trace(Map(Room(rid), samples[0]["entry"] or None), samples, dest)
         ok = run.returncode == 0 and "_PASS" in log and not any(
             t in log for t in ("SCRIPT ERROR","ERROR:","ObjectDB instances leaked","_FAIL"))

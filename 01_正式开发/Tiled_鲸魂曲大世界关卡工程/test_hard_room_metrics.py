@@ -18,7 +18,18 @@ import validate_room_design as design
 from build_tiled_world import SETS
 
 SHOWCASE = ROOT / "正式关卡/02_第二幕_胃袋/A2_01.tmj"
-STUB_A3 = ROOT / "正式关卡/04_第四幕_心脏/A4_01.tmj"
+STUB_PATH = ROOT / "正式关卡/测试/单洞样本.tmj"
+
+
+def single_chamber():
+    # 反例独立构造，正式关卡继续施工也不会改变这组负向断言。
+    doc = make_test_doc()
+    w, h = doc["width"], doc["height"]
+    doc["layers"][0]["data"] = [
+        int(x < 2 or x >= w - 2 or y < 2 or y >= h - 2)
+        for y in range(h) for x in range(w)
+    ]
+    return doc
 
 
 def make_test_doc():
@@ -194,8 +205,8 @@ class HardRoomMetricsTests(unittest.TestCase):
         self.assertEqual(reports[0].warnings, [])
 
     def test_patrick_star_stub_fails_spatial_and_visual_gates_under_hard(self):
-        doc = json.loads(STUB_A3.read_text(encoding="utf-8"))
-        res = hard.evaluate_hard_metrics(STUB_A3, doc, force_hard=True)
+        doc = single_chamber()
+        res = hard.evaluate_hard_metrics(STUB_PATH, doc, force_hard=True)
         joined = "\n".join(res["warnings"])
         for tag in ("G01", "G02", "G03", "G15", "G16"):
             self.assertIn(tag, joined)
@@ -268,10 +279,10 @@ class HardRoomMetricsTests(unittest.TestCase):
         self.assertIn("重复的出生点", err_text)
 
         # 校验 design_exemptions：合法中文理由可豁免经验指标，敷衍理由或试图豁免 G12 硬伤必报 ERROR
-        stub = json.loads(STUB_A3.read_text(encoding="utf-8"))
+        stub = single_chamber()
         stub["properties"].append({"name": "design_exemptions", "type": "string",
                                    "value": "G01:章鱼专属大竖井空间锁; G02:全柔肉章鱼井禁放单向台"})
-        res_ok = hard.evaluate_hard_metrics(STUB_A3, stub, force_hard=True, whitebox=True)
+        res_ok = hard.evaluate_hard_metrics(STUB_PATH, stub, force_hard=True, whitebox=True)
         self.assertEqual(res_ok["errors"], [])
         w_ok = "\n".join(res_ok["warnings"])
         self.assertNotIn("G01]", w_ok)
@@ -280,7 +291,7 @@ class HardRoomMetricsTests(unittest.TestCase):
         self.assertIn("G03]", w_ok)     # 未声明豁免的指标照常生效
 
         stub["properties"][-1]["value"] = "G02:太短; G12:企图豁免悬空机关硬伤"
-        res_abuse = hard.evaluate_hard_metrics(STUB_A3, stub, force_hard=True)
+        res_abuse = hard.evaluate_hard_metrics(STUB_PATH, stub, force_hard=True)
         self.assertEqual(len(res_abuse["errors"]), 2)
 
     def test_playthrough_anti_teleport_checker(self):

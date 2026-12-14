@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "搏心乐师",
+    "type": "Act4Pulse",
+    "class": "搏心乐师",
+    "x": 0,
+    "y": 0,
+    "width": 96,
+    "height": 64,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "perm_beat"
+      },
+      {
+        "name": "score",
+        "type": "string",
+        "value": "call"
+      }
+    ]
+  }
+}

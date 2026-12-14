@@ -1,0 +1,15 @@
+{
+  "object": {
+    "height": 16,
+    "name": "回声螺",
+    "properties": [
+      {"name": "sprite", "type": "string", "value": "echo_conch"},
+      {"name": "echo_variant", "type": "int", "value": 0}
+    ],
+    "rotation": 0,
+    "type": "DecorProp",
+    "visible": true,
+    "width": 16
+  },
+  "type": "template"
+}

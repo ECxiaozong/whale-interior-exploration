@@ -1,0 +1,41 @@
+{
+  "room": "A4_05",
+  "theme": "多腕龛",
+  "purpose": "从两翼看见暂时爬不上的直井，脚下有另一条路。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留回到上一处安全落脚点的通路。"
+  ],
+  "expected_route": [
+    "普通祭坛存档，穿井底薄膜去听音。学会攀墙后从同一井口直回中殿。"
+  ],
+  "forbidden_routes": [
+    "普通反冲跳出上井。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A4_04",
+      "target": "15,0",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A4_07",
+      "target": "15,0",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A4_09",
+      "target": "15,0",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
+  "revision": "47e7bdaefb70d8fbc83daf5e74362fc544118a02ae5498d793d5b9451b10023d",
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ]
+}

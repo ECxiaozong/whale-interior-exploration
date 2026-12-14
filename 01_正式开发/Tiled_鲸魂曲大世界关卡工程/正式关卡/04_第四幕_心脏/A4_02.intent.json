@@ -1,0 +1,23 @@
+{
+  "room": "A4_02",
+  "theme": "悬锚中殿",
+  "purpose": "先看见锈锚和东侧高门，再从两侧任选一条寻找章鱼。",
+  "required_abilities": [
+    "shrimp",
+    "octopus"
+  ],
+  "design_constraints": [
+    "中井只收不放，东墙上下两条路径不得串门。"
+  ],
+  "expected_route": [
+    "从任一翼下潜，在多腕龛存档，经三心祭室抵达章鱼圣龛取得章鱼。沿回流井返回，吸住重锚后用虾炮反冲，过东侧高门。"
+  ],
+  "forbidden_routes": [
+    "初访从中井下穿抄近道，或单独射击重锚打开高门。"
+  ],
+  "checks": [],
+  "revision": "1bd4b3802a1323cb9b6f16e5fbfc6ec1fc6f234e651e64ee4bcecd91b4aad604",
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "room": "A4_04",
+  "theme": "回声池",
+  "purpose": "从池岸隔着实岩看到奇异橘子的微光，再从倒灌水榭向上借道。",
+  "required_abilities": [],
+  "design_constraints": [
+    "水面低于东岸，回程保留两级落脚处。"
+  ],
+  "expected_route": [
+    "沿池岸往东去祭坛。",
+    "学会攀爬后，从水榭左井进入独立龛室取奇异橘子，再穿膜下落。"
+  ],
+  "forbidden_routes": [
+    "从池岸打穿整块岩壁取果。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A4_03",
+      "target": "3,13",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
+  "revision": "d51f9730eaa8dfee25a001232d9acf0753c779735cd99f8234980f81a48c5d92",
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ]
+}

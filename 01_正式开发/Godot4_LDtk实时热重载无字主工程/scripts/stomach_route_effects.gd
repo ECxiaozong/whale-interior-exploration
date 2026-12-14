@@ -20,6 +20,10 @@ func _physics_process(dt: float) -> void:
 		elapsed = 0.0
 		_install_room_art(room)
 	elapsed += dt
+	if room.settings.get("act") == 4 and DisplayServer.get_name() != "headless":
+		var audio_time: float = get_node("/root/AudioManager").beat_clock()
+		if audio_time >= 0:
+			elapsed = audio_time
 	if is_instance_valid(jelly_niche):
 		jelly_niche.step(dt)
 	var player: Node = game.player

@@ -1,0 +1,49 @@
+{
+  "room": "A2_12",
+  "theme": "虾灵圣堂 · 破壁与材质顿悟",
+  "purpose": "先让外厅玩家隔栅看清虾灵，再由内殿授能，让离开圣堂的动作教会虾炮。",
+  "required_abilities": [],
+  "design_constraints": [
+    "祭坛与虾灵须在初见镜头内。",
+    "保留通往观潮厅的上廊、中层一格暗道和下厅。",
+    "上廊骨栅与内殿共用高台拉杆，不封中层暗道。"
+  ],
+  "expected_route": [
+    "空手探副井可隔栅看见拉杆，原路跳回 A2_09。",
+    "外厅下潜，解落箱和换相，从观潮下厅进入祭坛。",
+    "主动交互授虾，破裂柱，借硬骨反冲，观察柔肉吸收反冲。",
+    "登高拨杆通外厅和上廊，可探中层暗道或破东口裂岩进柔肉井。"
+  ],
+  "forbidden_routes": [
+    "空手从外厅跳到祭坛。",
+    "路过祭坛自动授虾。",
+    "未拨杆穿过骨栅。",
+    "空手从上廊跌入深坑、提前拨杆或抄中层暗道绕过落箱与换相。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A2_10",
+      "ability": "base",
+      "target": "14,14",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A2_18",
+      "ability": "base",
+      "target": "105",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A2_18",
+      "ability": "base",
+      "target": "113",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_platform_routes.gd",
+    "test_act2_return_locks.gd",
+    "test_act2_shrimp_quest.gd"
+  ],
+  "revision": "6f84521282666c06de54f0b4a3f966fbf4e67d7c1b8a81fc2b5c5490251b9226"
+}

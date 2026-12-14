@@ -56,7 +56,7 @@ TRIGGER_KINDS = {"Plate", "ToggleSwitch", "PurpleCandle", "HeavyAnchor", "GazeEy
                  "压力板", "交替开关", "鲸脑翻面拉杆", "紫烛", "重锚", "凝视深渊眼"}
 TARGET_KINDS = {"Gate", "KeyDoor", "AcidRaft", "ToggleBlock", "Act2Platform", "Act2PhaseBlock", "MirrorBridge", "ShrimpDropPlatform",
                 "闸门", "钥匙锁门", "钥匙门", "酸液浮台", "交替方块", "红蓝块", "移动平台", "镜中桥", "虾炮吊台"}
-PUZZLE_INTERACT = TRIGGER_KINDS | TARGET_KINDS | {"Crate", "Salt", "LoosePlug", "EchoMimic", "骨箱", "盐块", "弹性骨栓", "镜像替身灵"}
+PUZZLE_INTERACT = TRIGGER_KINDS | TARGET_KINDS | {"Act4Pulse", "搏心乐师", "Crate", "Salt", "LoosePlug", "EchoMimic", "骨箱", "盐块", "弹性骨栓", "镜像替身灵"}
 HAZARD_KINDS = {"Spike", "鱼骨刺", "尖刺", "ElectricJelly", "发光水母", "RollingUrchin", "滚动海胆", "Act2AcidDrop", "胃酸滴", "GlowSwarm", "荧光飞虫群"}
 GROUNDED_KINDS = {"Plate", "压力板", "Altar", "祭坛", "Crate", "骨箱", "Salt", "盐块", "KeyChest", "钥匙宝箱", "宝箱"}
 

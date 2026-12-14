@@ -1,0 +1,31 @@
+{
+  "room": "A4_21",
+  "theme": "余音井",
+  "purpose": "战后从下层看见上龛的果光。东壁的血藤拱已封闭，向上回到离心岔口。",
+  "required_abilities": [
+    "octopus"
+  ],
+  "design_constraints": [
+    "血藤拱后是实墙，不设置跨幕出口或可交互开关。",
+    "先从下口隔岩看果，经下口退回已破冠的司祭厅后改走东井上口。"
+  ],
+  "expected_route": [
+    "从司祭厅东井上口取果，回到水井。",
+    "下层东壁止于血藤，借中央左壁回到离心岔口。"
+  ],
+  "forbidden_routes": [
+    "从下层射穿暗袋或由回程口反向绕过司祭。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A4_20",
+      "target": "4,8",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ],
+  "revision": "de5baf3eb8bde762ea3da8bb7cd12c3444a96809ed5972e7e66ba94e89937aa7"
+}

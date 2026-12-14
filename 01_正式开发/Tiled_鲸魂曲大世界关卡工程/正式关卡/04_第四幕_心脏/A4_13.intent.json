@@ -1,0 +1,31 @@
+{
+  "room": "A4_13",
+  "theme": "切分隙",
+  "purpose": "在双音之间听出留白，空拍用来换边。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留回到上一处安全落脚点的通路。"
+  ],
+  "expected_route": [
+    "在左瓣下答第一声，空拍向右，右瓣下答第二声。第一发向左打，借反冲换边也成立。",
+    "授能后借道上层，从两侧跳上中央拱顶的两格台阶。"
+  ],
+  "forbidden_routes": [
+    "原地重复低音室答案。",
+    "在休止处多打一声。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A4_12",
+      "target": "31,5",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ],
+  "revision": "243ee56fd79f0739b7e71583e47c442762dcd3232c1304d8ef3115c521a8e581"
+}

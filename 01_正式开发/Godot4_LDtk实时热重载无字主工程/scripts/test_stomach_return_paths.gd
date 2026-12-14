@@ -5,7 +5,7 @@ func result_name() -> String:
 	return "STOMACH_RETURN_PATHS"
 
 func route_sections() -> Array[Callable]:
-	return [key_stair, acid_crossing, niche_dash, pulley_reward]
+	return [key_stair, acid_crossing, niche_dash, pulley_reward, check_west_lock]
 
 func key_stair() -> void:
 	game.enter("A2_01B", "from_citrus_niche")
@@ -105,3 +105,14 @@ func pulley_reward() -> void:
 	await walk(23.5, 2, 40)
 	check(game.current == "A2_10" and game.saved_special_oranges.has("11")
 			and hero.half_hearts == hero.health_limit, "从托盘穿过上层窄廊取得十一号秘果")
+
+func check_west_lock() -> void:
+	await walk(32)
+	if not check(game.current == "A2_13A" and game.entry == "from_A2_10_secret", "从秘果窗穿进东廊西井"):
+		return
+	# ANTI_CHEESE: 托盘路线只通往秘果，未拿西龛钥匙不能从果廊直穿西井。
+	await walk(9)
+	if not check(game.current == "A2_13A" and hero.position.x < 5 * 16 and not game.room.by_kind.KeyDoor[0].unlocked, "无钥匙止步于西井"):
+		return
+	await walk(0)
+	check(game.current == "A2_10", "无钥匙能从门外退回果廊")

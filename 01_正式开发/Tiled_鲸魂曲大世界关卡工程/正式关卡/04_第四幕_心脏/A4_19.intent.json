@@ -1,0 +1,23 @@
+{
+  "room": "A4_19",
+  "theme": "静息廊",
+  "purpose": "战前给出安全复位点。",
+  "required_abilities": [
+    "shrimp",
+    "octopus"
+  ],
+  "design_constraints": [
+    "保留回到上一处安全落脚点的通路。"
+  ],
+  "expected_route": [
+    "在中央祭坛记录，走到西侧向下穿过井口。"
+  ],
+  "forbidden_routes": [
+    "从顶层跨进首领房。"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ],
+  "revision": "73702f6333abe90dc65b5940f4208605347f97af468d8012090401d2a75fa278"
+}

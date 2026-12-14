@@ -1,0 +1,31 @@
+{
+  "room": "A4_09",
+  "theme": "初鸣心房",
+  "purpose": "从高井落入心房，靠近乐师时开始听答，回程沿贯穿两屏的左壁攀升。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留回到上一处安全落脚点的通路。"
+  ],
+  "expected_route": [
+    "在下层中央听示范，青色时回一声开西门。",
+    "从反牵室回来后沿东侧壁进上龛，中央井左壁直达祭坛，中段可转入支脉。"
+  ],
+  "forbidden_routes": [
+    "在高井或门外开炮作答。",
+    "从东侧橘龛绕过回流锚。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A4_05",
+      "target": "31,21",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ],
+  "revision": "77f27819927183576e79773f72dcf83a4c1ba0f9cb5bf6c227a7cf7fe8614ccf"
+}

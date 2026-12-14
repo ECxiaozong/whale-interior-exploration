@@ -21,8 +21,12 @@ func check_authored_spawns() -> void:
 		await idle_at_entry(spawn_id)
 
 func cross_upper_door() -> void:
-	game.enter("A2_13B", "from_A2_13C")
-	# This entrance is over the open shaft. Gravity carries the player across the seam.
+	game.enter("A2_13B", "from_A2_15")
+	await ticks(70)
+	await walk(14.5, 0, 90)
+	if not check(game.current == "A2_13B" and not hero.drop_supports().is_empty(), "从东塔下落可在井口停留"):
+		return
+	await drop_through_membrane()
 	for _frame in 90:
 		if game.current != "A2_13B":
 			break
@@ -30,8 +34,7 @@ func cross_upper_door() -> void:
 	await idle_at_entry("from_A2_13B")
 
 func cross_left_door() -> void:
-	# Start with the upstream candle gate unlocked so the left approach is playable.
-	game.saved_unlocked_channels["A2_13:foregut_underflow"] = true
+	# 未点烛时，西返门外仍有退回池岸的空间。
 	game.enter("A2_13", "from_A2_13C")
 	await walk(32, 0, 0)
 	await idle_at_entry("from_A2_13")

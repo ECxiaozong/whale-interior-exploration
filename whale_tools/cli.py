@@ -156,10 +156,15 @@ def parser():
     p.add_argument("--out", type=Path)
     p.add_argument("--godot", default="")
     p = command(rooms, "playtest", "检查并运行已有的 Godot 实走测试")
-    p.add_argument("--trace", type=Path, help="输出实际物理帧记录与 PNG 轨迹的目录")
+    traces = p.add_mutually_exclusive_group()
+    traces.add_argument("--trace", type=Path, help="输出实际物理帧记录与 PNG 轨迹的目录")
+    traces.add_argument("--trace-all", type=Path, help="按固定 60 fps 回放，输出全部经过房间的逐帧 JSON 与指定房间 PNG")
     p.add_argument("--script", help="scripts 下的测试文件名")
     p.add_argument("--godot", default="")
     command(worlds, "graph", "分析已注册房间的门与环路", False)
+    p = command(worlds, "chambers", "对比幕内的房间图与分舱图，查找单入口奖励和单向门", False)
+    p.add_argument("--act", type=int, choices=range(1, 7), required=True)
+    p.add_argument("--trace-dir", type=Path, help="可选，同一回放的逐房 *-trace.json 目录，仅作换房线索")
     p = command(worlds, "check", "校验正式大世界加载格式与重叠", False)
     p.add_argument("--seams", action="store_true", help="同时检查可步行接缝")
     p = command(worlds, "register", "按左上角世界格坐标登记房间", write=True)
@@ -240,6 +245,9 @@ def execute(a):
             return checks.check_world(a.seams)
         if cmd == "graph":
             return checks.graph()
+        if cmd == "chambers":
+            from .chambers import analyze
+            return analyze(a.act, a.trace_dir)
         return register(a.rid, *a.at, **opts)
     if cmd == "examples":
         return intent.examples()
@@ -298,6 +306,8 @@ def execute(a):
         return solve(r, spawn=a.spawn, target=a.target, ability=a.ability, expect=a.expect, attempts=a.attempts,
                      frames=a.frames, godot=a.godot, out=a.out)
     if cmd == "playtest":
+        if a.trace_all is not None:
+            return checks.playtest(r.rid, a.script, a.godot, a.trace_all, all_rooms=True)
         return checks.playtest(r.rid, a.script, a.godot, a.trace)
     if cmd == "carve":
         r.carve(*a.rect)
@@ -330,6 +340,10 @@ def main(argv=None):
             result["sandbox"] = args.sandbox
         if not machine and args.cmd == "inspect" and args.ascii:
             print("\n".join(result.pop("ascii")))
+        if not machine and args.cmd == "chambers":
+            from .chambers import brief
+            print(brief(result))
+            return 0
         if not machine and args.cmd in ("verify", "transitions") and "summary" in result:
             from .report import brief
             print(brief(result))

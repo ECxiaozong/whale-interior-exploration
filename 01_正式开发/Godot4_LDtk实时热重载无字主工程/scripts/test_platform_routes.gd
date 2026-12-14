@@ -119,7 +119,7 @@ func teach_and_reload(slot: String) -> void:
 	key_event(KEY_S, false)
 	await ticks(85)
 	leaf = support_fx()
-	if not check(leaf != null and absf(hero.position.y - 16 * 16) < 0.1 and hero.learned_membrane and not leaf.hint, "成功下穿到第二层不再提示"): return
+	if not check(leaf != null and absf(hero.position.y - 14 * 16) < 0.1 and hero.learned_membrane and not leaf.hint, "成功下穿到第二层不再提示"): return
 	var saved := Store.read_save(WORLD, slot)
 	check(game.MEMBRANE_TUTORIAL in saved.get("saved_unlocked_channels", []), "首次下穿立即存档")
 	game.free()
@@ -136,7 +136,7 @@ func teach_and_reload(slot: String) -> void:
 	leaf = support_fx()
 	check(leaf != null and hero.learned_membrane and not leaf.hint, "重启读档不再教学")
 	await jump_with(KEY_S)
-	check(absf(hero.position.y - 16 * 16) < 0.1, "读档后仍能下穿")
+	check(absf(hero.position.y - 14 * 16) < 0.1, "读档后仍能下穿")
 	game.reset_save_and_restart()
 	await approach_membrane()
 	await ticks(78)
@@ -146,16 +146,32 @@ func teach_and_reload(slot: String) -> void:
 func stomach_shaft() -> void:
 	await approach_membrane()
 	await ticks(18)
-	for y in [13, 16]:
+	for y in [12, 14, 16]:
 		if not check(support_fx() != null and absf(hero.position.y-16*y) < 0.1, "落到胃袋竖井第 %d 行" % y):
 			return
 		await jump_with(KEY_S)
-	check(game.current == "A2_18" and game.entry == "from_A2_09_gallery", "两段下穿进入上廊")
+	check(game.current == "A2_18" and game.entry == "from_A2_09_gallery", "三段下穿进入上廊")
 
 	await walk(32, 0, 42, 210)
 	check(game.current == "A2_12" and game.entry == "from_A2_18", "副井连通圣堂上廊")
-	await walk(16, 0, 90)
-	check(game.current == "A2_12" and hero.position.y <= 12 * 16 and not hero.shrimp_unlocked, "上廊未直达虾灵")
+	# ANTI_CHEESE: 走向拉杆按交互，再向东跳，既不能开栅也不能跌入圣堂深坑。
+	await walk(7.5)
+	key_event(KEY_E, true)
+	await ticks(8)
+	key_event(KEY_E, false)
+	await ticks(24)
+	await walk(19.5, 1)
+	if not check(game.current == "A2_12" and not game.room.channels.has("a2_shrimp_grille")
+			and hero.position.x < 4 * 16 and absf(hero.position.y - 5 * 16) < 1, "未授虾时止步上廊骨栅"):
+		return
+	await walk(0)
+	if not check(game.current == "A2_18" and game.entry == "from_A2_12", "折返仍在上廊，不会误入中层"):
+		return
+	await walk(20)
+	for i in 4:
+		await walk(20, 1)
+	check(game.current == "A2_09" and game.entry == "from_A2_18_gallery"
+			and not hero.shrimp_unlocked and absf(hero.position.y - 12 * 16) < 1, "空手原路跳回副井顶端")
 
 func well_platforms() -> void:
 	# 当前北井整段都是双向瓣膜，旧版单向骨台已移除。
@@ -168,9 +184,9 @@ func well_platforms() -> void:
 			and hero.position.x > 20 * 16, "北井下穿后站稳在落箱井东岸")
 	game.enter("A2_18", "from_A2_09")
 	await ticks(90)
-	check(hero.is_on_floor() and hero.drop_supports().is_empty(), "主井底部实地无下穿提示")
+	check(hero.is_on_floor() and hero.drop_supports().is_empty(), "主井骨台无下穿提示")
 	await jump_with(KEY_S)
-	check(game.current == "A2_18" and hero.is_on_floor() and absf(hero.position.y - 14 * 16) < 1, "不能穿透主井落脚点")
+	check(game.current == "A2_18" and hero.is_on_floor() and absf(hero.position.y - 2 * 16) < 1, "不能穿透主井落脚点")
 	game.enter("A2_18", "from_A2_19")
 	await ticks(6)
 	await walk(8.5, 1)
@@ -180,7 +196,7 @@ func well_platforms() -> void:
 	check(game.current == "A2_18" and absf(hero.position.y - 15 * 16) < 1, "西井骨台拒绝下穿")
 
 func returns() -> void:
-	for step in [["A2_13A", "from_A2_14", 17.5, 8], ["A2_14", "from_A2_17", 10.55, 12]]:
+	for step in [["A2_13A", "from_A2_14", 17.5, 10], ["A2_14", "from_A2_17", 10.55, 12]]:
 		game.enter(step[0], step[1])
 		await ticks(48)
 		await walk(step[2])

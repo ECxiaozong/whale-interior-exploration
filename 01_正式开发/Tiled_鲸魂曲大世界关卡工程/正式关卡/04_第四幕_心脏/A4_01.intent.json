@@ -1,0 +1,35 @@
+{
+  "room": "A4_01",
+  "theme": "初音门廊",
+  "purpose": "初访看见头顶红橘，走低路学会等瓣。拿到章鱼后，沿同一间房的顶面逆行。",
+  "required_abilities": [],
+  "design_constraints": [
+    "低路始终可双向通过。上层橘龛在入口正上方，下方不设伤害。",
+    "高脊与顶面留两格，东端长墙和顶面连续。"
+  ],
+  "expected_route": [
+    "初访穿过下层瓣门，从东侧下穿中殿。",
+    "返程跳到右壁，吸附上爬后沿穹顶往左横过高脊，等上瓣开放。松手落入橘龛，从短膜下穿回到第三幕门口。"
+  ],
+  "forbidden_routes": [
+    "在入口用普通反冲直接登上左龛。"
+  ],
+  "checks": [
+    {
+      "spawn": "start",
+      "target": "7,5",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A4_02",
+      "target": "7,5",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
+  "revision": "72dbc0e03004bd856a8831906bf3faf90b5310848c0d682c08453fb90c57f90a",
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ]
+}

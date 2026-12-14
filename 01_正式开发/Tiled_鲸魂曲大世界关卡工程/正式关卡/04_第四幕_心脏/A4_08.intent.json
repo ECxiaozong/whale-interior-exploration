@@ -1,0 +1,31 @@
+{
+  "room": "A4_08",
+  "theme": "冠冕厅",
+  "purpose": "首个内角转顶，越过黏液脊。",
+  "required_abilities": [
+    "shrimp",
+    "octopus"
+  ],
+  "design_constraints": [
+    "保留回到上一处安全落脚点的通路。"
+  ],
+  "expected_route": [
+    "吸住左壁转上穹顶，等瓣开启后跨过立脊，松手取果。",
+    "东井逐层下穿到悬铃楼，回程从高台往左落。"
+  ],
+  "forbidden_routes": [
+    "从下层横穿东井或贴黏液上爬。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A4_06",
+      "target": "26,4",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
+  "revision": "47f0843fb21af7c8764ed90c03560758a2f50522556256c8db9c90494fc71693",
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ]
+}

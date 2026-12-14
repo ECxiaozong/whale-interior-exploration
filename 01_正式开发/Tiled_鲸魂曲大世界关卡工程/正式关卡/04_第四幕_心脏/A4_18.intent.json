@@ -1,0 +1,24 @@
+{
+  "room": "A4_18",
+  "theme": "离心岔口",
+  "purpose": "下行去静息廊，战后借左壁回到上层橘龛。",
+  "required_abilities": [
+    "shrimp",
+    "octopus"
+  ],
+  "design_constraints": [
+    "橘龛是自选近路，失手落回干地仍可走原路。"
+  ],
+  "expected_route": [
+    "从上井进入，向西经瓣门去祭坛。",
+    "从余音井回到薄膜，起跳吸住左壁，转顶向右，橘龛上方松手，再向东跳回悬铃楼。"
+  ],
+  "forbidden_routes": [
+    "提前从底部潜到战后。"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act4_heart_loop.gd"
+  ],
+  "revision": "9a8577e23fb4d677cdb71db498635abf7674141068a1e70147dfbb3a6eccb787"
+}
