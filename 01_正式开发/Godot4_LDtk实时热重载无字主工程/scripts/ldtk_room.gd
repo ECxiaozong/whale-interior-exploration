@@ -115,6 +115,7 @@ var elapsed := 0.0
 var exiting := false
 var _orange_prompt: Sprite2D
 var _orange_prompt_tex: ImageTexture
+var mural_shaft_return := false
 var entry_shaft: Area2D
 var arrival_velocity_x := 0.0
 var revealed := false
@@ -198,6 +199,7 @@ func clear_contents() -> void:
 	abc_controller = null
 	act2_phase_values.clear()
 	act2_phase_key_down = false
+	mural_shaft_return = false
 	entry_shaft = null
 	arrival_velocity_x = 0.0
 	boss_camera_rect = Rect2()
@@ -280,6 +282,10 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 					mark.position.y = roundf(plate.get_meta("size").y * 0.5) - 5.0
 					plate.add_child(mark)
 
+	if level.identifier == "A3_06":
+		spawns["from_A3_09"] = Vector2(108, 256)
+	elif level.identifier == "A3_09":
+		spawns["from_A3_06"] = Vector2(84, 64)
 	if settings.has("abc_zone"):
 		abc_controller = preload("res://scripts/lung_abc.gd").new()
 		add_child(abc_controller)
@@ -1692,6 +1698,18 @@ func _physics_process(dt: float) -> void:
 	if step_act2_acid(hull, dt):
 		return
 	# The upper end of the existing return shaft leads back into the geyser room.
+	var shaft_x := hull.get_center().x
+	if hull.end.y > 96 or shaft_x < 48 or shaft_x > 96 or Input.is_action_pressed("wr_up"):
+		mural_shaft_return = false
+	if shaft_x >= 48 and shaft_x <= 120:
+		if level.identifier == "A3_09" and shaft_x <= 96 and not mural_shaft_return and hull.position.y <= 16 and (player.velocity.y < 0 or Input.is_action_pressed("wr_up")):
+			exiting = true
+			travel.emit("A3_06", "from_A3_09", Vector2.UP, Vector2.ZERO)
+			return
+		if level.identifier == "A3_06" and hull.end.y >= 254 and ((shaft_x <= 80 and hull.end.y >= 272) or Input.is_action_pressed("wr_down")) and elapsed > SHAFT_ENTRY_GRACE:
+			exiting = true
+			travel.emit("A3_09", "from_A3_06", Vector2.DOWN, Vector2.ZERO)
+			return
 	if level.identifier == "A3_12" and player.velocity.y < 0.0:
 		var mouth: Vector2 = spawns["from_A3_10"]
 		var center := hull.get_center()
@@ -2143,6 +2161,11 @@ func clear_at(feet: Vector2, size: Vector2) -> bool:
 	return true
 
 func doorway_spawn(id: String, from_room: String, direction: Vector2, offset: Vector2, size: Vector2) -> Vector2:
+	if level.identifier == "A3_06" and from_room == "A3_09" and direction == Vector2.UP:
+		return safe_spawn("from_A3_09", size)
+	if level.identifier == "A3_09" and from_room == "A3_06" and direction == Vector2.DOWN:
+		mural_shaft_return = true
+		return safe_spawn("from_A3_06", size)
 	var marker: Vector2 = spawns[id] if spawns.has(id) else safe_spawn(id, size)
 	var reference := marker
 	var nearest := INF

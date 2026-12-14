@@ -12,7 +12,7 @@ const PLACEMENT := {
 	"A3_12": Rect2i(208, 2016, 512, 288),
 	"A3_07": Rect2i(0, 1152, 512, 288),
 	"A3_11": Rect2i(512, 1152, 512, 288),
-	"A3_14": Rect2i(1024, 2240, 624, 368),
+	"A3_14": Rect2i(1024, 2304, 512, 288),
 	"A3_13": Rect2i(512, 1728, 512, 288)
 }
 
@@ -420,34 +420,39 @@ func tiers() -> void:
 	check(game.current == "A3_03" and game.entry == "from_A3_11", "从水槽左门返回壁画房")
 
 func climb_wings(to_heart := false) -> void:
+	# A3_14 已按 32x18 重排（原 39x23 等距内收 7 列 / 5 行），路线坐标同比折算。
 	await walk(3.5)
 	await interact()
 	check(game.temp_collected.has("A3_11S_orange_1"), "左侧橘子可取")
 	for n in 4:
 		if hero.position.y>5.2*16:
 			await walk(3.5,2,75)
+	await walk(6.5,2)
 	await walk(9.5,2)
-	await walk(12.5,2)
+	await walk(13.5,2)
 	await walk(16.5,2)
-	await walk(19.5,2)
 	check(game.saved_special_oranges.has("18"),"拿到特殊果")
-	for x in [24.5,29.5,35.5]:
+	for x in [21.5,25.5,28.5]:
 		await walk(x,2,45)
-	for step in 5:
+	for step in 8:
+		if hero.position.y > 15.0 * 16:
+			break
 		await drop_through_gallery()
 		await ticks(42)
 	await interact()
 	check(game.temp_collected.has("A3_11S_orange_2"), "沿右侧瓣膜落回地面并取果")
 	if to_heart:
-		await walk(39.5)
+		await walk(31.5)
 		check(game.current == "A4_01" and game.entry == "start", "由右翼进入第四幕")
 		return
 	for step in 5:
 		if hero.position.y > 5.2*16:
-			await walk(35.5,2,72)
-	for x in [29.5,26.5,22.5,19.5,16.5,14.5,10.5,7.5,3.5]:
+			await walk(28.5,2,72)
+	for x in [25.5,23.5,19.5,16.5,13.5,11.5,7.5,4.5,3.5]:
 		await walk(x,2,45)
-	for step in 4:
+	for step in 8:
+		if hero.position.y > 15.0 * 16:
+			break
 		await drop_through_gallery()
 		await ticks(42)
 	await walk(0)

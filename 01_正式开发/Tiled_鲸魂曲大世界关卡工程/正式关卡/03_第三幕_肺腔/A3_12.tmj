@@ -1997,12 +1997,6 @@
                  "y":172.5
                 }, 
                 {
-                 "id":123,
-                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/04_\u653e\u4f24\u5bb3\u969c\u788d\/\u9c7c\u9aa8\u523a_\u671d\u5de6(\u8d34\u53f3\u5899).tj",
-                 "x":47,
-                 "y":123
-                }, 
-                {
                  "id":124,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/04_\u653e\u4f24\u5bb3\u969c\u788d\/\u9c7c\u9aa8\u523a_\u671d\u4e0a(\u5730\u523a).tj",
                  "x":271,
@@ -2040,6 +2034,42 @@
                  "width":48,
                  "x":449,
                  "y":11.1665
+                }, 
+                {
+                 "id":126,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/06_\u653e\u8865\u7ed9\u4e0e\u6536\u85cf\/\u56de\u8840\u7ea2\u6a58\u5b50.tj",
+                 "x":247,
+                 "y":-447
+                }, 
+                {
+                 "id":127,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/06_\u653e\u8865\u7ed9\u4e0e\u6536\u85cf\/\u56de\u8840\u7ea2\u6a58\u5b50.tj",
+                 "x":-405.333333333333,
+                 "y":-828
+                }, 
+                {
+                 "id":128,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/05_\u5b58\u6863\u4e0e\u89e3\u9501\u80fd\u529b\/\u796d\u575b_\u7ed9\u6cb3\u8c5a\u80fd\u529b.tj",
+                 "x":288,
+                 "y":272
+                }, 
+                {
+                 "id":129,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/04_\u653e\u4f24\u5bb3\u969c\u788d\/\u9c7c\u9aa8\u523a_\u671d\u53f3(\u8d34\u5de6\u5899).tj",
+                 "x":15.3333333333333,
+                 "y":119
+                }, 
+                {
+                 "id":130,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/04_\u653e\u4f24\u5bb3\u969c\u788d\/\u9c7c\u9aa8\u523a_\u671d\u4e0a(\u5730\u523a).tj",
+                 "x":174.666666666667,
+                 "y":128.666666666667
+                }, 
+                {
+                 "id":131,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/04_\u653e\u4f24\u5bb3\u969c\u788d\/\u9c7c\u9aa8\u523a_\u671d\u4e0a(\u5730\u523a).tj",
+                 "x":157.333333333333,
+                 "y":127.333333333333
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -2048,7 +2078,7 @@
          "y":0
         }],
  "nextlayerid":16,
- "nextobjectid":126,
+ "nextobjectid":132,
  "orientation":"orthogonal",
  "properties":[
         {

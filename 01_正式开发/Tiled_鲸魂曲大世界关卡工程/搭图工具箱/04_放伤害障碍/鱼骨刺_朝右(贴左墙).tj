@@ -1,22 +1,25 @@
-{
-  "type": "template",
-  "object": {
-    "name": "鱼骨刺_朝右(贴左墙)",
-    "type": "Spike",
-    "class": "尖刺",
-    "width": 16,
-    "height": 21,
-    "properties": [
-      {
-        "name": "direction",
-        "type": "string",
-        "value": "right"
-      }
-    ],
-    "gid": 124
-  },
-  "tileset": {
-    "firstgid": 1,
-    "source": "../../tilesets/常用机关.tsj"
-  }
+{ "object":
+    {
+     "gid":124,
+     "height":21,
+     "id":1,
+     "name":"\u9c7c\u9aa8\u523a_\u671d\u53f3(\u8d34\u5de6\u5899)",
+     "opacity":1,
+     "properties":[
+            {
+             "name":"direction",
+             "type":"string",
+             "value":"right"
+            }],
+     "rotation":0,
+     "type":"\u5c16\u523a",
+     "visible":true,
+     "width":16
+    },
+ "tileset":
+    {
+     "firstgid":1,
+     "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
+    },
+ "type":"template"
 }

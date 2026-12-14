@@ -807,8 +807,8 @@ func return_path() -> void:
 	await drop_valve()
 	check(hero.position.y > 15 * 16, "橘龛落回入口，绕过脉动门")
 	await walk(0, 0, 32, 420)
-	check(game.current == "A3_14" and hero.position.x > 32 * 16, "回到蝶翼圣龛右翼")
-	await walk(39.5)
+	check(game.current == "A3_14" and hero.position.x > 30 * 16, "回到蝶翼圣龛右翼")
+	await walk(31.5)
 	check(game.current == "A4_01" and game.entry == "start", "从圣龛右翼再入门廊")
 
 func reverse_wings() -> void:
