@@ -1,0 +1,15 @@
+{
+  "type": "tileset",
+  "name": "双角圣龛_珠母",
+  "image": "双角圣龛_珠母.png",
+  "imagewidth": 128,
+  "imageheight": 96,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "columns": 8,
+  "tilecount": 48,
+  "spacing": 0,
+  "margin": 0,
+  "tiles": [],
+  "version": "1.10"
+}

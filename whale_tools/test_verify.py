@@ -119,7 +119,7 @@ class Verification(unittest.TestCase):
                 self.assertFalse(result["passed"])
 
     def test_act3_physical_links(self):
-        """蝶室只有首领厅一个入口，回程走共墙，去第四幕走指定落点。"""
+        """双角圣龛左右两侧都能往返，去第四幕走指定落点，但门洞仍需完整对齐。"""
         from collections import Counter
         from validate_tiled_world import check_open_seam
         from whale_tools.tiles import WALL
@@ -127,7 +127,7 @@ class Verification(unittest.TestCase):
         maps = scope.entries(scope.world().data)
         rooms = {rid: Room(rid) for rid in maps}
         links = {("A3_13", "A3_14"): 1, ("A3_14", "A3_13"): 1,
-                 ("A3_14", "A4_01"): 1}
+                 ("A3_14", "A4_01"): 1, ("A4_01", "A3_14"): 1}
         geometry = {}
         for rid in {rid for pair in links for rid in pair}:
             m, t = maps[rid], rooms[rid].tiles
@@ -136,6 +136,7 @@ class Verification(unittest.TestCase):
                    for i, tile in enumerate(t.grid[WALL]) if not tile}
             geometry[rid] = origin, (m["width"], m["height"]), air
         found = Counter()
+        passages = {}
         for rid, room in rooms.items():
             for door in room.entities():
                 if door["kind"] != "ExitDoor":
@@ -149,11 +150,14 @@ class Verification(unittest.TestCase):
                 if pair == ("A3_14", "A4_01"):
                     self.assertTrue(f["use_authored_spawn"])
                     self.assertEqual(f["target_spawn"], "start")
-                    continue
-                self.assertFalse(f.get("use_authored_spawn", False))
+                else:
+                    self.assertFalse(f.get("use_authored_spawn", False))
                 body = tuple(door["body_px"][k] for k in ("x", "y", "width", "height"))
                 check_open_seam(geometry[rid], geometry[pair[1]], body, f["direction"], str(pair))
+                passages[pair] = (maps[rid]["y"] + body[1], body[3])
         self.assertEqual(found, links)
+        for src, dst in links:
+            self.assertEqual(passages[src, dst], passages[dst, src], (src, dst))
 
         self.assertTrue(intent.audit(rooms["A3_14"])["passed"])
 

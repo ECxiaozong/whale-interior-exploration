@@ -265,11 +265,11 @@ func finish_campaign(retreat: bool) -> void:
 	physics_frame.connect(observe)
 	await fight(true)
 	physics_frame.disconnect(observe)
-	if failures or not check(game.current == "A3_14", "击败水母进入蝶室"):
+	if failures or not check(game.current == "A3_14", "击败水母进入双角圣龛"):
 		return
 	await ticks(45)
 	await walk(0)
-	if not check(game.current == "A3_13", "蝶室返回追猎厅"):
+	if not check(game.current == "A3_13", "双角圣龛返回追猎厅"):
 		return
 	await ticks(2)
 	if not locate_boss() or not check(boss.rite == null and boss.state == Jelly.State.DEFEATED, "战胜后重进不再召唤"):
