@@ -2,10 +2,6 @@
 extends "res://scripts/test_act3_mid_puzzles.gd"
 ## A3_07 双臂肋骨秤。入口、两种装箱次序、轻落重试和东侧鲸烛均靠实际输入。
 
-var beam: Seesaw
-var west: CharacterBody2D
-var east: CharacterBody2D
-var doors: Array
 var east_only := false
 var sweep_error := false
 var drift_error := false
@@ -21,11 +17,7 @@ func new_trial(spawn := "from_A3_06") -> bool:
 		return false
 	hero.puffer_unlocked = true
 	await ticks(20)
-	beam = game.room.by_kind.Act3Seesaw[0]
-	west = game.room.by_kind.Crate[0]
-	east = game.room.by_kind.Crate[1]
-	doors = game.room.by_kind.Act3SlowGate
-	return check(beam.curbs.size() == 4 and doors.size() == 2, "四挡边及双闸")
+	return bind_balance()
 
 func check_sweep() -> void:
 	var grid = game.room.grid
@@ -78,49 +70,6 @@ func inspect_motion() -> void:
 			check(absf(vy - before.y - hero.cfg.movement.gravity*hero.tile/60.0) < 0.01, "风口内仅受竖向重力")
 			check(absf(crate.position.x - before.x - beam.airborne_crates[crate]/60.0) < 0.01, "横风不改弹道")
 
-func load_west(skip: bool) -> void:
-	await walk(2.45,0,10,60)
-	if hero.position.y > 15*16:
-		jump_input()
-		await ticks(50)
-	jump_input()
-	await ticks(26)
-	await walk(5.2,0,12,100)
-	await walk(8,int(skip),40,120)
-	await walk(12.3,int(not skip),40,100)
-	await walk(22.5,0,25,150)
-	jump_input()
-	await ticks(150)
-	# ANTI_CHEESE: 上升风无法把未发射的箱子托上压板，单板绝不抬闸。
-	check(doors[0]._weighted_pan_count() == int(not skip) and doors[0].progress == 0.0 and doors[1].progress == 0.0, "只有低盘或空盘，双闸均保持关闭")
-	if not skip:
-		print("WEST drop=",beam.last_drop," rise=",beam.last_launch_height," box=",west.position/16, " gates=",doors[0].progress,",",doors[1].progress)
-		check(beam.last_launch_height == beam.low_rise and west.position.y < 11*16, "普通跳轻砸左箱入低盘")
-
-func load_east() -> void:
-	await walk(27.85,0,12,110)
-	jump_input()
-	await ticks(13)
-	fire_input(Vector2.DOWN)
-	await walk(27.7,0,65,40)
-	if hero.position.y > 13.5*16:
-		jump_input()
-		await ticks(52)
-	await walk(23.6,0,40,120)
-	await walk(19.5,1,40,100)
-	await walk(8.8,0,10,155)
-
-func launch_east() -> void:
-	jump_input()
-	await ticks(10)
-	await tap(&"wr_inflate")
-	if not await wait_for(func(): return hero.position.y < 5.5*16, "借上升风取得高度", 180):
-		return
-	await tap(&"wr_inflate")
-	await ticks(150)
-	print("EAST drop=",beam.last_drop," rise=",beam.last_launch_height," box=",east.position/16, " gates=",doors[0].progress,",",doors[1].progress)
-	check(beam.last_launch_height == beam.high_rise and east.position.y < 5*16, "重落入高盘")
-
 func right_only() -> void:
 	if not await new_trial():
 		return
@@ -146,14 +95,7 @@ func retry_and_leave() -> void:
 	await load_east()
 	await launch_east()
 	check(doors[0].progress == 1.0 and doors[1].progress == 1.0 and not drift_error, "双闸同帧同步开启")
-	await walk(22.5,0,25,200)
-	await walk(27.85,0,12,110)
-	await walk(29.7,1,25,60)
-	fire_input(Vector2.UP)
-	await ticks(32)
-	check(game.room.by_kind.PurpleCandle[0].get_meta("lit",false), "可点亮双门间鲸烛")
-	await walk(32.15,0,16,90)
-	check(game.current == "A2_28", "东门实走")
+	await leave_balance()
 
 func run() -> void:
 	if await new_trial():

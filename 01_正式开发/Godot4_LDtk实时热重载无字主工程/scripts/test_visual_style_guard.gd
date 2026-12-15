@@ -49,12 +49,59 @@ func check_crates_and_levers() -> void:
 func check_lung_lighting() -> void:
 	const Presets := preload("res://scripts/cavern_neon_rim.gd")
 	const Art := preload("res://scripts/mechanism_art.gd")
-	for rid in ["A3_12", "A3_07", "A3_11", "A3_13"]:
+	# 先检查正式房。树层关闭时必须保留原生机关、地形及风口反光。
+	for rid in ["A3_01", "A3_02", "A3_06", "A3_07", "A3_08", "A3_10", "A3_11", "A3_12"]:
 		game.enter(rid)
+		await ticks(3)
+		var room = game.room
+		var lights = room.atmosphere
+		check(not room.grid.has_node("LungForest") and room.grid.terrain.visible, rid + " 隐藏肺林后须显示原地形")
+		check(not lights._prop_lights.any(func(item): return item.get("sac", false)), rid + " 隐藏枝叶不能留下肺泡光斑")
+		check(lights._light_count <= lights.MAX_LIGHTS, rid + " 点光超出预算")
+		check(lights._ambient.color.is_equal_approx(Presets.PRESETS.act_3.ambient), rid + " 肺腔环境光")
+		var fans: Array = room.by_kind.get("Act3LungFan", []).filter(func(fan): return not fan.visual_only)
+		var glints: Array = lights._prop_lights.filter(func(item): return item.get("fan", false))
+		var available: int = lights.MAX_LIGHTS - (lights._light_count - glints.size())
+		check(glints.size() == mini(fans.size(), available), rid + " 应按剩余灯位给风口补光")
+		for i in glints.size():
+			check(i < fans.size() and glints[i].node == fans[i] and glints[i].light.enabled == fans[i].enabled,
+				rid + " 风口反光应随机关开关")
+		if rid == "A3_12":
+			var vents := fans.filter(func(fan): return not fan.petals.is_empty())
+			if vents.size() == 1:
+				var vent = vents[0]
+				var foot: Vector2 = vent.position + Vector2.DOWN * vent.extent.y * 0.5 + vent.petal_offset
+				check(vent.petals.size() == 6 and vent.enabled and vent.flow.y < 0, "关闭树层仍保留海葵风井")
+				check(room.grid.solids.any(func(r: Rect2): return absf(r.position.y-foot.y) < 0.01 and r.position.x <= foot.x-16 and r.end.x >= foot.x+16), "海葵底缘应与实体承托面贴合")
+			else:
+				check(false, "无树风廊中只保留一处独立海葵")
+		if rid == "A3_07":
+			for arm in room.by_kind.Act3Seesaw:
+				check(not arm.has_bark and arm.branch_art.is_empty() and arm.curbs.size() == 4, "原生秤梁须保留四处挡边")
+			for plate in room.by_kind.Plate:
+				check(not plate.has_meta("leaf_states") and plate.get_node("Art").texture.get_width() == plate.get_meta("size").x,
+					"原生压板按碰撞宽度绘制")
+			for gate in room.by_kind.Act3SlowGate:
+				check(gate.valve == null and gate.visible, "未挂载树皮时显示原生肋闸")
+		if rid == "A3_11":
+			check(lights._prop_lights.any(func(item): return item.get("pool_jelly",false)), "水母游动时应有局部反光")
+	# 仅在内存副本中打开可选图层，保持美术兼容性回归。总厅使用正式的双核脉络配置。
+	for rid in ["A3_12", "A3_07", "A3_11", "A3_13"]:
+		var original: Dictionary = game.rooms[rid]
+		if rid != "A3_13":
+			var preview := original.duplicate(true)
+			for layer in preview.scenery.layers:
+				if layer.get("class") == "Scenery":
+					layer.visible = true
+			game.rooms[rid] = preview
+		game.enter(rid)
+		game.rooms[rid] = original
 		await ticks(3)
 		var forest = game.room.grid.get_node_or_null("LungForest")
 		var lights = game.room.atmosphere
 		check(forest != null and forest.material == null, rid + " 树皮应接受场景点光")
+		if forest == null:
+			continue
 		if rid == "A3_07":
 			check(forest.living and forest.has_node("Breath") and forest.sacs.size()==4,"四簇肺泡和独立枝叶")
 			for arm in game.room.by_kind.Act3Seesaw:

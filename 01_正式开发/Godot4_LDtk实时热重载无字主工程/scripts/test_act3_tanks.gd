@@ -6,14 +6,25 @@ var b: WindJelly
 var exit_door: StaticBody2D
 var start_tick: int
 
+# 全套含独立新局的双向解法，使用与中段实走相同的 1/60 秒固定物理步长。
+# 创建角色和重进倒影房时恢复原始时钟，以便校验角色标定频率。
+func tank_clock(scale: int) -> void:
+	Engine.physics_ticks_per_second = 60 * scale
+	Engine.time_scale = float(scale)
+
 func opened() -> bool:
 	return exit_door.collision_layer == 0
 
 func touched(id: String) -> bool:
-	return game.room.channels.get("a316_"+id+"_touch",false)
+	return game.room.channels.get("a315_"+id+"_touch",false)
+
+func check_lamps(mask: int) -> void:
+	await ticks(5)
+	var lamps = exit_door.get_meta("twin_lamps", null)
+	check(is_instance_valid(lamps) and lamps.mask == mask, "双灯状态 %d" % mask)
 
 func approach(id: String) -> void:
-	await walk(14.5 if id=="a" else 24.5,0,5)
+	await walk(20.5 if id=="a" else 27.5,0,5)
 	check(hero.interaction_target()!=null,"lever "+id)
 
 func flip(id: String) -> void:
@@ -21,17 +32,19 @@ func flip(id: String) -> void:
 	await interact()
 
 func setup_case() -> bool:
+	tank_clock(1)
 	if game:
 		game.free()
 		await process_frame
-	if not await start_act3("A3_16","from_A3_13",Rect2i(0,2304,512,288)):
+	if not await start_act3("A3_15","from_A3_02",Rect2i(512,864,512,288)):
 		return false
+	tank_clock(4)
 	start_tick = Engine.get_physics_frames()
 	a = game.room.by_kind.Act3WindJelly[0]
 	b = game.room.by_kind.Act3WindJelly[1]
 	exit_door = game.room.by_kind.Gate[0]
-	await walk(5.4,0,64,380)
-	return check(hero.position.y>15*16 and hero.position.x<8*16,"T13 upper corridor and left descent")
+	await ticks(35)
+	return check(hero.is_on_floor() and hero.position.x < 3*16 and not hero.puffer_unlocked, "仅虾炮，从倒影房西口落地")
 
 func single(id: String) -> void:
 	if not await setup_case():
@@ -39,34 +52,52 @@ func single(id: String) -> void:
 	var first := a.position
 	var second := b.position
 	await ticks(100)
-	# ANTI_CHEESE: swimming, firing and walking past both levers cannot unlock the exit.
+	# ANTI_CHEESE: 踩井口、下穿、开虾炮或经过拉杆都不能提前开门。
 	check(not opened() and not touched("a") and not touched("b"),"T01 closed")
 	check(absf(a.position.x-first.x)>2 and absf(b.position.y-second.y)>2 and a.position.y==first.y and b.position.x==second.x,"T01 original axes")
+	await walk(11.0)
+	await drop_through_gallery()
+	if not check(game.current == "A3_15" and hero.is_on_floor() and absf(hero.position.y/16 - 15.0) < .05, "T01 双缸未解锁，闸门挡住落井"):
+		return
+	var shots: int = hero.mimic_shot_seq
+	await shoot(Vector2.DOWN)
+	if not check(hero.mimic_shot_seq > shots and game.current == "A3_15" and not opened(), "T01 直击井盖不能绕过双触点"):
+		return
 	await walk(28.6,0,3)
 	fire_input(Vector2.UP)
 	await ticks(12)
-	check(not opened() and hero.position.x<29*16,"T01 gate physically blocks the passage")
+	await check_lamps(0)
+	check(not opened() and not touched("a") and not touched("b"), "T01 远射与经过双杆均不触发")
 	await flip(id)
 	if not await wait_for(func(): return touched(id),"T02/03 physical contact "+id,1050):
 		print(a.position,b.position,game.room.channels)
 		return
+	await check_lamps(1 if id=="a" else 2)
 	var edge_a := a.position
 	var edge_b := b.position
-	await ticks(117)
+	var stroke := 0.0
+	for i in 180:
+		await physics_frame
+		stroke = maxf(stroke, absf(a.position.x-edge_a.x) if id=="a" else absf(b.position.y-edge_b.y))
+	print("T11 ", id, " pos ", a.position/16, b.position/16, " distance ", stroke)
 	check(not opened() and touched("a")!=touched("b"),"T12 only one channel")
 	if id=="a":
-		check(a.position.y<5.5*16 and absf(a.position.x-edge_a.x)>8 and b.position.x==second.x,"T11 horizontal patrol at ceiling")
+		check(a.position.y<5.5*16 and stroke>8 and b.position.x==second.x,"T11 horizontal patrol at ceiling")
 	else:
-		check(b.position.x>26.5*16 and absf(b.position.y-edge_b.y)>8 and a.position.y==first.y,"T11 vertical patrol at right wall")
+		check(b.position.x>29.5*16 and stroke>8 and a.position.y==first.y,"T11 vertical patrol at right wall")
 	await interact()
 	await ticks(70)
 	check(touched(id) and not opened(),"T09 individual latch")
+	await check_lamps(1 if id=="a" else 2)
+	await walk(11.0)
+	await drop_through_gallery()
+	check(game.current == "A3_15" and hero.is_on_floor(), "仅一灯仍不能通过")
 
 func interrupt_jet(id: String) -> void:
 	if not await setup_case():
 		return
 	await approach(id)
-	var blade := gate("a316_"+id)
+	var blade := gate("a315_"+id)
 	var original := blade.position
 	for i in 6:
 		await interact()
@@ -74,6 +105,11 @@ func interrupt_jet(id: String) -> void:
 		await ticks(24)
 		var target := original if i%2 else original+blade.travel*(-1 if id=="a" else 1)
 		check(blade.position==target,"T08 exact endpoint and input lock "+id)
+	# 六次拨杆可能已把水母推到缸壁。重新从同一个入口独立测试中途截风。
+	if not await setup_case():
+		return
+	await approach(id)
+	blade = gate("a315_"+id)
 	var jelly := a if id=="a" else b
 	var start := jelly.position
 	var axis := Vector2.UP if id=="a" else Vector2.RIGHT
@@ -98,24 +134,34 @@ func solve_pair(first: String, quick: bool) -> void:
 	if not await wait_for(opened,"T04/05/06 joint unlock",1200):
 		return
 	check(touched("a") and touched("b"),"both contacts physically acquired")
+	await check_lamps(3)
+	check(game.saved_unlocked_channels.has("A3_15:a315_exit"), "双灯全亮即时永久记录")
 	if not quick:
 		await interact()
-		await ticks(50)
+		await ticks(35)
 		check(opened(),"T10 latch after closing shutter")
-	await walk(28.4,0,4)
-	await walk(32.1,1,35)
+	await walk(11.0,0,50)
 	print("T13 ",first," quick=",quick," seconds=",(Engine.get_physics_frames()-start_tick)/60.0)
-	check(game.current=="A3_13" and game.entry=="from_A3_16","return through actual exit")
-	if game.current=="A3_13":
-		game.enter("A3_16","from_A3_13")
-		await ticks(12)
-		check(touched("a") and touched("b") and game.room.by_kind.Gate[0].collision_layer==0,"T14 solved gate restored")
+	if not check(game.current == "A3_11" and game.entry == "from_A3_15", "从井口实际落到潮核房"):
+		return
+	# 回读夹具仅检验状态复原。完整往返通过 test_act3_mid_puzzles 的 --tide-only 实走。
+	if quick:
+		game.room_puzzles.erase("A3_15")
+	game.enter("A3_15","from_A3_11")
+	await ticks(12)
+	exit_door = game.room.by_kind.Gate[0]
+	check(touched("a") and touched("b") and opened(), "T14 回程重进恢复两个触点及门")
+	await check_lamps(3)
+	tank_clock(1)
+	await walk(8.5, 1)
+	await walk(-0.1)
+	check(game.current == "A3_02" and game.entry == "from_A3_15", "越过已开落井回到倒影房")
 
 func reset_during_travel() -> void:
 	if not await setup_case():
 		return
 	await approach("a")
-	var blade := gate("a316_a")
+	var blade := gate("a315_a")
 	var before := blade.position
 	await interact()
 	await ticks(6)
@@ -124,26 +170,12 @@ func reset_during_travel() -> void:
 	hero._hurt(hero.half_hearts, "crush", false)
 	await ticks(20)
 	check(game.current == checkpoint and hero.half_hearts == hero.health_limit, "T14 death return")
-	game.enter("A3_16", "from_A3_13")
+	game.enter("A3_15", "from_A3_02")
 	await ticks(35)
-	var restored := gate("a316_a")
+	var restored := gate("a315_a")
 	check(restored.position == before and restored.can_depart() and not touched("a"), "T14 restart baffle")
 
-func enter_tanks() -> void:
-	if not await start_act3("A3_13","from_A3_12",Rect2i(512,2304,512,288)):
-		return
-	if not locate_boss() or not await approach_plinth():
-		return
-	await go(260,224,true)
-	await go(193,224)
-	await go(116,-80+500*Jelly.S,true,true)
-	await go(158,-80+365*Jelly.S,true,true)
-	await go(111,-58+230*Jelly.S,true,true)
-	await walk(-0.5,0,40)
-	check(game.current=="A3_16" and game.entry=="from_A3_13" and hero.is_on_floor(),"T13 actual upper entrance")
-
 func run() -> void:
-	await enter_tanks()
 	for id in ["a","b"]:
 		await interrupt_jet(id)
 		await single(id)
@@ -151,11 +183,5 @@ func run() -> void:
 	await solve_pair("a",false)
 	await solve_pair("b",false)
 	await solve_pair("a",true)
-	# 重新进入时只保留解锁记录，排除同一进程的临时机关快照。
-	if game.current == "A3_16":
-		game.enter("A3_13", "from_A3_16")
-		game.room_puzzles.erase("A3_16")
-		game.enter("A3_16", "from_A3_13")
-		await ticks(12)
-		check(touched("a") and touched("b") and game.room.by_kind.Gate[0].collision_layer == 0, "T14 gate record restores sensors")
+	tank_clock(1)
 	await finish_act3("ACT3_TANKS")

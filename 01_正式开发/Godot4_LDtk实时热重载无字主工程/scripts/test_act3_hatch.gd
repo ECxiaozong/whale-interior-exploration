@@ -33,7 +33,20 @@ func attempt(solved: bool):
 		await drop_through_gallery()
 		print("DROP ",i," ",game.current," ",game.entry," at ",hero.position/16)
 	if solved:
-		check(game.current=="A3_13" and game.entry=="from_A3_12", "风核已取，可入水母厅")
+		if not check(game.current == "A3_13" and game.entry == "from_A3_12", "风核已取，可入水母厅"):
+			return
+		# 从右台跃上风口下的高台，走至台沿再向上反冲。落回风廊后松手。
+		await ticks(35)
+		var health: int = hero.half_hearts
+		await walk(26.8, 2, 60)
+		if not check(hero.is_on_floor() and hero.position.y < 5 * 16, "登上右侧高台"):
+			return
+		await walk(27.8, 0, 0)
+		await walk(29.5, 2)
+		await ticks(90)
+		check(game.current == "A3_12" and game.entry == "from_A3_13" and hero.is_on_floor()
+			and hero.half_hearts == health and game.saved_unlocked_channels.has(FLAG),
+			"从水母厅返回风廊，保留风核且不会落回水母厅")
 	else:
 		# ANTI_CHEESE: 连按下穿不能越过风核闸。
 		check(game.current=="A3_12" and hero.position.y/16.0<=17.01 and not game.saved_unlocked_channels.has(FLAG), "风核未取仍封门")

@@ -1,7 +1,7 @@
 {
   "room": "A3_01",
   "theme": "肺门前厅",
-  "purpose": "把第二幕回程与西廊入口连到同一个存档点。",
+  "purpose": "从 A2_05 进入肺门前厅，跨过台阶向左下井，沿原路可返回第二幕。",
   "required_abilities": [
     "shrimp"
   ],

@@ -2,21 +2,24 @@
   "room": "A3_05",
   "theme": "风之祭坛",
   "purpose": "沿离散七乘七阵列调整五股气流覆盖九座风车",
+  "required_abilities": [],
   "design_constraints": [
     "保留用户保存的地图地形与世界坐标",
     "旋转平台为独立场景，E进入退出，A/D每次旋转45度",
     "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
   ],
-  "required_abilities": [],
   "expected_route": [
-    "down → A3_08 (from_A3_05)"
+    "down → A3_08 (from_A3_05)",
+    "up → A3_04 (from_A3_05)"
   ],
   "forbidden_routes": [
     "改变谜题答案",
     "跳过核心机关直达出口"
   ],
+  "checks": [],
   "playtests": [
-    "test_lung_abc.gd"
+    "test_lung_abc.gd",
+    "test_act3_macro_loops.gd"
   ],
-  "revision": "541f54fc9a20ae804adc68a151895f6ac40746ed537f3e7ba066fbd6c8dce1f0"
+  "revision": "58906d7922ada21453c23f072b37f65fe292571a5cede1c2dabe4619559ef5e1"
 }

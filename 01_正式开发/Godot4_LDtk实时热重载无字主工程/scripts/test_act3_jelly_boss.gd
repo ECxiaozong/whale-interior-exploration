@@ -14,8 +14,7 @@ var observed_hits: Array[int] = []
 
 func run() -> void:
 	if await start_act3("A3_13", "from_A3_12", Rect2i(512,2304,512,288)):
-		game.checkpoint_room = game.current
-		game.checkpoint_spawn = hero.room_spawn
+		check(game.checkpoint_room != game.current and game.room.settings.get("entry_checkpoint", false), "不借用本房祭坛，按实际入口重试")
 		await test_ritual()
 	await finish_act3("ACT3_JELLY_BOSS")
 

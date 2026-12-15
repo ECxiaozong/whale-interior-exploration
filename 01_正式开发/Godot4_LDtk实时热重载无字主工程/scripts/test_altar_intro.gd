@@ -2,6 +2,17 @@
 extends "res://scripts/test_lung_abc.gd"
 ## A3_04 左下进 A3_17，双轮右门步行返回。复用九轮阵的真实按键序列。
 
+func check_dials(first: bool, second: bool) -> void:
+	var abc = game.room.abc_controller
+	if not check(abc.gate_wheels.size() == 2, "双轮闸保留两枚实体风轮图案"):
+		return
+	for i in 2:
+		var on: bool = first if i == 0 else second
+		var angle: float = abc.fan_angle[i+1] if on else 0.0
+		var dial: Sprite2D = abc.gate_wheels[i]
+		check(dial.is_visible_in_tree() and dial.texture == abc.Wheel.wheel(9, angle, on)
+			and (dial.self_modulate == Color.WHITE) == on, "门楣风轮逐个跟随实际风路")
+
 func enter_intro() -> bool:
 	if game:
 		game.free()
@@ -12,12 +23,14 @@ func enter_intro() -> bool:
 	if not check(game.current == "A3_17" and game.entry == "from_A3_04", "祭坛左下入口"):
 		return false
 	var abc = game.room.abc_controller
+	check_dials(true, false)
 	return check(hero.position.x < 6*16 and hero.is_on_floor() and abc.coverage.keys() == [1]
 		and abc.fan_speed[1] > 0.0 and abc.fan_speed[2] == 0.0 and not abc.solved, "左端进场，只有蓝轮转动")
 
 func return_to_altar() -> void:
 	var abc = game.room.abc_controller
 	await ticks(36)
+	check_dials(true, true)
 	if not check(abc.coverage.size() == 2 and abc.solved and game.room.by_kind.Gate[0].collision_layer == 0, "双轮同转开门"):
 		return
 	await walk(32.1, 0, 10)
@@ -30,6 +43,7 @@ func one_turn() -> void:
 	var abc = game.room.abc_controller
 	await turn_at(23.5, -1)
 	check(abc.rotors.D.direction == 0 and abc.rotors.B.direction == 5 and abc.coverage.has(2), "只调黄杆一档直吹第二轮")
+	check_dials(true, true)
 	check(not abc.solved and abc.held < 0.5, "沿用半秒同时覆盖")
 	await return_to_altar()
 	print("ONE_TURN_SECONDS ", (Engine.get_physics_frames() - start) / 60.0)
@@ -80,6 +94,7 @@ func wrong_turns() -> void:
 	await sweep_directions(9.5, "D", 1, 0)
 	await turn_at(9.5, 1)
 	check(abc.rotors.D.direction == 1 and abc.rotors.B.direction == 6 and abc.coverage.is_empty(), "蓝杆独立")
+	check_dials(false, false)
 	await sweep_directions(23.5, "B", 2, 5)
 	await turn_at(23.5, 1)
 	await ticks(40)
@@ -88,6 +103,7 @@ func wrong_turns() -> void:
 	await ticks(45)
 	# ANTI_CHEESE: 黄轮独转不能借蓝轮中继开门。
 	check(abc.coverage.keys() == [2] and not abc.solved and gate.collision_layer != 0, "仅黄轮不开")
+	check_dials(false, true)
 	await turn_at(9.5, -1)
 	await return_to_altar()
 

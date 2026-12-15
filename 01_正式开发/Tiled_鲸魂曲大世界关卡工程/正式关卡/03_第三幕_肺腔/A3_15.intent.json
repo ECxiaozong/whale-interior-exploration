@@ -1,19 +1,45 @@
 {
   "room": "A3_15",
-  "theme": "折返过路廊",
-  "purpose": "连接上层倒影长廊与迁移后的A3_11",
+  "theme": "双缸回风廊",
+  "purpose": "从倒影房向东越过闭合的井盖，调整两缸风路，让水母分别触及感应点。双灯齐亮后下井进入潮汐水槽。",
   "required_abilities": [],
   "design_constraints": [
     "32×18整砖房，从实心墙体挖出通路",
-    "左侧接A3_02，右下落口对齐A3_11顶口"
+    "西口接 A3_02，下行井口对齐 A3_11 顶口，往返均无需河豚。",
+    "两缸和泳速按原教学尺寸的四分之三缩放，拉杆各自控制一块挡板，互不干扰。",
+    "每缸首次触达点亮对应灯，两个触点都激活后永久开启井口。重进可以直接下井或跳过井口回倒影房。"
   ],
   "expected_route": [
-    "从左侧进入",
-    "沿短廊右行",
-    "从右下落口进入A3_11"
+    "从西口沿下廊走到右侧，任意顺序拨两杆，待两灯全亮后折返。",
+    "down → A3_11 (from_A3_15)",
+    "left → A3_02 (from_A3_15)"
   ],
   "forbidden_routes": [
-    "从实心外墙穿越"
+    "从实心外墙穿越",
+    "未解锁时向下跳或射击越过井盖",
+    "仅一缸触发即下井，或一只水母点亮两盏灯"
   ],
-  "checks": []
+  "checks": [],
+  "playtests": [
+    "test_act3_mid_puzzles.gd",
+    "test_act3_tanks.gd"
+  ],
+  "crossings": [
+    {
+      "door": 4,
+      "script": "test_act3_mid_puzzles.gd",
+      "orders": []
+    },
+    {
+      "door": 4,
+      "script": "test_act3_tanks.gd",
+      "orders": []
+    },
+    {
+      "door": 3,
+      "script": "test_act3_tanks.gd",
+      "orders": []
+    }
+  ],
+  "revision": "5125d8b4c161b245f8267625dd673b44c24ee28799774c6af5ff177d6f3d227c"
 }
