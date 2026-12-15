@@ -6,6 +6,17 @@ uniform vec4 fog_color : source_color = vec4(0.16, 0.42, 0.52, 1.0);
 uniform float strength : hint_range(0.0, 0.35) = 0.12;
 uniform float speed : hint_range(0.0, 2.0) = 1.0;
 
+uniform bool use_cavity = false;
+uniform sampler2D cavity : filter_linear, repeat_disable;
+uniform vec2 grid_offset;
+uniform vec4 sun : source_color;
+uniform vec4 reflected : source_color;
+varying vec2 room_px;
+
+void vertex() {
+	room_px = VERTEX;
+}
+
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
 	p += dot(p, p + 45.32);
@@ -32,5 +43,22 @@ void fragment() {
 	// 偏重中下层与水线附近，保留上部通透感
 	float height_mask = mix(0.45, 1.0, smoothstep(0.10, 0.88, uv.y));
 	float a = cloud * height_mask * strength;
-	COLOR = vec4(fog_color.rgb, a);
+	vec3 haze = fog_color.rgb * a;
+	if (use_cavity) {
+		vec2 p = floor(room_px - grid_offset) + 0.5;
+		vec3 field = texture(cavity, p / (vec2(textureSize(cavity, 0)) * 16.0)).rgb;
+		// 斜向水光锁在世界坐标，两层错速细束随水缓慢摆动。
+		float u = p.x + p.y * 0.27 + 3.0 * sin(t * 0.34 + p.y * 0.012);
+		float focus = 0.5 + 0.5 * cos((u - 154.0) * 0.0231);
+		float bands = vnoise(vec2(u * 0.055 + t * 0.14, t * 0.098));
+		float silk = vnoise(vec2(u * 0.19 - t * 0.12, t * 0.065));
+		float rays = focus * focus * focus * (0.045 + 0.24 * bands * bands + 0.06 * silk);
+		float light = field.r * (rays + 0.018 * cloud);
+		float floor_glow = field.g * field.b * (0.016 + 0.054 * cloud);
+		haze *= 0.64;
+		a *= 0.64;
+		haze += sun.rgb * light + reflected.rgb * floor_glow;
+		a += light + floor_glow;
+	}
+	COLOR = vec4(haze / max(a, 0.0001), a);
 }

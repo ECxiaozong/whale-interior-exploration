@@ -37,6 +37,12 @@ const ACT_SHAFT := {
 	6: Color("#ffd085"),
 }
 
+# 从地面反射回来的色温与顶光分开，保持各幕物质感。
+const BOUNCE := {
+	1: Color("#479cfc"), 2: Color("#efb354"), 3: Color("#54edc6"),
+	4: Color("#ff9057"), 5: Color("#ac77ff"), 6: Color("#f88776"),
+}
+
 const ACT_HERO_LIGHT := {
 	1: Color("#c2f5ff"),
 	2: Color("#d6ffba"),
@@ -142,6 +148,10 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	add_child(_motes)
 
 	_pockets = room.by_kind.get("DarkPocket", [])
+	var use_cavity := not dark_room and not _temple and _pockets.is_empty()
+	if use_cavity:
+		# 拉杆、水体等已经自带点光。普通洞腔先扣除它们，主角与瞬时闪光预留两席。
+		_light_count = mini(MAX_LIGHTS - 2, room.find_children("*", "PointLight2D", true, false).size())
 	if dark_room:
 		# 暗室保留 ldtk_room 既有的极暗 dark_canvas 与 0.55s 虾光闪亮逻辑，同时压暗背景并激活随身微光与移动点光源。
 		if "backdrop" in room and is_instance_valid(room.backdrop):
@@ -275,6 +285,14 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	if dark_room:
 		return
 
+	if use_cavity:
+		for jelly in by_kind.get("Act3WindJelly", []):
+			var shimmer := _spawn_light(jelly.position, Color("#64c9ff"), 0.7, 1.83)
+			if shimmer == null:
+				break
+			_prop_lights.append({"node": jelly, "light": shimmer, "pool_jelly": true})
+		_bake_cavity_light(room.grid, get_node("AtmosphericMist").material, shaft_color)
+
 	# 肺泡排在玩法灯之后，使用剩余灯位，暗室与暗袋不额外补光。
 	var forest = room.grid.get_node_or_null("LungForest") if is_instance_valid(room.grid) else null
 	if forest != null and _pockets.is_empty():
@@ -287,11 +305,6 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 			light.name = "LungSacLight"
 			_prop_lights.append({"node": forest, "light": light, "base": 0.78, "phase": pos.x * 0.016, "sac": true, "bulb": forest.get_node_or_null("AirSac%d" % index) if forest.modular else null})
 
-		if forest.theme == "tide":
-			for jelly in by_kind.get("Act3WindJelly", []):
-				var shimmer := _spawn_light(jelly.position, Color("64c9ff"),0.7,1.83)
-				if shimmer == null: break
-				_prop_lights.append({"node":jelly,"light":shimmer,"pool_jelly":true})
 		# 风口照亮紧邻的枝面。方向切换时，反光也要换到出风的一侧。
 		for fan in by_kind.get("Act3LungFan", []):
 			var light := _spawn_light(fan.position, Color("#ffc78b"), 0.0, 1.08)
@@ -308,6 +321,44 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	for i in mini(2, shaft_spans.size()):
 		var span: Dictionary = shaft_spans[i]
 		_spawn_shaft(Vector2(span.x, span.top), float(span.h), shaft_color, 0.19 if _act in [1, 3, 6] else 0.14, float(i) * 1.9)
+
+# 房间加载时逐列扫描一次。每个实心隔层都重新起算天光深度和地面反射。
+# 一格一个采样点，雾和受光的砖面共用同一组几何结果，热重载时随房间释放。
+func _bake_cavity_light(grid, mat: ShaderMaterial, sun: Color) -> void:
+	var w: int = grid._terrain_w
+	var h: int = grid._terrain_h
+	if w <= 0 or h <= 0 or grid._terrain_raw.size() != w * h:
+		return
+	var field := Image.create(w, h, false, Image.FORMAT_RGB8)
+	var bounce := Image.create(w, h, false, Image.FORMAT_RGB8)
+	for x in w:
+		var top := 0
+		for y in range(h + 1):
+			if y < h and grid._terrain_raw[y * w + x] in [0, 5, 8]:
+				continue
+			var aperture := smoothstep(1.0, 8.0, y - top)
+			for row in range(top, y):
+				var depth := float(row - top)
+				var sky := aperture * exp(-depth * 0.125)
+				var rim := exp(-float(y - row - 1) * 0.64)
+				var focus := pow(0.5 + 0.5 * cos((x + row * 0.27 - 9.0) * TAU / 17.0), 3.0)
+				field.set_pixel(x, row, Color(sky, rim, aperture))
+				var light := sun * (sky * (0.13 + 0.52 * focus))
+				light += BOUNCE[_act] * (rim * (0.10 + 0.26 * focus))
+				bounce.set_pixel(x, row, light)
+			top = y + 1
+	var size := Vector2(w, h) * 16.0
+	var offset: Vector2 = grid.terrain.position
+	mat.set_shader_parameter("cavity", ImageTexture.create_from_image(field))
+	mat.set_shader_parameter("grid_offset", offset)
+	mat.set_shader_parameter("sun", sun)
+	mat.set_shader_parameter("reflected", BOUNCE[_act])
+	mat.set_shader_parameter("use_cavity", true)
+	var fill := _spawn_light(offset + size * 0.5, Color.WHITE, 1.0, 16.0)
+	if fill != null:
+		fill.name = "CavityBounce"
+		fill.texture = ImageTexture.create_from_image(bounce)
+		fill.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 func _setup_hall_light(bounds: Vector2, tint: Color) -> void:
 	_ambient.color = tint * POCKET_AMBIENT_TINT
@@ -414,7 +465,7 @@ func _spawn_shaft(top_center: Vector2, height_px: float, color: Color, alpha: fl
 	sp.centered = false
 	sp.position = Vector2(roundf(top_center.x - 24.0), roundf(top_center.y))
 	sp.scale.y = clampf(height_px / 144.0, 0.25, 1.0)
-	sp.z_index = 2
+	sp.z_index = 2 if _temple or not _pockets.is_empty() else -1
 	sp.self_modulate = Color(color.r, color.g, color.b, alpha)
 	add_child(sp)
 	_shafts.append({"node": sp, "base_alpha": alpha, "phase": phase})
