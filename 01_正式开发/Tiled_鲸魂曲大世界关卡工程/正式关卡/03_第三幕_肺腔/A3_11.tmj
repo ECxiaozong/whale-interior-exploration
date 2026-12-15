@@ -243,19 +243,6 @@
                  "y":32
                 }, 
                 {
-                 "gid":1141,
-                 "height":37,
-                 "id":40,
-                 "name":"\u6f6e\u67ab_\u843d\u67ab\u6ee9_19",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":261,
-                 "x":0,
-                 "y":288
-                }, 
-                {
                  "gid":1142,
                  "height":44,
                  "id":41,
@@ -266,19 +253,6 @@
                  "visible":true,
                  "width":261,
                  "x":251,
-                 "y":288
-                }, 
-                {
-                 "gid":1143,
-                 "height":81,
-                 "id":42,
-                 "name":"\u6f6e\u67ab_\u534a\u622a\u6811\u5fc3_21",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":189,
-                 "x":149,
                  "y":288
                 }, 
                 {
@@ -423,8 +397,7 @@
                  "width":68,
                  "x":69,
                  "y":23
-                },
-            
+                }, 
                 {
                  "gid":1155,
                  "height":29,
@@ -450,7 +423,8 @@
                  "width":31,
                  "x":115,
                  "y":32
-                }, 
+                },
+            
                 {
                  "gid":1157,
                  "height":34,
@@ -558,19 +532,19 @@
          "opacity":1,
          "properties":[
                 {
+                 "name":"airborne",
+                 "type":"bool",
+                 "value":true
+                }, 
+                {
                  "name":"biological_balance",
                  "type":"bool",
                  "value":true
-                },
+                }, 
                 {
                  "name":"lung_forest",
                  "type":"string",
                  "value":"airway"
-                },
-                {
-                  "name": "airborne",
-                  "type": "bool",
-                  "value": true
                 }],
          "type":"objectgroup",
          "visible":true,
@@ -619,10 +593,10 @@
             752, 753, 0, 0, 0, 0, 0, 0, 0, 9, 740, 759, 757, 0, 0, 741, 805, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 751, 820,
             752, 753, 0, 0, 0, 0, 0, 0, 0, 24, 29, 29, 45, 0, 0, 761, 763, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 751, 820,
             752, 753, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 751, 820,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 29, 29, 29, 29, 29, 27, 0, 0, 0, 0, 0, 0, 0, 751, 820,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 6, 29, 29, 29, 29, 27, 0, 0, 0, 0, 0, 0, 0, 751, 820,
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 751, 820,
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 751, 820,
-            29, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1121, 1121, 741, 743, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 751, 820,
+            29, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 88, 88, 741, 743, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 751, 820,
             732, 732, 732, 733, 722, 722, 722, 722, 722, 731, 4, 0, 0, 0, 0, 788, 807, 722, 722, 731, 732, 732, 733, 722, 722, 722, 731, 732, 732, 732, 798, 820,
             752, 752, 818, 817, 732, 733, 808, 742, 810, 751, 820, 752, 753, 809, 808, 742, 810, 809, 808, 751, 819, 752, 753, 742, 810, 809, 751, 819, 752, 752, 818, 820],
          "height":18,
@@ -751,12 +725,12 @@
                          "name":"direction",
                          "type":"string",
                          "value":"left"
-                        },
+                        }, 
                         {
                          "name":"target_room",
                          "type":"string",
                          "value":"A3_03"
-                        },
+                        }, 
                         {
                          "name":"target_spawn",
                          "type":"string",
@@ -780,16 +754,16 @@
                          "name":"channel",
                          "type":"string",
                          "value":"tier_d_plate"
-                        },
-                        {
-                         "name":"lever_mode",
-                         "type":"string",
-                         "value":"toggle"
-                        },
+                        }, 
                         {
                          "name":"dock_control",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"lever_mode",
+                         "type":"string",
+                         "value":"toggle"
                         }],
                  "rotation":0,
                  "type":"ToggleSwitch",
@@ -809,12 +783,12 @@
                          "name":"channel",
                          "type":"string",
                          "value":"tier_fans"
-                        },
+                        }, 
                         {
                          "name":"lever_mode",
                          "type":"string",
                          "value":"toggle"
-                        },
+                        }, 
                         {
                          "name":"switch_mode",
                          "type":"string",
@@ -1000,36 +974,36 @@
                          "name":"channel",
                          "type":"string",
                          "value":"tier_a"
-                        },
+                        }, 
                         {
                          "name":"jelly_sensor",
                          "type":"bool",
                          "value":true
-                        },
+                        }, 
                         {
                          "name":"sense_height",
                          "type":"int",
                          "value":52
-                        },
+                        }, 
                         {
                          "name":"sense_width",
                          "type":"int",
                          "value":24
-                        },
+                        }, 
                         {
                          "name":"shot_only",
                          "type":"bool",
                          "value":true
-                        },
-                        {
-                         "name":"stroke_dir",
-                         "type":"int",
-                         "value":1
-                        },
+                        }, 
                         {
                          "name":"signal_color",
                          "type":"string",
                          "value":"#76f5ac"
+                        }, 
+                        {
+                         "name":"stroke_dir",
+                         "type":"int",
+                         "value":1
                         }],
                  "rotation":0,
                  "type":"ToggleSwitch",
@@ -1049,27 +1023,27 @@
                          "name":"channel",
                          "type":"string",
                          "value":"tier_c"
-                        },
+                        }, 
                         {
                          "name":"jelly_sensor",
                          "type":"bool",
                          "value":true
-                        },
+                        }, 
                         {
                          "name":"sense_height",
                          "type":"int",
                          "value":52
-                        },
+                        }, 
                         {
                          "name":"sense_width",
                          "type":"int",
                          "value":16
-                        },
+                        }, 
                         {
                          "name":"shot_only",
                          "type":"bool",
                          "value":true
-                        },
+                        }, 
                         {
                          "name":"signal_color",
                          "type":"string",
@@ -1093,27 +1067,27 @@
                          "name":"channel",
                          "type":"string",
                          "value":"tier_exit"
-                        },
+                        }, 
                         {
                          "name":"jelly_sensor",
                          "type":"bool",
                          "value":true
-                        },
+                        }, 
                         {
                          "name":"sense_height",
                          "type":"int",
                          "value":32
-                        },
+                        }, 
                         {
                          "name":"sense_width",
                          "type":"int",
                          "value":48
-                        },
+                        }, 
                         {
                          "name":"shot_only",
                          "type":"bool",
                          "value":true
-                        },
+                        }, 
                         {
                          "name":"signal_color",
                          "type":"string",
@@ -1136,32 +1110,32 @@
                          "name":"channel",
                          "type":"string",
                          "value":"tier_a"
-                        },
+                        }, 
                         {
                          "name":"hold_seconds",
                          "type":"float",
                          "value":1.2
-                        },
+                        }, 
                         {
                          "name":"jelly_signal",
                          "type":"bool",
                          "value":true
-                        },
+                        }, 
                         {
                          "name":"move_dx",
                          "type":"int",
                          "value":0
-                        },
+                        }, 
                         {
                          "name":"move_dy",
                          "type":"int",
                          "value":-80
-                        },
+                        }, 
                         {
                          "name":"return_speed",
                          "type":"int",
                          "value":32
-                        },
+                        }, 
                         {
                          "name":"signal_color",
                          "type":"string",
@@ -1184,26 +1158,26 @@
                          "name":"channel",
                          "type":"string",
                          "value":"tier_d_plate"
-                        },
-                        {
-                         "name":"move_axis",
-                         "type":"string",
-                         "value":"horizontal"
-                        },
-                        {
-                         "name":"signal_color",
-                         "type":"string",
-                         "value":"#ff769d"
-                        },
+                        }, 
                         {
                          "name":"fan_off_required",
                          "type":"string",
                          "value":"tier_fans"
-                        },
+                        }, 
+                        {
+                         "name":"move_axis",
+                         "type":"string",
+                         "value":"horizontal"
+                        }, 
                         {
                          "name":"move_duration",
                          "type":"float",
                          "value":0.5
+                        }, 
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#ff769d"
                         }],
                  "rotation":0,
                  "type":"Act3SlowGate",
@@ -1222,32 +1196,32 @@
                          "name":"channel",
                          "type":"string",
                          "value":"perm_lung_core_b"
-                        },
+                        }, 
                         {
                          "name":"jelly_signal",
                          "type":"bool",
                          "value":true
-                        },
+                        }, 
                         {
                          "name":"latch",
                          "type":"bool",
                          "value":true
-                        },
+                        }, 
                         {
                          "name":"move_dx",
                          "type":"int",
                          "value":0
-                        },
+                        }, 
                         {
                          "name":"move_dy",
                          "type":"int",
                          "value":-48
-                        },
+                        }, 
                         {
                          "name":"required_channels",
                          "type":"string",
                          "value":"tier_exit"
-                        },
+                        }, 
                         {
                          "name":"signal_color",
                          "type":"string",
@@ -1289,12 +1263,12 @@
                          "name":"channel",
                          "type":"string",
                          "value":"tier_fans"
-                        },
+                        }, 
                         {
                          "name":"lever_mode",
                          "type":"string",
                          "value":"toggle"
-                        },
+                        }, 
                         {
                          "name":"switch_mode",
                          "type":"string",
@@ -1341,32 +1315,32 @@
                          "name":"channel",
                          "type":"string",
                          "value":"tier_c"
-                        },
+                        }, 
                         {
                          "name":"hold_seconds",
                          "type":"float",
                          "value":1.2
-                        },
+                        }, 
                         {
                          "name":"jelly_signal",
                          "type":"bool",
                          "value":true
-                        },
+                        }, 
                         {
                          "name":"move_dx",
                          "type":"int",
                          "value":0
-                        },
+                        }, 
                         {
                          "name":"move_dy",
                          "type":"int",
                          "value":-80
-                        },
+                        }, 
                         {
                          "name":"return_speed",
                          "type":"int",
                          "value":32
-                        },
+                        }, 
                         {
                          "name":"signal_color",
                          "type":"string",
@@ -1384,14 +1358,13 @@
                  "id":66,
                  "name":"\u6c34\u69fd\u89c2\u5bdf\u7a97",
                  "opacity":1,
-                 "properties":[],
                  "rotation":0,
                  "type":"GlassWall",
                  "visible":true,
                  "width":32,
                  "x":240,
                  "y":176
-                },
+                }, 
                 {
                  "height":16,
                  "id":68,

@@ -82,7 +82,7 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":448,
+                 "width":382.5,
                  "x":64,
                  "y":245
                 }, 
@@ -1026,7 +1026,7 @@
                 }, 
                 {
                  "gid":1208,
-                 "height":130,
+                 "height":230.5,
                  "id":100,
                  "name":"upper_peel_78",
                  "opacity":1,
@@ -1035,7 +1035,7 @@
                  "visible":true,
                  "width":31,
                  "x":415,
-                 "y":138
+                 "y":238.5
                 }, 
                 {
                  "gid":1209,
@@ -2074,8 +2074,8 @@
                  "type":"Act3LungFan",
                  "visible":true,
                  "width":48,
-                 "x":449,
-                 "y":11.1665
+                 "x":496.75,
+                 "y":-2.0835
                 }, 
                 {
                  "id":126,
