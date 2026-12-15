@@ -1,0 +1,32 @@
+{
+  "type": "template",
+  "object": {
+    "name": "巡航触点",
+    "type": "ToggleSwitch",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "tank_a_touch"
+      },
+      {
+        "name": "jelly_sensor",
+        "type": "bool",
+        "value": true
+      },
+      {
+        "name": "patrol_id",
+        "type": "string",
+        "value": "tank_a"
+      },
+      {
+        "name": "signal_color",
+        "type": "string",
+        "value": "#ffad62"
+      }
+    ],
+    "class": "ToggleSwitch"
+  }
+}

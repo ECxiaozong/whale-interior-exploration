@@ -5,13 +5,14 @@ const Keycaps := preload("res://scripts/pixel_keycap_fx.gd")
 
 class Lever extends Toggle.ToggleSwitchNode:
 	var latching := false
+	var external_control := false
 	var inverted := false
 	var _in_range := false
 	var _hint_phase := 0.0
 	static var _textures := {}
 
 	func can_interact(player: Node2D) -> bool:
-		if not is_instance_valid(player) or (latching and phase == 1):
+		if external_control or not is_instance_valid(player) or (latching and phase == 1):
 			return false
 		var feet := player.global_position - global_position
 		var gsign := float(player.get("gravity_sign"))

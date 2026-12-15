@@ -27,9 +27,20 @@ func _process(_dt: float) -> void:
 func _draw() -> void:
 	var angle: float = $FixedPivot/RotatingPlatform.rotation
 	draw_set_transform(Vector2.ZERO, angle)
-	draw_rect(Rect2(-4,-10,5,20), tint.darkened(.55))
-	draw_rect(Rect2(1,-7,4,14), tint)
-	for y in [-7, -2, 3]:
-		draw_rect(Rect2(5,y,5,4), tint.lightened(.22))
+	var shadow := tint.darkened(0.57)
+	var edge := tint.lightened(0.48)
+	draw_rect(Rect2(-7,-8,12,16),Color("#121326"))
+	draw_rect(Rect2(-5,-9,7,18),shadow)
+	draw_rect(Rect2(-4,-8,2,16),tint)
+	for y in [-6, 0, 6]:
+		draw_rect(Rect2(1,y-3,9,6),Color("#151928"))
+		draw_rect(Rect2(2,y-2,8,4),shadow)
+		draw_rect(Rect2(3,y-2,6,2),tint)
+		draw_rect(Rect2(9,y-2,2,4),edge)
+		draw_rect(Rect2(11,y-1,2,2),Color(tint,0.65))
+	draw_rect(Rect2(-8,-5,3,10),shadow)
+	draw_rect(Rect2(-8,-3,1,6),edge)
 	draw_set_transform(Vector2.ZERO)
-	draw_rect(Rect2(-2,-2,4,4), Color.WHITE)
+	draw_rect(Rect2(-3,-3,6,6),Color("#192336"))
+	draw_rect(Rect2(-2,-2,4,4),tint)
+	draw_rect(Rect2(-1,-2,2,2),Color.WHITE)

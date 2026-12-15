@@ -11,7 +11,10 @@ class ContactRib extends Node2D:
 		var along := Vector2.RIGHT if extent.x >= extent.y else Vector2.DOWN
 		var across := Vector2(-along.y, along.x)
 		var half := maxi(0, floori(maxf(extent.x, extent.y) * 0.5) - 2)
+		var fields: Dictionary = get_parent().get_meta("fields")
 		var tone := Color("#a9f2c7") if get_parent().phase == 1 else Color("#497584")
+		if fields.has("signal_color"):
+			tone = Color(fields.signal_color).lightened(.35 if get_parent().phase else 0.0)
 		for offset in range(-half, half + 1, 4):
 			draw_rect(Rect2((along * offset).round(), Vector2(2, 2)), tone)
 			draw_rect(Rect2((along * (offset + 1) + across * 2).round(), Vector2.ONE), tone)
@@ -71,6 +74,17 @@ func _ready() -> void:
 		fish.z_index = 1
 	_bind_wind_controls.call_deferred()
 
+# 祭坛只记录解锁的门。仅当门完全依赖指定输入时，才能从门反推巡航触点。
+func _saved_contact(channel: String) -> bool:
+	for gate in room.by_kind.get("Gate", []):
+		var fields: Dictionary = gate.get_meta("fields")
+		if int(fields.get("requires_plates", 0)) != 0 or not room.channels.get(fields.channel, false):
+			continue
+		for id in str(fields.get("required_channels", "")).split(",", false):
+			if id.strip_edges() == channel:
+				return true
+	return false
+
 func _bind_wind_controls() -> void:
 	for switch in room.by_kind.get("ToggleSwitch", []):
 		var f: Dictionary = switch.get_meta("fields")
@@ -80,6 +94,15 @@ func _bind_wind_controls() -> void:
 			rib.name = "ContactRib"
 			rib.z_index = -1
 			switch.add_child(rib)
+			if f.has("patrol_id") and (room.toggle_phases.get(f.channel, 0) or _saved_contact(f.channel)):
+				room.toggle_phases[f.channel] = 1
+				room.channels[f.channel] = true
+				switch.set_phase(1)
+			if f.has("signal_color"):
+				var paint := CanvasItemMaterial.new()
+				paint.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+				switch.material = paint
+				rib.material = paint
 		if f.has("wind_channel") and not switch.has_meta("wind_command_bound"):
 			# Directional controls set a shared fan phase. Route this signal once,
 			# instead of also toggling a second unrelated phase on each press.
@@ -109,6 +132,10 @@ func _wind() -> Vector2:
 		if area == null or not area.is_in_group("wind"):
 			continue
 		var wind: Vector2 = area.get_meta("wind_velocity", Vector2.ZERO)
+		if area.has_method("reaches") and area.clipped:
+			if area.reaches(global_position):
+				flow += wind * 16.0
+			continue
 		if wind == Vector2.ZERO:
 			continue
 		# A shutter occludes the part of this jet downstream of its blade.
@@ -147,6 +174,8 @@ func _sense() -> void:
 	for kind in ["Plate", "ToggleSwitch"]:
 		for sensor in room.by_kind.get(kind, []):
 			var f: Dictionary = sensor.get_meta("fields")
+			if f.has("patrol_id") and f.patrol_id != get_meta("fields").get("patrol_id",""):
+				continue
 			var extent := _contact_extent(sensor, f)
 			if not hull.intersects(Rect2(sensor.global_position - extent * 0.5, extent)):
 				continue
@@ -168,6 +197,8 @@ func _sense() -> void:
 		var f: Dictionary = sensor.get_meta("fields")
 		if not f.get("jelly_sensor", false) or previous.has(f.channel) == next.has(f.channel):
 			continue
+		if f.has("patrol_id") and room.channels.get(f.channel,false):
+			continue
 		var pressed := false
 		for swimmer in room.by_kind.get("Act3WindJelly", []):
 			if swimmer.contacts.has(f.channel):
@@ -175,6 +206,8 @@ func _sense() -> void:
 				break
 		if pressed:
 			room.channels[f.channel] = true
+			if f.has("patrol_id"):
+				room.toggle_phases[f.channel] = 1
 		else:
 			room.channels.erase(f.channel)
 		sensor.set_phase(int(pressed))
@@ -184,7 +217,11 @@ func _sense() -> void:
 func _physics_process(dt: float) -> void:
 	var wind := _wind()
 	var stroke := Vector2.RIGHT * vx_dir if horizontal else Vector2.DOWN * vy_dir
-	var hit := move_and_collide(stroke * swim_speed * dt)
+	var transverse := Vector2.DOWN * wind.y if horizontal else Vector2.RIGHT * wind.x
+	var patrol: bool = get_meta("fields").has("patrol_id")
+	# Resume the original stroke immediately on reaching a wall, even in a live jet.
+	var drifting := patrol and not transverse.is_zero_approx() and move_and_collide(transverse * dt) == null
+	var hit := move_and_collide(stroke * swim_speed * dt) if not drifting else null
 	if horizontal and get_meta("fields").get("aquarium",false) and position.x < 277 and vx_dir < 0:
 		vx_dir = 1
 	elif hit != null:
@@ -197,8 +234,7 @@ func _physics_process(dt: float) -> void:
 					if gate.is_in_group("wind_baffle") and gate.progress >= 0.99:
 						rebound_channels[str(gate.fields.channel)] = true
 			vy_dir *= -1
-	var transverse := Vector2.DOWN * wind.y if horizontal else Vector2.RIGHT * wind.x
-	if not transverse.is_zero_approx():
+	if not patrol and not transverse.is_zero_approx():
 		move_and_collide(transverse * dt)
 	_sense()
 	stroke_time += dt

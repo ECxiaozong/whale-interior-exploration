@@ -310,7 +310,9 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 		if kind == "Act4Pulse":
 			props.merge({"score":"call", "channel":"perm_beat"})
 		if kind == "Act3LungFan":
-			props.merge({"reverse_on_toggle":false})
+			props.merge({"reverse_on_toggle":false, "clip_wind":false})
+		if kind == "Act3SlowGate" and props.has("move_axis"):
+			props.merge({"initial_state":"A", "move_duration":0.5, "show_ghost":true, "signal_color":"#35e6f5"})
 		if kind == "ToggleBlock":
 			props.merge({"one_way":false})
 		if kind == "MirrorBridge":

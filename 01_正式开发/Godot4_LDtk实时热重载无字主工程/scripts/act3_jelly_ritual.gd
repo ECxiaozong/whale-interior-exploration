@@ -3,22 +3,24 @@ const RELIEF := preload("res://scripts/act3_jelly_relief.gdshader")
 const CORE_A := "A3_12:perm_lung_core_a"
 const CORE_B := "A3_11:perm_lung_core_b"
 const CHANNEL := "perm_jelly_votive"
-const SKULL := [
-	"....bbbbbbb....",
-	"..bbjjjjjjjbb..",
-	".bjwwwwwwwwjjb.",
-	".bwwjjjjjjjjjb.",
-	"bjwjjjjjjjjjssb",
-	"bjjbbbbjbbbbjsb",
-	"bjsbxxbjbxxbssb",
-	"bjsbbbbjbbbbssb",
-	".bsjjjbjbjjssb.",
-	"..bjjssbssjjb..",
-	"...bwwwwwwwb...",
-	"...bjbjbjbjb...",
-	"..bbbbbbbbbbb..",
-	".bgmmmmmmmmmgb.",
-	"bbbbbbbbbbbbbbb"]
+# 伞缘、触手和独眼借用壁画的轮廓，三盏烛的眼在各自点燃时变紫。
+const VOTIVE := [
+	"......bgggb......",
+	"....bwwwjjjsb....",
+	"...bwhhhjjjjjb...",
+	"..bhhjbbgbbjjsb..",
+	".bhjbbhhxhhbbjsb.",
+	"bhbbhhwwxwhhhhbsb",
+	"bssjbbhhxhhbbjssb",
+	"bgggssbbgbbssgggb",
+	".bbsgggggggggsbb.",
+	"..sh..b.h.b..hs..",
+	".bh..h..s..h..hb.",
+	".jg..g..g..g..gj.",
+	"...b.........b...",
+	"..bgggggggggggb..",
+	".bbbbbbbbbbbbbbb.",
+]
 const FIGURE := [
 	"...........hhh....",
 	"..........hjjjh...",
@@ -142,7 +144,7 @@ func _draw_candle(p: Vector2, lit: bool) -> void:
 		for sign_x in [-1, 1]:
 			draw_rect(Rect2(p+Vector2(sign_x*6-1, -6), Vector2(2, 4)), Color("#b19765"))
 		return
-	_glyph(SKULL, p-Vector2(7, 15), 1, lit, Color.WHITE)
+	_glyph(VOTIVE, p-Vector2(8, 15), 1, lit, Color.WHITE)
 	draw_rect(Rect2(p-Vector2(3, 25), Vector2(7, 11)), Color("#573469"))
 	draw_rect(Rect2(p-Vector2(2, 25), Vector2(5, 10)), Color("#c89de6"))
 	draw_rect(Rect2(p-Vector2(2, 24), Vector2(1, 13)), Color("#fff0e1"))

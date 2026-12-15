@@ -1,0 +1,37 @@
+{
+  "type": "template",
+  "object": {
+    "name": "定轴巡航水母",
+    "type": "Act3WindJelly",
+    "width": 10,
+    "height": 10,
+    "properties": [
+      {
+        "name": "axis",
+        "type": "string",
+        "value": "x"
+      },
+      {
+        "name": "dir_x",
+        "type": "int",
+        "value": 1
+      },
+      {
+        "name": "dir_y",
+        "type": "int",
+        "value": -1
+      },
+      {
+        "name": "speed",
+        "type": "int",
+        "value": 25
+      },
+      {
+        "name": "patrol_id",
+        "type": "string",
+        "value": "tank_a"
+      }
+    ],
+    "class": "Act3WindJelly"
+  }
+}

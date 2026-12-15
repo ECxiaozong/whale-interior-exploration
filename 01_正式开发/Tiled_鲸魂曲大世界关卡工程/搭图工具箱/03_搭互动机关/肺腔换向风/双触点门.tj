@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "双触点门",
+    "type": "Gate",
+    "width": 16,
+    "height": 48,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "tank_exit"
+      },
+      {
+        "name": "requires_plates",
+        "type": "int",
+        "value": 0
+      },
+      {
+        "name": "required_channels",
+        "type": "string",
+        "value": "tank_a_touch,tank_b_touch"
+      }
+    ],
+    "class": "Gate"
+  }
+}

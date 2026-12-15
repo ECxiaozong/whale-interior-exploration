@@ -1,0 +1,47 @@
+{
+  "type": "template",
+  "object": {
+    "name": "可控风口",
+    "type": "Act3LungFan",
+    "width": 32,
+    "height": 96,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "lung_fans"
+      },
+      {
+        "name": "default_on",
+        "type": "bool",
+        "value": false
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "value": "fan"
+      },
+      {
+        "name": "dir_x",
+        "type": "int",
+        "value": 0
+      },
+      {
+        "name": "dir_y",
+        "type": "int",
+        "value": -1
+      },
+      {
+        "name": "speed",
+        "type": "float",
+        "value": 8.0
+      },
+      {
+        "name": "clip_wind",
+        "type": "bool",
+        "value": false
+      }
+    ],
+    "class": "Act3LungFan"
+  }
+}

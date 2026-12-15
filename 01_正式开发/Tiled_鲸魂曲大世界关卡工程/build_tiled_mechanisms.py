@@ -203,6 +203,9 @@ def preview_tile(sample, tiles):
     if sample in tiles:
         return tiles[sample]
     kind, variant, w, h = sample
+    # CeilingPlate 与运行时一样使用倒置的普通压板，保持旧图集的编号。
+    if (kind, variant) == ("ToggleSwitch", "ceiling_plate"):
+        return preview_tile(("Plate", "plain", w, h), tiles)
     choices = []
     for (name, style, width, height), tile in tiles.items():
         if name != kind:
@@ -408,6 +411,8 @@ def update_formal(tiles):
                 continue
             if body.get("rotation", 0):
                 raise ValueError(f"{path.stem}#{instance['id']} 含旋转，请在 Tiled 里核对锚点")
+            if sample[:2] == ("ToggleSwitch", "ceiling_plate"):
+                body["gid"] = int(body.get("gid", 0)) | 0x40000000
             edits.append((instance, body, tile))
         source = Path(os.path.relpath(SHEET, path.parent)).as_posix()
         if edits:
@@ -431,7 +436,7 @@ def update_formal(tiles):
                 if current and tile_sample(current)[:2] == tile_sample(tile)[:2]:
                     # 同款自定义缩放保持原图和锚点。仅图集重排时换编号。
                     tile = current
-                    if (instance["gid"] & 0x0fffffff) == first + tile["id"]:
+                    if instance["gid"] == (int(body["gid"]) & 0xf0000000) | (first + tile["id"]):
                         continue
                 flags = int(body.get("gid", 0)) & 0xf0000000
                 updated = tile_geometry(body, tile) | {"gid": flags | (first + tile["id"])}

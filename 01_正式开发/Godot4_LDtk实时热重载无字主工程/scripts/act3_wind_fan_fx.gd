@@ -13,10 +13,18 @@ var room: Node2D
 var hero: Node2D
 var enabled := false
 var clock := 0.0
+var clipped := false
+var jet_lengths := PackedFloat32Array()
+var shutter_positions := []
+var direct_key := ""
+
 
 static func configure(_pos: Vector2, size: Vector2, fields: Dictionary, player: Node2D, owner_room: Node2D) -> Node2D:
 	var fan := new()
 	fan.room = owner_room
+	fan.clipped = fields.get("clip_wind",false)
+	if fan.clipped:
+		fan.process_physics_priority = -2
 	fan.visual_only = fields.get("visual_only", false)
 	fan.hero = player
 	fan.extent = size
@@ -27,7 +35,7 @@ static func configure(_pos: Vector2, size: Vector2, fields: Dictionary, player: 
 	fan.base_flow = direction * float(fields.get("speed", 10.5))
 	fan.flow = fan.base_flow
 	fan.reverse_on_toggle = fields.get("reverse_on_toggle", false)
-	fan.z_index = 2 if fan.channel == "tier_fans" else -1
+	fan.z_index = 2 if fan.clipped or fan.channel == "tier_fans" else -1
 	var pigment := CanvasItemMaterial.new()
 	pigment.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	fan.material = pigment
@@ -35,7 +43,74 @@ static func configure(_pos: Vector2, size: Vector2, fields: Dictionary, player: 
 	return fan
 
 func _ready() -> void:
+	direct_key = "fan:" + str(get_meta("iid",""))
 	_sync_flow()
+
+# One group may contain intakes with opposite initial states. Keep individual
+# overrides only when the shared phase cannot express a command.
+func command(desired: bool, flipped: bool) -> void:
+	if (default_on != flipped) == desired:
+		room.toggle_phases.erase(direct_key)
+	else:
+		room.toggle_phases[direct_key] = 1
+	_sync_flow()
+
+func _refresh_jet() -> void:
+	var shutters := [flow]
+	for gate in room.by_kind.get("Act3SlowGate",[]):
+		if gate.is_in_group("wind_baffle"):
+			shutters.append(gate.position)
+	if not jet_lengths.is_empty() and shutter_positions == shutters:
+		return
+	shutter_positions = shutters
+	var ahead := flow.normalized()
+	var across := Vector2(-ahead.y,ahead.x)
+	var length := extent.dot(ahead.abs())
+	var width := extent.dot(across.abs())
+	var inlet := position - ahead * length * 0.5
+	jet_lengths.resize(ceili(width))
+	jet_lengths.fill(length)
+	var obstacles: Array = room.grid.solids.duplicate()
+	for kind in ["Act3SlowGate","GlassWall"]:
+		for body in room.by_kind.get(kind,[]):
+			if kind == "Act3SlowGate" and not body.is_in_group("wind_baffle"):
+				continue
+			var size: Vector2 = body.get_meta("size")
+			obstacles.append(Rect2(body.position-size*0.5,size))
+	for box: Rect2 in obstacles:
+		var center := box.get_center()-inlet
+		var half := box.size.dot(ahead.abs())*0.5
+		var front := center.dot(ahead)-half
+		if front+half*2.0 <= 0.0 or front >= length:
+			continue
+		var r := box.size.dot(across.abs())*0.5
+		var x := center.dot(across)+width*0.5
+		for i in range(maxi(0,roundi(x-r)),mini(jet_lengths.size(),roundi(x+r))):
+			jet_lengths[i] = minf(jet_lengths[i],maxf(0.0,front))
+
+func reaches(p: Vector2) -> bool:
+	if not clipped:
+		return true
+	var dir := flow.normalized()
+	var delta := p-global_position
+	var across := Vector2(-dir.y,dir.x)
+	var lane := floori(delta.dot(across)+extent.dot(across.abs())*0.5)
+	var d := delta.dot(dir)+extent.dot(dir.abs())*0.5
+	return lane >= 0 and lane < jet_lengths.size() and d >= 0.0 and d < jet_lengths[lane]
+
+func _draw_jet(ahead: Vector2, across: Vector2, length: float) -> void:
+	var width := jet_lengths.size()
+	for lane in range(1,width,3):
+		var reach := jet_lengths[lane]
+		var inlet := -ahead*length*0.5+across*(lane+0.5-width*0.5)
+		for j in ceili(reach/28.0):
+			var d := fposmod(clock*maxf(32,flow.length()*16.0)+j*28.0+lane*7.0,reach)
+			for k in 10:
+				if d-k < 5:
+					break
+				var pos := inlet+ahead*(d-k)
+				draw_rect(Rect2(pos.floor(),Vector2.ONE),Color(0.6,0.97,1.0,(10-k)*0.078))
+
 
 func _sync_flow() -> void:
 	var flipped := false
@@ -44,6 +119,8 @@ func _sync_flow() -> void:
 		if room.toggle_phases.has(channel):
 			flipped = int(room.toggle_phases[channel]) % 2 != 0
 	var on := default_on if reverse_on_toggle else default_on != flipped
+	if room.toggle_phases.has(direct_key):
+		on = not on
 	var next_flow := -base_flow if reverse_on_toggle and flipped else base_flow
 	var next := on and not next_flow.is_zero_approx()
 	if has_meta("wind_velocity") and next == enabled and flow == next_flow:
@@ -61,9 +138,11 @@ func _physics_process(delta: float) -> void:
 	_sync_flow()
 	if enabled:
 		clock += delta
+		if clipped:
+			_refresh_jet()
 		# The next breath supports a new kick only inside the active plume.
 		var bounds := Rect2(global_position - extent * 0.5, extent)
-		if not visual_only and hero.inflated and bounds.intersects(hero.body_rect()):
+		if not visual_only and hero.inflated and bounds.intersects(hero.body_rect()) and reaches(hero.body_rect().get_center()):
 			hero.air_shot_ready = true
 		queue_redraw()
 
@@ -101,7 +180,7 @@ func _draw() -> void:
 			for i in 3:
 				var ray := Vector2.from_angle(clock*4.0+i*TAU/3.0)
 				for r in range(2,7):
-					draw_rect(Rect2((inlet+ray*r).round(), Vector2(2,2)),Color("#ffdb89"))
+					draw_rect(Rect2((inlet+ray*r).round(), Vector2(2,2)),Color("#ffdb89") if enabled else Color("#79899b"))
 			draw_rect(Rect2(inlet-Vector2.ONE,Vector2(3,3)),Color("#ecc78a"))
 		if not geyser:
 			# Six rotating lamellae inside the mouth; their tips curl with the flow.
@@ -122,12 +201,18 @@ func _draw() -> void:
 				draw_rect(Rect2(pt.round(), Vector2(2, 2)), rib if j == 4 else shell)
 	if not geyser:
 		var hub := -ahead * (length_px * 0.5 - 3.0)
-		draw_circle(hub, 8, Color("#263949"))
+		for y in range(-7,8):
+			var r := floori(sqrt(64-y*y))
+			draw_rect(Rect2((hub+Vector2(-r,y)).round(),Vector2(r*2,1)),Color("#263949"))
 		for blade in 4:
 			var ray := Vector2.from_angle(clock*4.0 + blade*TAU/4.0)
-			draw_line((hub+ray*2).round(), (hub+ray*6).round(), Color("#e6c58a"), 2)
+			for j in range(2,7):
+				draw_rect(Rect2((hub+ray*j).round(),Vector2(2,2)), Color("#ffe292") if enabled else Color("#738499"))
 		draw_rect(Rect2(hub-Vector2.ONE,Vector2(2,2)),Color("#fff0b3"))
 	if not enabled:
+		return
+	if clipped:
+		_draw_jet(ahead,across,length_px)
 		return
 	# 薄膜从喷口舒展成三股气丝，末端渐隐。横风和竖风共享一个方向向量。
 	for strand in [-1,0,1]:

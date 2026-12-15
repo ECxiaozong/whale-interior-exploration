@@ -1,0 +1,27 @@
+{
+  "type": "template",
+  "object": {
+    "name": "切换风扇",
+    "type": "ToggleSwitch",
+    "width": 16,
+    "height": 16,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "lung_fans"
+      },
+      {
+        "name": "lever_mode",
+        "type": "string",
+        "value": "toggle"
+      },
+      {
+        "name": "switch_mode",
+        "type": "string",
+        "value": "TOGGLE"
+      }
+    ],
+    "class": "ToggleSwitch"
+  }
+}

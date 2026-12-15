@@ -6,6 +6,7 @@ signal badge_collected(badge_id: String)
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const Act2FX := preload("res://scripts/act2_mechanism_fx.gd")
+const LungControl := preload("res://scripts/lung_control_fx.gd")
 const Act3LungRegistry := preload("res://scripts/act3_lung_registry.gd")
 const PropFX := preload("res://scripts/room_prop_fx.gd")
 const EnvironmentFX := preload("res://scripts/room_environment_fx.gd")
@@ -115,7 +116,6 @@ var elapsed := 0.0
 var exiting := false
 var _orange_prompt: Sprite2D
 var _orange_prompt_tex: ImageTexture
-var just_descended_mural_shaft := false
 var entry_shaft: Area2D
 var arrival_velocity_x := 0.0
 var revealed := false
@@ -200,7 +200,6 @@ func clear_contents() -> void:
 	act2_phase_values.clear()
 	act2_phase_key_down = false
 	entry_shaft = null
-	just_descended_mural_shaft = false
 	arrival_velocity_x = 0.0
 	boss_camera_rect = Rect2()
 	_orange_prompt = null
@@ -273,6 +272,9 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			for ent in layer.entityInstances:
 				make_entity(ent,offset)
 
+	for control in by_kind.get("ToggleSwitch", []):
+		if control is LungControl:
+			control.bind_controls(self)
 	for gate in by_kind.get("Act3SlowGate", []):
 		if gate.fields.get("crate_plates", false):
 			for plate in by_kind.get("Plate", []):
@@ -282,10 +284,6 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 					mark.position.y = roundf(plate.get_meta("size").y * 0.5) - 5.0
 					plate.add_child(mark)
 
-	if level.identifier == "A3_06":
-		spawns["from_A3_09"] = Vector2(108, 256)
-	elif level.identifier == "A3_09":
-		spawns["from_A3_06"] = Vector2(84, 64)
 	if settings.has("abc_zone"):
 		abc_controller = preload("res://scripts/lung_abc.gd").new()
 		add_child(abc_controller)
@@ -548,6 +546,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var sw: TogglePuzzle.ToggleSwitchNode
 			if mode == "mirror_flip":
 				sw = BrainMirror.FlipLever.new()
+			elif f.has("switch_mode") or f.get("dock_control",false):
+				sw = LungControl.new()
 			elif mode == "ceiling_plate":
 				sw = TogglePuzzle.CeilingPlate.new()
 			elif mode.is_empty():
@@ -978,6 +978,13 @@ func restore_puzzle(state: Dictionary) -> void:
 	var saved_tp: Variant = state.get("__toggle_phases")
 	if saved_tp is Dictionary:
 		toggle_phases = saved_tp.duplicate()
+		for dock in by_kind.get("Act3SlowGate", []):
+			var key := "dock:" + str(dock.fields.get("channel",""))
+			if dock.fields.has("move_axis") and toggle_phases.has(key):
+				dock.progress = float(toggle_phases[key])
+				dock.destination_phase = dock.progress
+				dock.position = dock.get_meta("origin") + dock.travel * dock.progress
+				dock.queue_redraw()
 		var boxes: Array = by_kind.get("Crate", []) + by_kind.get("Salt", [])
 		var mimics: Array = by_kind.get("EchoMimic", [])
 		for sw in by_kind.get("ToggleSwitch", []):
@@ -1726,19 +1733,6 @@ func _physics_process(dt: float) -> void:
 		exiting = true
 		travel.emit("A3_15", "from_A3_11", Vector2.UP, Vector2.ZERO)
 		return
-	var shaft_x := hull.get_center().x
-	if level.identifier == "A3_09":
-		if hull.end.y > 96 or shaft_x < 48 or shaft_x > 96 or Input.is_action_pressed("wr_up"):
-			just_descended_mural_shaft = false
-		if not just_descended_mural_shaft and shaft_x >= 48 and shaft_x <= 96 and hull.position.y <= 40 and (player.velocity.y < 0 or Input.is_action_pressed("wr_up")):
-			exiting = true
-			travel.emit("A3_06", "from_A3_09", Vector2.UP, Vector2.ZERO)
-			return
-	if level.identifier == "A3_06" and shaft_x >= 48 and shaft_x <= 120 and hull.end.y >= 254 and elapsed > SHAFT_ENTRY_GRACE:
-		if (shaft_x <= 80 and hull.end.y >= 272) or Input.is_action_pressed("wr_down"):
-			exiting = true
-			travel.emit("A3_09", "from_A3_06", Vector2.DOWN, Vector2.ZERO)
-			return
 	if level.identifier == "A3_12" and player.velocity.y < 0.0:
 		var mouth: Vector2 = spawns["from_A3_10"]
 		var center := hull.get_center()
@@ -2142,6 +2136,11 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 		if f.get("gate_mode") == GateMode.TIMED:
 			enough_plates = GateMode.timed_signal(gate, enough_plates, dt)
 		var unlocked := channels.has(str(f.channel))
+		if not unlocked and f.has("required_channels"):
+			var inputs: PackedStringArray = f.required_channels.split(",",false)
+			unlocked = not inputs.is_empty()
+			for input in inputs:
+				unlocked = unlocked and bool(channels.get(input.strip_edges(),false))
 		var open_signal := enough_plates or unlocked
 		if momentary and not open_signal and not gate.visible:
 			gate.show()
@@ -2193,11 +2192,6 @@ func clear_at(feet: Vector2, size: Vector2) -> bool:
 
 func doorway_spawn(id: String, from_room: String, direction: Vector2, offset: Vector2, size: Vector2) -> Vector2:
 	if (level.identifier == "A3_15" and from_room == "A3_11") or (level.identifier == "A3_11" and from_room == "A3_15"):
-		return safe_spawn(id, size)
-	if level.identifier == "A3_06" and from_room == "A3_09":
-		return safe_spawn(id, size)
-	if level.identifier == "A3_09" and from_room == "A3_06":
-		just_descended_mural_shaft = true
 		return safe_spawn(id, size)
 	var marker: Vector2 = spawns[id] if spawns.has(id) else safe_spawn(id, size)
 	var reference := marker

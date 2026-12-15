@@ -1,18 +1,21 @@
 extends Node2D
+const Wheel := preload("res://scripts/lung_wheel_art.gd")
 const KEYS := preload("res://scripts/pixel_keycap_fx.gd")
 const ROTOR := preload("res://scenes/lung_abc_rotor.tscn")
-const MECH_ART := preload("res://scripts/mechanism_art.gd")
+const Relief := preload("res://scripts/lung_relief_fx.gd")
 const DIR := [Vector2i(1,0),Vector2i(1,1),Vector2i(0,1),Vector2i(-1,1),Vector2i(-1,0),Vector2i(-1,-1),Vector2i(0,-1),Vector2i(1,-1)]
 const TINT := [Color("#E58A80"),Color("#E2BF70"),Color("#78C59D"),Color("#7FAEE2"),Color("#B99ADE")]
 const ORDER := [5,1,3]
 var room: Node2D
 var hero: Node2D
 var zone: String
+var intro_grid := false
 var rotors := {}
 var levers := {}
 var fans := {}
-var murals: Array[Rect2] = []
-var mural_index: Array[int] = []
+var snuffs: Array[Dictionary] = []
+var wind_age := 0.0
+var last_heading := -1
 var fog := []
 var active := ""
 var lit := []
@@ -21,6 +24,7 @@ var held := 0.0
 var clock := 0.0
 var coverage := {}
 var fan_speed := {}
+var fan_angle := {}
 var beams := {}
 
 # B 区（A3_04）：屋脊上的壁画风扇 + 整块黑雾。风口与换向拉杆都是 Tiled 里的实体，
@@ -53,7 +57,8 @@ var lift_drift := 0.0
 func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 	room = owner_room
 	hero = player
-	zone = room_zone
+	intro_grid = room_zone == "C_intro"
+	zone = "C" if intro_grid else room_zone
 	z_index = 8
 	for marker in room.by_kind.get("DesignNote", []):
 		var f: Dictionary = marker.get_meta("fields")
@@ -63,6 +68,8 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 				var rotor = ROTOR.instantiate()
 				rotor.position = marker.position
 				rotor.direction = int(f.direction_index)
+				if zone == "A":
+					rotor.z_index = 1
 				rotor.tint = TINT["ABCDE".find(str(f.abc_id))]
 				add_child(rotor)
 				rotor.get_node("FixedPivot/RotatingPlatform").rotation = rotor.direction * PI / 4.0
@@ -70,8 +77,9 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 			"lever": levers[f.abc_id] = marker.position
 			"fan": fans[int(f.index)] = marker.position
 			"mural":
-				murals.append(Rect2(marker.position-size*.5,size))
-				mural_index.append(int(f.get("index",murals.size()-1)))
+				var tablet := Relief.new()
+				tablet.mount(Rect2(marker.position-size*.5,size),int(f.index))
+				add_child(tablet)
 			"fog":
 				var image := Image.create(int(size.x/4),int(size.y/4),false,Image.FORMAT_RGBA8)
 				image.fill(Color("#191622"))
@@ -82,6 +90,26 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 				b_fog = Rect2(marker.position-size*.5,size)
 			"lift_shaft":
 				lift_rect = Rect2(marker.position-size*.5,size)
+	if zone in ["A","B","C"]:
+		var ink := CanvasItemMaterial.new()
+		ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		material = ink
+		for rotor in rotors.values():
+			rotor.use_parent_material = true
+	if zone == "A":
+		for field in fog:
+			var veil := B_FOG.mist_surface(field.texture,field.rect,rotors.A.position)
+			veil.z_index = -1
+			add_child(veil)
+			field.surface = veil
+			# Cold mist rolls back from the outside of the chamber first.
+			var backfill := PackedFloat32Array()
+			for y in field.image.get_height():
+				for x in field.image.get_width():
+					var p: Vector2 = field.rect.position + Vector2(x*4+2,y*4+2)
+					var range_px := p.distance_to(rotors.A.position)
+					backfill.append(.89 - range_px*.0026 + .12*sin(x*.25+sin(y*.21)*2))
+			field.backfill = backfill
 	if zone == "B":
 		_b_setup()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -159,10 +187,18 @@ func open_gate() -> void:
 
 func _physics_process(dt: float) -> void:
 	clock += dt
+	wind_age += dt
+	for i in range(snuffs.size()-1,-1,-1):
+		snuffs[i].age += dt
+		if snuffs[i].age > .8:
+			snuffs.remove_at(i)
 	if zone == "C":
 		update_grid(dt)
 		update_shaft_lift(dt)
 	elif zone == "A":
+		if last_heading != rotors.A.direction:
+			last_heading = rotors.A.direction
+			wind_age = 0.0
 		update_fog(dt)
 	elif zone == "B":
 		update_breath_wind(dt)
@@ -188,6 +224,8 @@ func _b_setup() -> void:
 		var fields: Dictionary = sw.get_meta("fields", {})
 		if str(fields.get("channel", "")) == "a3_04_fan":
 			b_lever = sw
+			sw.external_control = true
+			sw.hide()
 			b_lever_pos = sw.position
 			break
 	b_candles.clear()
@@ -199,7 +237,11 @@ func _b_setup() -> void:
 		b_fog_layer = B_FOG.new()
 		add_child(b_fog_layer)
 		b_fog_layer.build(b_fog, b_fan_pos, b_dir, B_REACH, B_HALF, B_SPREAD, points)
+		b_fog_layer.bind_shots(room, hero)
 		_update_fog_lit()
+
+func _at_b_handle() -> bool:
+	return hero.is_on_floor() and absf(hero.position.x-b_lever_pos.x)<=22.0 and absf(hero.position.y-b_lever_pos.y-8.0)<=14.0
 
 func _control_b(event: InputEvent) -> bool:
 	# 与壁画房同一套手感：站到拉杆旁按 E 扶住，A/D 把扇头转到下一个朝向，再按 E 松手。
@@ -212,8 +254,7 @@ func _control_b(event: InputEvent) -> bool:
 			hero.set("_e_was_down", true)
 			hero.set_physics_process(true)
 			return true
-		if hero.is_on_floor() and absf(hero.position.x - b_lever_pos.x) <= 22.0 \
-				and absf(hero.position.y - b_lever_pos.y - 8.0) <= 14.0:
+		if _at_b_handle():
 			active = "B"
 			hero.velocity = Vector2.ZERO
 			hero.set_physics_process(false)
@@ -222,6 +263,7 @@ func _control_b(event: InputEvent) -> bool:
 	if active == "B" and event.physical_keycode in [KEY_A, KEY_D]:
 		var step := 1 if event.physical_keycode == KEY_D else -1
 		b_aim = wrapi(b_aim + step, 0, B_AIMS.size())
+		wind_age = 0.0
 		b_dir = B_AIMS[b_aim].normalized()
 		if is_instance_valid(b_fog_layer):
 			b_fog_layer.set_aim(b_dir)
@@ -236,6 +278,7 @@ func _blow_out_exposed() -> void:
 	for candle in b_candles:
 		if candle.get_meta("lit", false) and _in_wind(candle):
 			lit.erase(int(candle.get_meta("fields").abc_index))
+			_flash(candle,false)
 			_finish_snuff(candle)
 			room.pixel_burst(self, candle.position + Vector2(0, -12), Color("#c9a6ff"), -9.0)
 
@@ -244,7 +287,7 @@ func _hit_b(candle: Area2D) -> void:
 		return
 	_blow_out_exposed()
 	if _in_wind(candle):
-		# Only a spark survives in the air stream.
+		_flash(candle,false)
 		room.pixel_burst(self, candle.position + Vector2(0, -12), Color("#c9a6ff"), -9.0)
 		hero.sound("puffer_deflate", -9.0)
 		return
@@ -261,10 +304,12 @@ func _hit_b(candle: Area2D) -> void:
 			for wick in b_candles:
 				if wick.get_meta("lit", false):
 					room.pixel_burst(self, wick.position + Vector2(0, -12), Color("#b98cff"), -8.0)
+					_flash(wick,true)
 					_finish_snuff(wick)
 			lit.clear()
 			# Ignore remaining targets in this same shot.
 			set_deferred("b_busy", false)
+
 func _finish_snuff(candle: Area2D) -> void:
 	candle.set_meta("lit", false)
 	var glow: Sprite2D = candle.get_node("Glow")
@@ -280,9 +325,6 @@ func _update_fog_lit() -> void:
 		return
 	for i in b_candles.size():
 		b_fog_layer.set_lit(i, bool(b_candles[i].get_meta("lit", false)))
-
-func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
 
 func update_breath_wind(dt: float) -> void:
 	if b_open < 1.0:
@@ -313,6 +355,19 @@ func update_shaft_lift(dt: float) -> void:
 		var step: float = clampf(48.0 - hero.position.x, -1.0, 1.0) * 220.0 * dt
 		hero.position.x += step
 
+# 教学阵沿用 32px 步长。两座独立风室按实际整砖截风，包含步长中间的格。
+func _intro_air(p: Vector2) -> bool:
+	var grid = room.grid
+	var cell := Vector2i(((p - Vector2(grid.terrain.position)) / 16.0).floor())
+	if not Rect2i(0, 0, grid._terrain_w, grid._terrain_h).has_point(cell):
+		return false
+	if grid._terrain_raw[cell.y * grid._terrain_w + cell.x] != 0:
+		return false
+	for pane in room.by_kind.get("GlassWall", []):
+		if Rect2(pane.position - pane.box_size * 0.5, pane.box_size).has_point(p):
+			return false
+	return true
+
 func update_grid(dt: float) -> void:
 	coverage.clear()
 	beams.clear()
@@ -322,7 +377,10 @@ func update_grid(dt: float) -> void:
 		var tip := start
 		for step in range(1,7):
 			var p := start + Vector2(DIR[rotor.direction]) * (32 * step)
-			if p.x < 160 or p.x > 352 or p.y < 24 or p.y > 216:
+			if intro_grid:
+				if not _intro_air(tip.lerp(p, 0.5)) or not _intro_air(p):
+					break
+			elif p.x < 160 or p.x > 352 or p.y < 24 or p.y > 216:
 				break
 			if rotors.values().any(func(other): return other.position == p):
 				break
@@ -332,7 +390,9 @@ func update_grid(dt: float) -> void:
 		beams[id] = tip
 	for number in fans:
 		fan_speed[number] = move_toward(fan_speed.get(number,0.0),1.0 if coverage.has(number) else 0.0,dt*5)
-	held = held + dt if coverage.size() == 9 else 0.0
+		fan_angle[number] = fmod(fan_angle.get(number, 0.0) + dt * 5.0 * fan_speed[number], TAU)
+	var required := 2 if intro_grid else 9
+	held = held + dt if coverage.size() == required else 0.0
 	if held >= .5 and not solved:
 		open_gate()
 
@@ -350,7 +410,8 @@ func fog_reach(field: Dictionary, heading: int) -> PackedFloat32Array:
 			var point: Vector2 = field.rect.position + Vector2(x*4+2,y*4+2)
 			var delta := point-origin
 			var distance := delta.dot(ray)
-			if distance <= 0 or absf(delta.cross(ray)) > minf(132.0, 20.0+distance*.9):
+			var ripple := sin(x*.43+sin(y*.33)*1.8)*5.0+cos(y*.53-x*.24)*3.0
+			if distance <= 0 or absf(delta.cross(ray)) > minf(132.0, 20.0+distance*.9)+ripple:
 				continue
 			var clear := true
 			for wall: Rect2 in room.grid.solids:
@@ -366,6 +427,7 @@ func update_fog(dt: float) -> void:
 	for field in fog:
 		var img: Image = field.image
 		var age: PackedFloat32Array = field.age
+		var backfill: PackedFloat32Array = field.backfill
 		var reach := fog_reach(field, int(rotors["A"].direction))
 		for y in img.get_height():
 			for x in img.get_width():
@@ -373,17 +435,14 @@ func update_fog(dt: float) -> void:
 				var in_wind := reach[i] >= 0
 				age[i] = maxf(0,age[i])+dt if in_wind else minf(0,age[i])-dt
 				var color := img.get_pixel(x,y)
-				if in_wind and age[i] >= reach[i] / 192.0:
+				if in_wind and age[i] >= reach[i]/192.0 + .085*sin(x*.71+sin(y*.54)*2.0):
 					color.a = move_toward(color.a,0,dt/.65)
-				elif not in_wind and age[i] <= -.35:
-					color.a = move_toward(color.a,1,dt/1.2)
-				var noise := .025 * sin(x*.7+y*.46+clock*.8)
-				color.r = .098+noise
-				color.g = .086+noise
-				color.b = .133+noise
+				elif not in_wind and age[i] <= -backfill[i]:
+					color.a = move_toward(color.a,1,dt/.95)
 				img.set_pixel(x,y,color)
 		field.age = age
 		field.texture.update(img)
+		B_FOG.stir(field.surface,Vector2(DIR[last_heading]).normalized(),clock,12.0+wind_age*192.0)
 
 func symbol(p: Vector2, index: int, color: Color) -> void:
 	match index:
@@ -395,9 +454,28 @@ func symbol(p: Vector2, index: int, color: Color) -> void:
 			draw_line(p-Vector2(0,5),p+Vector2(0,5),color)
 		4: draw_arc(p,5,.65,TAU-.65,10,color)
 
+# 东侧壁龛残烛用蜡沿的微光指路，点亮后让位给原本的火焰。
+func _draw_wick_glints() -> void:
+	for candle in room.by_kind.get("PurpleCandle", []):
+		var fields: Dictionary = candle.get_meta("fields")
+		if candle.get_meta("lit", false) or not fields.get("decorative_only", false) or not fields.get("skull_candle", false):
+			continue
+		var lip: Vector2 = (candle.position - Vector2(1, 3)).round()
+		var sparkle := pow(maxf(0.0, cos(clock * 2.8)), 5.0)
+		draw_rect(Rect2(lip, Vector2(2, 1)), Color("#fff2cf"))
+		draw_rect(Rect2(lip + Vector2(-3, 4), Vector2(2, 1)), Color("#b5d7df"))
+		draw_rect(Rect2(lip + Vector2(-2, -1), Vector2(3, 1)), Color(0.74, 0.92, 1.0, sparkle))
+		draw_rect(Rect2(lip + Vector2(-1, -2), Vector2(1, 3)), Color(1.0, 0.98, 0.86, sparkle))
+
+
 func _draw() -> void:
+	if zone == "A":
+		_draw_wick_glints()
 	for id in levers:
 		var p: Vector2 = levers[id]
+		if zone == "A":
+			_draw_handle(p,active==id,hero.is_on_floor() and hero.position.distance_to(p)<=25.0)
+			continue
 		var i := "ABCDE".find(id)
 		var tint: Color = TINT[i].lightened(.35) if active == id else TINT[i]
 		if active == id:
@@ -409,8 +487,12 @@ func _draw() -> void:
 			KEYS.draw_keycap(self,p+Vector2(9,-31),"D",1.0,tint)
 		elif active.is_empty() and hero.position.distance_to(p) <= 25.0:
 			KEYS.draw_keycap(self,p+Vector2(-6,-31),"E",1.35,tint)
-		draw_rect(Rect2(p+Vector2(-7,4),Vector2(14,3)),tint.darkened(.45))
-		draw_line(p+Vector2(0,5),p+Vector2(4,-4),tint,3)
+		draw_rect(Rect2(p + Vector2(-8, 3), Vector2(16, 5)), Wheel.INK)
+		draw_rect(Rect2(p + Vector2(-7, 4), Vector2(14, 2)), tint.darkened(0.3))
+		for j in 9:
+			draw_rect(Rect2(p + Vector2(floori(j * 0.5) - 1, 4 - j), Vector2(3, 1)), tint)
+		draw_rect(Rect2(p + Vector2(2, -6), Vector2(5, 4)), tint)
+		draw_rect(Rect2(p + Vector2(3, -6), Vector2(3, 1)), Wheel.PEARL)
 		symbol(p-Vector2(0,13),i,tint)
 		symbol(rotors[id].position+Vector2(0,15),i,tint)
 	for id in beams:
@@ -419,31 +501,17 @@ func _draw() -> void:
 		for i in range(int(delta.length()/13)):
 			var p := start + delta.normalized() * (i*13+fmod(clock*35,13))
 			draw_line(p,p+delta.normalized()*4,Color(TINT["ABCDE".find(id)],.8),2)
-	if zone == "A" and rotors.has("A"):
-		var rotor = rotors["A"]
-		var ray := Vector2(DIR[rotor.direction]).normalized()
-		for lane in range(-3,4):
-			for i in range(24):
-				var distance := i*8.0+fmod(clock*35,8)
-				var across := Vector2(-ray.y,ray.x)
-				var spread := lane*(2+distance*.11)+sin(clock*3+i*.4+lane)*1.5
-				var p: Vector2 = rotor.position + ray*distance + across*spread
-				draw_line(p.round(),(p+ray*4).round(),Color(TINT[0],(1.0-distance/200)*.48),1)
 	for number in fans:
 		var p: Vector2 = fans[number]
-		var speed: float = fan_speed.get(number,0)
-		var tint := Color("#a5eadb") if coverage.has(number) else Color("#5f7580")
-		draw_arc(p,8,0,TAU,16,tint)
-		for i in range(4):
-			var v := Vector2.RIGHT.rotated(i*PI/2+clock*6*speed)
-			draw_line(p+v*2,p+v*7,tint,2)
-	for i in murals.size():
-		draw_mural(murals[i],mural_index[i] if i < mural_index.size() else i)
-	for field in fog:
-		draw_texture_rect(field.texture,field.rect,false)
+		var lit := coverage.has(number)
+		draw_texture(Wheel.wheel(11, fan_angle.get(number, 0.0), lit), p - Vector2(11, 11))
+	if zone == "A" and last_heading >= 0 and not fog.is_empty():
+		var origin: Vector2 = rotors.A.position
+		var dir := Vector2(DIR[rotors.A.direction]).normalized()
+		_draw_plume(origin,dir,12,227,fog[0].rect)
 	if zone == "B":
 		if b_fan_pos != Vector2.ZERO:
-			draw_b_wind()
+			_draw_plume(b_fan_pos,b_dir,34,B_REACH,b_fog)
 			draw_b_fan()
 		# 只有被风扫开的格子里，烛台的刻纹才露出来；雾里的烛只留紫芒。
 		for candle in b_candles:
@@ -452,7 +520,10 @@ func _draw() -> void:
 			if b_fog_layer.in_wind(candle.position + Vector2(0, -9)):
 				var id := int(candle.get_meta("fields").abc_index)
 				symbol(candle.position + Vector2(0, 14), [2, 1, 0, 2, 1][id - 1], Color.WHEAT)
-		draw_b_hints()
+		if b_lever:
+			_draw_handle(b_lever_pos+Vector2(0,2),active=="B",_at_b_handle())
+		for effect in snuffs:
+			_draw_snuff(effect)
 	elif zone == "C" and lift_rect.has_area():
 		draw_shaft_lift()
 
@@ -478,210 +549,102 @@ func draw_shaft_lift() -> void:
 		draw_line(Vector2(roundf(cx), roundf(y)), Vector2(roundf(cx), roundf(y - 11.0)), Color(TINT, alpha), 1.0)
 
 func draw_b_fan() -> void:
-	# 壁画风扇：嵌在屋脊石雕里的圆扇盘。石框、描金与刻痕沿用壁画房的语言，
-	# 扇头随拉杆转到五个停位之一，风只从扇口那一侧喷出去。
-	const INK := Color("#100f1e")
-	const STONE := Color("#594b40")
-	const STONE_D := Color("#3d342d")
-	const GILT := Color("#cbb08b")
-	const GILT_D := Color("#8a7358")
-	const BONE := Color("#a69691")
-	const EDGE := Color("#e5cda5")
-	const BRONZE := Color("#b07048")
-	const MINT := Color("#a5eadb")
 	var p := b_fan_pos.round()
-	# 吊架：两根骨梁从天花板压到石碑顶沿。
+	# 铜箍悬梁与两侧散热鳃，骨叶嵌入圆形轴承。
 	for side in [-1, 1]:
-		var bx: float = p.x + side * 25.0 - 2.0
-		draw_rect(Rect2(bx, 12, 4, 26), INK)
-		draw_rect(Rect2(bx, 12, 1, 26), BONE)
-		draw_rect(Rect2(bx + 3.0, 12, 1, 26), STONE_D)
-	var x0 := p.x - 34.0
-	var y0 := p.y - 33.0
-	var x1 := p.x + 34.0
-	var y1 := p.y + 33.0
-	# 石碑（切角）与内框
-	var plaque := PackedVector2Array([
-		Vector2(x0 + 6, y0), Vector2(x1 - 6, y0), Vector2(x1, y0 + 6), Vector2(x1, y1 - 6),
-		Vector2(x1 - 6, y1), Vector2(x0 + 6, y1), Vector2(x0, y1 - 6), Vector2(x0, y0 + 6)])
-	draw_colored_polygon(plaque, STONE_D)
-	var face := PackedVector2Array()
-	for v in plaque:
-		face.append(Vector2(v.x + (p.x - v.x) * 0.055, v.y + (p.y - v.y) * 0.055))
-	draw_colored_polygon(face, STONE)
-	var frame := PackedVector2Array()
-	for v in face:
-		frame.append(Vector2(v.x + (p.x - v.x) * 0.09, v.y + (p.y - v.y) * 0.09))
-	frame.append(frame[0])
-	draw_polyline(frame, Color(GILT, 0.85), 1.0)
-	# 石面凿痕与四角纹样
-	for i in 18:
-		var q := Vector2(x0 + 8 + float((i * 37) % 52), y0 + 7 + float((i * 23) % 50))
-		if q.distance_to(p) < 26.0:
-			continue
-		draw_rect(Rect2(q.round(), Vector2(1 + i % 3, 1)), Color(STONE.lightened(0.22), 0.35))
-	for corner in [Vector2(x0 + 9, y0 + 9), Vector2(x1 - 9, y0 + 9), Vector2(x0 + 9, y1 - 9), Vector2(x1 - 9, y1 - 9)]:
-		engrave(corner.round(), 0, 0.55, Color(GILT, 0.55))
-	# 扇井
-	draw_circle(p, 23, Color("#161322"))
-	draw_arc(p, 23, 0, TAU, 40, Color(GILT_D, 0.9), 1.0)
-	# 井外的放射刻线：留出五个停位，其余刻成短芒，读起来是碑面上的日轮。
-	for i in 12:
-		if i % 3 == 0:
-			continue
-		var a := TAU * float(i) / 12.0 + 0.26
-		draw_line((p + Vector2.from_angle(a) * 24.0).round(),
-			(p + Vector2.from_angle(a) * 29.0).round(), Color(GILT_D, 0.55), 1.0)
-	draw_arc(p, 24, 0, TAU, 40, Color(BRONZE, 0.55), 1.0)
-	for i in 8:
-		var stud := (p + Vector2.from_angle(TAU * i / 8.0 + PI / 8.0) * 23.0).round()
-		draw_rect(Rect2(stud - Vector2.ONE, Vector2(2, 2)), Color(BONE, 0.9))
-	# 四片骨叶
-	for blade in 4:
-		var heading := b_fan_spin + blade * TAU / 4.0
-		var leaf := PackedVector2Array([
-			p + Vector2.from_angle(heading) * 4.5,
-			p + Vector2.from_angle(heading + 0.14) * 17.0,
-			p + Vector2.from_angle(heading + 0.48) * 18.5,
-			p + Vector2.from_angle(heading + 0.42) * 7.0])
-		draw_colored_polygon(leaf, BONE.lightened(0.20))
-		draw_line((p + Vector2.from_angle(heading + 0.42) * 7.0).round(),
-			(p + Vector2.from_angle(heading) * 4.5).round(), BRONZE.darkened(0.15), 1.0)
-		draw_line((p + Vector2.from_angle(heading + 0.14) * 17.0).round(),
-			(p + Vector2.from_angle(heading + 0.48) * 18.5).round(), EDGE, 1.0)
-	draw_circle(p, 4, Color("#29253e"))
-	draw_circle(p, 2, BRONZE)
-	draw_rect(Rect2(p - Vector2.ONE, Vector2(2, 2)), EDGE)
-	# 五个停位的刻度：当前朝向描金加长，其余只留暗记。
+		var x: float = p.x + side * 20
+		draw_rect(Rect2(x - 3, 12, 6, p.y - 30), Wheel.INK)
+		draw_rect(Rect2(x - 2, 12, 4, p.y - 30), Wheel.RIM.darkened(0.4))
+		draw_rect(Rect2(x - 2, 12, 1, p.y - 30), Wheel.RIM)
+		for y in [16, 20, 35, 39]:
+			draw_rect(Rect2(x - 4, y, 8, 3), Wheel.SHADE)
+			draw_rect(Rect2(x - 3, y, 6, 1), Wheel.GOLD)
+		for i in 4:
+			var width := 8 - i
+			var fin := p + Vector2(side * (31 - i), i * 6 - 12)
+			draw_rect(Rect2(fin - Vector2(width, 2), Vector2(width * 2, 5)), Wheel.INK)
+			draw_rect(Rect2(fin - Vector2(width - 1, 1), Vector2(width * 2 - 2, 3)), Wheel.BRASS)
+			draw_rect(Rect2(fin - Vector2(width - 1, 1), Vector2(width * 2 - 3, 1)), Wheel.GOLD)
+	draw_texture(Wheel.wheel(31, b_fan_spin, true), p - Vector2(31, 31))
 	for i in B_AIMS.size():
-		var d: Vector2 = B_AIMS[i].normalized()
-		var near := i == b_aim
-		var a := p + d * (30.0 if near else 28.0)
-		var b := p + d * (35.0 if near else 31.0)
-		draw_line(a.round(), b.round(), Color(GILT if near else GILT_D, 0.95 if near else 0.55), 1.0)
-		if near:
-			draw_rect(Rect2((b - Vector2.ONE).round(), Vector2(2, 2)), EDGE)
-	# 扇口：骨制喇叭顺着朝向探出碑面。
-	var dir := b_dir
-	var across := Vector2(-dir.y, dir.x)
-	var mouth := p + dir * 20.0
-	var tip := p + dir * 33.0
-	draw_colored_polygon(PackedVector2Array([
-		mouth + across * 7.0, mouth - across * 7.0, tip - across * 9.5, tip + across * 9.5]), INK)
-	draw_colored_polygon(PackedVector2Array([
-		mouth + across * 5.5, mouth - across * 5.5, tip - across * 8.0, tip + across * 8.0]), BRONZE)
-	draw_line((mouth + across * 5.5).round(), (tip - across * 8.0).round(), EDGE, 1.0)
-	draw_line((mouth - across * 5.5).round(), (tip + across * 8.0).round(), BRONZE.darkened(0.35), 1.0)
-	draw_circle(tip, 2.5, INK)
-	draw_arc(tip, 3.0, 0, TAU, 12, Color(MINT, 0.35 + 0.2 * sin(clock * 5.0)), 1.0)
-
-func draw_b_wind() -> void:
-	# 风带：从扇口顺着朝向甩出去的一束短划，越远越淡，被照亮的雾才跟着走。
-	var strength := clampf(b_open, 0.0, 1.0)
-	if strength <= 0.02:
-		return
-	var dir := b_dir
-	var across := Vector2(-dir.y, dir.x)
-	var origin := b_fan_pos + dir * 30.0
-	var span := B_REACH - 46.0
-	for lane in range(-2, 3):
-		for i in 7:
-			var t := fposmod(clock * 84.0 + float(i) * 47.0 + float(lane) * 19.0, span)
-			var width := 8.0 + (t + 34.0) * B_SPREAD
-			var pos := origin + dir * t + across * (float(lane) * width * 0.34)
-			if pos.x < 14.0 or pos.x > 498.0 or pos.y < 12.0 or pos.y > 258.0:
-				continue
-			var fade := 0.30 * strength * (1.0 - t / span)
-			draw_line(pos.round(), (pos + dir * 6.0).round(), Color("#a5eadb", fade), 1.0)
-
-func draw_b_hints() -> void:
-	# 拉杆上的按键提示画在雾之上，免得被黑雾吞掉。
-	if b_lever_pos == Vector2.ZERO:
-		return
-	var p := b_lever_pos + Vector2(0, -6)
-	var tint := TINT[0].lightened(0.25)
-	if active == "B":
-		KEYS.draw_keycap(self, p + Vector2(-21, -33), "A", 1.0, tint)
-		KEYS.draw_keycap(self, p + Vector2(-6, -33), "E", 1.0, tint, true)
-		KEYS.draw_keycap(self, p + Vector2(9, -33), "D", 1.0, tint)
-	elif active.is_empty() and hero.position.distance_to(b_lever_pos) <= 34.0:
-		KEYS.draw_keycap(self, p + Vector2(-6, -33), "E", 1.35, tint)
-
-func draw_mural(r: Rect2, index: int) -> void:
-	var stone := Color("#594b40")
-	var gilt := Color("#cbb08b")
-	draw_rect(r,stone.darkened(.3))
-	draw_rect(r.grow(-2),stone)
-	draw_rect(r.grow(-4),gilt.darkened(.34),false)
-	for i in range(43):
-		# 凿痕按碑面尺寸取模，小碑也不会把碎点甩到墙面上。
-		var p := r.position + Vector2(5 + (i*29) % maxi(1,int(r.size.x) - 10), 5 + (i*17) % maxi(1,int(r.size.y) - 10))
-		draw_rect(Rect2(p,Vector2(1+i%4,1)),Color(stone.lightened(.23),.3))
-	if index == 0:
-		for i in range(5):
-			var p := r.position + Vector2(16+i*24,[68,37,53,68,28][i])
-			draw_line(p+Vector2(-9,7),p+Vector2(9,7),gilt.darkened(.28),1)
-			if i%2 == 0:
-				draw_circle(p+Vector2(-3,-10),3,gilt)
-				draw_polyline(PackedVector2Array([p+Vector2(-3,-6),p+Vector2(-4,0),p+Vector2(2,3),p+Vector2(-5,5)]),gilt,2)
-				draw_polyline(PackedVector2Array([p+Vector2(-2,-4),p+Vector2(3,0),p+Vector2(7,-5)]),gilt,2)
-			else:
-				draw_circle(p+Vector2(6,0),3,gilt)
-				draw_polyline(PackedVector2Array([p+Vector2(2,2),p+Vector2(-4,0),p+Vector2(-8,-5)]),gilt,2)
-				draw_line(p+Vector2(-4,0),p+Vector2(-9,4),gilt,2)
-				draw_line(p+Vector2(-3,0),p+Vector2(0,-6),gilt,2)
-			engrave(p+Vector2(0,15),[2,1,0,2,1][i],.72,gilt)
-	elif index == 1:
-		for i in range(3):
-			var p := r.position+Vector2(22+i*42,47)
-			engrave(p,[1,2,0][i],1.8,gilt)
-			if i < 2:
-				draw_polyline(PackedVector2Array([p+Vector2(13,0),p+Vector2(28,0),p+Vector2(24,-3),p+Vector2(28,0),p+Vector2(24,3)]),gilt,1.5)
-	else:
-		# 风与烛：造型沿用 A3_04 的「颅顶插烛」骨烛，一眼认得出是烛、不是符号。
-		# 左边那支点着、火苗被横风压弯；右边那支已被吹灭、只剩一缕残烟。
-		# 无字提示——风口扫过的烛会被吹灭。
-		var s := minf(r.size.x / 60.0, r.size.y / 54.0)
-		var o := r.position + (r.size - Vector2(60.0, 54.0) * s) * 0.5
-		var tex: Texture2D = MECH_ART.skull_candle()
-		var cell := Rect2(0, 16, 16, 16)
-		for i in 2:
-			var at: Vector2 = o + Vector2(16.0 + float(i) * 28.0, 45.0) * s
-			var dst := Rect2((at - Vector2(10, 20) * s).round(), (Vector2(20, 20) * s).round())
-			# 先在外缘压一道影，再叠本体：看着像凿进碑面的浅浮雕，而不是贴上去的图。
-			draw_texture_rect_region(tex, Rect2(dst.position + Vector2(0, 1), dst.size), cell, Color(0.15, 0.12, 0.11, 0.60))
-			draw_texture_rect_region(tex, dst, cell, Color(0.93, 0.85, 0.72, 0.95))
-		# 横风：三道短划 + 一个箭头，从左边压到两烛之间。
-		for i in 3:
-			var y: float = o.y + (24.0 + float(i) * 3.0) * s
-			draw_polyline(PackedVector2Array([
-				Vector2(o.x + 26.0 * s, y).round(),
-				Vector2(o.x + 30.0 * s, y + sin(float(i) * 1.5) * 0.7 * s).round()]), Color(gilt, 0.55), 1.0)
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(o.x + 30.0 * s, o.y + 25.0 * s).round(),
-			Vector2(o.x + 33.0 * s, o.y + 27.0 * s).round(),
-			Vector2(o.x + 30.0 * s, o.y + 29.0 * s).round()]), Color(gilt, 0.80))
-		# 点着的那支：焰心凿亮，越往上越往右偏，末端散成两点残烟。
-		var flame := Color("#ff8a3c")
-		var core := Color("#ffd98a")
-		var rows := [[-2, 5, flame], [-2, 5, core], [-1, 5, core], [0, 5, core],
-			[1, 4, flame], [2, 4, flame], [3, 3, flame], [4, 2, flame], [5, 1, flame]]
-		for i in rows.size():
-			var w: float = float(rows[i][1])
-			draw_rect(Rect2((o + Vector2(16.0 + float(rows[i][0]), 31.0 - float(i)) * s).round(),
-				Vector2(maxf(1.0, w * s), maxf(1.0, s))), rows[i][2])
-		draw_rect(Rect2((o + Vector2(22, 24) * s).round(), Vector2(maxf(1.0, s), maxf(1.0, s))), Color(flame, 0.50))
-		draw_rect(Rect2((o + Vector2(24, 22) * s).round(), Vector2(maxf(1.0, s), maxf(1.0, s))), Color(gilt, 0.32))
-		# 熄灭的那支：一缕卷上去的残烟。
-		draw_polyline(PackedVector2Array([
-			(o + Vector2(44, 31) * s).round(), (o + Vector2(42, 28) * s).round(),
-			(o + Vector2(45, 25) * s).round(), (o + Vector2(43, 22) * s).round(),
-			(o + Vector2(45, 19) * s).round()]), Color(gilt, 0.55), 1.0)
-		draw_rect(Rect2((o + Vector2(46, 17) * s).round(), Vector2(maxf(1.0, s), maxf(1.0, s))), Color(gilt, 0.30))
-
-func engrave(p: Vector2, shape: int, scale: float, ink: Color) -> void:
-	draw_set_transform(p,0,Vector2.ONE*scale)
-	symbol(Vector2.ZERO,shape,ink)
-	if shape == 0:
-		draw_circle(Vector2.ZERO,1.7,ink)
+		var mark: Vector2 = (p + B_AIMS[i].normalized() * 31.0).round()
+		draw_rect(Rect2(mark - Vector2(2, 2), Vector2(4, 4)), Wheel.INK)
+		draw_rect(Rect2(mark - Vector2.ONE, Vector2(2, 2)), Wheel.GOLD if i == b_aim else Wheel.RIM)
+	# 逐排绘制喇叭口，末端亮边只对准实际风向。
+	draw_set_transform(p, b_dir.angle())
+	for i in 15:
+		var h := 5 + floori(i * 0.25)
+		draw_rect(Rect2(21 + i, -h - 1, 1, h * 2 + 2), Wheel.INK)
+		draw_rect(Rect2(21 + i, -h, 1, h * 2), Wheel.SHADE)
+		draw_rect(Rect2(21 + i, -h + 1, 1, h), Wheel.BRASS)
+		draw_rect(Rect2(21 + i, -h + 1, 1, 1), Wheel.GOLD)
+	for i in [23, 28, 33]:
+		var h: int = 6 if i == 23 else 8
+		draw_rect(Rect2(i, -h, 2, 2 * h), Wheel.GOLD)
+		draw_rect(Rect2(i, 1, 2, h - 1), Wheel.BRASS)
+	draw_rect(Rect2(35, -6, 2, 12), Wheel.INK)
+	draw_rect(Rect2(36, -5, 1, 10), Wheel.JADE)
 	draw_set_transform(Vector2.ZERO)
+
+func _draw_handle(p: Vector2, gripping: bool, near: bool) -> void:
+	var tint: Color = TINT[0].lightened(.3 if gripping else .0)
+	p = p.round()
+	draw_rect(Rect2(p+Vector2(-8,3),Vector2(16,5)),Color("#251e31"))
+	draw_rect(Rect2(p+Vector2(-6,4),Vector2(12,2)),tint.darkened(.32))
+	for i in 10:
+		var q := p+Vector2(roundi(i*.5)*(-1 if gripping else 1),4-i)
+		draw_rect(Rect2(q-Vector2.ONE,Vector2(3,2)),tint)
+		if i==9:
+			draw_rect(Rect2(q-Vector2(2,2),Vector2(5,4)),tint)
+			draw_rect(Rect2(q-Vector2(1,2),Vector2(3,1)),Color("#ffefc6"))
+	if gripping:
+		for i in 3:
+			KEYS.draw_keycap(self,p+Vector2(-21+15*i,-32),["A","E","D"][i],1.0,tint,i==1)
+	elif near and active.is_empty():
+		KEYS.draw_keycap(self,p+Vector2(-8,-32),"E",1.35,tint)
+
+func _draw_plume(origin: Vector2,dir: Vector2,start: float,reach: float,bounds: Rect2) -> void:
+	var across := Vector2(-dir.y,dir.x)
+	var speed := 192.0 if zone=="A" else 360.0
+	for lane in range(-3,4):
+		for j in 6:
+			var head := start+fposmod(clock*(112.0+lane*6.0)+lane*21+j*(reach-start)/6.0,reach-start)
+			if head>start+wind_age*speed:
+				continue
+			for i in 15:
+				var d := head-i
+				if d<start:
+					break
+				var drift := sin(d*.053-clock*4.8+lane)*minf(3,d*.025)
+				var pos := (origin+dir*d+across*(lane*(1.8+(d-start)*.077)+drift)).round()
+				if not bounds.has_point(pos):
+					continue
+				if zone=="A":
+					var uv: Vector2 = (pos-bounds.position)/bounds.size
+					var img: Image = fog[0].image
+					var index := floori(uv.x*img.get_width())+floori(uv.y*img.get_height())*img.get_width()
+					if fog[0].paths[last_heading][index]<0:
+						continue
+				var alpha := (.9-i*.055)*(1.0-d/reach*.84)
+				draw_rect(Rect2(pos,Vector2.ONE),Color(.62,.94,1.0,alpha))
+
+func _flash(candle: Area2D, wrong: bool) -> void:
+	snuffs.append({"at":candle.position-Vector2(0,13),"dir":b_dir,"age":0.0,"wrong":wrong})
+
+func _draw_snuff(fx: Dictionary) -> void:
+	var p: Vector2 = fx.at
+	var t: float = fx.age/.8
+	var d: Vector2 = fx.dir
+	if fx.wrong:
+		for i in 12:
+			var ray := Vector2.from_angle(i*TAU/12.0)
+			for j in 4:
+				var point := p+ray*(5+sqrt(t)*18-j)
+				draw_rect(Rect2(point.round(),Vector2(2,2)),Color(1,.33,.23,1-t))
+	for i in 12:
+		var u := maxf(t-i*.035,0)
+		var point := p+Vector2(sin(u*10+i*.17)*2,-16*u)
+		if not fx.wrong:
+			point += d*(u*38)
+		var col := Color(1,.77,.36,1-t) if t<.2 else Color(.78,.83,.94,1-t)
+		draw_rect(Rect2(point.round(),Vector2(2,2)),col)

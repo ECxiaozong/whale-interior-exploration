@@ -249,7 +249,7 @@ def check_visual_theme(settings, location):
 
 def check_mirror_entity(kind, fields, room):
     if kind == "ToggleSwitch":
-        require(fields.get("lever_mode", "") in ("", "toggle", "unlock", "mirror_flip"),
+        require(fields.get("lever_mode", "") in ("", "toggle", "unlock", "mirror_flip", "ceiling_plate"),
                 f"{room}: invalid lever_mode")
     if kind == "MirrorBridge":
         for key, default in {"move_dx": 0.0, "move_dy": 0.0, "move_speed": 40.0}.items():
@@ -633,6 +633,7 @@ def template_ref_probe(run, godot_args):
             {"id": 3, "template": ref, "width": 12, "properties": props(orange_id="override")},
             {"id": 4, "type": "", "class": "装饰与补充物", "properties": props(sprite="decor")},
             {"id": 5, "type": "LoosePlug", "properties": props(channel="plug")},
+            {"id": 6, "type": "ToggleSwitch", "properties": props(channel="maze_c", lever_mode="ceiling_plate")},
         ]
         for obj in objects:
             obj.update(x=16, y=48)
@@ -698,10 +699,11 @@ func _initialize() -> void:
             by_name = {layer["__identifier"]: layer for layer in layers}
             require(by_name["FakeWall"]["intGridCsv"] == [1] + [0] * 7, "fake wall material")
             entities = by_name["Entities"]["entityInstances"]
-            require([e["__identifier"] for e in entities] == ["Spawn", "Orange", "Orange", "DecorProp", "LoosePlug"],
+            require([e["__identifier"] for e in entities] == ["Spawn", "Orange", "Orange", "DecorProp", "LoosePlug", "ToggleSwitch"],
                     "template probe entity kinds")
             fields = [{f["__identifier"]: f["__value"] for f in e["fieldInstances"]} for e in entities]
-            require(fields[3:] == [{"sprite": "decor"}, {"channel": "plug"}], "decor/plug properties")
+            require(fields[3:5] == [{"sprite": "decor"}, {"channel": "plug"}], "decor/plug properties")
+            require(fields[5] == {"channel": "maze_c", "lever_mode": "ceiling_plate"}, "ceiling plate properties")
             for e, f, width, orange_id in zip(entities[1:3], fields[1:3], (16, 12), ("probe_orange_2", "override")):
                 expected = {"orange_id": orange_id}
                 if height != 16:

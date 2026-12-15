@@ -6,6 +6,7 @@ var hero: Node2D
 var fields: Dictionary
 var travel := Vector2.ZERO
 var progress := 0.0
+var destination_phase := 0.0
 var hold_left := 0.0
 var cycle_rising := true
 var latched := false
@@ -19,15 +20,24 @@ static func configure(_pos: Vector2, _size: Vector2, f: Dictionary, player: Node
 	gate.hero = player
 	gate.fields = f
 	gate.travel = Vector2(f.get("move_dx", 0), f.get("move_dy", -48))
+	if f.has("move_axis"):
+		gate.travel = Vector2(_size.x,0) if f.move_axis == "horizontal" else Vector2(0,_size.y)
+		gate.progress = 1.0 if f.get("initial_state","A") == "B" else 0.0
+		gate.destination_phase = gate.progress
 	gate.required = str(f.get("required_channels", f.get("channel", ""))).split(",", false)
 	gate.sync_to_physics = false
 	return gate
 
 func _ready() -> void:
 	z_index = 2
+	if fields.has("move_axis"):
+		position = get_meta("origin") + travel * progress
+		process_physics_priority = -3
 	# 只有门心发光，整个骨瓣和轨道都接受周围灯光。
 	var unlit := CanvasItemMaterial.new()
 	unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	if fields.has("move_axis"):
+		material = unlit
 	pearl = Node2D.new()
 	pearl.material = unlit
 	pearl.draw.connect(_draw_pearl)
@@ -76,7 +86,59 @@ func _weighted_pan_count() -> int:
 				break
 	return count
 
+func accent() -> Color:
+	return Color(fields.get("signal_color","#35e6f5"))
+
+func can_depart() -> bool:
+	return progress == destination_phase and (not fields.has("fan_off_required") or not room.toggle_phases.get(fields.fan_off_required,0))
+
+func depart() -> void:
+	destination_phase = 1.0 - progress
+	queue_redraw()
+
+func _step_dock(dt: float) -> void:
+	if progress == destination_phase:
+		return
+	var next := move_toward(progress,destination_phase,dt/float(fields.get("move_duration",0.5)))
+	if is_equal_approx(next,destination_phase):
+		next = destination_phase
+	var dest: Vector2 = get_meta("origin") + travel * next
+	var delta := dest - position
+	var size: Vector2 = get_meta("size")
+	var body := Rect2(position-size*0.5,size)
+	var swept := body.merge(Rect2(dest-size*0.5,size)).grow(-0.01)
+	# A blocked route rolls back. Never push a swimmer or crush a rider.
+	var blocked := false
+	for wall: Rect2 in room.grid.solids:
+		if swept.intersects(wall):
+			blocked = true
+			break
+	for other in room.by_kind.get("Crate",[]) + room.by_kind.get("Act3WindJelly",[]) + room.by_kind.get("GlassWall",[]):
+		var extent: Vector2 = other.get_meta("size")
+		if swept.intersects(Rect2(other.position-extent*0.5,extent)):
+			blocked = true
+	var hull: Rect2 = hero.body_rect()
+	var riding := absf(hull.end.y-body.position.y) < 1.0 and hull.end.x > body.position.x and hull.position.x < body.end.x
+	if riding and delta.y <= 0:
+		var hit := KinematicCollision2D.new()
+		if hero.test_move(hero.global_transform,delta,hit) and hit.get_normal().dot(delta) < -0.01:
+			blocked = true
+	elif not riding and swept.intersects(hull):
+		blocked = true
+	if blocked:
+		destination_phase = 1.0-destination_phase
+		queue_redraw()
+		return
+	progress = next
+	position = dest
+	queue_redraw()
+	if progress == destination_phase:
+		room.toggle_phases["dock:" + str(fields.channel)] = int(progress)
+
 func _physics_process(dt: float) -> void:
+	if fields.has("move_axis"):
+		_step_dock(dt)
+		return
 	var crate_gate := bool(fields.get("crate_plates", false))
 	var pans := _weighted_pan_count() if crate_gate else 0
 	var complete := pans > 0 and pans == required.size() if crate_gate else _requested()
@@ -140,7 +202,34 @@ func _draw() -> void:
 	draw_texture(valve if valve else Art.gate(extent), (-Vector2(extent) * 0.5).round())
 	draw_set_transform(Vector2.ZERO)
 
+	if fields.has("move_axis"):
+		var edge := (-size*0.5).round()
+		draw_rect(Rect2(edge,size),Color(accent(),0.27))
+		for y in range(2,int(size.y),5):
+			for x in range(0,int(size.x),10):
+				draw_rect(Rect2(edge+Vector2(x,y),Vector2(minf(9,size.x-x),1)),Color(accent(),0.32))
+		draw_rect(Rect2(edge,Vector2(size.x,2)),accent())
+		draw_rect(Rect2(edge,Vector2(size.x,1)),accent().lightened(.55))
+		if progress == destination_phase and fields.get("show_ghost",true):
+			var start := edge + travel * (1.0-2.0*progress)
+			for axis in [Vector2.RIGHT,Vector2.DOWN]:
+				var span: float = axis.dot(size)
+				var cross := Vector2(axis.y,axis.x)
+				for offset in [0.0,cross.dot(size)-1]:
+					for i in range(0,int(span),6):
+						draw_rect(Rect2(start+axis*i+cross*offset,axis*minf(4,span-i)+cross),accent().lightened(.4))
+
 func _draw_pearl() -> void:
+	if fields.has("move_axis"):
+		return
+	if fields.has("signal_color"):
+		var s: Vector2 = get_meta("size")
+		var color := accent()
+		pearl.draw_rect(Rect2(-s/2,s),Color(color,.6),false,1)
+		for i in 3:
+			pearl.draw_rect(Rect2(-3+i,-1-i,7-i*2,3+i*2),color)
+		pearl.draw_rect(Rect2(-1,-1,2,2),color.lightened(.7))
+		return
 	var size: Vector2 = get_meta("size")
 	var radius := clampi(roundi(minf(size.x, size.y) / 2) - 2, 1, 2)
 	preload("res://scripts/mechanism_art.gd").lock_pearl(pearl, progress > 0.05, radius)

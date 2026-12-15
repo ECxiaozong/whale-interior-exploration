@@ -9,8 +9,15 @@ static func fit(room, folder: String) -> void:
 		if not image: return
 		art[key] = ImageTexture.create_from_image(image)
 	for arm in room.by_kind.get("Act3Seesaw", []):
-		if arm.beam_size == Vector2(art.beam.get_width(),6):
-			arm.branch_art = art
+		# 短秤梁左右各收两像素，保留轴心、叶纹与实际碰撞宽度。
+		var margin: float = (art.beam.get_width() - arm.beam_size.x) * 0.5
+		if arm.beam_size.y == 6 and margin in [0.0, 2.0]:
+			arm.branch_art = art.duplicate()
+			if margin > 0:
+				var beam := AtlasTexture.new()
+				beam.atlas = art.beam
+				beam.region = Rect2(margin, 0, arm.beam_size.x, art.beam.get_height())
+				arm.branch_art.beam = beam
 			arm.self_modulate = Color(1.35,1.35,1.35)
 			arm.queue_redraw()
 	for gate in room.by_kind.get("Act3SlowGate", []):

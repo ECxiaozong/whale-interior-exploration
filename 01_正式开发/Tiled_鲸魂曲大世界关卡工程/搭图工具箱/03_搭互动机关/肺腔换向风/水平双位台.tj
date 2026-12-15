@@ -1,0 +1,47 @@
+{
+  "type": "template",
+  "object": {
+    "name": "水平双位台",
+    "type": "Act3SlowGate",
+    "width": 32,
+    "height": 16,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "lung_dock"
+      },
+      {
+        "name": "move_axis",
+        "type": "string",
+        "value": "horizontal"
+      },
+      {
+        "name": "initial_state",
+        "type": "string",
+        "value": "A"
+      },
+      {
+        "name": "show_ghost",
+        "type": "bool",
+        "value": true
+      },
+      {
+        "name": "move_duration",
+        "type": "float",
+        "value": 0.5
+      },
+      {
+        "name": "signal_color",
+        "type": "string",
+        "value": "#35e6f5"
+      },
+      {
+        "name": "wind_baffle",
+        "type": "bool",
+        "value": false
+      }
+    ],
+    "class": "Act3SlowGate"
+  }
+}

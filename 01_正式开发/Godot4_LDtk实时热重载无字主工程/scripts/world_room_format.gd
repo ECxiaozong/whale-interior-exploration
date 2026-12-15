@@ -174,13 +174,40 @@ static func valid_entity(e: Dictionary) -> bool:
 		return false
 	if e.__identifier == "Act4Pulse":
 		return f.channel is String and not f.channel.strip_edges().is_empty() and f.score in ["call","echo","rest","trio","boss"]
+	if e.__identifier in ["Act3SlowGate","ToggleSwitch"] and f.has("signal_color"):
+		if not f.signal_color is String or not Color.html_is_valid(f.signal_color):
+			return false
+	if e.__identifier in ["Act3WindJelly","ToggleSwitch"] and f.has("patrol_id"):
+		if not f.patrol_id is String or f.patrol_id.strip_edges().is_empty():
+			return false
+	if e.__identifier == "Act3SlowGate" and f.has("move_axis"):
+		if f.move_axis not in ["horizontal","vertical"] or f.get("initial_state","A") not in ["A","B"]:
+			return false
+		if not positive_dimension(f.get("move_duration",0.5)) or not f.get("show_ghost",true) is bool:
+			return false
+		if not f.get("wind_baffle",false) is bool or not f.get("channel") is String or f.channel.strip_edges().is_empty():
+			return false
 	if e.__identifier == "Act3LungFan":
+		if not f.get("clip_wind",false) is bool:
+			return false
+		if f.get("clip_wind",false):
+			var dx: Variant = f.get("dir_x",0)
+			var dy: Variant = f.get("dir_y",-1)
+			if not integer(dx) or not integer(dy) or absi(int(dx)) + absi(int(dy)) != 1:
+				return false
 		if not f.get("reverse_on_toggle", false) is bool:
 			return false
 		if f.get("reverse_on_toggle", false) and (str(f.get("channel", "")).strip_edges().is_empty() or not f.get("default_on", true)):
 			return false
 	if e.__identifier == "ToggleSwitch":
 		var mode: Variant = f.get("lever_mode", "")
+		if not f.get("dock_control",false) is bool:
+			return false
+		if f.has("switch_mode") or f.get("dock_control", false):
+			if mode != "toggle" or f.get("step_control",false) or not f.channel is String or f.channel.strip_edges().is_empty():
+				return false
+			if f.has("switch_mode") and (f.switch_mode not in ["ON","OFF","TOGGLE"] or f.get("dock_control",false)):
+				return false
 		var shot_only: Variant = f.get("shot_only", false)
 		if mode not in ["", "toggle", "unlock", "mirror_flip", "ceiling_plate"] or not shot_only is bool or (shot_only and mode != ""):
 			return false
@@ -242,6 +269,8 @@ static func valid_entity(e: Dictionary) -> bool:
 		if not finite_number(f.get("home_x", 0.0)) or not finite_number(f.get("home_y", 0.0)):
 			return false
 	if e.__identifier == "Gate":
+		if f.has("required_channels") and (not f.required_channels is String or f.required_channels.strip_edges().is_empty() or f.requires_plates != 0):
+			return false
 		var mode: Variant = f.get("gate_mode", GateMode.AUTO)
 		if not mode is String or mode not in GateMode.MODES or not f.get("requires_badge", "") is String:
 			return false

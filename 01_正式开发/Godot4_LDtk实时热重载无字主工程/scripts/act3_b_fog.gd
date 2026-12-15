@@ -6,6 +6,9 @@ extends Node2D
 const CELL := 4
 const INK := Color("#08060f")
 const WISP := Color("#8fa4cc")
+const MIST := preload("res://scripts/lung_mist.gdshader")
+static var clouds: ImageTexture
+var surface: Sprite2D
 const ATMOS := preload("res://scripts/atmosphere_fx.gd")
 
 var band := Rect2()
@@ -15,6 +18,8 @@ var half_width := 10.0
 var spread := 0.34
 var aim := Vector2(0.75, 0.66)
 var clock := 0.0
+var sweep := 0.0
+var delays := PackedFloat32Array()
 var open := 1.0
 
 var _w := 0
@@ -23,6 +28,7 @@ var _img: Image
 var _tex: ImageTexture
 var _density := PackedFloat32Array()
 var _alpha := PackedFloat32Array()
+var _return_rate := PackedFloat32Array()
 var _clear := PackedFloat32Array()
 var _mask := PackedFloat32Array()
 var _seed := PackedFloat32Array()
@@ -46,6 +52,35 @@ class GlowField extends Node2D:
 			fog.paint_glows(self)
 
 
+
+static func mist_surface(image: ImageTexture, rect: Rect2, origin: Vector2) -> Sprite2D:
+	if clouds == null:
+		var noise := FastNoiseLite.new()
+		noise.seed = 3417
+		noise.frequency = 0.046
+		noise.fractal_octaves = 4
+		clouds = ImageTexture.create_from_image(noise.get_seamless_image(128,128))
+	var layer := Sprite2D.new()
+	layer.centered = false
+	layer.position = rect.position
+	layer.texture = image
+	layer.scale = rect.size / image.get_size()
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	layer.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	layer.show_behind_parent = true
+	var mist := ShaderMaterial.new()
+	mist.shader = MIST
+	mist.set_shader_parameter("cloud",clouds)
+	mist.set_shader_parameter("span",rect.size)
+	mist.set_shader_parameter("vent",origin-rect.position)
+	layer.material = mist
+	return layer
+
+static func stir(layer: Sprite2D, dir: Vector2, time: float, front: float) -> void:
+	var mist := layer.material as ShaderMaterial
+	mist.set_shader_parameter("heading",dir)
+	mist.set_shader_parameter("elapsed",time)
+	mist.set_shader_parameter("front",front)
 
 func _ready() -> void:
 	z_as_relative = false
@@ -87,6 +122,71 @@ func build(rect: Rect2, fan_world: Vector2, aim_dir: Vector2, reach_px: float,
 			_img.set_pixel(x, y, Color(INK.r, INK.g, INK.b, _alpha[i]))
 			i += 1
 	_tex = ImageTexture.create_from_image(_img)
+	surface = mist_surface(_tex, band, fan_world)
+	add_child(surface)
+	stir(surface,aim,clock,25.0)
+
+
+# 冲击波只搬动雾纹。判定用的风场、烛火和持续清雾量保持独立。
+const Shot := preload("res://scripts/shrimp_recoil_fx.gd")
+const Claw := preload("res://assets/sprites/shrimp_claw_vfx_sheet.tres")
+const MAX_WAVES := 4
+var waves := {}
+
+func bind_shots(room: Node2D, hero: Node2D) -> void:
+	set_process(false)
+	hero.shot_impact.connect(_on_impact.bind(room))
+
+func _on_impact(target: Object, contact: Vector2, room: Node2D) -> void:
+	# 发射时本次空化泡在命中环之后入树。没有空化泡的一发只跟随自己的命中环。
+	for index in range(room.get_child_count() - 1, -1, -1):
+		var fx := room.get_child(index)
+		if fx is Shot:
+			_track_wave(fx, contact, fx._aim, fx._mode)
+			return
+		if fx is AnimatedSprite2D and fx.sprite_frames == Claw and fx.animation in [&"ring_air", &"ring_solid"]:
+			_track_wave(fx, contact, Vector2.from_angle(fx.rotation), Shot.Mode.SOFT if target else Shot.Mode.AIR)
+			return
+
+func _track_wave(fx: Node2D, contact: Vector2, direction: Vector2, mode: int) -> void:
+	if waves.size() >= MAX_WAVES or waves.has(fx):
+		return
+	var end := surface.to_local(contact) * surface.scale
+	var start := surface.to_local(fx.global_position) * surface.scale
+	var travel := maxf(0.0, (end - start).dot(direction))
+	waves[fx] = Vector4(end.x, end.y, travel, float(mode))
+	fx.tree_exiting.connect(_end_wave.bind(fx), CONNECT_ONE_SHOT)
+	set_process(true)
+	_sync_waves()
+
+func _end_wave(fx: Node2D) -> void:
+	waves.erase(fx)
+	set_process(not waves.is_empty())
+	if is_instance_valid(surface):
+		_sync_waves()
+
+func _process(_delta: float) -> void:
+	_sync_waves()
+
+func _sync_waves() -> void:
+	var impacts := PackedVector4Array()
+	var motion := PackedVector3Array()
+	for fx in waves:
+		var direction: Vector2
+		var phase: float
+		if fx is Shot:
+			direction = fx._aim
+			phase = fx._age / fx._duration
+		else:
+			direction = Vector2.from_angle(fx.rotation)
+			phase = (fx.frame + fx.frame_progress) / fx.sprite_frames.get_frame_count(fx.animation)
+		impacts.append(waves[fx])
+		motion.append(Vector3(direction.x, direction.y, phase))
+	impacts.resize(MAX_WAVES)
+	motion.resize(MAX_WAVES)
+	surface.material.set_shader_parameter("impacts", impacts)
+	surface.material.set_shader_parameter("motion", motion)
+	surface.material.set_shader_parameter("wave_count", waves.size())
 
 
 func _bake() -> void:
@@ -94,6 +194,8 @@ func _bake() -> void:
 	_h = maxi(1, int(band.size.y) / CELL)
 	_density.resize(_w * _h)
 	_mask.resize(_w * _h)
+	delays.resize(_w*_h)
+	_return_rate.resize(_w*_h)
 	_seed.resize(32)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 40417
@@ -114,6 +216,7 @@ func _bake() -> void:
 			# 雾要挡死视线：不透光度只在 0.966..0.996 之间起伏做云纹，
 			# 背后的砖墙、平台与骨烛一律看不见，只剩烛芯那点冷光透出来。
 			var cloud := 0.966 + 0.030 * n
+			_return_rate[i] = RETURN_RATE * (1.0 + .32*sin(x*.22 + cos(y*.3)) + .21*cos(y*.27-x*.17))
 			_density[i] = clampf(cloud * vfade, 0.0, 0.996)
 			i += 1
 
@@ -134,6 +237,7 @@ func _rebuild_mask() -> void:
 				value = clampf((half - s) / 15.0, 0.0, 1.0)
 				value *= clampf((reach - d) / 70.0, 0.0, 1.0)
 			_mask[i] = value
+			delays[i] = maxf(0.0,(d-25.0)/360.0+.05*sin(x*.51+y*.37))
 			i += 1
 
 
@@ -142,6 +246,7 @@ func set_aim(dir: Vector2) -> void:
 	if next.distance_squared_to(aim) < 0.0001:
 		return
 	aim = next
+	sweep = 0.0
 	_rebuild_mask()
 
 
@@ -156,14 +261,16 @@ func set_lit(index: int, value: bool) -> void:
 func in_wind(point: Vector2) -> bool:
 	var delta := point - (band.position + fan_offset)
 	var d := delta.dot(aim)
-	if d <= 3.0 or d > reach:
+	if d <= 3.0 or d > minf(reach,25.0 + sweep*360.0):
 		return false
 	var s := absf(delta.dot(Vector2(-aim.y, aim.x)))
 	return s <= half_width + d * spread + 4.0 # Include the width of the flame at the visible edge.
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	clock += delta
+	sweep += delta
+	stir(surface,aim,clock,25.0+sweep*360.0)
 	_acc += delta
 	if _acc >= 1.0 / 30.0:
 		_step(_acc)
@@ -178,10 +285,10 @@ func _step(dt: float) -> void:
 	var i := 0
 	for y in _h:
 		for x in _w:
-			var target := _mask[i] * open
+			var target := _mask[i]*open if sweep>=delays[i] else 0.0
 			var current: float = _clear[i]
 			if current != target:
-				var rate := CLEAR_RATE if target > current else RETURN_RATE
+				var rate := CLEAR_RATE if target > current else _return_rate[i]
 				var next := move_toward(current, target, rate * dt)
 				_clear[i] = next
 				var alpha: float = _density[i] * (1.0 - 0.98 * next)
@@ -195,8 +302,6 @@ func _step(dt: float) -> void:
 
 
 func _draw() -> void:
-	if _tex != null:
-		draw_texture_rect(_tex, band, false)
 	_draw_wisps()
 
 
@@ -213,10 +318,11 @@ func _draw_wisps() -> void:
 		var lane := (float((i * 37) % 101) / 100.0 - 0.5) * 1.7
 		var half := half_width + t * spread
 		var p := origin + dir * t + across * (lane * half * 0.74)
-		if not band.has_point(p):
+		if t > sweep*360.0+25.0 or not band.has_point(p):
 			continue
 		var fade := 0.32 * strength * (1.0 - t / reach)
-		draw_line(p.round(), (p - dir * 8.0).round(), Color(WISP, fade), 1.0)
+		for j in 8:
+			draw_rect(Rect2((p-dir*j).round(),Vector2.ONE),Color(WISP,fade*(1.0-j*.12)))
 
 
 func paint_glows(canvas: CanvasItem) -> void:
@@ -238,22 +344,3 @@ func paint_glows(canvas: CanvasItem) -> void:
 				Color(0.82, 0.66, 1.0, 0.42 + 0.34 * pulse))
 			canvas.draw_rect(Rect2((p + Vector2(0, -14)).round(), Vector2(1, 1)),
 				Color(0.86, 0.72, 1.0, 0.18 + 0.30 * pulse))
-	# 被吹开的风带里留一层极淡的冷光，黑房间里才看得出「这里被吹通了」。
-	var strength := clampf(open, 0.0, 1.0)
-	if strength <= 0.05:
-		return
-	var dir := aim
-	var across := Vector2(-dir.y, dir.x)
-	var origin := band.position + fan_offset
-	var steps := 7
-	for s in steps:
-		var t0 := 22.0 + (reach - 22.0) * float(s) / float(steps)
-		var t1 := 22.0 + (reach - 22.0) * float(s + 1) / float(steps)
-		var h0 := half_width + t0 * spread
-		var h1 := half_width + t1 * spread
-		var alpha := 0.052 * strength * (1.0 - float(s) / float(steps))
-		canvas.draw_colored_polygon(PackedVector2Array([
-			origin + dir * t0 + across * h0 * 0.92,
-			origin + dir * t0 - across * h0 * 0.92,
-			origin + dir * t1 - across * h1 * 0.92,
-			origin + dir * t1 + across * h1 * 0.92]), Color(0.44, 0.88, 0.82, alpha))
