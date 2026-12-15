@@ -421,11 +421,6 @@
                  "opacity":1,
                  "properties":[
                         {
-                         "name":"blocked_by_gate_id",
-                         "type":"int",
-                         "value":15
-                        }, 
-                        {
                          "name":"direction",
                          "type":"string",
                          "value":"left"
