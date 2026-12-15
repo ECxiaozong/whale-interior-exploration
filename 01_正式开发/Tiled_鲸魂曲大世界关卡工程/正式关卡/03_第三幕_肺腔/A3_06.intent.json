@@ -13,11 +13,13 @@
     "right → A3_07 (from_A3_06)"
   ],
   "forbidden_routes": [
-    "跳过回流触点直接开终闸"
+    "跳过回流触点直接开终闸",
+    "从旧井口按下直达 A3_09"
   ],
   "checks": [],
   "playtests": [
-    "test_act3_mid_puzzles.gd"
+    "test_act3_mid_puzzles.gd",
+    "test_act3_separation.gd"
   ],
-  "revision": "66319f9cc688d5d7b23f82e40a2917fe01db627f5a20d9bf3ba47d1b7cc3ff48"
+  "revision": "ca8c069f90de2c97ec6ffcd0ef60848537ffb32d5cabd0bd44a9f64e5af095d3"
 }

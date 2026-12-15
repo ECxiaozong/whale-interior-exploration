@@ -16,7 +16,8 @@
     "right → A3_10 (from_A3_09)"
   ],
   "forbidden_routes": [
-    "河马无伤横渡"
+    "河马无伤横渡",
+    "河豚借左侧风柱上浮直达 A3_06"
   ],
   "checks": [
     {
@@ -39,7 +40,8 @@
     }
   ],
   "playtests": [
-    "test_act3_early_flow.gd"
+    "test_act3_early_flow.gd",
+    "test_act3_separation.gd"
   ],
-  "revision": "ce0978f5f0440b0f8b3be6c1c169dc9a369bcd49783ecd9279d48c3688a4991b"
+  "revision": "1f78ea5be46f994b2d319cccb46f3f123e0b2873f3ce254593a640102336959f"
 }

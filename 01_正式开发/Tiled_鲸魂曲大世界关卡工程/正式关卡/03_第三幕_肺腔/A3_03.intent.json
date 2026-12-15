@@ -1,11 +1,12 @@
 {
   "room": "A3_03",
   "theme": "隐秘壁画",
-  "purpose": "旋转气流揭示两幅石刻线索",
+  "purpose": "旋转气流揭示祭火、顺序与风熄火三幅石刻线索",
   "design_constraints": [
     "上方回程落在倒影室井沿，避免尚未开启的潮核闸挡住角色",
     "旋转平台为独立场景，E进入退出，A/D每次旋转45度",
-    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
+    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐",
+    "东侧壁龛的骷髅烛只作独立点烛反馈，不计入风向谜题或鲸歌进度"
   ],
   "required_abilities": [],
   "expected_route": [
@@ -18,7 +19,8 @@
     "跳过核心机关直达出口"
   ],
   "playtests": [
-    "test_lung_abc.gd"
+    "test_lung_abc.gd",
+    "test_act3_candle_art.gd"
   ],
-  "revision": "68ef5f0a27445df2d01183fa51e287c31e3ed394b4b1dc6abd2914594b6421da"
+  "revision": "b28136a4edb86990a433a3f5e7e20548c927042314aeea247230668e2041e097"
 }

@@ -385,10 +385,12 @@ func tiers() -> void:
 	var exit_gate := gate("perm_lung_core_b")
 	await walk(7.4)
 	await walk(5.1)
+	check(not game.room.toggle_phases.get("tier_fans",0),"经过送风开关不会误触")
+	await interact()
 	await walk(7.8, 1, 4)
 	if not await wait_for(func(): return lift.progress > 0.96, "右触点抬起第一升降台", 500):
 		return
-	# ANTI_CHEESE: 首次送风不能跳过中层停风与横撤压板直接解锁。
+	# ANTI_CHEESE: 首次送风不能跳过中层停风与横撤杆直接解锁。
 	check(not exit_gate.latched and not game.saved_unlocked_channels.has(CORE), "首个触点不能给潮核")
 	await ticks(6)
 	await walk(9.5, 1, 40)
@@ -396,15 +398,19 @@ func tiers() -> void:
 	await interact()
 	check(not game.room.toggle_phases.get("tier_fans", 0), "停风拉杆生效")
 	var stopped_y: float = jelly.position.y
-	await walk(13.6)
+	await walk(14.5)
 	await drop_through_gallery()
+	await interact()
 	if not await wait_for(func(): return gate("tier_c").progress > 0.9, "左触点抬起第二升降台", 500):
 		return
-	check(absf(jelly.position.y - stopped_y) < 4 and gate("tier_d_plate").latched, "中层停风并踩板撤去横挡")
+	await ticks(32)
+	check(absf(jelly.position.y - stopped_y) < 4 and gate("tier_d_plate").progress == 1.0, "停风后拨杆向右撤去横挡")
 	check(not game.saved_unlocked_channels.has(CORE), "横挡撤去还需要重新送风")
-	await walk(9.5, 0, 3)
+	await walk(11.55,0,2)
+	await walk(9.5,1,32)
 	await walk(7.7, 1)
 	await walk(5.1)
+	await interact()
 	if not await wait_for(func(): return game.saved_unlocked_channels.has(CORE), "水母抵达上层触点取得潮核", 650):
 		return
 	check(exit_gate.latched, "取核时打开回程门")
@@ -415,8 +421,10 @@ func tiers() -> void:
 		return
 	await ticks(6)
 	await walk(9.5, 1, 42)
-	await walk(6.35, 1, 42)
-	await walk(-0.1)
+	await walk(3.95, 1, 42)
+	await walk(7.65,0,100)
+	await walk(3.4)
+	await walk(-0.1,1)
 	check(game.current == "A3_03" and game.entry == "from_A3_11", "从水槽左门返回壁画房")
 
 func climb_wings(to_heart := false) -> void:
@@ -503,6 +511,13 @@ func run() -> void:
 	game.watcher.set_process(false)
 	game._load_world(rooms)
 	hero = game.player
+	if "--tier-controls" in OS.get_cmdline_user_args():
+		await tiers()
+		if failures == 0:
+			await start_case("A3_11","A3_03")
+			check(gate("perm_lung_core_b").latched,"重进水槽仍开门")
+		await finish_act3("ACT3_TIER_CONTROLS")
+		return
 	if "--tide-only" in OS.get_cmdline_user_args():
 		await start_case("A3_02", "A3_15")
 		check(game.room.by_kind.Gate[0].collision_layer != 0, "未取潮核不能走回程捷径")

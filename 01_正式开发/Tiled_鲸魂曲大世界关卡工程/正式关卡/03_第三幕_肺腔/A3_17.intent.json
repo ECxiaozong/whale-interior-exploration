@@ -1,0 +1,35 @@
+{
+  "room": "A3_17",
+  "theme": "双轮引风",
+  "purpose": "看见蓝轮已转、黄轮未动，沿平地拨黄杆左转一档，两束直风同时作用半秒开启右闸。",
+  "required_abilities": [],
+  "design_constraints": [
+    "上层两腔展示，下层平地操作，硬骨与整格海玻璃承重隔风",
+    "蓝杆配 D 号海葵，黄杆配 B 号海葵，保持原风车阵的方向和颜色"
+  ],
+  "expected_route": [
+    "由祭坛左下进入，走至黄色拉杆，按 E、A、E，向右经闸返回 A3_04"
+  ],
+  "forbidden_routes": [
+    "只转动一台风车过关",
+    "靠反冲或跳跃绕开右闸"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A3_04",
+      "target": 12,
+      "ability": "base",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A3_04",
+      "target": 12,
+      "ability": "shrimp",
+      "expect": "blocked"
+    }
+  ],
+  "playtests": [
+    "test_altar_intro.gd"
+  ],
+  "revision": "02eff11fd7ee5612df94821abc58e2e007721506ef9484af334a88cba11e18f2"
+}

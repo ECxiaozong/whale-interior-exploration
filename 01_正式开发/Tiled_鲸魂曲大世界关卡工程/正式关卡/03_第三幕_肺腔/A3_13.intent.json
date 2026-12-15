@@ -14,7 +14,8 @@
     "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
   ],
   "expected_route": [
-    "right → A3_14 (from_A3_13)"
+    "right → A3_14 (from_A3_13)",
+    "left → A3_16 (from_A3_13，追猎期间封闭)"
   ],
   "forbidden_routes": [
     "缺少核心或未点齐三烛就唤醒水母",
@@ -23,9 +24,10 @@
   "checks": [],
   "playtests": [
     "test_act3_jelly_boss.gd",
-    "test_act3_macro_loops.gd"
+    "test_act3_macro_loops.gd",
+    "test_act3_tanks.gd"
   ],
-  "revision": "46d3bc42d052f61beaeaaa2b3d8001ec228d2f7337fd27727ecf853d3b147935",
+  "revision": "fea8bd9bba9d07e8dc7938b3c6416b15103b6a44bc8ef05cf7b10b6b274af405",
   "arrivals": [
     {
       "source": "A3_12",

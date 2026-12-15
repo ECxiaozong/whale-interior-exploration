@@ -17,7 +17,8 @@
   ],
   "checks": [],
   "playtests": [
-    "test_act3_mid_puzzles.gd"
+    "test_act3_mid_puzzles.gd",
+    "test_act3_hatch.gd"
   ],
-  "revision": "de0fb6d6c9777c5f468e214c140e620147d1639dd928e7dc3e57405f9e5da0c4"
+  "revision": "d499f1493438fd532357636d434b04b87821e335be23072fb9f3fb2e7a74c4d0"
 }

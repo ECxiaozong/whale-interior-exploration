@@ -904,7 +904,7 @@
                  "visible":true,
                  "width":138,
                  "x":180,
-                 "y":199
+                 "y":215
                 }, 
                 {
                  "gid":1187,
@@ -917,7 +917,7 @@
                  "visible":true,
                  "width":26,
                  "x":175,
-                 "y":145
+                 "y":161
                 }, 
                 {
                  "gid":1188,
@@ -930,7 +930,7 @@
                  "visible":true,
                  "width":22,
                  "x":297,
-                 "y":132
+                 "y":148
                 }, 
                 {
                  "gid":1196,
@@ -971,7 +971,7 @@
                  "value":"maple"
                 }],
          "type":"objectgroup",
-         "visible":false,
+         "visible":true,
          "x":0,
          "y":0
         }, 
@@ -1024,7 +1024,7 @@
                  "type":"Act3Seesaw",
                  "visible":true,
                  "width":284,
-                 "x":116,
+                 "x":115,
                  "y":224
                 }, 
                 {
@@ -1202,7 +1202,7 @@
                 {
                  "height":64,
                  "id":10,
-                 "name":"\u5355\u7bb1\u95e9",
+                 "name":"\u53cc\u7bb1\u5185\u95e9",
                  "opacity":1,
                  "properties":[
                         {
@@ -1233,7 +1233,7 @@
                         {
                          "name":"open_on_one_plate",
                          "type":"bool",
-                         "value":true
+                         "value":false
                         }, 
                         {
                          "name":"required_channels",
@@ -1425,8 +1425,8 @@
                  "type":"ExitDoor",
                  "visible":true,
                  "width":16,
-                 "x":1,
-                 "y":176.5
+                 "x":0,
+                 "y":176
                 }],
          "opacity":1,
          "type":"objectgroup",

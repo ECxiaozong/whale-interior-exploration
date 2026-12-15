@@ -82,6 +82,10 @@ func run() -> void:
 	await finish_act3("ACT3_MIRROR_V14")
 
 func traverse() -> void:
+	check(puzzle.gates.size()==9,"nine visible gate headers")
+	for door in puzzle.gates:
+		var expected := 1 if door.lock=="G" else (4 if door.lock=="C" else 2)
+		check(Mirror.INPUTS[door.lock].size()==expected,"lamp count "+door.lock)
 	var twin := puzzle.twin
 	# The three-cell roof mouth narrows to its western throat. Even an
 	# off-center arrival must drop through to the lower lane without a ledge.
@@ -139,7 +143,7 @@ func traverse() -> void:
 		return
 	await march(lower,39)
 	await ticks(4)
-	check(puzzle.g.lit and puzzle.stage == 2, "only C4 is sufficient for G")
+	check(puzzle.g.lit and puzzle.g.lamp_mask == 1 and puzzle.stage == 2, "only C4 is sufficient for G")
 	await leap(twin,32.9)
 	await leap(twin,37.4)
 	await leap(hero,37.8)

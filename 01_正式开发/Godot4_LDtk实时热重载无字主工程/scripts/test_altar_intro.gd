@@ -1,0 +1,97 @@
+## @playthrough_test
+extends "res://scripts/test_lung_abc.gd"
+## A3_04 左下进 A3_17，双轮右门步行返回。复用九轮阵的真实按键序列。
+
+func enter_intro() -> bool:
+	if game:
+		game.free()
+		await process_frame
+	if not await start_act3("A3_04", "from_A3_03", Rect2i(-512,1152,512,288)):
+		return false
+	await walk(-0.1, 0, 12, 440)
+	if not check(game.current == "A3_17" and game.entry == "from_A3_04", "祭坛左下入口"):
+		return false
+	var abc = game.room.abc_controller
+	return check(hero.position.x < 6*16 and hero.is_on_floor() and abc.coverage.keys() == [1]
+		and abc.fan_speed[1] > 0.0 and abc.fan_speed[2] == 0.0 and not abc.solved, "左端进场，只有蓝轮转动")
+
+func return_to_altar() -> void:
+	var abc = game.room.abc_controller
+	await ticks(36)
+	if not check(abc.coverage.size() == 2 and abc.solved and game.room.by_kind.Gate[0].collision_layer == 0, "双轮同转开门"):
+		return
+	await walk(32.1, 0, 10)
+	check(game.current == "A3_04" and game.entry == "from_A3_17" and hero.is_on_floor(), "沿平地返回祭坛")
+
+func one_turn() -> void:
+	if not await enter_intro():
+		return
+	var start := Engine.get_physics_frames()
+	var abc = game.room.abc_controller
+	await turn_at(23.5, -1)
+	check(abc.rotors.D.direction == 0 and abc.rotors.B.direction == 5 and abc.coverage.has(2), "只调黄杆一档直吹第二轮")
+	check(not abc.solved and abc.held < 0.5, "沿用半秒同时覆盖")
+	await return_to_altar()
+	print("ONE_TURN_SECONDS ", (Engine.get_physics_frames() - start) / 60.0)
+	if game.current == "A3_04":
+		await walk(-0.1, 0, 15)
+		check(game.current == "A3_17" and game.room.by_kind.Gate[0].collision_layer == 0, "永久捷径门重进仍开")
+
+# 逐轮走完八向，检查黄、蓝两路覆盖仅由本色风源产生。按键退出后能继续走动。
+func sweep_directions(x: float, rotor: String, target: int, correct: int) -> void:
+	var abc = game.room.abc_controller
+	await walk(x, 0, 12)
+	await interact()
+	if not check(abc.active == rotor, "行走可达对应拉杆"):
+		return
+	var initial: int = abc.rotors[rotor].direction
+	var feet: Vector2 = hero.position
+	for i in 8:
+		key(KEY_D, true)
+		await ticks(2)
+		key(KEY_D, false)
+		await ticks(15)
+		var direction := (initial + i + 1) % 8
+		check(abc.rotors[rotor].direction == direction, "每次只转动一档")
+		check(abc.coverage.has(target) == (direction == correct), "只能直接命中本室风轮")
+		check(abc.beams[rotor].y < 13 * 16 and hero.position.distance_to(feet) < 1.0, "气流停在隔层以上")
+		check(not abc.solved, "单轮不会开门")
+	await interact()
+
+func wrong_turns() -> void:
+	if not await enter_intro():
+		return
+	var abc = game.room.abc_controller
+	var gate = game.room.by_kind.Gate[0]
+	# ANTI_CHEESE: 硬闸从地面接到实顶，不能靠跳跃或虾炮挤进出口。
+	await walk(28.25, 0, 5, 400)
+	for jump in [1,2]:
+		await walk(32.1, jump, 18, 55)
+		if not check(game.current == "A3_17" and hero.position.x < 29*16 and gate.collision_layer != 0, "封闭闸门挡住跳跃与反冲"):
+			return
+	# ANTI_CHEESE: 离闸两格向左开虾，确认实际获得水平反冲后仍被挡住。
+	await walk(26.5, 0, 15)
+	var kicks := []
+	hero.shot_fired.connect(func(aim, _hit, recoil): kicks.append(recoil and aim == Vector2.LEFT), CONNECT_ONE_SHOT)
+	fire_input(Vector2.LEFT)
+	await walk(32.1, 0, 15, 45)
+	if not check(kicks == [true] and game.current == "A3_17" and hero.position.x < 29*16 and gate.collision_layer != 0, "水平反冲不能穿闸"):
+		return
+	await sweep_directions(9.5, "D", 1, 0)
+	await turn_at(9.5, 1)
+	check(abc.rotors.D.direction == 1 and abc.rotors.B.direction == 6 and abc.coverage.is_empty(), "蓝杆独立")
+	await sweep_directions(23.5, "B", 2, 5)
+	await turn_at(23.5, 1)
+	await ticks(40)
+	check(abc.coverage.is_empty() and hero.is_on_floor(), "误转黄杆仍可行走")
+	await turn_at(23.5, -2)
+	await ticks(45)
+	# ANTI_CHEESE: 黄轮独转不能借蓝轮中继开门。
+	check(abc.coverage.keys() == [2] and not abc.solved and gate.collision_layer != 0, "仅黄轮不开")
+	await turn_at(9.5, -1)
+	await return_to_altar()
+
+func run() -> void:
+	await one_turn()
+	await wrong_turns()
+	await finish_act3("ALTAR_INTRO")

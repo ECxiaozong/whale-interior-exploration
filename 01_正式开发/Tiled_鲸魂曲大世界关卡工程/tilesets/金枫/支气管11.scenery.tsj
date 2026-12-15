@@ -9,9 +9,9 @@
     "height": 1
   },
   "objectalignment": "bottomleft",
-  "tilewidth": 142,
-  "tileheight": 223,
-  "tilecount": 3,
+  "tilewidth": 250,
+  "tileheight": 234,
+  "tilecount": 13,
   "margin": 0,
   "spacing": 0,
   "tiles": [
@@ -68,6 +68,204 @@
           "value": 0.86
         }
       ]
+    },
+    {
+      "id": 3,
+      "image": "fork_潮核脉.png",
+      "imagewidth": 250,
+      "imageheight": 234,
+      "properties": [
+        {
+          "name": "core",
+          "type": "string",
+          "value": "A3_11:perm_lung_core_b"
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.48
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "image": "fork_风核脉.png",
+      "imagewidth": 250,
+      "imageheight": 234,
+      "properties": [
+        {
+          "name": "core",
+          "type": "string",
+          "value": "A3_12:perm_lung_core_a"
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "value": 0.48
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "image": "lobuleB0.png",
+      "imagewidth": 21,
+      "imageheight": 30,
+      "properties": [
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 10
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 5,
+          "duration": 800
+        },
+        {
+          "tileid": 6,
+          "duration": 800
+        },
+        {
+          "tileid": 7,
+          "duration": 800
+        },
+        {
+          "tileid": 8,
+          "duration": 800
+        },
+        {
+          "tileid": 7,
+          "duration": 800
+        },
+        {
+          "tileid": 6,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "image": "lobuleB1.png",
+      "imagewidth": 21,
+      "imageheight": 30,
+      "properties": []
+    },
+    {
+      "id": 7,
+      "image": "lobuleB2.png",
+      "imagewidth": 21,
+      "imageheight": 30,
+      "properties": []
+    },
+    {
+      "id": 8,
+      "image": "lobuleB3.png",
+      "imagewidth": 21,
+      "imageheight": 30,
+      "properties": []
+    },
+    {
+      "id": 9,
+      "image": "lobuleA0.png",
+      "imagewidth": 30,
+      "imageheight": 39,
+      "properties": [
+        {
+          "name": "light_x",
+          "type": "int",
+          "value": 14
+        },
+        {
+          "name": "light_y",
+          "type": "int",
+          "value": 20
+        },
+        {
+          "name": "start_frame",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "depth",
+          "type": "int",
+          "value": -1
+        }
+      ],
+      "type": "LungSac",
+      "animation": [
+        {
+          "tileid": 9,
+          "duration": 800
+        },
+        {
+          "tileid": 10,
+          "duration": 800
+        },
+        {
+          "tileid": 11,
+          "duration": 800
+        },
+        {
+          "tileid": 12,
+          "duration": 800
+        },
+        {
+          "tileid": 11,
+          "duration": 800
+        },
+        {
+          "tileid": 10,
+          "duration": 800
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "image": "lobuleA1.png",
+      "imagewidth": 30,
+      "imageheight": 39,
+      "properties": []
+    },
+    {
+      "id": 11,
+      "image": "lobuleA2.png",
+      "imagewidth": 30,
+      "imageheight": 39,
+      "properties": []
+    },
+    {
+      "id": 12,
+      "image": "lobuleA3.png",
+      "imagewidth": 30,
+      "imageheight": 39,
+      "properties": []
     }
   ]
 }

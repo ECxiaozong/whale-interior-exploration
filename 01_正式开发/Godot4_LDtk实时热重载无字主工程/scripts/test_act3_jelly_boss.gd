@@ -49,6 +49,7 @@ func test_ritual() -> void:
 	var hall := game.room.grid.terrain.material as ShaderMaterial
 	check(hall != null and hall.get_shader_parameter("pearl_inlay") != true, "水母厅保持肺腔常规材质")
 	check(audio.current_track == "03_lung_wind_chime", "点烛前保持肺腔音乐")
+	check(boss.rite.fires == 0 and boss.rite.rise == 0.0 and not boss.bell.visible, "已取双核但未点烛时仍休眠")
 	if not await summon_jelly():
 		return
 	await ticks(158)
@@ -88,9 +89,10 @@ func summon_jelly(left_already_lit := false) -> bool:
 	await ticks(48)
 	check(boss.rite.gaze.x < -0.5, "壁画向左追视")
 	check(boss.rite.fires == 2 and not boss.bell.visible, "两盏未开战")
-	if not await go(166,-80+365*Jelly.S) or not await go(207,-80+365*Jelly.S):
+	# 顶刺带伤害，从左平台边缘普通跳过中央空隙，避免二次反冲撞刺。
+	if not await go(166,-80+365*Jelly.S) or not await go(214,-80+365*Jelly.S):
 		return false
-	if not await go(297,-80+345*Jelly.S,true,true) or not await go(337,-80+345*Jelly.S):
+	if not await go(297,-80+345*Jelly.S,true) or not await go(337,-80+345*Jelly.S):
 		return false
 	if not await go(405,-58+230*Jelly.S,true,true) or not await go(474,-80+440*Jelly.S):
 		return false
@@ -249,9 +251,9 @@ func fight(from_plinth := false) -> void:
 	if not await go(72,-58+230*Jelly.S) or not await hit(0):
 		return
 	# Cross using both center ledges. Visit the right high perch, then drop onto B.
-	if not await go(166,-80+365*Jelly.S) or not await go(207,-80+365*Jelly.S):
+	if not await go(166,-80+365*Jelly.S) or not await go(214,-80+365*Jelly.S):
 		return
-	if not await go(297,-80+345*Jelly.S,true,true) or not await go(337,-80+345*Jelly.S):
+	if not await go(297,-80+345*Jelly.S,true) or not await go(337,-80+345*Jelly.S):
 		return
 	if not await go(405,-58+230*Jelly.S,true,true) or not await go(474,-80+440*Jelly.S):
 		return

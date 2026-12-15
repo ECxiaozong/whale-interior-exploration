@@ -2,24 +2,28 @@
   "room": "A3_04",
   "theme": "骸骨祭坛",
   "purpose": "按祭祀线索以5、1、3顺序点燃蜡烛",
+  "required_abilities": [
+    "shrimp"
+  ],
   "design_constraints": [
     "保留用户保存的地图地形与世界坐标",
     "按壁画提示依次点亮右上、左下、中央三座祭坛",
     "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
   ],
-  "required_abilities": [
-    "shrimp"
-  ],
   "expected_route": [
     "right → A3_03 (from_A3_04)",
-    "down → A3_05 (from_A3_04)"
+    "down → A3_05 (from_A3_04)",
+    "left → A3_17 (from_A3_04)，双轮教学支路"
   ],
   "forbidden_routes": [
     "改变谜题答案",
     "跳过核心机关直达出口"
   ],
+  "checks": [],
   "playtests": [
-    "test_lung_abc.gd"
+    "test_lung_abc.gd",
+    "test_altar_intro.gd",
+    "test_altar_flash.gd"
   ],
-  "revision": "a6d97edfa8053103fd9baf4db0988a9c77aa87439c24950e569be3a5244ed9e7"
+  "revision": "54f12257704964068f9a1284119fc6a9b4af169efa57f4493ab63f9530897f66"
 }
