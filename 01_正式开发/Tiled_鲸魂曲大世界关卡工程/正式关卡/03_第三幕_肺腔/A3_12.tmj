@@ -82,7 +82,7 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":382.5,
+                 "width":448,
                  "x":64,
                  "y":245
                 }, 
@@ -1026,7 +1026,7 @@
                 }, 
                 {
                  "gid":1208,
-                 "height":230.5,
+                 "height":130,
                  "id":100,
                  "name":"upper_peel_78",
                  "opacity":1,
@@ -1035,7 +1035,7 @@
                  "visible":true,
                  "width":31,
                  "x":415,
-                 "y":238.5
+                 "y":138
                 }, 
                 {
                  "gid":1209,
