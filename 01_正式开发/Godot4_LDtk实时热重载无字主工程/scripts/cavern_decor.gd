@@ -87,6 +87,9 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = nul
 	pal["fg"] = Color("#040712")
 	if grid == null or grid._terrain_w <= 0 or grid._terrain_raw.is_empty():
 		return
+	# 珠母嵌画已包含拱肩、灯饰和花纹，避免再用垂藤遮住浮雕。
+	if room != null and room.settings.get("visual_theme", "") == "pearl_inlay":
+		return
 	# 肺林自带树冠、根须、飘絮，不再叠加洞柱和水草。
 	if grid.has_node("LungForest") and grid.get_node("LungForest").theme != "airway":
 		return
@@ -159,6 +162,15 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = nul
 		_canopy_layer.z_index = 4
 		_canopy_layer.configure(w, h, raw, offset, bounds, pal, blocked)
 		add_child(_canopy_layer)
+
+	# 秤房需要一眼读出两个落差。收淡枝影、吊须和萤点，留出箱子弹道与风向提示。
+	if act == 3 and room != null and room.by_kind.has("Act3Seesaw"):
+		room.backdrop.get_node("Near").hide()
+		room.backdrop.get_node("Mid").modulate.a = 0.28
+		_arch_layer.modulate.a = 0.28
+		_flora_layer.modulate.a = 0.25
+		_neon_layer.modulate.a = 0.4
+		_ecology_layer.modulate.a = 0.25
 
 func on_shot(world_pos: Vector2) -> void:
 	if _flora_layer != null:

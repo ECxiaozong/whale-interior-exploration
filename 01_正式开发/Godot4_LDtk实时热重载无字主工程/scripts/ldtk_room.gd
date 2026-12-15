@@ -396,6 +396,13 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		grid.apply_mirror_grid(room_size)
 	elif data.has("scenery"):
 		preload("res://scripts/gastric_scenery.gd").mount(grid, data, player)
+		if settings.visual_theme == "pearl_inlay":
+			# 保留壁画的两色嵌石，避免附近灯光过曝，果实和角色仍接受动态光。
+			for layer in grid.get_children():
+				if layer is TileMapLayer and layer.z_index == 1 and not layer.collision_enabled:
+					var stone := CanvasItemMaterial.new()
+					stone.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+					layer.material = stone
 	if not grid.water_pools.is_empty():
 		# 交互水体接管格子底色，子节点风迹保持独立亮度。
 		grid.fluids.self_modulate.a = 0.0
@@ -635,6 +642,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 	node.set_meta("kind",kind)
 	node.set_meta("iid",e.iid)
 	node.set_meta("fields",f)
+	if settings.visual_theme == "pearl_inlay" and kind in ["Orange", "SpecialOrange"]:
+		node.z_index = 2
 	if kind == "Orange" and f.get("visible_through_wall", false):
 		node.z_index = 3
 	if kind == "PurpleCandle" and f.get("channel") == "lung_song_gallery" and str(level.identifier) == "A3_09" and not by_kind.get("PurpleCandle", []).any(func(candle): return candle.has_node("SongGallery")):
@@ -938,6 +947,15 @@ func disable(node: CollisionObject2D) -> void:
 	node.hide()
 	node.collision_layer = 0
 
+func _box_on_plate(box: CharacterBody2D, area: Rect2, crate_only: bool) -> bool:
+	var bounds := _box_bounds(box)
+	if box.collision_layer == 0 or not area.intersects(bounds):
+		return false
+	if not crate_only:
+		return true
+	# 秤盘与单向台共底。向上穿过或从下方擦过时不能点灯、锁门或保存配重。
+	return box.get_meta("kind") == "Crate" and absf(bounds.end.y - area.end.y) < 1.0 and is_zero_approx(player._box_fall.get(box, 0.0))
+
 # 仅存值，按房间内稳定的实体编号匹配，绝不持有旧房节点。
 # 只在实际离房或主动回祭坛时清理试摆。压住机关的配重与已溶盐块保留。
 func _keep_weight(box: CharacterBody2D) -> bool:
@@ -945,7 +963,7 @@ func _keep_weight(box: CharacterBody2D) -> bool:
 		return true
 	for plate in by_kind.get("Plate", []):
 		var extent: Vector2 = plate.get_meta("size")
-		if Rect2(plate.position - extent * 0.5, extent).intersects(_box_bounds(box)):
+		if _box_on_plate(box, Rect2(plate.position - extent * 0.5, extent), plate.get_meta("crate_only", false)):
 			return true
 	return false
 
@@ -2044,9 +2062,7 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			var size: Vector2 = plate.get_meta("size")
 			var area := Rect2(plate.position - size * 0.5, size)
 			for box in boxes:
-				if crate_only and box.get_meta("kind") != "Crate":
-					continue
-				if box.collision_layer != 0 and area.intersects(_box_bounds(box)):
+				if _box_on_plate(box, area, crate_only):
 					pressed = true
 					break
 			if not pressed:

@@ -469,7 +469,19 @@ func _try_toggle() -> void:
 	query.collision_mask = collision_mask
 	query.exclude = [get_rid()]
 	var space := get_world_2d().direct_space_state
+	# 秤臂倾斜时，变宽的脚掌需要沿上方向让出斜坡高度。仍完整检测头顶、墙和箱子。
+	var lift := Vector2.ZERO
+	if is_on_floor():
+		for i in get_slide_collision_count():
+			var contact := get_slide_collision(i)
+			var support := contact.get_collider()
+			if support != null and support.has_method("inflation_clearance") and contact.get_normal().dot(up_direction) > 0.7:
+				lift = up_direction * (support.inflation_clearance(query, _shape.size.x) + safe_margin)
+				query.transform = query.transform.translated(lift)
+				break
 	var hits := space.intersect_shape(query, 1)
+	if not hits.is_empty() and lift != Vector2.ZERO:
+		return
 	if not hits.is_empty():
 		# 收身贴墙后，允许向空侧让出半宽增量。只认地形侧面，不从低顶下挤出。
 		var wall := hits[0].collider as StaticBody2D
@@ -485,6 +497,10 @@ func _try_toggle() -> void:
 		if not space.intersect_shape(query, 1).is_empty() or test_move(global_transform, shift, null, EPS):
 			return
 		global_position += shift
+	if lift != Vector2.ZERO:
+		if test_move(global_transform, lift, null, EPS):
+			return
+		global_position += lift
 	sound("puffer_inflate")
 	_pose(&"inflate", 0.32)
 	_set_size(true)

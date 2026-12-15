@@ -81,7 +81,7 @@ func _weighted_pan_count() -> int:
 		var size: Vector2 = plate.get_meta("size")
 		var pad := Rect2(plate.position - size * 0.5, size)
 		for crate in room.by_kind.get("Crate", []):
-			if pad.intersects(room._box_bounds(crate)):
+			if room._box_on_plate(crate, pad, true):
 				count += 1
 				break
 	return count
@@ -187,7 +187,7 @@ func _physics_process(dt: float) -> void:
 	var crushed: bool = hero.check_moving_crush(Rect2(position - size * 0.5, size), destination - position)
 	if not crushed and not opening and bounds.intersects(hero.body_rect()):
 		return
-	if (progress > 0.05) != (next > 0.05):
+	if (progress > 0.05) != (next > 0.05) or _shows_vertical_track():
 		pearl.queue_redraw()
 	progress = next
 	position = destination
@@ -212,12 +212,18 @@ func _draw() -> void:
 		draw_rect(Rect2(edge,Vector2(size.x,1)),accent().lightened(.55))
 		if progress == destination_phase and fields.get("show_ghost",true):
 			var start := edge + travel * (1.0-2.0*progress)
-			for axis in [Vector2.RIGHT,Vector2.DOWN]:
-				var span: float = axis.dot(size)
-				var cross := Vector2(axis.y,axis.x)
-				for offset in [0.0,cross.dot(size)-1]:
-					for i in range(0,int(span),6):
-						draw_rect(Rect2(start+axis*i+cross*offset,axis*minf(4,span-i)+cross),accent().lightened(.4))
+			_draw_ghost(self, start, size)
+
+func _shows_vertical_track() -> bool:
+	return fields.get("channel", "") in ["hs_b", "hs_c", "hs_d", "hs_baffle"]
+
+func _draw_ghost(canvas: CanvasItem, start: Vector2, size: Vector2) -> void:
+	for axis in [Vector2.RIGHT,Vector2.DOWN]:
+		var span: float = axis.dot(size)
+		var cross := Vector2(axis.y,axis.x)
+		for offset in [0.0,cross.dot(size)-1]:
+			for i in range(0,int(span),6):
+				canvas.draw_rect(Rect2(start+axis*i+cross*offset,axis*minf(4,span-i)+cross),accent().lightened(.4))
 
 func _draw_pearl() -> void:
 	if fields.has("move_axis"):
@@ -225,6 +231,16 @@ func _draw_pearl() -> void:
 	if fields.has("signal_color"):
 		var s: Vector2 = get_meta("size")
 		var color := accent()
+		if _shows_vertical_track():
+			# 端点跟随地图原点，运动中虚线不能跟着闸门漂移。
+			var rest: Vector2 = get_meta("origin") - position - s * 0.5
+			var target := rest + travel
+			_draw_ghost(pearl, (target if progress < 0.5 else rest).round(), s)
+			var gap := absf(travel.y) - s.y
+			var top := minf(rest.y, target.y) + s.y
+			for y in range(3, int(gap)-1, 6):
+				for x in [rest.x, rest.x+s.x-1]:
+					pearl.draw_rect(Rect2(Vector2(x,top+y).round(), Vector2(1,2)), Color(color,0.55))
 		pearl.draw_rect(Rect2(-s/2,s),Color(color,.6),false,1)
 		for i in 3:
 			pearl.draw_rect(Rect2(-3+i,-1-i,7-i*2,3+i*2),color)

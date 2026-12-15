@@ -303,6 +303,11 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_b"
+                        },
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#76f5ac"
                         }, 
                         {
                          "name":"jelly_sensor",
@@ -342,6 +347,11 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_c"
+                        },
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#cb98ff"
                         }, 
                         {
                          "name":"jelly_sensor",
@@ -386,6 +396,11 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_d"
+                        },
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#ffe067"
                         }, 
                         {
                          "name":"jelly_sensor",
@@ -510,6 +525,11 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_b"
+                        },
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#76f5ac"
                         }, 
                         {
                          "name":"hold_seconds",
@@ -587,6 +607,11 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_c"
+                        },
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#cb98ff"
                         }, 
                         {
                          "name":"hold_seconds",
@@ -641,6 +666,11 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_baffle"
+                        },
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#ff769d"
                         }, 
                         {
                          "name":"lever_mode",
@@ -664,6 +694,11 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_baffle"
+                        },
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#ff769d"
                         }, 
                         {
                          "name":"move_dx",
@@ -707,6 +742,11 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_d"
+                        },
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#ffe067"
                         }, 
                         {
                          "name":"hold_seconds",

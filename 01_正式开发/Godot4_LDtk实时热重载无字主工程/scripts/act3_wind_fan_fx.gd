@@ -40,7 +40,7 @@ static func configure(pos: Vector2, size: Vector2, fields: Dictionary, player: N
 	fan.base_flow = direction * float(fields.get("speed", 10.5))
 	fan.flow = fan.base_flow
 	fan.reverse_on_toggle = fields.get("reverse_on_toggle", false)
-	fan.z_index = 2 if fan.clipped or fan.channel == "tier_fans" else -1
+	fan.z_index = 2 if fan.clipped or fan.channel in ["tier_fans", "hs_fans"] else -1
 	var pigment := CanvasItemMaterial.new()
 	pigment.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	fan.material = pigment
@@ -197,10 +197,12 @@ func _draw() -> void:
 			var at := inlet + ahead*i - across*(10-i)
 			var span := across.abs()*(21-2*i)+ahead.abs()
 			draw_rect(Rect2(at.min(at+across*(20-2*i)).round(),span),Color("#415c72") if i!=1 else Color("#87acc0"))
-		inlet += ahead*(5.0 if channel=="tier_fans" else 1.0)
-		if channel == "tier_fans":
-			draw_rect(Rect2(inlet-Vector2(10,6),Vector2(20,12)), Color("#263949"))
-			draw_rect(Rect2(inlet-Vector2(9,5),Vector2(18,10)), Color("#537785"))
+		var enclosed := channel in ["tier_fans", "hs_fans"]
+		inlet += ahead*(5.0 if enclosed else 1.0)
+		if enclosed:
+			var half := Vector2(10,6) if ahead.x == 0 else Vector2(6,10)
+			draw_rect(Rect2(inlet-half,half*2), Color("#263949"))
+			draw_rect(Rect2(inlet-half+Vector2.ONE,half*2-Vector2.ONE*2), Color("#537785"))
 			for i in 3:
 				var ray := Vector2.from_angle(clock*4.0+i*TAU/3.0)
 				for r in range(2,7):
@@ -235,6 +237,11 @@ func _draw() -> void:
 			for j in range(2,7):
 				draw_rect(Rect2((hub+ray*j).round(),Vector2(2,2)), Color("#ffe292") if enabled else Color("#738499"))
 		draw_rect(Rect2(hub-Vector2.ONE,Vector2(2,2)),Color("#fff0b3"))
+		if channel == "hs_fans":
+			for side in [-1, 1]:
+				var pin: Vector2 = (inlet + across*9*side).round()
+				draw_rect(Rect2(pin-Vector2.ONE, Vector2(3,3)), Color("#ffd158"))
+				draw_rect(Rect2(pin, Vector2.ONE), Color.WHITE)
 	if not enabled:
 		return
 	if clipped:

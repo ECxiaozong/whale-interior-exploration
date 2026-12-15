@@ -40,6 +40,8 @@ class Lever extends Toggle.ToggleSwitchNode:
 		if ready or ready != _in_range:
 			_in_range = ready
 			queue_redraw()
+		elif channel == "hs_baffle":
+			queue_redraw()
 		_sync_light()
 
 	func trigger_switch(_force := false) -> bool:
@@ -56,6 +58,10 @@ class Lever extends Toggle.ToggleSwitchNode:
 	func _draw() -> void:
 		if get_meta("fields", {}).get("step_control", false):
 			preload("res://scripts/pressure_plate_art.gd").draw_at(self,Rect2(-8,0,16,8),phase==1)
+			return
+		if channel == "hs_baffle":
+			LungArt.draw_dock(self, Color(get_meta("fields", {}).get("signal_color", "#ff769d")), float(phase), false, _hint_phase)
+			_draw_interaction_hint(false)
 			return
 		var state := (2 if latching else 0) + phase
 		if not _textures.has(state):

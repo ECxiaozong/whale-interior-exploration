@@ -66,6 +66,20 @@ func check_lung_lighting() -> void:
 		for i in glints.size():
 			check(i < fans.size() and glints[i].node == fans[i] and glints[i].light.enabled == fans[i].enabled,
 				rid + " 风口反光应随机关开关")
+		if rid == "A3_06":
+			var palette := {}
+			for sw in room.by_kind.ToggleSwitch:
+				var fields: Dictionary = sw.get_meta("fields")
+				if sw.channel == "hs_fans":
+					check(sw.get_script() == TogglePuzzle.ToggleSwitchNode and not sw.shot_only and not sw.jelly_sensor, "回风开关保留踩踏触发")
+					continue
+				check(sw.jelly_sensor == (sw.channel != "hs_baffle"), "仅槽顶压板接收水母信号")
+				var tint := Color(fields.get("signal_color", "#00000000"))
+				check(tint.a > 0 and tint not in palette.values(), "回风机关各组配色独立")
+				palette[sw.channel] = tint
+			check(palette.size() == 4 and fans.size() == 2, "回风三组压板与一组挡风杆，双风口共用开关")
+			for gate in room.by_kind.Act3SlowGate:
+				check(gate._shows_vertical_track() and gate.accent() == palette.get(gate.fields.channel), "回风行程虚线与对应开关同色")
 		if rid == "A3_12":
 			var vents := fans.filter(func(fan): return not fan.petals.is_empty())
 			if vents.size() == 1:
@@ -111,7 +125,7 @@ func check_lung_lighting() -> void:
 			for fan in game.room.by_kind.Act3LungFan:
 				check(fan.petals.size()==6,"风口舒张和回落")
 			for gate in game.room.by_kind.Act3SlowGate:
-				check(gate.valve != null and gate.valve.get_size()==gate.get_meta("size"),"门心和肋闸对齐")
+				check(gate.valve != null and gate.valve.get_size()==gate.get_meta("size").round(),"门心和肋闸对齐")
 			var far = game.room.backdrop.get_node("Far/Plate")
 			check(far.texture.get_size() == Vector2(320,180), "沿用肺腔原生远景")
 			check(forest.modular and forest.skin == null, "独立树枝不可再覆盖格子树皮")
