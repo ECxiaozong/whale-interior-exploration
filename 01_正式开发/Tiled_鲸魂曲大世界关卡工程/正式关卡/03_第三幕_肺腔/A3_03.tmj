@@ -62,6 +62,34 @@
          "name":"\u673a\u5173\u4e0e\u5b9e\u4f53",
          "objects":[
                 {
+                 "height":21,
+                 "id":17,
+                 "name":"\u4e1c\u4fa7\u58c1\u9f9b\u00b7\u9ab7\u9ac5\u70db",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"channel",
+                         "type":"string",
+                         "value":""
+                        }, 
+                        {
+                         "name":"decorative_only",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"skull_candle",
+                         "type":"bool",
+                         "value":true
+                        }],
+                 "rotation":0,
+                 "type":"PurpleCandle",
+                 "visible":true,
+                 "width":16,
+                 "x":464,
+                 "y":75
+                }, 
+                {
                  "height":54,
                  "id":16,
                  "name":"\u58c1\u753b",
@@ -345,8 +373,8 @@
                 {
                  "id":15,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/06_\u653e\u8865\u7ed9\u4e0e\u6536\u85cf\/\u5947\u5f02\u6a58\u5b50\uff08\u6bcf\u79cd\u5168\u56fe\u4e00\u679a\uff09\/06_\u808b\u9aa8\u53cc\u751f\u6a58(\u7b2c\u4e09\u5e55\u80ba\u8154).tj",
-                 "x":481.333333333333,
-                 "y":94.6666666666667
+                 "x":480.666666666666,
+                 "y":96.6666666666667
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -424,7 +452,7 @@
          "y":0
         }],
  "nextlayerid":8,
- "nextobjectid":17,
+ "nextobjectid":18,
  "orientation":"orthogonal",
  "properties":[
         {

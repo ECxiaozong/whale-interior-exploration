@@ -19,6 +19,7 @@ class Part extends Node2D:
 	var index: int
 	var extent: Vector2
 	var body: StaticBody2D
+	var teeth_area: Area2D
 
 	func bounds() -> Rect2:
 		return Rect2(position - extent*0.5, extent)
@@ -129,6 +130,14 @@ static func configure(pos: Vector2, size: Vector2, f: Dictionary, player: Node2D
 	part.role = f.role
 	part.index = int(f.get("index", 0))
 	part.extent = size
+	if part.role == "spike":
+		part.teeth_area = Area2D.new()
+		part.teeth_area.collision_layer = 4
+		part.teeth_area.collision_mask = 0
+		part.teeth_area.monitoring = false
+		part.teeth_area.add_to_group("spike_side")
+		Grid.collision(part.teeth_area, size)
+		part.add_child(part.teeth_area)
 	if part.role in ["platform", "seal"]:
 		part.body = StaticBody2D.new()
 		part.body.set_meta("surface", "hard_rough")
@@ -164,7 +173,8 @@ func _bind_parts() -> void:
 	var key := str(room.level.identifier) + ":perm_jelly_v3"
 	var flags: Dictionary = game.saved_unlocked_channels if game and "saved_unlocked_channels" in game else {}
 	if flags.has(key):
-		used.fill(true)
+		for tooth in spikes:
+			_retract_spike(tooth)
 		_enter(State.DEFEATED)
 	rite = Ritual.mount(self, flags)
 	if rite == null and state != State.DEFEATED:
@@ -207,6 +217,11 @@ func _enter(next: State) -> void:
 static func can_break_spike(mode: State, held: int, tooth: int, broken: bool, contact: bool) -> bool:
 	return mode == State.WEAK and held == tooth and not broken and contact
 
+func _retract_spike(tooth: Part) -> void:
+	used[tooth.index] = true
+	tooth.teeth_area.collision_layer = 0
+	tooth.teeth_area.remove_from_group("spike_side")
+
 func _wind_hit(delta: float) -> void:
 	if active < 0:
 		return
@@ -222,7 +237,7 @@ func _wind_hit(delta: float) -> void:
 	var margin := (direction.abs()*10 + direction.orthogonal().abs()*20)*S
 	var contact := Rect2(target.position-margin, target.size+2*margin).has_point(center)
 	if can_break_spike(state, active, spike.index, used[active], contact):
-		used[active] = true
+		_retract_spike(spike)
 		_enter(State.HIT)
 		hero._shake(3.2, 0.18)
 

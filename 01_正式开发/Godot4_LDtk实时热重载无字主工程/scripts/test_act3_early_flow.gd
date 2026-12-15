@@ -191,22 +191,10 @@ func meet_spirit() -> void:
 			rose = rose or low_y - shrine.spirit.position.y > 16
 	if not check(emerged_low and rose and not hero.puffer_unlocked, "河豚灵从酸面升起，远看仍未授能"):
 		return
-	await walk(18.25, 0, 20)
-	check(not hero.puffer_unlocked and shrine.can_offer(), "等待主动交互")
-	var event := InputEventKey.new()
-	event.physical_keycode = KEY_E
-	event.keycode = KEY_E
-	event.pressed = true
-	Input.parse_input_event(event)
-	Input.flush_buffered_events()
-	await ticks(2)
-	event = event.duplicate()
-	event.pressed = false
-	Input.parse_input_event(event)
-	Input.flush_buffered_events()
-	await ticks(4)
-	check(hero.puffer_unlocked and game.checkpoint_room == "A3_08"
-		and game.room.has_node("AbilityCeremonyFX"), "主动与河豚灵互动，授能并在悬台存档")
+	var altar: Area2D = game.room.by_kind.Altar[0]
+	await walk(altar.position.x / 16.0, 0, 12)
+	check(hero.try_interact_altar() and hero.puffer_unlocked and game.checkpoint_room == "A3_08",
+		"与独立祭坛互动，获得河豚能力并存档")
 
 func change_form() -> void:
 	var before: bool = hero.inflated

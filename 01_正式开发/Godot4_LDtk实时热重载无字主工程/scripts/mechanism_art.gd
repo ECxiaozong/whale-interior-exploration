@@ -241,19 +241,20 @@ static func whale_candle() -> ImageTexture:
 		".........k......",
 		"........WWw.....",
 		"........Www.....",
-		"........W.w.....",
-		".t..t...Www.....",
-		".tttt..tttttt...",
-		"..tt..tTTTTTTt..",
-		"...tttTTTTTTTTt.",
-		"....tTTTTTTTeTTt",
-		".....tTTTtTbbbbt",
-		"......tbbttbbbt.",
-		".......tttTttt..",
-		"..........tt....",
+		"t...t...WWw.....",
+		"Th.th..tHHHHtt..",
+		".Thh..tHTTTTTTt.",
+		"..tt.tHTTTTTTTTt",
+		"...ttTTTTTTTeTTt",
+		"....tTTTTTTTbBBt",
+		".....tBBTThBBBBt",
+		"......tBBTThBbt.",
+		".......tttThbt..",
+		"..........th....",
 	]
-	var palette := {"k": Color("#463748"), "W": Color("#fff1d2"), "w": Color("#cfae81"),
-		"t": Color("#395f70"), "T": Color("#68aaa9"), "b": Color("#c2d8c7"), "e": Color("#182d40")}
+	var palette := {"k": Color("#533046"), "W": Color("#fff2bd"), "w": Color("#ffb660"),
+		"t": Color("#20465f"), "h": Color("#169db1"), "T": Color("#32cee1"),
+		"H": Color("#a0fff4"), "B": Color("#fff0d4"), "b": Color("#acdedd"), "e": Color("#16243a")}
 	var sheet := Image.create(64, 32, false, Image.FORMAT_RGBA8)
 	for frame in 4:
 		var offset := Vector2i(frame * 16, 16)

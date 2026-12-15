@@ -345,3 +345,26 @@ class ToggleBlockNode extends StaticBody2D:
 						draw_rect(Rect2(ox + step, oy + 14.0, 2.0, 1.0), dot_col)
 						draw_rect(Rect2(ox + 1.0, oy + step, 1.0, 2.0), dot_col)
 						draw_rect(Rect2(ox + 14.0, oy + step, 1.0, 2.0), dot_col)
+
+class CeilingPlate extends ToggleSwitchNode:
+	var previous_head := Vector2.INF
+
+	func trigger_switch(_force := false) -> bool:
+		return false
+
+	func tick_switch(_dt: float, player: Node2D, _boxes: Array) -> void:
+		var body: Rect2 = player.body_rect()
+		var head := Vector2(body.get_center().x, body.position.y)
+		var size: Vector2 = get_meta("size")
+		var face := global_position.y + size.y * 0.5
+		if previous_head.is_finite() and previous_head.y > face and head.y <= face:
+			var crossing_x := lerpf(previous_head.x, head.x, (previous_head.y - face) / (previous_head.y - head.y))
+			if absf(crossing_x - global_position.x) < (size.x + body.size.x) * 0.5 - 1.0:
+				_commit_trigger(true)
+		previous_head = head
+
+	func _draw() -> void:
+		var size: Vector2 = get_meta("size")
+		var art := preload("res://scripts/pressure_plate_art.gd").texture(size.x, phase == 1)
+		draw_set_transform(Vector2.ZERO, 0, Vector2(1, -1))
+		draw_texture(art, -Vector2(art.get_size()) * 0.5)

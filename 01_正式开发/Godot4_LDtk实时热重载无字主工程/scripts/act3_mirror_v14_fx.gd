@@ -5,6 +5,8 @@ const Grid := preload("res://scripts/room_grid.gd")
 const Player := preload("res://scripts/player.gd")
 const HERO := preload("res://scenes/player.tscn")
 const GROUPS := ["A", "B", "C", "D"]
+const INPUTS := {"A": ["A1","A2"], "B": ["B1","B2"], "C": ["C1","C2","C3","C4"],
+	"D": ["D1","D2"], "G": ["C4"]}
 const COLORS := {"A": Color("#eebd79"), "B": Color("#a1cec1"), "C": Color("#b59fe1"),
 	"D": Color("#ee9bac"), "G": Color("#72cce3")}
 
@@ -129,6 +131,7 @@ class Part extends Node2D:
 	var solid: StaticBody2D
 	var crate: CharacterBody2D
 	var lit := false
+	var lamp_mask := 0
 
 	func set_lit(value: bool) -> void:
 		if lit != value:
@@ -142,14 +145,29 @@ class Part extends Node2D:
 		var tint: Color = COLORS.get(lock, Color.WHITE)
 		if role == "plate":
 			PlateArt.draw_at(self, Rect2(edge, extent), lit, tint)
+			var surface_y := roundf(extent.y * 0.5)
+			var bar := Rect2(roundf(edge.x), surface_y + 1, roundf(extent.x), 2)
+			draw_rect(bar, tint)
+			if plate_id == "C4":
+				bar.position.x += floorf(bar.size.x * 0.5)
+				bar.size.x = ceilf(bar.size.x * 0.5)
+				draw_rect(bar, COLORS.G)
 		elif role == "gate":
-			draw_rect(Rect2(edge.x-3,edge.y,8,3), tint)
-			draw_rect(Rect2(edge.x-3,-edge.y-2,8,2), tint.darkened(0.4))
+			var count: int = INPUTS[lock].size()
+			var top := roundf(edge.y)
 			if not lit:
-				draw_rect(Rect2(edge,extent), tint.darkened(0.35))
-				for y in range(4, int(extent.y)-3, 8):
-					draw_rect(Rect2(edge + Vector2(-1,y),Vector2(4,3)), tint)
-
+				var width := minf(2.0, extent.x)
+				draw_rect(Rect2(-1, top, width, extent.y), tint.darkened(0.28))
+			draw_rect(Rect2(-2, -top-2, 4, 2), tint)
+			var panel_width := count * 5 + 1
+			var left := floorf(-panel_width * 0.5)
+			draw_rect(Rect2(left, top-5, panel_width, 5), Color("#192031"))
+			for i in count:
+				var lens := Rect2(left+1+i*5, top-4, 4, 3)
+				var on := lit or (lamp_mask & (1 << i)) != 0
+				draw_rect(lens, tint if on else tint.darkened(0.48))
+				if on:
+					draw_rect(Rect2(lens.position + Vector2(1,0), Vector2(2,1)), tint.lightened(0.75))
 var hero: Player
 var twin: Twin
 var crates: Array[CharacterBody2D] = []
@@ -178,17 +196,18 @@ static func configure(_pos: Vector2, size: Vector2, f: Dictionary, player: Node2
 	part.lock = f.get("lock", "")
 	part.plate_id = f.get("plate_id", "")
 	part.z_index = 2
-	if part.role == "plate":
+	if part.role in ["plate", "gate"]:
 		var unlit := CanvasItemMaterial.new()
 		unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 		part.material = unlit
-	elif part.role == "gate":
+	if part.role == "gate":
 		part.solid = StaticBody2D.new()
 		part.solid.set_meta("surface", "soft_rough")
 		Grid.collision(part.solid, size)
 		part.add_child(part.solid)
 	elif part.role == "crate":
 		part.crate = CharacterBody2D.new()
+		part.crate.set_meta("size", size)
 		part.crate.set_meta("surface", "hard_rough")
 		part.crate.collision_mask = 17
 		Grid.collision(part.crate, size - Vector2(0.4,0))
@@ -251,8 +270,8 @@ static func next_stage(current: int, occupied: Dictionary) -> int:
 	if current >= GROUPS.size():
 		return current
 	var group: String = GROUPS[current]
-	for i in (4 if group == "C" else 2):
-		if not occupied.get(group + str(i+1), false):
+	for id in INPUTS[group]:
+		if not occupied.get(id, false):
 			return current
 	return current + 1
 
@@ -269,6 +288,14 @@ func _physics_process(_dt: float) -> void:
 		room.unlock_key_channel("perm_v14_" + group)
 		stage = next
 	for gate in gates:
+		var inputs: Array = INPUTS[gate.lock]
+		var mask := 0
+		for i in inputs.size():
+			if contacts.get(inputs[i], false):
+				mask |= 1 << i
+		if gate.lamp_mask != mask:
+			gate.lamp_mask = mask
+			gate.queue_redraw()
 		if gate != g:
 			gate.set_lit(GROUPS.find(gate.lock) < stage)
 	# On the closing frame, exempt only bodies already straddling the leaf.

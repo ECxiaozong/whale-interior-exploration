@@ -115,6 +115,7 @@ var elapsed := 0.0
 var exiting := false
 var _orange_prompt: Sprite2D
 var _orange_prompt_tex: ImageTexture
+var just_descended_mural_shaft := false
 var entry_shaft: Area2D
 var arrival_velocity_x := 0.0
 var revealed := false
@@ -199,6 +200,7 @@ func clear_contents() -> void:
 	act2_phase_values.clear()
 	act2_phase_key_down = false
 	entry_shaft = null
+	just_descended_mural_shaft = false
 	arrival_velocity_x = 0.0
 	boss_camera_rect = Rect2()
 	_orange_prompt = null
@@ -280,6 +282,10 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 					mark.position.y = roundf(plate.get_meta("size").y * 0.5) - 5.0
 					plate.add_child(mark)
 
+	if level.identifier == "A3_06":
+		spawns["from_A3_09"] = Vector2(108, 256)
+	elif level.identifier == "A3_09":
+		spawns["from_A3_06"] = Vector2(84, 64)
 	if settings.has("abc_zone"):
 		abc_controller = preload("res://scripts/lung_abc.gd").new()
 		add_child(abc_controller)
@@ -388,7 +394,9 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"), mirror_y_px())
 		if settings.visual_theme == "pearl_inlay":
 			grid.apply_pearl_inlay()
-	if data.has("scenery"):
+	if level.identifier == "A3_02":
+		grid.apply_mirror_grid(room_size)
+	elif data.has("scenery"):
 		preload("res://scripts/gastric_scenery.gd").mount(grid, data, player)
 	if not grid.water_pools.is_empty():
 		# 交互水体接管格子底色，子节点风迹保持独立亮度。
@@ -540,6 +548,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var sw: TogglePuzzle.ToggleSwitchNode
 			if mode == "mirror_flip":
 				sw = BrainMirror.FlipLever.new()
+			elif mode == "ceiling_plate":
+				sw = TogglePuzzle.CeilingPlate.new()
 			elif mode.is_empty():
 				sw = TogglePuzzle.ToggleSwitchNode.new()
 			else:
@@ -810,7 +820,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 				if str(f.sync_key).begins_with("lung_song_"):
 					node.set_meta("lit", false)
 					node.get_node("Glow").hide()
-					node.get_node("Art").self_modulate = Color("#817887")
+
 				node.get_node("Art").visible = not indicator
 				node.add_child(PropFX.SignalMark.new("indicator" if indicator else "source"))
 		"Plate":
@@ -833,6 +843,13 @@ func prop(node: Node2D, id: String, state: String, size: Vector2) -> void:
 		art.region_enabled = true
 		art.region_rect = prop_rect("candle", state)
 		art.scale = size / Vector2(16, 16)
+		if id == "whale_candle":
+			# Keep the belly seated on the ledge as the carving grows around it.
+			art.scale *= Vector2(1.5, 1.25)
+			art.position.y -= size.y * 0.125
+			var enamel := CanvasItemMaterial.new()
+			enamel.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			art.material = enamel
 	else:
 		var rect := prop_rect(id, state)
 		art.texture = PROPS
@@ -1330,7 +1347,7 @@ func _candle_channel_complete(ch: String) -> bool:
 func _set_candle_lit(candle: Area2D) -> void:
 	if candle.get_meta("lit", false):
 		return
-	if visibility_mask != null:
+	if visibility_mask != null and not candle.get_meta("fields").get("decorative_only", false):
 		visibility_mask.visible = false
 	if dark_canvas != null:
 		var gradient := Gradient.new()
@@ -1373,6 +1390,10 @@ func light_candle(candle: Area2D) -> void:
 	var sync_key := str(fields.get("sync_key", ""))
 	_set_candle_lit(candle)
 	channel_unlocked.emit(_candle_persist_key(candle))
+	if fields.get("decorative_only", false):
+		pixel_burst(candle, candle.get_node("Glow").position, LIT_CANDLE, -12.0)
+		player.sound("shrimp_ignite_candle")
+		return
 	if not sync_key.is_empty():
 		channel_unlocked.emit("candle_sync:" + sync_key)
 	_signal_gates(candle.position, ch, Color("#c293ff"))
@@ -1701,6 +1722,23 @@ func _physics_process(dt: float) -> void:
 	step_act2_platforms(hull, dt)
 	if step_act2_acid(hull, dt):
 		return
+	if level.identifier == "A3_11" and elapsed > SHAFT_ENTRY_GRACE and Input.is_action_pressed("wr_up") and Rect2(160, 0, 32, 64).has_point(hull.get_center()):
+		exiting = true
+		travel.emit("A3_15", "from_A3_11", Vector2.UP, Vector2.ZERO)
+		return
+	var shaft_x := hull.get_center().x
+	if level.identifier == "A3_09":
+		if hull.end.y > 96 or shaft_x < 48 or shaft_x > 96 or Input.is_action_pressed("wr_up"):
+			just_descended_mural_shaft = false
+		if not just_descended_mural_shaft and shaft_x >= 48 and shaft_x <= 96 and hull.position.y <= 40 and (player.velocity.y < 0 or Input.is_action_pressed("wr_up")):
+			exiting = true
+			travel.emit("A3_06", "from_A3_09", Vector2.UP, Vector2.ZERO)
+			return
+	if level.identifier == "A3_06" and shaft_x >= 48 and shaft_x <= 120 and hull.end.y >= 254 and elapsed > SHAFT_ENTRY_GRACE:
+		if (shaft_x <= 80 and hull.end.y >= 272) or Input.is_action_pressed("wr_down"):
+			exiting = true
+			travel.emit("A3_09", "from_A3_06", Vector2.DOWN, Vector2.ZERO)
+			return
 	if level.identifier == "A3_12" and player.velocity.y < 0.0:
 		var mouth: Vector2 = spawns["from_A3_10"]
 		var center := hull.get_center()
@@ -2154,6 +2192,13 @@ func clear_at(feet: Vector2, size: Vector2) -> bool:
 	return true
 
 func doorway_spawn(id: String, from_room: String, direction: Vector2, offset: Vector2, size: Vector2) -> Vector2:
+	if (level.identifier == "A3_15" and from_room == "A3_11") or (level.identifier == "A3_11" and from_room == "A3_15"):
+		return safe_spawn(id, size)
+	if level.identifier == "A3_06" and from_room == "A3_09":
+		return safe_spawn(id, size)
+	if level.identifier == "A3_09" and from_room == "A3_06":
+		just_descended_mural_shaft = true
+		return safe_spawn(id, size)
 	var marker: Vector2 = spawns[id] if spawns.has(id) else safe_spawn(id, size)
 	var reference := marker
 	var nearest := INF

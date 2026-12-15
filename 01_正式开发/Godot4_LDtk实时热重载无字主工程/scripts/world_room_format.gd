@@ -182,7 +182,7 @@ static func valid_entity(e: Dictionary) -> bool:
 	if e.__identifier == "ToggleSwitch":
 		var mode: Variant = f.get("lever_mode", "")
 		var shot_only: Variant = f.get("shot_only", false)
-		if mode not in ["", "toggle", "unlock", "mirror_flip"] or not shot_only is bool or (shot_only and mode != ""):
+		if mode not in ["", "toggle", "unlock", "mirror_flip", "ceiling_plate"] or not shot_only is bool or (shot_only and mode != ""):
 			return false
 	if e.__identifier == "ShrimpDropPlatform":
 		if not positive_dimension(f.drop_px) or float(f.drop_px) > 384.0 or str(f.channel).strip_edges().is_empty():

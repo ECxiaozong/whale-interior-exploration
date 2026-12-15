@@ -979,6 +979,27 @@ func apply_act_cavern_palette(act: int, local_lighting := false, mirror_y := -1.
 		_cavern_core.material = null # 深岩与邻近无光的空气共用同一环境底色。
 
 
+func apply_mirror_grid(room_size: Vector2) -> void:
+	var shader := preload("res://scripts/mirror_measure_grid.gdshader")
+	var face := ShaderMaterial.new()
+	face.shader = shader
+	face.set_shader_parameter("solid_wall", true)
+	for layer in [terrain, terrain_arch, fake_walls]:
+		if is_instance_valid(layer):
+			layer.material = face
+	for decoration in [midground, trim_layer, _cavern_core]:
+		if is_instance_valid(decoration):
+			decoration.hide()
+	var backing := ColorRect.new()
+	backing.name = "MirrorMeasureGrid"
+	backing.size = room_size
+	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backing.z_index = -2
+	var surface := ShaderMaterial.new()
+	surface.shader = shader
+	backing.material = surface
+	add_child(backing)
+
 # 只给地形实例换色，单向台、裂纹和其他房间继续使用原材质。
 func apply_pearl_inlay() -> void:
 	if not terrain.material is ShaderMaterial or terrain.material.shader != _bone_palette_shader or not custom_wall_sheet_path.is_empty():
