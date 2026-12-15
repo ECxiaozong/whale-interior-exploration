@@ -136,7 +136,9 @@ class SandboxWorkflow(unittest.TestCase):
         with sandbox.use("sandbox"):
             r = Room("A3_09")
             opts = dict(attempts=3, godot=os.environ["WHALE_TEST_GODOT"])
-            report = solve.solve(r, out=self.dest/"original", **opts)
+            # The entrance wind lifts a puffer that inflates immediately.
+            # Include the delayed inflation strategy after the approach.
+            report = solve.solve(r, out=self.dest/"original", attempts=10, godot=opts["godot"])
             self.assertEqual([t["outcome"] for t in report["routes"]], ["unknown", "unknown", "reached"])
             success = report["routes"][-1]
             self.assertTrue(success["verified"])

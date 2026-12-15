@@ -79,7 +79,12 @@ def verify(a):
         failures.append(str(exc))
     if full:
         result["regressions"] = regression.compare(details=True)
-        failures.extend(result["regressions"]["added"])
+        additions = result["regressions"]["added"]
+        failures.extend(additions)
+        if a.room:
+            # Keep the full gate intact, but identify diagnostics for the requested room.
+            result["regressions"]["room_added"] = [
+                issue for issue in additions if issue.partition(" | ")[0] in rooms]
         for rid in plan["unregistered"]:
             if storage.room_path(rid).exists():
                 failures.append(f"{rid} 未注册到正式世界")

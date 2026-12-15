@@ -61,15 +61,38 @@ class Verification(unittest.TestCase):
     def test_static_report_does_not_claim_playthrough(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(transitions, "run") as engine:
             args = parser().parse_args(["verify", "--room", "A3_13", "--static-only", "--out", temp])
-            result = verify.verify(args)
+            # The static-only report has a distinct status on a clean baseline.
+            clean = dict(passed=True, added=[], resolved=[], existing=0, by_category={})
+            with patch.object(regression, "compare", return_value=clean):
+                result = verify.verify(args)
             engine.assert_not_called()
             self.assertEqual(result["status"], "static_only")
             self.assertEqual(result["coverage"]["counts"]["observed"], 0)
             self.assertFalse(result["coverage"]["runtime_executed"])
             self.assertIn("仅静态检查", Path(result["html"]).read_text())
-            issues = result["regressions"]
-            self.assertEqual(sum(issues["by_category"].values()), issues["existing"])
-            self.assertEqual(regression.category("room | warning | [空穴硬指标 G08]"), "G08")
+
+    def test_real_room_baseline(self):
+        result = verify.verify(parser().parse_args(["verify", "--room", "A3_13", "--static-only"]))
+        issues = result["regressions"]
+        self.assertEqual(issues["room_added"], [])
+        self.assertEqual(result["failures"], issues["added"])
+        self.assertEqual(sum(issues["by_category"].values()), issues["existing"])
+        self.assertEqual(regression.category("room | warning | [空穴硬指标 G08]"), "G08")
+
+    def test_room_regressions_are_not_world_clearance(self):
+        here = "A3_13 | warning | 示例"
+        elsewhere = "A3_11 | warning | 示例"
+        with patch.object(regression, "compare", return_value=dict(
+                added=[here, elsewhere], passed=False)):
+            scoped = verify.verify(parser().parse_args(["verify", "--room", "A3_13", "--static-only"]))
+            self.assertEqual(scoped["status"], "failed")
+            self.assertIn(here, scoped["failures"])
+            self.assertIn(elsewhere, scoped["failures"])
+            self.assertEqual(scoped["regressions"]["room_added"], [here])
+            self.assertFalse(scoped["regressions"]["passed"])
+            full = verify.verify(parser().parse_args(["verify", "--all", "--static-only"]))
+            self.assertIn(here, full["failures"])
+            self.assertIn(elsewhere, full["failures"])
 
     def test_signal_direction_and_unlocks(self):
         design = dict(crossings=[dict(door=1, script="route", orders=[["a", "b"], ["b", "a"]])])
@@ -101,7 +124,7 @@ class Verification(unittest.TestCase):
     def test_return_wind(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(sandbox, "HOME", Path(temp)):
             sandbox.create("wind")
-            args = parser().parse_args(["world", "transitions", "--from", "A3_02", "--to", "A3_01W",
+            args = parser().parse_args(["world", "transitions", "--from", "A3_02", "--to", "A3_01",
                                         "--godot", os.environ["WHALE_TEST_GODOT"]])
             with sandbox.use("wind"):
                 result = verify.verify(args)
@@ -110,16 +133,18 @@ class Verification(unittest.TestCase):
                 self.assertEqual(edge["landing"]["status"], "wind_supported")
                 self.assertEqual(edge["base_landing"]["form"], "base")
                 self.assertEqual(result["status"], "passed")
-                # Remove the receiving updraft only in the scratch copy.
-                r = Room("A3_01W")
-                r.water(1, 13, 3, 5, "none")
+                # The new mouth also has a one-way catch platform. Remove both
+                # supports in the sandbox to reproduce the old bounce loop.
+                r = Room("A3_01")
+                r.water(1, 8, 3, 10, "none")
+                r.carve(1, 16, 3, 1)
                 r.path.write_bytes(r.file.encode())
                 result = verify.verify(args)
                 self.assertEqual(result["summary"]["landings"], {"bounce_loop": 1})
                 self.assertFalse(result["passed"])
 
     def test_act3_physical_links(self):
-        """双角圣龛左右两侧都能往返，去第四幕走指定落点，但门洞仍需完整对齐。"""
+        """潮歌拱廊左右两侧都能往返，去第四幕走指定落点，但门洞仍需完整对齐。"""
         from collections import Counter
         from validate_tiled_world import check_open_seam
         from whale_tools.tiles import WALL
@@ -171,9 +196,16 @@ class Verification(unittest.TestCase):
                 result = verify.verify(args)
                 self.assertTrue(result["passed"])
                 self.assertEqual(result["summary"]["landings"], {"stable": 1})
+                # The live return is a seam. Exercise a broken authored spawn
+                # in the sandbox only, above a gap in the receiving floor.
+                source = Room("A3_14")
+                door = source.objects[source.index(12)]
+                self.assertEqual(door["type"], "ExitDoor")
+                door["properties"].append(dict(name="use_authored_spawn", type="bool", value=True))
+                source.path.write_bytes(source.file.encode())
                 r = Room("A3_13")
-                marker = next(o for o in r.objects if o["id"] == 16)
-                marker.update(x=27*16, y=15*16)
+                r.update(36, at=(27, 15))
+                r.carve(26, 15, 4, 3)
                 r.path.write_bytes(r.file.encode())
                 result = verify.verify(args)
                 self.assertFalse(result["passed"])
