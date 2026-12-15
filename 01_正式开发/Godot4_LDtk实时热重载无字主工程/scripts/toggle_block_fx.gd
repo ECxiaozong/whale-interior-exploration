@@ -14,6 +14,7 @@ const COLOR_B_EDGE := Color("#ffb24a")
 const COLOR_B_CORE := Color("#ffe7b0")
 
 class ToggleSwitchNode extends Area2D:
+	const LungArt := preload("res://scripts/lung_control_art.gd")
 	signal toggled(channel: String, world_pos: Vector2)
 	var channel := "default"
 	var phase := 0
@@ -29,6 +30,10 @@ class ToggleSwitchNode extends Area2D:
 		channel = ch if ch != "" else "default"
 		phase = initial_phase & 1
 		z_index = 2
+		if channel in ["hs_fans", "hs_baffle"]:
+			var paint := CanvasItemMaterial.new()
+			paint.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			material = paint
 		_light = PointLight2D.new()
 		_light.texture = Atmosphere.light_texture()
 		_light.texture_scale = 0.72
@@ -46,6 +51,10 @@ class ToggleSwitchNode extends Area2D:
 		if _light == null:
 			return
 		_light.color = COLOR_A_EDGE if phase == 0 else COLOR_B_EDGE
+		if channel == "hs_fans":
+			_light.color = Color("#ffd158")
+		elif channel in ["hs_baffle", "hs_b", "hs_c", "hs_d"]:
+			_light.color = Color(get_meta("fields", {}).get("signal_color", "#ffe067"))
 		_light.energy = 0.45 + _pulse * 0.45
 
 	func trigger_switch(force := false) -> bool:
@@ -136,8 +145,15 @@ class ToggleSwitchNode extends Area2D:
 
 	func _draw() -> void:
 		var fields: Dictionary = get_meta("fields",{})
-		if jelly_sensor and channel in ["tier_a","tier_c","tier_exit"]:
-			var angle := PI if channel=="tier_exit" else PI/2 if channel=="tier_a" else -PI/2
+		if channel == "hs_fans":
+			LungArt.draw_fan(self, "TOGGLE", _pulse if _pulse > 0.8 else 0.0)
+			# 原有触碰开关没有 E 提示，亮起的底灯表示已送风。
+			draw_rect(Rect2(-7,6,9,2), Color("#ffd158") if phase else Color("#364d64"))
+			if phase:
+				draw_rect(Rect2(-6,6,7,1), Color("#fff0b3"))
+			return
+		if jelly_sensor and channel in ["tier_a","tier_c","tier_exit","hs_b","hs_c","hs_d"]:
+			var angle := PI if channel in ["tier_exit","hs_b","hs_c","hs_d"] else PI/2 if channel=="tier_a" else -PI/2
 			draw_set_transform(Vector2.ZERO,angle)
 			preload("res://scripts/pressure_plate_art.gd").draw_at(self,Rect2(-8,-4,16,8),phase==1,Color(fields.get("signal_color","#ffb636")))
 			return

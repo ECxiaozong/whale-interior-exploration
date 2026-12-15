@@ -13,6 +13,8 @@ var impulse := 0.0
 var struck_arm := 0.0
 var last_fall_speed := 0.0
 var airborne_crates := {}
+const ARM_LIP := 11.0
+const SHELF_LIP := 8.0
 var curbs: Array[StaticBody2D] = []
 var low_rise := 88.0
 var high_rise := 182.0
@@ -32,7 +34,7 @@ func _ready() -> void:
 	set_meta("surface", "hard_rough")
 	# 两块装箱台承接位于梁面上一格。挡边只拦箱，不给玩家额外落脚点。
 	for side in [-1, 1]:
-		_add_curb(Vector2(side * (beam_size.x * 0.5 - 2.0), -beam_size.y * 0.5 - 4.0), false)
+		_add_curb(Vector2(side * (beam_size.x * 0.5 - 2.0), -beam_size.y * 0.5 - ARM_LIP / 2), false)
 		var grid = room.grid
 		var start := Vector2i(((position - Vector2(grid.terrain.position)) / 16.0).floor())
 		start.x += side * ceili(beam_size.x / 32.0) - int(side < 0)
@@ -42,7 +44,7 @@ func _ready() -> void:
 			edge += side
 		if edge != start.x:
 			var corner := Vector2(edge + int(side < 0), start.y) * 16 + Vector2(grid.terrain.position)
-			_add_curb(corner - position + Vector2(-side*2, -4), true)
+			_add_curb(corner - position + Vector2(-side * 12, -SHELF_LIP / 2), true)
 
 func _add_curb(offset: Vector2, fixed: bool) -> void:
 	var curb := StaticBody2D.new()
@@ -50,18 +52,28 @@ func _add_curb(offset: Vector2, fixed: bool) -> void:
 	curb.top_level = fixed
 	add_child(curb)
 	curb.global_position = to_global(offset)
-	preload("res://scripts/room_grid.gd").collision(curb, Vector2(4, 8))
+	preload("res://scripts/room_grid.gd").collision(curb, Vector2(4, SHELF_LIP if fixed else ARM_LIP))
 	curb.add_collision_exception_with(hero)
 	curb.draw.connect(_draw_curb.bind(curb))
 	curbs.append(curb)
 
 func _draw_curb(curb: StaticBody2D) -> void:
-	curb.draw_rect(Rect2(-2, -4, 4, 8), Color("#321c2c"))
-	curb.draw_rect(Rect2(-1, -4, 2, 7), Color("#bc6333"))
-	curb.draw_rect(Rect2(-2, -4, 4, 2), Color("#ffe393"))
-	curb.draw_rect(Rect2(-2, -2, 1, 4), Color("#e7aa49"))
-	curb.draw_rect(Rect2(-3, 2, 6, 2), Color("#905334"))
-	curb.draw_rect(Rect2(-2, 2, 4, 1), Color("#ffd483"))
+	var h := SHELF_LIP if curb.top_level else ARM_LIP
+	curb.draw_set_transform(Vector2(0, -h / 2))
+	curb.draw_rect(Rect2(-2, 0, 4, h), Color("#321c2c"))
+	curb.draw_rect(Rect2(-1, 0, 2, h-1), Color("#bc6333"))
+	curb.draw_rect(Rect2(-2, 0, 4, 2), Color("#ffe393"))
+	curb.draw_rect(Rect2(-2, 2, 1, h-4), Color("#e7aa49"))
+	curb.draw_rect(Rect2(-3, h-2, 6, 2), Color("#905334"))
+	curb.draw_rect(Rect2(-2, h-2, 4, 1), Color("#ffd483"))
+
+# 查询不会自动继承角色的碰撞例外。只忽略挡箱唇，保留梁面及周围所有实体。
+func inflation_clearance(query: PhysicsShapeQueryParameters2D, width: float) -> float:
+	var ignored := query.exclude
+	for curb in curbs:
+		ignored.append(curb.get_rid())
+	query.exclude = ignored
+	return (query.shape.size.x - width) * 0.5 * absf(tan(rotation))
 
 func _arm_at(foot: Vector2, tolerance: float) -> float:
 	var local := to_local(foot)
@@ -73,6 +85,23 @@ func _supports(crate: CharacterBody2D, size: Vector2) -> bool:
 	var foot := crate.global_position + Vector2.DOWN * (size.y * 0.5 + 10.0)
 	var query := PhysicsRayQueryParameters2D.create(crate.global_position, foot, 1, [crate.get_rid()])
 	return get_world_2d().direct_space_state.intersect_ray(query).get("collider") == self
+
+# 第一段行程最多把箱底送到高盘下方。按当前箱底算距离，往轴心推也不能抄近路。
+# 第二段需要井顶高度的自由落差，以水平梁面为基准，消除倾角对起落高度的影响。
+func _launch_height(crate: CharacterBody2D, arm: float, drop: float) -> float:
+	var tile := float(hero.tile)
+	var foot: float = crate.position.y + crate.get_meta("size").y * 0.5
+	var first_stop := lerpf(low_rise, high_rise, 0.67)
+	for plate in room.by_kind.get("Plate", []):
+		if (plate.position.x - position.x) * arm <= 0.0:
+			continue
+		var landing: float = plate.position.y + plate.get_meta("size").y * 0.5
+		first_stop = clampf(foot - landing - 0.7 * tile, low_rise, first_stop)
+		break
+	var fall := drop / tile
+	var height := (position.y - beam_size.y * 0.5 - peak_y) / tile
+	var rise := lerpf(low_rise, first_stop, smoothstep(2.0, 6.0, fall))
+	return lerpf(rise, high_rise, smoothstep(9.0, 9.8, height) * smoothstep(6.0, 7.8, fall))
 
 # 箱体重力、阻挡和实际落地由玩家脚本统一结算。沿秤臂的冲量按压板位置和弹道时间求解。
 func _outward_speed(crate: CharacterBody2D, arm: float, gravity: float) -> float:
@@ -131,7 +160,7 @@ func _physics_process(dt: float) -> void:
 		torque += arm
 		if impact and player_arm * arm < -0.12:
 			last_drop = drop
-			last_launch_height = lerpf(low_rise, high_rise, smoothstep(3.0, 6.0, drop / hero.tile))
+			last_launch_height = _launch_height(crate, arm, drop)
 			impulse = 1.0
 			struck_arm = player_arm
 			var gravity: float = hero.cfg.movement.gravity * hero.tile

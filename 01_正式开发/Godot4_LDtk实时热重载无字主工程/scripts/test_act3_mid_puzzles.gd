@@ -287,15 +287,12 @@ func seesaw_recovery() -> void:
 		return
 	var crates = game.room.by_kind.Crate
 	var initial := [crates[0].position, crates[1].position]
-	await walk(2.45, 0, 10, 60)
-	jump_input()
-	await ticks(26)
-	await walk(5.2, 0, 12, 100)
+	await mount_west()
 	await walk(8)
 	if not check(crates[0].position.x > initial[0].x + 16 and not gate("perm_double_crate_gate").latched, "仅装箱不得开闸"):
 		return
 	await walk(2.5, 2)
-	await walk(-0.1)
+	await walk(-0.1, 1)
 	if not check(game.current == "A3_06", "从西门离开未完成的秤房"):
 		return
 	await walk(32.1)
@@ -303,12 +300,8 @@ func seesaw_recovery() -> void:
 		return
 	for i in 2:
 		check(game.room.by_kind.Crate[i].position.distance_to(initial[i]) < 0.5, "重进后两只骨箱各归原位")
-	# 踏下空梁回到装箱台下方，穿过底膜再借上升风返回。
-	await walk(8.3, 0, 120)
-	await walk(7.5, 0, 5)
-	jump_input()
-	await ticks(34)
-	await walk(2.52, 0, 12, 80)
+	# 装箱台下方已经挖空，从西口落至底膜后直接返回。
+	await walk(3.3, 0, 32)
 	await drop_through_gallery()
 	if not check(game.current == "A3_10" and game.entry == "from_A3_07", "底膜回到喷泉房"):
 		return
@@ -336,14 +329,15 @@ func bind_balance() -> bool:
 	doors = game.room.by_kind.Act3SlowGate
 	return check(beam.curbs.size() == 4 and doors.size() == 2, "四挡边及双闸")
 
-func load_west(skip: bool) -> void:
-	await walk(2.45,0,10,60)
-	if hero.position.y > 15*16:
-		jump_input()
-		await ticks(50)
+func mount_west() -> void:
+	await walk(1.54,int(hero.position.y > 15*16),45)
 	jump_input()
-	await ticks(26)
-	await walk(5.2,0,12,100)
+	await ticks(17)
+	await walk(4.45,0,22)
+	check(hero.is_on_floor() and absf(hero.position.y - 13*16) < 1.0, "站稳左箱外侧")
+
+func load_west(skip: bool) -> void:
+	await mount_west()
 	await walk(8,int(skip),40,120)
 	if not skip:
 		check(west.position.x > 7*16 and beam.rotation < 0, "装入左箱后左臂下沉")
@@ -376,7 +370,7 @@ func launch_east() -> void:
 	jump_input()
 	await ticks(10)
 	await tap(&"wr_inflate")
-	if not await wait_for(func(): return hero.position.y < 5.5*16, "借上升风取得高度", 180):
+	if not await wait_for(func(): return hero.position.y < 4.65*16, "借上升风取得高度", 180):
 		return
 	await tap(&"wr_inflate")
 	await ticks(150)
@@ -487,8 +481,12 @@ func solve_tiers() -> void:
 	await interact()
 	check(not game.room.toggle_phases.get("tier_fans", 0), "停风拉杆生效")
 	var stopped_y: float = jelly.position.y
+	# 粉杆上方已换成普通单向台，从左侧缺口落到杆底。
 	await walk(14.5)
-	await drop_through_gallery()
+	await walk(11.55, 0, 30)
+	await walk(14.5, 0, 4)
+	if not check(hero.is_on_floor() and absf(hero.position.y / 16.0 - 17.0) < 0.1, "从左侧缺口走到横撤杆"):
+		return
 	await interact()
 	if not await wait_for(func(): return gate("tier_c").progress > 0.9, "左触点抬起第二升降台", 500):
 		return

@@ -21,8 +21,16 @@ static func fit(room, folder: String) -> void:
 			arm.self_modulate = Color(1.35,1.35,1.35)
 			arm.queue_redraw()
 	for gate in room.by_kind.get("Act3SlowGate", []):
-		if gate.get_meta("size") == art.gate.get_size():
+		var size: Vector2 = gate.get_meta("size").round()
+		if size == art.gate.get_size():
 			gate.valve = art.gate
+		elif size == Vector2(8, art.gate.get_height()):
+			# 窄闸以像素对齐的中心八列保留门心，不拉伸门框。
+			var inset := AtlasTexture.new()
+			inset.atlas = art.gate
+			inset.region = Rect2((art.gate.get_width() - 8) / 2.0, 0, 8, size.y)
+			gate.valve = inset
+		if gate.valve:
 			gate.self_modulate = Color(1.4,1.4,1.4)
 			gate.queue_redraw()
 	for plate in room.by_kind.get("Plate", []):
@@ -31,6 +39,6 @@ static func fit(room, folder: String) -> void:
 			plate.set_meta("leaf_states",states)
 			plate.get_node("Art").texture = states[int(plate.get_meta("down",false))]
 	for fan in room.by_kind.get("Act3LungFan", []):
-		if not fan.geyser and fan.channel != "tier_fans" and fan.extent.abs().dot(fan.flow.normalized().orthogonal().abs()) >= 32:
+		if not fan.geyser and fan.channel not in ["tier_fans", "hs_fans"] and fan.extent.abs().dot(fan.flow.normalized().orthogonal().abs()) >= 32:
 			fan.petals = [art.vent_0, art.vent_1, art.vent_2, art.vent_3, art.vent_2, art.vent_1]
 			fan.queue_redraw()

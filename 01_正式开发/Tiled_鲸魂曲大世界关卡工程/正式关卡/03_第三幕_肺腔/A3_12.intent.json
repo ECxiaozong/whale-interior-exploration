@@ -7,7 +7,8 @@
     "puffer"
   ],
   "design_constraints": [
-    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
+    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐",
+    "东井风区与三格井壁内缘对齐，海葵底部紧贴右侧两格单向台，关闭树层仍显示独立海葵"
   ],
   "expected_route": [
     "down → A3_13 (from_A3_12)",
@@ -16,10 +17,24 @@
   "forbidden_routes": [
     "不取风核穿过下方出口"
   ],
-  "checks": [],
+  "checks": [
+    {
+      "spawn": "from_A3_10",
+      "target": 121,
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A3_13",
+      "target": 121,
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
   "playtests": [
     "test_act3_mid_puzzles.gd",
-    "test_act3_hatch.gd"
+    "test_act3_hatch.gd",
+    "test_act3_early_flow.gd"
   ],
-  "revision": "9553e6a0c0a6c0206925ca4fd1ff152f7c43eaaa0b22c050f4e95a0753c69f16"
+  "revision": "6e368f4cc186b96d4120a6160d7e508c16f9d7b44a89487ae9c42b4997a6d8fc"
 }
