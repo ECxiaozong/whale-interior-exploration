@@ -72,7 +72,40 @@ func leap(body: Node2D, target: float) -> void:
 	await march(body, target)
 	await ticks(46)
 
+func check_start_and_return() -> void:
+	await ticks(30)
+	for id in ["start", "from_A3_03"]:
+		var marker: Vector2 = game.room.spawns[id]
+		check(game.room.clear_at(marker, hero.body_rect().size) and game.room.safe_spawn(id) == marker, id + " 落点不依赖墙内纠偏")
+	check(hero.is_on_floor() and absf(hero.position.x - game.room.spawns.start.x) < 0.5, "默认出生在下层地面")
+	await walk(2.35, 0, 15)
+	# ANTI_CHEESE: 普通形态站在风口不会自动反弹回上方房间。
+	check(game.current == "A3_02" and hero.is_on_floor(), "本体可站稳风井底")
+	hero.puffer_unlocked = true
+	await change_form()
+	for i in 180:
+		if game.current != "A3_02":
+			break
+		await physics_frame
+	if not check(game.current == "A3_01" and game.entry == "from_A3_02", "河豚借风从竖井返回肺腔入口"):
+		return
+	var hp: int = hero.half_hearts
+	for i in 420:
+		await physics_frame
+		if not check(game.current == "A3_01" and hero.half_hearts == hp, "松手不会掉回竖井或受伤"):
+			return
+	fire_input(Vector2.LEFT)
+	await ticks(45)
+	await change_form()
+	await ticks(45)
+	check(game.current == "A3_01" and hero.is_on_floor() and hero.position.x > 4*16, "反冲离开风柱，收身落在前厅地面")
+
 func run() -> void:
+	if await start_act3("A3_02", "start", Rect2i(-512,864,1024,288)):
+		await check_start_and_return()
+	game.free()
+	await process_frame
+	travelled = ""
 	if await start_act3("A3_02", "from_A3_01", Rect2i(-512,864,1024,288)):
 		for node in game.room.by_kind.Act3MirrorV14:
 			if node is Mirror:
@@ -80,6 +113,12 @@ func run() -> void:
 		if check(is_instance_valid(puzzle), "V14 controller"):
 			await traverse()
 	await finish_act3("ACT3_MIRROR_V14")
+
+func check_gate_contacts(group: String, mask: int, opened: bool) -> void:
+	for gate in puzzle.gates:
+		if gate.lock == group:
+			check(gate.lamp_mask == mask and gate.lit == opened and (gate.solid.collision_layer == 0) == opened,
+				group + " 触点灯、门闩和碰撞一致")
 
 func traverse() -> void:
 	check(puzzle.gates.size()==9,"nine visible gate headers")
@@ -116,6 +155,7 @@ func traverse() -> void:
 	await ticks(3)
 	if not check(puzzle.stage == 1, "offset pair latches A"):
 		return
+	check_gate_contacts("A", 3, true)
 	await stride(1,160)
 	# ANTI_CHEESE: the lower one-tile wall rejects walking with free space above it.
 	if not check(hero.position.x < x_at(22.5) and twin.position.x < x_at(16.5), "walk cannot climb either riser"):
@@ -128,6 +168,7 @@ func traverse() -> void:
 	if not check(puzzle.stage == 2, "B plates engage after landing together"):
 		return
 
+	check_gate_contacts("B", 3, true)
 	await ticks(420)
 	check(twin.crab.frame_coords == Vector2i(5, 4) and not twin.body_sprite.visible, "idle crab fully tucked")
 	await stride(1,140)
@@ -163,10 +204,12 @@ func traverse() -> void:
 	await ticks(12)
 	if not check(puzzle.stage == 2 and puzzle.contacts.C1 and puzzle.contacts.C4, "two crates alone cannot release C"):
 		return
+	check_gate_contacts("C", 9, false)
 	await leap(twin,29)
 	if not check(puzzle.stage == 3 and puzzle.contacts.C1 and puzzle.contacts.C2 and puzzle.contacts.C3 and puzzle.contacts.C4, "four grounded C contacts together"):
 		return
 
+	check_gate_contacts("C", 15, true)
 	await march(lower,45)
 	await ticks(4)
 	# ANTI_CHEESE: C4 releasing closes only G. The C pair remains passable.
@@ -179,6 +222,7 @@ func traverse() -> void:
 	await ticks(4)
 	if not check(puzzle.stage == 4, "mirror and lower crate release D"):
 		return
+	check_gate_contacts("D", 3, true)
 	await march(hero,53)
 	await stride(1,60)
 	check(travelled == "A3_15/from_A3_02", "倒影解锁后从右端进入折返廊")

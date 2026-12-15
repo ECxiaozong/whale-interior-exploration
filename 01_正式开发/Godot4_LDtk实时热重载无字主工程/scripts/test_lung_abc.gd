@@ -29,6 +29,10 @@ func run() -> void:
 			await candles()
 		if check(game.current == "A3_05" and game.entry == "from_A3_04", "祭坛开门后落入风车房"):
 			await grid()
+			if not failures:
+				await return_from_shrine()
+				if not failures:
+					await return_to_candles()
 	await finish_act3("LUNG_ABC")
 
 func boost_to(x: float) -> void:
@@ -115,3 +119,13 @@ func grid() -> void:
 	await walk(2.25,0,23)
 	await walk(17.5, 0, 80)
 	check(game.current == "A3_08" and game.entry == "from_A3_05", "下井抵达河豚灵圆腔")
+
+func return_to_candles() -> void:
+	# 借西侧交错的单向台返回祭坛，最后一次跳虾穿过顶口。
+	await walk(2.25)
+	for x in [3.75, 2.25, 3.75, 2.25, 3.75, 2.25]:
+		await walk(x, 1)
+	await walk(3.5, 2)
+	if not check(game.current == "A3_04" and game.entry == "from_A3_05", "九轮阵沿西侧返回祭坛"):
+		return
+	await hold_arrival("A3_04")

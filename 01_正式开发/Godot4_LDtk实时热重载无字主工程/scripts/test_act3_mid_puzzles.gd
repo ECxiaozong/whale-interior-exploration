@@ -7,15 +7,20 @@ const WindJelly := preload("res://scripts/act3_wind_jelly_fx.gd")
 const SlowGate := preload("res://scripts/act3_slow_gate_fx.gd")
 const Seesaw := preload("res://scripts/act3_seesaw_fx.gd")
 const PLACEMENT := {
-	"A3_10": Rect2i(512, 1440, 512, 288),
-	"A3_06": Rect2i(0, 1728, 512, 288),
-	"A3_12": Rect2i(208, 2016, 512, 288),
-	"A3_07": Rect2i(0, 1152, 512, 288),
+	"A3_06": Rect2i(0, 1440, 512, 288),
+	"A3_07": Rect2i(512, 1440, 512, 288),
+	"A3_10": Rect2i(512, 1728, 512, 288),
 	"A3_11": Rect2i(512, 1152, 512, 288),
+	"A3_12": Rect2i(512, 2016, 512, 288),
+	"A3_13": Rect2i(512, 2304, 512, 288),
 	"A3_14": Rect2i(1024, 2304, 512, 288),
-	"A3_13": Rect2i(512, 1728, 512, 288)
+	"A3_15": Rect2i(512, 864, 512, 288)
 }
 
+var beam: Seesaw
+var west: CharacterBody2D
+var east: CharacterBody2D
+var doors: Array
 
 func check(ok: bool, detail: String) -> bool:
 	if not ok:
@@ -40,24 +45,6 @@ func tap(action: StringName) -> void:
 	root.push_input(event)
 	await ticks(2)
 
-func stride_to(tile_x: float, limit := 420) -> void:
-	var origin: String = game.current
-	var goal := 16.0 * tile_x
-	var direction := signf(goal - hero.position.x)
-	var action := &"wr_right" if direction > 0.0 else &"wr_left"
-	Input.action_press(action)
-	for _i in limit:
-		if game.current != origin or (goal - hero.position.x) * direction <= 0.5:
-			break
-		await physics_frame
-	Input.action_release(action)
-
-func jump_to(tile_x: float) -> void:
-	key(KEY_SPACE, true)
-	await stride_to(tile_x, 90)
-	key(KEY_SPACE, false)
-	await ticks(40)
-
 func gate(channel: String) -> SlowGate:
 	for body in game.room.by_kind.Act3SlowGate:
 		if body.fields.get("channel", "") == channel:
@@ -66,11 +53,11 @@ func gate(channel: String) -> SlowGate:
 
 func start_case(id: String, from_room: String) -> bool:
 	game.enter(id, "from_" + from_room)
-	# Both spirits are granted upstream in the campaign.
-	hero.puffer_unlocked = true
+	# 潮核水槽在河豚祭坛之前，首次通关只能使用虾炮。
+	hero.puffer_unlocked = id not in ["A3_02", "A3_15", "A3_11"]
 	hero.shrimp_unlocked = true
 	await ticks(70)
-	return check(game.current == id, "stay inside the authored fixture entrance")
+	return check(game.current == id and game.entry == "from_" + from_room and game.room.spawns.has(game.entry), "从真实入口稳定进入 " + id)
 
 func hold_arrival(id: String) -> bool:
 	# ANTI_CHEESE: 逐帧核对，禁止中途掉回原房后再次升入目标房。
@@ -81,80 +68,113 @@ func hold_arrival(id: String) -> bool:
 			return false
 	return true
 
-func return_shafts() -> void:
-	hero.shrimp_unlocked = true
-	await read_breath_and_descend()
-	if game.current != "A3_08":
-		return
-	await meet_spirit()
-	await walk(17.5)
-	jump_input()
-	await ticks(11)
-	await change_form()
-	if not await wait_for(func(): return game.current == "A3_03E", "授能后能乘风返回四风殿", 180):
-		return
-	if not await hold_arrival("A3_03E"):
-		return
-	check(hero.is_on_floor() and hero.position.x < 16*16, "返回时站在已开地闸左侧")
-	await walk(10.5)
-	check(game.current == "A3_03E" and hero.position.x < 11*16, "能走离地闸")
-
-	await start_case("A3_02", "A3_01")
-	await walk(2.5)
-	await change_form()
-	if not await wait_for(func(): return game.current == "A3_01W", "倒影井返回西廊", 240):
-		return
-	if not await hold_arrival("A3_01W"):
-		return
-	fire_input(Vector2.LEFT)
-	await ticks(45)
-	await change_form()
-	await ticks(45)
-	check(game.current == "A3_01W" and hero.is_on_floor() and hero.position.x > 4*16,
-		"反冲离开风柱，收身落在西廊地面")
-
 func hidden_loop() -> void:
-	await start_case("A3_06","A3_13")
+	if not await start_case("A3_06", "A3_07"):
+		return
 	var b = gate("hs_b")
 	var c = gate("hs_c")
 	var d = gate("hs_d")
-	await stride_to(6.5)
-	if not await wait_for(func(): return b.progress > 0.98, "rising jelly opens b"):
+	var hp: int = hero.half_hearts
+	await walk(17.55, 0, 4)
+	# ANTI_CHEESE: 错过第一轮，B 闸必须逐渐回落并完全封口，等下一轮再过。
+	if not await wait_for(func(): return b.progress > 0.98, "水母触顶打开 B"):
 		return
-	# ANTI_CHEESE: take no action. After contact ends the open blade actually
-	# passes through a partial closing position, then seals the original gap.
-	if not await wait_for(func(): return b.progress > 0.2 and b.progress < 0.8, "b returns gradually"):
+	if not await wait_for(func(): return b.progress > 0.2 and b.progress < 0.8, "B 缓慢回落"):
 		return
-	if not await wait_for(func(): return b.progress <= 0.01, "unheld b closes"):
+	if not await wait_for(func(): return b.progress == 0, "B 完全复位"):
 		return
-	await stride_to(15.5, 520)
-	await jump_to(18.5)
-	await jump_to(24.5)
-	if not check(bool(game.room.toggle_phases.get("hs_fans", 0)), "upper gallery powers both currents"):
+	if not await wait_for(func(): return b.progress > 0.98, "下一轮重新打开 B"):
 		return
-	await stride_to(20.5)
-	await ticks(30)
-	await wait_for(func(): return c.progress > 0.96, "open return jet delivers the bell to c", 650)
-	if not check(not d.latched, "repeated c sweeps cannot release the escape gate"):
+	await walk(15.64, 0, 6)
+	await walk(14.5, 1, 20)
+	await walk(13.5, 2, 25)
+	await walk(8.0, 1, 25)
+	await walk(7.5, 0, 40)
+	if not check(bool(game.room.toggle_phases.get("hs_fans", 0)), "踩到上廊风扇开关"):
 		return
-	await stride_to(25.5)
+	await walk(10.94, 0, 22)
+	await walk(12.55, 0, 12)
+	if not await wait_for(func(): return c.progress > 0.95, "回风送水母触及 C", 680):
+		return
+	if not check(d.progress == 0 and not d.latched, "仅触及 C 不能打开终闸"):
+		return
+	await walk(7.85, 0, 3)
 	await interact()
-	if not check(bool(game.room.toggle_phases.get("hs_baffle", 0)), "cross c and deploy the wind shutter"):
+	# 在拉杆室错过退路，恢复回风即可再次放行，无须死亡或切房。
+	await ticks(420)
+	if not check(c.progress == 0 and game.room.toggle_phases.get("hs_baffle", 0), "挡风后 C 关门"):
 		return
+	await interact()
+	if not await wait_for(func(): return c.progress > 0.95, "复位挡板重开 C", 1500):
+		return
+	await interact()
+	await walk(10.85, 1, 1)
+	await walk(11.55, 0, 0)
+	await walk(12.55, 1, 10, 40)
+	if not await wait_for(func(): return c.progress == 0, "退回右侧台阶等待 C 降下"):
+		return
+	await walk(10.5, 2)
+	await walk(8.85, 1)
+	await walk(6.5, 1)
+	await walk(4.25)
 	var jelly: WindJelly = game.room.by_kind.Act3WindJelly[0]
-	if not await wait_for(func(): return jelly.rebound_channels.has("hs_baffle"), "bell completes a new bottom rebound", 740):
+	if not await wait_for(func(): return jelly.rebound_channels.has("hs_baffle"), "挡风后发生底部反弹", 740):
 		return
-	if not await wait_for(func(): return d.progress > 0.99, "redirected upstroke reaches d", 600):
+	if not await wait_for(func(): return d.progress > 0.95, "反弹后水母抵达 D", 1200):
 		return
-	await stride_to(30.4)
-	await ticks(4)
-	if not check(game.saved_special_oranges.has("17"), "collect the hidden orange before the return seam"):
+	await walk(1.7)
+	if not check(game.saved_special_oranges.has("17"), "取得暗廊奇异橘子"):
 		return
-	await stride_to(32)
-	await wait_for(func(): return game.current == "A3_13","暗廊回到总厅")
-	await start_case("A3_06", "A3_13")
+	await walk(4.2)
+	await walk(5.55, 2)
+	for x in [8.4, 10.5, 13.4, 17.5]:
+		await walk(x, 1)
+	await walk(32.1)
+	if not check(game.current == "A3_07" and game.entry == "from_A3_06" and hero.half_hearts == hp,
+			"取果后沿原路无伤返回肋骨秤"):
+		return
+	await walk(-0.1)
+	if not check(game.current == "A3_06" and game.entry == "from_A3_07", "从秤房重新进入暗廊"):
+		return
 	for ch in ["hs_b", "hs_c", "hs_d"]:
 		check(gate(ch).progress > 0.99, "暗廊重进保留闸门 " + ch)
+
+func return_from_shrine() -> void:
+	# 接九轮解谜后的实际落点。气流在实体悬台上方，先绕右沿跳虾登台。
+	await ticks(45)
+	await meet_spirit()
+	if failures:
+		return
+	await walk(19.46, 0, 2)
+	jump_input()
+	await ticks(12)
+	fire_input(Vector2.DOWN)
+	await ticks(12)
+	await walk(17.5)
+	if not check(hero.is_on_floor() and hero.position.y < 7.1*16, "回到入口悬台"):
+		return
+	await change_form()
+	if not await wait_for(func(): return game.current == "A3_05", "河豚沿中央风井返回九轮阵", 180):
+		return
+	if not await hold_arrival("A3_05"):
+		return
+	if not check(game.entry == "from_A3_08" and hero.is_on_floor()
+			and game.saved_unlocked_channels.has("A3_05:abc_C_exit"), "重返九轮阵，保留开门记录"):
+		return
+	await change_form()
+	await walk(10.5)
+	check(game.current == "A3_05" and hero.position.x < 11*16, "收身走离回程井")
+
+func wind_shaft_return() -> void:
+	if not await start_case("A3_12", "A3_10"):
+		return
+	await change_form()
+	if not await wait_for(func(): return game.current == "A3_10", "无风核也能沿来路返回喷泉", 160):
+		return
+	check(game.entry == "from_A3_12", "风井回程落点")
+	await hold_arrival("A3_10")
+	if hero.inflated:
+		await change_form()
 
 func wall_between(a: Vector2, b: Vector2) -> bool:
 	var query := PhysicsRayQueryParameters2D.create(a * 16, b * 16, 1)
@@ -162,220 +182,289 @@ func wall_between(a: Vector2, b: Vector2) -> bool:
 	return not hit.is_empty() and hit.collider.is_in_group("safe_floor")
 
 func wind_maze() -> void:
-	if not await start_case("A3_12", "A3_13"):
+	const CORE := "A3_12:perm_lung_core_a"
+	if not await start_case("A3_12", "A3_10"):
 		return
 	if hero.inflated:
-		await tap(&"wr_inflate")
-	if not await wait_for(func(): return hero.is_on_floor(), "land in the original lower starting chamber"):
+		await change_form()
+	if not await wait_for(func(): return hero.is_on_floor(), "落在风廊东井"):
 		return
-	# ANTI_CHEESE: the three red boxes in the sketch are physical terrain.
-	await stride_to(23.5, 230)
-	await jump_to(23.5)
-	if not check(hero.position.y > 15 * 16 and wall_between(Vector2(23,16), Vector2(23,12))
-			and wall_between(Vector2(12,13), Vector2(12,10))
-			and wall_between(Vector2(23,6), Vector2(23,10)), "all three cuts are sealed by rock"):
+	var hp: int = hero.half_hearts
+	# ANTI_CHEESE: 先绕到井底正对下穿口测试，不能从入口直接掉到水母厅。
+	await walk(28.47, 0, 24)
+	await walk(29.5, 0, 24)
+	if not check(hero.position.y > 16.9*16 and game.room.entities["17"].collision_layer != 0
+			and game.room.entities["133"].collision_layer != 0, "风核台和下穿口两闸都关闭"):
 		return
-	await stride_to(11.5)
+	await drop_through_gallery()
+	if not check(game.current == "A3_12" and not game.saved_unlocked_channels.has(CORE), "下穿不能越过未解锁风核闸"):
+		return
+	# 分层岩壁分别挡住底廊直达风核、顶板穿越与北门绕入回程井。
+	if not check(wall_between(Vector2(22.5,16), Vector2(22.5,12))
+			and wall_between(Vector2(12.5,13), Vector2(12.5,7))
+			and wall_between(Vector2(23.5,6), Vector2(23.5,10))
+			and wall_between(Vector2(25.5,6), Vector2(29.5,6)), "四处隔岩均有实体碰撞"):
+		return
+	await walk(11.5)
 	await interact()
-	await stride_to(2.5)
-	await ticks(12)
-	await tap(&"wr_inflate")
-	if not await wait_for(func(): return hero.position.x > 4.6*16 and hero.position.y < 4*16, "进入上风道",850):return
+	if not check(gate("maze_a").latched, "拉动西井开关 A"):
+		return
+	await walk(2.5, 0, 12)
+	await change_form()
+	if not await wait_for(func(): return hero.position.x > 4.6*16 and hero.position.y < 4*16, "沿西井进入顶廊"):
+		return
 	fire_input(Vector2.RIGHT)
 	for n in 15:
-		var prev: float=hero.position.x
+		var prev: float = hero.position.x
 		await physics_frame
-		check(hero.position.x >= prev-0.05,"逆风射击不倒退")
-	for px in [7.4,17.4]:
-		await wait_for(func(): return hero.position.x >= px*16,"到达刺前",150)
-		if hero.is_on_floor():jump_input()
-		else:fire_input(Vector2.DOWN)
-	if not await wait_for(func(): return hero.position.x > 25 * 16, "F1 and F2 carry the puffer around A", 850):
+		check(hero.position.x >= prev-0.05, "逆风射击不倒退")
+	for px in [7.4, 17.4]:
+		if not await wait_for(func(): return hero.position.x >= px*16, "到达顶廊刺前", 150):
+			return
+		if hero.is_on_floor():
+			jump_input()
+		else:
+			fire_input(Vector2.DOWN)
+	if not await wait_for(func(): return hero.position.x > 25*16, "顶廊送达北门"):
 		return
-	await tap(&"wr_inflate")
-	await ticks(70)
-	await stride_to(25.5)
-	# ANTI_CHEESE: the upper puzzle track shares a partition with the exhaust.
-	if not check(wall_between(Vector2(25.5,6), Vector2(29.5,6)),
-			"the north lock has no opening into the core return"):
-		return
+	await change_form()
+	await ticks(65)
+	await walk(23.55)
 	await interact()
-	if not check(gate("maze_b").latched, "open north lock at B"):
+	if not check(gate("maze_b").latched, "打开北门 B"):
 		return
-	await stride_to(21.5)
-	await tap(&"wr_inflate")
-	await wait_for(func(): return hero.position.x < 14.5*16,"中段刺前")
-	if hero.is_on_floor():jump_input()
-	else:fire_input(Vector2.DOWN)
-	if not await wait_for(func(): return hero.position.x < 7 * 16, "F3 carries the player across B", 510):
+	await change_form()
+	# 回风道先过一根地刺，再连续越过三根地刺。
+	for px in [19.5, 14.3, 11.3]:
+		if not await wait_for(func(): return hero.position.x < px*16, "到达回风道刺前", 120):
+			return
+		if hero.is_on_floor():
+			jump_input()
+		else:
+			fire_input(Vector2.DOWN)
+	if not await wait_for(func(): return hero.position.x < 7*16, "回风送入下层"):
 		return
-	await tap(&"wr_inflate")
-	await ticks(100)
-	await stride_to(6.5)
-	key(KEY_SPACE, true)
-	await ticks(45)
-	key(KEY_SPACE, false)
-	if not check(gate("maze_c").latched, "jump into the recessed C switch"):
-		return
-	await stride_to(6.5)
-	await ticks(50)
-	await tap(&"wr_inflate")
-	if not await wait_for(func(): return hero.position.x > 15 * 16 and hero.position.y < 10.7 * 16,
-			"F4 feeds the cleared F5 shaft", 420):
-		return
-	await tap(&"wr_inflate")
+	await change_form()
+	await walk(6.8, 0, 48)
+	await walk(12.5)
+	# ANTI_CHEESE: 普通跳达不到凹槽内的顶压板，补一次虾炮才开门。
+	jump_input()
 	await ticks(60)
-	await stride_to(21, 90)
-	if not check(hero.position.x < 20 * 16 and not gate("").latched, "control door holds before collecting the orange"):
+	if not check(not gate("maze_c").latched, "普通跳不能压到顶板"):
 		return
-	await stride_to(12.5)
+	jump_input()
+	await ticks(12)
+	fire_input(Vector2.DOWN)
+	await ticks(65)
+	if not check(gate("maze_c").latched, "跳虾触发顶压板 C"):
+		return
+	await walk(6.5)
+	await change_form()
+	if not await wait_for(func(): return hero.position.x > 15*16 and hero.position.y < 10.7*16, "横风接中央上升井"):
+		return
+	await change_form()
+	await ticks(65)
+	await walk(23.5)
+	if not check(not game.saved_unlocked_channels.has(CORE) and hero.half_hearts == hp, "无伤到达风核，未交互仍封门"):
+		return
 	await interact()
-	if not check(gate("").latched and game.temp_collected.get("lung_maze_core", false), "eating the center orange withdraws the door"):
+	if not check(game.saved_unlocked_channels.has(CORE), "取得风核"):
 		return
-	await stride_to(23.5)
-	await ticks(90)
-	# ANTI_CHEESE: push against the exhaust valve before touching the core.
-	await stride_to(29.5, 210)
-	if not check(game.current == "A3_12" and absf(hero.position.x / 16 - 26) < 1.0
-			and not game.saved_unlocked_channels.has("A3_12:perm_lung_core_a"),
-			"the unclaimed core seals the only return shaft"):
+	if not await wait_for(func(): return (game.room.entities["17"].collision_layer == 0
+			and game.room.entities["133"].collision_layer == 0), "取得风核打开两闸", 60):
 		return
-	await stride_to(23.5)
-	await interact()
-	if not check(game.saved_unlocked_channels.has("A3_12:perm_lung_core_a"), "take the wind core on the landing"):
+	await drop_through_gallery()
+	await walk(29.5)
+	if game.current == "A3_12":
+		await drop_through_gallery()
+	if not check(game.current == "A3_13" and game.entry == "from_A3_12", "穿过底闸进入水母厅"):
 		return
-	await stride_to(29.5)
-	await tap(&"wr_inflate")
-	if not await wait_for(func(): return game.current == "A3_13" and game.entry == "from_A3_08",
-			"rise across the maze ceiling into the hall"):
-		return
-	if not check(hero.position.y > 14 * 16 and hero.position.x / 16 > 10 and hero.position.x / 16 < 15,
-			"arrive at the matching floor opening"):
-		return
-	if not await wait_for(func(): return hero.position.y < 13.8 * 16, "clear the receiving grate"):
-		return
-	await tap(&"wr_inflate")
-	await ticks(45)
-	await challenge_wind_grate(true)
+	await ticks(60)
+	check(hero.is_on_floor() and game.current == "A3_13", "在水母厅安全落地")
 
 func seesaw_recovery() -> void:
-	if not await start_case("A3_07", "A3_13"):
+	if not await start_case("A3_07", "A3_06"):
 		return
-	var left: CharacterBody2D = game.room.by_kind.Crate[0]
-	var right: CharacterBody2D = game.room.by_kind.Crate[1]
-	var initial := [left.position, right.position]
-	# Push the left load off its rest, then leave through the actual return
-	# membrane. Room-local puzzle pieces must reset on the next visit.
-	await stride_to(8.0)
-	await ticks(50)
-	if not check(left.position.x > initial[0].x + 16 and not gate("").latched, "disturb one crate without opening the gate"):
+	var crates = game.room.by_kind.Crate
+	var initial := [crates[0].position, crates[1].position]
+	await walk(2.45, 0, 10, 60)
+	jump_input()
+	await ticks(26)
+	await walk(5.2, 0, 12, 100)
+	await walk(8)
+	if not check(crates[0].position.x > initial[0].x + 16 and not gate("perm_double_crate_gate").latched, "仅装箱不得开闸"):
 		return
-	await jump_to(2.5)
-	await ticks(15)
-	await drop_through_gallery()
-	if not check(game.current == "A3_13" and game.entry == "from_A3_09", "return through the tide inlet"):
+	await walk(2.5, 2)
+	await walk(-0.1)
+	if not check(game.current == "A3_06", "从西门离开未完成的秤房"):
 		return
-	await walk(2.5, 0, 15)
-	await tap(&"wr_inflate")
-	if not await wait_for(func(): return game.current == "A3_07", "reenter the seesaw from below"):
+	await walk(32.1)
+	if not check(game.current == "A3_07", "从暗廊返回秤房"):
 		return
-	await ticks(5)
 	for i in 2:
-		check(game.room.by_kind.Crate[i].position.distance_to(initial[i]) < 0.5, "reentry restores both crates")
-	if hero.inflated:
-		await tap(&"wr_inflate")
+		check(game.room.by_kind.Crate[i].position.distance_to(initial[i]) < 0.5, "重进后两只骨箱各归原位")
+	# 踏下空梁回到装箱台下方，穿过底膜再借上升风返回。
+	await walk(8.3, 0, 120)
+	await walk(7.5, 0, 5)
+	jump_input()
+	await ticks(34)
+	await walk(2.52, 0, 12, 80)
+	await drop_through_gallery()
+	if not check(game.current == "A3_10" and game.entry == "from_A3_07", "底膜回到喷泉房"):
+		return
+	await walk(3.5)
+	await change_form()
+	if not await wait_for(func(): return game.current == "A3_07", "借风返回肋骨秤"):
+		return
+	await ticks(90)
+	await change_form()
+	check(hero.is_on_floor() and game.entry == "from_A3_10", "落在底膜上方")
 
 func seesaw() -> void:
-	if not await start_case("A3_07", "A3_13"):
+	if not await start_case("A3_07", "A3_10") or not bind_balance():
 		return
-	if not hero.inflated:
-		await tap(&"wr_inflate")
-	if not await wait_for(func(): return hero.position.x >= 7 * 16 and hero.position.y < 6 * 16, "the side inlet feeds the existing left fan"):
-		return
-	fire_input(Vector2.LEFT)
-	for _frame in 60:
-		if hero.position.x >= 13 * 16:
-			break
-		await physics_frame
-	await tap(&"wr_inflate")
-	await stride_to(16.5)
-	await ticks(40)
-	var plank: Seesaw = game.room.by_kind.Act3Seesaw[0]
-	var low: CharacterBody2D = game.room.by_kind.Crate[0]
-	var high: CharacterBody2D = game.room.by_kind.Crate[1]
-	# Step off the outer edge of the catch shelf, then push inward off the loading lip.
-	await stride_to(12.2)
-	key(KEY_SPACE, true)
-	Input.action_press(&"wr_left")
-	await ticks(14)
-	Input.action_release(&"wr_left")
-	Input.action_press(&"wr_right")
-	await tap(&"wr_shoot")
-	Input.action_release(&"wr_right")
-	await stride_to(2.5, 160)
-	key(KEY_SPACE, false)
-	await ticks(40)
-	if not check(hero.is_on_floor() and absf(hero.position.y / 16 - 14) < 0.1,
-			"west inlet lands flush with the left loading lip"):
-		return
-	await stride_to(8)
-	await ticks(50)
-	if not check(low.position.x > 7 * 16 and plank.rotation < 0, "loaded left arm depresses"):
-		return
-	await jump_to(12.3) # Clear the loaded crate before crossing the beam.
-	await stride_to(22.5)
-	key(KEY_SPACE, true)
-	await ticks(34)
-	key(KEY_SPACE, false)
-	var low_apex := low.position.y
-	for _i in 105:
-		await physics_frame
-		low_apex = minf(low_apex, low.position.y)
-	# ANTI_CHEESE: the ordinary landing seats only the low crate.
-	if not check(plank.last_launch_height == plank.low_rise and low.position.y <= 11 * 16
-			and low_apex > 5 * 16 and not gate("").latched, "ordinary impact cannot release the two-pan latch"):
-		return
-	# Walk under the raised beam and recover at the gate without resetting.
-	await stride_to(28.5, 105)
-	await ticks(12)
-	if not check(hero.position.y > 16 * 16 and high.position.x <= 26.6 * 16, "curb leaves standing room under the east landing"):
-		return
-	key(KEY_SPACE, true)
+	await load_west(false)
+	await load_east()
+	await launch_east()
+	check(doors[0].progress == 1 and doors[1].progress == 1, "轻重两次落箱同步开启双门")
+	await leave_balance()
+
+func bind_balance() -> bool:
+	beam = game.room.by_kind.Act3Seesaw[0]
+	west = game.room.by_kind.Crate[0]
+	east = game.room.by_kind.Crate[1]
+	doors = game.room.by_kind.Act3SlowGate
+	return check(beam.curbs.size() == 4 and doors.size() == 2, "四挡边及双闸")
+
+func load_west(skip: bool) -> void:
+	await walk(2.45,0,10,60)
+	if hero.position.y > 15*16:
+		jump_input()
+		await ticks(50)
+	jump_input()
+	await ticks(26)
+	await walk(5.2,0,12,100)
+	await walk(8,int(skip),40,120)
+	if not skip:
+		check(west.position.x > 7*16 and beam.rotation < 0, "装入左箱后左臂下沉")
+	await walk(12.3,int(not skip),40,100)
+	await walk(22.5,0,25,150)
+	jump_input()
+	await ticks(150)
+	# ANTI_CHEESE: 上升风无法把未发射的箱子托上压板，单板绝不抬闸。
+	check(doors[0]._weighted_pan_count() == int(not skip) and doors[0].progress == 0.0 and doors[1].progress == 0.0, "只有低盘或空盘，双闸均保持关闭")
+	if not skip:
+		print("WEST drop=",beam.last_drop," rise=",beam.last_launch_height," box=",west.position/16, " gates=",doors[0].progress,",",doors[1].progress)
+		check(beam.last_launch_height == beam.low_rise and west.position.y < 11*16, "普通跳轻砸左箱入低盘")
+
+func load_east() -> void:
+	await walk(27.85,0,12,110)
+	jump_input()
 	await ticks(13)
-	Input.action_press(&"wr_down")
-	await tap(&"wr_shoot")
-	Input.action_release(&"wr_down")
-	await stride_to(28.4)
-	key(KEY_SPACE, false)
-	await ticks(60)
-	if not check(hero.is_on_floor() and absf(hero.position.y - 14 * 16) < 1 and hero.position.x > high.position.x, "jump out behind the waiting crate"):
-		return
-	await stride_to(23.6)
-	if not check(high.position.x < 25.2 * 16, "push the crate back onto the beam"):
-		return
-	await ticks(40)
-	await jump_to(19.5)
-	await stride_to(8.8)
-	await ticks(12)
-	key(KEY_SPACE, true)
+	fire_input(Vector2.DOWN)
+	await walk(27.7,0,65,40)
+	if hero.position.y > 13.5*16:
+		jump_input()
+		await ticks(52)
+	check(hero.is_on_floor() and absf(hero.position.y - 13*16) < 1 and hero.position.x > east.position.x, "绕到右箱背面")
+	await walk(23.6,0,40,120)
+	check(east.position.x < 25.2*16, "右箱推上秤臂")
+	await walk(19.5,1,40,100)
+	await walk(8.8,0,10,155)
+
+func launch_east() -> void:
+	jump_input()
 	await ticks(10)
-	key(KEY_SPACE, false)
 	await tap(&"wr_inflate")
-	if not await wait_for(func(): return hero.position.y < 5.5 * 16, "ride the left jet above the second load", 180):
+	if not await wait_for(func(): return hero.position.y < 5.5*16, "借上升风取得高度", 180):
 		return
 	await tap(&"wr_inflate")
-	if not await wait_for(func(): return plank.last_launch_height == plank.high_rise, "deflate in flight and slam", 160):
+	await ticks(150)
+	print("EAST drop=",beam.last_drop," rise=",beam.last_launch_height," box=",east.position/16, " gates=",doors[0].progress,",",doors[1].progress)
+	check(beam.last_launch_height == beam.high_rise and east.position.y < 5*16, "重落入高盘")
+
+func leave_balance() -> void:
+	await walk(22.5,0,25,200)
+	await walk(27.85,0,12,110)
+	await walk(29.7,1,25,60)
+	fire_input(Vector2.UP)
+	await ticks(32)
+	check(game.room.by_kind.PurpleCandle[0].get_meta("lit",false), "可点亮双门间鲸烛")
+	await walk(32.15,0,16,90)
+	check(game.current == "A2_28", "东门实走")
+
+func tide_route() -> void:
+	if not await start_case("A3_02", "A3_01"):
 		return
-	if not await wait_for(func(): return gate("").latched and high.position.y <= 5 * 16, "second crate lands on the upper plate", 230):
+	for node in game.room.by_kind.Act3MirrorV14:
+		if node is Mirror:
+			puzzle = node
+	if not check(is_instance_valid(puzzle), "倒影控制器存在"):
 		return
-	await stride_to(21.5)
-	await jump_to(27.5)
-	await stride_to(32)
-	await wait_for(func(): return game.current == "A3_11", "two real crates release the east exit")
+	game.room.travel.connect(func(target: String, spawn: String, _dir: Vector2, _offset: Vector2):
+		travelled = target + "/" + spawn)
+	await traverse()
+	if failures or not check(game.current == "A3_15", "解完倒影到达折返廊"):
+		return
+	await ticks(65)
+	await walk(-0.1)
+	await walk(38.7, 0, 5, 620)
+	if not check(game.current == "A3_02" and absf(hero.position.x / 16.0 - 39.0) < 0.6, "从折返廊回到潮核井口"):
+		return
+	# ANTI_CHEESE: 解完倒影仍不等于取得潮核；同一井口取核前后分别按下穿。
+	var hatch = game.room.entities.get("45")
+	if not check(is_instance_valid(hatch) and hatch.collision_layer != 0, "未取潮核时井口有实体闸"):
+		return
+	await drop_through_gallery()
+	if not check(game.current == "A3_02" and hero.position.y <= 15.1*16, "未取潮核不能下穿"):
+		return
+	await walk(64.0, 0, 35, 660)
+	if not check(game.current == "A3_15" and game.entry == "from_A3_02", "折返廊再次进入"):
+		return
+	await solve_tiers()
+	if failures:
+		return
+	await walk(32.1)
+	if not check(game.current == "A3_11" and game.entry == "from_A3_03" and gate("perm_lung_core_b").latched,
+			"从壁画房东门重进水槽仍开门"):
+		return
+	await walk(5.1)
+	if not await ascend_tiers():
+		return
+	await walk(6.4)
+	await walk(11.0, 2, 65)
+	Input.action_press(&"wr_up")
+	await ticks(60)
+	Input.action_release(&"wr_up")
+	if not check(game.current == "A3_15" and game.entry == "from_A3_11", "水槽顶台返回折返廊"):
+		return
+	await walk(8.5, 1)
+	await walk(-0.1)
+	if not check(game.current == "A3_02" and game.entry == "from_A3_15" and not hero.puffer_unlocked,
+			"未授能也能跳过落井回到倒影房"):
+		return
+	hatch = game.room.entities.get("45")
+	if not check(is_instance_valid(hatch) and hatch.collision_layer == 0, "取核后井口闸收起"):
+		return
+	await walk(38.7, 0, 5, 620)
+	if game.current == "A3_02":
+		await drop_through_gallery()
+	check(game.current == "A3_03" and game.entry == "from_A3_02", "潮核解锁回程捷径")
 
 func tiers() -> void:
-	const CORE := "A3_11:perm_lung_core_b"
 	if not await start_case("A3_15", "A3_02"):
+		return
+	await solve_tiers()
+
+func solve_tiers() -> void:
+	const CORE := "A3_11:perm_lung_core_b"
+	var hatch = game.room.entities["15"]
+	if not check(hatch.collision_layer != 0, "双缸未解时水槽入口封闭"):
+		return
+	for x in [20.5, 27.5]:
+		await walk(x, 0, 8, 330)
+		await interact()
+	if not await wait_for(func(): return hatch.collision_layer == 0, "双水母触发后落井开启", 1350):
 		return
 	await walk(11.0, 0, 80)
 	if not check(game.current == "A3_11" and game.entry == "from_A3_15", "从折返廊落在水槽上台"):
@@ -414,18 +503,25 @@ func tiers() -> void:
 	if not await wait_for(func(): return game.saved_unlocked_channels.has(CORE), "水母抵达上层触点取得潮核", 650):
 		return
 	check(exit_gate.latched, "取核时打开回程门")
-	if not await wait_for(func(): return lift.progress < 0.01 and jelly.position.x < 25 * 16, "等待升降台复位", 780):
+	if not await ascend_tiers():
 		return
+	await walk(7.65, 0, 100)
+	await walk(3.4)
+	await walk(-0.1, 1)
+	check(game.current == "A3_03" and game.entry == "from_A3_11", "从水槽左门返回壁画房")
+
+func ascend_tiers() -> bool:
+	var jelly: WindJelly = game.room.by_kind.Act3WindJelly[0]
+	var lift := gate("tier_a")
+	if not await wait_for(func(): return lift.progress < 0.01 and jelly.position.x < 25 * 16, "等待升降台复位", 780):
+		return false
 	await walk(7.8, 1, 42)
 	if not await wait_for(func(): return lift.progress > 0.95, "再次乘升降台回程", 780):
-		return
+		return false
 	await ticks(6)
 	await walk(9.5, 1, 42)
 	await walk(3.95, 1, 42)
-	await walk(7.65,0,100)
-	await walk(3.4)
-	await walk(-0.1,1)
-	check(game.current == "A3_03" and game.entry == "from_A3_11", "从水槽左门返回壁画房")
+	return check(hero.position.y < 6.1*16, "乘升降台登上西上层")
 
 func climb_wings(to_heart := false) -> void:
 	# A3_14 已按 32x18 重排（原 39x23 等距内收 7 列 / 5 行），路线坐标同比折算。
@@ -468,34 +564,36 @@ func climb_wings(to_heart := false) -> void:
 
 
 func check_wind_exits(rooms: Dictionary) -> void:
+	# 仅登记 Tiled 出口。A3_12 → A3_10 为上升风井，单独实走验证。
 	var routes := {
-		"A3_13": ["A3_10/up", "A3_12/down"],
-		"A3_10": ["A3_13/down"],
-		"A3_12": ["A3_13/up"]
+		"A3_06": ["A3_07/right"],
+		"A3_07": ["A2_28/right", "A3_06/left", "A3_10/down"],
+		"A3_10": ["A3_07/up", "A3_09/left", "A3_12/down"],
+		"A3_11": ["A3_03/left", "A3_15/up"],
+		"A3_12": ["A3_13/down"],
+		"A3_13": ["A3_12/up", "A3_14/right"],
+		"A3_14": ["A3_13/left", "A4_01/right"],
+		"A3_15": ["A3_02/left", "A3_11/down"]
 	}
 	for id in rooms:
-		for layer in rooms[id].layerInstances:
-			for entity in layer.get("entityInstances", []):
-				if entity.__identifier != "ExitDoor":
-					continue
-				var target = World.fields(entity.fieldInstances).target_room
-				if target == "A3_14":
-					check(id in ["A3_13", "A4_01"], "双角圣龛只与水母厅和心脏门廊相连")
-				check(target not in ["A3_07", "A3_12"], "无旧房残留出口")
-
-	for id: String in routes:
 		var seen: Array[String] = []
 		for layer in rooms[id].layerInstances:
 			for entity in layer.get("entityInstances", []):
 				if entity.__identifier != "ExitDoor":
 					continue
 				var fields := World.fields(entity.fieldInstances)
-				if routes.has(fields.target_room):
-					check(bool(fields.get("use_authored_spawn", false)) == (id == "A3_13" and fields.target_room == "A3_12"),
-						id + " uses the intended landing to " + str(fields.target_room))
-					seen.append(str(fields.target_room) + "/" + str(fields.direction))
-		seen.sort()
-		check(seen == routes[id], id + " registered wind exits and directions")
+				var target: String = fields.target_room
+				if target == "A3_14":
+					check(id in ["A3_13", "A4_01"], "拱廊只与水母厅和心脏门廊相连")
+				if target == "A3_07":
+					check(id in ["A3_06", "A3_10", "A2_28"], "肋骨秤无废弃入口")
+				if target == "A3_12":
+					check(id in ["A3_10", "A3_13"], "风廊无废弃入口")
+					check(bool(fields.get("use_authored_spawn", false)) == (id == "A3_13"), "风廊回程使用指定落点")
+				seen.append(target + "/" + str(fields.direction))
+		if routes.has(id):
+			seen.sort()
+			check(seen == routes[id], id + " 出口与方向 " + str(seen))
 
 func run() -> void:
 	var path := ProjectSettings.globalize_path("res://").path_join(World.FORMAL_WORLD).simplify_path()
@@ -514,23 +612,15 @@ func run() -> void:
 	if "--tier-controls" in OS.get_cmdline_user_args():
 		await tiers()
 		if failures == 0:
-			await start_case("A3_11","A3_03")
-			check(gate("perm_lung_core_b").latched,"重进水槽仍开门")
+			await walk(32.1)
+			check(game.current == "A3_11" and gate("perm_lung_core_b").latched, "重进水槽仍开门")
 		await finish_act3("ACT3_TIER_CONTROLS")
 		return
 	if "--tide-only" in OS.get_cmdline_user_args():
-		await start_case("A3_02", "A3_15")
-		check(game.room.by_kind.Gate[0].collision_layer != 0, "未取潮核不能走回程捷径")
-		await tiers()
-		if failures == 0:
-			await start_case("A3_11", "A3_03")
-			check(gate("perm_lung_core_b").latched, "重进水槽仍开门")
-			await start_case("A3_02", "A3_15")
-			await walk(60.0)
-			await drop_through_gallery()
-			check(game.current == "A3_03" and game.entry == "from_A3_02", "潮核解锁回程捷径")
+		await tide_route()
 		await finish_act3("ACT3_TIDE_ROUTE")
 		return
+	# 倒影分身须以 60 Hz 加载，完整井口往返由上方 --tide-only 运行。
 	Engine.physics_ticks_per_second = 240
 	Engine.time_scale = 4.0
 	var sanctuary_only := "--sanctuary-only" in OS.get_cmdline_user_args()
@@ -542,11 +632,13 @@ func run() -> void:
 			id + " registered world footprint")
 	if not sanctuary_only:
 		check_wind_exits(rooms)
-		for section: Callable in [return_shafts, hidden_loop, wind_maze, seesaw_recovery, seesaw, tiers]:
+		for section: Callable in [wind_shaft_return, hidden_loop, wind_maze, seesaw_recovery, seesaw, tiers]:
+			if failures:
+				break
 			await section.call()
-	await start_case("A3_14", "A3_13")
-	await climb_wings()
-	if sanctuary_only:
+	if not failures and await start_case("A3_14", "A3_13"):
+		await climb_wings()
+	if not failures and sanctuary_only:
 		await start_case("A3_14", "A3_13")
 		await climb_wings(true)
 	Engine.time_scale = 1.0

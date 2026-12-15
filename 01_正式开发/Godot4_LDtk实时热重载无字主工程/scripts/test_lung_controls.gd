@@ -1,6 +1,6 @@
 ## @playthrough_test
 extends "res://scripts/test_act3_mid_puzzles.gd"
-## Use the dry shaft of the third-act teaching room without writing a test map.
+## Use a dry, flat test lane in a disposable copy of the teaching room.
 const TOOLBOX := "../Tiled_鲸魂曲大世界关卡工程/搭图工具箱/03_搭互动机关/肺腔换向风/"
 var objects := []
 var clicks := 0
@@ -31,7 +31,7 @@ func fixture(x: float, y: float) -> bool:
 	if game:
 		game.free()
 		await process_frame
-	if not await start_act3("A3_16","start",Rect2i(0,2304,512,288)):
+	if not await start_act3("A3_15","start",Rect2i(512,864,512,288)):
 		return false
 	objects.append({"type":"Spawn","id":100,"x":x*16-8,"y":y*16-8,"width":16,"height":16,
 		"properties":[{"name":"spawn_id","value":"trial"}]})
@@ -39,10 +39,15 @@ func fixture(x: float, y: float) -> bool:
 	objects.clear()
 	if not check(not converted.is_empty() and converted.all(Tiled.valid_entity),"template conversion"):
 		return false
-	for layer in game.rooms.A3_16.layerInstances:
+	for layer in game.rooms.A3_15.layerInstances:
+		if layer.__identifier == "Terrain":
+			# 隔离双缸的实墙，让通用双位台和风扇只受本测试安排的障碍影响。
+			for row in range(4, 18):
+				for col in range(2, 10):
+					layer.intGridCsv[row * 32 + col] = int(row == 17)
 		if layer.__identifier=="Entities":
 			layer.entityInstances = converted
-	game.enter("A3_16","trial")
+	game.enter("A3_15","trial")
 	await ticks(30)
 	return check(hero.is_on_floor(),"stable spawn")
 

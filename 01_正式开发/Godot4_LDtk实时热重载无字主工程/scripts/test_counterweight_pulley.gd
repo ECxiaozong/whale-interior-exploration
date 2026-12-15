@@ -182,6 +182,77 @@ func run() -> void:
 	valid_tray.fieldInstances[1].__value = "yes"
 	check(not Format.valid_entity(valid_tray), "非布尔 guard_rails 应被拦截")
 
+	# 场景 6：称重拉升模式（required_weight = 2），完整覆盖 4 种状态 + 贴墙/贴单向台防卡 + 站箱子顶算重
+	var anchor6 := Pulley.AnchorNode.new()
+	anchor6.position = Vector2(680, 208)
+	fixture.add_child(anchor6)
+	anchor6.configure("ch6", Vector2(32, 32), 64.0, 48.0)
+	make_solid(Vector2(680, 232), Vector2(32, 16)) # 锚底座
+
+	var tray6 := Pulley.TrayNode.new()
+	tray6.position = Vector2(580, 128)
+	fixture.add_child(tray6)
+	tray6.configure("ch6", Vector2(48, 10), true, 2)
+	# 模拟紧贴托盘左右边缘的实墙与单向台，验证不卡死
+	make_solid(Vector2(612, 136), Vector2(16, 32)) # 右侧紧贴实墙 (left edge = 604 = tray right edge)
+	var ow_body := StaticBody2D.new()
+	var ow_col := CollisionShape2D.new()
+	var ow_rect := RectangleShape2D.new()
+	ow_rect.size = Vector2(16, 6)
+	ow_col.shape = ow_rect
+	ow_col.one_way_collision = true
+	ow_body.add_child(ow_col)
+	ow_body.position = Vector2(548, 128) # 左侧紧贴单向台 (right edge = 556 = tray left edge)
+	ow_body.collision_layer = 1
+	ow_body.collision_mask = 0
+	fixture.add_child(ow_body)
+
+	var box1 := make_actor(Vector2(570, 123), Vector2(16, 16))
+	box1.add_to_group("bone_box")
+	var box2 := make_actor(Vector2(520, 80), Vector2(16, 16))
+	box2.add_to_group("bone_box")
+	var hero6 := make_actor(Vector2(520, 60), Vector2(10, 14))
+
+	var rig6 := Pulley.new()
+	fixture.add_child(rig6)
+	rig6.setup([anchor6], [tray6], hero6, 288.0)
+	rig6.add_actor(box1)
+	rig6.add_actor(box2)
+
+	# 6.1：1 个箱子放上托盘 -> 轻微下沉一下，然后自动弹回复原
+	var min_travel := 0.0
+	for _i in 35:
+		await physics_frame
+		min_travel = minf(min_travel, anchor6.travel)
+	check(min_travel <= -4.0, "放 1 个箱子瞬间托盘应轻微下沉提示（min_travel=%.2f）" % min_travel)
+	check(absf(anchor6.travel) < 0.5 and absf(tray6.position.y - 128.0) < 0.5,
+		"1 个箱子轻沉后应自动弹回复原（当前 travel=%.2f）" % anchor6.travel)
+
+	# 6.2：1 个箱子 + 主角（站在箱子顶上） -> 托盘下坠到底，主角离开后归位
+	hero6.position = Vector2(box1.position.x, box1.position.y - 16.0)
+	await tick(55)
+	check(anchor6.travel <= -63.0 and absf(tray6.position.y - 192.0) < 1.0,
+		"1 箱 + 主角站在箱子顶上应能压沉托盘并拉高沉锚（travel=%.2f）" % anchor6.travel)
+	hero6.position = Vector2(520, 60) # 主角离开
+	await tick(55)
+	check(absf(anchor6.travel) < 0.5 and absf(tray6.position.y - 128.0) < 0.5,
+		"1 箱 + 主角离开后托盘与沉锚应自动归位（travel=%.2f）" % anchor6.travel)
+
+	# 6.3：2 个箱子放上托盘 -> 坠落到底并保持
+	box2.position = Vector2(590, tray6.position.y - 5.0)
+	await tick(55)
+	check(anchor6.travel <= -63.0 and absf(tray6.position.y - 192.0) < 1.0,
+		"2 个箱子放在托盘上应坠落到底并保持（travel=%.2f）" % anchor6.travel)
+
+	# 6.4：2 个箱子 + 主角 -> 保持；主角离开后仍保持
+	hero6.position = Vector2(box1.position.x, box1.position.y - 16.0)
+	await tick(20)
+	check(anchor6.travel <= -63.0, "2 箱 + 主角站在箱顶时应保持坠落状态")
+	hero6.position = Vector2(520, 60) # 主角离开
+	await tick(30)
+	check(anchor6.travel <= -63.0 and absf(tray6.position.y - 192.0) < 1.0,
+		"2 箱 + 主角离开后仍应保持坠落与沉锚高位（travel=%.2f）" % anchor6.travel)
+
 	fixture.queue_free()
 	await create_timer(0.15).timeout
 	if failures == 0:

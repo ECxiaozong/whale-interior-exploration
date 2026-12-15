@@ -1,7 +1,7 @@
 {
   "room": "A3_12",
   "theme": "避刺风廊",
-  "purpose": "在三段横向风道中换高度绕开稀疏的刺。",
+  "purpose": "依次拨动西井、北门开关，越过回风道地刺，借虾炮触发顶压板后取得风核，下井进入水母厅。",
   "required_abilities": [
     "shrimp",
     "puffer"
@@ -10,7 +10,8 @@
     "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
   ],
   "expected_route": [
-    "down → A3_13 (from_A3_12)"
+    "down → A3_13 (from_A3_12)",
+    "从入口风井上返 A3_10 (from_A3_12)"
   ],
   "forbidden_routes": [
     "不取风核穿过下方出口"
@@ -20,5 +21,5 @@
     "test_act3_mid_puzzles.gd",
     "test_act3_hatch.gd"
   ],
-  "revision": "d499f1493438fd532357636d434b04b87821e335be23072fb9f3fb2e7a74c4d0"
+  "revision": "9553e6a0c0a6c0206925ca4fd1ff152f7c43eaaa0b22c050f4e95a0753c69f16"
 }

@@ -3,8 +3,7 @@
   "theme": "潮汐换轨水槽",
   "purpose": "按 E 送风，借第一升降台停风，经瓣膜下穿拨杆向右撤挡，再穿过第二升降台下方重新送风。",
   "required_abilities": [
-    "shrimp",
-    "puffer"
+    "shrimp"
   ],
   "design_constraints": [
     "上层水母触点打开出口并永久记录潮核，重进时保持开门",
@@ -12,7 +11,8 @@
     "右侧风井与中段水槽隔层下移两格，三路风扇、两侧水母触点随新水位布置"
   ],
   "expected_route": [
-    "left → A3_03 (from_A3_11)"
+    "left → A3_03 (from_A3_11)",
+    "up → A3_15 (from_A3_11)"
   ],
   "forbidden_routes": [
     "第一次送风或只拨横撤杆就取得潮核"

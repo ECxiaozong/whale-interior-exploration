@@ -26,6 +26,9 @@ details{margin-top:1em}summary{cursor:pointer}pre{white-space:pre-wrap}
                f'<p>范围包含 {len(result["scope"]["rooms"])} 间房，关联 {summary["total"]} 个有向出口。'
                f'本轮实走确认 {summary["crossed"]} 个出口，执行 {len(tests)} 个脚本。</p>',
                '<p>落点按零偏移、松手模拟。过门证据来自通过的脚本。未观察到穿门的路线仍需实走。</p>']
+    issues = result.get("regressions", {})
+    if "room_added" in issues:
+        content.append(f'<p>目标房间新增 {len(issues["room_added"])} 条，全图共新增 {len(issues["added"])} 条。全图新增项均计入失败。</p>')
     for heading, messages in (("失败", result["failures"]), ("需复核", result["review"])):
         if messages:
             content.append(f"<h2>{heading} · {len(messages)}</h2>")
@@ -69,6 +72,8 @@ def brief(result):
     if "regressions" in result:
         issues = result["regressions"]
         lines.append(f'全图基线  存量 {issues["existing"]}  新增 {len(issues["added"])}  消失 {len(issues["resolved"])}')
+        if "room_added" in issues:
+            lines.append(f'目标房间新增 {len(issues["room_added"])} 条。全图新增项均计入失败。')
     for label, key in (("失败", "failures"), ("复核", "review")):
         lines.extend(f"{label}  {m}" for m in result[key])
     for t in tests:

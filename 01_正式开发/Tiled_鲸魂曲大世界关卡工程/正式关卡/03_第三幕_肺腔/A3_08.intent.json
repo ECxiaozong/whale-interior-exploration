@@ -1,7 +1,7 @@
 {
   "room": "A3_08",
   "theme": "河豚灵圆腔",
-  "purpose": "学习反冲位移、漂浮、乘风。",
+  "purpose": "从风车房降至河豚灵祭坛，取得河豚后在酸面漂浮，向东进入酸廊。",
   "required_abilities": [
     "shrimp"
   ],
@@ -10,15 +10,42 @@
     "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
   ],
   "expected_route": [
-    "right → A3_09 (from_A3_08)"
+    "从 A3_05 落到中央祭坛，取得河豚后越过酸面与东侧脆岩",
+    "right → A3_09 (from_A3_08)",
+    "up → A3_05 (from_A3_08)"
   ],
   "forbidden_routes": [
     "只按方向键横渡酸面"
   ],
-  "checks": [],
-  "playtests": [
-    "test_act3_early_flow.gd",
-    "test_act3_mid_puzzles.gd"
+  "checks": [
+    {
+      "spawn": "from_A3_05",
+      "target": 26,
+      "ability": "shrimp",
+      "expect": "reachable"
+    },
+    {
+      "spawn": "from_A3_05",
+      "target": 21,
+      "ability": "shrimp",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A3_05",
+      "target": 21,
+      "ability": "shrimp,puffer",
+      "expect": "reachable"
+    },
+    {
+      "spawn": "from_A3_09",
+      "target": 24,
+      "ability": "shrimp,puffer",
+      "expect": "reachable"
+    }
   ],
-  "revision": "28b3a97bc5dd40ac7ae1bd070ba11521d5b93956ad24f42b2cfc01510662aca3"
+  "playtests": [
+    "test_lung_abc.gd",
+    "test_act3_early_flow.gd"
+  ],
+  "revision": "d0a49514aca6bb378e77e2c1a263c3988b38918a7cb3e706b9b396ee7aea6516"
 }

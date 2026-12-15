@@ -10,6 +10,7 @@ var room: Node2D
 var hero: Node2D
 var zone: String
 var intro_grid := false
+var gate_wheels: Array[Sprite2D] = []
 var rotors := {}
 var levers := {}
 var fans := {}
@@ -90,6 +91,19 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 				b_fog = Rect2(marker.position-size*.5,size)
 			"lift_shaft":
 				lift_rect = Rect2(marker.position-size*.5,size)
+	if intro_grid:
+		for gate in room.by_kind.get("Gate", []):
+			if gate.get_meta("fields").channel != "abc_intro_exit":
+				continue
+			# 固定在门楣上，闸板收起后仍能读到当前两路风况。
+			var lintel: Vector2 = gate.position - Vector2(0, gate.get_meta("size").y * 0.5)
+			for side in [-1, 1]:
+				var dial := Sprite2D.new()
+				dial.position = (lintel + Vector2(side * 10, -8)).round()
+				dial.use_parent_material = true
+				add_child(dial)
+				gate_wheels.append(dial)
+			break
 	if zone in ["A","B","C"]:
 		var ink := CanvasItemMaterial.new()
 		ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -391,6 +405,12 @@ func update_grid(dt: float) -> void:
 	for number in fans:
 		fan_speed[number] = move_toward(fan_speed.get(number,0.0),1.0 if coverage.has(number) else 0.0,dt*5)
 		fan_angle[number] = fmod(fan_angle.get(number, 0.0) + dt * 5.0 * fan_speed[number], TAU)
+	for i in gate_wheels.size():
+		var number := i + 1
+		var turning := coverage.has(number)
+		var dial := gate_wheels[i]
+		dial.texture = Wheel.wheel(9, fan_angle[number] if turning else 0.0, turning)
+		dial.self_modulate = Color.WHITE if turning else Color("#96a2af")
 	var required := 2 if intro_grid else 9
 	held = held + dt if coverage.size() == required else 0.0
 	if held >= .5 and not solved:
@@ -501,6 +521,14 @@ func _draw() -> void:
 		for i in range(int(delta.length()/13)):
 			var p := start + delta.normalized() * (i*13+fmod(clock*35,13))
 			draw_line(p,p+delta.normalized()*4,Color(TINT["ABCDE".find(id)],.8),2)
+	for i in gate_wheels.size():
+		var dial := gate_wheels[i]
+		var hue: Color = TINT[3] if i == 0 else TINT[1]
+		var lit_now := coverage.has(i+1)
+		draw_rect(Rect2(dial.position-Vector2(10,9),Vector2(20,19)),Wheel.INK)
+		draw_rect(Rect2(dial.position+Vector2(-6,9),Vector2(12,2)),hue if lit_now else hue.darkened(0.65))
+		if lit_now:
+			draw_rect(Rect2(dial.position+Vector2(-3,9),Vector2(6,1)),Wheel.PEARL)
 	for number in fans:
 		var p: Vector2 = fans[number]
 		var lit := coverage.has(number)

@@ -10,24 +10,25 @@
     "骨烛不阻挡通行，未集齐两核时保持封印",
     "三烛齐亮只召唤一次，战败重试直接进入战斗",
     "三处刺床各只能造成一次有效撞击",
-    "击败水母后经东侧出口到达双角圣龛，再从圣龛前往第四幕",
-    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐"
+    "击败水母后经东侧出口到达潮歌拱廊，再从拱廊前往第四幕",
+    "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐",
+    "战败在本房入口重试，保留河豚祭坛存档"
   ],
   "expected_route": [
     "right → A3_14 (from_A3_13)",
-    "left → A3_16 (from_A3_13，追猎期间封闭)"
+    "up → A3_12 (from_A3_13)"
   ],
   "forbidden_routes": [
     "缺少核心或未点齐三烛就唤醒水母",
-    "未破三处尖刺进入双角圣龛"
+    "未破三处尖刺进入潮歌拱廊"
   ],
   "checks": [],
   "playtests": [
     "test_act3_jelly_boss.gd",
     "test_act3_macro_loops.gd",
-    "test_act3_tanks.gd"
+    "test_act3_hatch.gd"
   ],
-  "revision": "fea8bd9bba9d07e8dc7938b3c6416b15103b6a44bc8ef05cf7b10b6b274af405",
+  "revision": "2bd7abd5726dc46ada6a04ec0fbdf7f14ef9cfc3f751e21eb0c0bf6f84a6e0bf",
   "arrivals": [
     {
       "source": "A3_12",
@@ -39,6 +40,11 @@
     {
       "door": 35,
       "script": "test_act3_jelly_boss.gd",
+      "orders": []
+    },
+    {
+      "door": 37,
+      "script": "test_act3_hatch.gd",
       "orders": []
     }
   ]

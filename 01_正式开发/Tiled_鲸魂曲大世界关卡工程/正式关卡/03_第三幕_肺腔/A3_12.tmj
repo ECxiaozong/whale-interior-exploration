@@ -1298,7 +1298,7 @@
                  "value":"silver"
                 }],
          "type":"objectgroup",
-         "visible":true,
+         "visible":false,
          "x":0,
          "y":0
         }, 
@@ -2063,7 +2063,7 @@
                         {
                          "name":"mode",
                          "type":"string",
-                         "value":"fan"
+                         "value":"anemone"
                         }, 
                         {
                          "name":"speed",

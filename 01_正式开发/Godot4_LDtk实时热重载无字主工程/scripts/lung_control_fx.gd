@@ -75,6 +75,21 @@ func _draw_dock() -> void:
 	var tint: Color = dock.accent()
 	var arm := Vector2(0,2)
 	var tip := Vector2(lerpf(-5,5,dock.progress),-5).round()
+	if channel == "tier_d_plate":
+		# 暗水下保留粉色握把和基座的像素光边，不盖住虚实图标和交互键。
+		var pulse := (sin(_hint_phase * 0.63) + 1.0) * 0.5
+		var glint := tint.lightened(0.35 + pulse * 0.42)
+		for i in 4:
+			var span := Vector2(6+i*2, 8-i)
+			draw_rect(Rect2(tip-span,span*2+Vector2.ONE),Color(tint,0.045 + 0.035*pulse))
+		draw_rect(Rect2(-8,0,16,1),tint)
+		for side in [-1,1]:
+			draw_rect(Rect2(8 if side > 0 else -9,1,1,7),glint)
+			draw_rect(Rect2(8 if side > 0 else -9,6,1,2),tint)
+		var twinkle := tip + Vector2(-5 if tip.x < 0 else 5,-2)
+		draw_rect(Rect2(twinkle-Vector2(1,0),Vector2(3,1)),glint)
+		draw_rect(Rect2(twinkle-Vector2(0,1),Vector2(1,3)),glint)
+		draw_rect(Rect2(twinkle,Vector2.ONE),Color.WHITE)
 	draw_rect(Rect2(-8,1,16,7),Color("#102039"))
 	for j in 10:
 		var p := arm.lerp(tip,j/9.0).round()
