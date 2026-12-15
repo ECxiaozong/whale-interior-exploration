@@ -127,13 +127,15 @@ func build(rect: Rect2, fan_world: Vector2, aim_dir: Vector2, reach_px: float,
 	stir(surface,aim,clock,25.0)
 
 
-# 冲击波只搬动雾纹。判定用的风场、烛火和持续清雾量保持独立。
+# 冲击波扰动雾纹并短暂照亮周围。判定用的风场、烛火和持续清雾量保持独立。
 const Shot := preload("res://scripts/shrimp_recoil_fx.gd")
 const Claw := preload("res://assets/sprites/shrimp_claw_vfx_sheet.tres")
 const MAX_WAVES := 4
 var waves := {}
+var _room: Node2D
 
 func bind_shots(room: Node2D, hero: Node2D) -> void:
+	_room = room
 	set_process(false)
 	hero.shot_impact.connect(_on_impact.bind(room))
 
@@ -171,6 +173,8 @@ func _process(_delta: float) -> void:
 func _sync_waves() -> void:
 	var impacts := PackedVector4Array()
 	var motion := PackedVector3Array()
+	var brightest := 0.0
+	var center := Vector2.ZERO
 	for fx in waves:
 		var direction: Vector2
 		var phase: float
@@ -180,8 +184,16 @@ func _sync_waves() -> void:
 		else:
 			direction = Vector2.from_angle(fx.rotation)
 			phase = (fx.frame + fx.frame_progress) / fx.sprite_frames.get_frame_count(fx.animation)
-		impacts.append(waves[fx])
+		# 与着色器使用同一波前位置。连发取最亮的一发，避免叠光过曝。
+		var impact: Vector4 = waves[fx]
+		var energy := lerpf(2.1, 0.12, smoothstep(0.08, 1.0, phase))
+		if energy > brightest:
+			brightest = energy
+			center = Vector2(impact.x, impact.y) - direction * impact.z * (1.0 - smoothstep(0.0, 0.38, phase))
+		impacts.append(impact)
 		motion.append(Vector3(direction.x, direction.y, phase))
+	if is_instance_valid(_room) and is_instance_valid(_room.atmosphere):
+		_room.atmosphere.sync_wave_light(to_global(band.position + center), brightest)
 	impacts.resize(MAX_WAVES)
 	motion.resize(MAX_WAVES)
 	surface.material.set_shader_parameter("impacts", impacts)

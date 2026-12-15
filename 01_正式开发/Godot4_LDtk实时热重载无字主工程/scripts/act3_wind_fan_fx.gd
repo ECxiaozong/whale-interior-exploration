@@ -1,6 +1,8 @@
 extends Area2D
 
 var petals := []
+var anemone := false
+var petal_offset := Vector2.ZERO
 var visual_only := false
 var flow: Vector2
 var base_flow: Vector2
@@ -19,7 +21,7 @@ var shutter_positions := []
 var direct_key := ""
 
 
-static func configure(_pos: Vector2, size: Vector2, fields: Dictionary, player: Node2D, owner_room: Node2D) -> Node2D:
+static func configure(pos: Vector2, size: Vector2, fields: Dictionary, player: Node2D, owner_room: Node2D) -> Node2D:
 	var fan := new()
 	fan.room = owner_room
 	fan.clipped = fields.get("clip_wind",false)
@@ -29,6 +31,9 @@ static func configure(_pos: Vector2, size: Vector2, fields: Dictionary, player: 
 	fan.hero = player
 	fan.extent = size
 	fan.geyser = fields.get("mode", "fan") == "geyser"
+	fan.anemone = fields.get("mode", "fan") == "anemone"
+	if fan.anemone:
+		fan._bind_anemone(pos)
 	fan.channel = str(fields.get("channel", ""))
 	fan.default_on = fields.get("default_on", true)
 	var direction := Vector2(fields.get("dir_x", 0), fields.get("dir_y", -1)).normalized()
@@ -41,6 +46,25 @@ static func configure(_pos: Vector2, size: Vector2, fields: Dictionary, player: 
 	fan.material = pigment
 	fan.monitoring = false
 	return fan
+
+# 独立海葵只借用美术资源，不要求加载整层树干。把底缘吸附到脚下
+# 的承托面，保留原始风区、入口、速度与碰撞。
+func _bind_anemone(center: Vector2) -> void:
+	const FRAMES := [
+		preload("res://assets/environment/props/lung_forest/机关/vent_0.png"),
+		preload("res://assets/environment/props/lung_forest/机关/vent_1.png"),
+		preload("res://assets/environment/props/lung_forest/机关/vent_2.png"),
+		preload("res://assets/environment/props/lung_forest/机关/vent_3.png")
+	]
+	petals = [FRAMES[0], FRAMES[1], FRAMES[2], FRAMES[3], FRAMES[2], FRAMES[1]]
+	var mouth := center + Vector2.DOWN * (extent.y * 0.5)
+	for rect: Rect2 in room.grid.solids:
+		if absf(rect.position.y - mouth.y) > 3 or rect.size.x < 32:
+			continue
+		var support := Vector2(clampf(mouth.x, rect.position.x+16, rect.end.x-16), rect.position.y)
+		if absf(support.x - mouth.x) <= 8:
+			petal_offset = support - mouth
+			break
 
 func _ready() -> void:
 	direct_key = "fan:" + str(get_meta("iid",""))
@@ -162,7 +186,7 @@ func _draw() -> void:
 			draw_rect(Rect2(rib.round(),Vector2(2,2)), Color("785455"))
 			draw_rect(Rect2((rib-ahead).round(),Vector2.ONE),Color("d9ad82"))
 	if not petals.is_empty():
-		draw_set_transform(inlet.round(),ahead.angle()+PI/2)
+		draw_set_transform((inlet+petal_offset).round(),ahead.angle()+PI/2)
 		var frame := int(clock*6) % petals.size() if enabled else 0
 		draw_texture(petals[frame],Vector2(-16,-15),Color.WHITE if enabled else Color("726576"))
 		draw_set_transform(Vector2.ZERO)
@@ -201,6 +225,8 @@ func _draw() -> void:
 				draw_rect(Rect2(pt.round(), Vector2(2, 2)), rib if j == 4 else shell)
 	if not geyser:
 		var hub := -ahead * (length_px * 0.5 - 3.0)
+		if anemone:
+			hub += petal_offset + ahead * 5.0
 		for y in range(-7,8):
 			var r := floori(sqrt(64-y*y))
 			draw_rect(Rect2((hub+Vector2(-r,y)).round(),Vector2(r*2,1)),Color("#263949"))

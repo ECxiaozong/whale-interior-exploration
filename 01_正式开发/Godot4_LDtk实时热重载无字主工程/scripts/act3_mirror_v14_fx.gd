@@ -7,8 +7,8 @@ const HERO := preload("res://scenes/player.tscn")
 const GROUPS := ["A", "B", "C", "D"]
 const INPUTS := {"A": ["A1","A2"], "B": ["B1","B2"], "C": ["C1","C2","C3","C4"],
 	"D": ["D1","D2"], "G": ["C4"]}
-const COLORS := {"A": Color("#eebd79"), "B": Color("#a1cec1"), "C": Color("#b59fe1"),
-	"D": Color("#ee9bac"), "G": Color("#72cce3")}
+const COLORS := {"A": Color("#ffc454"), "B": Color("#63f1aa"), "C": Color("#c49aff"),
+	"D": Color("#ff7d98"), "G": Color("#63deff")}
 
 # Sample pending commands before the hero consumes them. Each body then runs
 # the same calibrated jump, push and recoil against its own lane's colliders.
@@ -157,17 +157,26 @@ class Part extends Node2D:
 			var top := roundf(edge.y)
 			if not lit:
 				var width := minf(2.0, extent.x)
-				draw_rect(Rect2(-1, top, width, extent.y), tint.darkened(0.28))
+				draw_rect(Rect2(-1, top, width, extent.y), tint)
+				draw_rect(Rect2(0, top, 1, extent.y), tint.darkened(0.36))
 			draw_rect(Rect2(-2, -top-2, 4, 2), tint)
-			var panel_width := count * 5 + 1
-			var left := floorf(-panel_width * 0.5)
-			draw_rect(Rect2(left, top-5, panel_width, 5), Color("#192031"))
+			# A socket keeps its group rim even before the first contact.
+			# A filled pearl means the corresponding plate is occupied or latched.
+			var ink := Color("#101629")
+			var left := -count * 4
+			draw_rect(Rect2(left-1, top-9, count*8+2, 9), ink)
 			for i in count:
-				var lens := Rect2(left+1+i*5, top-4, 4, 3)
+				var x := left+1+i*8
 				var on := lit or (lamp_mask & (1 << i)) != 0
-				draw_rect(lens, tint if on else tint.darkened(0.48))
+				draw_rect(Rect2(x, top-8, 6, 7), tint)
+				draw_rect(Rect2(x-1, top-7, 8, 5), tint.darkened(0.25))
+				draw_rect(Rect2(x, top-7, 6, 5), tint if on else ink)
 				if on:
-					draw_rect(Rect2(lens.position + Vector2(1,0), Vector2(2,1)), tint.lightened(0.75))
+					draw_rect(Rect2(x+1, top-7, 4, 4), tint.lightened(0.8))
+					draw_rect(Rect2(x+2, top-6, 2, 2), Color.WHITE)
+				else:
+					draw_rect(Rect2(x+1, top-6, 4, 3), tint.darkened(0.73))
+
 var hero: Player
 var twin: Twin
 var crates: Array[CharacterBody2D] = []

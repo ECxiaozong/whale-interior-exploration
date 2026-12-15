@@ -18,6 +18,7 @@ void fragment() {
 	// Displace the noise and the fog boundary together. The front carries
 	// denser folds outward and leaves a short-lived gap behind it.
 	float gap = 0.0;
+	float scatter = 0.0;
 	float crest = 0.0;
 	float fold = 0.0;
 	vec2 offset = vec2(0.0);
@@ -34,6 +35,8 @@ void fragment() {
 		float facing = dot(radial, axis);
 		float pressure = air ? smoothstep(-0.65, 0.55, facing) : 1.0 - smoothstep(-2.0, 2.0, dot(p-hit,axis));
 		float fade = pressure * (1.0 - smoothstep(0.42, 1.0, t));
+		// Light caught in suspended droplets follows the pressure wave, never the puzzle mask.
+		scatter = max(scatter, (1.0 - smoothstep(2.0, 74.0, d)) * fade);
 		float radius = 5.0 + (soft ? 26.0 : 54.0) * t * (2.0 - t);
 		vec2 eddy = (p + hit - radial * radius * 0.65) / 105.0;
 		float billow = texture(cloud, eddy).r;
@@ -77,10 +80,12 @@ void fragment() {
 	float density = smoothstep(0.035, 0.965, a + edge * (vapor - 0.5) * 0.92);
 	float lip = edge * smoothstep(0.34, 0.64, gust + 0.48) * wake;
 	ink += vec3(0.066, 0.135, 0.161) * lip;
-	// Preserve the mist palette. No additional light source or emission.
+	// Silver-blue rim and a brief, local view of the illuminated stone behind it.
 	ink = mix(ink, vec3(0.105, 0.13, 0.205), crest * (0.44 + 0.56 * ridges));
 	ink = mix(ink, vec3(0.24, 0.34, 0.42), fold * (0.55 + 0.45 * ridges));
 	density *= 1.0 - 0.90 * gap;
 	density += (1.0 - density) * crest * a;
+	ink += vec3(0.075, 0.19, 0.24) * scatter * (0.35 + ridges);
+	density *= 1.0 - 0.55 * scatter;
 	COLOR = vec4(floor(ink * 96.0 + 0.5) / 96.0, density);
 }

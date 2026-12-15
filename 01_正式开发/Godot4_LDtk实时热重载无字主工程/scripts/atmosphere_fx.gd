@@ -305,8 +305,11 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 			light.name = "LungSacLight"
 			_prop_lights.append({"node": forest, "light": light, "base": 0.78, "phase": pos.x * 0.016, "sac": true, "bulb": forest.get_node_or_null("AirSac%d" % index) if forest.modular else null})
 
-		# 风口照亮紧邻的枝面。方向切换时，反光也要换到出风的一侧。
+	# 风口反光跟随机关。隐藏肺林时保留风口反馈，只移除树层自带的肺泡灯。
+	if _pockets.is_empty() and (forest != null or (use_cavity and _act == 3 and room.level.has("scenery"))):
 		for fan in by_kind.get("Act3LungFan", []):
+			if fan.visual_only:
+				continue
 			var light := _spawn_light(fan.position, Color("#ffc78b"), 0.0, 1.08)
 			if light == null:
 				break
@@ -477,6 +480,15 @@ func pulse_muzzle(world_pos: Vector2) -> void:
 	_muzzle_light.enabled = true
 	_muzzle_light.energy = 1.35
 	_muzzle_left = 0.15
+
+# 祭坛复用现有补光，亮度由空化泡动画驱动。普通房仍按 pulse_muzzle 的计时衰减。
+func sync_wave_light(world_pos: Vector2, intensity: float) -> void:
+	if _dark_room or not is_instance_valid(_muzzle_light):
+		return
+	_muzzle_left = 0.0
+	_muzzle_light.position = to_local(world_pos)
+	_muzzle_light.energy = intensity
+	_muzzle_light.enabled = intensity > 0.0
 
 func _all_dark_candles_lit() -> bool:
 	for candle in _dark_candles:

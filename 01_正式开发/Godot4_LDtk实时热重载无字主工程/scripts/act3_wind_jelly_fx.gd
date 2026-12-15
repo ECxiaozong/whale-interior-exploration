@@ -19,6 +19,37 @@ class ContactRib extends Node2D:
 			draw_rect(Rect2((along * offset).round(), Vector2(2, 2)), tone)
 			draw_rect(Rect2((along * (offset + 1) + across * 2).round(), Vector2.ONE), tone)
 
+# 灯座留在井口两岸，闸板收回后仍能读出两个触点的状态。
+class TwinLamps extends Node2D:
+	var signals: PackedStringArray
+	var colors: Array[Color] = []
+	var channels: Dictionary
+	var span: float
+	var mask := -1
+
+	func _process(_dt: float) -> void:
+		var next := int(channels.get(signals[0], false)) | (int(channels.get(signals[1], false)) << 1)
+		if next != mask:
+			mask = next
+			queue_redraw()
+
+	func _draw() -> void:
+		for i in 2:
+			var c := colors[i]
+			var lit := (mask & (1 << i)) != 0
+			var p := Vector2((-1 if i == 0 else 1) * span, 0).round()
+			for y in range(-5, 6):
+				var w := 5 - maxi(0, absi(y)-2)
+				draw_rect(Rect2(p + Vector2(-w, y), Vector2(2*w+1, 1)), Color("#091625"))
+				if absi(y) <= 4:
+					draw_rect(Rect2(p + Vector2(1-w, y), Vector2(2*w-1, 1)), c if lit else c.darkened(.35))
+				if absi(y) <= 3:
+					draw_rect(Rect2(p + Vector2(2-w, y), Vector2(2*w-3, 1)), c.lightened(.42) if lit else Color("#132031"))
+			if lit:
+				draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 3)), Color("#fffde1"))
+				draw_rect(Rect2(p - Vector2(1, 8), Vector2(3, 2)), c)
+				draw_rect(Rect2(p - Vector2(7, 7), Vector2(15, 15)), Color(c, .16))
+
 class Shoal extends Node2D:
 	var age := 0.0
 
@@ -112,6 +143,39 @@ func _bind_wind_controls() -> void:
 			switch.toggled.connect(_command_wind.bind(str(f.wind_channel), int(f.wind_phase)))
 			switch.set_meta("wind_command_bound", true)
 			switch.set_phase(int(int(room.toggle_phases.get(f.wind_channel, 0)) == int(f.wind_phase)))
+
+	_bind_gate_lamps()
+
+func _bind_gate_lamps() -> void:
+	var palette := {}
+	for switch in room.by_kind.get("ToggleSwitch", []):
+		var f: Dictionary = switch.get_meta("fields")
+		if f.get("jelly_sensor", false) and f.has("patrol_id"):
+			palette[f.channel] = Color(f.get("signal_color", "#a9f2c7"))
+	if palette.size() < 2:
+		return
+	for gate in room.by_kind.get("Gate", []):
+		var fields: Dictionary = gate.get_meta("fields")
+		var inputs := str(fields.get("required_channels", "")).split(",", false)
+		if gate.has_meta("twin_lamps") or inputs.size() != 2 or int(fields.get("requires_plates", 0)) != 0:
+			continue
+		for i in 2:
+			inputs[i] = inputs[i].strip_edges()
+		if not palette.has_all(inputs) or inputs[0] == inputs[1]:
+			continue
+		var lamps := TwinLamps.new()
+		lamps.signals = inputs
+		lamps.channels = room.channels
+		lamps.colors.assign([palette[inputs[0]], palette[inputs[1]]])
+		var size: Vector2 = gate.get_meta("size")
+		lamps.span = size.x * .5 + 6
+		lamps.position = gate.position + Vector2(0, 6 - size.y * .5)
+		lamps.z_index = 5
+		var paint := CanvasItemMaterial.new()
+		paint.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		lamps.material = paint
+		gate.set_meta("twin_lamps", lamps)
+		room.add_child(lamps)
 
 func _command_wind(_switch_channel: String, at: Vector2, channel: String, phase: int) -> void:
 	if int(room.toggle_phases.get(channel, 0)) != phase:
