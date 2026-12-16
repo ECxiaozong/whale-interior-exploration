@@ -295,6 +295,19 @@
                  "y":112
                 }, 
                 {
+                    "id":16,
+                    "properties":[
+                        {
+                            "name":"channel",
+                            "type":"string",
+                            "value":"a2_11_crate_drop"
+                        }
+                    ],
+                    "template":"../../搭图工具箱/03_搭互动机关/推箱踩板开门/可推硬骨箱.tj",
+                    "x":272,
+                    "y":192
+                },
+                {
                  "id":25,
                  "properties":[
                         {

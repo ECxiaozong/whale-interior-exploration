@@ -56,17 +56,42 @@ func salt_raft() -> void:
 	check(not salt.visible and initial_y - raft.position.y > 15, "向左推盐升筏")
 	check(not game.saved_unlocked_channels.has(DROP), "盐块不会激活井底借力箱")
 
+func tray_boxes(tray) -> int:
+	var count := 0
+	var top: float = tray.position.y - tray.tray_size.y * 0.5
+	for box in game.room.by_kind.Crate:
+		if absf(box.position.x - tray.position.x) < tray.tray_size.x * 0.5 and absf(box.position.y + 8 - top) < 1:
+			count += 1
+	return count
+
 func descend_vault() -> void:
 	await ticks(120)
-	check(hero.is_on_floor() and hero.position.y >= 27.9 * 16 and absf(hero.position.x - 18.5 * 16) < 8,
-			"顺两格直井落到刺坑右侧")
-	check(game.room.by_kind.Crate.size() == 1 and landing_box() != null
-			and game.room.by_kind.get("CounterweightTray", []).is_empty()
-			and game.room.by_kind.get("CounterweightAnchor", []).is_empty(), "仅保留井底跨房借力箱")
+	if not check(game.room.by_kind.Crate.size() == 3 and landing_box() != null
+			and game.room.by_kind.get("CounterweightTray", []).size() == 1
+			and game.room.by_kind.get("CounterweightAnchor", []).size() == 1, "双配重箱和独立落箱位齐全"):
+		return
+	var anchor = game.room.by_kind.CounterweightAnchor[0]
+	var tray = game.room.by_kind.CounterweightTray[0]
+	check(hero.is_on_floor() and absf(hero.position.y - (anchor.position.y - anchor.anchor_size.y * 0.5)) < 1
+			and absf(hero.position.x - anchor.position.x) < 16, "从北井落到配重锚上")
+	await walk(15.5, 1)
+	await walk(14)
+	await walk(9.5, 1)
+	await walk(12.6)
+	# ANTI_CHEESE: 一箱上盘时，沉锚仍封住东侧矮廊。
+	check(tray.required_weight == 2 and tray_boxes(tray) == 1 and absf(anchor.travel) < 1, "单箱不能举起配重锚")
+	await walk(14.5)
+	await walk(18)
+	check(tray_boxes(tray) == 2 and anchor.travel < -31 and hero.is_on_floor() and absf(hero.position.y - 16 * 16) < 1,
+			"双箱沉盘举锚，穿过锚下矮廊")
+	await walk(22.5)
+	await walk(25)
+	await walk(19.7)
+	check(hero.is_on_floor() and absf(hero.position.y - 29 * 16) < 1, "沿东井落到刺坑右岸")
 
 func fire_across() -> void:
 	await descend_vault()
-	await walk(17.56, 0, 40)
+	await walk(17.56, 1, 40)
 	check(hero.is_on_floor() and absf(hero.position.y - 464) < 1, "在刺坑右缘贴地起冲")
 	fire_input(Vector2.RIGHT)
 	Input.action_press(&"wr_left")
@@ -110,6 +135,8 @@ func push_and_cross(slot: String) -> void:
 	await descend()
 	await walk(20.6, 0, 40)
 	await walk(16.45, 1, 40)
+	if not check(game.room.by_kind.get("Crate", []).size() == 1, "北井放置跨房骨箱"):
+		return
 	var box = game.room.by_kind.Crate[0]
 	check(hero.is_on_floor() and hero.position.x < box.position.x and box.collision_layer != 0,
 			"跃过井口和骨箱，落在箱子西侧")
@@ -160,23 +187,37 @@ func revisit(slot: String) -> void:
 	check(landing_box().collision_layer != 0, "下游保留借力点")
 
 func climb_with_key() -> void:
-	await walk(21.5, 1)
-	await walk(23.5)
-	await walk(25, 1)
-	await walk(22.5, 1)
-	await walk(17, 1)
-	await walk(13.5)
+	# 碎台有实体底面，沿东侧空隙纵跳，再向左落到下层碎台。
+	await walk(25)
+	jump_input()
+	await ticks(16)
+	fire_input(Vector2.DOWN)
+	await ticks(17)
+	await walk(21, 0, 15)
+	await walk(17, 1, 8)
+	await walk(13.5, 0, 12)
 	if not check(game.room.pending_keys().has("A2_18B:key1"), "从右侧回登，西行开宝箱拿钥匙"):
 		return
-	await walk(16.9, 1)
-	await walk(22, 1)
-	await walk(25.5, 1)
+	# 待宝箱旁的碎台复原后，循原路折回，再从两级碎台之间转身上行。
+	var bridge: Array = game.room.by_kind.Act2Platform.filter(func(p):
+		return p.get_meta("fields").get("channel") == "crumble_18b_vault")
+	if not check(bridge.size() == 1 and bridge[0].has_meta("crumble_started"), "取钥匙前已踩过暗龛碎台"):
+		return
+	for i in 300:
+		if not bridge[0].has_meta("crumble_started"):
+			break
+		await physics_frame
+	if not check(bridge[0].collision_layer != 0, "宝箱旁的碎台在有限时间内恢复承重"):
+		return
+	await walk(17.7, 1, 8)
+	await walk(23, 1, 17)
+	await walk(25.55, 2, 4)
+	await walk(22.4, 0, 12)
+	await walk(21.4, 1)
+	await walk(17.1)
+	await walk(16.3, 1)
+	await walk(18.8, 1)
 	await walk(22.5, 1)
-	await walk(26.5, 1)
-	await walk(25.5)
-	await walk(22.5, 1)
-	await walk(21.4, 2)
-	await walk(22.5)
 	check(absf(hero.position.y - 12 * 16) < 1, "取钥匙后回到祭坛")
 
 func exit_to_gallery() -> void:
@@ -188,7 +229,7 @@ func exit_to_gallery() -> void:
 func optional_phase_loft() -> void:
 	await walk(21, 1)
 	await walk(15.5, 1)
-	await walk(13.4)
+	await walk(13.4, 1)
 	jump_input()
 	await ticks(15)
 	await shoot(Vector2.UP)
@@ -204,5 +245,11 @@ func optional_phase_loft() -> void:
 	await walk(5)
 	check(game.saved_special_oranges.has("23"), "切相进入西侧暗阁取二十三号秘果")
 	await walk(13.5)
-	await walk(17.5, 1)
-	await walk(21.5, 1)
+	# 回到西岸切回蓝相，移开祭坛上方的实体橙台。
+	jump_input()
+	await ticks(15)
+	await shoot(Vector2.UP)
+	check(game.room.toggle_phases.get("ab_18b", 0) == 0, "切回蓝相，清出东门起跳空间")
+	await walk(16.3, 1)
+	await walk(18.8, 1)
+	await walk(22.5, 1)
