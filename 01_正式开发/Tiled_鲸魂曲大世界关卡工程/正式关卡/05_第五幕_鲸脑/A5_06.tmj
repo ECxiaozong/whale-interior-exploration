@@ -1503,6 +1503,24 @@
           "visible": true,
           "x": 304,
           "y": 160
+        },
+        {
+          "height": 160,
+          "name": "镜中香蕉与世界线探测仪",
+          "properties": [
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "worldline_echo"
+            }
+          ],
+          "rotation": 0,
+          "type": "DecorProp",
+          "visible": true,
+          "width": 144,
+          "id": 51,
+          "x": 192,
+          "y": 64
         }
       ],
       "opacity": 1,
@@ -1513,7 +1531,7 @@
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 51,
+  "nextobjectid": 52,
   "orientation": "orthogonal",
   "properties": [
     {

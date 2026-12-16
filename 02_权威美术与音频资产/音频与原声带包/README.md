@@ -25,6 +25,10 @@
 - 鹈鹕使用独立的喙声、吸气、扑击、吞咽和吐出声。水母从显形、蓄电、放电、虚弱到撞刺分别触发。离开房间时停止未完的攻击提示。
 - 胃潮的局部环境声仍由 Tiled 目录的六个 PCM 驱动，独立于本清单。
 
+### 第五幕彩蛋《镜中来电》
+
+[短曲](sfx/worldline_chime.mp3)随七管探测仪亮齐播放一次。按提供的《Ringing (GATE OF STEINER)》录音听写（160 BPM），用玻璃琴、毡音钢琴、簧管、弦乐和鼓重奏。游戏只播放开头四小节（6 秒），最后一拍半淡出。文件由乐谱合成，无原录音采样。它由彩蛋场景直接播放，独立于上面的 WAV 清单。运行 `python3 worldline_chime.py` 可用本包乐器重新生成 44.1 kHz、320 kbps 的 MP3，需要 NumPy、SciPy 和 FFmpeg。
+
 ## Godot 4
 
 主工程从 assets/audio 读取清单。导入保持 44.1 kHz、原声道和未裁剪时长，项目当前 WAV 压缩模式为 2。AudioManager 在运行时按清单的首尾帧开启整段正向循环。场景选曲走 enter_room，首领状态走 start_encounter 和 end_encounter。播放音效使用 effect，第三个参数表示是否浸水。清单内的文件名也是事件 ID，改名时同步检查调用处。

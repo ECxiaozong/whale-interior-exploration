@@ -248,12 +248,17 @@ class TeamTests(unittest.TestCase):
             ("02_权威美术与音频资产/Godot4_像素着色器与氛围特效库/shaders/wave.gdshader", "shaders/wave.gdshader")]
         for source, dest in records:
             self.write(self.alice, source, dest)
+        chime = "02_权威美术与音频资产/音频与原声带包/sfx/worldline_chime.mp3"
+        clip = "assets/audio/sfx/worldline_chime.mp3"
+        self.write(self.alice, chime, "glass")
         for mode in ("--sync", "--apply"):
             self.write(self.alice, CI / "sync_assets_to_builds.py",
                        f'import argparse\np = argparse.ArgumentParser()\np.add_argument("{mode}", action="store_true")\n'
                        f'assert p.parse_args().{mode[2:]}\n')
             self.write(self.alice, records[0][0], mode)
             self.assertIn("0 处漂移", self.tool(self.alice, "sync-art"))
+            self.assertEqual((self.alice / ENGINE / clip).read_text(), "glass")
+            self.assertFalse((self.alice / ROOMS.parent / clip).exists())
             for source, dest in records:
                 for engine in (ENGINE, ROOMS.parent):
                     self.assertEqual((self.alice / source).read_bytes(), (self.alice / engine / "assets" / dest).read_bytes())

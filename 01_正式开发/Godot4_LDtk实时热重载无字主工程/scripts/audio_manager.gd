@@ -117,7 +117,7 @@ func end_encounter(owner_node: Node) -> void:
 		if not _room_track.is_empty():
 			change_music(_room_track)
 
-# 听答时只压低当前心室伴奏。音量滑杆、背景音乐游标和跨房淡入淡出保持独立。
+# 听答或来电时压低房间伴奏。音量滑杆、背景音乐游标和跨房淡入淡出保持独立。
 func set_listening(active: bool, backing_gain := 0.56) -> void:
 	if active != _listening or backing_gain != _backing_gain:
 		_backing_gain = backing_gain
@@ -214,7 +214,7 @@ func _process(dt: float) -> void:
 		var voice: AudioStreamPlayer = _music_players[id]
 		var gain := db_to_linear(float(clips[id].recommended_gain_db))
 		var target := gain if id == current_track else 0.0
-		if _listening and id == ACT_TRACKS.act4_heart:
+		if _listening and id in [ACT_TRACKS.act4_heart, ACT_TRACKS.act5_brain]:
 			target *= _backing_gain
 		var next := move_toward(db_to_linear(voice.volume_db), target, gain * dt / FADE_SECONDS)
 		# 静拍仍靠当前曲目的读头判定。只回收已经换走的曲目。

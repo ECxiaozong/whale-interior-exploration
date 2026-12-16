@@ -5,7 +5,8 @@
   "required_abilities": [],
   "design_constraints": [
     "新旧存档均须在无输入时稳定站立",
-    "倒挂祭坛左侧留出翻面回程，月白章鱼像标记东侧出口"
+    "倒挂祭坛左侧留出翻面回程，月白章鱼像标记东侧出口",
+    "果串挂在上舱中庭顶刺右端下方。右平台朝左上开虾炮打落香蕉后再翻面，凝胶香蕉归位、七管亮齐响铃。普通翻面及左侧存档往返不触发，不影响镜轴伤害或通行。"
   ],
   "expected_route": [
     "从上舱进入",
@@ -18,7 +19,8 @@
   ],
   "checks": [],
   "playtests": [
-    "test_act5_mirror_routes.gd"
+    "test_act5_mirror_routes.gd",
+    "test_worldline_echo.gd"
   ],
   "revision": "6240325bb755e595e587474c33137e52985034d3256a8927f326f76d9fec6a2e"
 }

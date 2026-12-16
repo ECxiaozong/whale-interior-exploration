@@ -1,6 +1,9 @@
 extends Node2D
 ## Room-local gravity, paired bridge bodies and pixel overlay for the whale brain.
 
+signal mirror_flipped
+
+const WorldlineEcho := preload("res://scripts/worldline_echo_fx.gd")
 const Format := preload("res://scripts/world_room_format.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
@@ -99,6 +102,10 @@ func setup(owner_room: Node2D, hero: CharacterBody2D) -> void:
 			node.mirror = self
 			node.queue_redraw()
 			levers.append(node)
+	for prop in room.by_kind.get("DecorProp", []):
+		if prop is WorldlineEcho:
+			mirror_flipped.connect(prop.on_flip)
+			player.shot_impact.connect(prop.on_shot.bind(player))
 	for bridge in room.by_kind.get("MirrorBridge", []):
 		var pair := BridgePair.new()
 		pair.upper = bridge
@@ -402,6 +409,7 @@ func flip() -> bool:
 		player._carry_box = null
 	apply_side(sign_y)
 	player.sound("mirror_turn")
+	mirror_flipped.emit()
 	return true
 
 func hit_axis(previous_y: float) -> bool:

@@ -1,0 +1,18 @@
+{
+  "object": {
+    "height": 160,
+    "name": "镜中香蕉与世界线探测仪",
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "worldline_echo"
+      }
+    ],
+    "rotation": 0,
+    "type": "DecorProp",
+    "visible": true,
+    "width": 144
+  },
+  "type": "template"
+}
