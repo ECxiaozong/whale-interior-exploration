@@ -97,7 +97,7 @@ void fragment() {
 		voice.bus = &"SFX"
 		voice.stream = stream
 		voice.max_polyphony = 3
-		voice.volume_db = -11.0 if key in ["gland","timber"] else -16.0
+		voice.volume_db = -15.0 if key in ["gland","timber"] else -20.0
 		add_child(voice)
 		sounds[key] = voice
 

@@ -75,7 +75,7 @@ static func _press() -> void:
 		var start := 8 * bar
 		var funk := bar < 4
 		var sky := bar >= 8
-		var swing := 0.0 if funk or sky else 0.13
+		var swing := 0.0 if funk or sky else 0.08
 		for note in [root,root+12,root+7]:
 			if not keys.has(-note):
 				keys[-note] = _key(note, true)
@@ -87,10 +87,10 @@ static func _press() -> void:
 			for i in 8:
 				_lay(track, start+i+swing*(i%2), hat, 0.22 if i%2 else 0.09)
 			for i in [2,6]:
-				_lay(track, start+i+0.018, clap, 0.35)
-			for i in ([0,2,4,6,7.5] if funk else [0,3.13,4.5]):
+				_lay(track, start+i, clap, 0.29)
+			for i in ([0,2,4,6,7.5] if funk else [0,3.08,5.08]):
 				_lay(track, start+i, kick, 0.62)
-			for n in ([[0,0],[1.5,12],[3,7],[4,0],[5.5,12],[7,7]] if funk else [[0,0],[3.13,7],[5.13,12],[6,0]]):
+			for n in ([[0,0],[1.5,12],[3,7],[4,0],[5.5,12],[7,7]] if funk else [[0,0],[3.08,7],[5.08,12],[6,0]]):
 				_lay(track, start+n[0], keys[-root-n[1]], 0.52, 0.78 if funk else 1.5)
 		else:
 			_lay(track, start, keys[-root], 0.31)
@@ -101,12 +101,12 @@ static func _press() -> void:
 				if bar < 11:
 					_lay(track, start+6-i*0.5, key, 0.13)
 			else:
-				for offset in ([1,3.5,5,6.5] if funk else [0,3.13,6]):
-					_lay(track, start+offset+i*0.021, key, 0.146, 0.43 if funk else 2.5)
+				for offset in ([1,3.5,5,6.5] if funk else [0,3.08,6]):
+					_lay(track, start+offset+i*0.009, key, 0.146, 0.43 if funk else 2.5)
 		for n in lead:
 			var at: float = start+n[0]+swing*(int(n[0])%2)
-			_lay(track, at, keys[n[1]], 0.32 if not sky else 0.43, 0.85 if funk else 6.0)
-			_lay(track, at+1.5, keys[n[1]], 0.052 if not sky else 0.11)
+			_lay(track, at, keys[n[1]], 0.32 if not sky else 0.43, 0.85 if funk else (2.5 if sky else 1.75))
+			_lay(track, at+2.0, keys[n[1]], 0.032 if not sky else 0.064, 1.25)
 	record = _wav(track, true)
 	for i in 3:
 		jokes.append(_parody(track,i))

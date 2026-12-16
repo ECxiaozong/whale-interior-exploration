@@ -159,7 +159,7 @@ func _ready() -> void:
 	for i in 4:
 		var voice := AudioStreamPlayer.new()
 		voice.bus = &"Feedback"
-		voice.stream = make_hit(i)
+		voice.stream = make_hit(i, rate)
 		voice.volume_db = -5.0 if i < 3 else -17.0
 		add_child(voice)
 		voices.append(voice)
@@ -198,13 +198,13 @@ static func make_trio_miss() -> AudioStreamWAV:
 	clip.data = data
 	return clip
 
-static func make_hit(index: int) -> AudioStreamWAV:
+static func make_hit(index: int, playback_rate := 1.0) -> AudioStreamWAV:
 	var clip := AudioStreamWAV.new()
 	clip.mix_rate = MIX_RATE
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	var data := PackedByteArray()
 	data.resize(8820)
-	var frequency: float = [460, 680, 98, 1880][index]
+	var frequency: float = [523.25, 784.0, 98.0, 1760.0][index] / playback_rate
 	var phase := 0.0
 	for i in 4410:
 		var t := float(i) / clip.mix_rate
@@ -283,7 +283,7 @@ func _backbeat(slot: int) -> bool:
 		1: return slot % 4 == 0
 	return false
 
-# 伴奏、旋律和留给玩家的空拍共用采样网格。轻镲略向后摆，判定和主音保持正拍。
+# 伴奏、旋律和留给玩家的空拍共用采样网格。轻镲落十六分格，判定和主音保持正拍。
 func _make_guide() -> AudioStreamWAV:
 	var clip := AudioStreamWAV.new()
 	clip.mix_rate = MIX_RATE
@@ -300,16 +300,16 @@ func _make_guide() -> AudioStreamWAV:
 			_mix(data, slot, source.data, 0.54 if previous else 0.96)
 			# 保留原打击音头。体心空拍和终句独鼓不叠人声。
 			if not _coda():
-				var pitch: int = [63, 67, 55][_voice(note)]
-				_mix(data, slot, Choir.vowel(pitch, true).data, 0.18 if previous else 0.34)
+				var pitch: int = [60, 67, 55][_voice(note)]
+				_mix(data, slot, Choir.vowel(pitch, true, rate).data, 0.13 if previous else 0.24)
 		elif _backbeat(slot):
 			_mix(data, slot, voices[3].stream.data, 0.43 if slot % 8 == 0 else 0.23)
 		if layered and (not remix or slot < 8) and (stage < 2 or (slot < 8 and not _coda())):
-			_mix(data, slot, hats, 0.19 if slot % 2 else 0.08)
+			_mix(data, slot, hats, 0.14 if slot % 2 else 0.06)
 			if slot % 4 == 2:
 				_mix(data, slot, snare, 0.24)
 			if (boss or line == 2) and slot % 4 in [0, 3] and slot != 15:
-				_mix(data, slot + 0.54, hats, 0.12 if slot % 4 else 0.07)
+				_mix(data, slot + 0.5, hats, 0.12 if slot % 4 else 0.07)
 	clip.data = data
 	return clip
 
@@ -422,7 +422,7 @@ func _physics_process(dt: float) -> void:
 				missing_heart = 0.0
 				if trio_miss_voice.playing:
 					trio_miss_voice.stop()
-	music.set_listening(engaged or (boss and started), 0.0 if remix or (boss and stage > 0) else 0.56)
+	music.set_listening(engaged or (boss and started), 0.0 if remix or (boss and stage > 0) else 0.36)
 	timing_left = maxf(0.0, timing_left-dt)
 	if not engaged and not started:
 		if guide.playing:
@@ -535,7 +535,7 @@ func reply() -> void:
 		var data := PackedByteArray()
 		data.resize(2 * roundi(BAR*MIX_RATE))
 		for i in 3:
-			_mix(data, 2 + i - PRE_ROLL/STEP, Choir.vowel([63,67,55][i]).data, 0.42)
+			_mix(data, 2 + i - PRE_ROLL/STEP, Choir.vowel([63,67,55][i], false, rate).data, 0.42)
 		response.data = data
 		guide.stream = response
 		guide.play()

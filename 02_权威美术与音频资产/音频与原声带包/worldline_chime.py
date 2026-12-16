@@ -5,7 +5,7 @@ import subprocess
 import numpy as np
 from scipy import signal
 
-from score import RATE, SCORES, Score, voice
+from orchestra import RATE, Session
 from build_audio import SR, loudness
 
 # 八分音符为一格，右侧数字为 MIDI 音高。持续到下一次换音，不二次敲击长音。
@@ -42,45 +42,21 @@ def phrases(notes):
 
 
 def render_full():
-    track = next(i for i, row in enumerate(SCORES) if row[0] == "05_brain_mirror_dream")
-    score = Score(track)
-    score.beat = STEP
-    for at, note, length in phrases(MELODY):
-        # 玻璃琴给起音，持续的簧管和弦音承接它的尾音。
-        score.put(at, voice("ice", note+12, round(100*min(.64, length+.16))), .129, -.09)
-        score.put(at, voice("felt", note, round(100*min(.92, length+.20))), .132, .16)
-        for kind, pitch, level, pan in [("reed", note, .196, -.10), ("silk", note+12, .108, .20)]:
-            y = voice(kind, pitch, round(100*(length+.25)))
-            if length > 1:
-                # 长音上保留小幅揉弦，音头和换音仍在原拍点。
-                samples = np.arange(len(y))
-                t = samples / RATE
-                vibrato = np.clip((t-.23)*2.5, 0, 1) * np.sin(2*np.pi*5.4*t)
-                y = np.interp(samples + 2.9*vibrato, samples, y)
-            score.put(at, y, level, pan)
-    for at, note, length in phrases(BASS):
-        score.put(at, voice("bass", note, round(100*(length+.19))), .167, 0)
-        score.put(at, voice("pizz", note+12, round(100*(length+.08))), .076, .10)
-    for at, chord, length in phrases(CHORDS):
-        for note, pan in zip(chord, [-.54, .42, -.25]):
-            score.put(at, voice("silk", note, round(100*(length+.32))), .047, pan)
-            score.put(at, voice("harp", note, round(100*(length+.09))), .065, -pan)
-    for at in range(180):
-        i = at % 128
-        if (i < 120 and (i%8 in (0, 5) or i in (9, 25, 41, 73, 89, 105))) or i in (121, 123, 125):
-            score.drum(at, "skin", .204)
-        if i%4 == 2:
-            score.drum(at, "rim", .061)
-            score.drum(at, "brush", .078)
-        score.drum(at, "sand", .038 if i%2 == 0 else .022)
-        if i in (31, 63, 95, 119, 127):
-            score.drum(at, "brush", .11)
-    length = round(180 * STEP * RATE)
-    dry = score.mix[:length]
-    stereo = dry.copy()
-    for delay, gain in [(.032, .14), (.069, .10), (.124, .072), (.29, .061), (.375, .085)]:
-        n = round(delay * RATE)
-        stereo[n:] += gain * dry[:-n, ::-1]
+    score = Session(STEP,180,512)
+    # 同音只交给一件乐器。保留来电的高八度轮廓，低音和鼓落在同一网格。
+    for at,n,length in phrases(MELODY):
+        score.play(at,n+12,length/STEP*.79,"harp",.39,-.08)
+        if length >= 3*STEP:
+            score.play(at,n,length/STEP*.69,"piano",.21,.12)
+    for at,n,length in phrases(BASS):
+        score.play(at,n,min(3,length/STEP*.84),"pluck",.244)
+    for at,chord,length in phrases(CHORDS):
+        for n,pan in zip(chord,(-.34,.26,-.15)):
+            score.play(at,n,length/STEP*.88,"ep",.103,pan)
+    for at in range(0,180,2):
+        score.hit(at,"skin" if at%4==0 else "rim",.182 if at%4==0 else .096)
+    stereo = score.finish(.16)
+    length = len(stereo)
     time = np.arange(length) / RATE
     fade = np.interp(time, [27, 28.5, 30, 31.5, 32.25, 33, 33.75],
                      [1, .67, .30, .058, .013, .001, 0])

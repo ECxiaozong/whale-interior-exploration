@@ -142,8 +142,8 @@ class Score:
 # Each cell holds the bass and an open voicing. Four sections take different paths home.
 CHORDS = {
  'F':(41,53,60,64,69), 'C':(36,55,60,64,67), 'Dm':(38,53,57,60,64),
- 'Bb':(34,53,57,62,65), 'Gm':(43,55,58,62,69), 'Am':(45,52,57,60,67),
- 'A7':(33,52,55,61,64), 'Eb':(39,51,58,62,67), 'G':(43,55,59,62,69),
+ 'Bb':(34,53,58,62,65), 'Gm':(43,55,58,62,69), 'Am':(45,52,57,60,67),
+ 'A7':(33,52,55,61,64), 'Eb':(39,51,58,63,67), 'G':(43,55,59,62,69),
  'D':(38,54,57,62,66), 'Em':(40,55,59,62,66), 'Bm':(35,54,59,62,69),
  'A':(45,52,57,61,68), 'Cm':(36,51,55,60,62), 'Ab':(32,51,56,60,67),
  'Fm':(41,53,56,60,63), 'B7':(35,51,57,59,66), 'Fs':(42,54,57,61,68),
@@ -160,116 +160,182 @@ FORMS = [
  ["Dm G Dm Am F C G Am","Dm Am G F Em G Dm A7","Dm F G Em Am Dm G A7","Bb C Dm G F Am G A7","Dm G Am F G Dm Bb A7","Dm A7"],
  ["Fs D Bm Cs Fs A D Cs","Bm D Fs E D Bm A Cs","Fs A D E Bm Fs D Cs","D E Fs A Bm D Bm Cs"],
 ]
-# Offset, melody note, length. Rests keep the room audible between calls.
-CALLS = [
- [(0,69,1.35),(1.5,72,.75),(2.25,79,2.2),(5,76,.75),(6,74,2),(8.5,72,1),(9.5,69,2)],
- [(.5,62,2),(3.5,65,.6),(4,67,2.5),(7.5,63,1.4),(10,62,3)],
- [(0,71,2.25),(2.5,74,1),(4,81,2.4),(7,76,1.9),(9,73,2.5)],
- [(.5,67,1.25),(2,72,.9),(3.5,75,2.4),(7,74,.8),(8,70,1.3),(10,67,2.8)],
- [(0,71,2),(2,79,1.3),(3.5,78,1),(5,76,3),(9,74,1.5),(11.5,71,2)],
- [(0,69,1.4),(1.5,72,1),(2.5,79,2.8),(6,77,2.3),(9,76,1.5),(10.5,72,1.2)],
- [(.5,76,1.3),(2,73,.8),(3,71,2),(5.5,68,1.5),(7,69,1),(8,73,2),(10,76,2)],
- [(0,65,1),(1.5,69,.8),(2.5,74,1.5),(4,71,1.5),(6,69,.8),(7,65,1.2),(9,64,2.5)],
- [(0,73,2),(2.5,80,1),(4,81,2.5),(7,76,1),(8,74,2),(10.5,73,1.2),(12,68,3)],
+# 主句逐小节写，避免动机平移到不同的和弦上。元组为拍点、音高、时值。
+# 终幕保留开场的 A-C-G，后一句往下落回 D。
+THEMES = [
+    [[(0,69,1.25),(1.5,72,.5),(2,79,.9)], [(0,76,1.25),(1.5,74,.4),(2,72,.75)],
+     [(.5,69,.75),(1.5,65,1.1)], [(0,65,1),(1,62,1.5)]],
+    [[(.5,62,2),(3.5,65,.38)], [(0,67,2.25),(3,63,.75)],
+     [(0,62,1.75),(2,69,.75),(3,65,.75)], [(0,62,2.25)]],
+    [[(0,71,1.75),(2,74,.75)], [(0,81,1.5),(1.5,78,.6),(2.5,76,.4)],
+     [(0,73,1.5),(2,69,.75)], [(.5,71,1.9)]],
+    [[(.5,67,1),(2,72,.75),(3.5,75,.45)], [(0,75,1.5),(2,72,.75)],
+     [(0,70,1),(1.5,67,1.5)], [(0,65,.75),(1,62,1.75)]],
+    [[(0,71,1.5),(2,79,1.25)], [(.5,76,1.5),(2.5,72,1)],
+     [(0,71,2),(2,67,1.5)], [(0,69,2.25)]],
+    [[(0,69,1.25),(1.5,72,.45),(2,79,.86)], [(0,77,1.45),(1.5,74,1.2)],
+     [(0,72,.85),(1,69,1.65)], [(0,67,1),(1,64,1.25)]],
+    [[(.5,76,1),(2,73,.7),(3,71,.5)], [(0,68,1.25),(1.5,71,.5),(2,76,1.5)],
+     [(.5,73,1.35),(2,69,.7),(3,68,.5)], [(0,66,2.5)]],
+    [[(0,65,.5),(1,69,.5),(1.5,74,1)], [(0,71,.45),(1,67,.8),(2,62,.5)],
+     [(.5,64,.5),(1.5,67,.45),(2,72,.6)], [(0,69,1.25)]],
+    [[(0,73,1.75),(2.5,80,1.25)], [(0,81,2),(3,78,.75)],
+     [(0,74,1.5),(2,73,1.5)], [(0,68,2.75)]],
 ]
+REPLIES = [
+    [[(0,2,1.4),(1.5,1,.42),(2,0,.9)],[(0,1,2.4)],[(1,0,.9),(2,1,.9)],[(0,2,1.75)]],
+    [[(1,0,.6),(2.5,2,.7)],[(0,1,2.5)],[(1.5,1,.6),(2.5,0,.6),(3.5,1,.4)],[(0,0,2.4)]],
+    [[(.5,0,.8),(1.5,1,.8)],[(0,2,2)],[(0,3,.82),(1,2,.88),(2,1,.8)],[(0,0,2.3)]],
+    [[(.5,1,1),(2,2,.7)],[(0,1,1.5),(2.5,0,.85)],[(0,0,.63),(1.5,1,1.15)],[(0,2,2)]],
+    [[(0,1,2)],[(2,2,1.7)],[(0,2,1.3),(2,1,1.3)],[(0,0,3)]],
+    [[(0,0,.45),(.5,1,.45),(1,2,1.65)],[(0,2,1),(1.5,1,1.2)],[(0,0,1.5),(2,1,.7)],[(0,2,2.25)]],
+    [[(0,1,.7),(1.5,2,1)],[(0,3,1),(1.5,2,1.85)],[(.5,0,.81),(2,1,1.45)],[(0,2,2)]],
+    [[(0,2,.45),(2/3,1,.28),(1,0,.5)],[(1,0,.48),(1+2/3,1,.28),(2,2,.65)],[(0,2,.5),(1,1,.58)],[(0,0,1.25)]],
+    [[(.5,0,1.9),(3,1,.63)],[(0,2,2.45)],[(0,3,1.65),(2.5,2,.85)],[(0,1,2.85)]],
+]
+# 四小节尾句的落点。胃袋留第三小节空拍，追逐段用两个短八分推动，
+# 鹈鹕保留三连音。各段以不同转位从当前和弦出发。
+CADENCES = [
+    [[(0,1.35),(1.5,.9)],[(0,2.1)],[(.5,.75),(1.5,.43),(2,.7)],[]],
+    [[(.5,1.2),(2,1.5)],[(0,2.7)],[],[(2,.66),(3,.62)]],
+    [[(1,1.48)],[(0,.92),(1,1.63)],[(0,2.46)],[]],
+    [[(.5,.85),(2,1.35)],[(0,1.5)],[(0,.83),(1.5,.92),(3,.58)],[]],
+    [[(0,1.74)],[(2,1.36)],[(0,1.32),(2,1.32)],[]],
+    [[(0,.41),(.5,.4),(1,1.61)],[(0,1.3),(1.5,.41),(2,.72)],[(0,.87),(1,1.57)],[(0,1.3)]],
+    [[(.5,.76),(1.5,1.25)],[(0,1.52),(2.5,.9)],[(0,2.62)],[(2,.75)]],
+    [[(0,.41),(2/3,.26),(1,.57)],[(0,.57),(2,.57)],[(1,.4),(1+2/3,.26),(2,.42)],[]],
+    [[(0,2.25)],[(.5,1.28),(2,1.74)],[(0,.68),(1,2.25)],[]],
+]
+LEADS = ["piano","cello","air","piano","ep","violin","harp","piano","violin"]
+ANSWERS = ["air","piano","harp","ep","piano","piano","piano","harp","ep"]
 
 
-def arrange(s,i,b,ch):
-    root,lo,mid,hi,top = ch
+def arrange(s, i, b, ch):
+    root, lo, mid, hi, top = ch
     part, k = divmod(b,8)
-    m = s.meter
-    # Independent natural bass and slow chords, with space between movements.
-    if k!=7 or i in (3,5,7,8):
-        s.play(0,root,m+.45,"bass",.20 if i!=3 else .13)
-    if i not in (5,7) or k%2==0:
-        for j,note in enumerate(ch[1:4]):
-            s.play(-.55+j*.09,note,m+1.4, "choir" if i in (4,8) else "silk",
-                   (.048,.058,.075,.064,.052,.084,.07)[part]*(.68 if i==7 else 1), (j-1)*.55)
-    lead = ("felt","reed","reed","harp","ice","silk","harp","wood","choir")[i]
-    if k==0 and part in (0,2,4,6):
-        for t,n,d in CALLS[i]:
-            if part==2 and t>4:
+    m = SCORES[i][5]
+    s.bar_start = m*b
+    # 不同段落交换主唱和回答，过门减薄低频。最后两小节给循环留气口。
+    quiet = part == [3,2,1,2,2,4,1,3,2][i]
+    last = b == SCORES[i][6]-1
+    opening = k < 4 and part == 0
+    if opening:
+        for at,n,d in THEMES[i][k]:
+            s.play(at,n,d,LEADS[i],.43 if at==0 else .355,.08)
+    elif k<4 and part in (1,3,5):
+        # 各曲的对句保留自己的节奏。音程随低音进行，重复时下移或换乐器。
+        pitches = [lo+12,mid+12,hi+12,top+12]
+        pattern = REPLIES[i][k]
+        for at, degree, length in pattern:
+            note = pitches[degree]
+            if note>83 or (part==3 and note>=72):
+                note -= 12
+            voice = ANSWERS[i] if part!=3 else LEADS[i]
+            s.play(at,note,length,voice,.33 if at==0 else .282,-.085)
+    elif not last:
+        voice_id = ANSWERS[i] if part%2 or quiet else LEADS[i]
+        pattern = CADENCES[i][k%4]
+        degrees = ((2,1,0),(1,2,1),(0,1,2),(1,0,1))
+        for j,(at,duration) in enumerate(pattern):
+            if quiet and j>0:
                 continue
-            solo = "felt" if part==2 and i in (1,2,4,8) else lead
-            s.play(t,n,d+.44,solo,.145 if i in (0,4,7) else .21,.13)
-    if k in (4,5,6) and part in (1,2,3,5):
-        s.play(.18,top+12,1.75,"ice" if i in (0,2,6) else "felt",.088,-.34)
-        s.play(m-1.2,hi+12,1.44,lead,.136,.21)
-    if i==0:
-        if part!=3 or k>4:
-            for j,n in enumerate(([lo,hi,mid],[mid,top,hi],[lo,mid,hi])[b%3]):
-                s.play(.08+.69*j,n,2.1,"harp",.093-.013*j,-.42+j*.23)
-        if k in (3,6) and part!=2:
-            s.play(1.5,top+12,2.5,"ice",.056,.52)
-    elif i==1:
-        if part!=2 or k>=4:
-            for at,v in [(0,.21),(2.75,.094)]:
-                s.drum(at,"skin",v)
-            if k%3:
-                s.play(1.62,lo,1.2,"pizz",.129,-.35)
-        for j in range(1+b%3):
-            s.play(s.rng.uniform(.3,3.95),ch[1+j]+12,.67,"wood",s.rng.uniform(.04,.094),s.rng.uniform(-.84,.84))
-        if k in (0,4):
-            s.play(.2,mid-12,4.5,"choir",.14,-.32)
-    elif i==2:
-        if part!=1 or k>3:
-            for j,n in enumerate([mid,hi,top,hi][:2+b%3]):
-                s.play(.16+j*.61,n+12,2.58,"ice",.052,(j-1.5)*.43)
+            degree = degrees[(k+part)%4][j]
+            n = (lo,mid,hi)[degree]+12
+            s.play(at,n,duration,voice_id,.31 if j==0 else .25,.12)
+    # 长弓和低音不同步铺满。尽量让走路、机关和听答留出自己的位置。
+    if not quiet or k%2==0:
+        bass = "cello" if i in (1,4,8) and not opening else "pluck"
+        s.play(0,root,m*.72 if bass=="cello" else 1.25,bass,
+               .28 if i in (1,5,7) else .20,0)
+    if not quiet and i in (0,2,4,5,6,8) and k not in (3,7):
+        s.play(0,mid,m-.36,"violin" if mid>=57 else "cello",.107,-.33)
+    if not quiet and i in (0,1,2,3,6,8):
+        # 只补一个内声，避免主旋律与高八度的色彩音相撞。
+        s.play(0,lo,m-.38,"ep" if i!=1 else "harp",.135,-.21)
+    if last and i!=3:
+        s.play(0,hi,1.25,"ep",.18,-.25)
+        return
+
+    if i==0:  # 三拍水面，第二拍的竖琴接住第一拍钢琴。
+        if not quiet or k%2:
+            s.play(1,mid,.75,"harp",.157,-.43)
+            s.play(2,hi,.63,"harp",.132,.36)
         if k in (3,7):
-            s.play(-.7,mid,3.4,"harp",.097,-.42,True)
-    elif i==3:
-        for t in (0,1,2,3):
-            v=.36 if not t%2 else .20
-            s.drum(t,"lub",v)
-            s.drum(t+.26,"dub",v*.65)
-            if part in (1,2):
-                s.drum(t+.5,"sand",.059,-.29)
-            if (k+t)%3:
-                s.play(t+.5,ch[1+(t+k)%4],.55,"wood",.14,.35)
+            s.play(2.5,mid+12,.31,"ep",.13,.42)
+    elif i==1:  # 舱板与滴水固定在后半拍，不在完整长句上撒随机音。
+        if not quiet:
+            s.hit(0,"skin",.18)
+            s.hit(2.5,"rim",.093,-.33)
+        s.play(1.5,mid,.52,"harp",.167,-.4)
         if k%2:
-            s.drum(3.75,"rim",.096,.3)
-    elif i==4:
-        for j,n in enumerate([lo,hi,top] if k%2==0 else [mid,hi]):
-            at=.5+j*1.13
-            s.play(at,n+12,2.55,"felt",.071,.49)
-            s.play(at-1.47,n-(1 if part==2 else 0),1.88,"ice",.089,-.49,True)
-    elif i==6:
-        for j,n in enumerate([mid,hi,top,lo]):
-            if j==1 and k%2: continue
-            s.play([0,.78,1.5,2.74][j],n+12*(j==2),1.45,"felt",.087,.36-j*.26)
-        if part in (0,2):
-            s.drum(2,"brush",.044)
-            s.play(3.5,hi+12,1.65,"ice",.053,.6)
-    elif i==5:
-        for j,n in enumerate([lo,mid,hi,top,hi,mid] if part%2 else [lo,hi,mid,top,lo,mid]):
-            s.play(.5*j,n+12*(part in (2,5)),.66,"pizz",.138 if j%3==0 else .076,(j%2-.5)*.6)
-        if part!=4:
-            s.drum(0,"skin",.32)
-            s.drum(1.5,"lub",.26)
-            s.drum(2,"rim",.122)
-            if k==7:
-                for t in (2.25,2.5,2.75): s.drum(t,"skin",.15)
-    elif i==7:
-        for j,n in enumerate([root+12,hi,mid,top]):
-            s.play([0,1,1.66,2.5][j],n,.77,"pizz",.18 if not j else .115,-.3)
-        s.drum(0,"skin",.23)
-        if k%3: s.drum(1.66,"rim",.114,.42)
-        s.drum(2.5,"brush",.056,.2)
-    elif i==8:
-        for j,n in enumerate([lo,mid,top,hi]):
-            s.play(j+.5,n+12,1.32,"ice",.088,(-1)**j*.52,part==2)
-        for at in (0,1.5,3):
-            s.drum(at,"lub",.39 if at==0 else .22)
-            if part!=1: s.drum(at+.19,"skin",.12)
+            s.play(3.5,hi+12,.34,"ep",.125,.45)
+    elif i==2:
+        if not quiet:
+            for j,n in enumerate([mid,hi,mid][:2+k%2]):
+                s.play(1+j*.5,n,.67,"harp",.168-.02*j,(j-1)*.36)
         if k in (3,7):
-            s.play(1.3,top+12,2.62,"harp",.125,.3,True)
+            s.play(1,hi+12,1.38,"piano",.17,-.2,True)
+    elif i==3:
+        for beat in range(4):
+            v = (.365,.21,.283,.197)[beat]
+            s.hit(beat,"heart",v)
+            s.hit(beat+.26,"echo",v*.44)
+        if not quiet and not last:
+            for j in (1,3):
+                s.play(j+.5,mid if j==1 else hi,.31,"harp",.124,-.29)
+            if part in (1,3):
+                s.hit(2.5,"hat",.066,.28)
+    elif i==4:
+        # 左边呼吸，右边回答。倒影只反转包络，和弦内同音相隔八度。
+        s.play(.5,hi,1.25,"piano",.188,-.52,True)
+        s.play(2,hi+12,.82,"harp",.147,.50)
+        if not quiet and k%2:
+            s.play(3,mid,.69,"ep",.135,.2)
+    elif i==5:
+        if not quiet:
+            for j,n in enumerate([lo,mid,hi,mid,lo,mid] if k%2 else [lo,hi,mid,hi,lo,mid]):
+                s.play(j*.5,n,.31,"piano",.185 if j%2==0 else .097,(j%2-.5)*.5)
+            s.hit(0,"kick",.39)
+            s.hit(2,"rim",.23,.19)
+            if k==7:
+                for t in (2.5,2.75):
+                    s.hit(t,"skin",.175)
+        elif k%2:
+            s.play(1,hi,.95,"cello",.20,-.27)
+    elif i==6:
+        if not quiet:
+            for j,n in enumerate([lo,mid,hi]):
+                s.play([0,1.5,2.5][j],n,.8,"ep",.206-j*.018,.34-j*.26)
+            s.hit(2,"brush",.074,.41)
+        if k in (3,6):
+            s.play(3.5,hi+12,.35,"chip",.119,.31)
+    elif i==7:
+        # 摆渡人的三拍走路低音，后半拍故意做成三连音。
+        if not quiet:
+            s.hit(0,"skin",.275)
+            s.hit(1+2/3,"rim",.178,.32)
+            s.hit(2+2/3,"hat",.119,-.29)
+        for at,n in [(1,hi),(1+2/3,mid),(2,lo)]:
+            s.play(at,n,.28,"harp",.23 if at==1 else .15,-.3)
+    elif i==8:
+        s.hit(0,"heart",.326)
+        if not quiet:
+            s.hit(2,"skin",.223)
+            for j,n in enumerate([lo,mid,hi]):
+                s.play(j+.5,n,.67,"ep",.174,(-1)**j*.44)
+        if k in (3,7):
+            s.play(2,hi+12,1.44,"harp",.18,.31,True)
 
 
-def render_music(index):
-    s = Score(index)
+def render_music(index, bpm=None):
+    from orchestra import Session
+    _,_,_,_,base,meter,bars,_,_ = SCORES[index]
+    bpm = bpm or base
+    s = Session(60/bpm, bars*meter, 26338+index)
     chords = " ".join(FORMS[index]).split()
-    assert len(chords)==s.bars
+    assert len(chords)==bars
     for b,key in enumerate(chords):
-        s.bar = b
         arrange(s,index,b,CHORDS[key])
-    return s.space(index)
+    y = s.finish([.22,.19,.25,.103,.24,.129,.17,.125,.206][index])
+    # 统一为原速的谱面读头。游戏按 bpm/base 播放，还原重奏时的原调和时值。
+    return signal.resample_poly(y, 2*bpm, base, axis=0, padtype="wrap")[:round(RATE*2*60*bars*meter/base)]

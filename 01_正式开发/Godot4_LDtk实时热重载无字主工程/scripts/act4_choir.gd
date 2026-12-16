@@ -21,19 +21,19 @@ var double_beat := 0.0
 @onready var audio = get_node("/root/AudioManager")
 
 # 无人声采样。两个轻微失谐的音源，加圆唇元音的低次泛音与缓慢颤音。
-static func vowel(midi: int, short := false) -> AudioStreamWAV:
-	var key := -midi if short else midi
+static func vowel(midi: int, short := false, playback_rate := 1.0) -> AudioStreamWAV:
+	var key := Vector2i(-midi if short else midi, roundi(playback_rate*96))
 	if notes.has(key):
 		return notes[key]
-	var hz := 440.0 * pow(2.0, (midi-69)/12.0)
+	var hz := 440.0 * pow(2.0, (midi-69)/12.0) / playback_rate
 	var length := 0.24 if short else 1.04
 	var samples := PackedByteArray()
 	samples.resize(roundi(RATE*length)*2)
 	for i in range(0, samples.size(), 2):
 		var t := i / (2.0*RATE)
 		var a := TAU*hz*t + 0.13*sin(TAU*4.8*t)
-		var b := a*1.004 + 0.06*sin(TAU*5.3*t)
-		var tone := sin(a) + 0.57*sin(b) + 0.47*sin(2*a) + 0.21*sin(3*b) + 0.10*sin(4*a)
+		var b := a*1.0017 + 0.06*sin(TAU*5.3*t)
+		var tone := sin(a) + 0.57*sin(b) + 0.37*sin(2*a) + 0.16*sin(3*b) + 0.06*sin(4*a)
 		var u := t/length
 		var env := smoothstep(0.0,0.105,u) * (1.0-smoothstep(0.30,1.0,u))
 		samples.encode_s16(i,roundi(tone*env*13000))
@@ -88,7 +88,7 @@ func _physics_process(_dt: float) -> void:
 	double_beat = maxf(exp(-10*phase), 0.75*exp(-12*fposmod(phase-0.26,1.0)))
 	for i in parts.size():
 		var dist := seats[i].distance_to(room.player.position)
-		parts[i].volume_db = -9.0 - clampf((dist-48)/14.0,0,22)
+		parts[i].volume_db = -14.0 - clampf((dist-48)/14.0,0,22)
 		var onset := i if parts.size() != 2 else i*2
 		var period := 8 if parts.size() == 3 else 4
 		if beat != last and phase < 0.12 and beat % period == onset:

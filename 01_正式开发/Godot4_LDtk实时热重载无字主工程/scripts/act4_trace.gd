@@ -118,7 +118,7 @@ func _win() -> void:
 	room._unlock_channel(Recital.FLIPS[side])
 	room.pixel_burst(room,room.player.position-Vector2(0,16),Recital.COLORS[side],-46)
 	# 各有自己的结束和声。夜街保留升 C 小调，海岸回到钢琴的根音。
-	var chord: Array = [[61,64,68],[65,69,76],[49,56,65]][side]
+	var chord: Array = [[61,64,68],[60,67,72],[49,56,65]][side]
 	for i in 3:
 		_voice(i,chord[i])
 
@@ -213,7 +213,7 @@ func _garden(foot: Vector2, shot: bool, change: bool) -> void:
 			var idx: int = NOTES[progress].find(slot)
 			if idx >= 0:
 				cue = CALLS[progress][idx]
-				_voice(cue,[60,67,76][cue])
+				_voice(cue,[60,67,74][cue])
 			if slot == 8:
 				awake = true
 				cue = -1
@@ -230,7 +230,7 @@ func _garden(foot: Vector2, shot: bool, change: bool) -> void:
 			cue = -1
 			return
 		planted[i] = true
-		_voice(i,[60,67,76][i])
+		_voice(i,[60,67,74][i])
 		room.pixel_burst(room,BEDS[i]*16-Vector2(0,34),Recital.COLORS[1],-20)
 		combo += 1
 		if combo == CALLS[progress].size():

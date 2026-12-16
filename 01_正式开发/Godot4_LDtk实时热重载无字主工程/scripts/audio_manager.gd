@@ -3,6 +3,11 @@ extends Node
 signal effect_played(id: String)
 
 const MANIFEST := "res://assets/audio/audio_manifest.json"
+# 两个重奏版都以原曲的 80 秒为读头坐标。速度还原后，拍长变而音高不变。
+const HEART_TAKES := {
+	108: preload("res://assets/audio/heart/pulse_108.ogg"),
+	120: preload("res://assets/audio/heart/pulse_120.ogg"),
+}
 const MAX_VOICES := 12
 const COOLDOWN_MS := 48
 const FADE_SECONDS := 0.48
@@ -76,7 +81,7 @@ func _setup_buses() -> void:
 	var rev := AudioEffectReverb.new()
 	rev.room_size = 0.43
 	rev.damping = 0.68
-	rev.wet = 0.07
+	rev.wet = 0.035
 	rev.dry = 1.0
 	AudioServer.add_bus_effect(motion, rev)
 	set_sfx_volume(sfx_volume)
@@ -104,8 +109,16 @@ func enter_room(track: String, daylight: bool, rate := 1.0) -> void:
 	_room_track = "07_sky_garden" if daylight else track
 	_encounter = null
 	change_music(_room_track)
-	if current_track == ACT_TRACKS.act4_heart:
+	if current_track == ACT_TRACKS.act4_heart and not is_equal_approx(music.pitch_scale, rate):
+		var cursor := music.get_playback_position()
+		var take: AudioStreamOggVorbis = HEART_TAKES.get(roundi(96.0 * rate))
+		if take:
+			take.loop = true
+			music.stream = take
+		else:
+			music.stream = _stream(current_track)
 		music.pitch_scale = rate
+		music.play(cursor)
 
 func start_encounter(owner_node: Node, track: String) -> void:
 	_encounter = weakref(owner_node)
@@ -158,7 +171,11 @@ func effect(id: String, trim_db := 0.0, submerged := false) -> void:
 	voice.volume_db = float(clips[id].recommended_gain_db) + trim_db
 	voice.pitch_scale = 1.0
 	if not group.is_empty():
-		voice.pitch_scale = _pitch_rng.randf_range(0.94, 1.07)
+		# 只给反复动作做小幅变化，虾炮和机关计时器保留固定音头。
+		if group not in ["shot", "tick"]:
+			voice.pitch_scale = _pitch_rng.randf_range(0.976, 1.024)
+		if _listening and group in ["step", "jump", "land", "climb", "box"]:
+			voice.volume_db -= 5.0
 		_last_played[group] = Time.get_ticks_msec()
 	voice.play()
 	effect_played.emit(id)
@@ -216,7 +233,9 @@ func _process(dt: float) -> void:
 		var target := gain if id == current_track else 0.0
 		if _listening and id in [ACT_TRACKS.act4_heart, ACT_TRACKS.act5_brain]:
 			target *= _backing_gain
-		var next := move_toward(db_to_linear(voice.volume_db), target, gain * dt / FADE_SECONDS)
+		# 独立唱片、回放和静拍进入时快速收掉上一个调性的伴奏。
+		var fade := 0.075 if _listening and target == 0.0 else FADE_SECONDS
+		var next := move_toward(db_to_linear(voice.volume_db), target, gain * dt / fade)
 		# 静拍仍靠当前曲目的读头判定。只回收已经换走的曲目。
 		if next <= db_to_linear(SILENCE_DB) and id != current_track:
 			_music_players.erase(id)

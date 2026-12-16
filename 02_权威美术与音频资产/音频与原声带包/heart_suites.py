@@ -3,7 +3,9 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from scipy import signal
-from score import Score, RATE, sin, band, clock, envelope
+from score import Score, RATE, sin, band, clock, envelope, render_music
+from orchestra import Session, lowpass
+from build_audio import pcm_master, loudness
 
 ROOT = Path(__file__).with_name("heart")
 PERIODS = (.5068, .6092, 60/78)
@@ -24,14 +26,6 @@ class Part(Score):
             key = sin(q+.15*sin(2.01*q)*np.exp(-7*t))+.30*sin(1.003*q)+.14*sin(3*q)*np.exp(-6*t)
             key *= envelope(t,.006,min(.17,t[-1]*.38))*np.exp(-1.85*t)
             self.put(at+j*.014,key,gain,pan+(j-1)*.14)
-
-    def shoe(self, at, pan):
-        # 鞋跟、空心骨板和轻微滑动。
-        self.drum(at,"rim",.19,pan)
-        self.play(at+.018,53,.26,"wood",.12,pan)
-        t = clock(.20)
-        y = band(self.rng,len(t),850,5300)*.12+sin(880*t-1330*t*t)*.08
-        self.put(at+.04,y*envelope(t,.027,.15),.41,pan)
 
     def finish(self):
         # 与主曲共用早反射，卷积尾声绕回开头。高通清出脚步和低鼓的位置。
@@ -74,88 +68,77 @@ FIELD_PATH = [
 ]
 
 
-def lead(part, side):
-    if side==0:
-        for at,n,d,v in THRILLER:
-            part.play(at,n,d+.14,"harp",.24*v)
-            part.play(at-.065,n,d+.15,"reed",.43*v)
-    elif side==1:
-        for at,n,d,v in FLOWERS:
-            part.play(at,n,d+.28,"felt",.297*v,.10)
-            part.keys(at,[n],d+.18,.093*v,.03)
+def synth(part, at, midi, beats, gain, kind, pan=0):
+    # 低音快速闭合，铜管保留宽度。有限泛音的锯齿避免高频折返。
+    t = clock(beats*part.beat+.049)
+    f = 440*2**((midi-69)/12)
+    q = f*t+.0018*f*(1-np.exp(-140*t))
+    def saw(phase):
+        return sum(sin(k*phase)/k for k in range(1, min(18,int(7600/f)+1)))
+    if kind=="bass":
+        y = .7*sin(q)+.42*lowpass(saw(q)+.3*saw(2*q),750)*(.5+1.24*np.exp(-29*t))
+        env = (.45+.55*np.exp(-12*t))*np.minimum(1,t/.003)
     else:
-        for at,n,d,v in FIELD_PATH:
-            part.play(at,n,d,"felt",.201*v,.04)
-            part.play(at,n,d+.18,"ice",.063*v,-.16)
+        y = lowpass(saw(q*1.004)+saw(q*.996),1750)*.52
+        if kind=="lead":
+            y += .46*sin(q)
+        env = (.41+.48*np.exp(-7*t))*np.minimum(1,t/.011)
+    y *= env*np.minimum(1,(t[-1]-t)/.049)
+    part.put(at,y,gain,pan)
 
 
 def moon():
-    stage, bass, response = [Part(0,i) for i in range(3)]
-    lead(stage,0)
-    # 幕后的铰链。摩擦每次黏住再弹开，越开越慢，短响和木腔分在两侧。
-    t = clock(.83)
-    tooth = 1.0-t/.83
-    drag = 315+155*tooth+35*sin(4*t)+12*sin(19*t)
-    phase = np.cumsum(drag)/RATE
-    gate = (.53+.47*sin(17*t-8*t*t))**2
-    rub = sin(phase)+.36*sin(2.007*phase)+.15*band(stage.rng,len(t),750,3600)
-    stage.put(.03,rub*gate*envelope(t,.1,.21),.157,.58)
-    stage.play(1.55,43,.36,"wood",.23,-.34)
+    stage, bass, response = [Session(PERIODS[0],16,4040+i) for i in range(3)]
+    for at,n,d,v in THRILLER:
+        synth(stage,at,n,d*.9,.27*v,"lead")
     for b in range(4):
-        start = b*4
-        # 两记心跳做底，停拍前半拍擦鞋。第四拍用木板强调定格。
-        for i in range(3):
-            stage.drum(start+i,"lub",.49 if i!=1 else .29)
-            stage.drum(start+i+.26,"dub",.15)
-            stage.drum(start+i+.5,"sand",.052,.25)
-        stage.shoe(start+1,-.47)
-        stage.shoe(start+2.5,.49)
-        stage.drum(start+3,"skin",.43)
-        stage.play(start+3,42,.55,"wood",.36)
-        stage.play(start,49,2.6,"choir",.067,-.25)
-        # 低音的上行四音跨过定格，舞伴醒来时加入，不打断副歌。
-        for at,n,d in [(0,37,.31),(.76,44,.27),(1.76,37,.26),(2,35,.44),
-                       (2.5,37,.44),(3,40,.44),(3.5,42,.43)]:
-            bass.keys(start+at,[n],d,.4)
-            bass.play(start+at,n+12,d,"pizz",.15)
-        for at in [.45,1.5,2.25]:
-            bass.drum(start+at,"brush",.063,-.17)
-        for at in [.5,1.26,1.54,2.5]:
-            response.keys(start+at,[56,59,64] if b!=1 else [54,58,61],.29,.102,.24)
-    for at,ch,d in [(2,[61,64,68],.61),(2.65,[59,64,68],1.67),
-                    (6,[59,64,68],.53),(6.59,[58,61,66],.69),(7.36,[54,58,61],.6)]:
+        x = b*4
+        # 每小节最后一拍定格。脚跟与拍手同时落地，第四拍内不再加音。
+        for j in [0,1.75,2] if b%2==0 else [0,.75,2,2.5]:
+            stage.hit(x+j,"kick",.49 if j in (0,2) else .29)
+        for j in (1,3):
+            stage.hit(x+j,"clap",.46)
+            stage.hit(x+j,"rim",.19,-.3)
+        for j in range(6):
+            stage.hit(x+j/2,"hat",.155 if j%2 else .073,.42)
+        for j,n,d in [(0,37,.37),(.75,44,.22),(1.75,37,.19),(2,35,.36),(2.5,37,.32),(3,40,.15)]:
+            synth(bass,x+j,n,d,.38,"bass")
+        for j in (.5,1.5,2.25):
+            for n in ([56,59,64] if b!=1 else [54,58,61]):
+                synth(response,x+j,n,.107,.069,"brass",.48)
+    for at,ch,d in [(2,[61,64,68],.41),(2.65,[59,64,68],.31),
+                    (6,[59,64,68],.37),(6.59,[58,61,66],.3),
+                    (10,[61,64,68],.23),(10.65,[59,64,68],.3),
+                    (14,[59,64,68],.19),(14.59,[58,61,66],.18)]:
         for j,n in enumerate(ch):
-            response.play(at,n,d+.24,"reed",.15,.42*(j-1))
-    return dict(heels=stage, walk=bass, brass=response)
+            synth(response,at,n,d,.106,"brass",.45*(j-1))
+    return dict(heels=stage,walk=bass,brass=response)
 
 
 def garden():
-    dew, low, gold, air = [Part(1,i+3) for i in range(4)]
-    lead(dew,1)
+    dew, low, gold, air = [Session(PERIODS[1],16,4043+i) for i in range(4)]
+    # 保留手弹的切分，重复音不延长穿过下次触键。
+    for i,(at,n,d,v) in enumerate(FLOWERS):
+        next_at = next((x for x,m,_,_ in FLOWERS[i+1:] if m==n),16.0)
+        dew.play(at,n,min(d,next_at-at), "piano",.52*v,.08)
     changes = [(38,[53,57,60,64]),(43,[55,58,62,65]),(39,[55,58,63,67]),(41,[56,60,63,67])]
     for b,(root,ch) in enumerate(changes):
-        t = b*4
-        dew.drum(t,"lub",.32)
-        dew.drum(t+.26,"dub",.14)
+        x = b*4
+        for j in (0,1.5625,2.5,3.75):
+            dew.hit(x+j,"kick",.4 if j<3 else .16)
+        for j in (1,3):
+            dew.hit(x+j,"clap",.24,-.22)
         for j in range(8):
-            x = t+j*.5+.077*(j%2)
-            dew.drum(x,"sand",.045 if j%2 else .024,.34)
-        dew.play(t-.25,ch[1],4.36,"silk",.08,.25)
-        for j in [0,1.57,2.5,3.78]:
-            low.drum(t+j,"skin",.29 if j<3 else .12)
-        for j in [1.025,3.025]:
-            low.drum(t+j,"rim",.21,-.23)
-            low.drum(t+j+.012,"brush",.17,.03)
-        for j,n in [(0,root),(1.58,root+7),(2.55,root),(3.56,root+12)]:
-            low.play(t+j,n,.94,"bass",.30)
-        for j,d,g in [(0,1.52,.165),(1.6,.67,.12),(2.56,1.28,.143)]:
-            gold.keys(t+j,ch,d,g,-.17)
-    # 花冠只在主旋律的空隙回应，避免在同一音域叠加第二段旋律。
-    for at,n in [(.14,62),(.43,64),(1,65),(1.27,60),(4.41,69),(4.77,67),
-                 (9.58,75),(11.48,72),(12.65,70),(14,65),(14.4,62)]:
-        air.play(at,n,.84,"reed",.19,.35)
-        air.play(at+.09,n+12,.73,"ice",.049,-.39)
-    return dict(dew=dew, roots=low, petals=gold, pollen=air)
+            # 只有反拍镲向后靠，钢琴弱起和军鼓不再一起往后拖。
+            dew.hit(x+j*.5+.056*(j%2),"hat",.106 if j%2 else .137,.38)
+        for j,n in [(0,root),(1.5625,root+7),(2.5,root),(3.5625,root+12)]:
+            low.play(x+j,n,.66,"pluck",.376)
+        for j,d,g in [(0,1.4,.12),(1.5625,.60,.069),(2.5,1.19,.086)]:
+            for a,n in enumerate(ch):
+                gold.play(x+j+a*.011,n,d,"ep",g,-.32)
+    for at,n in [(4.5,69),(4.75,67),(9.5,75),(11.5,72),(12.75,70),(14,65),(14.5,62)]:
+        air.play(at,n,.38,"air",.115,-.31)
+    return dict(dew=dew,roots=low,petals=gold,pollen=air)
 
 
 def coast():
@@ -165,7 +148,9 @@ def coast():
         foam = band(surf.rng,len(t),350,4100)
         waves = band(surf.rng,len(t),80,580)
         surf.mix[:,ch] += (.037*waves+.018*foam)*(.61+.38*sin(3*t+.09*ch)+.13*sin(5*t))
-    lead(piano,2)
+    for at,n,d,v in FIELD_PATH:
+        piano.play(at,n,d,"felt",.201*v,.04)
+        piano.play(at,n,d+.18,"ice",.063*v,-.16)
     for b in range(4):
         root,ch = (37,[56,60,63,65]) if b<2 else (35,[54,58,63,66])
         t = b*4
@@ -190,12 +175,25 @@ def coast():
 def render(arrange):
     parts = {key: p.finish() for key,p in arrange().items()}
     mix = sum(parts.values())
-    gain = min(.83/np.max(abs(mix)),.093/np.mean(mix**2)**.5)
+    if arrange==coast:
+        gain = min(.83/np.max(abs(mix)),.093/np.mean(mix**2)**.5)
+    else:
+        peak = max(np.max(abs(v)) for v in [mix,*parts.values()])
+        gain = min(.8/peak,10**((-20-loudness(signal.resample_poly(mix,2,1,axis=0)))/20))
     for name,samples in parts.items():
         sf.write(ROOT/(name+".ogg"),gain*samples,RATE,subtype="VORBIS",compression_level=.36)
 
 
 if __name__ == "__main__":
     ROOT.mkdir(exist_ok=True)
-    for suite in (moon,garden,coast):
+    # 海边的三个声部沿用旧母带。需要重建时单独 render(coast)。
+    for suite in (moon,garden):
         render(suite)
+    for bpm in (108,120):
+        pcm = pcm_master(render_music(3,bpm),True)
+        assert len(pcm)==80*44100
+        with sf.SoundFile(ROOT/f"pulse_{bpm}.ogg","w",44100,2,subtype="VORBIS",
+                          compression_level=.58) as dest:
+            for block in np.split(pcm,80):
+                dest.write(block/32768)
+        assert sf.info(ROOT/f"pulse_{bpm}.ogg").frames == len(pcm)
