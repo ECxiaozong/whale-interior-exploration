@@ -26,32 +26,35 @@ func locate_boss() -> bool:
 	return check(false, "V3 controller")
 
 func test_ritual() -> void:
-	# ANTI_CHEESE: 在零核和两种单核条件下，贴近烛台开火都不能点亮。
+	# ANTI_CHEESE: 无论先前拿到哪颗核，一烛或两烛都不能开战或放行东门。
 	var audio := root.get_node("AudioManager")
 	var a := Jelly.Ritual.CORE_A
 	var b := Jelly.Ritual.CORE_B
-	for keys in [[], [a], [b], [a, b]]:
+	for keys in [[a], [b], [a, b], []]:
 		game.saved_unlocked_channels.clear()
+		game.temp_unlocked_channels.clear()
 		for key in keys:
 			game.saved_unlocked_channels[key] = true
 		game.enter("A3_13", "from_A3_12")
 		await ticks(10)
-		if not locate_boss() or not check(boss.rite != null and boss.rite.unlocked == (keys.size() == 2), "双核解除封印"):
+		if not locate_boss() or not check(boss.rite != null and not boss.blocks_return(), "未点火可原路离开"):
 			return
-		if not check(boss.rite.candles.size() == 3 and boss.rite.candles.all(func(c): return c.visible), "三根骨烛在 Godot 中显示"):
+		if not check(boss.rite.candles.size() == 3 and boss.rite.candles.all(func(c): return c.is_visible_in_tree() and c.has_node("JellyVotive") and not c.get_meta("ignition_locked")), "三座水母烛台均可用"):
 			return
-		if keys.size() == 2:
+		if keys.is_empty():
 			break
 		if not await approach_plinth() or not await go(260,224,true):
 			return
 		fire_input(Vector2.UP)
 		await ticks(48)
-		check(boss.rite.fires == 0 and not boss.bell.visible, "封座不响应虾炮")
+		check(boss.rite.fires == 1 and not boss.bell.visible and not boss.blocks_return(), "单核与双核时均可靠近开虾点烛，未点齐不封回程")
 	var hall := game.room.grid.terrain.material as ShaderMaterial
 	check(hall != null and hall.get_shader_parameter("pearl_inlay") != true, "水母厅保持肺腔常规材质")
 	check(audio.current_track == "03_lung_wind_chime", "点烛前保持肺腔音乐")
-	check(boss.rite.fires == 0 and boss.rite.rise == 0.0 and not boss.bell.visible, "已取双核但未点烛时仍休眠")
-	if not await summon_jelly():
+	check(boss.rite.fires == 0 and boss.rite.rise == 0.0 and not boss.bell.visible, "零核未点烛时仍休眠")
+	await interact()
+	check(boss.rite.fires == 0, "入口按交互键不能遥点")
+	if not await summon_jelly(true):
 		return
 	await ticks(158)
 	check(boss.rite == null and boss.bell.visible, "水母从壁画显形")
@@ -73,23 +76,35 @@ func test_ritual() -> void:
 	await fight()
 	physics_frame.disconnect(observe)
 
-func summon_jelly(left_already_lit := false) -> bool:
-	if not check(boss.rite != null and boss.rite.candles.size() == 3 and boss.rite.unlocked, "三座骨烛可点"):
+func ignite_votive(use_key: bool) -> void:
+	var before: int = boss.rite.fires
+	var nearby := boss.rite.candles.filter(func(c): return c.get_node("JellyVotive").can_light())
+	check(nearby.size() == 1, "每次靠近均有唯一可点的水母烛台")
+	if use_key:
+		await interact()
+	else:
+		fire_input(Vector2.UP)
+		await ticks(3)
+	check(boss.rite.fires == before + 1, "单次交互只点一烛")
+	print("VOTIVE ", "E" if use_key else "shrimp", " lit=",boss.rite.fires, " at=",hero.position)
+
+func summon_jelly(use_key := false) -> bool:
+	if not check(boss.rite != null and boss.rite.candles.size() == 3, "三座水母烛可点"):
 		return false
 	if not await approach_plinth() or not await go(260,224,true):
 		return false
-	fire_input(Vector2.UP)
+	await ignite_votive(use_key)
 	await ticks(44)
-	check(boss.rite.fires == 1 + int(left_already_lit) and not boss.bell.visible, "点亮下方骨烛")
+	check(boss.rite.fires == 1 and not boss.bell.visible, "点亮下方水母烛")
 	if not await go(193,224) or not await go(116,-80+500*Jelly.S,true,true):
 		return false
-	if not await go(158,-80+365*Jelly.S,true,true) or not await go(111,-58+230*Jelly.S,true,true):
+	if not await go(169,-80+365*Jelly.S,true,true) or not await go(111,-58+230*Jelly.S,true,true):
 		return false
 	await ticks(20)
-	fire_input(Vector2.UP)
+	await ignite_votive(use_key)
 	await ticks(48)
 	check(boss.rite.gaze.x < -0.5, "壁画向左追视")
-	check(boss.rite.fires == 2 and not boss.bell.visible, "两盏未开战")
+	check(boss.rite.fires == 2 and not boss.blocks_return() and not boss.bell.visible, "两盏未开战")
 	# 顶刺带伤害，从左平台边缘普通跳过中央空隙，避免二次反冲撞刺。
 	if not await go(166,-80+365*Jelly.S) or not await go(214,-80+365*Jelly.S):
 		return false
@@ -101,9 +116,9 @@ func summon_jelly(left_already_lit := false) -> bool:
 		return false
 	await ticks(18)
 	check(boss.rite.gaze.x > 0.5, "壁画向右追视")
-	fire_input(Vector2.UP)
+	await ignite_votive(use_key)
 	await ticks(12)
-	check(boss.rite.fires == 3 and boss.rite.rise > 0.0 and not boss.bell.visible, "第三盏触发显形")
+	check(boss.rite.fires == 3 and boss.blocks_return() and boss.rite.rise > 0.0 and not boss.bell.visible, "第三盏触发显形")
 	check(boss.seal.body.collision_layer != 0 and game.saved_unlocked_channels.has("A3_13:perm_jelly_votive")
 		and not game.saved_unlocked_channels.has("A3_13:perm_jelly_v3"), "召唤不能代替击败")
 	return failures == 0
@@ -247,7 +262,7 @@ func fight(from_plinth := false) -> void:
 	# Ascend the left wall. Hold A through one real discharge.
 	if not await go(193,224) or not await go(116,-80+500*Jelly.S,true,true):
 		return
-	if not await go(158,-80+365*Jelly.S,true,true) or not await go(111,-58+230*Jelly.S,true,true):
+	if not await go(169,-80+365*Jelly.S,true,true) or not await go(111,-58+230*Jelly.S,true,true):
 		return
 	if not await go(72,-58+230*Jelly.S) or not await hit(0):
 		return

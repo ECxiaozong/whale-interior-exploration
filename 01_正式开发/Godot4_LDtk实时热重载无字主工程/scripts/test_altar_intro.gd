@@ -1,6 +1,6 @@
 ## @playthrough_test
 extends "res://scripts/test_lung_abc.gd"
-## A3_04 左下进 A3_17，双轮右门步行返回。复用九轮阵的真实按键序列。
+## A3_04 左下进 A3_17，右口自由往返，双轮仅开左闸。复用九轮阵的真实按键序列。
 
 func check_dials(first: bool, second: bool) -> void:
 	var abc = game.room.abc_controller
@@ -33,7 +33,10 @@ func return_to_altar() -> void:
 	check_dials(true, true)
 	if not check(abc.coverage.size() == 2 and abc.solved and game.room.by_kind.Gate[0].collision_layer == 0, "双轮同转开门"):
 		return
-	await walk(32.1, 0, 10)
+	await walk(4.4, 0, 10)
+	if not check(hero.position.x < 5*16 and hero.is_on_floor(), "解谜后可走过左闸"):
+		return
+	await walk(32.1, 0, 10, 360)
 	check(game.current == "A3_04" and game.entry == "from_A3_17" and hero.is_on_floor(), "沿平地返回祭坛")
 
 func one_turn() -> void:
@@ -75,21 +78,27 @@ func sweep_directions(x: float, rotor: String, target: int, correct: int) -> voi
 func wrong_turns() -> void:
 	if not await enter_intro():
 		return
+	await walk(32.1, 0, 12, 60)
+	if not check(game.current == "A3_04" and game.entry == "from_A3_17" and hero.is_on_floor(), "未解谜也可从右口返回祭坛"):
+		return
+	await walk(-0.1, 0, 12, 80)
+	if not check(game.current == "A3_17" and game.entry == "from_A3_04" and hero.is_on_floor(), "可随时重进教学房"):
+		return
 	var abc = game.room.abc_controller
 	var gate = game.room.by_kind.Gate[0]
-	# ANTI_CHEESE: 硬闸从地面接到实顶，不能靠跳跃或虾炮挤进出口。
-	await walk(28.25, 0, 5, 400)
-	for jump in [1,2]:
-		await walk(32.1, jump, 18, 55)
-		if not check(game.current == "A3_17" and gate.collision_layer != 0, "封闭闸门挡住跳跃与反冲"):
+	var right_edge: float = gate.position.x + gate.get_meta("size").x * 0.5
+	# ANTI_CHEESE: 未解谜往返后，左闸仍挡住步行、起跳和反冲。
+	for jump in [0, 1, 2]:
+		await walk(8.5, 0, 5)
+		await walk(4.0, jump, 18, 55)
+		if not check(not abc.solved and gate.collision_layer != 0 and hero.position.x > right_edge, "未解谜不能穿过左闸"):
 			return
-	# ANTI_CHEESE: 离闸两格向左开虾，确认实际获得水平反冲后仍被挡住。
-	await walk(26.5, 0, 15)
+	await walk(8.5, 0, 15)
 	var kicks := []
-	hero.shot_fired.connect(func(aim, _hit, recoil): kicks.append(recoil and aim == Vector2.LEFT), CONNECT_ONE_SHOT)
-	fire_input(Vector2.LEFT)
-	await walk(32.1, 0, 15, 45)
-	if not check(kicks == [true] and game.current == "A3_17" and gate.collision_layer != 0, "水平反冲不能穿闸"):
+	hero.shot_fired.connect(func(aim, _hit, recoil): kicks.append(recoil and aim == Vector2.RIGHT), CONNECT_ONE_SHOT)
+	fire_input(Vector2.RIGHT)
+	await walk(4.0, 0, 15, 45)
+	if not check(kicks == [true] and gate.collision_layer != 0 and hero.position.x > right_edge, "水平反冲不能穿左闸"):
 		return
 	await sweep_directions(9.5, "D", 1, 0)
 	await turn_at(9.5, 1)

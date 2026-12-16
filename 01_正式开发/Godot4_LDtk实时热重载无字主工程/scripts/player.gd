@@ -1012,7 +1012,14 @@ func _move_with_box(box: CharacterBody2D) -> void:
 func _push_box(direction: float, distance: float) -> void:
 	if is_zero_approx(direction) or distance <= 0.0:
 		return
-	var hit := _ray(Vector2(direction, 0), distance / tile)
+	var axis := Vector2(direction, 0)
+	var hit := _ray(axis, distance / tile)
+	# 推箱射线不继承角色的碰撞例外。向内推时只跳过装箱台挡板，箱体照常判碰撞。
+	var curb := hit.get("collider") as StaticBody2D
+	if curb != null and curb.get_meta("push_through_dir", 0.0) == direction:
+		var query := PhysicsRayQueryParameters2D.create(_center(), _ray_end(axis, distance / tile),
+			collision_mask, [get_rid(), curb.get_rid()])
+		hit = get_world_2d().direct_space_state.intersect_ray(query)
 	var box := hit.get("collider") as CharacterBody2D
 	if box == null or not _boxes.has(box) or _box_slides.has(box):
 		return
