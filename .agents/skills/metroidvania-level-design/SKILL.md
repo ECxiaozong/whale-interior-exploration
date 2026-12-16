@@ -1,6 +1,6 @@
 ---
 name: metroidvania-level-design
-description: Design, review, block out, or polish 2D Metroidvania and Animal Well / Öoo / Celeste / Hollow Knight style world maps, regional exploration loops, ability-grant sequences, wordless puzzles, cavern scenes, and lighting secrets. Use whenever the user asks how to make a good game/level, build or critique Tiled/.tmj rooms, plan macro progression, prevent puzzle cheese, or craft living pixel-art caverns (关卡设计、类银地图、宏观探索、动物井/Öoo解谜、授能闭环、防偷鸡、毒舌审关与场景造景).
+description: 规划或评审类银河恶魔城世界、回环、授能、无字谜题与场景。用于设计、白模搭建或验收 Tiled 房间，检查可达性、死锁和非预期捷径。
 ---
 
 # 类银河恶魔城关卡设计智能体系（体验驱动 × 工程验证双闭环 v2）
@@ -9,12 +9,12 @@ description: Design, review, block out, or polish 2D Metroidvania and Animal Wel
 
 ---
 
-## 零门槛人机分工铁律（AI 当有主见的资深主策：不甩锅考人，也不当无脑应声虫！）
+## 设计分工与反馈
 
 团队成员未必懂类银设计。面对使用者的输入，AI 必须按以下三种情况精准应对：
 1. **队友没具体想法时（只给大白话目标/空壳草图）→ 全权主策包办**：**严禁要求队友去编辑器填 `room_archetype` 等属性，也严禁用专业术语反问考队友！** AI 在内部自行配好房型（枢纽+实验室+压迫廊+释放厅）、前瞻锁与回环，直接端出好玩的成品并用通俗人话讲清亮点。
 2. **使用者提出成立的风格突破时（如刻意做无岔路压迫长廊）→ 豁免基准成就创意**：不拿死均值卡脖子，主动豁免常规 `[设计基准]`，帮他把想要的氛围做扎实并守住物理 `[硬约束]`。
-3. **使用者提出反人性/不成熟的烂点子时（如堆砌推箱、纯瞎猜假墙卡主线、失败惩罚坐牢、平房白送核心能力）→ 直言拍砖 + 救场重构**：**严禁无脑顺从做烂关！** 必须先直白指出「这样玩家玩起来会非常无聊/暴躁，原因是……」，再保留他真正想要的爽点（如想要挑战感或神秘感），给出 1–2 个成熟好玩的改造方案；仅当对方听完利弊仍明确坚持时才按原意执行。
+3. **方案存在体验风险时**：直接说明具体玩法、触发条件和玩家可能遇到的挫败，保留原目标并提出 1–2 个可行替代方案。说明利弊后，若对方明确坚持，按其意图执行并保留物理与工程硬约束。
 
 ---
 
