@@ -40,8 +40,58 @@ class Part(Score):
                               np.tile(a,(2,1)),axis=0)[self.length:]
 
 
+# 按本地录音听写的短句。列为起拍、音高、时值、力度。声源均由 score 合成。
+# 《Thriller》副歌弱起，第二句略迟入。用拨弦给音头，簧管接住长音。
+THRILLER = [
+    (.5,68,.41,.75),(1,71,.44,.93),(1.5,68,.36,.76),
+    (2,73,.64,1),(2.65,71,1.69,1),
+    (6,71,.57,1),(6.59,70,.68,.97),(7.36,66,.67,.9),(8.04,68,.58,.85),
+]
+
+# 《Flowers》开头的钢琴循环。保留弱位提前的重音和右手跨八度的切分。
+FLOWERS = [
+    (.0,67,.58,.50),(.39,72,1.48,.76),(1.15,65,1.34,.68),
+    (1.89,72,.69,.92),(2.24,65,1.65,.9),(3.05,74,1.25,.83),
+    (3.67,67,.81,.81),(4.10,74,.8,.60),
+    (5.03,72,.59,.99),(5.75,72,.46,1),(5.97,60,.64,.68),
+    (6.77,65,.59,.78),(7.10,67,.62,1.15),(7.42,69,.6,.98),
+    (7.88,77,.25,.93),(8.01,79,.28,.94),(8.14,74,.59,.87),
+    (8.62,82,.61,1),(9.04,67,1.13,1),(9.04,79,.78,.68),
+    (10.04,60,.65,.94),(10.45,65,.58,.79),(10.55,68,1.56,1.09),
+    (11.06,63,1.39,.77),(11.06,72,.89,.55),(12.07,75,.95,.91),
+    (13.08,74,.75,.84),(13.08,59,.73,.61),(13.55,62,1.21,.66),
+    (14.95,60,.64,.91),(15.09,67,.68,.8),(15.52,68,.46,.7),
+]
+
+# 折戸伸治《野道》约 24 秒处，前两个十六分音符从循环尾部引入。
+FIELD_PATH = [
+    (-.5,85,.47,.76),(-.25,84,.48,.8),(0,80,1.45,1),
+    (1.61,85,.56,.61),(1.87,84,.56,.64),(2.12,80,1.46,.78),
+    (3.5,77,.56,.68),(3.75,78,.68,.84),(4,80,1.44,1.06),
+    (6,82,1.11,.88),(6.75,80,1.07,.98),(7.75,73,.55,.8),
+    (8,75,1.06,1),(8.75,82,.58,.77),(9,75,1.52,.99),
+    (11.5,84,.39,.52),(11.62,85,.42,.53),(12,87,1.46,.76),
+]
+
+
+def lead(part, side):
+    if side==0:
+        for at,n,d,v in THRILLER:
+            part.play(at,n,d+.14,"harp",.24*v)
+            part.play(at-.065,n,d+.15,"reed",.43*v)
+    elif side==1:
+        for at,n,d,v in FLOWERS:
+            part.play(at,n,d+.28,"felt",.297*v,.10)
+            part.keys(at,[n],d+.18,.093*v,.03)
+    else:
+        for at,n,d,v in FIELD_PATH:
+            part.play(at,n,d,"felt",.201*v,.04)
+            part.play(at,n,d+.18,"ice",.063*v,-.16)
+
+
 def moon():
     stage, bass, response = [Part(0,i) for i in range(3)]
+    lead(stage,0)
     # 幕后的铰链。摩擦每次黏住再弹开，越开越慢，短响和木腔分在两侧。
     t = clock(.83)
     tooth = 1.0-t/.83
@@ -53,7 +103,7 @@ def moon():
     stage.play(1.55,43,.36,"wood",.23,-.34)
     for b in range(4):
         start = b*4
-        # 两记心跳做底，停拍前半拍擦鞋。第四拍只敲一下合上的棺盖。
+        # 两记心跳做底，停拍前半拍擦鞋。第四拍用木板强调定格。
         for i in range(3):
             stage.drum(start+i,"lub",.49 if i!=1 else .29)
             stage.drum(start+i+.26,"dub",.15)
@@ -61,37 +111,35 @@ def moon():
         stage.shoe(start+1,-.47)
         stage.shoe(start+2.5,.49)
         stage.drum(start+3,"skin",.43)
-        stage.play(start+3,41,.55,"wood",.36)
-        stage.play(start,48 if b!=3 else 43,2.6,"choir",.084,-.25)
-        # 移到 Cm，提前和压缩上行低音的末两音，让出定格。
-        for at,n,d in [(0,36,.67),(.77,48,.22),(1.47,34,.26),(1.76,36,.6),(2.44,39,.25),(2.73,41,.22)]:
-            if b==3 and at>1: n-=5
-            bass.keys(start+at,[n],d,.38)
-            bass.play(start+at,n+12,d,"pizz",.13)
+        stage.play(start+3,42,.55,"wood",.36)
+        stage.play(start,49,2.6,"choir",.067,-.25)
+        # 低音的上行四音跨过定格，舞伴醒来时加入，不打断副歌。
+        for at,n,d in [(0,37,.31),(.76,44,.27),(1.76,37,.26),(2,35,.44),
+                       (2.5,37,.44),(3,40,.44),(3.5,42,.43)]:
+            bass.keys(start+at,[n],d,.4)
+            bass.play(start+at,n+12,d,"pizz",.15)
         for at in [.45,1.5,2.25]:
             bass.drum(start+at,"brush",.063,-.17)
-        for j,at in enumerate([.5,1.28,1.52,2.5]):
-            response.keys(start+at,[55,58,63] if b!=3 else [53,59,62],.29,.13,.15)
-            response.play(start+at,[67,70,72,75][j]-(5 if b==3 else 0),.33,"harp",.11,-.36)
+        for at in [.5,1.26,1.54,2.5]:
+            response.keys(start+at,[56,59,64] if b!=1 else [54,58,61],.29,.102,.24)
+    for at,ch,d in [(2,[61,64,68],.61),(2.65,[59,64,68],1.67),
+                    (6,[59,64,68],.53),(6.59,[58,61,66],.69),(7.36,[54,58,61],.6)]:
+        for j,n in enumerate(ch):
+            response.play(at,n,d+.24,"reed",.15,.42*(j-1))
     return dict(heels=stage, walk=bass, brass=response)
 
 
 def garden():
     dew, low, gold, air = [Part(1,i+3) for i in range(4)]
-    # 两小节钢琴始终在。花开后加入碎拍、和弦与高音答句。
-    changes = [(41,[57,60,64,67]),(38,[53,57,60,64]),(34,[53,56,60,62]),(36,[52,58,62,67])]
+    lead(dew,1)
+    changes = [(38,[53,57,60,64]),(43,[55,58,62,65]),(39,[55,58,63,67]),(41,[56,60,63,67])]
     for b,(root,ch) in enumerate(changes):
         t = b*4
-        # 第二圈仍用相同的高声部，半音经过音从 A 走向 G，低音与和声换色。
-        for offset,n in [(0,72),(.57,69),(1.0,68),(1.58,67),(2.55,65 if b%2==0 else 64)]:
-            dew.play(t+offset,n,1.15,"felt",.161 if offset!=1 else .09,-.21)
         dew.drum(t,"lub",.32)
         dew.drum(t+.26,"dub",.14)
         for j in range(8):
             x = t+j*.5+.077*(j%2)
             dew.drum(x,"sand",.045 if j%2 else .024,.34)
-            if j in [0,3,6]:
-                dew.play(x,ch[j%4]+12,1.26,"ice",.038,-.55+.16*j)
         dew.play(t-.25,ch[1],4.36,"silk",.08,.25)
         for j in [0,1.57,2.5,3.78]:
             low.drum(t+j,"skin",.29 if j<3 else .12)
@@ -102,10 +150,11 @@ def garden():
             low.play(t+j,n,.94,"bass",.30)
         for j,d,g in [(0,1.52,.165),(1.6,.67,.12),(2.56,1.28,.143)]:
             gold.keys(t+j,ch,d,g,-.17)
-        for j,n in enumerate([[65,74,72,69],[65,67,69,72],[68,75,74,70],[67,62,64,65]][b]):
-            x = t+[.08,.82,1.57,2.56][j]
-            air.play(x,n,1.44,"felt",.19,.34)
-            air.play(x+.75,n,1.26,"ice",.045,-.48)
+    # 花冠只在主旋律的空隙回应，避免在同一音域叠加第二段旋律。
+    for at,n in [(.14,62),(.43,64),(1,65),(1.27,60),(4.41,69),(4.77,67),
+                 (9.58,75),(11.48,72),(12.65,70),(14,65),(14.4,62)]:
+        air.play(at,n,.84,"reed",.19,.35)
+        air.play(at+.09,n+12,.73,"ice",.049,-.39)
     return dict(dew=dew, roots=low, petals=gold, pollen=air)
 
 
@@ -116,18 +165,25 @@ def coast():
         foam = band(surf.rng,len(t),350,4100)
         waves = band(surf.rng,len(t),80,580)
         surf.mix[:,ch] += (.037*waves+.018*foam)*(.61+.38*sin(3*t+.09*ch)+.13*sin(5*t))
-    for b,(root,notes) in enumerate([(41,[60,64,67,72]),(41,[60,64,67,72]),
-                                     (39,[58,62,65,67]),(39,[58,62,65,67])]):
-        t = 4*b
-        surf.play(t,root,4.4,"bass",.133)
-        for j,n in enumerate([0,1,3,2,1,2]):
-            piano.play(t+j*.5,notes[n],2.45,"felt",.154 if j!=2 else .21,-.31+.09*j)
-        for j in [0,2]:
-            wind.play(t+j*.46,notes[j],4,"silk",.102,.4-j*.36)
-        # 遥远的海风铃回应第三幕，下行两音交给心瓣合唱。
-        for j,n in enumerate([[79,76],[72,79],[77,74],[72,67]][b]):
-            wind.play(t+j*2+.5,n,2.68,"ice",.102,.56-j*.94)
-            wind.play(t+j*2+.57,n-12,2.42,"choir",.102,-.29)
+    lead(piano,2)
+    for b in range(4):
+        root,ch = (37,[56,60,63,65]) if b<2 else (35,[54,58,63,66])
+        t = b*4
+        surf.play(t,root,3.36,"bass",.19)
+        surf.play(t,root+12,1.06,"pizz",.18)
+        surf.drum(t,"lub",.16)
+        wind.keys(t+.50,[ch[0]],1.63,.22,-.25)
+        wind.keys(t+1,ch,2.94,.098,-.18)
+        for j,n in enumerate(ch):
+            wind.play(t+.72+j*.036,n,3.02,"silk",.097,.48-j*.27)
+        for at in [1,3]:
+            wind.drum(t+at,"brush",.126,.33)
+        for at,n in ([(1.75,56),(2.25,53),(3.14,60)] if b%2==0 else
+                     [(1.65,56),(1.81,58),(1.97,61),(2.13,63),(3.21,56)]):
+            wind.play(t+at,n,.52,"wood",.079,.35)
+    # 将弱起挪到文件开头，伴奏同时平移，以免第一次进房漏听两个音。
+    for part in (surf,piano,wind):
+        part.mix = np.roll(part.mix,round(.5*part.beat*RATE),axis=0)
     return dict(surf=surf, piano=piano, wind=wind)
 
 

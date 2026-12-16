@@ -117,8 +117,8 @@ func _win() -> void:
 	finale_at = beat
 	room._unlock_channel(Recital.FLIPS[side])
 	room.pixel_burst(room,room.player.position-Vector2(0,16),Recital.COLORS[side],-46)
-	# 各有自己的结束和声。钟窗从小调翻到大调，海岸回到钢琴的根音。
-	var chord: Array = [[60,64,67],[65,69,76],[53,60,69]][side]
+	# 各有自己的结束和声。夜街保留升 C 小调，海岸回到钢琴的根音。
+	var chord: Array = [[61,64,68],[65,69,76],[49,56,65]][side]
 	for i in 3:
 		_voice(i,chord[i])
 
@@ -176,16 +176,16 @@ func _dance(foot: Vector2, floor_ok: bool, change: bool) -> void:
 	if not stop and not ready:
 		moved = true
 	if change and pulse%8 == 5:
-		_voice(3,74)
+		_voice(3,73)
 	if stop:
 		if not freeze:
 			held = ready and moved
-			_voice(3,48)
+			_voice(3,49)
 		if not ready or absf(room.player.velocity.x)>5:
 			held = false
 	elif freeze:
 		if held:
-			_voice(progress,55+progress*5)
+			_voice(progress,[56,61,64][progress])
 			progress += 1
 			moved = true
 			if progress == 3:
@@ -247,7 +247,7 @@ func _tide(foot: Vector2, jump: bool) -> void:
 	if takeoff < 0:
 		if jump and _near(foot,PIERS[progress]):
 			takeoff = beat
-			_voice(0,72)
+			_voice(0,73)
 		return
 	var elapsed := beat-takeoff
 	var wait: int = FLIGHTS[progress]
@@ -255,7 +255,7 @@ func _tide(foot: Vector2, jump: bool) -> void:
 	if n>0 and n!=cue and n < wait:
 		cue = n
 		if progress==0 or (progress==1 and n%2==0) or n==1:
-			_voice(3,60 if n%2 else 67)
+			_voice(3,61 if n%2 else 68)
 	# 途中要跳上堤岸。只有在起点连跳、终点接羽或超时才结算。
 	var caught := jump and _near(foot,PIERS[progress+1])
 	var repeated := jump and _near(foot,PIERS[progress])
@@ -267,7 +267,7 @@ func _tide(foot: Vector2, jump: bool) -> void:
 	if not caught or absf(offset) > 0.16:
 		_miss()
 		return
-	_voice(progress,67+progress*5)
+	_voice(progress,[68,73,80][progress])
 	progress += 1
 	if progress == 3:
 		_win()
