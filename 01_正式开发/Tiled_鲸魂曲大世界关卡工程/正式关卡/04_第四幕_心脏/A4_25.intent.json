@@ -1,7 +1,7 @@
 {
   "room": "A4_25",
   "theme": "放晴的野道",
-  "purpose": "在鸟群下起跳送出羽毛，数准四、六、八拍再次起跳接住。最后一趟伴奏也随潮水退尽。",
+  "purpose": "两屏海堤。沿海鸥的去向追赶羽毛，飞行时间依次为四、六、八拍。",
   "required_abilities": [
     "shrimp"
   ],
@@ -9,15 +9,40 @@
     "演奏仅奖励唱片印记，不能封死回程或跳过主线。"
   ],
   "expected_route": [
-    "在鸟群下起跳送出羽毛，数准四、六、八拍再次起跳接住。最后一趟伴奏也随潮水退尽。",
-    "沿来路返回离心岔口。"
+    "在第一道白线起跳，赶到第二道再跳接住。接稳后重新抛羽。",
+    "越过中段堤岸，在下一道接住。最后逆着静拍奔向东端。沿海堤走回西口。"
   ],
   "forbidden_routes": [
-    "连跳与只听一轮均不能带回羽毛。"
+    "原地连跳、提前到目的地、错过回落拍均不计分，失误后仅重试当前一程。"
   ],
-  "checks": [],
+  "checks": [
+    {
+      "spawn": "from_A4_18",
+      "ability": "all",
+      "target": "6,13",
+      "expect": "reachable"
+    },
+    {
+      "spawn": "from_A4_18",
+      "ability": "all",
+      "target": "20,13",
+      "expect": "reachable"
+    },
+    {
+      "spawn": "from_A4_18",
+      "ability": "all",
+      "target": "37,11",
+      "expect": "reachable"
+    },
+    {
+      "spawn": "from_A4_18",
+      "ability": "all",
+      "target": "54,13",
+      "expect": "reachable"
+    }
+  ],
   "playtests": [
     "test_act4_traces.gd"
   ],
-  "revision": "a3c64fd72bbfb2fea35a472f6756ec0d6c7ed3edaf7bb19ab70e6ae40fa7d464"
+  "revision": "448fc45f5112939d7352aa559f81ca354acd84b8fc169e857cfc88e3fd1998db"
 }

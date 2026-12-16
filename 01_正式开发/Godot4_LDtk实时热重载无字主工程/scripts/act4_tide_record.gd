@@ -29,13 +29,9 @@ var primed := -1
 var remaining := 0.0
 var gag := -1
 var theatre := preload("res://scripts/act4_record_window.gd").new()
-var cuts: Array[AudioStreamMP3] = []
 var parody := false
-const CUT_FILES := ["hat", "flower", "feather"]
-const PERIODS := [0.5068, 0.6092, 0.76923]
-const LEADS := [0.224, 0.043, 0.044]
 var discs: Array[Rect2] = []
-var stylus := AudioStreamPlayer.new()
+var stylus := preload("res://scripts/act4_ensemble.gd").new()
 var section := 0
 var last_jump := 0
 var cursor := 0.0
@@ -181,17 +177,16 @@ func restore_flips(records: Dictionary) -> void:
 		found.append(Recital.unlocked(records,key))
 
 func _play_side() -> void:
-	if gag == -1:
-		stylus.stream = record
-	elif not parody and cuts[gag] != null:
-		stylus.stream = cuts[gag]
-	else:
-		stylus.stream = jokes[gag]
+	if gag >= 0 and not parody:
+		stylus.start(gag,false)
+		return
+	stylus.stop_parts()
+	stylus.stream = record if gag == -1 else jokes[gag]
 	stylus.play(section * SIDE if gag == -1 else 0.0)
 
 func _jump(i: int) -> void:
 	section = i
-	if gag == i and not parody and cuts[i] != null:
+	if gag == i and not parody:
 		parody = true
 	elif found[i] and primed == i and remaining > 0:
 		parody = false
@@ -207,24 +202,12 @@ func _jump(i: int) -> void:
 		_play_side()
 	room.pixel_burst(room, discs[i].get_center(), TINT[i], -30)
 
-static func load_cut(i: int) -> AudioStreamMP3:
-	var path := "user://act4_records/%s.mp3" % CUT_FILES[i]
-	if FileAccess.file_exists(path):
-		var clip := AudioStreamMP3.new()
-		clip.data = FileAccess.get_file_as_bytes(path)
-		if clip.get_length() > 0.1:
-			return clip
-	return null
-
 func _ready() -> void:
 	discs.sort_custom(func(a,b): return a.position.x < b.position.x)
 	z_index = 1
 	var ink := CanvasItemMaterial.new()
 	ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = ink
-	# 仅从本机游戏数据目录读取三段可选唱片。缺曲时仍能翻面、集齐印记和重演。
-	for i in 3:
-		cuts.append(load_cut(i))
 	theatre.position = Vector2(discs[1].get_center().x,discs[1].end.y+39)
 	theatre.material = material
 	theatre.z_index = 3
@@ -261,8 +244,8 @@ func _physics_process(dt: float) -> void:
 		_play_side()
 	cursor = stylus.get_playback_position()
 	var beat := cursor / (Pulse.STEP*2)
-	if gag >= 0 and stylus.stream is AudioStreamMP3:
-		beat = maxf(0.0,(cursor-LEADS[gag])/PERIODS[gag])
+	if gag >= 0 and not parody:
+		beat = cursor*16.0/stylus.stream.get_length()
 	theatre.animate(gag,beat,hero.position.x,jumped,dt)
 	if gag == -1:
 		section = clampi(floori(cursor / SIDE), 0, 2)

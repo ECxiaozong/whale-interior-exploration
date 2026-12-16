@@ -6,19 +6,23 @@ const Choir := preload("res://scripts/act4_choir.gd")
 const Pulse := preload("res://scripts/act4_pulse_fx.gd")
 const STAGES := ["A4_23","A4_24","A4_25"]
 const HALLS := ["A4_11","A4_15","A4_18"]
-const SPOTS := [384,256,128]
-const BEDS := [96,256,400]
+# 坐标为落脚格，分别对应三阶舞台、根/右翼/花冠和沿海四处落点。
+const SPOTS := [Vector2(22,10),Vector2(16,12),Vector2(8,14)]
+const BEDS := [Vector2(8,14),Vector2(21,10),Vector2(13,6)]
+const PIERS := [Vector2(6,14),Vector2(20,14),Vector2(37,12),Vector2(54,14)]
 const CALLS := [[1,0,2],[2,1,0,2,1]]
 const NOTES := [[0,3,6],[0,2,3,5,6]]
 const FLIGHTS := [4,6,8]
 var side := 0
 var hint := false
-var track: AudioStreamPlayer
+const Ensemble := preload("res://scripts/act4_ensemble.gd")
+var track: Ensemble
 var parts: Array[AudioStreamPlayer] = []
 var beat := 0.0
 var pulse := -1
 var progress := 0
 var won := false
+var finale_at := 0.0
 var error := 0.0
 var last_jump := 0
 var last_shot := 0
@@ -33,7 +37,6 @@ var freeze := false
 var held := false
 var moved := false
 var period: float
-var lead := 0.0
 var latency := 0.0
 var loops := 0
 var prev := 0.0
@@ -46,6 +49,13 @@ func _ready() -> void:
 	ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	panorama.material = ink
 	panorama.z_index = 3 if hint else -1
+	if not hint:
+		var stage := preload("res://scripts/act4_stage.gd").new()
+		stage.material = ink
+		stage.side = side
+		stage.grid = room.grid
+		stage.z_index = -1
+		add_child(stage)
 	add_child(panorama)
 	last_jump = room.player.mimic_jump_seq
 	last_shot = room.player.mimic_shot_seq
@@ -55,41 +65,33 @@ func _ready() -> void:
 		part.volume_db = -7 if i < 3 else -10
 		add_child(part)
 		parts.append(part)
-	period = Album.PERIODS[side]
+	period = Ensemble.SUITES[side][0].get_length()/16.0
 	if hint:
 		return
+	room.grid.visible = false
+	# 房间构建完毕后移除通用洞顶血藤，不影响角色、灯光和水面交互。
+	_hide_cavern.call_deferred()
 	latency = AudioServer.get_output_latency()
-	track = AudioStreamPlayer.new()
-	track.bus = &"Score"
-	track.volume_db = -6
+	track = Ensemble.new()
 	add_child(track)
-	var cut := Album.load_cut(side)
-	if cut:
-		lead = Album.LEADS[side]
-		cut.loop = true
-		track.stream = cut
-	else:
-		track.stream = _instrumental()
-	track.play()
+	track.start(side,true)
 
-# 未安装本地唱片时用同拍速的四小节原创伴奏，音头和关卡共用时间轴。
-func _instrumental() -> AudioStreamWAV:
-	var mix := PackedFloat32Array()
-	mix.resize(roundi(period*16*Pulse.MIX_RATE))
-	var kit := [Pulse.make_hit(2).data,Pulse._percussion(true),Pulse._percussion(false)]
-	var chords := [[50,53,57,60],[53,57,60,64],[48,52,55,59],[55,59,62,65]]
-	for bar in 4:
-		var chord: Array = chords[(bar+side)%4]
-		for j in 4:
-			var t := (bar*4+j*0.5)*period/Pulse.STEP
-			Album._lay(mix,t,Choir.vowel(chord[j]+(12 if side==2 else 0)).data,0.55)
-		for j in 8:
-			var t := (bar*4+j*0.5)*period/Pulse.STEP
-			if j%2 == 0:
-				Album._lay(mix,t,kit[(j>>1)%2],0.42 if side != 2 else 0.13)
-			if side != 2:
-				Album._lay(mix,t+(0.11 if side==1 and j%2 else 0.0),kit[2],0.2)
-	return Album._wav(mix,true)
+func _hide_cavern() -> void:
+	if is_instance_valid(room) and room.cavern_decor:
+		room.cavern_decor.hide()
+
+func _mix_parts(dt: float) -> void:
+	match side:
+		0:
+			track.balance([float(progress>=1),float(progress>=2)],dt)
+		1:
+			track.balance([float(planted[0]),float(planted[1]),float(planted[2])],dt)
+		2:
+			var in_flight := takeoff >= 0
+			var fade := smoothstep(0.5,2.0,beat-takeoff) if in_flight and progress==2 else 0.0
+			var gain := lerpf(1.0,0.0001,fade)
+			track.volume_db = linear_to_db(move_toward(db_to_linear(track.volume_db+6),gain,dt*5.0))-6
+			track.balance([float(not in_flight or progress<2),float(not in_flight or progress==0)],dt)
 
 func _voice(i: int, midi: int) -> void:
 	parts[i].stream = Choir.vowel(midi,true)
@@ -112,10 +114,13 @@ func _miss() -> void:
 
 func _win() -> void:
 	won = true
+	finale_at = beat
 	room._unlock_channel(Recital.FLIPS[side])
 	room.pixel_burst(room,room.player.position-Vector2(0,16),Recital.COLORS[side],-46)
+	# 各有自己的结束和声。钟窗从小调翻到大调，海岸回到钢琴的根音。
+	var chord: Array = [[60,64,67],[65,69,76],[53,60,69]][side]
 	for i in 3:
-		_voice(i,[60,64,67][i])
+		_voice(i,chord[i])
 
 func _advance_clock(dt: float) -> void:
 	if DisplayServer.get_name() == "headless" or hint:
@@ -125,9 +130,9 @@ func _advance_clock(dt: float) -> void:
 	if prev-cursor > 1.0:
 		loops += 1
 	prev = cursor
-	# 对齐玩家实际听到的音头。MP3 填充和淡出留在末拍，不把误差累积到下一轮。
-	var now := cursor+AudioServer.get_time_since_last_mix()-latency-lead
-	var length := 32 if track.stream is AudioStreamMP3 else 16
+	# 从实际循环帧长推算每拍时长，补偿设备缓冲。
+	var now := cursor+AudioServer.get_time_since_last_mix()-latency
+	var length := 16
 	beat = maxf(beat,loops*length+minf(now/period,length))
 
 func _physics_process(dt: float) -> void:
@@ -154,20 +159,20 @@ func _physics_process(dt: float) -> void:
 	var shot: bool = last_shot != hero.mimic_shot_seq
 	last_jump = hero.mimic_jump_seq
 	last_shot = hero.mimic_shot_seq
-	var on_stage := foot.y > 211
 	if not won:
 		match side:
-			0: _dance(foot.x,on_stage and hero.is_on_floor(),change)
-			1: _garden(foot.x,on_stage and shot and hero.mimic_shot_dir.y < -0.9,change)
-			2: _tide(foot.x,jump and foot.y > 202)
+			0: _dance(foot,hero.is_on_floor(),change)
+			1: _garden(foot,shot and hero.mimic_shot_dir.y < -0.9,change)
+			2: _tide(foot,jump)
 	elif side == 1 and change:
 		_layers()
+	_mix_parts(dt)
 	panorama.queue_redraw()
 
 # 前三拍跟上白鞋印，第四拍定格整拍。只站在终点等不会招来整支舞队。
-func _dance(x: float, floor_ok: bool, change: bool) -> void:
+func _dance(foot: Vector2, floor_ok: bool, change: bool) -> void:
 	var stop := fposmod(beat,4.0) >= 3.0
-	var ready: bool = floor_ok and absf(x-SPOTS[progress]) < 23
+	var ready := floor_ok and _near(foot,SPOTS[progress])
 	if not stop and not ready:
 		moved = true
 	if change and pulse%8 == 5:
@@ -186,7 +191,7 @@ func _dance(x: float, floor_ok: bool, change: bool) -> void:
 			if progress == 3:
 				_win()
 		else:
-			if moved and x < 445:
+			if moved and foot.x < 430:
 				_miss()
 			moved = true
 	freeze = stop
@@ -195,9 +200,9 @@ func _dance(x: float, floor_ok: bool, change: bool) -> void:
 func _layers() -> void:
 	for i in 3:
 		if planted[i] and pulse%8 in [[0,5],[3,7],[2,6]][i]:
-			_voice(i,[48,55,64][i])
+			blink[i] = 0.23
 
-func _garden(x: float, shot: bool, change: bool) -> void:
+func _garden(foot: Vector2, shot: bool, change: bool) -> void:
 	if change:
 		_layers()
 		if pulse >= call_at+24 and combo == 0:
@@ -215,7 +220,7 @@ func _garden(x: float, shot: bool, change: bool) -> void:
 	if not shot or not awake:
 		return
 	for i in 3:
-		if absf(x-BEDS[i]) > 24:
+		if not _near(foot,BEDS[i]):
 			continue
 		if i != CALLS[progress][combo]:
 			_miss()
@@ -226,7 +231,7 @@ func _garden(x: float, shot: bool, change: bool) -> void:
 			return
 		planted[i] = true
 		_voice(i,[60,67,76][i])
-		room.pixel_burst(room,Vector2(BEDS[i],184),Recital.COLORS[1],-20)
+		room.pixel_burst(room,BEDS[i]*16-Vector2(0,34),Recital.COLORS[1],-20)
 		combo += 1
 		if combo == CALLS[progress].size():
 			progress += 1
@@ -238,11 +243,9 @@ func _garden(x: float, shot: bool, change: bool) -> void:
 		return
 
 # 羽毛每次飞得更远。第二次飞过云层，最后一次只留下离岸时的两拍。
-func _tide(x: float, jump: bool) -> void:
-	var center := absf(x-256) < 44
+func _tide(foot: Vector2, jump: bool) -> void:
 	if takeoff < 0:
-		track.volume_db = -6
-		if jump and center:
+		if jump and _near(foot,PIERS[progress]):
 			takeoff = beat
 			_voice(0,72)
 		return
@@ -253,19 +256,22 @@ func _tide(x: float, jump: bool) -> void:
 		cue = n
 		if progress==0 or (progress==1 and n%2==0) or n==1:
 			_voice(3,60 if n%2 else 67)
-	if progress == 2:
-		track.volume_db = -6 - 74*smoothstep(0.5,2.0,elapsed)
-	elif progress == 1:
-		track.volume_db = -6 - 14*smoothstep(1.0,3.0,elapsed)
-	if not jump and (elapsed-wait)*period <= 0.16:
+	# 途中要跳上堤岸。只有在起点连跳、终点接羽或超时才结算。
+	var caught := jump and _near(foot,PIERS[progress+1])
+	var repeated := jump and _near(foot,PIERS[progress])
+	var offset := (elapsed-wait)*period
+	if not caught and not repeated and offset <= 0.16:
 		return
 	takeoff = -1
 	cue = -1
-	track.volume_db = -6
-	if not center or not jump or absf(elapsed-wait)*period > 0.16:
+	if not caught or absf(offset) > 0.16:
 		_miss()
 		return
 	_voice(progress,67+progress*5)
 	progress += 1
 	if progress == 3:
 		_win()
+
+func _near(foot: Vector2, target: Vector2) -> bool:
+	var delta := foot-target*16
+	return absf(delta.x) < 22 and absf(delta.y) < 9

@@ -1,7 +1,7 @@
 {
   "room": "A4_24",
   "theme": "花的采样温室",
-  "purpose": "听完短句，在三株花下依次向上击发。每一株把自己的节奏加入循环，最后让蜂群回到领奏花。",
+  "purpose": "沿螺旋花架还原领蜂唱句。每株花对应一条独立的循环声部。",
   "required_abilities": [
     "shrimp"
   ],
@@ -9,15 +9,34 @@
     "演奏仅奖励唱片印记，不能封死回程或跳过主线。"
   ],
   "expected_route": [
-    "听完短句，在三株花下依次向上击发。每一株把自己的节奏加入循环，最后让蜂群回到领奏花。",
-    "沿来路返回章鱼圣龛。"
+    "从根部起跳，经下叶上右翼，再从内叶登到花冠。从花冠西侧落回花根。",
+    "领蜂示范后，对着相应高度的花向上开炮，三音后再辨认五音。"
   ],
   "forbidden_routes": [
-    "同一株下连发或平射不能拿到花种。"
+    "在最底层隔着花架仰射、同花连发或水平开炮不能代替登台。"
   ],
-  "checks": [],
+  "checks": [
+    {
+      "spawn": "from_A4_15",
+      "ability": "all",
+      "target": "8,13",
+      "expect": "reachable"
+    },
+    {
+      "spawn": "from_A4_15",
+      "ability": "all",
+      "target": "21,9",
+      "expect": "reachable"
+    },
+    {
+      "spawn": "from_A4_15",
+      "ability": "all",
+      "target": "13,5",
+      "expect": "reachable"
+    }
+  ],
   "playtests": [
     "test_act4_traces.gd"
   ],
-  "revision": "1e04985de2de15613789a497bbbffa4c84a1c9abbde9270d2d994baa7a33061a"
+  "revision": "0eebff6ab92c1f0dd02718430924e5f99432d8e05f1d6620a7dc7d571aba38cc"
 }

@@ -1,7 +1,7 @@
 {
   "room": "A4_23",
   "theme": "月下停尸舞",
-  "purpose": "月光依次向西扫过三块墓碑。跟着鱼群走，在红光落下前停到白鞋印上，最后让三条僵尸鱼一起谢幕。",
+  "purpose": "月下剧场。跟着三束追光从右向左逐级下台，按第四拍收脚定格。",
   "required_abilities": [
     "shrimp"
   ],
@@ -9,15 +9,34 @@
     "演奏仅奖励唱片印记，不能封死回程或跳过主线。"
   ],
   "expected_route": [
-    "月光依次向西扫过三块墓碑。跟着鱼群走，在红光落下前停到白鞋印上，最后让三条僵尸鱼一起谢幕。",
-    "沿来路返回落钟楼。"
+    "从落钟楼跃上两阶，沿22、16、8三处灯位向西下行，唤起舞伴。",
+    "可从最左下穿进乐池取橘，东侧跳回舞台。也能原路跳回东门。"
   ],
   "forbidden_routes": [
-    "一路跑到尽头或站着等，均不能带回帽檐。"
+    "提前跑到终点、在乐池同横坐标停步、红灯期间走动均不算定格。"
   ],
-  "checks": [],
+  "checks": [
+    {
+      "spawn": "from_A4_11",
+      "ability": "all",
+      "target": "22,9",
+      "expect": "reachable"
+    },
+    {
+      "spawn": "from_A4_11",
+      "ability": "all",
+      "target": "16,11",
+      "expect": "reachable"
+    },
+    {
+      "spawn": "from_A4_11",
+      "ability": "all",
+      "target": "8,13",
+      "expect": "reachable"
+    }
+  ],
   "playtests": [
     "test_act4_traces.gd"
   ],
-  "revision": "9bde63b265e1608ab3482fc810901cf1bb1c6a4c7fdb36c3c86c106c3fdf5009"
+  "revision": "35b1d04c1d1e84e6681c425606957e24a991606cb22e1f4cc43f14cf37b27c54"
 }
