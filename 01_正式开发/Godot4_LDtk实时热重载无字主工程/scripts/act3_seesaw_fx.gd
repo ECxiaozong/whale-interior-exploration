@@ -50,6 +50,8 @@ func _add_curb(offset: Vector2, fixed: bool) -> void:
 	var curb := StaticBody2D.new()
 	curb.collision_mask = 0
 	curb.top_level = fixed
+	if fixed:
+		curb.set_meta("push_through_dir", -signf(offset.x))
 	add_child(curb)
 	curb.global_position = to_global(offset)
 	preload("res://scripts/room_grid.gd").collision(curb, Vector2(4, SHELF_LIP if fixed else ARM_LIP))

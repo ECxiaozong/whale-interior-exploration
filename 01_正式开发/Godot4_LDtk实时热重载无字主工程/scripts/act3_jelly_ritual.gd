@@ -3,24 +3,6 @@ const RELIEF := preload("res://scripts/act3_jelly_relief.gdshader")
 const CORE_A := "A3_12:perm_lung_core_a"
 const CORE_B := "A3_11:perm_lung_core_b"
 const CHANNEL := "perm_jelly_votive"
-# 伞缘、触手和独眼借用壁画的轮廓，三盏烛的眼在各自点燃时变紫。
-const VOTIVE := [
-	"......bgggb......",
-	"....bwwwjjjsb....",
-	"...bwhhhjjjjjb...",
-	"..bhhjbbgbbjjsb..",
-	".bhjbbhhxhhbbjsb.",
-	"bhbbhhwwxwhhhhbsb",
-	"bssjbbhhxhhbbjssb",
-	"bgggssbbgbbssgggb",
-	".bbsgggggggggsbb.",
-	"..sh..b.h.b..hs..",
-	".bh..h..s..h..hb.",
-	".jg..g..g..g..gj.",
-	"...b.........b...",
-	"..bgggggggggggb..",
-	".bbbbbbbbbbbbbbb.",
-]
 const FIGURE := [
 	"...........hhh....",
 	"..........hjjjh...",
@@ -47,7 +29,7 @@ const INK := {"b": Color("#0a172a"), "j": Color("#9ac0c3"), "w": Color("#f6efd5"
 var plate: ColorRect
 var gaze := Vector2.ZERO
 var candles: Array[Area2D] = []
-var unlocked := false
+var e_held := false
 var fires := 0
 var rise := 0.0
 var t := 0.0
@@ -56,25 +38,28 @@ var eye: Vector2
 # 沿用紫烛的距离判定和频道记录。未布置仪式的水母房仍然直接开战。
 static func mount(boss: Node2D, flags: Dictionary) -> Node2D:
 	var wicks: Array[Area2D] = []
-	var ready_to_light := flags.has(CORE_A) and flags.has(CORE_B)
 	var awakened: bool = flags.has(str(boss.room.level.identifier) + ":" + CHANNEL) or boss.state == boss.State.DEFEATED
 	for candle: Area2D in boss.room.by_kind.get("PurpleCandle", []):
 		if candle.get_meta("fields").get("channel", "") != CHANNEL:
 			continue
 		wicks.append(candle)
-		# 三根骨烛是房间里的实体烛台，始终显示；仪式壁画只提供追视与显形。
+		# 上游风核与潮核保留各自的解锁用途，房内只检查三烛是否齐亮。
 		candle.show()
-		candle.set_meta("ignition_locked", awakened or not ready_to_light)
+		candle.set_meta("ignition_locked", awakened)
+		var stand := Votive.new()
+		stand.name = "JellyVotive"
+		stand.room = boss.room
+		candle.add_child(stand)
 	if wicks.is_empty() or awakened:
 		return null
 	var ritual := new()
 	ritual.candles = wicks
-	ritual.unlocked = ready_to_light
 	ritual.eye = boss.center + Vector2(0, 18)
 	boss.add_child(ritual)
 	return ritual
 
 func _ready() -> void:
+	e_held = Input.is_physical_key_pressed(KEY_E)
 	z_index = -2
 	var pigment := CanvasItemMaterial.new()
 	pigment.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -91,11 +76,19 @@ func step(delta: float, target: Vector2) -> void:
 	t += delta
 	var v := (target - eye) / Vector2(105, 96)
 	gaze = gaze.lerp(v.limit_length(), 1.0 - exp(-delta * 11.0))
+	var down := Input.is_physical_key_pressed(KEY_E)
+	if down and not e_held:
+		for candle in candles:
+			var stand := candle.get_node("JellyVotive") as Votive
+			if stand.can_light():
+				stand.room.light_candle(candle)
+				break
+	e_held = down
 	fires = 0
 	for candle in candles:
 		if candle.get_meta("lit", false):
 			fires += 1
-	if unlocked and fires == candles.size():
+	if fires == candles.size():
 		rise = minf(1.0, rise + delta / 1.7)
 	plate.material.set_shader_parameter("gaze", gaze)
 	plate.material.set_shader_parameter("tick", t)
@@ -126,8 +119,6 @@ func _draw() -> void:
 			_glyph(FIGURE, base, -side, false, Color(.61, .70, .74, 1.))
 			draw_rect(Rect2(base+Vector2(-side*8-10, 20), Vector2(21, 1)), Color("#527383"))
 			draw_rect(Rect2(base+Vector2(-side*8-7, 22), Vector2(15, 1)), Color("#274356"))
-	# 烛台由房间实体自行绘制（含点亮后的火焰与光晕），壁画只画跪拜者与升腾粒子。
-	# 不再在壁画层重复绘制一份骨烛，否则关闭调制时会出现双重烛影。
 	if rise > 0.0:
 		for i in 70:
 			var dir := Vector2.from_angle(i*2.4)
@@ -135,27 +126,86 @@ func _draw() -> void:
 			var a := c+dir*(1.-q)*100
 			draw_rect(Rect2(a.round(), Vector2(2, 2)), Color(.71, .95, 1., sin(PI*q)))
 
-func _draw_candle(p: Vector2, lit: bool) -> void:
-	if not unlocked:
-		draw_rect(Rect2(p-Vector2(8, 5), Vector2(16, 5)), Color("#0c1525"))
-		draw_rect(Rect2(p-Vector2(7, 4), Vector2(14, 3)), Color("#3f536c"))
-		draw_rect(Rect2(p-Vector2(6, 5), Vector2(12, 1)), Color("#9daebb"))
-		draw_rect(Rect2(p-Vector2(3, 5), Vector2(6, 2)), Color("#0d1429"))
-		for sign_x in [-1, 1]:
-			draw_rect(Rect2(p+Vector2(sign_x*6-1, -6), Vector2(2, 4)), Color("#b19765"))
-		return
-	_glyph(VOTIVE, p-Vector2(8, 15), 1, lit, Color.WHITE)
-	draw_rect(Rect2(p-Vector2(3, 25), Vector2(7, 11)), Color("#573469"))
-	draw_rect(Rect2(p-Vector2(2, 25), Vector2(5, 10)), Color("#c89de6"))
-	draw_rect(Rect2(p-Vector2(2, 24), Vector2(1, 13)), Color("#fff0e1"))
-	draw_rect(Rect2(p-Vector2(3, 25), Vector2(7, 2)), Color("#fff0e1"))
-	draw_rect(Rect2(p-Vector2(0, 28), Vector2(1, 3)), Color("#ed9f66"))
-	if lit:
-		for y in 11:
-			var w := roundi(3.6*sin(pow(y/11., .69)*PI))
-			var dx := roundi(2.*sin(9*t-y*.3)*(1.-y/10.))
-			draw_rect(Rect2(p+Vector2(dx-w, y-37), Vector2(2*w+1, 1)), Color("#c655ff"))
-			if w >= 2:
-				draw_rect(Rect2(p+Vector2(dx-w+2, y-37), Vector2(2*w-3, 1)), Color("#fff0ff"))
-	else:
-		draw_rect(Rect2(p+Vector2(-1, -29), Vector2(3, 2)), Color("#d882ff"))
+# 造型和交互都跟随原有烛台实体，战斗显形移除壁画后仍然保留。
+class Votive extends Node2D:
+	const Keycaps := preload("res://scripts/pixel_keycap_fx.gd")
+	const BELL := [
+		".......bbgggbb.......",
+		".....bgghhhhhggb.....",
+		"...bgwhhcccccchhgb...",
+		"..bwhccsshhhscccchb..",
+		".bhccsbbgggggbbscchb.",
+		".bhcsbghhxxxhhgbsccb.",
+		"bhcssbbhhxxxhhbbssccb",
+		"bssccssbbgggbbssccssb",
+		"bggbbhhcsbbbscchbbggb",
+		".bb..bgggbbbgggb..bb.",
+	]
+	const INK := {"b": Color("#101329"), "g": Color("#e8aa57"), "w": Color("#fffad8"),
+		"h": Color("#9bfff0"), "c": Color("#39b6cb"), "s": Color("#365482"), "x": Color("#14142e")}
+	const FIRE := {"g": Color("#ffc96f"), "c": Color("#bd72ff"), "s": Color("#703db1"),
+		"h": Color("#ffe3ff"), "x": Color("#fffaff")}
+	var candle: Area2D
+	var room: Node2D
+	var phase := 0.0
+
+	func _ready() -> void:
+		candle = get_parent()
+		position.y = roundf(candle.get_meta("size").y * 0.5)
+		z_index = 3
+		var pigment := CanvasItemMaterial.new()
+		pigment.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		material = pigment
+		candle.get_node("Art").hide()
+		candle.get_node("Glow").position.y = position.y - 26
+
+	func can_light() -> bool:
+		if candle.get_meta("lit", false) or candle.get_meta("ignition_locked", false):
+			return false
+		var hero: Node2D = room.player
+		return hero.is_physics_processing() and hero.body_rect().get_center().distance_to(candle.global_position) <= hero.tile * room.CANDLE_RADIUS_TILES
+
+	func _process(delta: float) -> void:
+		phase += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var lit: bool = candle.get_meta("lit", false)
+		var accent: Color = FIRE.c if lit else INK.c
+		# 石座、弯曲的腕足与发光的伞缘。
+		draw_rect(Rect2(-8,-3,17,3), INK.b)
+		draw_rect(Rect2(-7,-2,15,1), INK.g)
+		draw_rect(Rect2(-5,-3,11,1), INK.s)
+		for arm in range(-2,3):
+			for i in 6:
+				var dx := roundi(sin(phase * 2.1 + arm * 1.4 + i * 0.9))
+				var x := arm * 4 + dx
+				draw_rect(Rect2(x-1,-10+i,3,1), INK.b)
+				draw_rect(Rect2(x,-10+i,1,1), INK.h if i == 5 else accent)
+		for y in BELL.size():
+			for x in BELL[y].length():
+				var ch: String = BELL[y][x]
+				if ch != ".":
+					draw_rect(Rect2(x-10,y-18,1,1), FIRE.get(ch,INK[ch]) if lit else INK[ch])
+		# 伞冠上方的金色烛托、蜡泪和灯芯。
+		draw_rect(Rect2(-4,-21,9,4), INK.b)
+		draw_rect(Rect2(-4,-20,9,2), INK.g)
+		draw_rect(Rect2(-3,-29,7,10), INK.b)
+		draw_rect(Rect2(-2,-28,5,9), Color("#f4aa92"))
+		draw_rect(Rect2(-2,-28,3,9), INK.w)
+		draw_rect(Rect2(-3,-28,7,2), INK.w)
+		draw_rect(Rect2(2,-27,1,5), INK.w)
+		draw_rect(Rect2(0,-30,1,2), INK.g)
+		if lit:
+			for y in 10:
+				var w := roundi(3.3*sin(pow(y/10.0,0.67)*PI))
+				var dx := roundi(2.0*sin(phase*8.0-y*0.32)*(1.0-y/10.0))
+				draw_rect(Rect2(dx-w,y-39,2*w+1,1), Color("#bd55ff"))
+				if w >= 2:
+					draw_rect(Rect2(dx-w+1,y-39,2*w-1,1), Color("#ffbfff"))
+					draw_rect(Rect2(dx-1,y-39,3,1), Color("#fffaf2"))
+		else:
+			draw_rect(Rect2(-1,-31,3,2), Color("#ee92ff"))
+			if can_light():
+				var sz := Keycaps.keycap_size("E")
+				Keycaps.draw_keycap(self, Vector2(-roundf(sz.x/2), -46 + roundf(sin(phase*5))), "E", 1.0, INK.g)

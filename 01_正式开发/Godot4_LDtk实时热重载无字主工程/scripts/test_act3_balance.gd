@@ -118,32 +118,49 @@ func retry_and_leave() -> void:
 	check(doors[0].progress == 1.0 and doors[1].progress == 1.0 and not drift_error, "双闸同帧同步开启")
 	await leave_balance()
 
-# 平台挡板单向性：内侧向外推须被挡住（防坠崖死档），落到外侧后能推回平台。
-# 用 test-only 碰撞探测，不真正移动箱子；坐标按挡板实际位置计算。
-func probe_curb(box, from_x: float, dx: float, fixed: Array) -> bool:
-	for curb in beam.curbs:
-		box.remove_collision_exception_with(curb)
-	box.global_position.x = from_x
-	await physics_frame
-	await physics_frame
-	var hit = box.move_and_collide(Vector2(dx, 0), true, 0.001)
-	return hit != null and hit.get_collider() in fixed
-
-func check_curb_one_way() -> void:
-	var fixed := []
-	for curb in beam.curbs:
-		if curb.top_level:
-			fixed.append(curb)
-	check(fixed.size() == 2, "两块平台挡板存在")
-	var half := float(west.get_meta("size").x) * 0.5
-	var right_x: float = (fixed[1] as StaticBody2D).global_position.x
-	var left_x: float = (fixed[0] as StaticBody2D).global_position.x
-	# 右挡板：内侧外推被挡、外侧推回放行
-	check(await probe_curb(east, right_x - half - 4, 40, fixed), "右平台挡板挡住内侧外推，防死档")
-	check(not await probe_curb(east, right_x + half + 8, -40, fixed), "右平台挡板放行外侧推回")
-	# 左挡板同理
-	check(await probe_curb(west, left_x + half + 4, -40, fixed), "左平台挡板挡住内侧外推，防死档")
-	check(not await probe_curb(west, left_x - half - 8, 40, fixed), "左平台挡板放行外侧推回")
+# 先从内侧开虾把箱子送到挡板，再贴身外推，最后跳到挡板背后向秤梁平推。
+func check_curb_one_way(side: int) -> void:
+	if not await new_trial():
+		return
+	var box := east if side > 0 else west
+	var curb: StaticBody2D
+	for edge in beam.curbs:
+		if edge.top_level and (edge.position.x - beam.position.x) * side > 0:
+			curb = edge
+	if not check(curb != null, "装箱台外挡板存在"):
+		return
+	if side > 0:
+		await load_west(true)
+		await walk(24.5,1,0)
+		await wait_for(func(): return hero.position.y < 13.25*16, "右箱内侧起跳",24)
+	else:
+		await mount_west()
+		await walk(7.6,1,0,80)
+		await wait_for(func(): return hero.position.y > 12.6*16, "左箱内侧下落",40)
+	fire_input(Vector2.RIGHT * side)
+	await ticks(52)
+	await walk(22.5 if side > 0 else 8.65,0,25)
+	await walk(25.35 if side > 0 else 6.65,1,45)
+	var half_box: float = box.get_meta("size").x * 0.5
+	var contact := (curb.position.x - box.position.x) * side
+	check(absf(contact - half_box - 2.0) < 0.3 and absf(box.position.y - 12.5*16) < 1, "箱子已贴平台挡板")
+	var before := box.position
+	# ANTI_CHEESE: 在装箱台上朝外持续推箱，箱子不能越过挡板掉下平台。
+	await walk(28.0 if side > 0 else 4.0,0,12,40)
+	var gap: float = (box.position.x - hero.position.x) * side - half_box - hero.body_rect().size.x * 0.5
+	check(hero.is_on_floor() and absf(gap) < 0.3 and box.position.distance_to(before) < 0.1, "贴箱外推被挡住")
+	if side > 0:
+		await walk(27.56,1,60)
+	else:
+		await walk(2.3,1,72)
+		await walk(1.54,0,45)
+		jump_input()
+		await ticks(17)
+		await walk(4.15,0,25)
+	check(hero.is_on_floor() and (hero.position.x - curb.position.x) * side > 0 and box.position.distance_to(before) < 0.1, "从外侧接近贴挡板的箱子")
+	await walk(24.0 if side > 0 else 7.6,0,25,85)
+	print("CURB side=",side," before=",before," after=",box.position)
+	check(beam._supports(box, box.get_meta("size")) and (box.position.x - beam.position.x) * side > 0 and beam.rotation * side > 0, "从挡板外侧把箱子推上对应秤臂")
 
 func run() -> void:
 	if await new_trial():
@@ -157,7 +174,6 @@ func run() -> void:
 	physics_frame.disconnect(inspect_motion)
 	print("FAN_SAMPLES up/left=",fan_samples)
 	check(fan_samples[0]>0 and fan_samples[1]>0, "两股风内均有箱子飞行实测")
-	# 平台挡板单向性独立验证（重开一局，不干扰上面的装箱流程）
-	if await new_trial():
-		await check_curb_one_way()
+	await check_curb_one_way(-1)
+	await check_curb_one_way(1)
 	await finish_act3("ACT3_BALANCE")

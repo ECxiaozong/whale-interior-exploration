@@ -186,7 +186,7 @@ func blocks_return() -> bool:
 		return false
 	if rite == null:
 		return true
-	return rite.unlocked and rite.candles.all(func(candle): return candle.get_meta("lit", false))
+	return rite.candles.all(func(candle): return candle.get_meta("lit", false))
 
 func _switch_at_feet() -> int:
 	if hero.is_on_floor():
