@@ -364,7 +364,9 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	mount_shader(_effective_shader_id())
 	if slide:
 		transition_fx.start(direction, player, room)
-	get_node("/root/AudioManager").enter_room(str(room.settings.bgm_track), room.is_aero())
+	var conductors: Array = room.by_kind.get("Act4Pulse", [])
+	var rate: float = conductors[0].rate if not conductors.is_empty() else 1.0
+	get_node("/root/AudioManager").enter_room(str(room.settings.bgm_track), room.is_aero(), rate)
 
 func _effective_shader_id() -> int:
 	if room == null:

@@ -94,7 +94,7 @@ func set_bgm_volume(v: float) -> void:
 	bgm_volume = clampf(v, 0.0, 1.0)
 	_level(MUSIC_BUS, bgm_volume, 0.0)
 
-func enter_room(track: String, daylight: bool) -> void:
+func enter_room(track: String, daylight: bool, rate := 1.0) -> void:
 	# Don't carry a charging attack into the next room or the next attempt.
 	for voice in _voices:
 		if voice.playing and voice.get_meta("encounter", false):
@@ -103,6 +103,8 @@ func enter_room(track: String, daylight: bool) -> void:
 	_room_track = "07_sky_garden" if daylight else track
 	_encounter = null
 	change_music(_room_track)
+	if current_track == ACT_TRACKS.act4_heart:
+		music.pitch_scale = rate
 
 func start_encounter(owner_node: Node, track: String) -> void:
 	_encounter = weakref(owner_node)
@@ -123,7 +125,7 @@ func set_listening(active: bool) -> void:
 func beat_clock() -> float:
 	if not is_instance_valid(music) or not music.playing:
 		return -1.0
-	return maxf(0.0, music.get_playback_position() + AudioServer.get_time_since_last_mix() - _output_latency)
+	return maxf(0.0, music.get_playback_position() + (AudioServer.get_time_since_last_mix() - _output_latency) * music.pitch_scale)
 
 func _stream(id: String) -> AudioStreamWAV:
 	if not streams.has(id):

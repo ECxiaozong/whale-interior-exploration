@@ -46,7 +46,11 @@ func draw_progress(c: CanvasItem, row: Rect2, reading: bool) -> void:
 func draw_page(c: CanvasItem, panel: Rect2) -> void:
 	var area := panel.grow(-10)
 	var step := floorf((area.size.x - 28) / 8)
-	var stride := floorf((area.size.y - 38) / (songs.size() + 2))
+	var row_count := 0
+	for song in songs:
+		row_count += Pulse.SCORES[song.score].size()
+	var stride := floorf((area.size.y - 38) / maxi(1, row_count))
+	var px := 2 if stride >= 14 else 1
 	var top := area.position.y
 	for song in songs:
 		var lines: Array = Pulse.SCORES[song.score]
@@ -59,14 +63,18 @@ func draw_page(c: CanvasItem, panel: Rect2) -> void:
 		for i in lines.size():
 			var y := floorf(top + (i+0.5)*stride) - 2
 			var x := strip.position.x + 26 + floorf(step*0.5)
+			var color := GOLD
+			if song.score == "boss":
+				color = [GOLD, TEAL, Color("#ff899a")][Pulse.FACES[i]]
 			c.draw_rect(Rect2(x, y, step*7, 1), DIM)
 			for beat in 8:
 				var mark := Vector2(x+step*beat, y)
 				if song.done and beat in lines[i]:
 					if song.score == "rest":
-						Keys.draw_glyph(c, mark-Vector2(5,5), "LEFT" if beat == 0 else "RIGHT", 2, TEAL)
+						var side: int = Pulse.SIDES[i][lines[i].find(beat)]
+						Keys.draw_glyph(c, mark-Vector2.ONE*floorf(2.5*px), "LEFT" if side < 0 else "RIGHT", px, TEAL)
 					else:
-						c.draw_rect(Rect2(mark-Vector2(4,4), Vector2(8,8)), GOLD)
+						c.draw_rect(Rect2(mark-Vector2(4,4), Vector2(8,8)), color)
 						c.draw_rect(Rect2(mark-Vector2(2,2), Vector2(4,4)), Color("#fff5c0"))
 				else:
 					c.draw_rect(Rect2(mark-Vector2(2,2), Vector2(4,4)), DIM)

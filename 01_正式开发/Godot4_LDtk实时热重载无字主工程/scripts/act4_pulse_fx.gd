@@ -8,8 +8,18 @@ const PRE_ROLL := 0.25
 const MIX_RATE := 22050
 const THREE_HEARTS := [0, 2, 6]
 const TRIO_SCATTER_SECONDS := 0.32
-const SCORES := {"call":[[4]], "echo":[[0, 4]], "rest":[[0, 4]], "trio":[THREE_HEARTS],
-	"boss":[[0, 4], THREE_HEARTS, [0, 2, 5, 7]]}
+# 谱面按原带的八分音符编号。低音室和每层骨冠先给骨架，再把新声部填进空拍。
+const SCORES := {
+	"call": [[4], [2, 4, 5]],
+	"echo": [[0, 4], [0, 3, 6], [0, 1, 3, 6]],
+	"rest": [[0, 4], [0, 3, 6]],
+	"trio": [THREE_HEARTS, [1, 4, 7], [0, 1, 3, 4, 6]],
+	"boss": [[0, 3, 6], [0, 2, 3, 6, 7], [1, 4, 7], [1, 2, 4, 5, 7],
+		[0, 2, 5], [0, 2, 5, 7], [0, 1, 2, 4, 5, 7]]
+}
+const FACES := [0, 0, 1, 1, 2, 2, 2]
+const SIDES := [[-1, 1], [1, -1, 1]]
+const TEMPO := {"call":96.0, "echo":108.0, "rest":108.0, "trio":108.0, "boss":120.0}
 const CLAW := preload("res://assets/sprites/shrimp_claw_vfx_sheet.png")
 const GOLD := Color("#ffd679")
 const COOL := Color("#7bffe5")
@@ -22,7 +32,12 @@ const CORE := ["0110110","1231321","1233321","1223221","0122210","0012100","0001
 @onready var fields: Dictionary = get_meta("fields")
 @onready var boss: bool = fields.score == "boss"
 @onready var size: Vector2 = get_meta("size")
+@onready var rate: float = TEMPO[fields.score] / 96.0
 var stage := 0
+var line := 0
+var retries := 0
+var hats: PackedByteArray
+var snare: PackedByteArray
 var hits := 0
 var broken := false
 var started := false
@@ -44,6 +59,7 @@ var engaged := false
 var cleared := false
 var voices: Array[AudioStreamPlayer] = []
 var guide: AudioStreamPlayer
+var next_guide: AudioStreamWAV
 var guide_queued := false
 var sounded_at := -1.0
 
@@ -60,11 +76,15 @@ func _ready() -> void:
 		voice.volume_db = -5.0 if i < 3 else -17.0
 		add_child(voice)
 		voices.append(voice)
+		voice.pitch_scale = rate
+	hats = _percussion(false)
+	snare = _percussion(true)
 	guide = AudioStreamPlayer.new()
+	guide.pitch_scale = rate
 	guide.bus = &"Feedback"
 	guide.volume_db = -5.0
 	add_child(guide)
-	guide.stream = _make_guide()
+	next_guide = _make_guide()
 	if fields.score == "trio":
 		# 和开炮同帧也能听见。失败声不占用虾炮组的冷却和体心的低音。
 		trio_miss_voice = AudioStreamPlayer.new()
@@ -108,35 +128,83 @@ static func make_hit(index: int) -> AudioStreamWAV:
 	clip.data = data
 	return clip
 
-# 整句在同一条采样网格上。应答时只剩轻拍，不替玩家奏旋律，也不泄露三心的末音。
+# 闭镲用短促高通噪声，军鼓用三次相隔几毫秒的拍手和一层鼓皮。
+static func _percussion(clap: bool) -> PackedByteArray:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 412 if clap else 414
+	var samples := PackedByteArray()
+	samples.resize(2 * roundi(MIX_RATE * (0.13 if clap else 0.047)))
+	var previous := 0.0
+	for j in range(0, samples.size(), 2):
+		var t := j / (2.0 * MIX_RATE)
+		var noise := rng.randf_range(-1.0, 1.0)
+		var value := (noise - previous) * exp(-97.0 * t)
+		if clap:
+			var tail := t - minf(2.0, floorf(t / 0.009)) * 0.009
+			value = (noise + previous * 0.45) * exp(-tail * 45.0) + 0.45 * sin(TAU * 186.0 * t) * exp(-32.0 * t)
+		samples.encode_s16(j, roundi(value * 15500.0))
+		previous = noise
+	return samples
+
+func _mix(data: PackedByteArray, slot: float, samples: PackedByteArray, gain: float) -> void:
+	var start := 2 * roundi((PRE_ROLL + slot * STEP) * MIX_RATE)
+	for j in range(0, mini(samples.size(), data.size() - start), 2):
+		var mixed := data.decode_s16(start + j) + roundi(samples.decode_s16(j) * gain)
+		data.encode_s16(start + j, clampi(mixed, -32768, 32767))
+
+# 同一位置的旧音保留音色。新声部从空拍进入，下一轮必须把两层合起来打。
+func _voice(index: int) -> int:
+	if fields.score == "rest":
+		return 0 if SIDES[line][index] < 0 else 1
+	if fields.score == "trio":
+		return 2 if index == phrase().size() - 1 else index % 2
+	if boss:
+		var slot: int = phrase()[index]
+		var first := FACES.find(stage)
+		if slot in SCORES.boss[first]:
+			return 0 if slot == SCORES.boss[first][0] else 2
+		return 1 if slot in SCORES.boss[first + 1] else 0
+	if fields.score == "echo" and line == 2:
+		return [0, 1, 1, 2][index]
+	return mini(index, 2)
+
+func _silent(slot: int) -> bool:
+	return fields.score == "trio" and slot == phrase().back()
+
+# 伴奏、旋律和留给玩家的空拍共用采样网格。轻镲略向后摆，判定和主音保持正拍。
 func _make_guide() -> AudioStreamWAV:
 	var clip := AudioStreamWAV.new()
 	clip.mix_rate = MIX_RATE
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	var data := PackedByteArray()
 	data.resize(2 * roundi((PRE_ROLL + 2 * BAR) * MIX_RATE))
+	var layered := boss or line > 0
 	for slot in 16:
 		var note := phrase().find(slot)
-		if fields.score == "trio" and slot == phrase().back():
-			note = -1
-		if note < 0 and slot % 2 != 0:
-			continue
-		var voice := mini(note, 2) if note >= 0 else 3
-		var source: AudioStreamWAV = voices[voice].stream
-		var samples := source.data
-		var start := roundi((PRE_ROLL + slot * STEP) * MIX_RATE)
-		var gain := 1.0 if note >= 0 else (0.43 if slot % 8 == 0 else 0.26)
-		for j in range(0, samples.size(), 2):
-			data.encode_s16(2 * start + j, roundi(samples.decode_s16(j) * gain))
+		if note >= 0 and not _silent(slot):
+			var source: AudioStreamWAV = voices[_voice(note)].stream
+			# 骨冠加花时，旧声部退后约 5 dB。最后的合奏仍需打出全部重音。
+			var previous: bool = boss and line > 0 and FACES[line-1] == stage and slot in SCORES.boss[line-1]
+			_mix(data, slot, source.data, 0.54 if previous else 0.96)
+		elif slot % 2 == 0:
+			_mix(data, slot, voices[3].stream.data, 0.43 if slot % 8 == 0 else 0.23)
+		if layered:
+			_mix(data, slot, hats, 0.19 if slot % 2 else 0.08)
+			if slot % 4 == 2:
+				_mix(data, slot, snare, 0.24)
+			if (boss or line == 2) and slot % 4 in [0, 3] and slot != 15:
+				_mix(data, slot + 0.54, hats, 0.12 if slot % 4 else 0.07)
 	clip.data = data
 	return clip
 
 func _on_note(at: float) -> bool:
+	if hits >= phrase().size():
+		return false
 	if fields.score == "rest":
-		var side := -1 if hits == 0 else 1
+		var side: int = SIDES[line][hits]
 		if (room.player.global_position.x - global_position.x) * side < 8:
 			return false
-	return hits < phrase().size() and absf(at - BAR - int(phrase()[hits]) * STEP) <= window()
+	return absf(at - BAR - int(phrase()[hits]) * STEP) <= window()
 
 func capture_press(ready_now: bool) -> float:
 	var now: float = music.beat_clock() if DisplayServer.get_name() != "headless" else -1.0
@@ -144,28 +212,37 @@ func capture_press(ready_now: bool) -> float:
 	# 可立即发射时直接送出音头。命中、位移与开门仍由实际射击结算。
 	sounded_at = -1.0
 	if ready_now and started and not broken and _on_note(at) and (_in_position() if boss else _near_stage()):
-		voices[mini(hits, 2)].play()
+		voices[_voice(hits)].play()
 		sounded_at = at
 	return at
+
+func _play_guide(offset: float) -> void:
+	# 提交新句时保留上一句剩余的底拍，直到下一句真正排入混音器。
+	if guide.stream != next_guide:
+		guide.stream = next_guide
+	guide.play(offset)
 
 func _queue_guide() -> void:
 	if guide_queued or not engaged:
 		return
 	# 在下一个混音块对齐伴奏读头。此处不能使用扬声器端已扣延迟的判定时钟。
-	var period := BAR if boss and not started else 2 * BAR
+	var period := BAR if not started else 2 * BAR
 	var remaining := period - fposmod(time, period)
 	if remaining > PRE_ROLL * 0.75:
 		return
 	var cursor: float = music.music.get_playback_position()
 	var lead := wrapf(bar_offset - cursor, -period * 0.5, period * 0.5)
-	guide.play(PRE_ROLL - lead)
+	_play_guide(PRE_ROLL - lead)
 	guide_queued = true
 
 func phrase() -> Array:
-	return SCORES[fields.score][stage]
+	return SCORES[fields.score][line]
 
 func window() -> float:
-	return 0.19 if fields.score == "call" else (0.125 if boss else 0.145)
+	# 以原曲时间判拍。密集八分音符相邻两窗之间仍有空隙。
+	if fields.score == "call" and line == 0:
+		return 0.19
+	return 0.125 if boss else 0.145
 
 # 场地取自乐师矩形，三个发亮的应答面与判定使用同一条线段。
 func _perch() -> Rect2:
@@ -232,10 +309,10 @@ func _physics_process(dt: float) -> void:
 	var now: float = music.beat_clock() if DisplayServer.get_name() != "headless" else -1.0
 	var live := now >= 0.0
 	if not live:
-		now = fposmod(room.elapsed, LOOP)
+		now = fposmod(room.elapsed * rate, LOOP)
 	time = fposmod(now - bar_offset, BAR * 2)
 	# 到位后就近接入下一个完整小节。已开唱的句子始终保留完整答句。
-	if boss and not started and engaged and last_slot == 7 and time >= BAR and time < BAR + STEP:
+	if not started and engaged and last_slot == 7 and time >= BAR and time < BAR + STEP:
 		bar_offset = BAR - bar_offset
 		time -= BAR
 	if live:
@@ -254,7 +331,7 @@ func _physics_process(dt: float) -> void:
 			broken = false
 			started = engaged
 			if live and started and not guide_queued:
-				guide.play(PRE_ROLL + time)
+				_play_guide(PRE_ROLL + time)
 			guide_queued = false
 			# 只让体心红影跨句，上一句的时机提示到此为止。
 			_clear_trio_feedback()
@@ -262,15 +339,14 @@ func _physics_process(dt: float) -> void:
 		if started:
 			if slot < 8 and slot in phrase():
 				# 体心只在玩家补上第三击时真正发声。
-				if fields.score != "trio" or slot != phrase().back():
+				if not _silent(slot):
 					_strike(phrase().find(slot), not live)
 			elif not live and slot % 2 == 0:
 				voices[3].play()
 	queue_redraw()
 
 func _strike(index: int, play_sound := true) -> void:
-	# 最后一个切分落在低音，和三心的收束音相同。
-	accent = 2 if index == 3 else index
+	accent = _voice(index)
 	flash = 0.17
 	if play_sound:
 		voices[accent].play()
@@ -299,16 +375,19 @@ func reply() -> void:
 	if hits < phrase().size():
 		return
 	room.pixel_burst(room, position, COOL, -45.0)
-	if stage + 1 < SCORES[fields.score].size():
-		stage += 1
-		guide.stop()
-		guide_queued = false
-		guide.stream = _make_guide()
+	if line + 1 < SCORES[fields.score].size():
+		line += 1
+		retries = 0
+		hits = 0
 		started = false
-		engaged = false
-		music.effect("jelly_fracture")
-		# 移动时先亮地面，再扫过一次。抵达新位置后从完整示范开始。
-		_start_wave(true)
+		guide_queued = false
+		if boss and FACES[line] != stage:
+			stage = FACES[line]
+			guide.stop()
+			engaged = false
+			music.effect("jelly_fracture")
+			_start_wave(true)
+		next_guide = _make_guide()
 		return
 	cleared = true
 	wave = -1
@@ -323,10 +402,11 @@ func _trio_late() -> void:
 func _miss(from_shot := false, at := 0.0) -> void:
 	broken = true
 	failures += 1
+	retries += 1
 	flash = 0.20
 	accent = -1
 	if fields.score == "trio":
-		if hits == 2:
+		if hits == phrase().size() - 1:
 			missing_heart = 1.05
 			var until_heart: float = BAR + phrase().back() * STEP - at
 			if not from_shot:
@@ -334,7 +414,7 @@ func _miss(from_shot := false, at := 0.0) -> void:
 			elif until_heart > 0.0:
 				trio_feedback = "early"
 				trio_early_beat = maxf(0.0, at - BAR) / STEP
-				trio_feedback_left = until_heart + 0.18
+				trio_feedback_left = until_heart / rate + 0.18
 			else:
 				_trio_late()
 		trio_miss_voice.pitch_scale = 1.16 if trio_feedback == "early" else 1.0
@@ -431,7 +511,7 @@ func _draw_perch() -> void:
 func _draw_trio(cy: float, beat: float, tint: Color) -> void:
 	# 先后出发、同时抵达。两束光的末端落在体心下缘。
 	for i in 2:
-		var start: float = phrase()[i]
+		var start: float = phrase()[phrase().size() - 3 + i]
 		var u := clampf((beat-start) / (phrase().back()-start), 0.0, 1.0)
 		for k in 11:
 			var point := Vector2((2*i-1) * (22-2*k),cy+8+mini(k,4))
@@ -450,7 +530,7 @@ func _draw_trio_timing(cy: float) -> void:
 	if trio_feedback == "early":
 		# 把按下瞬间的光头沿原轨迹下沿钉住，原光流继续向中间汇合。
 		for i in 2:
-			var start: float = phrase()[i]
+			var start: float = phrase()[phrase().size() - 3 + i]
 			var progress := clampf((trio_early_beat - start) / (phrase().back() - start), 0.0, 1.0)
 			var k := roundi(progress * 10.0)
 			var p := Vector2((2*i-1)*(22-2*k), cy+11+mini(k,4))
@@ -472,7 +552,11 @@ func _draw_trio_timing(cy: float) -> void:
 func _draw_rest(beat: float, tint: Color) -> void:
 	# 两片瓣下方轮流亮起，过中线的光点给出留白的时长和方向。
 	var y := size.y * 0.5 + 45
-	var progress := clampf(beat / 4.0, 0.0, 1.0)
+	var leg := 1 if line == 1 and beat >= phrase()[1] else 0
+	var start: float = phrase()[leg]
+	var progress := clampf((beat - start) / (phrase()[leg + 1] - start), 0.0, 1.0)
+	if SIDES[line][leg] > 0:
+		progress = 1.0 - progress
 	for side in [-1, 1]:
 		var active: bool = (side == -1) == (progress < 0.5)
 		var color := tint if active else INK
@@ -501,6 +585,19 @@ func _draw() -> void:
 		else:
 			_heart(Vector2(0,cy), 1, COOL)
 		return
+	# 每句一枚菱形，换吸附面时留一格。仅亮出已完成的句子和当前句。
+	var total: int = SCORES[fields.score].size()
+	var x := -4 * (total - 1) - (2 if boss else 0)
+	for n in total:
+		if boss and n > 0 and FACES[n] != FACES[n-1]:
+			x += 2
+		var p := Vector2(x, cy + (36 if boss else -15))
+		var col := COOL if n < line else (GOLD if n == line else INK)
+		draw_rect(Rect2(p - Vector2(2, 1), Vector2(5, 3)), col)
+		draw_rect(Rect2(p - Vector2(1, 2), Vector2(3, 5)), col)
+		if n == line:
+			draw_rect(Rect2(p, Vector2.ONE), Color.WHITE)
+		x += 8
 	var responding := started and time >= BAR - window()
 	var tint := COOL if responding else GOLD
 	if broken:
@@ -518,7 +615,7 @@ func _draw() -> void:
 		_draw_trio(cy,beat,tint)
 	if responding and not broken:
 		draw_texture_rect_region(CLAW,Rect2(-12,cy+27,24,24),Rect2(48,0,48,48))
-	var count := mini(3,phrase().size())
+	var count := 2 if fields.score == "rest" else mini(3,phrase().size())
 	for i in count:
 		var index: int = [0,2,1][i] if count == 3 else i
 		var dx: float = (float(index) - (count-1)*0.5) * (36 if boss else (80 if fields.score == "rest" else 22))
@@ -535,8 +632,11 @@ func _draw() -> void:
 		_draw_trio_timing(cy)
 	# 八个骨珠从左到右。金色示范，青色留给玩家补音。错拍只重唱这一句。
 	for i in 8:
-		var mark: bool = i in phrase() and not (fields.score == "trio" and i == phrase().back())
-		var done: bool = mark and responding and phrase().find(i) < hits
+		var note := phrase().find(i)
+		var done := responding and note >= 0 and note < hits
+		# 示范逐格点亮。进阶句答奏时要自己记拍，连续失误两次后保留提示。
+		var show_score: bool = fields.score == "call" or retries >= 2 or (not responding and started and beat >= i)
+		var mark: bool = done or (note >= 0 and not _silent(i) and show_score)
 		var height := 6 if mark else (3 if i%2 == 0 else 1)
 		if i % 2 == 0:
 			var downbeat := Color.WHITE if absf(beat - i) < 0.32 else tint.darkened(0.42)
