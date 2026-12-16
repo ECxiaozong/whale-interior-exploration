@@ -10,7 +10,7 @@
   "renderorder": "right-down",
   "infinite": false,
   "compressionlevel": -1,
-  "nextobjectid": 13,
+  "nextobjectid": 16,
   "nextlayerid": 13,
   "layers": [
     {
@@ -2633,6 +2633,60 @@
           "visible": true,
           "x": 144.0,
           "y": 224.0
+        },
+        {
+          "name": "心瓣歌者",
+          "height": 20,
+          "width": 16,
+          "properties": [
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "heart_choir"
+            }
+          ],
+          "rotation": 0,
+          "type": "DecorProp",
+          "visible": true,
+          "id": 13,
+          "x": 184.0,
+          "y": 172.0
+        },
+        {
+          "name": "心瓣歌者",
+          "height": 20,
+          "width": 16,
+          "properties": [
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "heart_choir"
+            }
+          ],
+          "rotation": 0,
+          "type": "DecorProp",
+          "visible": true,
+          "id": 14,
+          "x": 240,
+          "y": 168.0
+        },
+        {
+          "name": "心瓣歌者",
+          "height": 20,
+          "width": 16,
+          "properties": [
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "heart_choir"
+            }
+          ],
+          "rotation": 0,
+          "type": "DecorProp",
+          "visible": true,
+          "id": 15,
+          "x": 296.0,
+          "y": 172.0
         }
       ]
     }

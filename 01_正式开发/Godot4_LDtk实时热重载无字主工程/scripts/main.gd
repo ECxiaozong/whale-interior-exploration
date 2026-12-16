@@ -652,7 +652,11 @@ func mount_shader(id: int) -> void:
 
 func _process(dt: float) -> void:
 	if picture.material is ShaderMaterial and picture.material.shader == SHADERS[3]:
-		picture.material.set_shader_parameter("clock_seconds", get_node("/root/AudioManager").beat_clock())
+		var clock: float = get_node("/root/AudioManager").beat_clock()
+		# 司祭静拍时屏边也停止搏动，音轨游标继续判拍。
+		if room.by_kind.has("Act4Pulse") and room.by_kind.Act4Pulse[0].count_in_silence():
+			clock = 0.0
+		picture.material.set_shader_parameter("clock_seconds", clock)
 	if _zoom_punch_hold > 0.0:
 		_zoom_punch_hold = maxf(0.0, _zoom_punch_hold - dt)
 	elif _zoom_punch_left > 0.0:

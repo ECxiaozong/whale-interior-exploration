@@ -272,6 +272,8 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			for ent in layer.entityInstances:
 				make_entity(ent,offset)
 
+	if int(settings.act) == 4:
+		_mount_heart_music()
 	for control in by_kind.get("ToggleSwitch", []):
 		if control is LungControl:
 			control.bind_controls(self)
@@ -449,6 +451,33 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	update_act2_phases()
 	if data.has("identifier"):
 		PreviewOverlayFX.attach(self, str(data.identifier))
+
+func _mount_heart_music() -> void:
+	const Duet := preload("res://scripts/act4_bean_duet.gd")
+	for gate in by_kind.get("Gate", []):
+		if gate.get_meta("fields").get("channel") == Duet.CHANNEL:
+			var duet := Duet.new()
+			duet.name = "BeanDuet"
+			add_child(duet)
+			break
+	var discs: Array[Rect2] = []
+	var seats: Array[Vector2] = []
+	for prop in by_kind.get("DecorProp", []):
+		match prop.get_meta("fields").sprite:
+			"heart_choir": seats.append(prop.position)
+			"tide_record":
+				var size: Vector2 = prop.get_meta("size")
+				discs.append(Rect2(prop.position - size*0.5, size))
+	if discs.size() == 3:
+		var album := preload("res://scripts/act4_tide_record.gd").new()
+		album.name = "TideRecord"
+		album.discs = discs
+		add_child(album)
+	if not seats.is_empty():
+		var choir := preload("res://scripts/act4_choir.gd").new()
+		choir.name = "HeartChoir"
+		choir.seats = seats
+		add_child(choir)
 
 static func spike_hitbox(size: Vector2, direction: String) -> Dictionary:
 	var facing := direction.to_lower()

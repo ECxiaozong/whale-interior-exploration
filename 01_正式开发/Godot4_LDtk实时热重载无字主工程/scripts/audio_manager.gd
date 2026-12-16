@@ -43,6 +43,7 @@ var _alternate := false
 var _output_latency := 0.0
 var _room_track := ""
 var _listening := false
+var _backing_gain := 0.56
 var _encounter: WeakRef
 
 func _ready() -> void:
@@ -117,8 +118,9 @@ func end_encounter(owner_node: Node) -> void:
 			change_music(_room_track)
 
 # 听答时只压低当前心室伴奏。音量滑杆、背景音乐游标和跨房淡入淡出保持独立。
-func set_listening(active: bool) -> void:
-	if active != _listening:
+func set_listening(active: bool, backing_gain := 0.56) -> void:
+	if active != _listening or backing_gain != _backing_gain:
+		_backing_gain = backing_gain
 		_listening = active
 		set_process(true)
 
@@ -213,9 +215,10 @@ func _process(dt: float) -> void:
 		var gain := db_to_linear(float(clips[id].recommended_gain_db))
 		var target := gain if id == current_track else 0.0
 		if _listening and id == ACT_TRACKS.act4_heart:
-			target *= 0.56
+			target *= _backing_gain
 		var next := move_toward(db_to_linear(voice.volume_db), target, gain * dt / FADE_SECONDS)
-		if next <= db_to_linear(SILENCE_DB) and target == 0.0:
+		# 静拍仍靠当前曲目的读头判定。只回收已经换走的曲目。
+		if next <= db_to_linear(SILENCE_DB) and id != current_track:
 			_music_players.erase(id)
 			streams.erase(id)
 			voice.stop()

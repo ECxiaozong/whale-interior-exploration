@@ -110,6 +110,13 @@ func book_progress() -> void:
 	await process_frame
 	check(not paused and not menu.visible, "退出谱页恢复游戏")
 
+func wait_duet(duet) -> bool:
+	for frame in 420:
+		if duet.state == duet.State.ANSWER:
+			return true
+		await physics_frame
+	return check(false, "双豆示范没有结束")
+
 func hidden_duet() -> void:
 	game.enter("A4_21","from_A4_20")
 	await ticks(30)
@@ -125,6 +132,52 @@ func hidden_duet() -> void:
 	await walk(24.5)
 	await walk(27)
 	check(hero.position.y < 7.1 * 16 and hero.position.x > 26 * 16, "窄井脱手反冲进入双豆暗龛")
+	var duet = game.room.get_node("BeanDuet")
+	# ANTI_CHEESE: 贴门走和同侧连跳都不能开门。
+	await walk(32,0,4,35)
+	if not check(game.current == "A4_21" and hero.position.x < 29*16, "听音前暗门封闭"):
+		return
+	await walk(26.4,0,4)
+	if not await wait_duet(duet):
+		return
+	for i in 4:
+		jump_input()
+		await ticks(50)
+	if not check(game.room.by_kind.Gate[0].visible and duet.state == duet.State.RETRY, "错序重听"):
+		return
+	if not await wait_duet(duet):
+		return
+	for x in [26.4,24.4,24.4,26.4]:
+		await walk(x,0,4)
+		jump_input()
+		await ticks(50)
+	if not check(not game.room.by_kind.Gate[0].visible, "只回跳倒吸声的四个位置"):
+		return
+	await walk(32)
+	if not check(game.current == "A4_22", "穿过上龛进入唱片室"):
+		return
+	await walk(25)
+	jump_input()
+	await ticks(50)
+	check(game.room.get_node("TideRecord").section == 2, "羽毛旁起跳点播尾段")
+	for x in [22.5,9.5]:
+		await walk(x)
+		await drop_valve()
+		await walk(21.2 if x > 16 else 10.8,0,18)
+		check(hero.position.y > 14*16, "薄膜外缘能下到听音池")
+		jump_input()
+		await ticks(14)
+		fire_input(Vector2.DOWN)
+		await ticks(56)
+		check(absf(hero.position.y-10*16) < 1, "水下起跳接反冲落上骨台")
+		jump_input()
+		await ticks(65)
+		check(absf(hero.position.y-7*16) < 1, "从左右两池均可跳回唱片层")
+	var record = game.room.get_node("TideRecord")
+	check(record.stylus.playing and is_equal_approx(record.record.get_length(),30.0), "三段间奏完整播放")
+	await walk(0,0,35,360)
+	if not check(game.current == "A4_21" and not game.room.by_kind.Gate[0].visible, "回程保留开门记录"):
+		return
 	await walk(21.6)
 	await ticks(45)
 	check(hero.position.y > 13 * 16, "原路落回余音井下层")

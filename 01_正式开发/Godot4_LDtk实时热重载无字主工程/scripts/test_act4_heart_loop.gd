@@ -20,6 +20,7 @@ func west_arm() -> void:
 	hero.shrimp_unlocked = true
 	hero.puffer_unlocked = true
 	await ticks(8)
+	check(game.room.get_node("HeartChoir").parts.size() == 1, "初音门廊独唱")
 	# ANTI_CHEESE: 初访从入口直跳加空中反冲，不应越上十格高橘龛。
 	await walk(5.5)
 	jump_input()
@@ -578,6 +579,7 @@ func unlock_crown() -> void:
 		return
 	await walk(32)
 	check(game.current == "A4_06" and game.entry == "from_A4_02_high", "高门落在唱席上层")
+	check(game.room.get_node("HeartChoir").parts.size() == 2, "双层唱席左右应答")
 	await walk(13)
 	await walk(17.5, 1)
 	await walk(21.5)
@@ -726,6 +728,20 @@ func fight() -> void:
 	if not check(pulse.line == 6 and not pulse.cleared, "穹顶两句后还有六击合奏"):
 		return
 	await repeat_line([0,1,2,4,5,7],Vector2.ZERO)
+	if not check(pulse.line == 7 and not pulse.cleared, "六击后还需静数四拍"):
+		return
+	if not await listen_for_call(6):
+		return
+	await ticks(beat_frames(4))
+	check(pulse.count_in_silence() and pulse.guide.pitch_scale == 1.25, "静拍收起画面提示，速度保持不变")
+	var guide: PackedByteArray = pulse.next_guide.data
+	var tail := guide.slice(2*roundi((pulse.PRE_ROLL + pulse.BAR)*pulse.MIX_RATE))
+	check(tail.count(0) == tail.size(), "末句回奏没有镲、拍手或人声提示")
+	await ticks(beat_frames(4))
+	button(&"wr_shoot", true)
+	button(&"wr_shoot", false)
+	await ticks(5)
+	check(pulse.farewell >= 0.0, "最后一击唤回唱诗班")
 	await ticks(40)
 	check(pulse.cleared and not game.room.by_kind.Gate[0].visible, "吸顶切分破冠")
 	Input.action_release(&"wr_cling")
@@ -804,6 +820,7 @@ func face_maestro() -> void:
 	await walk(0,0,45,400)
 	if not check(game.current == "A4_19", "从岔口进入静息廊"):
 		return
+	check(game.room.get_node("HeartChoir").parts.size() == 3, "静息廊祭坛三声合唱")
 	await walk(15)
 	await interact()
 	await ticks(80)

@@ -1,6 +1,7 @@
 extends Node2D
 ## 《双生脉搏》每小节四拍。前一小节示范，后一小节用虾炮回句。
 ## 表中的数字按八分音符计。只在完整的句子中判定，不处罚进房截到的半句。
+const Choir := preload("res://scripts/act4_choir.gd")
 const STEP := 60.0 / 96.0 / 2.0
 const BAR := 8 * STEP
 const LOOP := 32 * BAR
@@ -15,9 +16,9 @@ const SCORES := {
 	"rest": [[0, 4], [0, 3, 6]],
 	"trio": [THREE_HEARTS, [1, 4, 7], [0, 1, 3, 4, 6]],
 	"boss": [[0, 3, 6], [0, 2, 3, 6, 7], [1, 4, 7], [1, 2, 4, 5, 7],
-		[0, 2, 5], [0, 2, 5, 7], [0, 1, 2, 4, 5, 7]]
+		[0, 2, 5], [0, 2, 5, 7], [0, 1, 2, 4, 5, 7], [6]]
 }
-const FACES := [0, 0, 1, 1, 2, 2, 2]
+const FACES := [0, 0, 1, 1, 2, 2, 2, 2]
 const SIDES := [[-1, 1], [1, -1, 1]]
 const TEMPO := {"call":96.0, "echo":108.0, "rest":108.0, "trio":108.0, "boss":120.0}
 const CLAW := preload("res://assets/sprites/shrimp_claw_vfx_sheet.png")
@@ -62,6 +63,7 @@ var guide: AudioStreamPlayer
 var next_guide: AudioStreamWAV
 var guide_queued := false
 var sounded_at := -1.0
+var farewell := -1.0
 
 func _ready() -> void:
 	z_index = 4
@@ -158,6 +160,8 @@ func _voice(index: int) -> int:
 		return 0 if SIDES[line][index] < 0 else 1
 	if fields.score == "trio":
 		return 2 if index == phrase().size() - 1 else index % 2
+	if _coda():
+		return 2
 	if boss:
 		var slot: int = phrase()[index]
 		var first := FACES.find(stage)
@@ -170,6 +174,23 @@ func _voice(index: int) -> int:
 
 func _silent(slot: int) -> bool:
 	return fields.score == "trio" and slot == phrase().back()
+
+func _coda() -> bool:
+	return boss and line == FACES.size() - 1
+
+func count_in_silence() -> bool:
+	return _coda() and not cleared and started and time >= BAR - window() and retries < 2 and not broken
+
+# 贴墙抽掉旋律，只剩鼓组。穹顶回句从四分脉冲减到两拍，再撤掉全部底拍。
+func _backbeat(slot: int) -> bool:
+	if not boss or stage < 2:
+		return slot % 2 == 0
+	if slot < 8:
+		return slot % 2 == 0
+	match line - FACES.find(2):
+		0: return slot % 2 == 0
+		1: return slot % 4 == 0
+	return false
 
 # 伴奏、旋律和留给玩家的空拍共用采样网格。轻镲略向后摆，判定和主音保持正拍。
 func _make_guide() -> AudioStreamWAV:
@@ -186,9 +207,13 @@ func _make_guide() -> AudioStreamWAV:
 			# 骨冠加花时，旧声部退后约 5 dB。最后的合奏仍需打出全部重音。
 			var previous: bool = boss and line > 0 and FACES[line-1] == stage and slot in SCORES.boss[line-1]
 			_mix(data, slot, source.data, 0.54 if previous else 0.96)
-		elif slot % 2 == 0:
+			# 保留原打击音头。体心空拍和终句独鼓不叠人声。
+			if not _coda():
+				var pitch: int = [63, 67, 55][_voice(note)]
+				_mix(data, slot, Choir.vowel(pitch, true).data, 0.18 if previous else 0.34)
+		elif _backbeat(slot):
 			_mix(data, slot, voices[3].stream.data, 0.43 if slot % 8 == 0 else 0.23)
-		if layered:
+		if layered and (stage < 2 or (slot < 8 and not _coda())):
 			_mix(data, slot, hats, 0.19 if slot % 2 else 0.08)
 			if slot % 4 == 2:
 				_mix(data, slot, snare, 0.24)
@@ -278,6 +303,10 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(room.player) or room.exiting:
 		return
 	if room.channels.has(fields.channel):
+		if farewell >= 0.0 and farewell < 2.3:
+			farewell += dt
+			queue_redraw()
+			return
 		music.set_listening(false)
 		guide.stop()
 		cleared = true
@@ -298,7 +327,7 @@ func _physics_process(dt: float) -> void:
 				missing_heart = 0.0
 				if trio_miss_voice.playing:
 					trio_miss_voice.stop()
-	music.set_listening(engaged or (boss and started))
+	music.set_listening(engaged or (boss and started), 0.0 if boss and stage > 0 else 0.56)
 	if not engaged and not started:
 		if guide.playing:
 			guide.stop()
@@ -341,7 +370,7 @@ func _physics_process(dt: float) -> void:
 				# 体心只在玩家补上第三击时真正发声。
 				if not _silent(slot):
 					_strike(phrase().find(slot), not live)
-			elif not live and slot % 2 == 0:
+			elif not live and _backbeat(slot):
 				voices[3].play()
 	queue_redraw()
 
@@ -393,7 +422,21 @@ func reply() -> void:
 	wave = -1
 	room._signal_gates(position, fields.channel, COOL)
 	room._unlock_channel(fields.channel)
-	music.effect("boss_release" if boss else "altar_save_chime")
+	if boss:
+		# 破冠后不锁操作。隔一拍，两侧依次回声，最后从中央传回三心祭室缺失的低声。
+		farewell = 0.0
+		var response := AudioStreamWAV.new()
+		response.mix_rate = MIX_RATE
+		response.format = AudioStreamWAV.FORMAT_16_BITS
+		var data := PackedByteArray()
+		data.resize(2 * roundi(BAR*MIX_RATE))
+		for i in 3:
+			_mix(data, 2 + i - PRE_ROLL/STEP, Choir.vowel([63,67,55][i]).data, 0.42)
+		response.data = data
+		guide.stream = response
+		guide.play()
+	else:
+		music.effect("altar_save_chime")
 
 func _trio_late() -> void:
 	trio_feedback = "late"
@@ -457,7 +500,7 @@ func _heart(p: Vector2, scale_px: int, tint: Color) -> void:
 
 func _crown(cy: float, blink: bool) -> void:
 	# 从中心向外逐片画心瓣，短暂收缩时露出内侧的金色纹路。
-	var breath := time * TAU / BAR
+	var breath := 0.0 if count_in_silence() else time * TAU / BAR
 	for side in [-1,1]:
 		for i in 36:
 			var x: int = side * (i * 2 + 1)
@@ -483,7 +526,7 @@ func _draw_perch() -> void:
 	var strip := _perch()
 	var tangent := strip.size.normalized()
 	var inward := [Vector2.UP,Vector2.RIGHT,Vector2.DOWN][stage] as Vector2
-	var phase := fposmod(time / STEP, 1.0)
+	var phase := 0.0 if count_in_silence() else fposmod(time / STEP, 1.0)
 	var lit := COOL if engaged else GOLD
 	for i in range(0, int(strip.size.length()), 8):
 		var p := strip.position + tangent * i + inward * 2
@@ -578,6 +621,13 @@ func _draw() -> void:
 		return
 	var cy := -size.y * 0.5 + (62 if boss else 21)
 	if cleared:
+		if boss and farewell >= 0.0 and farewell < 2.3:
+			for i in 3:
+				var dt := farewell - (2+i)*STEP/rate
+				var pos := Vector2([-36,36,0][i],cy)
+				var active := dt >= 0 and dt < 1.04/rate
+				Choir.singer(self,pos,COOL if dt >= 0 else INK,active,float(active))
+			return
 		if fields.score == "trio":
 			for side in [-1,1]:
 				_heart(Vector2(22*side,cy), 1, COOL)
@@ -620,16 +670,21 @@ func _draw() -> void:
 		var index: int = [0,2,1][i] if count == 3 else i
 		var dx: float = (float(index) - (count-1)*0.5) * (36 if boss else (80 if fields.score == "rest" else 22))
 		var dy := 5 if i == 2 else 0
-		var large := (blink and i == accent)
+		var large := blink and (i == accent or _coda())
 		var color := Color.WHITE if large else tint
 		if fields.score == "trio" and i == 2:
 			large = large or absf(beat - phrase().back()) < 0.30
 			color = tint if large else Color("#60203f")
 			if missing_heart > 0:
 				color = HOT
-		_heart(Vector2(dx,cy+dy), (3 if boss else 2) + int(large), color)
+			_heart(Vector2(dx,cy+dy), 2 + int(large), color)
+		else:
+			var singing := not responding and not broken and flash > 0.0 and i == accent and not _coda()
+			Choir.singer(self,Vector2(dx,cy+dy),color,singing,float(large))
 	if fields.score == "trio":
 		_draw_trio_timing(cy)
+	if count_in_silence():
+		return
 	# 八个骨珠从左到右。金色示范，青色留给玩家补音。错拍只重唱这一句。
 	for i in 8:
 		var note := phrase().find(i)

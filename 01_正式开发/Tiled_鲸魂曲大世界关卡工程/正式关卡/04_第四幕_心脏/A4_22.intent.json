@@ -1,0 +1,21 @@
+{
+  "room": "A4_22",
+  "theme": "潮汐唱片室",
+  "purpose": "倒吸水滴的奖励房。在三枚唱片间切换，或下到发光水池听完整段间奏。",
+  "required_abilities": [],
+  "design_constraints": [
+    "西门随时可回，下池两侧均有阶梯。"
+  ],
+  "expected_route": [
+    "沿上层听完三段。站在唱片下起跳可从该段重听。",
+    "下穿薄膜到水池，沿两侧骨台跳回上层，从西门返回。"
+  ],
+  "forbidden_routes": [
+    "由听音室跨幕或越过司祭。"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act4_secrets.gd"
+  ],
+  "revision": "b248c7dcdd3d5c499e06b3b606e9dd6862cbe4eed0f52a270877968a6302a9dd"
+}
