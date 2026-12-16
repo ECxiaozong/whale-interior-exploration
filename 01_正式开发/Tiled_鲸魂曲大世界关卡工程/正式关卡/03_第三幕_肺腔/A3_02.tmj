@@ -1033,8 +1033,8 @@
                  "type":"Spawn",
                  "visible":true,
                  "width":8,
-                 "x":584,
-                 "y":232
+                 "x":622,
+                 "y":231
                 }, 
                 {
                  "height":48,
@@ -1056,11 +1056,6 @@
                          "name":"target_spawn",
                          "type":"string",
                          "value":"from_A3_02"
-                        },
-                        {
-                          "name": "blocked_by_gate_id",
-                          "type": "int",
-                          "value": 45
                         }],
                  "rotation":0,
                  "type":"ExitDoor",
@@ -1068,41 +1063,6 @@
                  "width":32,
                  "x":608,
                  "y":240
-                },
-                {
-                  "name": "潮核回程闸",
-                  "type": "Gate",
-                  "class": "闸门",
-                  "width": 32.0,
-                  "height": 24.0,
-                  "properties": [
-                    {
-                      "name": "channel",
-                      "type": "string",
-                      "value": "perm_lung_core_b"
-                    },
-                    {
-                      "name": "requires_plates",
-                      "type": "int",
-                      "value": 0
-                    },
-                    {
-                      "name": "gate_mode",
-                      "type": "string",
-                      "value": "永久捷径门",
-                      "propertytype": "闸门行为"
-                    },
-                    {
-                      "name": "unlock_key",
-                      "type": "string",
-                      "value": "A3_11:perm_lung_core_b"
-                    }
-                  ],
-                  "gid": 680,
-                  "id": 45,
-                  "visible": true,
-                  "x": 608,
-                  "y": 256
                 }],
          "opacity":1,
          "type":"objectgroup",

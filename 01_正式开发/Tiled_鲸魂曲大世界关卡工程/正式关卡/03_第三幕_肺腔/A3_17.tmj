@@ -318,8 +318,8 @@
                  "type":"Spawn",
                  "visible":true,
                  "width":16,
-                 "x":64,
-                 "y":256
+                 "x":475,
+                 "y":255.833333333333
                 }, 
                 {
                  "gid":504,
@@ -347,8 +347,8 @@
                  "type":"Gate",
                  "visible":true,
                  "width":16,
-                 "x":86.6666666666667,
-                 "y":272
+                 "x":83,
+                 "y":272.5
                 }, 
                 {
                  "height":16,
@@ -547,6 +547,11 @@
                          "name":"target_spawn",
                          "type":"string",
                          "value":"from_A3_17"
+                        }, 
+                        {
+                         "name":"use_authored_spawn",
+                         "type":"bool",
+                         "value":true
                         }],
                  "rotation":0,
                  "type":"ExitDoor",
@@ -558,8 +563,8 @@
                 {
                  "id":25,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/06_\u653e\u8865\u7ed9\u4e0e\u6536\u85cf\/\u5947\u5f02\u6a58\u5b50\uff08\u6bcf\u79cd\u5168\u56fe\u4e00\u679a\uff09\/12_\u7834\u6653\u91d1\u6a58(\u7b2c\u516d\u5e55\u6216\u9690\u85cf\u6377\u5f84).tj",
-                 "x":50,
-                 "y":270
+                 "x":47.5,
+                 "y":271.25
                 }],
          "opacity":1,
          "type":"objectgroup",

@@ -1755,7 +1755,7 @@
                 }, 
                 {
                  "gid":1073742514,
-                 "height":13,
+                 "height":19,
                  "id":11,
                  "name":"\u5f00\u5173 C",
                  "opacity":1,
@@ -1773,9 +1773,9 @@
                  "rotation":0,
                  "type":"ToggleSwitch",
                  "visible":true,
-                 "width":18,
-                 "x":194,
-                 "y":145
+                 "width":20,
+                 "x":190.75,
+                 "y":152.25
                 }, 
                 {
                  "height":8,
@@ -2112,6 +2112,12 @@
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/04_\u653e\u4f24\u5bb3\u969c\u788d\/\u9c7c\u9aa8\u523a_\u671d\u4e0a(\u5730\u523a).tj",
                  "x":157.333333333333,
                  "y":127.333333333333
+                }, 
+                {
+                 "id":134,
+                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/01_\u653e\u706f\u4e0e\u5e03\u5149\/\u7167\u4eae\u6d1e\u9876\/\u5782\u540a\u9b9f\u9c47\u706f_\u77ed\u987b\u5149\u6e90(18px).tj",
+                 "x":174.25,
+                 "y":161.75
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -2120,7 +2126,7 @@
          "y":0
         }],
  "nextlayerid":16,
- "nextobjectid":134,
+ "nextobjectid":135,
  "orientation":"orthogonal",
  "properties":[
         {

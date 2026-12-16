@@ -57,6 +57,29 @@ func _add_curb(offset: Vector2, fixed: bool) -> void:
 	curb.draw.connect(_draw_curb.bind(curb))
 	curbs.append(curb)
 
+## 平台挡板单向放行：箱子落到挡板外侧（悬崖侧）时临时豁免碰撞，玩家能把它推回平台；
+## 箱子完全回到平台内侧后恢复阻挡，内侧向外推仍被挡住、防止箱子坠崖死档。
+## 只作用于 top_level 的平台挡板；秤臂挡板保持双向阻挡不变。
+func _relieve_outer_curbs() -> void:
+	var center_x := global_position.x
+	for crate: CharacterBody2D in room.by_kind.get("Crate", []):
+		if not is_instance_valid(crate) or not crate.visible or airborne_crates.has(crate):
+			continue
+		var half := float(crate.get_meta("size").x) * 0.5
+		for curb in curbs:
+			if not curb.top_level:
+				continue
+			var outward := signf(curb.global_position.x - center_x)
+			if is_zero_approx(outward):
+				continue
+			var rel := (crate.global_position.x - curb.global_position.x) * outward
+			if rel > half * 0.5:
+				# 箱子（中心）已在挡板外侧：放行，让它能被推回内侧。
+				crate.add_collision_exception_with(curb)
+			elif rel < -(half + 4.0):
+				# 箱子完全回到平台内侧：恢复挡板阻挡。
+				crate.remove_collision_exception_with(curb)
+
 func _draw_curb(curb: StaticBody2D) -> void:
 	var h := SHELF_LIP if curb.top_level else ARM_LIP
 	curb.draw_set_transform(Vector2(0, -h / 2))
@@ -121,6 +144,7 @@ func _outward_speed(crate: CharacterBody2D, arm: float, gravity: float) -> float
 	return signf(arm) * 48.0
 
 func _physics_process(dt: float) -> void:
+	_relieve_outer_curbs()
 	var hull: Rect2 = hero.body_rect()
 	var feet := Vector2(hull.get_center().x, hull.end.y)
 	var player_arm := _arm_at(feet, 5.5)

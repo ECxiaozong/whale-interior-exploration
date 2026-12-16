@@ -38,6 +38,8 @@ func test_ritual() -> void:
 		await ticks(10)
 		if not locate_boss() or not check(boss.rite != null and boss.rite.unlocked == (keys.size() == 2), "双核解除封印"):
 			return
+		if not check(boss.rite.candles.size() == 3 and boss.rite.candles.all(func(c): return c.visible), "三根骨烛在 Godot 中显示"):
+			return
 		if keys.size() == 2:
 			break
 		if not await approach_plinth() or not await go(260,224,true):

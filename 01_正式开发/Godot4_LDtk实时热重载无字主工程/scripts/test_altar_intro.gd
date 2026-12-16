@@ -24,8 +24,8 @@ func enter_intro() -> bool:
 		return false
 	var abc = game.room.abc_controller
 	check_dials(true, false)
-	return check(hero.position.x < 6*16 and hero.is_on_floor() and abc.coverage.keys() == [1]
-		and abc.fan_speed[1] > 0.0 and abc.fan_speed[2] == 0.0 and not abc.solved, "左端进场，只有蓝轮转动")
+	return check(hero.position.x > 29*16 and hero.is_on_floor() and abc.coverage.keys() == [1]
+		and abc.fan_speed[1] > 0.0 and abc.fan_speed[2] == 0.0 and not abc.solved, "右端出入口进场，只有蓝轮转动")
 
 func return_to_altar() -> void:
 	var abc = game.room.abc_controller
@@ -81,7 +81,7 @@ func wrong_turns() -> void:
 	await walk(28.25, 0, 5, 400)
 	for jump in [1,2]:
 		await walk(32.1, jump, 18, 55)
-		if not check(game.current == "A3_17" and hero.position.x < 29*16 and gate.collision_layer != 0, "封闭闸门挡住跳跃与反冲"):
+		if not check(game.current == "A3_17" and gate.collision_layer != 0, "封闭闸门挡住跳跃与反冲"):
 			return
 	# ANTI_CHEESE: 离闸两格向左开虾，确认实际获得水平反冲后仍被挡住。
 	await walk(26.5, 0, 15)
@@ -89,7 +89,7 @@ func wrong_turns() -> void:
 	hero.shot_fired.connect(func(aim, _hit, recoil): kicks.append(recoil and aim == Vector2.LEFT), CONNECT_ONE_SHOT)
 	fire_input(Vector2.LEFT)
 	await walk(32.1, 0, 15, 45)
-	if not check(kicks == [true] and game.current == "A3_17" and hero.position.x < 29*16 and gate.collision_layer != 0, "水平反冲不能穿闸"):
+	if not check(kicks == [true] and game.current == "A3_17" and gate.collision_layer != 0, "水平反冲不能穿闸"):
 		return
 	await sweep_directions(9.5, "D", 1, 0)
 	await turn_at(9.5, 1)

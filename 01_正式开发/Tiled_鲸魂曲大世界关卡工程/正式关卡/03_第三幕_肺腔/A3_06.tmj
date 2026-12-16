@@ -186,7 +186,7 @@
             753, 0, 739, 0, 0, 0, 741, 731, 732, 793, 0, 0, 0, 729, 0, 0, 0, 725, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             753, 0, 739, 0, 0, 730, 764, 771, 772, 773, 0, 0, 0, 746, 723, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             753, 0, 735, 0, 0, 729, 0, 0, 0, 0, 0, 0, 738, 788, 743, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            753, 0, 0, 0, 0, 729, 0, 0, 0, 0, 0, 0, 739, 810, 807, 722, 722, 722, 722, 731, 732, 732, 733, 722, 722, 722, 731, 732, 732, 732, 732, 732,
+            753, 0, 0, 0, 0, 729, 0, 0, 0, 0, 6, 27, 739, 810, 807, 722, 722, 722, 722, 731, 732, 732, 733, 722, 722, 722, 731, 732, 732, 732, 732, 732,
             753, 0, 0, 0, 0, 729, 0, 0, 0, 731, 732, 732, 793, 742, 810, 809, 808, 742, 810, 751, 819, 752, 753, 809, 808, 742, 751, 819, 752, 752, 818, 820,
             817, 732, 732, 733, 722, 787, 722, 731, 732, 798, 820, 752, 753, 808, 809, 810, 742, 808, 809, 751, 819, 752, 753, 810, 742, 808, 751, 819, 752, 752, 818, 820,
             752, 752, 818, 817, 732, 732, 732, 798, 752, 818, 820, 752, 753, 809, 808, 742, 810, 809, 808, 751, 819, 752, 753, 742, 810, 809, 751, 819, 752, 752, 818, 820],
@@ -303,11 +303,6 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_b"
-                        },
-                        {
-                         "name":"signal_color",
-                         "type":"string",
-                         "value":"#76f5ac"
                         }, 
                         {
                          "name":"jelly_sensor",
@@ -328,6 +323,11 @@
                          "name":"shot_only",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#76f5ac"
                         }],
                  "rotation":0,
                  "type":"ToggleSwitch",
@@ -347,11 +347,6 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_c"
-                        },
-                        {
-                         "name":"signal_color",
-                         "type":"string",
-                         "value":"#cb98ff"
                         }, 
                         {
                          "name":"jelly_sensor",
@@ -372,6 +367,11 @@
                          "name":"shot_only",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#cb98ff"
                         }],
                  "rotation":0,
                  "type":"ToggleSwitch",
@@ -396,11 +396,6 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_d"
-                        },
-                        {
-                         "name":"signal_color",
-                         "type":"string",
-                         "value":"#ffe067"
                         }, 
                         {
                          "name":"jelly_sensor",
@@ -421,6 +416,11 @@
                          "name":"shot_only",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#ffe067"
                         }],
                  "rotation":0,
                  "type":"ToggleSwitch",
@@ -525,11 +525,6 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_b"
-                        },
-                        {
-                         "name":"signal_color",
-                         "type":"string",
-                         "value":"#76f5ac"
                         }, 
                         {
                          "name":"hold_seconds",
@@ -552,6 +547,11 @@
                          "value":-48
                         }, 
                         {
+                         "name":"no_track",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
                          "name":"open_speed",
                          "type":"float",
                          "value":180
@@ -560,6 +560,11 @@
                          "name":"return_speed",
                          "type":"float",
                          "value":21
+                        }, 
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#76f5ac"
                         }, 
                         {
                          "name":"slow_return",
@@ -577,7 +582,7 @@
                  "gid":2147484285,
                  "height":21,
                  "id":10,
-                 "name":"\u98ce\u6247\u5f00\u5173",
+                 "name":"\u9001\u98ce\u5f00\u5173",
                  "opacity":1,
                  "properties":[
                         {
@@ -588,14 +593,48 @@
                         {
                          "name":"lever_mode",
                          "type":"string",
-                         "value":""
+                         "value":"toggle"
+                        }, 
+                        {
+                         "name":"switch_mode",
+                         "type":"string",
+                         "value":"ON"
                         }],
                  "rotation":0,
                  "type":"ToggleSwitch",
                  "visible":true,
                  "width":16,
-                 "x":112,
-                 "y":160
+                 "x":137,
+                 "y":160.5
+                }, 
+                {
+                 "gid":2147484285,
+                 "height":21,
+                 "id":31,
+                 "name":"\u505c\u98ce\u5f00\u5173",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"channel",
+                         "type":"string",
+                         "value":"hs_fans"
+                        }, 
+                        {
+                         "name":"lever_mode",
+                         "type":"string",
+                         "value":"toggle"
+                        }, 
+                        {
+                         "name":"switch_mode",
+                         "type":"string",
+                         "value":"OFF"
+                        }],
+                 "rotation":0,
+                 "type":"ToggleSwitch",
+                 "visible":true,
+                 "width":16,
+                 "x":105,
+                 "y":160.5
                 }, 
                 {
                  "height":31.3333333333333,
@@ -607,11 +646,6 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_c"
-                        },
-                        {
-                         "name":"signal_color",
-                         "type":"string",
-                         "value":"#cb98ff"
                         }, 
                         {
                          "name":"hold_seconds",
@@ -634,6 +668,11 @@
                          "value":-48
                         }, 
                         {
+                         "name":"no_track",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
                          "name":"open_speed",
                          "type":"float",
                          "value":180
@@ -642,6 +681,11 @@
                          "name":"return_speed",
                          "type":"float",
                          "value":21
+                        }, 
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#cb98ff"
                         }, 
                         {
                          "name":"slow_return",
@@ -666,16 +710,16 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_baffle"
-                        },
-                        {
-                         "name":"signal_color",
-                         "type":"string",
-                         "value":"#ff769d"
                         }, 
                         {
                          "name":"lever_mode",
                          "type":"string",
                          "value":"toggle"
+                        }, 
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#ff769d"
                         }],
                  "rotation":0,
                  "type":"ToggleSwitch",
@@ -694,11 +738,6 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_baffle"
-                        },
-                        {
-                         "name":"signal_color",
-                         "type":"string",
-                         "value":"#ff769d"
                         }, 
                         {
                          "name":"move_dx",
@@ -719,6 +758,11 @@
                          "name":"return_speed",
                          "type":"float",
                          "value":21
+                        }, 
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#ff769d"
                         }, 
                         {
                          "name":"wind_baffle",
@@ -742,11 +786,6 @@
                          "name":"channel",
                          "type":"string",
                          "value":"hs_d"
-                        },
-                        {
-                         "name":"signal_color",
-                         "type":"string",
-                         "value":"#ffe067"
                         }, 
                         {
                          "name":"hold_seconds",
@@ -774,6 +813,11 @@
                          "value":-80
                         }, 
                         {
+                         "name":"no_track",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
                          "name":"open_speed",
                          "type":"float",
                          "value":180
@@ -782,6 +826,11 @@
                          "name":"return_speed",
                          "type":"float",
                          "value":21
+                        }, 
+                        {
+                         "name":"signal_color",
+                         "type":"string",
+                         "value":"#ffe067"
                         }],
                  "rotation":0,
                  "type":"Act3SlowGate",

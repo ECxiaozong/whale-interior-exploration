@@ -62,7 +62,8 @@ static func mount(boss: Node2D, flags: Dictionary) -> Node2D:
 		if candle.get_meta("fields").get("channel", "") != CHANNEL:
 			continue
 		wicks.append(candle)
-		candle.hide()
+		# 三根骨烛是房间里的实体烛台，始终显示；仪式壁画只提供追视与显形。
+		candle.show()
 		candle.set_meta("ignition_locked", awakened or not ready_to_light)
 	if wicks.is_empty() or awakened:
 		return null
@@ -125,9 +126,8 @@ func _draw() -> void:
 			_glyph(FIGURE, base, -side, false, Color(.61, .70, .74, 1.))
 			draw_rect(Rect2(base+Vector2(-side*8-10, 20), Vector2(21, 1)), Color("#527383"))
 			draw_rect(Rect2(base+Vector2(-side*8-7, 22), Vector2(15, 1)), Color("#274356"))
-	for candle in candles:
-		var foot := candle.position + Vector2(0, candle.get_meta("size").y * 0.5)
-		_draw_candle(foot.round(), candle.get_meta("lit", false))
+	# 烛台由房间实体自行绘制（含点亮后的火焰与光晕），壁画只画跪拜者与升腾粒子。
+	# 不再在壁画层重复绘制一份骨烛，否则关闭调制时会出现双重烛影。
 	if rise > 0.0:
 		for i in 70:
 			var dir := Vector2.from_angle(i*2.4)

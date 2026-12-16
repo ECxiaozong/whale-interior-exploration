@@ -1078,11 +1078,37 @@ func check_moving_crush(bounds: Rect2, motion: Vector2) -> bool:
 	_hurt(1, "crush")
 	return true
 
+## 骨箱只从左右被推下平台，绝不随玩家的下穿键或向下射击穿过单向平台。
+func _keep_box_above_one_way(box: CharacterBody2D, size: Vector2) -> void:
+	if box.up_direction != Vector2.UP:
+		return
+	var world := box.get_world_2d()
+	if world == null:
+		return
+	var query := PhysicsRayQueryParameters2D.create(
+		box.global_position, box.global_position + Vector2.DOWN * (size.y * 0.5 + 3.0), 1, [box.get_rid()])
+	var hit := world.direct_space_state.intersect_ray(query)
+	if hit.is_empty() or not (hit.collider is PhysicsBody2D):
+		return
+	var body := hit.collider as PhysicsBody2D
+	if not body.is_in_group("one_way") or float(hit.normal.y) > -0.7:
+		return
+	var target_y: float = float(hit.position.y) - size.y * 0.5
+	if box.position.y > target_y:
+		box.position.y = target_y
+		_box_fall[box] = 0.0
+	if _box_slides.has(box):
+		var slide: Vector2 = _box_slides[box]
+		if slide.y > 0.0:
+			slide.y = 0.0
+			_box_slides[box] = slide
+
 func _move_boxes(dt: float) -> void:
 	for key in _boxes:
 		var box := key as CharacterBody2D
 		if not is_instance_valid(box) or box == _carry_box or not box.visible or box.get_meta("seated", false):
 			continue
+		_keep_box_above_one_way(box, box.get_meta("size"))
 		var remaining: Vector2 = _box_slides.get(box, Vector2.ZERO)
 		if remaining != Vector2.ZERO:
 			var step := remaining.limit_length(float(cfg.shrimp.box_slide_speed) * tile * dt)
@@ -1670,6 +1696,9 @@ func drop_supports() -> Array[PhysicsBody2D]:
 	return platforms
 
 func _try_start_drop_through() -> bool:
+	# 抱着骨箱时不下穿，否则箱子会跟着玩家从平台正面垂直穿落。
+	if _carry_box != null:
+		return false
 	var platforms := drop_supports()
 	if platforms.is_empty():
 		return false

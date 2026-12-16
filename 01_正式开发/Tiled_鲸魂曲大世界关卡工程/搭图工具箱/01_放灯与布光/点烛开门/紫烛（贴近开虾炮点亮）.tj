@@ -1,22 +1,25 @@
-{
-  "type": "template",
-  "object": {
-    "name": "紫烛（贴近开虾炮点亮）",
-    "type": "PurpleCandle",
-    "class": "紫烛",
-    "width": 16,
-    "height": 21,
-    "properties": [
-      {
-        "name": "channel",
-        "type": "string",
-        "value": "candle1"
-      }
-    ],
-    "gid": 106
-  },
-  "tileset": {
-    "firstgid": 1,
-    "source": "../../../tilesets/常用机关.tsj"
-  }
+{ "object":
+    {
+     "gid":106,
+     "height":21,
+     "id":1,
+     "name":"\u7d2b\u70db\uff08\u8d34\u8fd1\u5f00\u867e\u70ae\u70b9\u4eae\uff09",
+     "opacity":1,
+     "properties":[
+            {
+             "name":"channel",
+             "type":"string",
+             "value":"candle1"
+            }],
+     "rotation":0,
+     "type":"\u7d2b\u70db",
+     "visible":true,
+     "width":16
+    },
+ "tileset":
+    {
+     "firstgid":1,
+     "source":"..\/..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
+    },
+ "type":"template"
 }

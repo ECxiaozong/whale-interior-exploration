@@ -152,7 +152,7 @@ class ToggleSwitchNode extends Area2D:
 			if phase:
 				draw_rect(Rect2(-6,6,7,1), Color("#fff0b3"))
 			return
-		if jelly_sensor and channel in ["tier_a","tier_c","tier_exit","hs_b","hs_c","hs_d"]:
+		if jelly_sensor and (channel in ["tier_a","tier_c","tier_exit","hs_b","hs_c","hs_d"] or fields.get("sensor_style", "") == "plate"):
 			var angle := PI if channel in ["tier_exit","hs_b","hs_c","hs_d"] else PI/2 if channel=="tier_a" else -PI/2
 			draw_set_transform(Vector2.ZERO,angle)
 			preload("res://scripts/pressure_plate_art.gd").draw_at(self,Rect2(-8,-4,16,8),phase==1,Color(fields.get("signal_color","#ffb636")))

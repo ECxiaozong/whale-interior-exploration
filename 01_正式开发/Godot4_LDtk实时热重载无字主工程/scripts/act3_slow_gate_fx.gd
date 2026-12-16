@@ -215,6 +215,8 @@ func _draw() -> void:
 			_draw_ghost(self, start, size)
 
 func _shows_vertical_track() -> bool:
+	if fields.get("no_track", false):
+		return false
 	return fields.get("channel", "") in ["hs_b", "hs_c", "hs_d", "hs_baffle"]
 
 func _draw_ghost(canvas: CanvasItem, start: Vector2, size: Vector2) -> void:

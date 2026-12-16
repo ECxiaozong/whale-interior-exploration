@@ -121,7 +121,7 @@ func _bind_wind_controls() -> void:
 		var f: Dictionary = switch.get_meta("fields")
 		if f.get("jelly_sensor", false) and not switch.has_node("ContactRib"):
 			var rib := ContactRib.new()
-			rib.extent = _contact_extent(switch, f)
+			rib.extent = _rib_extent(switch, f)
 			rib.name = "ContactRib"
 			rib.z_index = -1
 			switch.add_child(rib)
@@ -230,6 +230,13 @@ func _wind() -> Vector2:
 func _contact_extent(sensor: Node2D, f: Dictionary) -> Vector2:
 	var size: Vector2 = sensor.get_meta("size")
 	return Vector2(f.get("sense_width", size.x), f.get("sense_height", size.y))
+
+# 触须条长度只影响外观；判定仍严格使用 _contact_extent。
+func _rib_extent(sensor: Node2D, f: Dictionary) -> Vector2:
+	var extent := _contact_extent(sensor, f)
+	extent.x = float(f.get("rib_width", extent.x))
+	extent.y = float(f.get("rib_height", extent.y))
+	return extent
 
 func _sense() -> void:
 	var size: Vector2 = get_meta("size")

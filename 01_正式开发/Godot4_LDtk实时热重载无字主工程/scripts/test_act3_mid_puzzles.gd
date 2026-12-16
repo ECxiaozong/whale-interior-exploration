@@ -90,7 +90,8 @@ func hidden_loop() -> void:
 	await walk(13.5, 2, 25)
 	await walk(8.0, 1, 25)
 	await walk(7.5, 0, 40)
-	if not check(bool(game.room.toggle_phases.get("hs_fans", 0)), "踩到上廊风扇开关"):
+	await interact()
+	if not check(bool(game.room.toggle_phases.get("hs_fans", 0)), "按 E 送风开关送风"):
 		return
 	await walk(10.94, 0, 22)
 	await walk(12.55, 0, 12)
@@ -405,12 +406,8 @@ func tide_route() -> void:
 	await walk(38.7, 0, 5, 620)
 	if not check(game.current == "A3_02" and absf(hero.position.x / 16.0 - 39.0) < 0.6, "从折返廊回到潮核井口"):
 		return
-	# ANTI_CHEESE: 解完倒影仍不等于取得潮核；同一井口取核前后分别按下穿。
-	var hatch = game.room.entities.get("45")
-	if not check(is_instance_valid(hatch) and hatch.collision_layer != 0, "未取潮核时井口有实体闸"):
-		return
-	await drop_through_gallery()
-	if not check(game.current == "A3_02" and hero.position.y <= 15.1*16, "未取潮核不能下穿"):
+	# 潮核回程闸已移除：A3_02 井口与 A3_03 常开双向往返。
+	if not check(not game.room.entities.has("45"), "潮核回程闸已移除"):
 		return
 	await walk(64.0, 0, 35, 660)
 	if not check(game.current == "A3_15" and game.entry == "from_A3_02", "折返廊再次进入"):
@@ -437,13 +434,17 @@ func tide_route() -> void:
 	if not check(game.current == "A3_02" and game.entry == "from_A3_15" and not hero.puffer_unlocked,
 			"未授能也能跳过落井回到倒影房"):
 		return
-	hatch = game.room.entities.get("45")
-	if not check(is_instance_valid(hatch) and hatch.collision_layer == 0, "取核后井口闸收起"):
-		return
 	await walk(38.7, 0, 5, 620)
 	if game.current == "A3_02":
 		await drop_through_gallery()
-	check(game.current == "A3_03" and game.entry == "from_A3_02", "潮核解锁回程捷径")
+	if not check(game.current == "A3_03" and game.entry == "from_A3_02", "井口下穿往返 A3_03"):
+		return
+	await walk(6.0, 0, 8, 620)
+	Input.action_press(&"wr_up")
+	jump_input()
+	await ticks(70)
+	Input.action_release(&"wr_up")
+	check(game.current == "A3_02" and game.entry == "from_A3_03", "A3_03 上返 A3_02")
 
 func tiers() -> void:
 	if not await start_case("A3_15", "A3_02"):

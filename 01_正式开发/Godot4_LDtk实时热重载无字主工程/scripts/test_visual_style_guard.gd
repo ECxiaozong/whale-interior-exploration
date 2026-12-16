@@ -7,6 +7,7 @@ const MAIN := preload("res://scenes/main.tscn")
 const FORMAL_WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
 const WALL_TEX := preload("res://assets/environment/tilesets/wall_2x2_autotile_sheet.png")
 const TogglePuzzle := preload("res://scripts/toggle_block_fx.gd")
+const LungControl := preload("res://scripts/lung_control_fx.gd")
 const Act1Eco := preload("res://scripts/act1_ecology_fx.gd")
 const WordlessHUD := preload("res://scripts/wordless_hud.gd")
 
@@ -71,7 +72,8 @@ func check_lung_lighting() -> void:
 			for sw in room.by_kind.ToggleSwitch:
 				var fields: Dictionary = sw.get_meta("fields")
 				if sw.channel == "hs_fans":
-					check(sw.get_script() == TogglePuzzle.ToggleSwitchNode and not sw.shot_only and not sw.jelly_sensor, "回风开关保留踩踏触发")
+					check(sw is LungControl and not sw.shot_only and not sw.jelly_sensor, "回风开关改为按 E 的停送风双开关")
+					check(str(fields.get("switch_mode", "")) in ["ON", "OFF"], "回风开关区分停风与送风")
 					continue
 				check(sw.jelly_sensor == (sw.channel != "hs_baffle"), "仅槽顶压板接收水母信号")
 				var tint := Color(fields.get("signal_color", "#00000000"))
@@ -79,7 +81,8 @@ func check_lung_lighting() -> void:
 				palette[sw.channel] = tint
 			check(palette.size() == 4 and fans.size() == 2, "回风三组压板与一组挡风杆，双风口共用开关")
 			for gate in room.by_kind.Act3SlowGate:
-				check(gate._shows_vertical_track() and gate.accent() == palette.get(gate.fields.channel), "回风行程虚线与对应开关同色")
+				check(gate.accent() == palette.get(gate.fields.channel), "回风机关配色与对应开关同色")
+				check(gate._shows_vertical_track() == (gate.fields.channel == "hs_baffle"), "仅挡风板保留行程虚线，三处行程机关无虚线")
 		if rid == "A3_12":
 			var vents := fans.filter(func(fan): return not fan.petals.is_empty())
 			if vents.size() == 1:
