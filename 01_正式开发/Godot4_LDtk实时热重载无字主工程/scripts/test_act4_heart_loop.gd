@@ -6,7 +6,7 @@ func result_name() -> String:
 	return "ACT4_HEART_LOOP"
 
 func route_sections() -> Array[Callable]:
-	return [east_arm, reverse_wings, west_arm, learn_grip, unlock_crown, crown_prize, face_maestro, return_path, pool_vault, release_at_sill, side_chamber]
+	return [east_arm, west_arm, learn_grip, unlock_crown, crown_prize, face_maestro, return_path, pool_vault, release_at_sill, side_chamber, check_book]
 
 func drop_valve() -> void:
 	Input.action_press(&"wr_down")
@@ -48,6 +48,15 @@ func west_arm() -> void:
 	await walk(0)
 	if not check(game.current == "A4_03", "进入西廊"):
 		return
+	await walk(24.5)
+	check(not game.room.by_kind.Gate[0].visible, "踩板后中闸抬起")
+	await walk(22.5)
+	await ticks(200)
+	# ANTI_CHEESE: 近瓣打开不能替代已经耗尽的五拍余量。
+	check(game.room.by_kind.Gate[0].visible, "离板三拍后闸门复位")
+	await walk(24.5)
+	await wait_phase(game.room.by_kind.ToggleBlock[0], true)
+	await wait_phase(game.room.by_kind.ToggleBlock[0], false)
 	await walk(7.3, 0, 40, 420)
 	await drop_valve()
 	if not check(game.current == "A4_04", "穿过错拍双瓣进入回声池"):
@@ -58,7 +67,12 @@ func west_arm() -> void:
 	check(not game.saved_special_oranges.has("44"), "池岸实岩挡住暗龛")
 	await walk(6.5)
 	await walk(11, 1)
-	await walk(21.5, 1)
+	await shoot(Vector2.RIGHT)
+	check(game.room.by_kind.Gate[0].visible, "岸上平射无法开水底靶")
+	await walk(16.5, 1)
+	await shoot(Vector2.RIGHT)
+	check(not game.room.by_kind.Gate[0].visible, "潜到底部对齐靶标")
+	await walk(21.5)
 	await walk(21.5, 1)
 	await walk(32)
 	check(game.current == "A4_05", "由池岸到达多腕龛")
@@ -372,7 +386,8 @@ func upper_route() -> void:
 	await walk(27.5,1)
 	await walk(27.5,2)
 	await walk(25.5)
-	await walk(22,1)
+	await walk(23.5,1)
+	await shoot(Vector2.LEFT)
 	await walk(18)
 	check(game.current == "A4_11" and game.saved_special_oranges.has("46"), "借道上层取钟楼隔舱橘子")
 	check_shell(false, true, true)
@@ -401,7 +416,21 @@ func side_chamber() -> void:
 	await walk(6.5)
 	await walk(9,1)
 	await walk(15.5)
-	await walk(18.5,1)
+	await walk(20,1,12,65)
+	check(hero.position.x < 16*16 and not game.room.by_kind.KeyDoor[0].unlocked, "暗沟直走被锁挡住")
+	await walk(11)
+	await walk(8.5,1)
+	await walk(8)
+	jump_input()
+	await ticks(16)
+	fire_input(Vector2.DOWN)
+	await ticks(6)
+	await walk(14.5)
+	check(game.room.by_kind.KeyChest[0].opened, "反冲登楼开箱")
+	await walk(8)
+	await walk(15.5)
+	await walk(20.5,1)
+	check(game.saved_special_oranges.has("52"), "持钥匙取侧仓暗果")
 	check(game.effective_camera_mode() == "snap" and is_equal_approx(game.camera.position.x, 256.0), "隔舱不提前露出吸顶主廊")
 	# ANTI_CHEESE: 隔舱无法步行通往主廊。
 	await walk(30)
@@ -661,6 +690,12 @@ func climb_to_orange() -> void:
 	check(hero.is_on_floor() and absf(hero.position.y/16-5) < 0.05, "主动松手精准落进橘龛")
 
 func cross_bells(east: bool) -> void:
+	if east:
+		await walk(35.5)
+		await shoot(Vector2.UP)
+		check(lit_wicks() == 1 and game.room.by_kind.Gate[0].visible, "点亮下烛仍缺高烛")
+	else:
+		check(lit_wicks() == 2 and not game.room.by_kind.Gate[0].visible, "回程双烛常亮")
 	await walk(33.46 if east else 58.54)
 	check(is_equal_approx(game.camera.position.x, 768.0), "起跳前已看清悬铃和对岸")
 	jump_input()
@@ -670,6 +705,10 @@ func cross_bells(east: bool) -> void:
 	await ticks(140)
 	Input.action_release(&"wr_up")
 	check(hero.last_cling == Vector2.UP, "悬铃楼转顶")
+	if east:
+		await walk(40.5,0,6,180)
+		await shoot(Vector2.UP)
+		check(lit_wicks() == 2 and not game.room.by_kind.Gate[0].visible, "倒挂照亮高烛开闸")
 	await walk(56.5 if east else 35.0,0,4,480)
 	check(hero.last_cling == Vector2.UP, "穿过悬铃保持吸顶")
 	Input.action_release(&"wr_cling")
@@ -688,6 +727,21 @@ func face_maestro() -> void:
 		return
 	await drop_valve()
 	await drop_valve()
+	await walk(14.5)
+	await shoot(Vector2.UP)
+	check(game.room.by_kind.Gate[0].visible, "隔层射击无法拔栓")
+	await climb_to_orange()
+	await walk(18.45)
+	Input.action_press(&"wr_cling")
+	await ticks(5)
+	check(hero._grip == game.room.by_kind.LoosePlug[0], "从右吸住骨栓")
+	Input.action_press(&"wr_right")
+	await ticks(8)
+	Input.action_release(&"wr_right")
+	Input.action_release(&"wr_cling")
+	await ticks(24)
+	check(not game.room.by_kind.Gate[0].visible, "反向拽出骨栓打开西门")
+	await walk(15)
 	await walk(0,0,45,400)
 	if not check(game.current == "A4_19", "从岔口进入静息廊"):
 		return
@@ -811,6 +865,18 @@ func return_path() -> void:
 	await walk(31.5)
 	check(game.current == "A4_01" and game.entry == "start", "从圣龛右侧再入门廊")
 
+func check_book() -> void:
+	key(KEY_ESCAPE, true)
+	key(KEY_ESCAPE, false)
+	key(KEY_J, true)
+	key(KEY_J, false)
+	await process_frame
+	var menu = game.pause_menu
+	check(paused and menu.reading and menu.book.songs.all(func(song): return song.done), "破冠后谱页记录全部回奏")
+	key(KEY_ESCAPE, true)
+	key(KEY_ESCAPE, false)
+	await process_frame
+
 func reverse_wings() -> void:
 	# 从两翼的汇合点分别回到中殿，覆盖未授能就原路撤退的情况。
 	game.enter("A4_05", "from_A4_07")
@@ -825,6 +891,9 @@ func reverse_wings() -> void:
 	await walk(7.4, 2)
 	if not check(game.current == "A4_03", "回声池西井返程"):
 		return
+	await walk(9.5)
+	await wait_phase(game.room.by_kind.ToggleBlock[1], true)
+	await wait_phase(game.room.by_kind.ToggleBlock[1], false)
 	await walk(32, 0, 50, 430)
 	check(game.current == "A4_02", "从西翼回中殿")
 	game.enter("A4_05", "from_A4_04")
@@ -847,5 +916,12 @@ func reverse_wings() -> void:
 	await walk(24.5, 2)
 	if not check(game.current == "A4_06", "逆搏井乘台回唱席"):
 		return
-	await walk(0)
+	if game.room.by_kind.Gate[0].visible:
+		await walk(24.5)
+		await wait_phase(game.room.by_kind.ToggleBlock[1], true)
+		await wait_phase(game.room.by_kind.ToggleBlock[1], false)
+		jump_input()
+		await ticks(10)
+		await shoot(Vector2.UP)
+	await walk(0,0,48,420)
 	check(game.current == "A4_02" and game.entry == "from_A4_06", "从东翼下层回中殿")

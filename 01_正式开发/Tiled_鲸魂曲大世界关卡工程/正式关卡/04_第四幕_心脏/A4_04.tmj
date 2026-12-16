@@ -10,7 +10,7 @@
   "renderorder": "right-down",
   "infinite": false,
   "compressionlevel": -1,
-  "nextobjectid": 10,
+  "nextobjectid": 14,
   "nextlayerid": 13,
   "layers": [
     {
@@ -2560,6 +2560,105 @@
           "visible": true,
           "x": 32,
           "y": 272
+        },
+        {
+          "name": "永久捷径门",
+          "type": "Gate",
+          "class": "闸门",
+          "width": 16.0,
+          "height": 53.0,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "perm_soundings"
+            },
+            {
+              "name": "requires_plates",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "gate_mode",
+              "type": "string",
+              "value": "永久捷径门",
+              "propertytype": "闸门行为"
+            }
+          ],
+          "gid": 1611,
+          "id": 10,
+          "visible": true,
+          "x": 352.0,
+          "y": 224.0
+        },
+        {
+          "id": 11,
+          "name": "虾炮受击开关（只认射击）",
+          "type": "ToggleSwitch",
+          "class": "ToggleSwitch",
+          "x": 288.0,
+          "y": 256.0,
+          "width": 16.0,
+          "height": 21.0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "perm_soundings"
+            },
+            {
+              "name": "shot_only",
+              "type": "bool",
+              "value": true
+            }
+          ],
+          "gid": 1744
+        },
+        {
+          "id": 12,
+          "name": "虾炮受击开关（只认射击）",
+          "type": "ToggleSwitch",
+          "class": "ToggleSwitch",
+          "x": 384.0,
+          "y": 160.0,
+          "width": 16.0,
+          "height": 21.0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "perm_soundings"
+            },
+            {
+              "name": "shot_only",
+              "type": "bool",
+              "value": true
+            }
+          ],
+          "gid": 1744
+        },
+        {
+          "gid": 1666,
+          "name": "水位刻度标尺(K8)",
+          "type": "DecorProp",
+          "class": "装饰与补充物",
+          "width": 16.0,
+          "height": 63.0,
+          "properties": [
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "depth_ruler"
+            }
+          ],
+          "id": 13,
+          "visible": true,
+          "x": 192.0,
+          "y": 256.0
         }
       ]
     }

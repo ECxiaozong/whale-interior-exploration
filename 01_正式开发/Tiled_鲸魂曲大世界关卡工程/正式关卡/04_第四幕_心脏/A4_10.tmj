@@ -10,7 +10,7 @@
   "renderorder": "right-down",
   "infinite": false,
   "compressionlevel": -1,
-  "nextobjectid": 12,
+  "nextobjectid": 15,
   "nextlayerid": 13,
   "layers": [
     {
@@ -4908,6 +4908,78 @@
           "visible": true,
           "x": 32,
           "y": 0
+        },
+        {
+          "name": "电水母_上下游（触碰扣血）",
+          "type": "ElectricJelly",
+          "class": "发光水母",
+          "width": 60.0,
+          "height": 60.0,
+          "gid": 1701,
+          "properties": [
+            {
+              "name": "axis",
+              "type": "string",
+              "value": "y"
+            },
+            {
+              "name": "range_px",
+              "type": "float",
+              "value": 64.0
+            },
+            {
+              "name": "speed",
+              "type": "float",
+              "value": 1.25
+            }
+          ],
+          "id": 12,
+          "visible": true,
+          "x": 194.0,
+          "y": 337.0
+        },
+        {
+          "gid": 1665,
+          "name": "水位刻度标尺(K8)",
+          "type": "DecorProp",
+          "class": "装饰与补充物",
+          "width": 16.0,
+          "height": 84.0,
+          "properties": [
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "depth_ruler"
+            }
+          ],
+          "id": 13,
+          "visible": true,
+          "x": 160.0,
+          "y": 240.0
+        },
+        {
+          "id": 14,
+          "name": "暗道区域（走近显现）",
+          "type": "DarkPocket",
+          "class": "DarkPocket",
+          "x": 48,
+          "y": 272,
+          "width": 80,
+          "height": 96,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "rehide",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "open_side",
+              "type": "string",
+              "value": "left"
+            }
+          ]
         }
       ]
     }

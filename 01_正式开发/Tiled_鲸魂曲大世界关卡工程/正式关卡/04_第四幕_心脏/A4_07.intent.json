@@ -1,20 +1,25 @@
 {
   "room": "A4_07",
   "theme": "逆搏井",
-  "purpose": "在两座升台间选择返程或探入悬铃楼底仓。",
-  "required_abilities": [],
+  "purpose": "错开两座升台的用途。东台通往侧仓，西台上方有一条裂口通向果实。",
+  "required_abilities": [
+    "shrimp"
+  ],
   "design_constraints": [
     "升降路径不放刺，错过时机可在干地等下一轮。"
   ],
   "expected_route": [
-    "下层西行回祭坛，右侧升台升到中段时向右跳进侧仓。"
+    "下层西行回祭坛，右侧升台升到中段时向右跳进侧仓。",
+    "搭西台上行，跳起向左打碎入口，再乘台侧跳入龛。返程仍有残岩时从龛内向右击碎。"
   ],
   "forbidden_routes": [
-    "从侧仓进入悬铃楼的主路。"
+    "从侧仓进入悬铃楼的主路。",
+    "从东台穿过分隔石柱取果。"
   ],
   "checks": [],
-  "revision": "432ee0ef3d4b9284a3d9ab553f09f79bed652ecaa0d57d944f81fc92cc83a907",
+  "revision": "09ea079b7fb8c768787559a649a91804cad19a908051ef4bc0958c9ec8dd8fd0",
   "playtests": [
-    "test_act4_heart_loop.gd"
+    "test_act4_heart_loop.gd",
+    "test_act4_secrets.gd"
   ]
 }

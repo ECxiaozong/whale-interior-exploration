@@ -10,7 +10,7 @@
   "renderorder": "right-down",
   "infinite": false,
   "compressionlevel": -1,
-  "nextobjectid": 10,
+  "nextobjectid": 15,
   "nextlayerid": 13,
   "layers": [
     {
@@ -2403,7 +2403,7 @@
             {
               "name": "lift_height",
               "type": "float",
-              "value": 80.0
+              "value": 96.0
             },
             {
               "name": "cycle_seconds",
@@ -2418,7 +2418,7 @@
           ],
           "id": 1,
           "x": 128.0,
-          "y": 168.0
+          "y": 200.0
         },
         {
           "id": 2,
@@ -2609,6 +2609,141 @@
           "visible": true,
           "x": 96,
           "y": 272
+        },
+        {
+          "name": "限时门",
+          "type": "Gate",
+          "class": "闸门",
+          "width": 16.0,
+          "height": 102.0,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "systole"
+            },
+            {
+              "name": "requires_plates",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "gate_mode",
+              "type": "string",
+              "value": "限时门",
+              "propertytype": "闸门行为"
+            },
+            {
+              "name": "gate_seconds",
+              "type": "float",
+              "value": 1.875
+            }
+          ],
+          "gid": 1704,
+          "id": 10,
+          "visible": true,
+          "x": 256.0,
+          "y": 224.0
+        },
+        {
+          "name": "单板开门_压力板（放1块）",
+          "type": "Plate",
+          "class": "压力板",
+          "width": 16.0,
+          "height": 21.0,
+          "properties": [
+            {
+              "name": "accepts_echo",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "systole"
+            },
+            {
+              "name": "linked_gate_id",
+              "type": "object",
+              "value": 10
+            }
+          ],
+          "gid": 1608,
+          "id": 11,
+          "visible": true,
+          "x": 144.0,
+          "y": 224.0
+        },
+        {
+          "name": "单板开门_压力板（放1块）",
+          "type": "Plate",
+          "class": "压力板",
+          "width": 16.0,
+          "height": 21.0,
+          "properties": [
+            {
+              "name": "accepts_echo",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "systole"
+            },
+            {
+              "name": "linked_gate_id",
+              "type": "object",
+              "value": 10
+            }
+          ],
+          "gid": 1608,
+          "id": 12,
+          "visible": true,
+          "x": 384.0,
+          "y": 224.0
+        },
+        {
+          "id": 13,
+          "name": "暗道区域（走近显现）",
+          "type": "DarkPocket",
+          "class": "DarkPocket",
+          "x": 320,
+          "y": 48,
+          "width": 112,
+          "height": 64,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "rehide",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "open_side",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "height": 12,
+          "name": "暗室小跳豆",
+          "properties": [
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "hopping_bean"
+            }
+          ],
+          "rotation": 0,
+          "type": "DecorProp",
+          "visible": true,
+          "width": 12,
+          "id": 14,
+          "x": 400,
+          "y": 100.0
         }
       ]
     }

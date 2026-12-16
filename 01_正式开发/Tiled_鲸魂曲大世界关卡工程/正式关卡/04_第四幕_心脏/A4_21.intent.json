@@ -11,10 +11,12 @@
   ],
   "expected_route": [
     "从司祭厅东井上口取果，回到水井。",
-    "下层东壁止于血藤，借中央左壁回到离心岔口。"
+    "下层东壁止于血藤，借中央左壁回到离心岔口。",
+    "从下层向东，沿拱门西侧窄井攀到壁缘，松手向下开炮，进入右上暗龛惊动一对小跳豆。"
   ],
   "forbidden_routes": [
-    "从下层射穿暗袋或由回程口反向绕过司祭。"
+    "从下层射穿暗袋或由回程口反向绕过司祭。",
+    "把东侧暗龛当作通往下幕的入口。"
   ],
   "checks": [
     {
@@ -25,7 +27,8 @@
     }
   ],
   "playtests": [
-    "test_act4_heart_loop.gd"
+    "test_act4_heart_loop.gd",
+    "test_act4_secrets.gd"
   ],
-  "revision": "de5baf3eb8bde762ea3da8bb7cd12c3444a96809ed5972e7e66ba94e89937aa7"
+  "revision": "fffb5ba307cece390d6048584172e39d6b8457f5a7f6f9814d9d889be7bd653d"
 }

@@ -10,7 +10,7 @@
   "renderorder": "right-down",
   "infinite": false,
   "compressionlevel": -1,
-  "nextobjectid": 10,
+  "nextobjectid": 13,
   "nextlayerid": 13,
   "layers": [
     {
@@ -2572,6 +2572,67 @@
           "visible": true,
           "x": 96,
           "y": 272
+        },
+        {
+          "gid": 1682,
+          "name": "叙事壁画02_三灵护鲸生态",
+          "type": "DecorProp",
+          "class": "装饰与补充物",
+          "width": 80.0,
+          "height": 74.0,
+          "properties": [
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "mural_spirits"
+            }
+          ],
+          "id": 10,
+          "visible": true,
+          "x": 80.0,
+          "y": 176.0
+        },
+        {
+          "height": 16,
+          "name": "回声螺",
+          "properties": [
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "echo_conch"
+            },
+            {
+              "name": "echo_variant",
+              "type": "int",
+              "value": 54
+            }
+          ],
+          "rotation": 0,
+          "type": "DecorProp",
+          "visible": true,
+          "width": 16,
+          "id": 11,
+          "x": 352,
+          "y": 208
+        },
+        {
+          "gid": 1673,
+          "name": "指路海葵（静态装饰）",
+          "type": "DecorProp",
+          "class": "装饰与补充物",
+          "width": 16.0,
+          "height": 21.0,
+          "properties": [
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "glow_anemone"
+            }
+          ],
+          "id": 12,
+          "visible": true,
+          "x": 144.0,
+          "y": 224.0
         }
       ]
     }

@@ -8,7 +8,12 @@ const ICONS := preload("res://assets/ui/hud_icons_sheet.png")
 var _main: Node
 var _canvas: MenuCanvas
 var selected := 0
-const ITEM_COUNT := 6 # 继续、回祭坛、音乐、音效、滤镜、退出
+const HeartBook := preload("res://scripts/act4_heart_book.gd")
+var book: HeartBook
+var reading := false
+
+func item_count() -> int:
+	return 7 if book != null else 6
 
 func _init() -> void:
 	name = "PauseMenuFX"
@@ -30,6 +35,10 @@ func is_open() -> bool:
 	return visible
 
 func set_open(open: bool) -> void:
+	reading = false
+	book = null
+	if open and is_instance_valid(_main) and str(_main.current).begins_with("A4_"):
+		book = HeartBook.new(_main)
 	visible = open
 	get_tree().paused = open
 	if open:
@@ -64,7 +73,11 @@ func _activate_row(idx: int) -> void:
 		4:
 			_main.set_crt_mode((int(_main.get("crt_index")) + 1) % 3)
 			if _main.get("picker") != null: _main.picker._sync()
-		5:
+		5, 6:
+			if idx == 5 and book != null:
+				reading = not reading
+				_canvas.queue_redraw()
+				return
 			get_tree().paused = false
 			get_tree().quit()
 	_canvas.queue_redraw()
@@ -77,12 +90,16 @@ func handle_input(event: InputEvent) -> bool:
 		return true
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kc := (event as InputEventKey).keycode
+		if book != null and kc == KEY_J:
+			selected = 5
+			_activate_row(selected)
+			return true
 		if kc in [KEY_UP, KEY_W]:
-			selected = (selected + ITEM_COUNT - 1) % ITEM_COUNT
+			selected = (selected + item_count() - 1) % item_count()
 			_canvas.queue_redraw()
 			return true
 		if kc in [KEY_DOWN, KEY_S]:
-			selected = (selected + 1) % ITEM_COUNT
+			selected = (selected + 1) % item_count()
 			_canvas.queue_redraw()
 			return true
 		if kc in [KEY_LEFT, KEY_A] and selected in [2, 3]:
@@ -143,7 +160,7 @@ class MenuCanvas extends Control:
 		draw_rect(panel, Color("#5ad6e2"), false, 2.0)
 		draw_rect(panel.grow(-4), Color("#264f63"), false, 1.0)
 		var sc := 2.0 if pw >= 560.0 else 1.5
-		# 左侧：6 项操作与设置按钮
+		# 左侧：常规操作与设置按钮
 		var lx := px + 24.0
 		var lw := floorf(pw * 0.48)
 		var audio := get_tree().root.get_node_or_null("AudioManager")
@@ -154,6 +171,8 @@ class MenuCanvas extends Control:
 			["PLAY", "ESC"], ["ALTAR", "E"],
 			["NOTE", "BGM"], ["SPK", "SFX"], ["CRT", "C"], ["PWR", "Q"]
 		]
+		if menu.book != null:
+			rows.insert(5, ["NOTE", "J"])
 		var row_h := floorf((ph - 44.0) / float(rows.size()))
 		for i in rows.size():
 			var rr := Rect2(lx, py + 22.0 + float(i) * row_h, lw, row_h - 6.0)
@@ -166,6 +185,8 @@ class MenuCanvas extends Control:
 				Color("#ffe26d") if sel else Color("#80d8e8"))
 			Keycaps.draw_keycap(self, Vector2(rr.position.x + 28.0 * sc, cy), rows[i][1], sc * 0.9,
 				Color("#ffe26d") if sel else Color("#7bf4ff"), false, 1.0)
+			if menu.book != null and i == 5:
+				menu.book.draw_progress(self, rr, menu.reading)
 			if i in [2, 3]:
 				var v := bgm_v if i == 2 else sfx_v
 				var bx := rr.position.x + 76.0 * sc
@@ -188,6 +209,9 @@ class MenuCanvas extends Control:
 		var guide := Rect2(rx, py + 22.0, panel.end.x - rx - 22.0, ph - 44.0)
 		draw_rect(guide, Color("#050f19"))
 		draw_rect(guide, Color("#295368"), false, 1.0)
+		if menu.reading:
+			menu.book.draw_page(self, guide)
+			return
 		var binds := [
 			["WASD", "LEFT", Color("#a5f4ff")],
 			["SPACE", "UP", Color("#a5f4ff")],
