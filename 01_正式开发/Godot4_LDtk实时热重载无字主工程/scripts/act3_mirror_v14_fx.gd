@@ -145,37 +145,70 @@ class Part extends Node2D:
 		var tint: Color = COLORS.get(lock, Color.WHITE)
 		if role == "plate":
 			PlateArt.draw_at(self, Rect2(edge, extent), lit, tint)
-			var surface_y := roundf(extent.y * 0.5)
-			var bar := Rect2(roundf(edge.x), surface_y + 1, roundf(extent.x), 2)
+			# 踏板下方嵌入同色釉条，C4 的右半边同时标记蓝色联动闸。
+			var bar := Rect2(roundf(edge.x), roundf(extent.y * 0.5) + 1, roundf(extent.x), 2)
+			draw_rect(bar.grow(1), INK)
 			draw_rect(bar, tint)
 			if plate_id == "C4":
 				bar.position.x += floorf(bar.size.x * 0.5)
 				bar.size.x = ceilf(bar.size.x * 0.5)
 				draw_rect(bar, COLORS.G)
+			for side: int in [-1, 1]:
+				draw_rect(Rect2(side * (roundf(extent.x * 0.5) - 2), bar.position.y, 1, 1), BONE)
 		elif role == "gate":
-			var count: int = INPUTS[lock].size()
-			var top := roundf(edge.y)
-			if not lit:
-				var width := minf(2.0, extent.x)
-				draw_rect(Rect2(-1, top, width, extent.y), tint)
-				draw_rect(Rect2(0, top, 1, extent.y), tint.darkened(0.36))
-			draw_rect(Rect2(-2, -top-2, 4, 2), tint)
-			# A socket keeps its group rim even before the first contact.
-			# A filled pearl means the corresponding plate is occupied or latched.
-			var ink := Color("#101629")
-			var left := -count * 4
-			draw_rect(Rect2(left-1, top-9, count*8+2, 9), ink)
-			for i in count:
-				var x := left+1+i*8
-				var on := lit or (lamp_mask & (1 << i)) != 0
-				draw_rect(Rect2(x, top-8, 6, 7), tint)
-				draw_rect(Rect2(x-1, top-7, 8, 5), tint.darkened(0.25))
-				draw_rect(Rect2(x, top-7, 6, 5), tint if on else ink)
-				if on:
-					draw_rect(Rect2(x+1, top-7, 4, 4), tint.lightened(0.8))
-					draw_rect(Rect2(x+2, top-6, 2, 2), Color.WHITE)
-				else:
-					draw_rect(Rect2(x+1, top-6, 4, 3), tint.darkened(0.73))
+			_draw_gate(tint)
+
+	const INK := Color("#0c1421")
+	const BRASS := Color("#b28350")
+	const BONE := Color("#ffdfa4")
+
+	func _draw_gate(tint: Color) -> void:
+		var top := -roundi(extent.y * 0.5)
+		# 闭合时中央的双股亮釉对应原本两像素的实体，束带每隔一格。
+		if not lit:
+			draw_rect(Rect2(-2, top, 4, extent.y), INK)
+			draw_rect(Rect2(-1, top, 2, extent.y), tint.darkened(0.47))
+			draw_rect(Rect2(-1, top, 1, extent.y), tint)
+			for y in range(top + 8, -top, 16):
+				draw_rect(Rect2(-2, y-5, 4, 10), tint.darkened(0.55))
+				draw_rect(Rect2(-1, y-5, 2, 10), tint)
+				draw_rect(Rect2(-3, y-2, 6, 4), INK)
+				draw_rect(Rect2(-3, y-1, 6, 2), tint.darkened(0.4))
+				draw_rect(Rect2(-2, y-1, 4, 1), tint.lightened(0.25))
+				draw_rect(Rect2(-1, y-2, 2, 4), tint)
+			for dir in [-1, 1]:
+				for i in 4:
+					var half := 6 - i
+					var fy := top + i if dir < 0 else -top - i - 1
+					draw_rect(Rect2(-half, fy, 2*half, 1), INK)
+					draw_rect(Rect2(1-half, fy, 2*half-2, 1), BRASS if i == 2 else tint.darkened(0.45))
+		draw_rect(Rect2(-6, -top, 12, 2), INK)
+		draw_rect(Rect2(-4, -top, 8, 1), tint)
+		# 铜框、鱼鳍包角和独立的珠孔。熄灭时保留组色，踩下后点亮珠心。
+		var count: int = INPUTS[lock].size()
+		var half_width := count * 5
+		draw_rect(Rect2(-half_width-2, top-13, half_width*2+4, 14), INK)
+		draw_rect(Rect2(-half_width, top-12, half_width*2, 1), BRASS)
+		draw_rect(Rect2(-half_width, top-1, half_width*2, 1), tint.darkened(0.38))
+		for side: int in [-1, 1]:
+			for i in 4:
+				var x := side * (half_width + 1 + i)
+				draw_rect(Rect2(x, top-11, 1, 11-2*i), INK)
+				draw_rect(Rect2(x, top-10, 1, 8-2*i), BRASS)
+				draw_rect(Rect2(x, top-10, 1, 1), BONE)
+		for i in count:
+			var x := -half_width + 5 + i*10
+			var on := lit or (lamp_mask & (1 << i)) != 0
+			# 八边外圈和暗槽使相邻灯保持两像素的间隔。
+			draw_rect(Rect2(x-3, top-10, 6, 8), tint)
+			draw_rect(Rect2(x-4, top-9, 8, 6), tint)
+			draw_rect(Rect2(x-2, top-9, 4, 6), INK)
+			draw_rect(Rect2(x-3, top-8, 6, 4), INK)
+			draw_rect(Rect2(x-2, top-8, 4, 4), tint.darkened(0.72))
+			if on:
+				draw_rect(Rect2(x-2, top-9, 4, 6), tint.lightened(0.47))
+				draw_rect(Rect2(x-3, top-8, 6, 4), tint.lightened(0.47))
+				draw_rect(Rect2(x-2, top-8, 4, 4), Color.WHITE)
 
 var hero: Player
 var twin: Twin
@@ -197,6 +230,9 @@ static func configure(_pos: Vector2, size: Vector2, f: Dictionary, player: Node2
 		controller.set_meta("room_space", true)
 		controller.process_physics_priority = 2
 		controller.z_index = 2
+		var conduit := CanvasItemMaterial.new()
+		conduit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		controller.material = conduit
 		return controller
 	var part := Part.new()
 	part.role = f.role
@@ -330,8 +366,20 @@ func _clear_doorway(body: PhysicsBody2D, inside: bool) -> void:
 func _draw() -> void:
 	if not c4 or not g:
 		return
-	var color := Color("#90f8ee") if c4.lit else Color("#47768c")
-	var via := Vector2(c4.position.x, g.position.y + g.extent.y*0.5 + 6)
-	draw_line(c4.position, via, color, 1, false)
-	draw_line(via, Vector2(g.position.x,via.y), color, 1, false)
-	draw_line(Vector2(g.position.x,via.y), Vector2(g.position.x,via.y-7), color, 1, false)
+	# C4 同时牵动上层蓝闸。轴向导管压在楼板内，转角与长段有可见的接箍。
+	var tint := Color("#b3fffa") if c4.lit else Color("#5795b3")
+	var via := Vector2(c4.position.x, g.position.y + g.extent.y * 0.5 + 6).round()
+	var start := c4.position.round() + Vector2.UP * 5
+	var end := Vector2(g.position.x, via.y).round()
+	# 穿过下层的部分仅用虚线，和实心门闩区分。
+	for y in range(int(via.y), int(start.y), 6):
+		draw_rect(Rect2(via.x, y, 1, 3), tint)
+	for i: int in [3, 1]:
+		var color := Part.INK if i == 3 else tint
+		var offset := floorf(i * 0.5)
+		draw_rect(Rect2(minf(via.x, end.x), via.y - offset, absf(via.x - end.x), i), color)
+		draw_rect(Rect2(end.x - offset, end.y - 5, i, 5), color)
+	for point in [via, end, (end + via) * 0.5]:
+		draw_rect(Rect2(point - Vector2(2, 2), Vector2(5, 5)), Part.INK)
+		draw_rect(Rect2(point - Vector2.ONE, Vector2(3, 3)), tint.darkened(0.32))
+		draw_rect(Rect2(point, Vector2.ONE), tint.lightened(0.58))

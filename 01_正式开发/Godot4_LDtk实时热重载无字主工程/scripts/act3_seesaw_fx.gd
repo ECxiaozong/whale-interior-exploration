@@ -1,5 +1,6 @@
 extends AnimatableBody2D
 ## The room creates the plank's centered rectangle. Its pivot stays fixed.
+const Art := preload("res://scripts/mechanism_art.gd")
 var hero: Node2D
 var room: Node2D
 var branch_art := {}
@@ -32,6 +33,8 @@ static func configure(_pos: Vector2, size: Vector2, f: Dictionary, player: Node2
 
 func _ready() -> void:
 	set_meta("surface", "hard_rough")
+	# 细铜箍在低照度下仍须和梁面区分，保留环境色及受光。
+	self_modulate = Color(1.52, 1.46, 1.38)
 	# 两块装箱台承接位于梁面上一格。挡边只拦箱，不给玩家额外落脚点。
 	for side in [-1, 1]:
 		_add_curb(Vector2(side * (beam_size.x * 0.5 - 2.0), -beam_size.y * 0.5 - ARM_LIP / 2), false)
@@ -224,35 +227,69 @@ func _draw() -> void:
 		draw_texture(branch_art.beam,Vector2(-beam_size.x * 0.5,-3))
 		draw_texture(branch_art.pivot,Vector2(-10,-9))
 		return
-	var half := beam_size.x * 0.5
-	# Counterrotate the fixed fulcrum. Draw stepped pixel rows rather than
-	# rotating a smooth triangular silhouette along with the plank.
+	# 固定的拱脚抵消梁的转角，铜箍和轴承跟随倾斜。
 	draw_set_transform(Vector2.ZERO, -rotation)
-	for y in range(2, 18):
-		var radius := 3 + roundi(y*y * 0.030)
-		draw_rect(Rect2(-radius,y,2*radius+1,1),Color("402339"))
+	for y in range(3, 16):
+		var r := 4 + roundi((y - 3) * (y - 3) * 0.065)
+		draw_rect(Rect2(-r,y,r*2+1,1),Art.INK)
 		for side in [-1,1]:
-			draw_rect(Rect2(side*(radius-1),y,1,1), Color("d18651"))
-			draw_rect(Rect2(side*roundi(radius*0.54),y,1,1), Color("985448"))
-	draw_rect(Rect2(-13,16,27,2),Color("e9a658"))
+			draw_rect(Rect2(side*(r-2)-1,y,3,1),Art.BRONZE)
+			draw_rect(Rect2(side*(r-1),y,1,1),Art.EDGE)
+			draw_rect(Rect2(side*(r-4),y,1,1),Art.SHADE)
+	for i in 3:
+		draw_rect(Rect2(i-1,10+i,3-i,4-i),Art.SHADE)
+		draw_rect(Rect2(-i,11+i,1,1),Art.BRONZE)
+	draw_rect(Rect2(-13,15,27,3),Art.WELL)
+	draw_rect(Rect2(-12,15,25,1),Art.EDGE)
+	draw_rect(Rect2(-10,16,21,1),Art.BRONZE)
 	draw_set_transform(Vector2.ZERO)
 	if not has_bark:
-		draw_rect(Rect2(-beam_size * 0.5, beam_size), Color("#674d48"))
-		draw_rect(Rect2(-half, -beam_size.y * 0.5, beam_size.x, 2), Color("#c7b897"))
+		_draw_ribs()
+	_draw_bearing()
+
+func _draw_ribs() -> void:
+	var half := beam_size.x * 0.5
+	var top := -beam_size.y * 0.5
+	draw_rect(Rect2(-beam_size * 0.5, beam_size), Art.INK)
+	draw_rect(Rect2(-half,top,beam_size.x,1),Art.GLINT)
+	draw_rect(Rect2(-half,top+1,beam_size.x,1),Art.BONE)
+	draw_rect(Rect2(-half,top+2,beam_size.x,1),Art.BRONZE)
+	draw_rect(Rect2(-half,-top-2,beam_size.x,1),Art.SHADE)
+	# 成对肋片铆接在铜箍下，梁面亮边与踩踏高度重合。
 	for side in [-1,1]:
-		for x in [5,10,half-6,half-3]:
-			draw_rect(Rect2(side*x-1,-beam_size.y/2,2,beam_size.y), Color("813c33"))
-			draw_rect(Rect2(side*x-1,-3,1,5), Color("ffc47b"))
-	# 轮心与秤梁同轴，轮缘铆钉随着倾斜一起转动。
-	for y in range(-7,8):
-		var r := roundi(sqrt(49-y*y))
-		draw_rect(Rect2(-r,y,r*2+1,1),Color("f4b35e"))
-		if r > 1:
-			draw_rect(Rect2(1-r,y,r*2-1,1),Color("63273b"))
-		if r > 3:
-			draw_rect(Rect2(3-r,y,r*2-5,1),Color("a25b42"))
+		for x in range(12, int(half)-10, 20):
+			for i in 7:
+				var y := roundi(i * .5)
+				var u: int = side*(x+i)
+				draw_rect(Rect2(u,top+3,1,4-y),Art.WELL)
+				draw_rect(Rect2(u,top+6-y,1,1),Art.BRONZE)
+				draw_rect(Rect2(u,top+3,1,1),Art.SHADE)
+				if x < 60:
+					draw_rect(Rect2(u,top+8-y,1,1),Art.BONE)
+			draw_rect(Rect2(side*x-1,top,3,beam_size.y),Art.BRONZE)
+			draw_rect(Rect2(side*x-1,top,1,beam_size.y-1),Art.EDGE)
+			draw_rect(Rect2(side*x,top+2,1,1),Art.GLINT)
+		for edge in [half-6,half-3]:
+			draw_rect(Rect2(side*edge-1,top,2,beam_size.y),Art.BRONZE)
+			draw_rect(Rect2(side*edge-1,top,1,beam_size.y-1),Art.GLINT)
+
+func _draw_bearing() -> void:
+	# 内圈的青色珐琅在打击瞬间变亮，沿用已有冲量，不引入额外时钟。
+	var enamel := Color("#49c8c8").lerp(Art.GLINT,impulse)
+	for y in range(-9,10):
+		var r := roundi(sqrt(85-y*y))
+		draw_rect(Rect2(-r,y,2*r+1,1),Art.INK)
+		draw_rect(Rect2(1-r,y,2*r-1,1),Art.EDGE if y < 0 else Art.BRONZE)
+		if abs(y) < 8:
+			draw_rect(Rect2(2-r,y,2*r-3,1),Art.WELL)
+		if abs(y) <= 5:
+			var inner := roundi(sqrt(28-y*y))
+			draw_rect(Rect2(-inner,y,2*inner+1,1),Art.BRONZE if y<0 else Art.EDGE)
+			draw_rect(Rect2(1-inner,y,2*inner-1,1),Art.INK)
+		if abs(y) <= 3:
+			var w := 3-absi(y)
+			draw_rect(Rect2(-w,y,2*w+1,1),enamel if y<=0 else enamel.darkened(.4))
 	for i in 8:
-		var at := (Vector2.from_angle(i*PI/4.0)*5.0).round()
-		draw_rect(Rect2(at,Vector2.ONE),Color("ffdf99"))
-	draw_rect(Rect2(-2,-2,5,5),Color("241a30"))
-	draw_rect(Rect2(-1,-1,3,3),Color("86ffdc"))
+		var at := (Vector2.from_angle(i*PI/4.0)*7.0).round()
+		draw_rect(Rect2(at,Vector2.ONE),Art.GLINT)
+	draw_rect(Rect2(-1,-1,2,1),Color.WHITE)

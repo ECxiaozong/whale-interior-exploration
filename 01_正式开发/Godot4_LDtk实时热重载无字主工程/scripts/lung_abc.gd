@@ -1,4 +1,5 @@
 extends Node2D
+const Controls := preload("res://scripts/lung_control_art.gd")
 const Wheel := preload("res://scripts/lung_wheel_art.gd")
 const KEYS := preload("res://scripts/pixel_keycap_fx.gd")
 const ROTOR := preload("res://scenes/lung_abc_rotor.tscn")
@@ -71,6 +72,7 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 				rotor.direction = int(f.direction_index)
 				if zone == "A":
 					rotor.z_index = 1
+				rotor.brass_vents = zone == "C"
 				rotor.tint = TINT["ABCDE".find(str(f.abc_id))]
 				add_child(rotor)
 				rotor.get_node("FixedPivot/RotatingPlatform").rotation = rotor.direction * PI / 4.0
@@ -92,6 +94,9 @@ func setup(owner_room: Node2D, player: Node2D, room_zone: String) -> void:
 			"lift_shaft":
 				lift_rect = Rect2(marker.position-size*.5,size)
 	if intro_grid:
+		# 双轮门后的收藏物不要被同色的前景水草盖住。
+		for fruit in room.by_kind.get("SpecialOrange", []):
+			fruit.z_index = 3
 		for gate in room.by_kind.get("Gate", []):
 			if gate.get_meta("fields").channel != "abc_intro_exit":
 				continue
@@ -464,7 +469,26 @@ func update_fog(dt: float) -> void:
 		field.texture.update(img)
 		B_FOG.stir(field.surface,Vector2(DIR[last_heading]).normalized(),clock,12.0+wind_age*192.0)
 
+# 每个风口与其拉杆共用同一枚像素刻纹。形状和频道顺序不变。
+const SIGILS := [
+	["...###...", ".##...##.", ".#.....#.", "#.......#", "#.......#", "#.......#", ".#.....#.", ".##...##.", "...###..."],
+	["....#....", "...###...", "...#.#...", "..##.##..", "..#...#..", ".##...##.", ".#.....#.", "#########", "........."],
+	["....#....", "...#.#...", "..#...#..", ".#.....#.", "#.......#", ".#.....#.", "..#...#..", "...#.#...", "....#...."],
+	["....#....", "....#....", "....#....", "....#....", "#########", "....#....", "....#....", "....#....", "....#...."],
+	["...####..", ".##....#.", ".#.......", "#........", "#........", "#........", ".#.......", ".##....#.", "...####.."],
+]
+
 func symbol(p: Vector2, index: int, color: Color) -> void:
+	if zone == "C":
+		var origin := p.round()-Vector2(4,4)
+		for y in 9:
+			for x in 9:
+				if SIGILS[index][y][x] != "#":
+					continue
+				var q := origin+Vector2(x,y)
+				draw_rect(Rect2(q,Vector2(1,2)), color.darkened(.62))
+				draw_rect(Rect2(q,Vector2.ONE), color.lightened(.24 if y < 3 else .0))
+		return
 	match index:
 		0: draw_arc(p,4,0,TAU,12,color)
 		1: draw_polyline(PackedVector2Array([p+Vector2(0,-5),p+Vector2(5,4),p+Vector2(-5,4),p+Vector2(0,-5)]),color)
@@ -507,14 +531,11 @@ func _draw() -> void:
 			KEYS.draw_keycap(self,p+Vector2(9,-31),"D",1.0,tint)
 		elif active.is_empty() and hero.position.distance_to(p) <= 25.0:
 			KEYS.draw_keycap(self,p+Vector2(-6,-31),"E",1.35,tint)
-		draw_rect(Rect2(p + Vector2(-8, 3), Vector2(16, 5)), Wheel.INK)
-		draw_rect(Rect2(p + Vector2(-7, 4), Vector2(14, 2)), tint.darkened(0.3))
-		for j in 9:
-			draw_rect(Rect2(p + Vector2(floori(j * 0.5) - 1, 4 - j), Vector2(3, 1)), tint)
-		draw_rect(Rect2(p + Vector2(2, -6), Vector2(5, 4)), tint)
-		draw_rect(Rect2(p + Vector2(3, -6), Vector2(3, 1)), Wheel.PEARL)
+		Controls.draw_handle(self, p, Vector2(-4 if active == id else 4,-4), tint)
+		draw_rect(Rect2(p.round()+Vector2(-4,3),Vector2(8,3)), Wheel.INK)
+		draw_rect(Rect2(p.round()+Vector2(-3,4),Vector2(6,1)), tint)
 		symbol(p-Vector2(0,13),i,tint)
-		symbol(rotors[id].position+Vector2(0,15),i,tint)
+		symbol(rotors[id].position+Vector2(0,16),i,tint)
 	for id in beams:
 		var start: Vector2 = rotors[id].position
 		var delta: Vector2 = beams[id]-start

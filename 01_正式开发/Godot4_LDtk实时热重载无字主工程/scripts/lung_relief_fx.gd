@@ -31,35 +31,90 @@ func stamp(x: int,y: int,rows: Array,colors: Dictionary) -> void:
 			if colors.has(key):
 				block(x+i,y+j,1,1,colors[key])
 
-func _draw() -> void:
-	block(0,0,w,h,CUT)
+# 原祭台、符号和风向都在亮层。背景以低明度石肋和波纹衬托，不另加谜题标记。
+func carved_frame() -> void:
+	var dusk := Color("#221f36")
+	var sand := Color("#935e59")
+	var grout := Color("#352940")
+	var cx := w/2
+	block(0,0,w,h,Color("#120f23"))
 	for y in range(1,h-1,4):
-		for x in range(1,w-2,9):
-			block(x,y,mini(w-1-x,8),mini(3,h-y-1),EDGE.darkened(.32 if (x+y)%5 else .12))
-			block(x,y,mini(w-1-x,7),1,EDGE)
-	block(4,4,w-8,h-8,EDGE)
-	block(5,5,w-10,h-10,CUT)
-	for i in 38:
-		block(6+i*37%(w-14),6+i*23%(h-12),2,1,STONE)
-	for x in range(6,w-6):
-		var y := 7+roundi(2*sin((x-6)*TAU/(w-12)*2))
-		block(x,y,1,1,EDGE)
-		if x%11==0:
-			block(x,y+1,1,2+x%5,EDGE)
-		var wave := h-8-roundi(1.5*sin(x*.25))
-		block(x,wave,1,h-5-wave,STONE)
-		block(x,wave,1,1,EDGE)
-	for s in [-1,1]:
-		for i in 36:
-			var a := i*.17
-			var t := (8-i*.18)
-			var p := Vector2(12 if s==1 else w-12,h-11)+Vector2(-s*sin(a),cos(a))*t
+		var at := 1
+		while at < w-1:
+			var span := mini(6 + (at*13+y*7)%9,w-1-at)
+			var shade := float((y+at*37)%9)*.035
+			block(at,y,span-1,mini(3,h-1-y),EDGE.darkened(.25+shade))
+			block(at,y,span-1,1,sand.darkened(shade))
+			at += span
+	block(3,3,w-6,h-6,Color("#472c40"))
+	block(4,4,w-8,h-8,sand)
+	block(5,5,w-10,h-10,dusk)
+	for i in range(7,w-8,7):
+		block(i,5,3,1,EDGE.darkened(.32))
+		block(i,h-6,3,1,EDGE.darkened(.32))
+	for i in range(6,w-6):
+		var d := absf(i-cx)/float(cx)
+		var rib := roundi(5*d*d+2*sin(i*.16))
+		var y := 10+rib
+		block(i,y,1,1,EDGE.darkened(.32))
+		block(i,y+2,1,1,grout)
+		if i%9==0:
+			var span := 4+(i*7)%9
+			block(i,y+1,1,span,Color("#513146"))
+			block(i,y+span,1,2,sand)
+		var wave := h-9-roundi(1.5*sin(i*.23))
+		block(i,wave,1,h-5-wave,Color("#483249"))
+		block(i,wave,1,1,sand)
+		if i%4:
+			block(i,wave+2,1,1,Color("#6f4451"))
+	for side in [-1,1]:
+		var edge: int = 7 if side>0 else w-8
+		for y in range(8,h-12):
+			var d := roundi(1.6*sin(y*.23))
+			block(edge+side*d,y,1,1,Color("#644052"))
+		for i in 42:
+			var t := 8.0-i*.17
+			var p := Vector2(edge+side*5,h-12)+Vector2(-side*sin(i*.17),cos(i*.17))*t
 			block(roundi(p.x),roundi(p.y),2,2,EDGE)
-	stamp(w/2-8,3,["......eeeee......","....eegggggee....","..eeggww.wwggee..","eggwwww...wwwwgge","..eeggww.wwggee..","....eegggggee....","......eeeee......"],{"e":EDGE,"g":GOLD,"w":IVORY,".":CUT})
+	for i in range(45):
+		var px := 11+i*53%(w-22)
+		var py := 16+i*29%(h-31)
+		block(px,py,1+i%3,1,grout)
+	for i in range(-13,14):
+		block(cx+i,5,1,10-absi(i)/2,grout)
+		block(cx+i,13-absi(i)/2,1,1,sand)
+	stamp(cx-8,4,["......eeeee......","....eegggggee....","..eeggww.wwggee..","eggwwww...wwwwgge","..eeggww.wwggee..","....eegggggee....","......eeeee......"],{"e":EDGE,"g":GOLD,"w":IVORY,".":CUT})
+	for i in 3:
+		block(cx,15+i*2,1,1,GOLD.darkened(.3))
+
+func shrine_arch(x: int, base: int, radius: int) -> void:
+	for i in range(-radius,radius+1):
+		var arc := roundi(sqrt(maxf(0,radius*radius-i*i)))
+		var y := base-arc
+		block(x+i,y,1,arc+2,Color("#2e2237"))
+		block(x+i,y,1,1,Color("#75505b"))
+		if i%4==0:
+			block(x+i,y-2,1,2,EDGE.darkened(.27))
+	for edge in [x-radius,x+radius]:
+		block(edge,base,1,h-10-base,Color("#58364a"))
+		block(edge-1,base,3,1,EDGE)
+
+func _draw() -> void:
+	carved_frame()
 	if panel==0:
+		# 眼下的触手在五座龛顶后方。火尖周围留空。
+		for side in [-1,1]:
+			for finger in 3:
+				for y in range(19,56):
+					var dx := roundi((y-19)*(.19+.28*finger)+3*sin(y*.24+finger))
+					var px: int = w/2+side*(4+dx+finger*4)
+					block(px,y,1+(56-y)/17,1,Color("#4c2f44"))
+					if y%5==0:
+						block(px,y,1,1,Color("#7b4554"))
 		for i in 5:
-			var x := roundi(w*(0.16+i*.18))
+			var x := roundi(w*(0.17+i*.176))
 			var y: int = h-10-[24,36,16,36,48][i]
+			shrine_arch(x-2,y-17,11)
 			altar(x,y)
 			if i%2==0:
 				devotee(x-15,y-15)
@@ -68,19 +123,23 @@ func _draw() -> void:
 	elif panel==1:
 		for i in 3:
 			var x := roundi(w*(.2+i*.3))
-			mark(x,h/2,[1,2,0][i],3)
+			shrine_arch(x,h/2,13)
+			for side in [-1,1]:
+				block(x+side*10-1,h-13,3,2,EDGE)
+			mark(x-1,h/2-1,[1,2,0][i],3)
 			if i<2:
-				arrow(x+15,h/2)
+				arrow(x+12,h/2)
 	else:
-		var base := h-14
+		var base := h-19
 		var mid := w/2+5
 		for x in [17,mid,w-17]:
+			shrine_arch(x,base-18,10)
 			altar(x,base)
 		flame(17,base-12,false)
 		flame(mid,base-12,true)
 		var fan := mid-21
 		var level := base-16
-		stamp(fan-5,level-5,[".ggggggggg.","gdddddddddg","gdwwdddwwdg","gdwwwdwwwdg","gddwwdwwddg","gddddgddddg","gddwwdwwddg","gdwwwdwwwdg","gdwwdddwwdg","gdddddddddg",".ggggggggg."],{"g":GOLD,"w":IVORY,"d":STONE})
+		stamp(fan-6,level-6,["....ggggg....","..gg.....gg..",".gw....www.g.",".gww...ww..g.","g.www..w....g","g...ww......g","g....wgw....g","g......ww...g","g....w..www.g",".g..ww...wwg.",".g.www....wg.","..gg.....gg..","....ggggg...."],{"g":GOLD,"w":AIR,".":CUT})
 		for dy in [-3,0,3]:
 			block(fan+7,level+dy,14,1,AIR)
 		arrow((17+mid)/2-5,base-4)
@@ -95,7 +154,9 @@ func mark(x: int,y: int,kind: int,s:=1) -> void:
 			j=roundi(sqrt(maxf(0,9*s*s-i*i)))
 			block(x-j,y+i,s,s,GOLD)
 			block(x+j,y+i,s,s,GOLD)
-		if kind==1:
+			block(x+i,y-j,s,s,GOLD)
+			block(x+i,y+j,s,s,GOLD)
+		elif kind==1:
 			j=roundi((i+3*s)*.5)
 			block(x+i,y+3*s,s,s,GOLD)
 			block(x-j,y+i,s,s,GOLD)
@@ -109,6 +170,12 @@ func altar(x: int,y: int) -> void:
 	block(x-5,y,1,h-9-y,EDGE)
 	block(x-8,y,17,3,EDGE)
 	block(x-8,y,17,1,GOLD)
+	block(x-6,y+3,13,1,Color("#75404d"))
+	for side in [-1,1]:
+		block(x+side*5,y+4,1,h-13-y,EDGE)
+		block(x+side*4,y+4,1,h-13-y,Color("#623744"))
+		block(x+side*5-1,h-12,3,2,EDGE.darkened(.15))
+
 	stamp(x-4,y-12,["....k....","...ddd...","...ddd...","...ddd...","..ggggg..",".gwwwwwg.","ggggggggg","g..ggg..g","g..ggg..g",".ggg.ggg.","..g.g.g..","..g.g.g.."],{"w":IVORY,"g":GOLD,".":CUT,"d":Color("#b57865"),"k":Color("#786573")})
 
 func devotee(x: int,y: int) -> void:

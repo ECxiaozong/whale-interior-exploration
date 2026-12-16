@@ -46,7 +46,7 @@ class AcidSurface extends Node2D:
 				hero._die()
 				return
 
-static func configure(_pos: Vector2, size: Vector2, fields: Dictionary, player: Node2D, owner_room: Node2D) -> Node2D:
+static func configure(pos: Vector2, size: Vector2, fields: Dictionary, player: Node2D, owner_room: Node2D) -> Node2D:
 	if fields.get("mode", "shrine") == "acid_surface":
 		var surface := AcidSurface.new()
 		surface.hero = player
@@ -63,6 +63,10 @@ static func configure(_pos: Vector2, size: Vector2, fields: Dictionary, player: 
 	var pigment := CanvasItemMaterial.new()
 	pigment.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	shrine.material = pigment
+	var frieze := Frieze.new()
+	frieze.position = -pos + Vector2(0, 5)
+	frieze.use_parent_material = true
+	shrine.add_child(frieze)
 	shrine.spirit.sprite_frames = SPIRIT
 	shrine.spirit.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	shrine.spirit.visible = false
@@ -105,7 +109,6 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	_draw_chamber()
 	if stage == Stage.DORMANT:
 		return
 	if age < 1.6:
@@ -134,53 +137,106 @@ func _draw() -> void:
 		draw_rect(Rect2(at + Vector2(3, 1), Vector2.ONE), ink)
 		draw_rect(Rect2(at + Vector2(0, 3), Vector2(3, 1)), ink)
 
+# 常驻石刻单独绘制一次，浮灵演出刷新时无需重画每颗镶片。
+class Frieze extends Node2D:
+	const JADE := Color("#5caaae")
+	const BRASS := Color("#d4a162")
+	const RIM := Color("#f2da95")
+	const SHADE := Color("#152638")
+	const FISH := [
+		"............b......b........",
+		"............bh....bh........",
+		".........gbbhhbbbbhhbg..g...",
+		".......gbhhwwwwwwwwhhhbgh...",
+		"......bhwwhhccccccchhhhhh...",
+		"...g.bhwhccchhhcccccchhhcb..",
+		".gbgbhwhccchcccchhcbbbbhcb..",
+		"bhcbbhcccccccchcccbwwbbhccb.",
+		".bhcbbccbbcccccchcbwgbbhccb.",
+		"..bhcbcbhhbccccccchbbbbhhbbb",
+		".bhcbbbhwbhcccccchhccccggggb",
+		"bhcbbccbgbhchhhhwwwwwwwbbb..",
+		".gbgbcschhwwwwwwwwwwwwwwb...",
+		"....bssshwwwwggwwwwwgwwhb...",
+		".....bbsshwwwwwwwwwwwhhb....",
+		".....ghbbshhhhhhhhhhhbbhg...",
+		"........gbbbhhbbbhbbb.......",
+		"...........bhb...bhb........",
+		"...........gb.....bg........",
+	]
+	const INKS := {"b": Color("#112334"),"h": Color("#79dce8"),"c": Color("#3483b2"),
+		"w": Color("#d4f8e2"),"g": RIM,"s": Color("#32517a")}
 
-func _draw_chamber() -> void:
-	draw_set_transform(-position)
-	var slate := Color("#254454")
-	var jade := Color("#537873")
-	# Stepped mineral seams suggest a folded tail against the native cave tiles.
-	for side: int in [-1,1]:
-		for step in 8:
-			draw_rect(Rect2(28+step*4,142+side*(8-step)*3,5,3),slate)
-	# Three stone panels share a silhouette and a left-to-right reading order.
-	for panel in 3:
-		var origin := Vector2(147 + panel*69, 113)
-		var fish_y := 17 if panel==1 else (4 if panel==2 else 12)
-		var carving := ["   x x   ", "  xxxxx  ", "x xoooex ", "xxxooooxx", "  xxxxx  ", "   x x   "]
-		if panel == 1:
-			draw_rect(Rect2(origin + Vector2(2, 26), Vector2(50, 18)), Color("#426724"))
-			draw_rect(Rect2(origin + Vector2(2, 40), Vector2(50, 4)), Color("#36571e"))
-		for row in carving.size():
-			for col in carving[row].length():
-				var glyph: String = carving[row][col]
-				if glyph != " ":
-					var ink := Color("#79baff") if glyph=="x" else (Color("#d9f5ff") if glyph=="e" else Color("#416fce"))
-					if panel == 1 and row >= 3:
-						ink = Color("#74a852") if glyph == "x" else Color("#649347")
-					draw_rect(Rect2(origin+Vector2(13+col*3,fish_y+row*3),Vector2(3,3)),ink)
-		if panel==0:
-			# 左侧喷流与右指箭头同时出现，表明反冲方向与射向相反。
-			for step in 5:
-				draw_rect(Rect2(origin+Vector2(1+step*2,20),Vector2(2,2)),Color("#ffcf75"))
-				draw_rect(Rect2(origin+Vector2(1+step*2,15+step),Vector2(2,1)),Color("#ff975d"))
-				draw_rect(Rect2(origin+Vector2(1+step*2,26-step),Vector2(2,1)),Color("#ff975d"))
-			draw_rect(Rect2(origin+Vector2(41,19),Vector2(16,3)),jade)
-			for step in 5:
-				draw_rect(Rect2(origin+Vector2(51+step*2,14+step),Vector2(2,13-step*2)),jade)
-		elif panel==1:
-			# A stepped meniscus crosses the belly; the green silhouette continues below it.
-			for strip in 5:
-				var surface_y := 26 if strip % 2 == 0 else 25
-				draw_rect(Rect2(origin + Vector2(2 + 10 * strip, surface_y), Vector2(10, 2)), Color("#b7ed62"))
-			for bubble in [Vector2(5, 22), Vector2(9, 18), Vector2(43, 21), Vector2(47, 16)]:
-				draw_rect(Rect2(origin + bubble, Vector2(2, 2)), Color("#c8f580"))
-			for fleck in [Vector2(7, 37), Vector2(30, 40), Vector2(46, 34)]:
-				draw_rect(Rect2(origin + fleck, Vector2(2, 2)), Color("#8eb953"))
-		elif panel==2:
-			for arrow in 3:
-				var tip := origin+Vector2(10+arrow*16,26+absi(arrow-1)*3)
-				draw_rect(Rect2(tip,Vector2(2,10)),jade)
-				for step in 3:
-					draw_rect(Rect2(tip+Vector2(-step,step),Vector2(2+step*2,1)),Color("#98c4c6"))
-	draw_set_transform(Vector2.ZERO)
+	func cut(x: int, y: int, w: int, h: int, ink: Color) -> void:
+		draw_rect(Rect2(x,y,w,h), ink)
+
+	func _draw() -> void:
+		# 三道拱龛共用一条基座。相邻纹样依次提示冲出、浮在酸面、上升。
+		for panel in 3:
+			var cx := 173 + panel * 69
+			for x in range(-31,32):
+				var arch := roundi(12 * sqrt(maxf(0,1.0 - pow(x/31.0,2))))
+				var top := 122 - arch
+				var dark := SHADE.darkened(.28 if absi(x) > 24 else .12)
+				cut(cx+x,top,1,160-top,dark)
+				cut(cx+x,top,1,1,JADE if x%9 else SHADE)
+				cut(cx+x,top+1,1,2,Color("#315269"))
+				cut(cx+x,top+4,1,1,BRASS.darkened(.27))
+				if x%5 == 0:
+					cut(cx+x,top+6,1,2,Color("#305260"))
+			for side in [-1,1]:
+				var end: int = cx + side*30
+				cut(end-1,123,3,36,Color("#305260"))
+				cut(end-1,123,1,34,JADE)
+				for y in [122,124,154,157]:
+					cut(end-2,y,5,1,BRASS)
+				for i in 4:
+					cut(end-side*(4+i),153-i*i/2,1,1+i*i/2,Color("#325669"))
+			cut(cx-31,158,63,2,Color("#365068"))
+			cut(cx-31,157,63,1,JADE)
+			for i in range(-2,3):
+				cut(cx-3+absi(i),112+i,7-2*absi(i),1,BRASS if i>0 else RIM)
+			cut(cx-1,111,3,2,SHADE)
+			var top_y: int = [126,131,119][panel]
+			if panel==1:
+				for i in range(-24,25):
+					cut(cx+i,141,1,14,Color("#395630"))
+					cut(cx+i,146+i%2,1,3,Color("#527534"))
+			for y in FISH.size():
+				for x in FISH[y].length():
+					var glyph: String = FISH[y][x]
+					if glyph==".":
+						continue
+					var ink: Color = INKS[glyph]
+					if panel==1 and y>=10:
+						ink = ink.lerp(Color("#699a41"),.63)
+					cut(cx+x-14,top_y+y,1,1,ink)
+			if panel==0:
+				for i in 8:
+					cut(cx-24+i,135,1,1,RIM)
+					for s in [-1,1]:
+						cut(cx-24+i,135+s*(5-i/2),1,1,BRASS)
+			elif panel==1:
+				for i in range(-24,25):
+					var y := 141+roundi(sin(i*.42))
+					cut(cx+i,y,1,1,Color("#d5fb8a"))
+					if i%5==0:
+						cut(cx+i,y+2,3,1,Color("#95c453"))
+				for i in [-21,-17,17,20]:
+					cut(cx+i,130+absi(i)%7,3,3,Color("#b5df6a"))
+					cut(cx+i+1,131+absi(i)%7,1,1,SHADE)
+			else:
+				for i in [-1,0,1]:
+					var px: int = cx+i*13
+					var py := 141+absi(i)*3
+					cut(px,py,1,9,JADE)
+					for d in 4:
+						cut(px-d,py+d,2,1,RIM)
+						cut(px+d,py+d,2,1,RIM)
+		for panel in 2:
+			var cx := 207+panel*69
+			cut(cx-8,133,17,6,SHADE)
+			cut(cx-7,135,14,2,RIM)
+			for i in 5:
+				cut(cx+2+i,131+i,2,1,BRASS)
+				cut(cx+2+i,140-i,2,1,BRASS)
