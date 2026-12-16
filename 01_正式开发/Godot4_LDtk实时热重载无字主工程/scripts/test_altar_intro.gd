@@ -33,9 +33,10 @@ func return_to_altar() -> void:
 	check_dials(true, true)
 	if not check(abc.coverage.size() == 2 and abc.solved and game.room.by_kind.Gate[0].collision_layer == 0, "双轮同转开门"):
 		return
-	await walk(4.4, 0, 10)
+	await walk(3.5, 0, 10)
 	if not check(hero.position.x < 5*16 and hero.is_on_floor(), "解谜后可走过左闸"):
 		return
+	check(game.saved_special_oranges.has("51") and not game.saved_special_oranges.has("12"), "双轮奖励单独记录，不占落箱井十二号")
 	await walk(32.1, 0, 10, 360)
 	check(game.current == "A3_04" and game.entry == "from_A3_17" and hero.is_on_floor(), "沿平地返回祭坛")
 

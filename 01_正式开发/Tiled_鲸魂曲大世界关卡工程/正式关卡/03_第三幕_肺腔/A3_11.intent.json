@@ -1,7 +1,7 @@
 {
   "room": "A3_11",
   "theme": "潮汐换轨水槽",
-  "purpose": "按 E 送风，借第一升降台停风，经瓣膜下穿拨杆向右撤挡，再穿过第二升降台下方重新送风。",
+  "purpose": "按 E 送风，借第一升降台停风，从普通单向台左侧落下拨杆向右撤挡，再穿过第二升降台下方跳回左台重新送风。",
   "required_abilities": [
     "shrimp"
   ],
@@ -21,5 +21,5 @@
   "playtests": [
     "test_act3_mid_puzzles.gd"
   ],
-  "revision": "28ec3776431fb387733f557a4a11ae90046d46ed17332ad83418efcc3ce041a3"
+  "revision": "9af53522c19c941ce1c74c08a8f6d89a37ff324a238445d20269e33dc7e9dfae"
 }

@@ -527,7 +527,19 @@ def manifest(folder):
     return {p.relative_to(folder):hashlib.sha256(p.read_bytes()).digest() for p in files}
 
 
-def check_open_seam(src, dst, door, direction, label):
+def membrane_cells(sets, terrain, width, x, y):
+    # 与 TiledWorldLoader.material_ids 相同，普通单向台不能主动下穿。
+    drop = set()
+    for first, sheet in sets.items():
+        for tile in sheet.get("tiles", []):
+            fields = properties(tile)
+            if fields.get("terrain_kind") == 5 and fields.get("drop_through") is True:
+                drop.add(first + tile["id"])
+    return {(x + i % width * 16, y + i // width * 16)
+            for i, gid in enumerate(terrain) if (gid & 0x0fffffff) in drop}
+
+
+def check_open_seam(src, dst, door, direction, label, src_membranes=(), dst_membranes=()):
     """共墙上至少有一个整格的空隙与出口相交。机关锁、单向回程不要求反向出口。"""
     axes = {"right": (0, 1), "left": (0, -1), "down": (1, 1), "up": (1, -1)}
     check(direction in axes, f"{label} 出口方向未知 {direction}")
@@ -548,7 +560,9 @@ def check_open_seam(src, dst, door, direction, label):
         a[axis], a[cross] = seam - (16 if sign > 0 else 0), pos
         b = a.copy()
         b[axis] += sign * 16
-        if tuple(a) in air and tuple(b) in target_air:
+        # 只放行竖井的双向瓣膜。接缝判几何，按键下穿和门锁由实走覆盖。
+        if ((tuple(a) in air or (axis == 1 and tuple(a) in src_membranes)) and
+                (tuple(b) in target_air or (axis == 1 and tuple(b) in dst_membranes))):
             return
     raise ValueError(f"{label} 出口两侧地形未打通或开口错位")
 
@@ -611,6 +625,7 @@ def validate_current(path, strict_open):
         sys.path.pop(0)
     runtime.check_tiled_world(path)
     rooms, exits, cache = {}, [], {}
+    membranes = {}
     settings = {}
     markers, niches = {}, set()
     for e in read(path)["maps"]:
@@ -629,6 +644,8 @@ def validate_current(path, strict_open):
         air = {(x + i % room["width"] * 16, y + i // room["width"] * 16)
                for i, gid in enumerate(terrain["data"]) if not gid}
         rooms[rid] = ((x, y), (w, h), air)
+        if strict_open:
+            membranes[rid] = membrane_cells(sets, terrain["data"], room["width"], x, y)
         for layer in room["layers"]:
             if layer["name"] not in ("机关与实体", "Entities"):
                 continue
@@ -662,7 +679,8 @@ def validate_current(path, strict_open):
                 portals += 1
                 continue
             try:
-                check_open_seam(rooms[rid], rooms[dest], rect, fields["direction"].lower(), f"{rid} → {dest}")
+                check_open_seam(rooms[rid], rooms[dest], rect, fields["direction"].lower(), f"{rid} → {dest}",
+                                membranes[rid], membranes[dest])
             except ValueError as exc:
                 problems.append(str(exc))
         print(f"{path.stem} 已检查 {len(exits)-pending-portals} 个步行出口，另有 {portals} 个指定落点出口，{pending} 个暂封跨幕口")

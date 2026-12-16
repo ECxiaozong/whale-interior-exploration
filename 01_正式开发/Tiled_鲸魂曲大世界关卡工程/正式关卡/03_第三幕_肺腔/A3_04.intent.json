@@ -12,7 +12,7 @@
   ],
   "expected_route": [
     "right → A3_03 (from_A3_04)",
-    "down → A3_05 (from_A3_04)",
+    "down → A3_05 (from_A3_04)，开门后在井口按下跳穿过瓣膜",
     "left → A3_17 (from_A3_04)，双轮教学支路"
   ],
   "forbidden_routes": [
@@ -25,5 +25,5 @@
     "test_altar_intro.gd",
     "test_altar_flash.gd"
   ],
-  "revision": "54f12257704964068f9a1284119fc6a9b4af169efa57f4493ab63f9530897f66"
+  "revision": "2a29af435c22dff89d18ef93fab1e466116d11cb99b31e1b38ac69c51176b1db"
 }

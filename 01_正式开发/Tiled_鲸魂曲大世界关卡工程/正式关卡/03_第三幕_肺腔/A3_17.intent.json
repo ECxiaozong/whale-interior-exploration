@@ -9,7 +9,7 @@
   ],
   "expected_route": [
     "从 A3_04 左下进入后，随时可以从右口步行返回 A3_04",
-    "走至黄色拉杆，按 E、A、E 让双轮同转，穿过左闸取果"
+    "走至黄色拉杆，按 E、A、E 让双轮同转，穿过左闸取五十一号奇异橘"
   ],
   "forbidden_routes": [
     "只转动一台风车打开左闸",
@@ -44,5 +44,5 @@
   "playtests": [
     "test_altar_intro.gd"
   ],
-  "revision": "7d3b3f0c2bcdd1edc3587bb480b6cdc83ac83dc399179d998e42b6b84dc8ad8e"
+  "revision": "a4a4f69662af336827ebd7c13880a6b75dff3e0d7647d564748511cd7d419d00"
 }

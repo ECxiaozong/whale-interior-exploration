@@ -99,7 +99,9 @@ func candles() -> void:
 	check(abc.lit == [5,1],"左下祭坛")
 	await center_altar()
 	check(abc.solved,"点亮中央祭坛并开门")
-	await walk(3.5,0,80)
+	await walk(3.5,0,8)
+	if check(not hero.drop_supports().is_empty(), "解谜后祭坛井口仍可站立"):
+		await drop_through_gallery()
 
 func grid() -> void:
 	var abc = game.room.abc_controller

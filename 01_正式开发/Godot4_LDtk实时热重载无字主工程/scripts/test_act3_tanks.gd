@@ -142,6 +142,8 @@ func solve_pair(first: String, quick: bool) -> void:
 		check(opened(),"T10 latch after closing shutter")
 	await walk(11.0,0,50)
 	print("T13 ",first," quick=",quick," seconds=",(Engine.get_physics_frames()-start_tick)/60.0)
+	# 井盖开启后仍保留单向瓣膜，按下跳主动下穿。
+	await drop_through_gallery()
 	if not check(game.current == "A3_11" and game.entry == "from_A3_15", "从井口实际落到潮核房"):
 		return
 	# 回读夹具仅检验状态复原。完整往返通过 test_act3_mid_puzzles 的 --tide-only 实走。

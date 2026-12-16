@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 
 import build_tiled_mechanisms as mechanisms
 import render_formal_overview as overview
-from validate_tiled_world import check_open_seam
+from validate_tiled_world import check_open_seam, membrane_cells
 
 ROOT = Path(__file__).resolve().parent
 
@@ -24,6 +24,25 @@ class TiledReferenceTests(unittest.TestCase):
                 check_open_seam(a, target, door, "right", "横道")
         shaft = ((0, 48), (32, 48), {(16, 48)})
         check_open_seam((*a[:2], {(16, 32)}), shaft, (16, 32, 16, 16), "down", "竖井")
+
+    def test_vertical_seam_recognizes_only_explicit_drop_tiles(self):
+        sheet = json.loads((ROOT / "tilesets/双向瓣膜.tsj").read_text(encoding="utf-8"))
+        other = {"tiles": [{"id": 0, "properties": [{"name": "terrain_kind", "value": 5}]},
+                           {"id": 1, "properties": [{"name": "terrain_kind", "value": 1},
+                                                    {"name": "drop_through", "value": True}]}]}
+        drop = membrane_cells({42: sheet, 60: other}, [42 | 0x80000000, 60, 61], 3, 16, 32)
+        self.assertEqual(drop, {(16, 32)})
+        floor = ((16, 32), (16, 16), set())
+        shaft = ((16, 48), (16, 16), {(16, 48)})
+        door = (0, 0, 16, 16)
+        check_open_seam(floor, shaft, door, "down", "下穿", drop)
+        check_open_seam(shaft, floor, door, "up", "上跳", (), drop)
+        with self.assertRaises(ValueError):
+            check_open_seam(floor, shaft, door, "down", "单向台")
+        with self.assertRaises(ValueError):
+            check_open_seam(floor, ((32, 32), (16, 16), {(32, 32)}), door, "right", "横道", drop)
+        with self.assertRaises(ValueError):
+            check_open_seam(floor, (*shaft[:2], set()), door, "down", "下侧封堵", drop)
 
     def test_wall_legend_and_lower_plank(self):
         sheet = json.loads((ROOT / "tilesets/墙面2x2材质.tsj").read_text(encoding="utf-8"))

@@ -91,6 +91,10 @@ func hidden_loop() -> void:
 	await walk(8.0, 1, 25)
 	await walk(7.5, 0, 40)
 	await interact()
+	if not check(not game.room.toggle_phases.get("hs_fans",0), "左侧停风开关不能误送风"):
+		return
+	await walk(9.0, 0, 8)
+	await interact()
 	if not check(bool(game.room.toggle_phases.get("hs_fans", 0)), "按 E 送风开关送风"):
 		return
 	await walk(10.94, 0, 22)
@@ -462,6 +466,8 @@ func solve_tiers() -> void:
 	if not await wait_for(func(): return hatch.collision_layer == 0, "双水母触发后落井开启", 1350):
 		return
 	await walk(11.0, 0, 80)
+	# 井盖开启后仍保留单向瓣膜，按下跳主动下穿。
+	await drop_through_gallery()
 	if not check(game.current == "A3_11" and game.entry == "from_A3_15", "从折返廊落在水槽上台"):
 		return
 	var jelly: WindJelly = game.room.by_kind.Act3WindJelly[0]
@@ -497,6 +503,8 @@ func solve_tiers() -> void:
 	await walk(11.55,0,2)
 	await walk(9.5,1,32)
 	await walk(7.7, 1)
+	if not check(hero.is_on_floor() and hero.position.x < 9 * 16, "两台间有足够净空，普通跳回左台"):
+		return
 	await walk(5.1)
 	await interact()
 	if not await wait_for(func(): return game.saved_unlocked_channels.has(CORE), "水母抵达上层触点取得潮核", 650):
@@ -523,43 +531,70 @@ func ascend_tiers() -> bool:
 	return check(hero.position.y < 6.1*16, "乘升降台登上西上层")
 
 func climb_wings(to_heart := false) -> void:
-	# A3_14 已按 32x18 重排（原 39x23 等距内收 7 列 / 5 行），路线坐标同比折算。
-	await walk(3.5)
+	# 从一格宽的西井垂直起跳，反冲超过左侧石阶再向右落脚。
+	await walk(1.5)
+	jump_input()
+	await ticks(16)
+	fire_input(Vector2.DOWN)
+	await ticks(16)
+	await walk(2.5)
 	await interact()
-	check(game.temp_collected.has("A3_11S_orange_1"), "左侧橘子可取")
-	for n in 4:
-		if hero.position.y>5.2*16:
-			await walk(3.5,2,75)
-	await walk(6.5,2)
-	await walk(9.5,2)
-	await walk(13.5,2)
-	await walk(16.5,2)
-	check(game.saved_special_oranges.has("18"),"拿到特殊果")
-	for x in [21.5,25.5,28.5]:
-		await walk(x,2,45)
-	for step in 8:
-		if hero.position.y > 15.0 * 16:
-			break
-		await drop_through_gallery()
-		await ticks(42)
-	await interact()
-	check(game.temp_collected.has("A3_11S_orange_2"), "沿右侧瓣膜落回地面并取果")
-	if to_heart:
-		await walk(31.5)
-		check(game.current == "A4_01" and game.entry == "start", "由右翼进入第四幕")
+	if not check(game.temp_collected.has("A3_11S_orange_1"), "西井第一阶取得左果"):
 		return
-	for step in 5:
-		if hero.position.y > 5.2*16:
-			await walk(28.5,2,72)
-	for x in [25.5,23.5,19.5,16.5,13.5,11.5,7.5,4.5,3.5]:
-		await walk(x,2,45)
-	for step in 8:
-		if hero.position.y > 15.0 * 16:
-			break
-		await drop_through_gallery()
-		await ticks(42)
-	await walk(0)
-	check(game.current=="A3_13" and game.entry=="from_A3_14","三枚果实到手后沿左翼返回水母厅")
+	for x in [4.4, 6.5, 9.5, 10.5]:
+		await walk(x, 1)
+	jump_input()
+	await ticks(16)
+	fire_input(Vector2.DOWN)
+	await ticks(10)
+	await walk(12.5, 0, 64)
+	# 两侧各两块脆岩，向右射击后回到起跳台。已开通的回访无需再破岩。
+	for x in [13, 14, 18, 19]:
+		if not game.broken_rocks.A3_14.has(Vector2i(x, 1)):
+			await shoot(Vector2.RIGHT)
+		if x == 14:
+			await walk(16.5, 1)
+			if not check(game.saved_special_oranges.has("18"), "拱顶取得十八号果"):
+				return
+		elif x == 13 or x == 18:
+			await walk(12.5 if x == 13 else 16.5, 1)
+	if not check(game.broken_rocks.A3_14.size() == 4, "拱顶两侧脆岩均已打通"):
+		return
+	await walk(21.5, 1)
+	for x in [23.3, 24.5, 25.5, 24.5]:
+		await walk(x)
+	await interact()
+	if not check(game.temp_collected.has("A3_11S_orange_2"), "从东翼窄口落下取右果"):
+		return
+	if to_heart:
+		await walk(26.5, 1)
+		await walk(31.5)
+		if not check(game.current == "A4_01" and game.entry == "start", "由右翼进入第四幕"):
+			return
+		await walk(0, 0, 32)
+		if not check(game.current == "A3_14" and hero.position.x > 30 * 16, "第四幕折返落在东侧入口"):
+			return
+		await walk(31.5)
+		check(game.current == "A4_01" and game.entry == "start", "折返后由东口再入第四幕")
+		return
+	# 从东侧果龛出发，两次跳虾登上拱顶，沿西翼逐级下行。
+	await walk(25.5, 1)
+	jump_input()
+	await ticks(16)
+	fire_input(Vector2.DOWN)
+	await ticks(9)
+	await walk(23.5)
+	await walk(22.5, 1)
+	jump_input()
+	await ticks(16)
+	fire_input(Vector2.DOWN)
+	await ticks(10)
+	await walk(21.5)
+	for x in [20.5, 16.5, 12.5]:
+		await walk(x, 1)
+	for x in [10.5, 9.5, 6.5, 4.5, 2.5, 1.5, 0.0]:
+		await walk(x)
+	check(game.current == "A3_13" and game.entry == "from_A3_14", "三枚果实到手后沿左翼返回水母厅")
 
 
 func check_wind_exits(rooms: Dictionary) -> void:
