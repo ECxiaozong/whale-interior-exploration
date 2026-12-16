@@ -1213,6 +1213,12 @@ static func _shot_target_distance(origin: Vector2, end: Vector2, center: Vector2
 			distance = minf(distance, origin.distance_squared_to(hit))
 	return distance
 
+func rhythm_target():
+	for conductor in by_kind.get("Act4Pulse", []):
+		if conductor.engaged and not conductor.cleared and not exiting:
+			return conductor
+	return null
+
 func resting_shot_aim(fallback: Vector2) -> Vector2:
 	for conductor in by_kind.get("Act4Pulse", []):
 		if conductor.boss and conductor.stage > 0 and conductor.engaged and not conductor.cleared:

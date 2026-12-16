@@ -4,6 +4,8 @@ extends Node2D
 const STEP := 60.0 / 96.0 / 2.0
 const BAR := 8 * STEP
 const LOOP := 32 * BAR
+const PRE_ROLL := 0.25
+const MIX_RATE := 22050
 const THREE_HEARTS := [0, 2, 6]
 const TRIO_SCATTER_SECONDS := 0.32
 const SCORES := {"call":[[4]], "echo":[[0, 4]], "rest":[[0, 4]], "trio":[THREE_HEARTS],
@@ -41,6 +43,9 @@ var failures := 0
 var engaged := false
 var cleared := false
 var voices: Array[AudioStreamPlayer] = []
+var guide: AudioStreamPlayer
+var guide_queued := false
+var sounded_at := -1.0
 
 func _ready() -> void:
 	z_index = 4
@@ -55,6 +60,11 @@ func _ready() -> void:
 		voice.volume_db = -5.0 if i < 3 else -17.0
 		add_child(voice)
 		voices.append(voice)
+	guide = AudioStreamPlayer.new()
+	guide.bus = &"Feedback"
+	guide.volume_db = -5.0
+	add_child(guide)
+	guide.stream = _make_guide()
 	if fields.score == "trio":
 		# 和开炮同帧也能听见。失败声不占用虾炮组的冷却和体心的低音。
 		trio_miss_voice = AudioStreamPlayer.new()
@@ -66,7 +76,7 @@ func _ready() -> void:
 static func make_trio_miss() -> AudioStreamWAV:
 	# 单次下滑的闷音。短起音和渐弱尾音避免听成两次击打。
 	var clip := AudioStreamWAV.new()
-	clip.mix_rate = 22050
+	clip.mix_rate = MIX_RATE
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	var samples := roundi(clip.mix_rate * 0.18)
 	var data := PackedByteArray()
@@ -83,7 +93,7 @@ static func make_trio_miss() -> AudioStreamWAV:
 
 static func make_hit(index: int) -> AudioStreamWAV:
 	var clip := AudioStreamWAV.new()
-	clip.mix_rate = 22050
+	clip.mix_rate = MIX_RATE
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	var data := PackedByteArray()
 	data.resize(8820)
@@ -97,6 +107,59 @@ static func make_hit(index: int) -> AudioStreamWAV:
 		data.encode_s16(2 * i, roundi(21800 * (tone + 0.38 * tick) * minf(1, t * 1000)))
 	clip.data = data
 	return clip
+
+# 整句在同一条采样网格上。应答时只剩轻拍，不替玩家奏旋律，也不泄露三心的末音。
+func _make_guide() -> AudioStreamWAV:
+	var clip := AudioStreamWAV.new()
+	clip.mix_rate = MIX_RATE
+	clip.format = AudioStreamWAV.FORMAT_16_BITS
+	var data := PackedByteArray()
+	data.resize(2 * roundi((PRE_ROLL + 2 * BAR) * MIX_RATE))
+	for slot in 16:
+		var note := phrase().find(slot)
+		if fields.score == "trio" and slot == phrase().back():
+			note = -1
+		if note < 0 and slot % 2 != 0:
+			continue
+		var voice := mini(note, 2) if note >= 0 else 3
+		var source: AudioStreamWAV = voices[voice].stream
+		var samples := source.data
+		var start := roundi((PRE_ROLL + slot * STEP) * MIX_RATE)
+		var gain := 1.0 if note >= 0 else (0.43 if slot % 8 == 0 else 0.26)
+		for j in range(0, samples.size(), 2):
+			data.encode_s16(2 * start + j, roundi(samples.decode_s16(j) * gain))
+	clip.data = data
+	return clip
+
+func _on_note(at: float) -> bool:
+	if fields.score == "rest":
+		var side := -1 if hits == 0 else 1
+		if (room.player.global_position.x - global_position.x) * side < 8:
+			return false
+	return hits < phrase().size() and absf(at - BAR - int(phrase()[hits]) * STEP) <= window()
+
+func capture_press(ready_now: bool) -> float:
+	var now: float = music.beat_clock() if DisplayServer.get_name() != "headless" else -1.0
+	var at := time if now < 0.0 else fposmod(now - bar_offset, 2 * BAR)
+	# 可立即发射时直接送出音头。命中、位移与开门仍由实际射击结算。
+	sounded_at = -1.0
+	if ready_now and started and not broken and _on_note(at) and (_in_position() if boss else _near_stage()):
+		voices[mini(hits, 2)].play()
+		sounded_at = at
+	return at
+
+func _queue_guide() -> void:
+	if guide_queued or not engaged:
+		return
+	# 在下一个混音块对齐伴奏读头。此处不能使用扬声器端已扣延迟的判定时钟。
+	var period := BAR if boss and not started else 2 * BAR
+	var remaining := period - fposmod(time, period)
+	if remaining > PRE_ROLL * 0.75:
+		return
+	var cursor: float = music.music.get_playback_position()
+	var lead := wrapf(bar_offset - cursor, -period * 0.5, period * 0.5)
+	guide.play(PRE_ROLL - lead)
+	guide_queued = true
 
 func phrase() -> Array:
 	return SCORES[fields.score][stage]
@@ -138,6 +201,8 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(room.player) or room.exiting:
 		return
 	if room.channels.has(fields.channel):
+		music.set_listening(false)
+		guide.stop()
 		cleared = true
 		queue_redraw()
 		set_physics_process(false)
@@ -156,28 +221,41 @@ func _physics_process(dt: float) -> void:
 				missing_heart = 0.0
 				if trio_miss_voice.playing:
 					trio_miss_voice.stop()
+	music.set_listening(engaged or (boss and started))
+	if not engaged and not started:
+		if guide.playing:
+			guide.stop()
+		guide_queued = false
 	flash = maxf(0, flash - dt)
 	missing_heart = maxf(0, missing_heart - dt)
 	trio_feedback_left = maxf(0, trio_feedback_left - dt)
 	var now: float = music.beat_clock() if DisplayServer.get_name() != "headless" else -1.0
-	if now < 0:
+	var live := now >= 0.0
+	if not live:
 		now = fposmod(room.elapsed, LOOP)
 	time = fposmod(now - bar_offset, BAR * 2)
 	# 到位后就近接入下一个完整小节。已开唱的句子始终保留完整答句。
 	if boss and not started and engaged and last_slot == 7 and time >= BAR and time < BAR + STEP:
 		bar_offset = BAR - bar_offset
 		time -= BAR
+	if live:
+		_queue_guide()
 	var slot := floori(time / STEP)
 	# 错过最后一击就给反馈，不等下一次示范把漏拍盖掉。
-	if started and not broken and hits < phrase().size() and time > BAR + phrase()[hits] * STEP + window():
+	# 按键可能在本物理帧前已经到达，先让虾炮处理完缓冲再结算漏拍。
+	if started and not broken and hits < phrase().size() and time > BAR + phrase()[hits] * STEP + window() and not room.player.has_pending_beat():
 		_miss()
 	if slot != last_slot:
 		if slot == 0 and (last_slot != -1 or time < 0.06):
 			if started and not broken and hits < phrase().size():
 				_miss()
 			hits = 0
+			sounded_at = -1.0
 			broken = false
 			started = engaged
+			if live and started and not guide_queued:
+				guide.play(PRE_ROLL + time)
+			guide_queued = false
 			# 只让体心红影跨句，上一句的时机提示到此为止。
 			_clear_trio_feedback()
 		last_slot = slot
@@ -185,16 +263,17 @@ func _physics_process(dt: float) -> void:
 			if slot < 8 and slot in phrase():
 				# 体心只在玩家补上第三击时真正发声。
 				if fields.score != "trio" or slot != phrase().back():
-					_strike(phrase().find(slot))
-			elif slot % 2 == 0:
+					_strike(phrase().find(slot), not live)
+			elif not live and slot % 2 == 0:
 				voices[3].play()
 	queue_redraw()
 
-func _strike(index: int) -> void:
+func _strike(index: int, play_sound := true) -> void:
 	# 最后一个切分落在低音，和三心的收束音相同。
 	accent = 2 if index == 3 else index
 	flash = 0.17
-	voices[accent].play()
+	if play_sound:
+		voices[accent].play()
 
 func reply() -> void:
 	if not started or cleared or room.channels.has(fields.channel):
@@ -204,25 +283,27 @@ func reply() -> void:
 		if trio_feedback == "missing" and time >= BAR and not room.exiting and _near_stage():
 			_trio_late()
 		return
-	if time < BAR - window():
+	var at: float = room.player.shot_clock
+	if at < 0.0:
+		at = time
+	if at < BAR - window():
 		return
 	if not (_in_position() if boss else _near_stage()):
 		return
-	if fields.score == "rest":
-		var side := -1 if hits == 0 else 1
-		if (room.player.global_position.x - global_position.x) * side < 8:
-			_miss()
-			return
-	if hits >= phrase().size() or absf(time - BAR - int(phrase()[hits]) * STEP) > window():
-		_miss(true)
+	if not _on_note(at):
+		_miss(true, at)
 		return
-	_strike(hits)
+	_strike(hits, at != sounded_at)
+	sounded_at = -1.0
 	hits += 1
 	if hits < phrase().size():
 		return
 	room.pixel_burst(room, position, COOL, -45.0)
 	if stage + 1 < SCORES[fields.score].size():
 		stage += 1
+		guide.stop()
+		guide_queued = false
+		guide.stream = _make_guide()
 		started = false
 		engaged = false
 		music.effect("jelly_fracture")
@@ -239,7 +320,7 @@ func _trio_late() -> void:
 	trio_feedback = "late"
 	trio_feedback_left = TRIO_SCATTER_SECONDS
 
-func _miss(from_shot := false) -> void:
+func _miss(from_shot := false, at := 0.0) -> void:
 	broken = true
 	failures += 1
 	flash = 0.20
@@ -247,12 +328,12 @@ func _miss(from_shot := false) -> void:
 	if fields.score == "trio":
 		if hits == 2:
 			missing_heart = 1.05
-			var until_heart: float = BAR + phrase().back() * STEP - time
+			var until_heart: float = BAR + phrase().back() * STEP - at
 			if not from_shot:
 				trio_feedback = "missing"
 			elif until_heart > 0.0:
 				trio_feedback = "early"
-				trio_early_beat = cue_beat()
+				trio_early_beat = maxf(0.0, at - BAR) / STEP
 				trio_feedback_left = until_heart + 0.18
 			else:
 				_trio_late()

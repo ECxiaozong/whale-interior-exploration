@@ -340,9 +340,21 @@ func solve_trio() -> void:
 	check(not trio.engaged and trio.time > trio.BAR and trio.trio_feedback == ""
 		and trio.trio_feedback_left == 0 and trio.missing_heart == 0, "离场立即清空白点和红影")
 	await walk(14)
-	await repeat_line([0,2,6],Vector2.UP,4)
+	# 只看示范起点，按 96 BPM 演奏。方向键在同一帧内按下松开也要收到三拍。
+	if not await listen_for_call():
+		return
+	await ticks(154)
+	for i in 3:
+		key(KEY_UP, true)
+		key(KEY_UP, false)
+		check(trio.voices[i].playing and trio.hits == i, "按下立即起音，物理结算前不提前开门")
+		await ticks(1)
+		if not check(trio.hits == i + 1 and not trio.broken, "短点方向键在下一物理帧只发射一次"):
+			return
+		await ticks([37, 74, 4][i])
 	await ticks(40)
 	check(trio.cleared and not game.room.by_kind.Gate[0].visible, "稍晚回奏仍能开门")
+	check(not root.get_node("AudioManager")._listening, "听答完成后恢复伴奏")
 
 func turn_onto_ceiling(x: float) -> void:
 	jump_input()

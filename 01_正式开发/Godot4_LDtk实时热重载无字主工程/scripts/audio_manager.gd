@@ -42,6 +42,7 @@ const URGENT := ["hippo_hurt", "hippo_death", "electric_shock", "bill_inhale",
 var _alternate := false
 var _output_latency := 0.0
 var _room_track := ""
+var _listening := false
 var _encounter: WeakRef
 
 func _ready() -> void:
@@ -98,6 +99,7 @@ func enter_room(track: String, daylight: bool) -> void:
 	for voice in _voices:
 		if voice.playing and voice.get_meta("encounter", false):
 			voice.stop()
+	set_listening(false)
 	_room_track = "07_sky_garden" if daylight else track
 	_encounter = null
 	change_music(_room_track)
@@ -111,6 +113,12 @@ func end_encounter(owner_node: Node) -> void:
 		_encounter = null
 		if not _room_track.is_empty():
 			change_music(_room_track)
+
+# 听答时只压低当前心室伴奏。音量滑杆、背景音乐游标和跨房淡入淡出保持独立。
+func set_listening(active: bool) -> void:
+	if active != _listening:
+		_listening = active
+		set_process(true)
 
 func beat_clock() -> float:
 	if not is_instance_valid(music) or not music.playing:
@@ -202,6 +210,8 @@ func _process(dt: float) -> void:
 		var voice: AudioStreamPlayer = _music_players[id]
 		var gain := db_to_linear(float(clips[id].recommended_gain_db))
 		var target := gain if id == current_track else 0.0
+		if _listening and id == ACT_TRACKS.act4_heart:
+			target *= 0.56
 		var next := move_toward(db_to_linear(voice.volume_db), target, gain * dt / FADE_SECONDS)
 		if next <= db_to_linear(SILENCE_DB) and target == 0.0:
 			_music_players.erase(id)
@@ -214,6 +224,7 @@ func _process(dt: float) -> void:
 	set_process(fading)
 
 func stop_all() -> void:
+	_listening = false
 	set_process(false)
 	for child in get_children():
 		if child is AudioStreamPlayer:

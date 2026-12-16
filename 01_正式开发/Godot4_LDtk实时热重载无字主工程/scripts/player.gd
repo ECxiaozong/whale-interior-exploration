@@ -133,6 +133,9 @@ var _jump_held_phys := false
 var _normal_jump_rising := false
 var _shot_buffer := 0.0
 var _buffered_aim := Vector2.ZERO
+# 和瞄准方向一起穿过顿帧与输入缓冲。负值表示普通射击。
+var _press_clock := -1.0
+var shot_clock := -1.0
 var _peak_fall_vy := 0.0
 var _prev_walk_x := 0
 var learned_membrane := false
@@ -216,7 +219,36 @@ func _ready() -> void:
 	altar_spawn = room_spawn
 	health_changed.emit(half_hearts)
 
+func _rhythm_target():
+	if is_instance_valid(room_root) and room_root.has_method("rhythm_target"):
+		return room_root.rhythm_target()
+	return null
+
+func _request_shot(aim: Vector2) -> void:
+	var target = _rhythm_target()
+	# 同一帧补方向只修正瞄准，不覆盖第一下的时刻。
+	if target != null and _press_clock < 0.0:
+		var ready_now := shrimp_unlocked and not camera_pan_locked and _hitstop == 0 and _cooldown <= 1
+		_press_clock = target.capture_press(ready_now)
+	_shot_aim = aim
+
+func _aim_arrow(dir: Vector2i) -> void:
+	_arrow_prev = dir
+	_arrow_armed = false
+	_request_shot(Vector2(dir).normalized())
+	_aim_indicator_dir = _shot_aim
+	_aim_indicator_left = 0.24
+
 func handle_action(event: InputEvent) -> void:
+	# 听答区用按下沿接住两次物理帧之间的短点，长按与第二轴不重复开火。
+	if twin_stick_arrows and shrimp_unlocked and event is InputEventKey and event.pressed and not event.echo:
+		var key: int = event.physical_keycode
+		if key in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN] and _arrow_prev == Vector2i.ZERO and _rhythm_target() != null:
+			var dir := _physical_arrow_vec()
+			if dir == Vector2i.ZERO:
+				dir = {KEY_LEFT: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT, KEY_UP: Vector2i.UP, KEY_DOWN: Vector2i.DOWN}[key]
+			_aim_arrow(dir)
+			return
 	if event.is_action_pressed("wr_jump"):
 		_jump_requested = true
 		if event is InputEventKey or event is InputEventJoypadButton:
@@ -235,7 +267,7 @@ func handle_action(event: InputEvent) -> void:
 		# 有方向时完全服从玩家。无方向时，允许正在应答的机关提示吸附面。
 		if aim.is_zero_approx() and _hat and last_cling != Vector2.ZERO and room_root.has_method("resting_shot_aim"):
 			resolved = room_root.resting_shot_aim(resolved)
-		_shot_aim = resolved
+		_request_shot(resolved)
 		_aim_indicator_dir = -resolved if (reverse_dash_aim and arrow_v == Vector2i.ZERO) else resolved
 		_aim_indicator_left = 0.24
 		pad_trigger_down = true
@@ -246,7 +278,7 @@ func handle_action(event: InputEvent) -> void:
 		if main_node != null and main_node.has_method("mouse_aim_vector"):
 			var aim_dir: Vector2 = main_node.mouse_aim_vector(_center())
 			if aim_dir.length() > 0.05:
-				_shot_aim = aim_dir.normalized()
+				_request_shot(aim_dir.normalized())
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPAUSED:
@@ -321,9 +353,7 @@ func _physics_process(dt: float) -> void:
 			_carry_box = null
 		_poll_arrow_fire(dt)
 		if _shot_aim != Vector2.ZERO:
-			_buffered_aim = _shot_aim
-			_shot_buffer = 0.11
-			_shot_aim = Vector2.ZERO
+			_buffer_shot()
 		if not Input.is_action_pressed("wr_cling"):
 			_hat = false
 			_carry_box = null
@@ -346,9 +376,7 @@ func _physics_process(dt: float) -> void:
 	_aim_lock = Input.is_physical_key_pressed(KEY_ALT) and not (is_instance_valid(room_root) and room_root.get("settings") is Dictionary and room_root.settings.get("disable_shift", false))
 	_poll_arrow_fire(dt)
 	if _shot_aim != Vector2.ZERO:
-		_buffered_aim = _shot_aim
-		_shot_buffer = 0.11
-		_shot_aim = Vector2.ZERO
+		_buffer_shot()
 	else:
 		_shot_buffer = maxf(0.0, _shot_buffer - dt)
 	_recoil_protect_left = maxf(0.0, _recoil_protect_left - dt)
@@ -377,6 +405,7 @@ func _physics_process(dt: float) -> void:
 		_shot_buffer = 0.0
 		_buffered_aim = Vector2.ZERO
 		fired = _fire(shot_vec, water != null, dt)
+		shot_clock = -1.0
 		if fired:
 			mimic_shot_seq += 1
 			mimic_shot_dir = shot_vec
@@ -424,7 +453,18 @@ func _physics_process(dt: float) -> void:
 	_poll_interaction()
 	_update_visual()
 
+func has_pending_beat() -> bool:
+	return _press_clock >= 0.0 or (shot_clock >= 0.0 and _shot_buffer > 0.0)
+
+func _buffer_shot() -> void:
+	_buffered_aim = _shot_aim
+	shot_clock = _press_clock
+	_shot_buffer = 0.11
+	_shot_aim = Vector2.ZERO
+	_press_clock = -1.0
+
 func _clear_input() -> void:
+	_press_clock = -1.0
 	_jump_requested = false
 	_toggle_requested = false
 	_shot_aim = Vector2.ZERO
@@ -672,7 +712,8 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	if target != null:
 		cue = "shrimp_shoot_hard" if hard else "shrimp_shoot_soft_muffled"
 		trim_db = 1.5 if hard else 1.0
-	sound(cue, trim_db)
+	# 回奏由乐师给出清晰的音头，保留较轻的材质声与原反冲。
+	sound(cue, trim_db - (10.0 if shot_clock >= 0.0 else 0.0))
 	var muzzle := _center() + aim * tile * 0.5
 	_flash(&"claw_flash", muzzle, aim)
 	_flash(&"ring_solid" if hard else &"ring_air", impact, aim)
@@ -1397,6 +1438,7 @@ func _respawn_at(feet: Vector2) -> void:
 	_jump_held_phys = false
 	_air_hang_left = 0.0
 	_shot_buffer = 0.0
+	shot_clock = -1.0
 	_buffered_aim = Vector2.ZERO
 	_peak_fall_vy = 0.0
 	_hitstop = 0
@@ -1602,6 +1644,12 @@ func _poll_arrow_fire(dt: float) -> void:
 		_arrow_armed = false
 		_arrow_chord_timer = 0.0
 		return
+	if _rhythm_target() != null:
+		if _arrow_prev == Vector2i.ZERO:
+			_aim_arrow(cur)
+		elif _press_clock >= 0.0 and cur != _arrow_prev:
+			_aim_arrow(cur)
+		return
 	if _arrow_prev == Vector2i.ZERO:
 		_arrow_armed = true
 		_arrow_chord_timer = 0.045 # 45ms 斜向双键宽容窗，轻松按出 ↙/↘
@@ -1614,10 +1662,7 @@ func _poll_arrow_fire(dt: float) -> void:
 		return
 	_arrow_chord_timer = maxf(0.0, _arrow_chord_timer - dt)
 	if (cur.x != 0 and cur.y != 0) or _arrow_chord_timer <= 0.0:
-		_shot_aim = Vector2(cur).normalized()
-		_aim_indicator_dir = _shot_aim
-		_aim_indicator_left = 0.24
-		_arrow_armed = false
+		_aim_arrow(cur)
 
 func _update_aim_reticle(x: int, y: int) -> void:
 	if _aim_reticle == null:

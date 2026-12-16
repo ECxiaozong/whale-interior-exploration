@@ -46,6 +46,7 @@ func setup_arena() -> void:
 	for x in WIDTH:
 		cells[FLOOR_ROW * WIDTH + x] = 1
 	game.rooms["FeelArena"] = {
+		"identifier": "FeelArena",
 		"pxWid": WIDTH * int(tile), "pxHei": (FLOOR_ROW + 1) * int(tile),
 		"fieldInstances": game.rooms.A1_01.fieldInstances,
 		"layerInstances": [{"__identifier": "Terrain", "__cWid": WIDTH, "intGridCsv": cells}]
