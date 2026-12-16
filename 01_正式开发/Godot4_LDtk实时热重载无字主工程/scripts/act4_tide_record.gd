@@ -3,7 +3,8 @@ extends Node2D
 const Pulse := preload("res://scripts/act4_pulse_fx.gd")
 const RATE := Pulse.MIX_RATE
 const SIDE := Pulse.BAR * 4
-const TINT := [Color("#ff8399"), Color("#ffd06c"), Color("#87faff")]
+const Recital := preload("res://scripts/act4_recital.gd")
+const TINT := Recital.COLORS
 const INK := Color("#130f28")
 # 贝斯根音、三至四声部电钢、主旋律（八分音符位置与 MIDI 音高）。
 const BARS := [
@@ -22,6 +23,17 @@ const BARS := [
 ]
 static var record: AudioStreamWAV
 static var rendering := -1
+static var jokes: Array[AudioStreamWAV] = []
+var found: Array[bool] = []
+var primed := -1
+var remaining := 0.0
+var gag := -1
+var theatre := preload("res://scripts/act4_record_window.gd").new()
+var cuts: Array[AudioStreamMP3] = []
+var parody := false
+const CUT_FILES := ["hat", "flower", "feather"]
+const PERIODS := [0.5068, 0.6092, 0.76923]
+const LEADS := [0.224, 0.043, 0.044]
 var discs: Array[Rect2] = []
 var stylus := AudioStreamPlayer.new()
 var section := 0
@@ -99,6 +111,11 @@ static func _press() -> void:
 			var at: float = start+n[0]+swing*(int(n[0])%2)
 			_lay(track, at, keys[n[1]], 0.32 if not sky else 0.43, 0.85 if funk else 6.0)
 			_lay(track, at+1.5, keys[n[1]], 0.052 if not sky else 0.11)
+	record = _wav(track, true)
+	for i in 3:
+		jokes.append(_parody(track,i))
+
+static func _wav(track: PackedFloat32Array, loop: bool) -> AudioStreamWAV:
 	var data := PackedByteArray()
 	data.resize(track.size()*2)
 	for i in track.size():
@@ -109,8 +126,95 @@ static func _press() -> void:
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	clip.data = data
 	clip.loop_end = track.size()
-	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	record = clip
+	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD if loop else AudioStreamWAV.LOOP_DISABLED
+	return clip
+
+# 从原创母带取两小节，在同一采样网格上切片、反放、叠入滑音。
+static func _parody(track: PackedFloat32Array, side: int) -> AudioStreamWAV:
+	var start := roundi(side * SIDE * RATE)
+	var mix := track.slice(start, start+roundi(2*Pulse.BAR*RATE))
+	match side:
+		0:
+			# 鞋底吱响，两个短促的假声滑音，末尾向下滑倒。
+			for slot in [1.5, 5.5, 9.5]:
+				_slide(mix,slot,1200,500,0.11,0.18)
+			for slot in [3, 11]:
+				_slide(mix,slot,392,784,0.13,0.46)
+				_slide(mix,slot+0.5,784,587,0.15,0.37)
+			_slide(mix,14,880,82,0.48,0.4)
+		1:
+			# 唱针卡住同一个切片，拖回去三次，末尾赶上原鼓点。
+			var width := roundi(Pulse.STEP*RATE)
+			for slot in [3,4,5,10,11,12]:
+				var head := roundi(slot*Pulse.STEP*RATE)
+				for j in width:
+					var u := float(j)/width
+					var backwards: bool = slot%2 == 0
+					var from := roundi((1.0-u*u if backwards else u*u)*width)
+					var edge := minf(1.0,minf(u,1-u)*40)
+					mix[head+j] = lerpf(mix[head+j], track[start+from]*1.27, edge)
+				_slide(mix,slot,770 if slot%2 else 180,185 if slot%2 else 930,0.20,0.19)
+		2:
+			# 海鸟唱《第五交响曲》开头的两句，最后一声被水呛弯。
+			for i in mix.size():
+				mix[i] *= 0.30
+			for pair in [[1,392.0,311.13],[9,349.23,293.66]]:
+				for j in 3:
+					_slide(mix,pair[0]+j,pair[1]*1.06,pair[1],0.19,0.48)
+				_slide(mix,pair[0]+3,pair[2],pair[2] if pair[0]==1 else 75.0,1.02,0.5)
+	return _wav(mix,false)
+
+static func _slide(mix: PackedFloat32Array, slot: float, hz: float, end: float, length: float, gain: float) -> void:
+	var phase := 0.0
+	var start := roundi(slot*Pulse.STEP*RATE)
+	var count := roundi(length*RATE)
+	for i in mini(count,mix.size()-start):
+		var u := float(i)/count
+		phase += TAU * lerpf(hz,end,u*u) * (1.0+0.012*sin(u*TAU*5.0)) / RATE
+		var env := smoothstep(0,0.05,u) * (1.0-smoothstep(0.70,1,u))
+		var tone := sin(phase) + 0.4*sin(phase*2.0) + 0.24*sin(phase*3.0)
+		mix[start+i] += tone * env * gain * 20000
+
+func restore_flips(records: Dictionary) -> void:
+	found.clear()
+	for key in Recital.FLIPS:
+		found.append(Recital.unlocked(records,key))
+
+func _play_side() -> void:
+	if gag == -1:
+		stylus.stream = record
+	elif not parody and cuts[gag] != null:
+		stylus.stream = cuts[gag]
+	else:
+		stylus.stream = jokes[gag]
+	stylus.play(section * SIDE if gag == -1 else 0.0)
+
+func _jump(i: int) -> void:
+	section = i
+	if gag == i and not parody and cuts[i] != null:
+		parody = true
+	elif found[i] and primed == i and remaining > 0:
+		parody = false
+		gag = i
+		primed = -1
+		remaining = 0.0
+	else:
+		parody = false
+		gag = -1
+		primed = i if found[i] else -1
+		remaining = Pulse.BAR
+	if stylus.stream != null:
+		_play_side()
+	room.pixel_burst(room, discs[i].get_center(), TINT[i], -30)
+
+static func load_cut(i: int) -> AudioStreamMP3:
+	var path := "user://act4_records/%s.mp3" % CUT_FILES[i]
+	if FileAccess.file_exists(path):
+		var clip := AudioStreamMP3.new()
+		clip.data = FileAccess.get_file_as_bytes(path)
+		if clip.get_length() > 0.1:
+			return clip
+	return null
 
 func _ready() -> void:
 	discs.sort_custom(func(a,b): return a.position.x < b.position.x)
@@ -118,6 +222,13 @@ func _ready() -> void:
 	var ink := CanvasItemMaterial.new()
 	ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = ink
+	# 仅从本机游戏数据目录读取三段可选唱片。缺曲时仍能翻面、集齐印记和重演。
+	for i in 3:
+		cuts.append(load_cut(i))
+	theatre.position = Vector2(discs[1].get_center().x,discs[1].end.y+39)
+	theatre.material = material
+	theatre.z_index = 3
+	add_child(theatre)
 	stylus.bus = &"Score"
 	stylus.volume_db = -5
 	add_child(stylus)
@@ -125,29 +236,36 @@ func _ready() -> void:
 	if rendering == -1 and record == null:
 		rendering = WorkerThreadPool.add_task(_press)
 
-func _physics_process(_dt: float) -> void:
+func _physics_process(dt: float) -> void:
 	if not is_instance_valid(room.player) or room.exiting:
 		return
 	audio.set_listening(true, 0.0)
+	remaining = maxf(0,remaining-dt)
 	var hero = room.player
-	if hero.mimic_jump_seq != last_jump:
+	var jumped: bool = hero.mimic_jump_seq != last_jump
+	if jumped:
 		last_jump = hero.mimic_jump_seq
 		for i in 3:
 			if discs[i].grow(1).has_point(hero.body_rect().get_center()):
-				section = i
-				if stylus.stream != null:
-					stylus.play(i * SIDE)
-				room.pixel_burst(room, discs[i].get_center(), TINT[i], -30)
+				_jump(i)
+				break
 	if rendering != -1:
 		if not WorkerThreadPool.is_task_completed(rendering):
 			return
 		WorkerThreadPool.wait_for_task_completion(rendering)
 		rendering = -1
 	if stylus.stream == null:
-		stylus.stream = record
-		stylus.play(section * SIDE)
+		_play_side()
+	elif gag >= 0 and not stylus.playing:
+		gag = -1
+		_play_side()
 	cursor = stylus.get_playback_position()
-	section = clampi(floori(cursor / SIDE), 0, 2)
+	var beat := cursor / (Pulse.STEP*2)
+	if gag >= 0 and stylus.stream is AudioStreamMP3:
+		beat = maxf(0.0,(cursor-LEADS[gag])/PERIODS[gag])
+	theatre.animate(gag,beat,hero.position.x,jumped,dt)
+	if gag == -1:
+		section = clampi(floori(cursor / SIDE), 0, 2)
 	queue_redraw()
 
 # 帽檐、向日葵和羽毛是三张唱片的中心贴纸。
@@ -163,12 +281,14 @@ func _disc(c: Vector2, radius: int, color: Color) -> void:
 		draw_rect(Rect2(c.x-x,c.y+y,2*x+1,1),color)
 
 func _draw() -> void:
-	var pulse := exp(-6.0 * fposmod(cursor, Pulse.STEP*2))
+	var pulse := exp(-4.0 * fposmod(theatre.beat,1.0)) if gag >= 0 else exp(-6.0 * fposmod(cursor, Pulse.STEP*2))
 	for i in 3:
 		var active := section == i
 		var c := discs[i].get_center()
 		var floor_y := discs[i].end.y
 		var tint: Color = TINT[i] if active else TINT[i].darkened(0.4)
+		if i < found.size() and found[i]:
+			_spark(c+Vector2(-24,-17),TINT[i])
 		var radius := 19 if i != 1 else 25
 		if active:
 			radius += roundi(2*pulse)
@@ -180,6 +300,8 @@ func _draw() -> void:
 		for k in 2:
 			for j in range(10, radius-1):
 				var angle := k * PI + 0.55 + (cursor * TAU / Pulse.BAR if active else 0.0)
+				if gag == i:
+					angle = -angle
 				var glint := c + Vector2.from_angle(angle) * j
 				draw_rect(Rect2(glint.round(), Vector2(2,2)), tint.darkened(0.36))
 		_disc(c, 9, tint.darkened(0.2))
@@ -193,6 +315,13 @@ func _draw() -> void:
 				var v := int(LABELS[i][y][x])
 				if v:
 					draw_rect(Rect2(c+Vector2(x-6,y-5),Vector2.ONE),palette[v])
+		if gag == i:
+			_joke_art(c,i)
+		if primed == i and remaining > 0.0:
+			var hint := c + Vector2(0, floor_y-c.y-23)
+			for j in range(-3,4):
+				draw_rect(Rect2(hint+Vector2(j,absi(j)),Vector2(1,2)),Color.WHITE)
+			draw_rect(Rect2(c.x-16, floor_y-2, 32*remaining/Pulse.BAR,1),Color.WHITE)
 		for x in range(-6, 7):
 			var h := 1
 			if active:
@@ -200,3 +329,29 @@ func _draw() -> void:
 			draw_rect(Rect2(c.x + 3*x, floor_y-4-h, 2, h), tint)
 		for j in range(-3, 4):
 			draw_rect(Rect2(c.x+j, floor_y-18+absi(j)+(4 if i != 1 else 0),1,2),tint)
+
+func _spark(point: Vector2, color: Color) -> void:
+	draw_rect(Rect2(point-Vector2(0,3),Vector2(1,7)),color)
+	draw_rect(Rect2(point-Vector2(2,0),Vector2(5,1)),color)
+	draw_rect(Rect2(point-Vector2.ONE,Vector2(3,3)),Color.WHITE)
+
+func _joke_art(c: Vector2, side: int) -> void:
+	var beat := theatre.beat*2
+	match side:
+		0:
+			for i in 2:
+				var p := c + Vector2(16-roundf(fposmod(beat*8+i*16,32)),12+i*4)
+				draw_rect(Rect2(p,Vector2(7,2)),Color.WHITE)
+				draw_rect(Rect2(p-Vector2(0,3),Vector2(3,3)),TINT[i])
+		1:
+			var needle := c+Vector2(20,-21)
+			var head := c + Vector2(8+roundf(6*sin(beat*PI)),-8)
+			for j in 21:
+				draw_rect(Rect2(needle.lerp(head,j/20.0).round(),Vector2(2,2)),Color.WHITE)
+			draw_rect(Rect2(head-Vector2(1,1),Vector2(5,4)),TINT[1])
+		2:
+			for i in 3:
+				var p := c+Vector2(-26+roundf(fposmod(beat*4+i*16,52)),-15+i*3)
+				for x in range(-4,5):
+					var y := roundf(absi(x)*sin(beat*PI+i)*0.6)
+					draw_rect(Rect2(p+Vector2(x,y),Vector2(1,2)),Color.WHITE)

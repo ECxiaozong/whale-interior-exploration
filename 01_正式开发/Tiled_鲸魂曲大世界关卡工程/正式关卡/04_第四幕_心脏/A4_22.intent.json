@@ -1,21 +1,25 @@
 {
   "room": "A4_22",
   "theme": "潮汐唱片室",
-  "purpose": "倒吸水滴的奖励房。在三枚唱片间切换，或下到发光水池听完整段间奏。",
+  "purpose": "余音井后的回听室。原曲与恶搞取决于在三条支线亲自取得的唱片印记。",
   "required_abilities": [],
   "design_constraints": [
     "西门随时可回，下池两侧均有阶梯。"
   ],
   "expected_route": [
     "沿上层听完三段。站在唱片下起跳可从该段重听。",
-    "下穿薄膜到水池，沿两侧骨台跳回上层，从西门返回。"
+    "下穿薄膜到水池，沿两侧骨台跳回上层，从西门返回。",
+    "在有星光印记的唱片下连续起跳两次回听，原曲响起后再跳一次切入恶搞。"
   ],
   "forbidden_routes": [
-    "由听音室跨幕或越过司祭。"
+    "由听音室跨幕或越过司祭。",
+    "在唱片下连跳无法直接取得支线印记。"
   ],
   "checks": [],
   "playtests": [
-    "test_act4_secrets.gd"
+    "test_act4_secrets.gd",
+    "test_act4_traces.gd",
+    "test_act4_encore.gd"
   ],
   "revision": "b248c7dcdd3d5c499e06b3b606e9dd6862cbe4eed0f52a270877968a6302a9dd"
 }

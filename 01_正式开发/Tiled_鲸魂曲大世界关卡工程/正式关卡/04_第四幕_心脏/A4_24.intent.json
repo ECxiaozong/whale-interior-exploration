@@ -1,0 +1,23 @@
+{
+  "room": "A4_24",
+  "theme": "花的采样温室",
+  "purpose": "听完短句，在三株花下依次向上击发。每一株把自己的节奏加入循环，最后让蜂群回到领奏花。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "演奏仅奖励唱片印记，不能封死回程或跳过主线。"
+  ],
+  "expected_route": [
+    "听完短句，在三株花下依次向上击发。每一株把自己的节奏加入循环，最后让蜂群回到领奏花。",
+    "沿来路返回章鱼圣龛。"
+  ],
+  "forbidden_routes": [
+    "同一株下连发或平射不能拿到花种。"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act4_traces.gd"
+  ],
+  "revision": "1e04985de2de15613789a497bbbffa4c84a1c9abbde9270d2d994baa7a33061a"
+}

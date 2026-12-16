@@ -14,7 +14,8 @@
   "expected_route": [
     "从上井向左跳到橘龛，或落地后沿心肌反爬。吸住骨栓向右退开，开西闸。",
     "从西侧水柱鼓起上浮，在水面向右打通裂纹，再朝左开炮借反冲滑进第54号果龛。",
-    "从余音井回到薄膜，起跳吸住左壁，转顶向右，橘龛上方松手，再向东跳回悬铃楼。"
+    "从余音井回到薄膜，起跳吸住左壁，转顶向右，橘龛上方松手，再向东跳回悬铃楼。",
+    "东侧平射击碎裂壁，进入放晴的野道，可原路返回。"
   ],
   "forbidden_routes": [
     "提前从底部潜到战后。",
@@ -23,7 +24,8 @@
   "checks": [],
   "playtests": [
     "test_act4_heart_loop.gd",
-    "test_act4_secrets.gd"
+    "test_act4_secrets.gd",
+    "test_act4_traces.gd"
   ],
-  "revision": "2c61a06611235d39283f129ba3ede5263c9c1e54eb662ff691f9f377f5e6a7d3"
+  "revision": "2fe3dcdfd35d5ef2ee2a644eb541fde8029d875639a1cbc6c45604205387342b"
 }

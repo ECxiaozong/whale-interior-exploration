@@ -1,0 +1,23 @@
+{
+  "room": "A4_23",
+  "theme": "月下停尸舞",
+  "purpose": "月光依次向西扫过三块墓碑。跟着鱼群走，在红光落下前停到白鞋印上，最后让三条僵尸鱼一起谢幕。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "演奏仅奖励唱片印记，不能封死回程或跳过主线。"
+  ],
+  "expected_route": [
+    "月光依次向西扫过三块墓碑。跟着鱼群走，在红光落下前停到白鞋印上，最后让三条僵尸鱼一起谢幕。",
+    "沿来路返回落钟楼。"
+  ],
+  "forbidden_routes": [
+    "一路跑到尽头或站着等，均不能带回帽檐。"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act4_traces.gd"
+  ],
+  "revision": "9bde63b265e1608ab3482fc810901cf1bb1c6a4c7fdb36c3c86c106c3fdf5009"
+}

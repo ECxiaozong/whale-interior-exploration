@@ -273,7 +273,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 				make_entity(ent,offset)
 
 	if int(settings.act) == 4:
-		_mount_heart_music()
+		_mount_heart_music(str(data.identifier))
 	for control in by_kind.get("ToggleSwitch", []):
 		if control is LungControl:
 			control.bind_controls(self)
@@ -452,7 +452,21 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	if data.has("identifier"):
 		PreviewOverlayFX.attach(self, str(data.identifier))
 
-func _mount_heart_music() -> void:
+func _mount_heart_music(rid: String) -> void:
+	const Trace := preload("res://scripts/act4_trace.gd")
+	if rid in Trace.STAGES or rid in Trace.HALLS:
+		var trace := Trace.new()
+		trace.name = "MusicTrace"
+		trace.hint = rid in Trace.HALLS
+		trace.side = (Trace.HALLS if trace.hint else Trace.STAGES).find(rid)
+		add_child(trace)
+	for mechanism in by_kind.get("Act2Platform", []) + by_kind.get("ToggleBlock", []):
+		var tuning: Dictionary = mechanism.get_meta("fields")
+		if tuning.has("lift_height") or tuning.has("beat_seconds"):
+			var pipes := preload("res://scripts/act4_organ_fx.gd").new()
+			pipes.source = mechanism
+			pipes.lift = tuning.has("lift_height")
+			add_child(pipes)
 	const Duet := preload("res://scripts/act4_bean_duet.gd")
 	for gate in by_kind.get("Gate", []):
 		if gate.get_meta("fields").get("channel") == Duet.CHANNEL:
@@ -1106,6 +1120,11 @@ func pending_keys() -> Array[String]:
 	return pending
 
 func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channels := true) -> void:
+	if room_id.begins_with("A4_"):
+		for conductor in by_kind.get("Act4Pulse", []):
+			conductor.restore_scores(unlocked, room_id)
+		if has_node("TideRecord"):
+			$TideRecord.restore_flips(unlocked)
 	# The west passage now connects to A3_07 independently of the old A3_13 valve.
 	if room_id == "A2_28":
 		channels["lung_west_valve"] = true

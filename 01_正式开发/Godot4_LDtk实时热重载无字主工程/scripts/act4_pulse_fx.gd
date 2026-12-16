@@ -1,6 +1,7 @@
 extends Node2D
 ## 《双生脉搏》每小节四拍。前一小节示范，后一小节用虾炮回句。
 ## 表中的数字按八分音符计。只在完整的句子中判定，不处罚进房截到的半句。
+const Recital := preload("res://scripts/act4_recital.gd")
 const Choir := preload("res://scripts/act4_choir.gd")
 const STEP := 60.0 / 96.0 / 2.0
 const BAR := 8 * STEP
@@ -18,6 +19,16 @@ const SCORES := {
 	"boss": [[0, 3, 6], [0, 2, 3, 6, 7], [1, 4, 7], [1, 2, 4, 5, 7],
 		[0, 2, 5], [0, 2, 5, 7], [0, 1, 2, 4, 5, 7], [6]]
 }
+# B 面保留原有的移动路线和角色音色。弱起、短连击、尾拍留空，答奏没有伴奏托底。
+const REMIX := {
+	"call": [[1,3,6], [1,2,3,5,6]],
+	"echo": [[1,3,4,6], [1,2,3,4,6], [0,1,2,3,4,6,7]],
+	"rest": [[1,4,7], [0,2,5,7]],
+	"trio": [[0,1,4,6], [1,2,3,5,7], [0,1,2,4,5,6,7]],
+	"boss": [[1,2,5,7], [0,1,2,4,5,7], [0,3,4,6], [0,2,3,4,6,7],
+		[1,2,4,7], [0,1,2,4,6,7], [0,1,2,3,4,6,7], [5]]
+}
+const REMIX_SIDES := [[-1,1,-1],[1,-1,1,-1]]
 const FACES := [0, 0, 1, 1, 2, 2, 2, 2]
 const SIDES := [[-1, 1], [1, -1, 1]]
 const TEMPO := {"call":96.0, "echo":108.0, "rest":108.0, "trio":108.0, "boss":120.0}
@@ -64,6 +75,80 @@ var next_guide: AudioStreamWAV
 var guide_queued := false
 var sounded_at := -1.0
 var farewell := -1.0
+var remix := false
+var replaying := false
+var records := [0,0]
+var stars := 0
+var tight_hits := 0
+var played := 0
+var timing_left := 0.0
+var offset_ms := 0.0
+var wake := 0.0
+
+func restore_scores(unlocked: Dictionary, room_id: String) -> void:
+	for i in 2:
+		records[i] = Recital.best(unlocked, room_id, fields.score, i == 1)
+
+# 重演只复位乐师，不重载房间、改闸门或重新发奖。
+func replay(side_b: bool) -> void:
+	if not room.channels.has(fields.channel):
+		return
+	remix = side_b
+	replaying = true
+	cleared = false
+	started = false
+	broken = false
+	engaged = false
+	line = 0
+	stage = 0
+	hits = 0
+	retries = 0
+	failures = 0
+	played = 0
+	tight_hits = 0
+	stars = 0
+	wake = 0.0
+	timing_left = 0.0
+	farewell = -1.0
+	wave = -1.0
+	last_slot = -1
+	flash = 0.0
+	sounded_at = -1.0
+	missing_heart = 0.0
+	_clear_trio_feedback()
+	if trio_miss_voice != null:
+		trio_miss_voice.stop()
+	guide.stop()
+	guide_queued = false
+	next_guide = _make_guide()
+	set_physics_process(true)
+	queue_redraw()
+
+func stop_replay() -> void:
+	if not replaying:
+		return
+	replaying = false
+	cleared = true
+	started = false
+	remix = false
+	wave = -1
+	guide.stop()
+	music.set_listening(false)
+	queue_redraw()
+
+func chart() -> Array:
+	return (REMIX if remix else SCORES)[fields.score]
+
+func sides() -> Array:
+	return (REMIX_SIDES if remix else SIDES)[line]
+
+func _finish_grade() -> void:
+	stars = 1 if failures > 0 else (3 if tight_hits*5 >= played*4 else 2)
+	var index := int(remix)
+	if stars > records[index]:
+		records[index] = stars
+		room._unlock_channel(Recital.grade_key(fields.score, remix, stars))
+
 
 func _ready() -> void:
 	z_index = 4
@@ -157,7 +242,7 @@ func _mix(data: PackedByteArray, slot: float, samples: PackedByteArray, gain: fl
 # 同一位置的旧音保留音色。新声部从空拍进入，下一轮必须把两层合起来打。
 func _voice(index: int) -> int:
 	if fields.score == "rest":
-		return 0 if SIDES[line][index] < 0 else 1
+		return 0 if sides()[index] < 0 else 1
 	if fields.score == "trio":
 		return 2 if index == phrase().size() - 1 else index % 2
 	if _coda():
@@ -165,9 +250,11 @@ func _voice(index: int) -> int:
 	if boss:
 		var slot: int = phrase()[index]
 		var first := FACES.find(stage)
-		if slot in SCORES.boss[first]:
-			return 0 if slot == SCORES.boss[first][0] else 2
-		return 1 if slot in SCORES.boss[first + 1] else 0
+		if slot in chart()[first]:
+			return 0 if slot == chart()[first][0] else 2
+		return 1 if slot in chart()[first + 1] else 0
+	if remix:
+		return 2 if index == phrase().size() - 1 else index % 2
 	if fields.score == "echo" and line == 2:
 		return [0, 1, 1, 2][index]
 	return mini(index, 2)
@@ -183,6 +270,10 @@ func count_in_silence() -> bool:
 
 # 贴墙抽掉旋律，只剩鼓组。穹顶回句从四分脉冲减到两拍，再撤掉全部底拍。
 func _backbeat(slot: int) -> bool:
+	if _coda() and slot > phrase()[0]:
+		return false
+	if remix and slot >= 8:
+		return false
 	if not boss or stage < 2:
 		return slot % 2 == 0
 	if slot < 8:
@@ -205,7 +296,7 @@ func _make_guide() -> AudioStreamWAV:
 		if note >= 0 and not _silent(slot):
 			var source: AudioStreamWAV = voices[_voice(note)].stream
 			# 骨冠加花时，旧声部退后约 5 dB。最后的合奏仍需打出全部重音。
-			var previous: bool = boss and line > 0 and FACES[line-1] == stage and slot in SCORES.boss[line-1]
+			var previous: bool = boss and line > 0 and FACES[line-1] == stage and slot in chart()[line-1]
 			_mix(data, slot, source.data, 0.54 if previous else 0.96)
 			# 保留原打击音头。体心空拍和终句独鼓不叠人声。
 			if not _coda():
@@ -213,7 +304,7 @@ func _make_guide() -> AudioStreamWAV:
 				_mix(data, slot, Choir.vowel(pitch, true).data, 0.18 if previous else 0.34)
 		elif _backbeat(slot):
 			_mix(data, slot, voices[3].stream.data, 0.43 if slot % 8 == 0 else 0.23)
-		if layered and (stage < 2 or (slot < 8 and not _coda())):
+		if layered and (not remix or slot < 8) and (stage < 2 or (slot < 8 and not _coda())):
 			_mix(data, slot, hats, 0.19 if slot % 2 else 0.08)
 			if slot % 4 == 2:
 				_mix(data, slot, snare, 0.24)
@@ -226,7 +317,7 @@ func _on_note(at: float) -> bool:
 	if hits >= phrase().size():
 		return false
 	if fields.score == "rest":
-		var side: int = SIDES[line][hits]
+		var side: int = sides()[hits]
 		if (room.player.global_position.x - global_position.x) * side < 8:
 			return false
 	return absf(at - BAR - int(phrase()[hits]) * STEP) <= window()
@@ -261,10 +352,12 @@ func _queue_guide() -> void:
 	guide_queued = true
 
 func phrase() -> Array:
-	return SCORES[fields.score][line]
+	return chart()[line]
 
 func window() -> float:
 	# 以原曲时间判拍。密集八分音符相邻两窗之间仍有空隙。
+	if remix:
+		return rate * 0.082
 	if fields.score == "call" and line == 0:
 		return 0.19
 	return 0.125 if boss else 0.145
@@ -302,7 +395,7 @@ func _clear_trio_feedback() -> void:
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(room.player) or room.exiting:
 		return
-	if room.channels.has(fields.channel):
+	if not replaying and room.channels.has(fields.channel):
 		if farewell >= 0.0 and farewell < 2.3:
 			farewell += dt
 			queue_redraw()
@@ -316,6 +409,8 @@ func _physics_process(dt: float) -> void:
 	if boss:
 		_advance_wave(dt)
 		engaged = _in_position()
+		if engaged or wake > 0.0:
+			wake = minf(1.0, wake + dt*2.8)
 	else:
 		engaged = _near_stage()
 		if not engaged:
@@ -327,7 +422,8 @@ func _physics_process(dt: float) -> void:
 				missing_heart = 0.0
 				if trio_miss_voice.playing:
 					trio_miss_voice.stop()
-	music.set_listening(engaged or (boss and started), 0.0 if boss and stage > 0 else 0.56)
+	music.set_listening(engaged or (boss and started), 0.0 if remix or (boss and stage > 0) else 0.56)
+	timing_left = maxf(0.0, timing_left-dt)
 	if not engaged and not started:
 		if guide.playing:
 			guide.stop()
@@ -381,7 +477,7 @@ func _strike(index: int, play_sound := true) -> void:
 		voices[accent].play()
 
 func reply() -> void:
-	if not started or cleared or room.channels.has(fields.channel):
+	if not started or cleared or (not replaying and room.channels.has(fields.channel)):
 		return
 	if broken:
 		# 超时已经结算，只回应同一答句中迟到的第一次开火。
@@ -398,13 +494,18 @@ func reply() -> void:
 	if not _on_note(at):
 		_miss(true, at)
 		return
+	offset_ms = (at - BAR - int(phrase()[hits])*STEP) * 1000.0 / rate
+	timing_left = 0.22
+	played += 1
+	if absf(offset_ms) <= Recital.TIGHT*1000:
+		tight_hits += 1
 	_strike(hits, at != sounded_at)
 	sounded_at = -1.0
 	hits += 1
 	if hits < phrase().size():
 		return
 	room.pixel_burst(room, position, COOL, -45.0)
-	if line + 1 < SCORES[fields.score].size():
+	if line + 1 < chart().size():
 		line += 1
 		retries = 0
 		hits = 0
@@ -420,8 +521,11 @@ func reply() -> void:
 		return
 	cleared = true
 	wave = -1
-	room._signal_gates(position, fields.channel, COOL)
-	room._unlock_channel(fields.channel)
+	if not replaying:
+		room._signal_gates(position, fields.channel, COOL)
+		room._unlock_channel(fields.channel)
+	replaying = false
+	_finish_grade()
 	if boss:
 		# 破冠后不锁操作。隔一拍，两侧依次回声，最后从中央传回三心祭室缺失的低声。
 		farewell = 0.0
@@ -488,7 +592,8 @@ func _advance_wave(dt: float) -> void:
 		wave = -1
 	elif Rect2(global_position + tip - Vector2(5,15), Vector2(10,15)).intersects(room.player.body_rect()):
 		wave = -1
-		room.player._hurt(1, "pulse", false)
+		if not replaying:
+			room.player._hurt(1, "pulse", false)
 
 func _heart(p: Vector2, scale_px: int, tint: Color) -> void:
 	var colors := [Color.TRANSPARENT, INK, tint.darkened(0.35), tint]
@@ -501,13 +606,14 @@ func _heart(p: Vector2, scale_px: int, tint: Color) -> void:
 func _crown(cy: float, blink: bool) -> void:
 	# 从中心向外逐片画心瓣，短暂收缩时露出内侧的金色纹路。
 	var breath := 0.0 if count_in_silence() else time * TAU / BAR
+	var unfurl := smoothstep(0.0,1.0,wake)
 	for side in [-1,1]:
 		for i in 36:
-			var x: int = side * (i * 2 + 1)
+			var x: int = side * roundi((i * 2 + 1)*lerpf(0.42,1.0,unfurl))
 			var rib := i % 9
 			var y := cy - 15 - roundi(8 * sin(breath + i*0.12)) - i * 0.4
 			var span := 18 + (8-absf(rib-4)*2)*1.8 - i*0.32
-			var length := roundi(span) + (4 if blink else 0)
+			var length := roundi(span*lerpf(0.45,1.0,unfurl)) + (4 if blink else 0)
 			var top := roundi(y)
 			draw_rect(Rect2(x,top,2,length), Color("#56203b") if rib < 3 else Color("#8f2746"))
 			draw_rect(Rect2(x,top+2,2,3),Color("#ca4156"))
@@ -519,8 +625,60 @@ func _crown(cy: float, blink: bool) -> void:
 			var y := roundi(cy) - 16 - k * 2
 			draw_rect(Rect2(side*(6+k*2)-1,y,4,3),Color("#ffcc78"))
 			draw_rect(Rect2(side*(7+k*2)-1,y,2,2),Color("#fff2c7"))
+		# 面具的眼睑随玩家登台抬起，答奏时目光朝向玩家。
+		var eye := Vector2(side*12, cy-15)
+		var h := 1 + roundi(6*unfurl)
+		draw_rect(Rect2(eye.x-5,eye.y-floorf(h*0.5),11,h),INK)
+		if h > 2:
+			var look: Vector2 = (room.player.position-global_position).normalized()
+			draw_rect(Rect2(eye+Vector2(-3,-1)+(look*2).round(),Vector2(6,3)),GOLD)
+			draw_rect(Rect2(eye+Vector2(0,-1)+(look*2).round(),Vector2(2,3)),INK)
+		else:
+			draw_rect(Rect2(eye-Vector2(4,0),Vector2(9,1)),GOLD)
+	# 每拆一层，骨冠少一对悬坠。静拍收起指挥动作。
 	for i in 3:
-		_heart(Vector2(i*12-12,cy-32),1,HOT if i >= stage else INK)
+		var live := i >= stage
+		_heart(Vector2(i*12-12,cy-32),1,HOT if live else INK)
+		if live:
+			for side in [-1,1]:
+				var px: int = side*roundi((44+10*i)*lerpf(0.42,1.0,unfurl))
+				var y := cy - 6 + (2*i)
+				draw_rect(Rect2(px,y-13,1,13),Color("#8f5064"))
+				draw_rect(Rect2(px-1,y,3,5),GOLD)
+				draw_rect(Rect2(px,y+1,1,2),Color.WHITE)
+	if started and not count_in_silence():
+		var sweep := sin(time*TAU/(STEP*2))
+		var tip := Vector2(55+roundf(9*sweep),cy+13+roundf(5*absf(sweep)))
+		for n in 17:
+			var pos := Vector2(71,cy+14).lerp(tip,n/16.0)
+			draw_rect(Rect2(pos.round(),Vector2(2,2)),GOLD)
+		draw_rect(Rect2(tip-Vector2.ONE,Vector2(4,4)),COOL if time >= BAR else Color.WHITE)
+
+func _afterglow(cy: float) -> void:
+	# 原来朝下的骨肋松开成两道花萼。回访时保留，缺席的第三颗心也亮起来。
+	var t := 1.0 if farewell < 0 else smoothstep(0.0,1.2,farewell)
+	for side in [-1,1]:
+		for i in 17:
+			var x: int = (13+i*3)*side
+			var y := roundi(cy-19+(18+sin(i*0.20)*16)*t)
+			draw_rect(Rect2(x-1,y,3,5),Color("#365066"))
+			draw_rect(Rect2(x-1,y,3,1),COOL)
+			if i%4 == 0:
+				draw_rect(Rect2(x,y-6,1,6),Color("#609785"))
+				draw_rect(Rect2(x-1,y-8,3,3),GOLD)
+	if t >= 1.0:
+		for i in 3:
+			_heart(Vector2((i-1)*12,cy-18),1,COOL)
+
+func _timing(cy: float) -> void:
+	if timing_left <= 0 or count_in_silence():
+		return
+	var y := cy + (44 if boss else 33)
+	draw_rect(Rect2(-18,y,37,1), Color("#93859a"))
+	draw_rect(Rect2(-1,y-2,3,5), COOL)
+	var x := clampi(roundi(offset_ms*0.15),-18,18)
+	var color := Color.WHITE if absf(offset_ms) <= Recital.TIGHT*1000 else GOLD
+	draw_rect(Rect2(x-1,y-2,3,4),color)
 
 func _draw_perch() -> void:
 	var strip := _perch()
@@ -595,10 +753,12 @@ func _draw_trio_timing(cy: float) -> void:
 func _draw_rest(beat: float, tint: Color) -> void:
 	# 两片瓣下方轮流亮起，过中线的光点给出留白的时长和方向。
 	var y := size.y * 0.5 + 45
-	var leg := 1 if line == 1 and beat >= phrase()[1] else 0
+	var leg := 0
+	while leg < phrase().size()-2 and beat >= phrase()[leg+1]:
+		leg += 1
 	var start: float = phrase()[leg]
 	var progress := clampf((beat - start) / (phrase()[leg + 1] - start), 0.0, 1.0)
-	if SIDES[line][leg] > 0:
+	if sides()[leg] > 0:
 		progress = 1.0 - progress
 	for side in [-1, 1]:
 		var active: bool = (side == -1) == (progress < 0.5)
@@ -621,6 +781,11 @@ func _draw() -> void:
 		return
 	var cy := -size.y * 0.5 + (62 if boss else 21)
 	if cleared:
+		if boss:
+			_afterglow(cy)
+		var rating: int = stars if stars > 0 else maxi(records[0],records[1])
+		if rating > 0:
+			Recital.draw_stars(self, Vector2(-12,cy+13),rating,GOLD)
 		if boss and farewell >= 0.0 and farewell < 2.3:
 			for i in 3:
 				var dt := farewell - (2+i)*STEP/rate
@@ -635,14 +800,15 @@ func _draw() -> void:
 		else:
 			_heart(Vector2(0,cy), 1, COOL)
 		return
+	_timing(cy)
 	# 每句一枚菱形，换吸附面时留一格。仅亮出已完成的句子和当前句。
-	var total: int = SCORES[fields.score].size()
+	var total: int = chart().size()
 	var x := -4 * (total - 1) - (2 if boss else 0)
 	for n in total:
 		if boss and n > 0 and FACES[n] != FACES[n-1]:
 			x += 2
 		var p := Vector2(x, cy + (36 if boss else -15))
-		var col := COOL if n < line else (GOLD if n == line else INK)
+		var col := COOL if n < line else ((Color("#fca1fc") if remix else GOLD) if n == line else INK)
 		draw_rect(Rect2(p - Vector2(2, 1), Vector2(5, 3)), col)
 		draw_rect(Rect2(p - Vector2(1, 2), Vector2(3, 5)), col)
 		if n == line:
@@ -690,7 +856,7 @@ func _draw() -> void:
 		var note := phrase().find(i)
 		var done := responding and note >= 0 and note < hits
 		# 示范逐格点亮。进阶句答奏时要自己记拍，连续失误两次后保留提示。
-		var show_score: bool = fields.score == "call" or retries >= 2 or (not responding and started and beat >= i)
+		var show_score: bool = (fields.score == "call" and not remix) or retries >= 2 or (not responding and started and beat >= i)
 		var mark: bool = done or (note >= 0 and not _silent(i) and show_score)
 		var height := 6 if mark else (3 if i%2 == 0 else 1)
 		if i % 2 == 0:

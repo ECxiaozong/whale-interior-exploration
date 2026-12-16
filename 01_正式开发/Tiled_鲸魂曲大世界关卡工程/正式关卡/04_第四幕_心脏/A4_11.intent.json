@@ -12,7 +12,8 @@
   "expected_route": [
     "从东岸进入，右侧膜下的红橘台可原地跳回。西井先下左瓣，在落台换到右瓣，下一层再向左。",
     "从低音室东井反向上跳取右舱奇异橘子。",
-    "从东仓右台靠近薄脆岩，向左开炮打通下沿再进果龛。"
+    "从东仓右台靠近薄脆岩，向左开炮打通下沿再进果龛。",
+    "西侧平射击碎裂壁，进入月下停尸舞，可原路返回。"
   ],
   "forbidden_routes": [
     "从西井打穿下层隔壁取果。",
@@ -27,7 +28,8 @@
     }
   ],
   "playtests": [
-    "test_act4_heart_loop.gd"
+    "test_act4_heart_loop.gd",
+    "test_act4_traces.gd"
   ],
-  "revision": "c21d16fc0d8ab63c40fea4ca7353ba80e780ffe714249677fe2544998257139a"
+  "revision": "1ea7a853ba77ace4d8cbdc4d53b1d11d7a21b3f6053683b4b5e6a5237dff9cf4"
 }

@@ -818,6 +818,27 @@
       "y": 3472,
       "width": 512,
       "height": 288
+    },
+    {
+      "fileName": "04_第四幕_心脏/A4_23.tmj",
+      "x": 0,
+      "y": 3184,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "04_第四幕_心脏/A4_24.tmj",
+      "x": 2560,
+      "y": 3760,
+      "width": 512,
+      "height": 288
+    },
+    {
+      "fileName": "04_第四幕_心脏/A4_25.tmj",
+      "x": 3584,
+      "y": 3184,
+      "width": 512,
+      "height": 288
     }
   ],
   "onlyShowAdjacentMaps": false,

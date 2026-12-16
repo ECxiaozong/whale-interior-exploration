@@ -94,6 +94,19 @@ func handle_input(event: InputEvent) -> bool:
 			selected = 5
 			_activate_row(selected)
 			return true
+		if reading and selected == 5 and book != null:
+			if kc in [KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D] and book.can_flip:
+				book.remix = not book.remix
+				_canvas.queue_redraw()
+				return true
+			if kc == KEY_E and book.can_replay():
+				book.conductor.replay(book.remix)
+				set_open(false)
+				return true
+			if kc == KEY_R and book.can_replay() and book.conductor.replaying:
+				book.conductor.stop_replay()
+				set_open(false)
+				return true
 		if kc in [KEY_UP, KEY_W]:
 			selected = (selected + item_count() - 1) % item_count()
 			_canvas.queue_redraw()

@@ -11,7 +11,8 @@
   ],
   "expected_route": [
     "在祭坛唤醒章鱼，吸左井右侧心肌，转顶向西探入横贯三室的回廊。",
-    "从右井攀左侧心肌去反牵室。"
+    "从右井攀左侧心肌去反牵室。",
+    "东侧平射击碎裂壁，进入花的采样温室，可原路返回。"
   ],
   "forbidden_routes": [
     "沿右侧黏液上爬。"
@@ -25,7 +26,8 @@
     }
   ],
   "playtests": [
-    "test_act4_heart_loop.gd"
+    "test_act4_heart_loop.gd",
+    "test_act4_traces.gd"
   ],
-  "revision": "455aeb57f3776947ad1f90ec72f6a3041f7baa3a47a63284e7ce82791ef4e005"
+  "revision": "b059b8a13d327a8121028bb176de644ab2c5bdbb31a8339e51ef96eba136df31"
 }
