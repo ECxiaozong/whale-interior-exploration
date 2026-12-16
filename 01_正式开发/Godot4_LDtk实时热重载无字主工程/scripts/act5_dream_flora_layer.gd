@@ -350,6 +350,16 @@ func _respawn(pt: Dictionary) -> void:
 	var cells: Array = _spawn_cells[pt.side]
 	var corner: Vector2 = cells[_rng.randi_range(0, cells.size() - 1)]
 	pt.pos = corner + Vector2(_rng.randf_range(2, 13), _rng.randf_range(2, 13))
+	if is_instance_valid(_room) and is_instance_valid(_room.brain_mirror) and not _room.brain_mirror.bridges.is_empty() and _rng.randf() < 0.28:
+		var pairs: Array = _room.brain_mirror.bridges
+		var pair = pairs[_rng.randi_range(0, pairs.size() - 1)]
+		var face: Vector2 = pair.face(float(pt.side))
+		var cand := Vector2(
+			face.x + _rng.randf_range(-pair.size.x * 0.42, pair.size.x * 0.42),
+			face.y - float(pt.side) * _rng.randf_range(20.0, 52.0)
+		)
+		if _bounds.has_point(cand) and (_mirror_y <= 0.0 or (_mirror_y - cand.y) * float(pt.side) > 4.0):
+			pt.pos = cand
 	pt.spd = _rng.randf_range(11, 22)
 	pt.drift = _rng.randf_range(-8, 8)
 	pt.phase = _rng.randf_range(0, TAU)

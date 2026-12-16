@@ -47,6 +47,17 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		node = Votive.new()
 	elif sp_name == "mural_whale_sacrifice":
 		node = Act3MuralFX.build(size)
+	elif sp_name == "mural_act5_mirror_carry":
+		node = Node2D.new()
+		node.z_index = -1
+		var art := Sprite2D.new()
+		art.texture = load("res://assets/environment/props/mural_act5_mirror_carry.png")
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var tw := float(art.texture.get_width()) if art.texture != null else 128.0
+		var th := float(art.texture.get_height()) if art.texture != null else 96.0
+		art.scale = size / Vector2(tw, th)
+		art.modulate = Color(0.92, 0.90, 0.90, 0.94)
+		node.add_child(art)
 	elif sp_name in ["mural_pelican", "mural_shrimp_grant"]:
 		node = Node2D.new()
 		node.z_index = -1

@@ -65,6 +65,8 @@ class BridgePair:
 	var speed: float
 	var distance := 0.0
 	var size: Vector2
+	var reveal_pulse := 0.0
+	var reveal_x := 0.0
 
 	func body(sign_y: float) -> StaticBody2D:
 		return upper if sign_y > 0.0 else lower
@@ -130,9 +132,61 @@ func setup(owner_room: Node2D, hero: CharacterBody2D) -> void:
 	_align_and_invert_lower_props()
 	# Transport riders before their own movement and floor checks.
 	process_physics_priority = -1
+	if is_instance_valid(player) and player.has_signal("shot_impact") and not player.shot_impact.is_connected(_on_player_shot):
+		player.shot_impact.connect(_on_player_shot)
 	if int(room.settings.act) == 5:
 		# 地形蒙版在房间构建末尾生成。与砖墙共享，脆岩破碎时同步更新。
 		_mount_surface.call_deferred()
+
+func _exit_tree() -> void:
+	if is_instance_valid(player) and player.has_signal("shot_impact") and player.shot_impact.is_connected(_on_player_shot):
+		player.shot_impact.disconnect(_on_player_shot)
+
+func pulse_bridge_node(node: Node, strength := 0.34, hit_x := NAN) -> void:
+	if node == null or not is_instance_valid(player):
+		return
+	var active_sign: float = player.gravity_sign
+	for pair in bridges:
+		if pair.body(active_sign) == node:
+			pair.reveal_pulse = maxf(pair.reveal_pulse, clampf(strength, 0.0, 1.0))
+			if is_finite(hit_x):
+				pair.reveal_x = hit_x
+			else:
+				pair.reveal_x = pair.face(active_sign).x
+			queue_redraw()
+			return
+
+func _on_player_shot(target: Object, contact: Vector2) -> void:
+	if room == null or room.exiting or not is_instance_valid(player) or bridges.is_empty():
+		return
+	var origin: Vector2 = player.body_rect().get_center()
+	var seg := contact - origin
+	var seg_len := seg.length()
+	var end_pt := contact
+	if seg_len > 0.5 and seg_len < 76.0 and target == null:
+		end_pt = origin + seg / seg_len * 76.0
+	var sign_y: float = player.gravity_sign
+	var revealed := false
+	for pair in bridges:
+		var body := pair.body(sign_y)
+		var center := body.position
+		var half := pair.size * 0.5
+		if target == body:
+			pair.reveal_pulse = maxf(pair.reveal_pulse, 0.92)
+			pair.reveal_x = clampf(contact.x, center.x - half.x, center.x + half.x)
+			revealed = true
+			continue
+		var closest := Geometry2D.get_closest_point_to_segment(center, origin, end_pt)
+		var dx := maxf(0.0, absf(closest.x - center.x) - half.x)
+		var dy := maxf(0.0, absf(closest.y - center.y) - half.y)
+		var dist := Vector2(dx, dy).length()
+		if dist <= 26.0:
+			var strength := lerpf(0.85, 0.42, clampf(dist / 26.0, 0.0, 1.0))
+			pair.reveal_pulse = maxf(pair.reveal_pulse, strength)
+			pair.reveal_x = clampf(closest.x, center.x - half.x, center.x + half.x)
+			revealed = true
+	if revealed:
+		queue_redraw()
 
 func _mount_surface() -> void:
 	if not is_inside_tree() or not is_instance_valid(room.grid):
@@ -413,7 +467,7 @@ func flip() -> bool:
 	return true
 
 func hit_axis(previous_y: float) -> bool:
-	if player.is_on_floor():
+	if player.is_on_floor() or player.get_meta("hourglass_sand_immersed", false):
 		return false
 	var hull: Rect2 = player.body_rect()
 	var dy: float = previous_y - player.position.y
@@ -441,11 +495,16 @@ func _physics_process(dt: float) -> void:
 	for pair in bridges:
 		var face := pair.face(sign_y)
 		var on_bridge := player.is_on_floor() and _rests_on(player.position, player.body_rect().size.x * 0.5, face, pair.size.x)
+		var was_stepped := bool(pair.upper.get_meta("was_stepped", false))
 		var pulse := float(pair.upper.get_meta("step_pulse"))
 		if on_bridge:
-			pulse = maxf(pulse - dt * 1.4, 0.42) if pair.upper.get_meta("was_stepped") else 1.0
+			pulse = maxf(pulse - dt * 1.4, 0.42) if was_stepped else 1.0
+			if not was_stepped:
+				pair.reveal_pulse = 1.0
+				pair.reveal_x = player.position.x
 		else:
 			pulse = maxf(0.0, pulse - dt * 2.8)
+		pair.reveal_pulse = maxf(0.0, pair.reveal_pulse - dt * 1.65)
 		pair.upper.set_meta("was_stepped", on_bridge)
 		pair.upper.set_meta("step_pulse", pulse)
 		if pair.travel != Vector2.ZERO:
@@ -535,12 +594,37 @@ func _draw() -> void:
 		var reflected_y := axis_y + draw_dir * roundf(absf(reflection.y - axis_y))
 		var left := roundf(reflection.x) - pair.size.x * 0.5
 		var face_y := reflected_y if draw_dir < 0.0 else reflected_y - 1.0
+		var pulse: float = pair.upper.get_meta("step_pulse")
+		var reveal := pair.reveal_pulse
+		var fx_pulse := maxf(pulse, reveal)
+		var top_col := Color("#dcd0ff").lerp(Color("#ffffff"), fx_pulse * 0.72)
+		var mid_col := Color("#9979df").lerp(Color("#d2baff"), fx_pulse * 0.65)
+		var bot_col := Color("#68519c").lerp(Color("#a886f0"), fx_pulse * 0.60)
+		if fx_pulse > 0.03:
+			var expand := roundf((1.0 - fx_pulse) * 7.0)
+			var halo_a := fx_pulse * 0.34
+			draw_rect(Rect2(left - 1.0, face_y - 1.0, pair.size.x + 2.0, 4.0), Color(0.76, 0.58, 1.0, halo_a))
+			draw_rect(Rect2(left - expand - 3.0, face_y, 3.0, 1.0), Color(0.95, 0.88, 1.0, fx_pulse * 0.72))
+			draw_rect(Rect2(left + pair.size.x + expand, face_y, 3.0, 1.0), Color(0.95, 0.88, 1.0, fx_pulse * 0.72))
 		for tile in range(int(pair.size.x / 16.0)):
 			var x := left + tile * 16.0
-			draw_rect(Rect2(x + 1, face_y, 14, 1), Color("#dcd0ff"))
-			draw_rect(Rect2(x + 2, face_y - draw_dir, 12, 1), Color("#9979df"))
-			draw_rect(Rect2(x + 5, face_y - 2 * draw_dir, 6, 1), Color("#68519c"))
-		var pulse: float = pair.upper.get_meta("step_pulse")
+			draw_rect(Rect2(x + 1, face_y, 14, 1), top_col)
+			draw_rect(Rect2(x + 2, face_y - draw_dir, 12, 1), mid_col)
+			draw_rect(Rect2(x + 5, face_y - 2 * draw_dir, 6, 1), bot_col)
+		if reveal > 0.02:
+			var active_dir: float = player.gravity_sign
+			var active_face := pair.face(active_dir)
+			var active_left := roundf(active_face.x) - pair.size.x * 0.5
+			var active_y := roundf(active_face.y) if active_dir > 0.0 else roundf(active_face.y) - 1.0
+			for tile in range(int(pair.size.x / 16.0)):
+				var ax := active_left + tile * 16.0
+				draw_rect(Rect2(ax + 1, active_y, 14, 1), Color(0.94, 0.89, 1.0, reveal * 0.88))
+				draw_rect(Rect2(ax + 2, active_y + active_dir, 12, 1), Color(0.68, 0.52, 0.94, reveal * 0.58))
+				draw_rect(Rect2(ax + 5, active_y + 2 * active_dir, 6, 1), Color(0.46, 0.34, 0.72, reveal * 0.40))
+			if reveal > 0.25:
+				var axis_w := roundf(pair.size.x * (0.45 + 0.35 * reveal))
+				var axis_x := roundf(active_face.x - axis_w * 0.5)
+				draw_rect(Rect2(axis_x, roundf(axis_y), axis_w, 1.0), Color(0.95, 0.84, 1.0, (reveal - 0.25) * 0.55))
 		if pulse > 0.02:
 			var foot := roundf(float(pair.upper.get_meta("step_foot_x")))
 			var foot_y := roundf(pair.face(player.gravity_sign).y)

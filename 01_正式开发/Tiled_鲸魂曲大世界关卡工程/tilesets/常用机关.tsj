@@ -14,9 +14,9 @@
     "width": 1,
     "height": 1
   },
-  "tilecount": 220,
+  "tilecount": 221,
   "tilewidth": 208,
-  "tileheight": 85,
+  "tileheight": 101,
   "tiles": [
     {
       "id": 0,
@@ -5415,6 +5415,29 @@
           "name": "body_height",
           "type": "float",
           "value": 12.19047619047619
+        }
+      ]
+    },
+    {
+      "id": 220,
+      "image": "../assets/常用机关/DecorProp-mural_act5_mirror_carry-128x96.png",
+      "imagewidth": 128,
+      "imageheight": 101,
+      "properties": [
+        {
+          "name": "mechanism_kind",
+          "type": "string",
+          "value": "DecorProp"
+        },
+        {
+          "name": "mechanism_variant",
+          "type": "string",
+          "value": "mural_act5_mirror_carry"
+        },
+        {
+          "name": "body_height",
+          "type": "int",
+          "value": 96
         }
       ]
     }

@@ -396,6 +396,8 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			grid.apply_pearl_inlay()
 	if level.identifier == "A3_02":
 		grid.apply_mirror_grid(room_size)
+	elif level.identifier == "A5_23" and mirror_y_px() > 0.0:
+		preload("res://scripts/act5_hourglass_sand_fx.gd").mount(self, grid, player, mirror_y_px())
 	elif data.has("scenery"):
 		preload("res://scripts/gastric_scenery.gd").mount(grid, data, player)
 		if settings.visual_theme == "pearl_inlay":
