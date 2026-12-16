@@ -63,6 +63,7 @@ def static_checks(results):
         'act5_temple/act5_lower_materials.png': (512, 64),
         'act5_temple/act5_upper_materials.png': (512, 64),
         'act5_temple/bg_memory_vault.png': (512, 288),
+        'act5_temple/bg_a5_23_dual_realm.png': (512, 576),
         'act5_temple/bg_lower_cthulhu.png': (512, 144),
         'act5_temple/bg_upper_sanctuary.png': (512, 144),
         'act5_temple/tile_flesh_lower.png': (64, 64),

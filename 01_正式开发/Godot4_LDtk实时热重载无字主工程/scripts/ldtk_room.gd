@@ -390,7 +390,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		grid.apply_aero_palette()
 	else:
 		if int(settings.act) == 5 and mirror_y_px() > 0.0:
-			EnvironmentFX.add_temple_backdrop(self, backdrop, room_size, mirror_y_px())
+			EnvironmentFX.add_temple_backdrop(self, backdrop, room_size, mirror_y_px(), level.identifier)
 		grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"), mirror_y_px())
 		if settings.visual_theme == "pearl_inlay":
 			grid.apply_pearl_inlay()
