@@ -874,9 +874,11 @@ func face_maestro() -> void:
 		return
 	# ANTI_CHEESE: 血藤是封闭的地标，战后也不能从东墙穿出。
 	await walk(32,0,24,300)
+	check(game.room.get_node("Memory").open,"破冠后井口透光")
 	check(game.current == "A4_21" and 26 < hero.position.x / 16 and hero.position.x / 16 < 27, "东壁血藤后有实墙")
 	await walk(14.5)
 	await climb_left_wall()
+	check(game.saved_unlocked_channels.has("A4_21:perm_music_feather"),"顺井攀升即听见野道")
 	if not check(game.current == "A4_18", "从余音井爬回岔口"):
 		return
 	await climb_to_orange()

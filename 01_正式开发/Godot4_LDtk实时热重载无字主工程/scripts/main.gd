@@ -1109,6 +1109,11 @@ func _input(event: InputEvent) -> void:
 		minimap.handle_mouse_input(event)
 		get_viewport().set_input_as_handled()
 		return
+	if event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode==KEY_E or event.keycode==KEY_E):
+		if not get_tree().paused and is_instance_valid(room) and room.has_node("Pearl") and room.get_node("Pearl").can_play():
+			room.get_node("Pearl").press()
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not get_tree().paused:
 		_pan_rmb_drag = event.pressed
 		if event.pressed:

@@ -9,14 +9,15 @@ func route_sections() -> Array[Callable]:
 func traces() -> void:
 	game.enter("A4_22","from_A4_21")
 	await ticks(24)
+	var album = game.room.get_node("TideRecord")
+	var previous: Array = album.found.duplicate()
 	await walk(7)
 	jump_input()
 	await ticks(48)
 	jump_input()
 	await ticks(48)
 	# ANTI_CHEESE: 未做现场演出的唱片，连跳也只能听原创间奏。
-	var album = game.room.get_node("TideRecord")
-	check(album.gag == -1 and not album.found.has(true), "不能靠点播取得印记")
+	check(album.found==previous and album.gag==(0 if previous[0] else -1), "不能靠点播取得印记，只回放主路上已听过的曲子")
 	hero.shrimp_unlocked = true
 	hero.puffer_unlocked = true
 	for route in [["A4_11","from_A4_10","A4_23"],["A4_15","from_A4_14","A4_24"],["A4_18","from_A4_17","A4_25"]]:

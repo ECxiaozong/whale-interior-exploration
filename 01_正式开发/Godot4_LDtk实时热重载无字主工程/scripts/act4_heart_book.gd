@@ -20,7 +20,7 @@ func _init(game: Node) -> void:
 	collected = game.saved_special_oranges
 	for flip in Recital.FLIPS:
 		flips.append(Recital.unlocked(game.saved_unlocked_channels, flip))
-	can_flip = not flips.has(false)
+	can_flip = not flips.has(false) or Recital.unlocked(game.saved_unlocked_channels,"perm_maestro") or Recital.unlocked(game.temp_unlocked_channels,"perm_maestro")
 	if game.room.by_kind.has("Act4Pulse"):
 		conductor = game.room.by_kind.Act4Pulse[0]
 		remix = can_flip and conductor.remix

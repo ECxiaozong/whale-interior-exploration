@@ -456,8 +456,15 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		PreviewOverlayFX.attach(self, str(data.identifier))
 
 func _mount_heart_music(rid: String) -> void:
+	preload("res://scripts/act4_keys.gd").mount(self)
 	const Trace := preload("res://scripts/act4_trace.gd")
-	if rid in Trace.STAGES or rid in Trace.HALLS:
+	const Flowers := preload("res://scripts/act4_flowers.gd")
+	var remember := Flowers.remember.bind(player)
+	var audio := get_node("/root/AudioManager")
+	if not audio.effect_played.is_connected(remember):
+		audio.effect_played.connect(remember)
+		tree_exiting.connect(func(): audio.effect_played.disconnect(remember),CONNECT_ONE_SHOT)
+	if rid in Trace.STAGES or rid in Trace.HALLS.slice(1):
 		var trace := Trace.new()
 		trace.name = "MusicTrace"
 		trace.hint = rid in Trace.HALLS
@@ -495,6 +502,21 @@ func _mount_heart_music(rid: String) -> void:
 		choir.name = "HeartChoir"
 		choir.seats = seats
 		add_child(choir)
+		if seats.size()==3:
+			var pearl := preload("res://scripts/act4_pearl.gd").new()
+			pearl.name = "Pearl"
+			add_child(pearl)
+
+	var memory: Node2D
+	if rid == Trace.HALLS[0]:
+		memory = preload("res://scripts/act4_fishbones.gd").new()
+	elif seats.size()==2:
+		memory = Flowers.new()
+	elif has_node("BeanDuet"):
+		memory = preload("res://scripts/act4_summer.gd").new()
+	if memory:
+		memory.name = "Memory"
+		add_child(memory)
 
 static func spike_hitbox(size: Vector2, direction: String) -> Dictionary:
 	var facing := direction.to_lower()
@@ -1135,6 +1157,10 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 	if room_id.begins_with("A4_"):
 		for conductor in by_kind.get("Act4Pulse", []):
 			conductor.restore_scores(unlocked, room_id)
+		if has_node("Memory"):
+			$Memory.restore(unlocked)
+		if has_node("Pearl"):
+			$Pearl.restore(unlocked)
 		if has_node("TideRecord"):
 			$TideRecord.restore_flips(unlocked)
 	# The west passage now connects to A3_07 independently of the old A3_13 valve.
@@ -1413,7 +1439,7 @@ func _on_toggle_switch(ch: String, world_pos: Vector2) -> void:
 	var burst_col := TogglePuzzle.COLOR_A_EDGE if next_phase == 0 else TogglePuzzle.COLOR_B_EDGE
 	pixel_burst(self, world_pos, burst_col, 72.0)
 	if is_instance_valid(player):
-		player.sound("switch_latch")
+		player.sound("switch_latch",-12.0 if int(settings.act)==4 else 0.0)
 	observed.emit("toggle_phase", {"channel": ch, "phase": next_phase})
 
 func _candle_persist_key(candle: Area2D) -> String:
@@ -2154,13 +2180,16 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			if play_feedback and not pressed and hold_left > 0.0 and hold_left <= 1.5 and ceilf(previous * 2) > ceilf(hold_left * 2):
 				player.sound("plate_timer_tick")
 			plate.set_meta("hold_left", hold_left)
+		var instrument := plate.get_node_or_null("Keybed") as Node
+		if instrument:
+			instrument.contact(pressed,play_feedback)
 		var down := pressed or hold_left > 0.0
 		if hold_seconds > 0.0 and down:
 			var pulse := 0.5 + 0.5 * cos((hold_seconds - hold_left) * TAU * 2.0)
 			plate.get_node("Glow").self_modulate = Color(plate.get_meta("idle_glow",GLOW_COLORS.Plate)).lerp(ACTIVE_PLATE, 0.3 + 0.7 * pulse)
 		if down != bool(plate.get_meta("down", false)):
 			if down and play_feedback:
-				player.sound("plate_press")
+				player.sound("plate_press",-12.0 if instrument else 0.0)
 			if down and not plate.has_node("WeightLink"):
 				_signal_plate(plate, play_feedback)
 			if down and str(f.get("channel", "")) == "a2_11_crate_drop" and not channels.has("a2_11_crate_drop"):

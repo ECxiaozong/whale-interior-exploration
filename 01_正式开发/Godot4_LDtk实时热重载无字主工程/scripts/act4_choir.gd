@@ -16,6 +16,9 @@ const BODY := [
 static var notes := {}
 var seats: Array[Vector2] = []
 var parts: Array[AudioStreamPlayer] = []
+var turned := false
+var solo := false
+var reaction := 0.0
 var last := -1
 var double_beat := 0.0
 @onready var audio = get_node("/root/AudioManager")
@@ -44,7 +47,7 @@ static func vowel(midi: int, short := false, playback_rate := 1.0) -> AudioStrea
 	notes[key] = wav
 	return wav
 
-static func singer(canvas: CanvasItem, center: Vector2, tint: Color, singing: bool, beat: float) -> void:
+static func singer(canvas: CanvasItem, center: Vector2, tint: Color, singing: bool, beat: float, back := false) -> void:
 	var p := center.round() - Vector2(7, 7 + int(singing))
 	var shades := [Color.TRANSPARENT, INK, tint.darkened(0.44), tint]
 	for y in BODY.size():
@@ -52,6 +55,10 @@ static func singer(canvas: CanvasItem, center: Vector2, tint: Color, singing: bo
 			var v := int(BODY[y][x])
 			if v:
 				canvas.draw_rect(Rect2(p+Vector2(x,y), Vector2.ONE), shades[v])
+	if back:
+		for i in 3:
+			canvas.draw_rect(Rect2(p+Vector2(4+i,5+i*2),Vector2(7-i*2,1)),tint.darkened(.27))
+		return
 	for side in [-1,1]:
 		canvas.draw_rect(Rect2(p+Vector2(7+side*3,5), Vector2(1,2)), INK)
 		if singing:
@@ -79,6 +86,13 @@ func _physics_process(_dt: float) -> void:
 	var room = get_parent()
 	if room.exiting or not is_instance_valid(room.player):
 		return
+	if solo:
+		for part in parts:
+			if part.playing:
+				part.stop()
+		double_beat = 0
+		queue_redraw()
+		return
 	var now: float = audio.beat_clock()
 	if now < 0 or DisplayServer.get_name() == "headless":
 		now = room.elapsed
@@ -105,4 +119,13 @@ func _physics_process(_dt: float) -> void:
 
 func _draw() -> void:
 	for i in seats.size():
-		singer(self,seats[i],COLORS[i%3],parts[i].playing,double_beat)
+		var pos := seats[i]
+		var cheer := solo and reaction>0
+		if cheer:
+			pos.y -= roundf(5*sin(reaction*PI))
+		if seats.size()==3 and i==2:
+			if not solo:
+				var pearl := pos+Vector2(10,-2-absf(sin(get_parent().elapsed*2.0))*8)
+				draw_rect(Rect2(pearl.round()-Vector2(2,2),Vector2(4,4)),Color("#ffefaa"))
+			pos.y += 2
+		singer(self,pos,COLORS[i%3],parts[i].playing or cheer,double_beat,turned and i==2)

@@ -1,6 +1,7 @@
 extends Node2D
 ## 《双生脉搏》每小节四拍。前一小节示范，后一小节用虾炮回句。
 ## 表中的数字按八分音符计。只在完整的句子中判定，不处罚进房截到的半句。
+const Instruments := preload("res://scripts/act4_instruments.gd")
 const Recital := preload("res://scripts/act4_recital.gd")
 const Choir := preload("res://scripts/act4_choir.gd")
 const STEP := 60.0 / 96.0 / 2.0
@@ -85,7 +86,10 @@ var timing_left := 0.0
 var offset_ms := 0.0
 var wake := 0.0
 
+var pearl_friend := false
+
 func restore_scores(unlocked: Dictionary, room_id: String) -> void:
+	pearl_friend = Recital.unlocked(unlocked,Recital.PEARL)
 	for i in 2:
 		records[i] = Recital.best(unlocked, room_id, fields.score, i == 1)
 
@@ -159,7 +163,7 @@ func _ready() -> void:
 	for i in 4:
 		var voice := AudioStreamPlayer.new()
 		voice.bus = &"Feedback"
-		voice.stream = make_hit(i, rate)
+		voice.stream = Instruments.note(fields.score,i,rate) if i<3 else make_hit(i,rate)
 		voice.volume_db = -5.0 if i < 3 else -17.0
 		add_child(voice)
 		voices.append(voice)
@@ -301,7 +305,7 @@ func _make_guide() -> AudioStreamWAV:
 			# 保留原打击音头。体心空拍和终句独鼓不叠人声。
 			if not _coda():
 				var pitch: int = [60, 67, 55][_voice(note)]
-				_mix(data, slot, Choir.vowel(pitch, true, rate).data, 0.13 if previous else 0.24)
+				_mix(data, slot, Choir.vowel(pitch, true, rate).data, 0.07 if previous else 0.12)
 		elif _backbeat(slot):
 			_mix(data, slot, voices[3].stream.data, 0.43 if slot % 8 == 0 else 0.23)
 		if layered and (not remix or slot < 8) and (stage < 2 or (slot < 8 and not _coda())):
@@ -536,6 +540,8 @@ func reply() -> void:
 		data.resize(2 * roundi(BAR*MIX_RATE))
 		for i in 3:
 			_mix(data, 2 + i - PRE_ROLL/STEP, Choir.vowel([63,67,55][i], false, rate).data, 0.42)
+		if pearl_friend:
+			_mix(data,6-PRE_ROLL/STEP,make_hit(3,rate).data,0.48)
 		response.data = data
 		guide.stream = response
 		guide.play()

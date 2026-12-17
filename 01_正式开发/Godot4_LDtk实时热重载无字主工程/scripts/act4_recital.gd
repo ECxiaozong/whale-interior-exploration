@@ -1,6 +1,7 @@
 extends RefCounted
 ## 心脏谱页与房间共享的唱片收藏、演奏成绩。沿用永久奖励记录，旧档不必重打闸门。
 const PREFIX := "perm_music_"
+const PEARL := "perm_music_pearl"
 const FLIPS := ["perm_music_hat", "perm_music_flower", "perm_music_feather"]
 const COLORS := [Color("#ff8399"), Color("#ffd06c"), Color("#87faff")]
 const STAR := ["0001000","0011100","1111111","0111110","0011100","0110110","0100010"]
