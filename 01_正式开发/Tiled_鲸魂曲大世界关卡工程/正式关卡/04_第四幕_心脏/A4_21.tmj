@@ -10,7 +10,7 @@
   "renderorder": "right-down",
   "infinite": false,
   "compressionlevel": -1,
-  "nextobjectid": 19,
+  "nextobjectid": 21,
   "nextlayerid": 13,
   "layers": [
     {
@@ -960,7 +960,7 @@
         0,
         0,
         0,
-        18,
+        14,
         1921,
         1990,
         1922,
@@ -992,11 +992,6 @@
         0,
         0,
         0,
-        19,
-        1921,
-        1922,
-        1990,
-        1989,
         0,
         0,
         0,
@@ -1024,11 +1019,6 @@
         0,
         0,
         0,
-        19,
-        1921,
-        1988,
-        1989,
-        1990,
         0,
         0,
         0,
@@ -1056,11 +1046,21 @@
         0,
         0,
         0,
-        15,
-        1921,
-        1989,
-        1988,
-        1922,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         1902,
         1902,
         1902,
@@ -2713,6 +2713,52 @@
           "visible": true,
           "x": 464.0,
           "y": 112.0
+        },
+        {
+          "name": "通往 A5_17",
+          "type": "ExitDoor",
+          "class": "出口",
+          "width": 16,
+          "height": 48,
+          "properties": [
+            {
+              "name": "target_room",
+              "type": "string",
+              "value": "A5_17"
+            },
+            {
+              "name": "target_spawn",
+              "type": "string",
+              "value": "from_A4_21"
+            },
+            {
+              "name": "direction",
+              "type": "string",
+              "value": "right"
+            }
+          ],
+          "id": 19,
+          "visible": true,
+          "x": 496,
+          "y": 176
+        },
+        {
+          "name": "来自 A5_17",
+          "type": "Spawn",
+          "class": "出生点",
+          "width": 16,
+          "height": 16,
+          "properties": [
+            {
+              "name": "spawn_id",
+              "type": "string",
+              "value": "from_A5_17"
+            }
+          ],
+          "id": 20,
+          "visible": true,
+          "x": 480,
+          "y": 208
         }
       ]
     }

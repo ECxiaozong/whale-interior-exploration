@@ -66,20 +66,37 @@ func finish_campaign() -> void:
 	physics_frame.connect(observe)
 	await fight()
 	physics_frame.disconnect(observe)
+	await visit_west_branch()
+
+func visit_west_branch() -> void:
 	if failures:
 		return
 	await ticks(45)
 	await walk(0)
-	if not check(game.current == "A3_13" and game.entry == "from_A3_14", "战胜后从拱廊西门回访"):
+	if not check(game.current == "A3_13" and game.entry == "from_A4_01", "战胜后从第四幕回访"):
 		return
 	if not locate_boss() or not check(boss.rite == null and boss.state == Jelly.State.DEFEATED, "水母不再出现"):
 		return
-	await walk(32.1)
-	if not check(game.current == "A3_14", "东闸保持开启"):
+	await walk(28.5)
+	await walk(25.5, 1)
+	await walk(0, 0, 48, 360)
+	if not check(game.current == "A3_14" and game.entry == "from_A3_13", "水母厅西闸通往拱廊"):
 		return
-	await climb_wings(true)
+	await climb_wings()
+	if failures:
+		return
+	await walk(3.5)
+	await walk(6.5, 1)
+	await walk(32, 0, 48, 360)
+	check(game.current == "A4_01" and game.entry == "start", "取果后经水母厅东闸再入第四幕")
 
 func run() -> void:
+	if "--boss-only" in OS.get_cmdline_user_args():
+		if await start_act3("A3_13", "from_A3_12", Rect2i(512,2304,512,288)):
+			await test_ritual()
+			await visit_west_branch()
+		await finish_act3("ACT3_BOSS_LOOP")
+		return
 	if await start_act3("A3_01", "from_A2_05", Rect2i(-512,576,512,288)):
 		hero.observed.connect(_observe_health)
 		for stage in [through_mirror, tiers, through_altar, meet_spirit, rise_to_orange, open_east_lung,

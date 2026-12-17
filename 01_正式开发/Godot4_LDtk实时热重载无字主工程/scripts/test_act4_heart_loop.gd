@@ -16,6 +16,8 @@ func drop_valve() -> void:
 	Input.action_release(&"wr_down")
 
 func west_arm() -> void:
+	# 初访第四幕的存档已击败水母，第三幕连续实走另测写入。
+	game.saved_unlocked_channels["A3_13:perm_jelly_v3"] = true
 	game.enter("A4_01", "start")
 	hero.shrimp_unlocked = true
 	hero.puffer_unlocked = true
@@ -876,9 +878,31 @@ func face_maestro() -> void:
 	await walk(32)
 	if not check(game.current == "A4_21", "打破骨冠进入余音井"):
 		return
-	# ANTI_CHEESE: 血藤是封闭的地标，战后也不能从东墙穿出。
-	await walk(32,0,24,300)
-	check(game.current == "A4_21" and 26 < hero.position.x / 16 and hero.position.x / 16 < 27, "东壁血藤后有实墙")
+	await walk(32,0,32,360)
+	if not check(game.current == "A5_17" and game.entry == "from_A4_21" and hero.is_on_floor(), "穿过血藤拱，落在鲸脑镜厅西台"):
+		return
+	await walk(10.2)
+	await walk(15.5,1)
+	if not check(hero.is_on_floor() and hero.position.y < 7.1 * 16, "从西台跳到镜轴拉杆"):
+		return
+	var hearts_before_bridge: int = hero.half_hearts
+	await walk(18.4)
+	for x in [21.0, 24.7, 27.6, 29.6]:
+		await walk(x, 1)
+	await walk(32)
+	if not check(game.current == "A5_02" and game.entry == "from_A5_17", "经隐形桥前往倒影渡廊"):
+		return
+	await walk(0)
+	await walk(27.6)
+	await walk(21, 1)
+	await walk(17.35, 1)
+	if not check(game.current == "A5_17" and hero.half_hearts == hearts_before_bridge, "从渡廊无伤回到镜厅中央"):
+		return
+	await walk(13.6)
+	await walk(9.5,1)
+	await walk(0)
+	if not check(game.current == "A4_21" and game.entry == "from_A5_17" and hero.is_on_floor() and hero.position.y > 13 * 16, "从镜厅退回余音井下层"):
+		return
 	await walk(14.5)
 	await climb_left_wall()
 	if not check(game.current == "A4_18", "从余音井爬回岔口"):
@@ -941,9 +965,9 @@ func return_path() -> void:
 	await drop_valve()
 	check(hero.position.y > 15 * 16, "橘龛落回入口，绕过脉动门")
 	await walk(0, 0, 32, 420)
-	check(game.current == "A3_14" and hero.position.x > 30 * 16, "回到双角圣龛右侧")
+	check(game.current == "A3_13" and game.entry == "from_A4_01" and hero.position.x > 29 * 16, "从门廊直回水母厅东侧")
 	await walk(31.5)
-	check(game.current == "A4_01" and game.entry == "start", "从圣龛右侧再入门廊")
+	check(game.current == "A4_01" and game.entry == "start", "从水母厅再入门廊")
 
 func check_book() -> void:
 	check(is_equal_approx(root.get_node("AudioManager").music.pitch_scale, 1.0), "离开乐师房恢复探索速度")

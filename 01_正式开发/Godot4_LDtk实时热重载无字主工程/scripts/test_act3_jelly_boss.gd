@@ -52,6 +52,9 @@ func test_ritual() -> void:
 	check(hall != null and hall.get_shader_parameter("pearl_inlay") != true, "水母厅保持肺腔常规材质")
 	check(audio.current_track == "03_lung_wind_chime", "点烛前保持肺腔音乐")
 	check(boss.rite.fires == 0 and boss.rite.rise == 0.0 and not boss.bell.visible, "零核未点烛时仍休眠")
+	# ANTI_CHEESE: 西侧取果岔路与东侧主路共用击败条件。
+	var exits: Array = game.room.by_kind.Gate
+	check(exits.size() == 2 and exits.all(func(g): return g.collision_layer != 0), "水母未败，两侧闸门均阻挡通行")
 	await interact()
 	check(boss.rite.fires == 0, "入口按交互键不能遥点")
 	if not await summon_jelly(true):
@@ -300,7 +303,4 @@ func fight(from_plinth := false) -> void:
 	if not await go(488,272):
 		return
 	await stride(1,30)
-	check(travelled == "A3_14/from_A3_13", "exit crossed on foot")
-	if check(game.current == "A3_14", "击败水母后进入双角圣龛"):
-		var inlay := game.room.grid.terrain.material as ShaderMaterial
-		check(inlay != null and inlay.get_shader_parameter("pearl_inlay") == true, "圣龛实体砖启用珠母嵌色")
+	check(travelled == "A4_01/start" and game.current == "A4_01", "击败水母后由东闸直接进入初音门廊")

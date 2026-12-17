@@ -8,9 +8,10 @@
     "高脊与顶面留两格，东端长墙和顶面连续。"
   ],
   "expected_route": [
-    "初访穿过下层瓣门，从东侧下穿中殿。",
+    "从水母厅东闸直接进入初音门廊，沿低路穿过瓣门，从东侧下穿中殿。",
     "返程跳到右壁，吸附上爬后沿穹顶往左横过高脊，等上瓣开放。松手落入橘龛，从短膜下穿回到第三幕门口。",
-    "低路听见独唱，胸口的两下跳动与心室主副搏同步。"
+    "低路听见独唱，胸口的两下跳动与心室主副搏同步。",
+    "left → A3_13 (from_A4_01)"
   ],
   "forbidden_routes": [
     "在入口用普通反冲直接登上左龛。"
@@ -29,8 +30,15 @@
       "expect": "blocked"
     }
   ],
-  "revision": "72dbc0e03004bd856a8831906bf3faf90b5310848c0d682c08453fb90c57f90a",
+  "revision": "398b1ea1fae165c1348d11ff18cd8dc03ccd8f47756fcc57bb698cf4fcc4e5f2",
   "playtests": [
     "test_act4_heart_loop.gd"
+  ],
+  "crossings": [
+    {
+      "door": 7,
+      "script": "test_act4_heart_loop.gd",
+      "orders": []
+    }
   ]
 }

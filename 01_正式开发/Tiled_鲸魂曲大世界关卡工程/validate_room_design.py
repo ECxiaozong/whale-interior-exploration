@@ -309,7 +309,11 @@ def inspect_room(doc, report, force_hard=False, whitebox=False):
                     report.errors.append(f'场景层 {layer["name"]} 引用了错误的图块或动画中间帧 {raw}')
                     break
     if formal and refs:
-        if len(sources - scenery - {"../../tilesets/双向瓣膜.tsj", "../../tilesets/常用机关.tsj", "../../tilesets/鲸腔建筑与中景.tsj"}) != 8:
+        extras = {"../../tilesets/双向瓣膜.tsj", "../../tilesets/常用机关.tsj", "../../tilesets/鲸腔建筑与中景.tsj"}
+        if props.get("act") == 5:
+            extras.update(f"../../tilesets/{name}.tsj" for name in (
+                "墙面2x2材质_第五幕表界", "墙面2x2材质_第五幕里界", "第五幕双界单向平台", "第五幕双界机关"))
+        if len(sources - scenery - extras) != 8:
             report.errors.append("正式关卡须引用八套基础瓦片集")
     for ref in refs or []:
         source = ref["source"]
