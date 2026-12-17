@@ -61,14 +61,14 @@ void fragment() {
 		haze += sun.rgb * light + reflected.rgb * floor_glow;
 		a += light + floor_glow;
 	} else if (room_px.y < sanctuary_height) {
-		// 镜厅上界的月光穿过柱间，接近水面逐渐散开。下界只保留原有血色脉动。
+		// 镜厅上界的晨光穿过柱间，接近水面逐渐散开。下界只保留原有血色脉动。
 		vec2 p = floor(room_px);
 		float u = p.x - p.y * 0.34 + 1.5 * sin(t * 0.28 + p.y * 0.01);
 		float arch = 0.5 + 0.5 * cos(u * 0.029 + 0.42);
 		float slit = vnoise(vec2(u * 0.060, t * 0.08));
-		float shafts = pow(arch, 5.0) * (0.04 + 0.19 * slit * slit);
+		float shafts = pow(arch, 5.0) * (0.025 + 0.09 * slit * slit);
 		float light = shafts * (1.0 - 0.72 * p.y / sanctuary_height);
-		haze += vec3(0.76, 0.86, 1.0) * light;
+		haze += vec3(1.0, 0.91, 0.72) * light;
 		a += light;
 	}
 	COLOR = vec4(haze / max(a, 0.0001), a);

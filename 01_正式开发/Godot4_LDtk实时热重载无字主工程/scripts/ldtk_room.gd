@@ -431,10 +431,11 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			counterweight_rig.add_actor(box)
 		for salt in by_kind.get("Salt", []):
 			counterweight_rig.add_actor(salt)
-	if dark_canvas != null and not is_aero():
+	if atmosphere != null:
 		dark_occluders = DarkOccluderFX.new()
 		dark_occluders.setup(grid)
 		add_child(dark_occluders)
+	if dark_canvas != null and not is_aero():
 		shrimp_flash_light = EnvironmentFX.add_shrimp_flash(self)
 	visibility_mask = null
 	var sight_radius := float(settings.get("sight_radius_tiles", 0.0))
@@ -1540,6 +1541,8 @@ func _open_final_exit(restoring: bool) -> void:
 	for teeth in grid.get_children():
 		if teeth.is_in_group("exit_teeth"):
 			grid.remove_teeth(teeth)
+	if dark_occluders != null:
+		dark_occluders.rebuild()
 	reveal(restoring)
 
 func has_mirror_water() -> bool:

@@ -72,6 +72,10 @@ void fragment() {
 		float nacre = smoothstep(0.32, 1.6, swell + 0.48 * rip + pulse);
 		color = mix(vec3(0.65, 0.20, 0.37), glint, 0.24 + nacre * 0.76);
 		alpha = y == 0.0 ? 0.57 + 0.34 * nacre : (abs(y) == 1.0 ? 0.40 * nacre : 0.0);
+		// 两侧均为实墙时收起墙内浮光，开放水面和临水警示保持原亮度。
+		if (wall(vec2(x, -1.0)) && wall(vec2(x, 0.0))) {
+			alpha *= 0.10;
+		}
 	} else if (dy == 0.0 || (dy == 1.0 && shine > 0.75)) {
 		float bright = clamp(0.39 + 0.27 * swell + 0.26 * moon + pulse + 0.25 * rip, 0.0, 1.0);
 		color = mix(color, glint + vec3(0.22), bright);

@@ -140,22 +140,17 @@ void fragment() {
 			rgb = upper ? texture(upper_sheet, suv).rgb : texture(lower_sheet, suv).rgb;
 		}
 
-		if (slot > 0.0) {
-			float min_d2 = 9999.0;
-			for (int dy = -3; dy <= 3; dy++) {
-				for (int dx = -3; dx <= 3; dx++) {
-					vec2 nc = cell + vec2(float(dx), float(dy));
-					if (!is_solid(kind_at(nc))) {
-						vec2 cmin = nc * 16.0;
-						vec2 diff = (px + vec2(0.5)) - clamp(px + vec2(0.5), cmin, cmin + vec2(16.0));
-						min_d2 = min(min_d2, dot(diff, diff));
-					}
+		// 复用地形采样计算距开放空间的距离。两格以内完成过渡，薄台从两侧受光。
+		float min_d2 = 32.0 * 32.0;
+		for (int dy = -2; dy <= 2; dy++) {
+			for (int dx = -2; dx <= 2; dx++) {
+				vec2 nc = cell + vec2(float(dx), float(dy));
+				if (!is_solid(kind_at(nc))) {
+					vec2 cmin = nc * 16.0;
+					vec2 diff = (px + vec2(0.5)) - clamp(px + vec2(0.5), cmin, cmin + vec2(16.0));
+					min_d2 = min(min_d2, dot(diff, diff));
 				}
 			}
-			float dist = sqrt(min_d2);
-			float band = min(3.0, floor(clamp(dist / 12.0, 0.0, 3.0) + px_hash(px) * 0.35));
-			vec3 deep_col = upper ? vec3(0.42, 0.36, 0.31) : vec3(0.10, 0.02, 0.05);
-			rgb = mix(deep_col, rgb, 1.0 - band * (upper ? 0.085 : 0.14));
 		}
 
 		if (k == 3.0 && !upper) {
@@ -232,11 +227,19 @@ void fragment() {
 				air_rt ? 0.65 * smoothstep(2.0, 15.0, p.x) : 0.0);
 			float bounce = back_open ? 0.38 * smoothstep(5.0, 15.0, wrow) : 0.0;
 			float exposure = max(top, max(side * 0.58, bounce));
-			vec3 shade = mix(vec3(0.30, 0.34, 0.49), vec3(0.88, 0.93, 1.0), exposure);
+			vec3 shade = mix(vec3(0.32, 0.36, 0.51), vec3(1.0, 0.98, 1.0), exposure);
 			rgb *= shade;
-		} else if (is_deep_brick) {
-			// 里界深层血肉退入暗红，保留倒挂踏面和危险边缘的亮度。
-			rgb *= vec3(0.32, 0.42, 0.58);
+			if (k == 1.0) {
+				float gild = max(top * top, 0.38 * side);
+				rgb += vec3(0.20, 0.12, 0.025) * gild;
+			}
+		}
+		// 深处只留蓝紫与酒红的微弱色差。保留脆岩裂缝、单向台和镜面边缘。
+		if (k != 2.0) {
+			float dist = sqrt(min_d2) + (px_hash(px) - 0.5) * 1.5;
+			float shade = smoothstep(4.0, 27.0, dist);
+			vec3 core = upper ? vec3(0.016, 0.020, 0.058) : vec3(0.047, 0.008, 0.022);
+			rgb = mix(rgb, core, shade * 0.975);
 		}
 		COLOR = vec4(clamp(rgb, 0.0, 1.0), 1.0);
 	}
@@ -984,7 +987,10 @@ func apply_act_cavern_palette(act: int, local_lighting := false, mirror_y := -1.
 	var bone_material: ShaderMaterial = null
 	var single_realm := act5_realm if (_act_theme == 5 and act5_realm in ["upper", "lower"]) else ""
 	_temple_axis = mirror_y if _act_theme == 5 else -1.0
-	var temple := _temple_axis > 0.0 or not single_realm.is_empty()
+	# 单界在击碎岩石、拔除门牙后也须刷新神殿材质使用的地形采样。
+	if not single_realm.is_empty():
+		_temple_axis = 1.0
+	var temple := _temple_axis > 0.0
 	var effective_mirror_px := 99999.0 if single_realm == "upper" else (-99999.0 if single_realm == "lower" else mirror_y - terrain.position.y)
 	if temple:
 		if _temple_shader == null:
@@ -1078,7 +1084,7 @@ func apply_act_cavern_palette(act: int, local_lighting := false, mirror_y := -1.
 				if k != 0:
 					var pos := Vector2i(i % _fake_w, floori(float(i) / _fake_w))
 					fake_walls.set_cell(pos, 0, wall_tile(merged, _fake_w, pos, k))
-	_rebuild_cavern_core(_temple_axis if single_realm.is_empty() else 1.0)
+	_rebuild_cavern_core(_temple_axis)
 	if temple:
 		if _act5_dual_arch == null:
 			_act5_dual_arch = Act5DualArchFX.new()

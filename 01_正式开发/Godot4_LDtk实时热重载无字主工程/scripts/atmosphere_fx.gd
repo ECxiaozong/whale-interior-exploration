@@ -5,6 +5,7 @@ const MIST_SHADER := preload("res://scripts/atmos_mist.gdshader")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const NeonRim := preload("res://scripts/cavern_neon_rim.gd")
 const MAX_LIGHTS := 16
+const MAX_CREATURE_SHADOWS := 2
 const HERO_ENERGY := 0.48
 const HERO_RADIUS_SCALE := 0.94
 const DARK_BACKDROP := Color(0.28, 0.34, 0.40, 1.0)
@@ -297,6 +298,17 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 			if lt != null:
 				_prop_lights.append({"node": orange, "light": lt, "base": 0.24, "phase": orange.position.x * 0.07, "hide_with_node": true})
 
+	# 每间房固定投影灯位，避免跟随距离排序造成阴影跳变。暗室虾炮自带投影。
+	_cast_shadow(_hero_light)
+	_cast_shadow(_muzzle_light)
+	var remaining := MAX_CREATURE_SHADOWS
+	for item in _prop_lights:
+		if item.get("jelly", false) or item.get("lure", false):
+			_cast_shadow(item.light)
+			remaining -= 1
+			if remaining == 0:
+				break
+
 	# 暗室不放环境竖光柱，避免破坏极暗悬疑感。
 	if dark_room:
 		return
@@ -466,6 +478,14 @@ func _ceiling_above(grid: Node, pos: Vector2) -> float:
 			return grid.terrain.position.y + float(r + 1) * 16.0
 		top_open = r
 	return grid.terrain.position.y + float(top_open) * 16.0
+
+func _cast_shadow(light: PointLight2D) -> void:
+	if light == null:
+		return
+	light.shadow_enabled = true
+	light.shadow_color = Color(0.02, 0.03, 0.06, 0.86)
+	light.shadow_filter = Light2D.SHADOW_FILTER_PCF5
+	light.shadow_filter_smooth = 1.0
 
 func _spawn_light(pos: Vector2, color: Color, energy: float, scale_factor: float, parent: Node2D = self) -> PointLight2D:
 	if _light_count >= MAX_LIGHTS:
