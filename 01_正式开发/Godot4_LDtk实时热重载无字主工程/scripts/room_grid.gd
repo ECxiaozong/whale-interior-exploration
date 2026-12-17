@@ -3,6 +3,7 @@ const TILESET := preload("res://assets/environment/tilesets/wall_2x2_tileset.tre
 const PATTERN := preload("res://assets/shaders/colorblind_pattern_overlay.gdshader")
 const FX := preload("res://scripts/pixel_fx.gd")
 const ArchLayer := preload("res://scripts/cavern_tile_variants.gd")
+const Act5DualArchFX := preload("res://scripts/act5_dual_arch_fx.gd")
 const GROUPS := ["","hard_bone","brittle_rock","soft_flesh","mucus","one_way","exit_teeth","hard_smooth_wall","one_way"]
 const MATERIALS := ["","hard_rough","hard_smooth","soft_rough","soft_smooth","hard_rough","hard_rough","hard_smooth","hard_rough"]
 const OFFSETS := [Vector2i.UP,Vector2i(1,-1),Vector2i.RIGHT,Vector2i(1,1),
@@ -75,11 +76,17 @@ void fragment() {
 """
 const UPPER_SHEET := preload("res://assets/environment/act5_temple/act5_upper_materials.png")
 const LOWER_SHEET := preload("res://assets/environment/act5_temple/act5_lower_materials.png")
+const UPPER_DEEP_SHEET := preload("res://assets/environment/act5_temple/act5_upper_deep_rock.png")
+const LOWER_DEEP_SHEET := preload("res://assets/environment/act5_temple/act5_lower_deep_rock.png")
+const UPPER_PLANK_SHEET := preload("res://assets/environment/act5_temple/act5_upper_platform.png")
+const LOWER_PLANK_SHEET := preload("res://assets/environment/act5_temple/act5_lower_platform.png")
 const ACT5_TEMPLE_CELL_CODE := """
 shader_type canvas_item;
 uniform sampler2D terrain_cells : filter_nearest, repeat_disable;
 uniform sampler2D upper_sheet : filter_nearest, repeat_enable;
 uniform sampler2D lower_sheet : filter_nearest, repeat_enable;
+uniform sampler2D upper_deep_sheet : filter_nearest, repeat_enable;
+uniform sampler2D lower_deep_sheet : filter_nearest, repeat_enable;
 uniform vec2 cell_origin;
 uniform float mirror_px;
 varying vec2 world_pixel;
@@ -114,24 +121,42 @@ void fragment() {
 	} else {
 		bool upper = px.y < mirror_px;
 		float slot = (k == 3.0) ? 1.0 : ((k == 7.0) ? 2.0 : ((k == 4.0) ? 3.0 : 0.0));
-		vec2 suv = vec2((slot * 128.0 + mod(px.x, 128.0) + 0.5) / 512.0, (mod(px.y, 64.0) + 0.5) / 64.0);
-		vec3 rgb = upper ? texture(upper_sheet, suv).rgb : texture(lower_sheet, suv).rgb;
+		bool air_up = !is_solid(kind_at(cell + vec2(0.0, -1.0)));
+		bool air_dn = !is_solid(kind_at(cell + vec2(0.0, 1.0)));
+		bool air_lt = !is_solid(kind_at(cell + vec2(-1.0, 0.0)));
+		bool air_rt = !is_solid(kind_at(cell + vec2(1.0, 0.0)));
+		bool air_tl = !is_solid(kind_at(cell + vec2(-1.0, -1.0)));
+		bool air_tr = !is_solid(kind_at(cell + vec2(1.0, -1.0)));
+		bool air_bl = !is_solid(kind_at(cell + vec2(-1.0, 1.0)));
+		bool air_br = !is_solid(kind_at(cell + vec2(1.0, 1.0)));
+		bool is_deep_brick = (slot == 0.0) && !air_up && !air_dn && !air_lt && !air_rt && !air_tl && !air_tr && !air_bl && !air_br;
 
-		float min_d2 = 9999.0;
-		for (int dy = -3; dy <= 3; dy++) {
-			for (int dx = -3; dx <= 3; dx++) {
-				vec2 nc = cell + vec2(float(dx), float(dy));
-				if (!is_solid(kind_at(nc))) {
-					vec2 cmin = nc * 16.0;
-					vec2 diff = (px + vec2(0.5)) - clamp(px + vec2(0.5), cmin, cmin + vec2(16.0));
-					min_d2 = min(min_d2, dot(diff, diff));
+		vec3 rgb;
+		if (is_deep_brick) {
+			vec2 duv = vec2((mod(px.x, 128.0) + 0.5) / 128.0, (mod(px.y, 64.0) + 0.5) / 64.0);
+			rgb = upper ? texture(upper_deep_sheet, duv).rgb : texture(lower_deep_sheet, duv).rgb;
+		} else {
+			vec2 suv = vec2((slot * 128.0 + mod(px.x, 128.0) + 0.5) / 512.0, (mod(px.y, 64.0) + 0.5) / 64.0);
+			rgb = upper ? texture(upper_sheet, suv).rgb : texture(lower_sheet, suv).rgb;
+		}
+
+		if (slot > 0.0) {
+			float min_d2 = 9999.0;
+			for (int dy = -3; dy <= 3; dy++) {
+				for (int dx = -3; dx <= 3; dx++) {
+					vec2 nc = cell + vec2(float(dx), float(dy));
+					if (!is_solid(kind_at(nc))) {
+						vec2 cmin = nc * 16.0;
+						vec2 diff = (px + vec2(0.5)) - clamp(px + vec2(0.5), cmin, cmin + vec2(16.0));
+						min_d2 = min(min_d2, dot(diff, diff));
+					}
 				}
 			}
+			float dist = sqrt(min_d2);
+			float band = min(3.0, floor(clamp(dist / 12.0, 0.0, 3.0) + px_hash(px) * 0.35));
+			vec3 deep_col = upper ? vec3(0.42, 0.36, 0.31) : vec3(0.10, 0.02, 0.05);
+			rgb = mix(deep_col, rgb, 1.0 - band * (upper ? 0.085 : 0.14));
 		}
-		float dist = sqrt(min_d2);
-		float band = min(3.0, floor(clamp(dist / 12.0, 0.0, 3.0) + px_hash(px) * 0.35));
-		vec3 deep_col = upper ? vec3(0.42, 0.36, 0.31) : vec3(0.10, 0.02, 0.05);
-		rgb = mix(deep_col, rgb, 1.0 - band * (upper ? 0.085 : 0.14));
 
 		if (k == 3.0 && !upper) {
 			rgb *= 0.92 + 0.08 * sin(TIME * 1.8 + cell.x * 0.7 + cell.y * 0.4);
@@ -141,50 +166,70 @@ void fragment() {
 		} else if (k == 2.0) {
 			float split = abs(p.x - (13.0 - floor(p.y * 0.75) + mod(cell.x, 3.0)));
 			if (split < 1.0 || (p.y > 6.0 && p.y < 12.0 && p.x == p.y + 1.0)) {
-				rgb = upper ? vec3(0.427, 0.369, 0.314) : vec3(0.102, 0.016, 0.035);
+				rgb = upper ? vec3(0.388, 0.427, 0.702) : vec3(0.035, 0.008, 0.016);
 			}
 		}
-		float bay = floor(px.x / 23.0);
-		float fis = floor(4.0 + 11.0 * fract(sin(mod(bay, 251.0) * 12.9898) * 4375.5453) + 2.0 * sin(px.y * 0.33 + bay));
-		if (upper && mod(px.x, 23.0) == fis && mirror_px - px.y < 3.0 + 9.0 * px_hash(vec2(bay, 17.0))) {
-			rgb = vec3(0.58, 0.16, 0.23);
-		}
 
-		bool air_up = !is_solid(kind_at(cell + vec2(0.0, -1.0)));
-		bool air_dn = !is_solid(kind_at(cell + vec2(0.0, 1.0)));
-		bool air_lt = !is_solid(kind_at(cell + vec2(-1.0, 0.0)));
-		bool air_rt = !is_solid(kind_at(cell + vec2(1.0, 0.0)));
 		bool walk_open = upper ? air_up : air_dn;
 		bool back_open = upper ? air_dn : air_up;
 		float wrow = upper ? p.y : (15.0 - p.y);
-		vec3 walk_hi = (k == 3.0) ? (upper ? vec3(1.0, 0.89, 0.925) : vec3(1.0, 0.541, 0.596)) : (upper ? vec3(1.0, 0.97, 0.91) : vec3(0.88, 0.36, 0.42));
-		vec3 walk_face = (k == 3.0) ? (upper ? vec3(0.949, 0.655, 0.753) : vec3(0.761, 0.227, 0.322)) : (upper ? vec3(0.91, 0.85, 0.76) : vec3(0.62, 0.14, 0.24));
-		vec3 walk_line = (k == 3.0) ? (upper ? vec3(0.541, 0.290, 0.361) : vec3(0.227, 0.031, 0.082)) : (upper ? vec3(0.43, 0.37, 0.31) : vec3(0.16, 0.03, 0.07));
-		vec3 back_out = upper ? vec3(0.30, 0.25, 0.22) : vec3(0.09, 0.02, 0.04);
-		vec3 back_sof = upper ? vec3(0.55, 0.48, 0.42) : vec3(0.20, 0.04, 0.09);
-
-		if (air_lt) {
-			if (p.x == 0.0) { rgb = back_out; }
-			else if (p.x == 1.0) { rgb = mix(rgb, walk_hi, 0.45); }
-		}
-		if (air_rt) {
-			if (p.x == 15.0) { rgb = back_out; }
-			else if (p.x == 14.0) { rgb = mix(rgb, back_out, 0.45); }
-		}
-		if (back_open) {
-			if (wrow == 15.0) { rgb = back_out; }
-			else if (wrow == 14.0) { rgb = back_sof; }
-		}
-		if (walk_open) {
-			if (wrow == 0.0) { rgb = walk_hi; }
-			else if (wrow == 1.0 || wrow == 2.0) { rgb = walk_face; }
-			else if (wrow == 3.0) { rgb = walk_line; }
-			else if (wrow == 4.0 && upper && k != 3.0 && k != 4.0 && mod(px.x, 4.0) < 2.0) { rgb = walk_line; }
+		if (slot == 0.0) {
+			vec3 out_col = upper ? vec3(0.388, 0.427, 0.702) : vec3(0.035, 0.008, 0.016);
+			vec3 hi_col = upper ? vec3(0.984, 0.988, 1.0) : vec3(0.361, 0.239, 0.275);
+			vec3 gold_col = vec3(0.910, 0.839, 0.643);
+			vec3 blood_col = vec3(0.678, 0.090, 0.149);
+			if (air_lt) {
+				if (p.x == 0.0) { rgb = out_col; }
+				else if (p.x == 1.0) { rgb = mix(rgb, hi_col, 0.55); }
+			}
+			if (air_rt) {
+				if (p.x == 15.0) { rgb = out_col; }
+			}
+			if (air_up) {
+				if (p.y == 0.0) { rgb = out_col; }
+				else if (p.y == 1.0) {
+					rgb = (upper && mod(px.x, 8.0) >= 3.0 && mod(px.x, 8.0) < 5.0) ? gold_col : hi_col;
+				}
+			}
+			if (air_dn) {
+				if (p.y == 15.0) { rgb = out_col; }
+				else if (!upper && p.y == 14.0 && mod(px.x, 7.0) < 2.0) { rgb = blood_col; }
+			}
+			if (!is_deep_brick) {
+				if (!air_lt && !air_up && air_tl && p.x < 2.0 && p.y < 2.0) { rgb = out_col; }
+				if (!air_rt && !air_up && air_tr && p.x > 13.0 && p.y < 2.0) { rgb = out_col; }
+				if (!air_lt && !air_dn && air_bl && p.x < 2.0 && p.y > 13.0) { rgb = out_col; }
+				if (!air_rt && !air_dn && air_br && p.x > 13.0 && p.y > 13.0) { rgb = out_col; }
+			}
+		} else {
+			vec3 walk_hi = (k == 3.0) ? (upper ? vec3(1.0, 0.89, 0.925) : vec3(1.0, 0.541, 0.596)) : (upper ? vec3(1.0, 0.97, 0.91) : vec3(0.88, 0.36, 0.42));
+			vec3 walk_face = (k == 3.0) ? (upper ? vec3(0.949, 0.655, 0.753) : vec3(0.761, 0.227, 0.322)) : (upper ? vec3(0.91, 0.85, 0.76) : vec3(0.62, 0.14, 0.24));
+			vec3 walk_line = (k == 3.0) ? (upper ? vec3(0.541, 0.290, 0.361) : vec3(0.227, 0.031, 0.082)) : (upper ? vec3(0.43, 0.37, 0.31) : vec3(0.16, 0.03, 0.07));
+			vec3 back_out = upper ? vec3(0.30, 0.25, 0.22) : vec3(0.09, 0.02, 0.04);
+			vec3 back_sof = upper ? vec3(0.55, 0.48, 0.42) : vec3(0.20, 0.04, 0.09);
+			if (air_lt) {
+				if (p.x == 0.0) { rgb = back_out; }
+				else if (p.x == 1.0) { rgb = mix(rgb, walk_hi, 0.45); }
+			}
+			if (air_rt) {
+				if (p.x == 15.0) { rgb = back_out; }
+				else if (p.x == 14.0) { rgb = mix(rgb, back_out, 0.45); }
+			}
+			if (back_open) {
+				if (wrow == 15.0) { rgb = back_out; }
+				else if (wrow == 14.0) { rgb = back_sof; }
+			}
+			if (walk_open) {
+				if (wrow == 0.0) { rgb = walk_hi; }
+				else if (wrow == 1.0 || wrow == 2.0) { rgb = walk_face; }
+				else if (wrow == 3.0) { rgb = walk_line; }
+			}
 		}
 		COLOR = vec4(clamp(rgb, 0.0, 1.0), 1.0);
 	}
 }
 """
+static var _act5_plank_cache := {}
 static var _temple_shader: Shader
 static var atlas_masks := {}
 static var _bone_palette_shader: Shader
@@ -255,6 +300,28 @@ static func one_way_plank_texture(bottom := false) -> ImageTexture:
 	else:
 		_oneway_tex = tex
 	return tex
+
+static func act5_plank_strip_texture(tiles_w: int, lower_realm: bool, low_align: bool) -> ImageTexture:
+	var w := maxi(1, tiles_w)
+	var key := [w, lower_realm, low_align]
+	if _act5_plank_cache.has(key):
+		return _act5_plank_cache[key]
+	var src_tex: Texture2D = LOWER_PLANK_SHEET if lower_realm else UPPER_PLANK_SHEET
+	var src := src_tex.get_image()
+	var img := Image.create(w * 16, 16, false, Image.FORMAT_RGBA8)
+	var dy := 6 if low_align else 0
+	var copy_h := 16 - dy
+	if w == 1:
+		img.blit_rect(src, Rect2i(0, 0, 8, copy_h), Vector2i(0, dy))
+		img.blit_rect(src, Rect2i(40, 0, 8, copy_h), Vector2i(8, dy))
+	else:
+		img.blit_rect(src, Rect2i(0, 0, 16, copy_h), Vector2i(0, dy))
+		for i in range(1, w - 1):
+			img.blit_rect(src, Rect2i(16, 0, 16, copy_h), Vector2i(i * 16, dy))
+		img.blit_rect(src, Rect2i(32, 0, 16, copy_h), Vector2i((w - 1) * 16, dy))
+	var out := ImageTexture.create_from_image(img)
+	_act5_plank_cache[key] = out
+	return out
 
 static func brittle_overlay_texture(variant := 0) -> ImageTexture:
 	if _brittle_tex.is_empty():
@@ -455,6 +522,7 @@ var broken_cells: Dictionary = {}
 var _terrain_w := 0
 var _terrain_h := 0
 var _cavern_core: Sprite2D = null
+var _act5_dual_arch: Node2D = null
 var _act_theme := 1
 var _temple_axis := -1.0
 var custom_wall_sheet_path := ""
@@ -897,12 +965,14 @@ func _update_aero_cells() -> void:
 	else:
 		_aero_cells.update(image)
 
-func apply_act_cavern_palette(act: int, local_lighting := false, mirror_y := -1.0) -> void:
+func apply_act_cavern_palette(act: int, local_lighting := false, mirror_y := -1.0, act5_realm := "") -> void:
 	_act_theme = clampi(act, 1, 6)
 	var surf: Color = ACT_SURFACE_TINTS[_act_theme]
 	var bone_material: ShaderMaterial = null
+	var single_realm := act5_realm if (_act_theme == 5 and act5_realm in ["upper", "lower"]) else ""
 	_temple_axis = mirror_y if _act_theme == 5 else -1.0
-	var temple := _temple_axis > 0.0
+	var temple := _temple_axis > 0.0 or not single_realm.is_empty()
+	var effective_mirror_px := 99999.0 if single_realm == "upper" else (-99999.0 if single_realm == "lower" else mirror_y - terrain.position.y)
 	if temple:
 		if _temple_shader == null:
 			_temple_shader = Shader.new()
@@ -912,9 +982,11 @@ func apply_act_cavern_palette(act: int, local_lighting := false, mirror_y := -1.
 		bone_material.shader = _temple_shader
 		bone_material.set_shader_parameter("terrain_cells", _aero_cells)
 		bone_material.set_shader_parameter("cell_origin", terrain.global_position)
-		bone_material.set_shader_parameter("mirror_px", mirror_y - terrain.position.y)
+		bone_material.set_shader_parameter("mirror_px", effective_mirror_px)
 		bone_material.set_shader_parameter("upper_sheet", UPPER_SHEET)
 		bone_material.set_shader_parameter("lower_sheet", LOWER_SHEET)
+		bone_material.set_shader_parameter("upper_deep_sheet", UPPER_DEEP_SHEET)
+		bone_material.set_shader_parameter("lower_deep_sheet", LOWER_DEEP_SHEET)
 		surf = Color.WHITE
 	elif _act_theme > 1:
 		if _bone_palette_shader == null:
@@ -952,8 +1024,27 @@ func apply_act_cavern_palette(act: int, local_lighting := false, mirror_y := -1.
 				continue
 			if temple:
 				part.material = null
-				var lower_part: bool = (body as Node2D).global_position.y >= global_position.y + mirror_y
-				part.modulate = Color(0.95, 0.50, 0.55) if lower_part else Color(1.0, 0.94, 0.86)
+				var lower_part: bool = true if single_realm == "lower" else (false if single_realm == "upper" else (body as Node2D).global_position.y >= global_position.y + mirror_y)
+				if body.is_in_group("one_way"):
+					var bounds: Rect2 = body.get_meta("bounds", Rect2(0, 0, 16, 16))
+					var tiles_w := maxi(1, int(round(bounds.size.x / 16.0)))
+					var low_align := part.texture == _oneway_low_tex
+					part.texture = act5_plank_strip_texture(tiles_w, lower_part, low_align)
+					part.region_enabled = false
+					part.modulate = Color.WHITE
+					if lower_part and (single_realm == "lower" or get_parent().get("brain_mirror") != null):
+						part.flip_v = true
+						if not body.get_meta("inverted_one_way", false):
+							for child in body.get_children():
+								if child is CollisionShape2D:
+									child.rotation = PI
+									child.position.y = -child.position.y
+							body.set_meta("inverted_one_way", true)
+					var fx := body.get_node_or_null("PlatformFX")
+					if fx != null and not fx.leaf:
+						fx.visible = false
+				else:
+					part.modulate = Color(0.95, 0.50, 0.55) if lower_part else Color(1.0, 0.94, 0.86)
 			elif body.is_in_group("one_way") and body.get_meta("custom_arch_plank", false):
 				part.modulate = arch_surf
 				part.material = null
@@ -974,7 +1065,15 @@ func apply_act_cavern_palette(act: int, local_lighting := false, mirror_y := -1.
 				if k != 0:
 					var pos := Vector2i(i % _fake_w, floori(float(i) / _fake_w))
 					fake_walls.set_cell(pos, 0, wall_tile(merged, _fake_w, pos, k))
-	_rebuild_cavern_core(_temple_axis)
+	_rebuild_cavern_core(_temple_axis if single_realm.is_empty() else 1.0)
+	if temple:
+		if _act5_dual_arch == null:
+			_act5_dual_arch = Act5DualArchFX.new()
+			_act5_dual_arch.name = "Act5DualArchFX"
+			add_child(_act5_dual_arch)
+		_act5_dual_arch.rebuild(_terrain_raw, _terrain_w, _terrain_h, mirror_y - terrain.position.y, terrain.position, single_realm)
+	elif _act5_dual_arch != null:
+		_act5_dual_arch.visible = false
 	if local_lighting and _cavern_core != null:
 		_cavern_core.material = null # 深岩与邻近无光的空气共用同一环境底色。
 

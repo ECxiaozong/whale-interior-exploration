@@ -52,13 +52,14 @@ func make_fixture() -> String:
 	write_json("fixture.tsj", {"tiles": [
 		{"id": 0, "properties": properties({"terrain_kind": 1})},
 		{"id": 1, "properties": properties({"fluid_kind": 6})},
+		{"id": 2, "properties": properties({"terrain_kind": 5})},
 	]})
 	write_json("常用机关.tsj", {"tileoffset": {"x": 0, "y": 5}, "tiles": [
 		{"id": 0, "imagewidth": 16, "imageheight": 21,
 			"properties": properties({"mechanism_kind": "ToggleSwitch", "mechanism_variant": "mirror_flip", "body_height": 16})},
 	]})
 	var maps := []
-	for room_id in ["Brain", "Other", "Flag", "NoAxis"]:
+	for room_id in ["Brain", "Other", "Flag", "NoAxis", "UpperRealm", "LowerOnly"]:
 		var index := maps.size()
 		var path: String = room_id + ".tmj"
 		var cells: Array = []
@@ -68,12 +69,21 @@ func make_fixture() -> String:
 		if room_id == "NoAxis":
 			fluids[8 * W + 10] = 2
 		for x in range(W):
+			if room_id == "UpperRealm" and x in [14, 15, 16, 17]:
+				continue
 			cells[(H - 1) * W + x] = 1
+		if room_id == "LowerOnly":
+			for x in range(W):
+				if x in [14, 15, 16, 17]:
+					continue
+				cells[x] = 1
+			for x in [6, 7, 8, 9]:
+				cells[6 * W + x] = 3 # one_way platform
 		cells[3 * W + 3] = 1
 		if room_id == "Brain":
 			for cx in [18, 19, 20]:
 				cells[10 * W + cx] = 1
-		var start := Vector2(82, 96) if room_id == "Brain" else Vector2(368, 208)
+		var start := Vector2(82, 96) if room_id == "Brain" else (Vector2(112, 48) if room_id == "LowerOnly" else Vector2(368, 208))
 		var objects := [entity(1, "Spawn", start, Vector2.ONE * 16, {"spawn_id": "start"})]
 		if room_id == "Brain":
 			objects.append_array([
@@ -99,16 +109,35 @@ func make_fixture() -> String:
 				{"id": 17, "type": "ToggleSwitch", "x": 304, "y": 187, "width": 16, "height": 21,
 					"gid": 0x40000000 | 10, "properties": properties({"channel": "flip", "lever_mode": "mirror_flip"})},
 			])
+		elif room_id == "UpperRealm":
+			objects.append_array([
+				entity(2, "Spawn", Vector2(256, 224), Vector2.ONE * 16, {"spawn_id": "from_lower"}),
+				entity(3, "ExitDoor", Vector2(256, 280), Vector2(64, 16),
+					{"direction": "down", "target_room": "LowerOnly", "target_spawn": "from_upper"}),
+			])
+		elif room_id == "LowerOnly":
+			objects.append_array([
+				entity(2, "Spawn", Vector2(256, 48), Vector2.ONE * 16, {"spawn_id": "from_upper"}),
+				entity(3, "ExitDoor", Vector2(256, 8), Vector2(64, 16),
+					{"direction": "up", "target_room": "UpperRealm", "target_spawn": "from_lower"}),
+				entity(4, "Crate", Vector2(176, 80), Vector2.ONE * 16, {"channel": "lower_box"}),
+				entity(5, "Orange", Vector2(320, 32), Vector2.ONE * 16, {"orange_id": "lower_only_orange"}),
+			])
 		else:
 			objects.append(entity(7, "Crate", Vector2(208, 264), Vector2.ONE * 16, {"channel": "other"}))
 			if room_id == "NoAxis":
 				objects.append(entity(4, "ToggleSwitch", Vector2(96, 88), Vector2.ONE * 16,
 					{"channel": "flip", "lever_mode": "mirror_flip"}))
+		var room_props := {"id": room_id, "act": 5, "bgm_track": "act5_brain",
+			"mirror_y": {"NoAxis": -1, "Flag": 144, "UpperRealm": -1, "LowerOnly": -1}.get(room_id, 9), "shader_id": 5,
+			"brain_mirror": room_id in ["Flag", "NoAxis"]}
+		if room_id == "UpperRealm":
+			room_props["act5_realm"] = "upper"
+		elif room_id == "LowerOnly":
+			room_props["act5_realm"] = "lower"
 		write_json(path, {"width": W, "height": H, "tilewidth": 16, "tileheight": 16,
 			"tilesets": [{"firstgid": 1, "source": "fixture.tsj"}, {"firstgid": 10, "source": "常用机关.tsj"}],
-			"properties": properties({"id": room_id, "act": 5, "bgm_track": "act5_brain",
-				"mirror_y": {"NoAxis": -1, "Flag": 144}.get(room_id, 9), "shader_id": 5,
-				"brain_mirror": room_id in ["Flag", "NoAxis"]}),
+			"properties": properties(room_props),
 			"layers": [
 				{"name": "地形墙体", "type": "tilelayer", "data": cells},
 				{"name": "流体与风道", "type": "tilelayer", "data": fluids},
@@ -130,8 +159,9 @@ func run() -> void:
 	root.add_child(game)
 	game.watcher.set_process(false)
 	hero = game.player
-	if check(game.rooms.has_all(["Brain", "Other", "Flag", "NoAxis"]), "Tiled did not load the test world"):
+	if check(game.rooms.has_all(["Brain", "Other", "Flag", "NoAxis", "UpperRealm", "LowerOnly"]), "Tiled did not load the test world"):
 		await test_mechanism()
+		await test_lower_only_realm()
 		await test_k13()
 	game.free()
 	root.get_node("AudioManager").stop_all()
@@ -514,6 +544,63 @@ func test_rules_and_octopus() -> void:
 	Input.action_release("wr_right")
 	Input.action_release("wr_cling")
 	await ticks(2)
+
+func test_lower_only_realm() -> void:
+	game.enter("UpperRealm")
+	await ticks(2)
+	check(game.room.brain_mirror == null and hero.gravity_sign == 1.0,
+		"upper-only act5_realm keeps normal gravity and no brain_mirror")
+	game.enter("LowerOnly")
+	await ticks(36)
+	var bm = game.room.brain_mirror
+	check(bm != null and bm.lower_only and bm.get_node_or_null("MirrorSurface") == null,
+		"act5_realm=lower activates lower_only brain_mirror without MirrorSurface")
+	check(hero.gravity_sign == -1.0 and hero.up_direction == Vector2.DOWN and hero.body_sprite.flip_v,
+		"lower_only room spawns player with inverted gravity and flipped sprite")
+	check(hero.is_on_floor() and absf(hero.position.y - 16.0) < 1.0,
+		"lower_only player falls upward onto ceiling")
+	check(not bm.flip(), "lower_only room disables mirror flip")
+	var box: CharacterBody2D = game.room.entities["4"]
+	check(box.get_meta("gravity_sign") == -1.0 and box.position.y < 32.0,
+		"lower_only crate falls upward with inverted gravity (y=%s)" % box.position.y)
+	var orange: Node2D = game.room.entities["5"]
+	var orange_art := orange.get_node_or_null("Art") as Sprite2D
+	check(orange.get_meta("mirror_inverted", false) and orange_art != null and orange_art.flip_v and absf(orange.position.y - 24.0) < 1.0,
+		"lower_only props invert and snap to ceiling")
+	# Jump downward away from ceiling.
+	hero._respawn_at(Vector2(128.0, 16.0))
+	await ticks(4)
+	var jump := InputEventAction.new()
+	jump.action = "wr_jump"
+	jump.pressed = true
+	hero.handle_action(jump)
+	var peak_y: float = hero.position.y
+	for _i in range(16):
+		await physics_frame
+		peak_y = maxf(peak_y, hero.position.y)
+	check(peak_y > 40.0, "lower_only jump moves downward away from ceiling (peak_y=%s)" % peak_y)
+	# Place below one-way platform (row 6: y=96..112, inverted surface at y=110) and let anti-gravity pull player up onto it.
+	hero._respawn_at(Vector2(128.0, 140.0))
+	await ticks(24)
+	check(hero.is_on_floor() and hero.position.y > 100.0 and hero.position.y < 116.0,
+		"lower_only one-way platform catches inverted player on its underside")
+	# Moving near y=0 (top doorway) must NOT trigger mirror_axis damage.
+	var hp_before: int = hero.half_hearts
+	hero.position = Vector2(256.0, 4.0)
+	hero.velocity = Vector2(0.0, -40.0)
+	check(not bm.hit_axis(8.0) and hero.half_hearts == hp_before,
+		"lower_only room has no lethal mirror_axis")
+	# Vertical doorway transition UpperRealm -> LowerOnly -> UpperRealm.
+	game.enter("UpperRealm")
+	await ticks(2)
+	game.enter("LowerOnly", "from_upper", false, Vector2.DOWN, Vector2.ZERO)
+	await ticks(2)
+	check(hero.gravity_sign == -1.0 and hero.velocity.y > 0.0,
+		"downward doorway into lower_only sets inverted gravity and downward entry launch")
+	game.enter("UpperRealm", "from_lower", false, Vector2.UP, Vector2.ZERO)
+	await ticks(2)
+	check(game.room.brain_mirror == null and hero.gravity_sign == 1.0 and not hero.body_sprite.flip_v,
+		"returning upward to UpperRealm restores normal gravity")
 
 func test_k13() -> void:
 	game.watcher.watch(ProjectSettings.globalize_path("res://" + SHOWCASE))

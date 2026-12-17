@@ -1,0 +1,119 @@
+{
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "type": "tileset",
+  "name": "第五幕双界单向平台",
+  "tilewidth": 16,
+  "tileheight": 16,
+  "columns": 3,
+  "tilecount": 6,
+  "imagewidth": 48,
+  "imageheight": 32,
+  "image": "../assets/act5_dual_platforms.png",
+  "margin": 0,
+  "spacing": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "type": "单向骨台",
+      "class": "单向骨台",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "第五幕表界白金单向平台"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "单向骨台",
+      "class": "单向骨台",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "第五幕表界白金单向平台"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "单向骨台",
+      "class": "单向骨台",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "第五幕表界白金单向平台"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "单向骨台",
+      "class": "单向骨台",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "第五幕里界血丝单向平台"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "单向骨台",
+      "class": "单向骨台",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "第五幕里界血丝单向平台"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "单向骨台",
+      "class": "单向骨台",
+      "properties": [
+        {
+          "name": "terrain_kind",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "第五幕里界血丝单向平台"
+        }
+      ]
+    }
+  ]
+}

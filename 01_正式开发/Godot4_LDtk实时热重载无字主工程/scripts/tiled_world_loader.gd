@@ -256,6 +256,12 @@ func expand_object(instance: Dictionary, cached: Dictionary) -> Dictionary:
 							obj.y -= bottom * sy
 					obj.width = body_width * sx
 					obj.height = body_height * sy
+			var raw_kind := str(obj.get("type") if obj.get("type") else obj.get("class", ""))
+			if ENTITY_CLASSES.get(raw_kind, raw_kind) == "DecorProp":
+				if hflip:
+					props["flip_h"] = not bool(props.get("flip_h", false))
+				if vflip:
+					props["flip_v"] = not bool(props.get("flip_v", false))
 	return obj
 
 func convert_entities(objects: Variant, cached: Dictionary) -> Array:

@@ -1,0 +1,19 @@
+{
+  "object": {
+    "height": 12,
+    "id": 1,
+    "name": "爱琴海珍珠小贝壳",
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "temple_seashell"
+      }
+    ],
+    "rotation": 0,
+    "type": "装饰与补充物",
+    "visible": true,
+    "width": 16
+  },
+  "type": "template"
+}

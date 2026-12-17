@@ -1,0 +1,178 @@
+{
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "type": "tileset",
+  "name": "第五幕双界机关",
+  "columns": 0,
+  "objectalignment": "bottomleft",
+  "grid": {
+    "orientation": "orthogonal",
+    "width": 1,
+    "height": 1
+  },
+  "tilecount": 8,
+  "tilewidth": 48,
+  "tileheight": 56,
+  "tiles": [
+    {
+      "id": 0,
+      "type": "装饰与补充物",
+      "class": "装饰与补充物",
+      "image": "../assets/第五幕双界机关/temple_brazier_holy.png",
+      "imagewidth": 16,
+      "imageheight": 24,
+      "properties": [
+        {
+          "name": "sprite",
+          "type": "string",
+          "value": "temple_brazier_holy"
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "圣殿发光火盆"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "装饰与补充物",
+      "class": "装饰与补充物",
+      "image": "../assets/第五幕双界机关/temple_torch_wall.png",
+      "imagewidth": 12,
+      "imageheight": 20,
+      "properties": [
+        {
+          "name": "sprite",
+          "type": "string",
+          "value": "temple_torch_wall"
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "圣殿壁灯火把"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "装饰与补充物",
+      "class": "装饰与补充物",
+      "image": "../assets/第五幕双界机关/temple_harp.png",
+      "imagewidth": 20,
+      "imageheight": 28,
+      "properties": [
+        {
+          "name": "sprite",
+          "type": "string",
+          "value": "temple_harp"
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "希腊金白竖琴"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "装饰与补充物",
+      "class": "装饰与补充物",
+      "image": "../assets/第五幕双界机关/temple_aegean_palm.png",
+      "imagewidth": 48,
+      "imageheight": 56,
+      "properties": [
+        {
+          "name": "sprite",
+          "type": "string",
+          "value": "temple_aegean_palm"
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "爱琴海棕榈树"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "装饰与补充物",
+      "class": "装饰与补充物",
+      "image": "../assets/第五幕双界机关/temple_seashell.png",
+      "imagewidth": 16,
+      "imageheight": 12,
+      "properties": [
+        {
+          "name": "sprite",
+          "type": "string",
+          "value": "temple_seashell"
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "爱琴海珍珠小贝壳"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "装饰与补充物",
+      "class": "装饰与补充物",
+      "image": "../assets/第五幕双界机关/temple_blood_altar.png",
+      "imagewidth": 48,
+      "imageheight": 40,
+      "properties": [
+        {
+          "name": "sprite",
+          "type": "string",
+          "value": "temple_blood_altar"
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "里界哥特血腥祭坛"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "装饰与补充物",
+      "class": "装饰与补充物",
+      "image": "../assets/第五幕双界机关/temple_vine_fishbone.png",
+      "imagewidth": 48,
+      "imageheight": 28,
+      "properties": [
+        {
+          "name": "sprite",
+          "type": "string",
+          "value": "temple_vine_fishbone"
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "里界缠藤鱼骨"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "装饰与补充物",
+      "class": "装饰与补充物",
+      "image": "../assets/第五幕双界机关/temple_brazier_corrupt.png",
+      "imagewidth": 16,
+      "imageheight": 24,
+      "properties": [
+        {
+          "name": "sprite",
+          "type": "string",
+          "value": "temple_brazier_corrupt"
+        },
+        {
+          "name": "说明",
+          "type": "string",
+          "value": "里界腐化余烬盆"
+        }
+      ]
+    }
+  ]
+}

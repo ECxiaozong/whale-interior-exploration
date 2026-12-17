@@ -11,9 +11,10 @@ const A5_23_AXIS_Y := 288
 var _size: Vector2i
 var _axis: int
 var _room_id := ""
+var _realm := ""
 var _time := 0.0
 
-func setup(room_size: Vector2, mirror_y: float, room_id: String = "") -> void:
+func setup(room_size: Vector2, mirror_y: float, room_id: String = "", realm: String = "") -> void:
 	name = "Act5TempleBackdropFX"
 	z_index = -12
 	texture_filter = TEXTURE_FILTER_NEAREST
@@ -21,7 +22,13 @@ func setup(room_size: Vector2, mirror_y: float, room_id: String = "") -> void:
 	unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = unlit
 	_size = Vector2i(room_size)
-	_axis = clampi(ceili(mirror_y), 1, _size.y)
+	_realm = realm
+	if _realm == "upper":
+		_axis = _size.y
+	elif _realm == "lower":
+		_axis = 0
+	else:
+		_axis = clampi(ceili(mirror_y), 1, _size.y)
 	_room_id = room_id
 	queue_redraw()
 
@@ -31,7 +38,19 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var lower_avail := maxi(0, _size.y - _axis)
-	if _room_id == "A5_23":
+	if _realm == "upper" or _realm == "lower":
+		var src_y := 0 if _realm == "upper" else A5_23_AXIS_Y
+		var bg_fill := Color("#241e2e") if _realm == "upper" else Color("#090306")
+		draw_rect(Rect2(0, 0, _size.x, _size.y), bg_fill)
+		var draw_h := mini(_size.y, A5_23_AXIS_Y)
+		for x in range(0, _size.x, TILE_W):
+			var seg_w := mini(TILE_W, _size.x - x)
+			draw_texture_rect_region(
+				BG_A5_23,
+				Rect2(x, 0, seg_w, draw_h),
+				Rect2(0, src_y, seg_w, draw_h)
+			)
+	elif _room_id == "A5_23":
 		# A5_23 专属双屏（512x576）上下双界整图：上白圣堂 + 下红神殿，中线对齐镜轴 _axis
 		var tex_size := BG_A5_23.get_size()
 		var dst_y := _axis - A5_23_AXIS_Y

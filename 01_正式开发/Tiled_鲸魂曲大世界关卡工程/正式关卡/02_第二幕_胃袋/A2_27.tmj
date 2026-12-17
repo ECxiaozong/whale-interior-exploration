@@ -516,7 +516,7 @@
                 {
                  "id":22,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u94a5\u5319\u5b9d\u7bb1\u5957\u88c5\/\u94a5\u5319\u9501\u95e8(\u7528\u94a5\u5319\u5f00).tj",
-                 "x":976,
+                 "x":960,
                  "y":208
                 }, 
                 {
@@ -557,8 +557,6 @@
                  "x":224,
                  "y":176
                 }],
-         "offsetx":288,
-         "offsety":128,
          "opacity":1,
          "type":"objectgroup",
          "visible":true,

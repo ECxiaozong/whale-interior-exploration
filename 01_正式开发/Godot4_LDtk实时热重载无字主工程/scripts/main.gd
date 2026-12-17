@@ -330,7 +330,14 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 			if room.entry_shaft == null and player.octopus_unlocked and spawn.y < player.position.y:
 				player.grip_resume_y = spawn.y
 		elif direction == Vector2.DOWN:
-			player.velocity.y = minf(player.velocity.y, 260.0)
+			if player.gravity_sign < 0.0:
+				var gravity: float = player.cfg.movement.gravity
+				if player._shrimp_rising:
+					gravity *= float(player.cfg.shrimp.recoil_gravity_mult)
+				var launch: float = player._launch_speed_g(2.5, gravity, get_physics_process_delta_time())
+				player.velocity.y = clampf(maxf(player.velocity.y, launch * player.tile), 0.0, 260.0)
+			else:
+				player.velocity.y = minf(player.velocity.y, 260.0)
 		player.reset_physics_interpolation()
 	elif at_checkpoint:
 		# 热编辑可能已用岩体填住旧祭坛。此时退回本房安全出生点。

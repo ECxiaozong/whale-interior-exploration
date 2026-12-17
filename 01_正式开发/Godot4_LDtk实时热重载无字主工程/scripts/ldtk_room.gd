@@ -389,9 +389,10 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	if is_aero():
 		grid.apply_aero_palette()
 	else:
-		if int(settings.act) == 5 and mirror_y_px() > 0.0:
-			EnvironmentFX.add_temple_backdrop(self, backdrop, room_size, mirror_y_px(), level.identifier)
-		grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"), mirror_y_px())
+		var act5_realm := str(settings.get("act5_realm", ""))
+		if int(settings.act) == 5 and (mirror_y_px() > 0.0 or act5_realm in ["upper", "lower"]):
+			EnvironmentFX.add_temple_backdrop(self, backdrop, room_size, mirror_y_px(), level.identifier, act5_realm)
+		grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"), mirror_y_px(), act5_realm)
 		if settings.visual_theme == "pearl_inlay":
 			grid.apply_pearl_inlay()
 	if level.identifier == "A3_02":
@@ -866,7 +867,16 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var d_art := DoorGateFX.DoorwayPortalFX.new()
 			d_art.name = "Art"
 			var d_vec: Vector2 = DOOR_DIRECTIONS.get(str(f.direction).to_lower(), Vector2.RIGHT)
-			d_art.configure(size, d_vec)
+			var act5_realm := 0
+			if int(settings.get("act", 1)) == 5:
+				var realm_str := str(settings.get("act5_realm", ""))
+				if realm_str == "upper":
+					act5_realm = 1
+				elif realm_str == "lower":
+					act5_realm = -1
+				elif mirror_y_px() > 0.0:
+					act5_realm = 1 if node.position.y < mirror_y_px() else -1
+			d_art.configure(size, d_vec, act5_realm)
 			node.add_child(d_art)
 		"PurpleCandle":
 			if not str(f.get("sync_key", "")).is_empty():
@@ -2017,8 +2027,9 @@ func _physics_process(dt: float) -> void:
 	if x != player.position.x:
 		player.position.x = x
 		player.velocity.x = 0.0
-	if player.position.y < hull.size.y:
-		player.position.y = hull.size.y
+	var min_y := 0.0 if player.gravity_sign < 0.0 else hull.size.y
+	if player.position.y < min_y:
+		player.position.y = min_y
 		player.velocity.y = maxf(player.velocity.y, 0.0)
 	if player.position.y > float(level.pxHei)+24:
 		player.reset_room()

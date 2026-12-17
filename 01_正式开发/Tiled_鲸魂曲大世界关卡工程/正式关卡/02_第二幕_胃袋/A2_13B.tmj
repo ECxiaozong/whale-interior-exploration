@@ -2638,6 +2638,25 @@
        "value": "from_A2_13A"
       }
      ]
+    },
+    {
+     "height": 16,
+     "id": 24,
+     "name": "来路 A2_HULK",
+     "opacity": 1,
+     "properties": [
+      {
+       "name": "spawn_id",
+       "type": "string",
+       "value": "from_A2_HULK"
+      }
+     ],
+     "rotation": 0,
+     "type": "Spawn",
+     "visible": true,
+     "width": 16,
+     "x": 416,
+     "y": 208
     }
    ],
    "opacity": 1,
@@ -2648,7 +2667,7 @@
   }
  ],
  "nextlayerid": 41,
- "nextobjectid": 24,
+ "nextobjectid": 25,
  "orientation": "orthogonal",
  "properties": [
   {

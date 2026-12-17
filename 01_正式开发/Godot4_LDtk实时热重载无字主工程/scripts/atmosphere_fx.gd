@@ -131,7 +131,8 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 	_hero = hero
 	_act = clampi(act, 1, 6)
 	_dark_room = dark_room
-	_temple = _act == 5 and room.has_method("mirror_y_px") and room.mirror_y_px() > 0.0
+	var realm := str(room.settings.get("act5_realm", "")) if room.get("settings") is Dictionary else ""
+	_temple = _act == 5 and ((room.has_method("mirror_y_px") and room.mirror_y_px() > 0.0) or realm in ["upper", "lower"])
 	var shaft_color: Color = Color("#a38cf2") if _act == 5 and not _temple else ACT_SHAFT[_act]
 	var hero_color: Color = Color("#dcecff") if _temple else ACT_HERO_LIGHT[_act]
 	_unshaded_add = CanvasItemMaterial.new()

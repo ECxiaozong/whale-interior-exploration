@@ -76,8 +76,8 @@
   "assets/audio/sfx/whale_ghost_roar.wav": "d57862764bf55b491d0ac7d892258f5d3481207bf3f711c5a0bb9a2ed756a270",
   "assets/audio/sfx/worldline_chime.mp3": "4b9e592c6e6ac33709da9597c8684b751b93cef9fe41ec0ffbd51e04dc84f89c",
   "assets/data/physics_calibrated.json": "7524e98c6de25adaaab5ea419b0e24dfb951d0dfda5c48e8280f75d015ffea6b",
-  "assets/environment/act5_temple/act5_lower_materials.png": "5164c5f59f699c41c8baa59748ba5e61955b3e0bc75a757012205194b27dfe1b",
-  "assets/environment/act5_temple/act5_upper_materials.png": "1159f6245349e0325c0d93424b80347ed97aef2acc7773c0fb4738eb8271727a",
+  "assets/environment/act5_temple/act5_lower_materials.png": "4f52e9d4b3093b7dd8fa1fd2b537c714d4d975bd1349f11aa7071d21d0f63c1e",
+  "assets/environment/act5_temple/act5_upper_materials.png": "9bffdfae8e96033e45277c88a08d55e417ac786f2a78639d0fddd6028cba8763",
   "assets/environment/act5_temple/bg_a5_23_dual_realm.png": "64d7777e997fbeacecade89276492b9615dc562269ce5f8effbedba005e57fd6",
   "assets/environment/act5_temple/bg_lower_cthulhu.png": "01707139ec89901fbe15a8f28d1b050ad15710ef0d3f2607daeedae545b8e188",
   "assets/environment/act5_temple/bg_memory_vault.png": "e3bc13addb80fb7d49b7e428ce36d0e07222bcc4d9104c0356c93547b387b6f1",
@@ -465,5 +465,15 @@
   "assets/vfx/vfx_combat_impact_sheet.png": "5ee287718205f15260987798e256ebd69bc052413c9c74f67139781d5f187c26",
   "assets/vfx/vfx_world_magic.json": "9d9ba7a0db53d67c33a610e3443a32fcad491bd91aea1916ed1852469cde413c",
   "assets/vfx/vfx_world_magic.tres": "116e1359e655d75041edc7464a4a049def0397a7ce37c1b22710c8466a9cd14f",
-  "assets/vfx/vfx_world_magic_sheet.png": "8557974f276dcd86916c0a6bfecd74e2d62195efc115f87a54e1cba6736d386d"
+  "assets/vfx/vfx_world_magic_sheet.png": "8557974f276dcd86916c0a6bfecd74e2d62195efc115f87a54e1cba6736d386d",
+  "assets/environment/props/mural_sea_academy.png": "016064e7c5cfb01af15c590cac247443f0275561806256ce972f406b9ec8d9d8",
+  "assets/environment/props/mural_sea_socrates.png": "905b52ce733882328ec85f81493ede68bcc2eaaafb3bd3f11f4b0f3077b7d816",
+  "assets/environment/props/pillar_hippo_clean.png": "9365a1765c1cff7f2ed32e63a7761d36d08dcf80e73714550d60aba756e20bee",
+  "assets/environment/props/pillar_hippo_corrupt.png": "2af1f92b0a0e2c8420a11b2a92b3bf1a3d2a74f55e6f41b73aed42720f86e918",
+  "assets/environment/act5_temple/act5_lower_deep_rock.png": "caf206db1a81871e3da907b27361fbeb47e95997b111e72ddbe505dff07f045b",
+  "assets/environment/act5_temple/act5_lower_platform.png": "24e12946ff6f68deaa4e64006fb5869a73ad3562b3137978ece23c2811bd1299",
+  "assets/environment/act5_temple/act5_lower_wall_2x2.png": "486c8dee3a3b73db4b51cbd1dfef2201eb2571aed188f64be6731b04f36c11f6",
+  "assets/environment/act5_temple/act5_upper_deep_rock.png": "cfbe9a6bf5b4230a2eb5f88b575edeb69d60f63c26ce3f9ee1063224c78089f1",
+  "assets/environment/act5_temple/act5_upper_platform.png": "81991cf2b67c5c733c531d8b04cbcd86ea10ee624c39b98e578371ea5fb15ab1",
+  "assets/environment/act5_temple/act5_upper_wall_2x2.png": "46c688d12dd0b887d128493e09eac34dc5341ee2ba4bee9e642d43d8e656a958"
 }
