@@ -5,6 +5,7 @@ const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const ForegroundArchFX := preload("res://scripts/foreground_arch_fx.gd")
 const SkullLanternFX := preload("res://scripts/skull_lantern_fx.gd")
 const EchoConchFX := preload("res://scripts/echo_conch_fx.gd")
+const LadderPair := preload("res://scripts/ladder_pair.gd")
 const WorldlineEcho := preload("res://scripts/worldline_echo_fx.gd")
 const HoppingBeanFX := preload("res://scripts/hopping_bean_fx.gd")
 const Act3MuralFX := preload("res://scripts/act3_mural_fx.gd")
@@ -28,6 +29,8 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		var shell := EchoConchFX.new()
 		shell.configure(int(f.get("echo_variant", 0)), Atmosphere.light_texture(), additive_material.call())
 		node = shell
+	elif sp_name == "ladder_pair":
+		node = LadderPair.new()
 	elif sp_name == "worldline_echo":
 		node = WorldlineEcho.new()
 	elif sp_name == "hopping_bean":

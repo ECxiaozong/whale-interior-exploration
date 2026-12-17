@@ -3,6 +3,7 @@ extends Node2D
 ## 表中的数字按八分音符计。只在完整的句子中判定，不处罚进房截到的半句。
 const Instruments := preload("res://scripts/act4_instruments.gd")
 const Recital := preload("res://scripts/act4_recital.gd")
+const Objection := preload("res://scripts/act4_objection.gd")
 const Choir := preload("res://scripts/act4_choir.gd")
 const STEP := 60.0 / 96.0 / 2.0
 const BAR := 8 * STEP
@@ -49,6 +50,7 @@ const CORE := ["0110110","1231321","1233321","1223221","0122210","0012100","0001
 var stage := 0
 var line := 0
 var retries := 0
+var objection: Objection
 var hats: PackedByteArray
 var snare: PackedByteArray
 var hits := 0
@@ -97,6 +99,9 @@ func restore_scores(unlocked: Dictionary, room_id: String) -> void:
 func replay(side_b: bool) -> void:
 	if not room.channels.has(fields.channel):
 		return
+	if objection:
+		objection.next_round()
+		objection.streak = 0
 	remix = side_b
 	replaying = true
 	cleared = false
@@ -155,6 +160,10 @@ func _finish_grade() -> void:
 
 
 func _ready() -> void:
+	if Objection.accepts(fields):
+		objection = Objection.new()
+		objection.position.y = 21 - size.y*0.5
+		add_child(objection)
 	z_index = 4
 	var luminous := CanvasItemMaterial.new()
 	luminous.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -418,6 +427,8 @@ func _physics_process(dt: float) -> void:
 	else:
 		engaged = _near_stage()
 		if not engaged:
+			if objection:
+				objection.streak = 0
 			started = false
 			broken = false
 			hits = 0
@@ -455,6 +466,8 @@ func _physics_process(dt: float) -> void:
 		if slot == 0 and (last_slot != -1 or time < 0.06):
 			if started and not broken and hits < phrase().size():
 				_miss()
+			if objection:
+				objection.next_round()
 			hits = 0
 			sounded_at = -1.0
 			broken = false
@@ -485,8 +498,11 @@ func reply() -> void:
 		return
 	if broken:
 		# 超时已经结算，只回应同一答句中迟到的第一次开火。
-		if trio_feedback == "missing" and time >= BAR and not room.exiting and _near_stage():
-			_trio_late()
+		if time >= BAR and not room.exiting and _near_stage():
+			if trio_feedback == "missing":
+				_trio_late()
+			elif objection:
+				objection.miss(room.player.global_position.x < global_position.x)
 		return
 	var at: float = room.player.shot_clock
 	if at < 0.0:
@@ -508,6 +524,8 @@ func reply() -> void:
 	hits += 1
 	if hits < phrase().size():
 		return
+	if objection:
+		objection.streak = 0
 	room.pixel_burst(room, position, COOL, -45.0)
 	if line + 1 < chart().size():
 		line += 1
@@ -573,6 +591,8 @@ func _miss(from_shot := false, at := 0.0) -> void:
 		trio_miss_voice.pitch_scale = 1.16 if trio_feedback == "early" else 1.0
 		trio_miss_voice.play()
 	else:
+		if objection and (from_shot or hits > 0) and objection.miss(room.player.global_position.x < global_position.x):
+			return
 		music.effect("shrimp_shoot_soft_muffled")
 	if boss:
 		_start_wave(false)
@@ -838,7 +858,8 @@ func _draw() -> void:
 	if responding and not broken:
 		draw_texture_rect_region(CLAW,Rect2(-12,cy+27,24,24),Rect2(48,0,48,48))
 	var count := 2 if fields.score == "rest" else mini(3,phrase().size())
-	for i in count:
+	var singers := 0 if objection and objection.visible else count
+	for i in singers:
 		var index: int = [0,2,1][i] if count == 3 else i
 		var dx: float = (float(index) - (count-1)*0.5) * (36 if boss else (80 if fields.score == "rest" else 22))
 		var dy := 5 if i == 2 else 0

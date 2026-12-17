@@ -1,0 +1,18 @@
+{
+  "object": {
+    "height": 48,
+    "name": "钟楼直梯与人字梯",
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "ladder_pair"
+      }
+    ],
+    "rotation": 0,
+    "type": "DecorProp",
+    "visible": true,
+    "width": 64
+  },
+  "type": "template"
+}
