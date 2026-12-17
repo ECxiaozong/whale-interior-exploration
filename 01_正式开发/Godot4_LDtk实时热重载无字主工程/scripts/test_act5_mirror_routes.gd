@@ -227,9 +227,24 @@ func airlock_route() -> void:
 
 
 func red_line_route() -> void:
+	var before := deaths
+	game.enter("A5_19", "from_A5_20")
+	await ticks(40)
+	# ANTI_CHEESE: 未点烛时从两侧分别抵住下层闸门，翻面也不能穿门。
+	await walk(17, 0, 20, 160)
+	check(hero.gravity_sign < 0 and hero.position.x > 14 * 16 and hero.position.x < 15 * 16,
+		"未点烛从西侧停在闸前")
 	game.enter("A5_19", "from_A5_04")
 	await ticks(40)
-	var before := deaths
+	await walk(26.5)
+	await interact()
+	await walk(22.55)
+	await walk(14, 1, 20, 140)
+	check(hero.gravity_sign < 0 and hero.position.x > 16 * 16 and hero.position.x < 17 * 16,
+		"东侧翻面也无法越过闸门")
+	await walk(26.5)
+	await interact()
+	check(hero.gravity_sign > 0 and hero.is_on_floor(), "原路翻回祭坛旁")
 	await walk(19.75)
 	await walk(17.5, 1)
 	if not check(game.current == "A5_19" and hero.is_on_floor(), "借镜轴骨箱站稳"):
@@ -254,6 +269,20 @@ func red_line_route() -> void:
 	await walk(14.5)
 	await shoot(Vector2.DOWN)
 	check(deaths == before and game.saved_unlocked_channels.has("candle_sync:a5_21_from_a5_19"), "登台点烛")
+	check(game.room.entities["38"].collision_layer == 0, "本房点烛立即开启回程闸门")
+	game.enter("A5_19", "from_A5_20")
+	await ticks(40)
+	await walk(26.5)
+	await interact()
+	await walk(32)
+	check(game.current == "A5_04" and hero.gravity_sign > 0 and deaths == before, "重进后可穿过下层翻回东口")
+	await walk(0)
+	await walk(26.5)
+	await interact()
+	await walk(22.55)
+	await walk(2.55, 1)
+	await walk(0, 1)
+	check(game.current == "A5_20" and hero.gravity_sign < 0 and deaths == before, "从东口反向翻面返回西口")
 	game.enter("A5_21", "from_A5_19")
 	await ticks(12)
 	check(game.room.entities["32"].get_meta("lit", false) and game.room.entities["33"].get_meta("lit", false)
