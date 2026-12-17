@@ -1,26 +1,37 @@
 {
   "room": "A4_19",
   "theme": "静息廊",
-  "purpose": "在祭坛休整，三灵壁画标出通往司祭的井口，东侧螺壳呼应上一室水柱。",
+  "purpose": "在祭坛休整，三灵壁画标出通往司祭的井口，东侧螺壳呼应上一室水柱。完成皇冠主线后从祭坛侧打开西部回环。",
   "required_abilities": [
     "shrimp",
     "octopus"
   ],
   "design_constraints": [
-    "保留回到上一处安全落脚点的通路。"
+    "保留回到上一处安全落脚点的通路。",
+    "西闸封满三格高廊，拉杆离门八格，隔门不能交互。"
   ],
   "expected_route": [
     "在中央祭坛记录，走到西侧向下穿过井口。",
     "到壁画下穿膜。东侧螺壳随第54号果收光。",
-    "祭坛上方三只歌者依次进入合唱，下一小节一起休息。"
+    "祭坛上方三只歌者依次进入合唱，下一小节一起休息。",
+    "从东廊抵达祭坛，在下井与祭坛之间拨杆，穿过西闸返回动脉堂。"
   ],
   "forbidden_routes": [
     "从顶层跨进首领房。",
-    "从祭坛大厅误触机关受伤。"
+    "从祭坛大厅误触机关受伤。",
+    "从西侧打穿闸门或远程击发拉杆绕开皇冠。"
   ],
-  "checks": [],
+  "checks": [
+    {
+      "spawn": "from_A4_22",
+      "target": "10,13",
+      "ability": "all",
+      "expect": "blocked"
+    }
+  ],
   "playtests": [
-    "test_act4_heart_loop.gd"
+    "test_act4_heart_loop.gd",
+    "test_act4_pump_flight.gd"
   ],
-  "revision": "73702f6333abe90dc65b5940f4208605347f97af468d8012090401d2a75fa278"
+  "revision": "f3a624e4e7ad511725096e7e15dcbbaf3c198fac495226b6238e8d484e37db87"
 }

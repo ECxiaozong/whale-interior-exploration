@@ -13,6 +13,7 @@ static func mount(room: Node) -> void:
 			var source = nodes[i]
 			var key := Keybed.new()
 			key.name = "Keybed"
+			key.arteries = room.get_node_or_null("Act4ArteryFX")
 			key.floor_key = kind=="Plate"
 			key.target = not key.floor_key and source.shot_only
 			source.add_child(key)
@@ -30,6 +31,7 @@ class Keybed extends Node2D:
 	var pressed := false
 	var depth := 0.0
 	var ring := 0.0
+	var arteries: Node2D
 	var hammer := AudioStreamPlayer.new()
 
 	func _ready() -> void:
@@ -37,7 +39,7 @@ class Keybed extends Node2D:
 		var ink := CanvasItemMaterial.new()
 		ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 		material = ink
-		hammer.bus = &"Feedback"
+		hammer.bus = &"HeartChamber"
 		hammer.volume_db = -6 if floor_key else -8
 		add_child(hammer)
 
@@ -49,6 +51,8 @@ class Keybed extends Node2D:
 	func _strike(_channel := "", _at := Vector2.ZERO) -> void:
 		ring = 1
 		hammer.play()
+		if is_instance_valid(arteries):
+			arteries.trigger_resonance(global_position, global_position, false)
 		queue_redraw()
 
 	func _physics_process(dt: float) -> void:

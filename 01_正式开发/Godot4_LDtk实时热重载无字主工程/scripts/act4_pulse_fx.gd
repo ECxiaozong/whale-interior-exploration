@@ -1,6 +1,7 @@
 extends Node2D
 ## 《双生脉搏》每小节四拍。前一小节示范，后一小节用虾炮回句。
 ## 表中的数字按八分音符计。只在完整的句子中判定，不处罚进房截到的半句。
+const Keycaps := preload("res://scripts/pixel_keycap_fx.gd")
 const Instruments := preload("res://scripts/act4_instruments.gd")
 const Recital := preload("res://scripts/act4_recital.gd")
 const Applause := preload("res://scripts/act4_applause.gd")
@@ -85,6 +86,13 @@ var replaying := false
 var records := [0,0]
 var stars := 0
 var tight_hits := 0
+var tight_streak := 0
+var tight_voice: AudioStreamPlayer
+var hit_arcs: Array[Dictionary] = []
+var replay_prompt := false
+var prefer_side_b := false
+var e_down := false
+var last_side_b := false
 var played := 0
 var timing_left := 0.0
 var offset_ms := 0.0
@@ -103,6 +111,11 @@ func replay(side_b: bool) -> void:
 		objection.streak = 0
 	if applause:
 		applause.stop()
+	replay_prompt = false
+	hit_arcs.clear()
+	tight_streak = 0
+	tight_voice.stop()
+	last_side_b = side_b
 	remix = side_b
 	replaying = true
 	cleared = false
@@ -141,6 +154,9 @@ func stop_replay() -> void:
 	cleared = true
 	started = false
 	remix = false
+	tight_streak = 0
+	tight_voice.stop()
+	hit_arcs.clear()
 	wave = -1
 	guide.stop()
 	music.set_listening(false)
@@ -176,17 +192,24 @@ func _ready() -> void:
 	# 三种短促打击声。低频收尾和尖锐的双侧弹响留出不同频段。
 	for i in 4:
 		var voice := AudioStreamPlayer.new()
-		voice.bus = &"Feedback"
+		voice.bus = &"HeartChamber"
 		voice.stream = Instruments.note(fields.score,i,rate) if i<3 else make_hit(i,rate)
 		voice.volume_db = -5.0 if i < 3 else -17.0
 		add_child(voice)
 		voices.append(voice)
 		voice.pitch_scale = rate
+		if i < 3:
+			Instruments.overtone_ping(fields.score, i, rate)
 	hats = _percussion(false)
 	snare = _percussion(true)
 	guide = AudioStreamPlayer.new()
 	guide.pitch_scale = rate
-	guide.bus = &"Feedback"
+	guide.bus = &"HeartChamber"
+	tight_voice = AudioStreamPlayer.new()
+	tight_voice.bus = &"HeartChamber"
+	tight_voice.pitch_scale = rate
+	tight_voice.volume_db = -11.0
+	add_child(tight_voice)
 	guide.volume_db = -5.0
 	add_child(guide)
 	next_guide = _make_guide()
@@ -307,9 +330,13 @@ func _make_guide() -> AudioStreamWAV:
 	clip.mix_rate = MIX_RATE
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	var data := PackedByteArray()
-	data.resize(2 * roundi((PRE_ROLL + 2 * BAR) * MIX_RATE))
 	var layered := boss or line > 0
-	for slot in 16:
+	var fullness := float(line) / maxf(1.0, chart().size()-1)
+	# B 面只示范一小节。终句从分界采样开始留白，连上一击的尾音也不能跨界。
+	var cutoff := 2 * roundi((PRE_ROLL + BAR) * MIX_RATE)
+	var silent_tail := remix or _coda()
+	data.resize(cutoff if silent_tail else 2 * roundi((PRE_ROLL + 2 * BAR) * MIX_RATE))
+	for slot in (8 if silent_tail else 16):
 		var note := phrase().find(slot)
 		if note >= 0 and not _silent(slot):
 			var source: AudioStreamWAV = voices[_voice(note)].stream
@@ -322,12 +349,20 @@ func _make_guide() -> AudioStreamWAV:
 				_mix(data, slot, Choir.vowel(pitch, true, rate).data, 0.07 if previous else 0.12)
 		elif _backbeat(slot):
 			_mix(data, slot, voices[3].stream.data, 0.43 if slot % 8 == 0 else 0.23)
-		if layered and (not remix or slot < 8) and (stage < 2 or (slot < 8 and not _coda())):
+		if layered and not _coda() and slot % 4 == 0 and _backbeat(slot) and not _silent(slot):
+			# G2 心搏上叠 D4，圆唇声部慢起，让开示范音头。
+			_mix(data, slot, Instruments.note("trio",2,rate).data, lerpf(0.18,0.26,fullness))
+			_mix(data, slot, Choir.vowel(62,false,rate).data, lerpf(0.06,0.11,fullness))
+		if layered and (stage < 2 or (slot < 8 and not _coda())):
 			_mix(data, slot, hats, 0.14 if slot % 2 else 0.06)
 			if slot % 4 == 2:
 				_mix(data, slot, snare, 0.24)
 			if (boss or line == 2) and slot % 4 in [0, 3] and slot != 15:
 				_mix(data, slot + 0.5, hats, 0.12 if slot % 4 else 0.07)
+	if silent_tail:
+		for j in range(cutoff-220,cutoff,2):
+			data.encode_s16(j, roundi(data.decode_s16(j)*(cutoff-j)/220.0))
+		data.resize(2 * roundi((PRE_ROLL + 2 * BAR) * MIX_RATE))
 	clip.data = data
 	return clip
 
@@ -410,19 +445,72 @@ func _clear_trio_feedback() -> void:
 	trio_feedback_left = 0.0
 	trio_early_beat = 0.0
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		e_down = Input.is_physical_key_pressed(KEY_E)
+
+func _reserve_interaction(_source = null, _at = null) -> void:
+	# 吃果、存档和一次性拉杆会在同一帧改变可交互目标。
+	e_down = Input.is_physical_key_pressed(KEY_E)
+
+func response_heat() -> float:
+	if cleared or broken or not engaged:
+		return 0.0
+	return minf(1.0, 0.16*tight_streak + 0.09*hits + timing_left)
+
+func _check_replay(pressed: bool) -> void:
+	var player = room.player
+	var near := _near_stage()
+	if boss:
+		near = absf(player.global_position.x-global_position.x) <= 96 and player.is_on_floor()
+	var available: bool = near and not get_tree().paused and not player.camera_pan_locked and player.interaction_target() == null
+	# 必须在按下前已有提示，防止同帧吃掉橘子后又启动重演。
+	var launch := available and replay_prompt and pressed
+	if available != replay_prompt:
+		replay_prompt = available
+		queue_redraw()
+		if available:
+			var game := get_tree().current_scene
+			prefer_side_b = false
+			if game and "saved_unlocked_channels" in game and "temp_unlocked_channels" in game:
+				var unlocked := Recital.unlocked(game.saved_unlocked_channels, "perm_maestro") \
+					or Recital.unlocked(game.temp_unlocked_channels, "perm_maestro")
+				prefer_side_b = unlocked and (records[1] < 3 or not last_side_b)
+	if launch:
+		replay(prefer_side_b)
+
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(room.player) or room.exiting:
+		if engaged or started:
+			music.set_listening(false)
 		return
+	var down := Input.is_physical_key_pressed(KEY_E)
+	var pressed := down and not e_down
+	e_down = down
+	if not hit_arcs.is_empty():
+		for arc in hit_arcs:
+			arc.age += dt
+		while not hit_arcs.is_empty() and hit_arcs[0].age >= 0.22:
+			hit_arcs.pop_front()
+		queue_redraw()
 	if not replaying and room.channels.has(fields.channel):
 		if farewell >= 0.0 and farewell < 2.3:
 			farewell += dt
 			queue_redraw()
 			return
-		music.set_listening(false)
-		guide.stop()
-		cleared = true
-		queue_redraw()
-		set_physics_process(false)
+		if not cleared or started:
+			if not room.player.orange_taken.is_connected(_reserve_interaction):
+				room.player.orange_taken.connect(_reserve_interaction)
+				room.player.altar_touched.connect(_reserve_interaction)
+				for lever in room.by_kind.get("ToggleSwitch", []):
+					if lever.has_method("can_interact"):
+						lever.toggled.connect(_reserve_interaction)
+			music.set_listening(false)
+			guide.stop()
+			started = false
+			cleared = true
+			queue_redraw()
+		_check_replay(pressed)
 		return
 	if boss:
 		_advance_wave(dt)
@@ -442,7 +530,14 @@ func _physics_process(dt: float) -> void:
 				missing_heart = 0.0
 				if trio_miss_voice.playing:
 					trio_miss_voice.stop()
-	music.set_listening(engaged or (boss and started), 0.0 if remix or (boss and stage > 0) else 0.36)
+			tight_streak = 0
+	if engaged or (boss and started):
+		var backing_gain := 0.0
+		if not remix and not (boss and stage > 0):
+			backing_gain = lerpf(0.48,0.68,float(line)/maxf(1.0,chart().size()-1))
+		music.set_listening(true,backing_gain)
+	else:
+		music.set_listening(false)
 	timing_left = maxf(0.0, timing_left-dt)
 	if not engaged and not started:
 		if guide.playing:
@@ -522,9 +617,12 @@ func reply() -> void:
 	offset_ms = (at - BAR - int(phrase()[hits])*STEP) * 1000.0 / rate
 	timing_left = 0.22
 	played += 1
-	if absf(offset_ms) <= Recital.TIGHT*1000:
+	var is_tight := absf(offset_ms) <= Recital.TIGHT*1000.0
+	tight_streak = tight_streak + 1 if is_tight else 0
+	if is_tight:
 		tight_hits += 1
 	_strike(hits, at != sounded_at)
+	_hit_feedback(is_tight)
 	sounded_at = -1.0
 	hits += 1
 	if hits < phrase().size():
@@ -547,6 +645,7 @@ func reply() -> void:
 		next_guide = _make_guide()
 		return
 	cleared = true
+	music.set_listening(false)
 	wave = -1
 	if not replaying:
 		room._signal_gates(position, fields.channel, COOL)
@@ -571,11 +670,59 @@ func reply() -> void:
 	else:
 		music.effect("altar_save_chime")
 
+func _singer_offset(i: int, count: int) -> Vector2:
+	var index: int = [0,2,1][i] if count == 3 else i
+	var dx := (float(index) - (count-1)*0.5) * (36 if boss else (80 if fields.score == "rest" else 22))
+	return Vector2(dx, -size.y*0.5 + (62 if boss else 21) + (5 if i == 2 else 0))
+
+func _hit_feedback(tight: bool) -> void:
+	if tight:
+		tight_voice.stream = Instruments.overtone_ping(fields.score, accent, rate)
+		tight_voice.play()
+	var origin: Vector2 = room.player.body_rect().get_center()
+	var count := 2 if fields.score == "rest" else mini(3,phrase().size())
+	var target := _singer_offset(accent, count)
+	if boss and (accent >= count or _coda()):
+		target = Vector2(0, 47-size.y*0.5)
+	hit_arcs.append({"start":to_local(origin), "end":target, "age":0.0, "tight":tight})
+	var at := to_global(target)
+	room.pixel_burst(room, room.to_local(at), GOLD if tight else COOL, -28.0 if tight else -18.0)
+	var arteries := room.get_node_or_null("Act4ArteryFX")
+	if arteries:
+		arteries.trigger_resonance(origin, at, tight)
+	var game := get_tree().current_scene
+	if game and game.has_method("pulse_heart_hit"):
+		game.pulse_heart_hit(tight, at-origin)
+	queue_redraw()
+
+func _draw_hits() -> void:
+	for arc in hit_arcs:
+		var u: float = arc.age / 0.22
+		var head := minf(1.0, u*2.1)
+		var tint := Color(GOLD if arc.tight else COOL, 1.0-u)
+		var start: Vector2 = arc.start
+		var finish: Vector2 = arc.end
+		var steps := ceili(start.distance_to(finish)*0.5)+10
+		for j in range(floori(u*steps), roundi(head*steps)+1):
+			var t := float(j)/steps
+			var p := start.lerp(finish,t) + Vector2.UP*roundf(48*t*(1.0-t))
+			draw_rect(Rect2(p.round(),Vector2(2,2)),tint)
+		var center := finish.round()
+		var radius := 3 + roundi(u*13)
+		for side in [-1,1]:
+			draw_rect(Rect2(center+Vector2(-radius,side*radius),Vector2(2*radius+1,1)),tint)
+			draw_rect(Rect2(center+Vector2(side*radius,-radius),Vector2(1,2*radius+1)),tint)
+		if arc.tight:
+			var arm := 2+roundi(8*(1.0-u))
+			draw_rect(Rect2(center-Vector2(arm,0),Vector2(2*arm+1,1)),Color(COOL,1.0-u))
+			draw_rect(Rect2(center-Vector2(0,arm),Vector2(1,2*arm+1)),Color(Color.WHITE,1.0-u))
+
 func _trio_late() -> void:
 	trio_feedback = "late"
 	trio_feedback_left = TRIO_SCATTER_SECONDS
 
 func _miss(from_shot := false, at := 0.0) -> void:
+	tight_streak = 0
 	broken = true
 	failures += 1
 	retries += 1
@@ -810,6 +957,10 @@ func cue_beat() -> float:
 func _draw() -> void:
 	if not is_node_ready():
 		return
+	_draw_stage()
+	_draw_hits()
+
+func _draw_stage() -> void:
 	var cy := -size.y * 0.5 + (62 if boss else 21)
 	if cleared:
 		if boss:
@@ -817,6 +968,9 @@ func _draw() -> void:
 		var rating: int = stars if stars > 0 else maxi(records[0],records[1])
 		if rating > 0:
 			Recital.draw_stars(self, Vector2(-12,cy+13),rating,GOLD)
+		if replay_prompt:
+			Keycaps.draw_keycap(self, Vector2(-10, roundf(cy)+23), "E", 1, COOL)
+			Keycaps.draw_glyph(self, Vector2(3, roundf(cy)+26), "B" if prefer_side_b else "RESET", 1, GOLD)
 		if boss and farewell >= 0.0 and farewell < 2.3:
 			for i in 3:
 				var dt := farewell - (2+i)*STEP/rate
@@ -865,9 +1019,7 @@ func _draw() -> void:
 	var count := 2 if fields.score == "rest" else mini(3,phrase().size())
 	var singers := 0 if objection and objection.visible else count
 	for i in singers:
-		var index: int = [0,2,1][i] if count == 3 else i
-		var dx: float = (float(index) - (count-1)*0.5) * (36 if boss else (80 if fields.score == "rest" else 22))
-		var dy := 5 if i == 2 else 0
+		var seat := _singer_offset(i,count)
 		var large := blink and (i == accent or _coda())
 		var color := Color.WHITE if large else tint
 		if fields.score == "trio" and i == 2:
@@ -875,10 +1027,10 @@ func _draw() -> void:
 			color = tint if large else Color("#60203f")
 			if missing_heart > 0:
 				color = HOT
-			_heart(Vector2(dx,cy+dy), 2 + int(large), color)
+			_heart(seat, 2 + int(large), color)
 		else:
 			var singing := not responding and not broken and flash > 0.0 and i == accent and not _coda()
-			Choir.singer(self,Vector2(dx,cy+dy),color,singing,float(large))
+			Choir.singer(self,seat,color,singing,float(large))
 	if fields.score == "trio":
 		_draw_trio_timing(cy)
 	if count_in_silence():

@@ -4,6 +4,7 @@ signal observed(event: String, data: Dictionary)
 signal orange_taken(area: Area2D)
 signal special_orange_taken(area: Area2D)
 signal altar_touched(area: Area2D)
+signal jump_pressed
 signal shot_impact(target: Object, contact: Vector2)
 signal slipped
 signal membrane_learned
@@ -131,6 +132,7 @@ var _aim_indicator_left := 0.0
 var _aim_reticle: AimReticle
 var _recoil_total_px := 0.0
 var _ground_recoil_y := INF
+var _steady_pulse := false
 var _pulse_total := 0
 var _shrimp_rising := false
 var _air_hang_left := 0.0
@@ -419,6 +421,8 @@ func _physics_process(dt: float) -> void:
 			mimic_shot_seq += 1
 			mimic_shot_dir = shot_vec
 	coyote = 0.11 if is_on_floor() and velocity.y * gravity_sign >= 0.0 else maxf(0.0, coyote - dt)
+	if _jump_requested and not camera_pan_locked and not fired:
+		jump_pressed.emit()
 	buffer = 0.14 if (_jump_requested and not camera_pan_locked) else maxf(0.0, buffer - dt)
 	var jump := buffer > 0.0 and not fired and not camera_pan_locked
 	if jump and coyote > 0.0 and not (water != null and inflated):
@@ -672,6 +676,33 @@ func _update_grip(y: int = 0, x: int = 0) -> void:
 
 var last_cling := Vector2.ZERO
 
+# 机关借用现有反冲时段，匀速送出水平分量。普通虾炮仍按原曲线衰减。
+func launch_impulse(direction: Vector2, tiles: float, seconds: float) -> void:
+	var dt := get_physics_process_delta_time()
+	var dir := direction.normalized()
+	_contour.reset()
+	_surface_dir = Vector2.ZERO
+	last_cling = Vector2.ZERO
+	_grip = null
+	_release_left = seconds
+	_jump_requested = false
+	buffer = 0.0
+	coyote = 0.0
+	_hitstop = 0
+	_normal_jump_rising = false
+	_shrimp_rising = false
+	_air_hang_left = 0.0
+	_ground_recoil_y = INF
+	_steady_pulse = true
+	_pulse_total = maxi(1, roundi(seconds / dt))
+	_pulse_left = _pulse_total if dir.x != 0.0 else 0
+	_recoil_total_px = dir.x * tiles * tile
+	_pulse_vx = _recoil_total_px / (_pulse_total * dt)
+	_recoil_protect_dir = -int(signf(dir.x))
+	_recoil_protect_left = 0.22
+	velocity = Vector2(_pulse_vx, dir.y * _launch_speed(tiles, dt) * tile)
+	air_shot_ready = true
+
 func _launch_speed(height: float, dt: float) -> float:
 	return _launch_speed_g(height, float(cfg.movement.gravity), dt)
 
@@ -775,6 +806,7 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 		velocity.y = minf(velocity.y * gravity_sign * 0.18, 12.0) * gravity_sign
 		_air_hang_left = float(cfg.shrimp.get("air_hang_seconds", 0.11))
 		_shrimp_rising = false
+	_steady_pulse = false
 	_pulse_total = maxi(1, int(cfg.shrimp.pulse_frames))
 	_pulse_left = _pulse_total
 	_recoil_total_px = recoil.x * distance * tile
@@ -915,7 +947,7 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 		_transport_vx = 0.0
 		if _pulse_left > 0:
 			var step_idx := maxi(0, _pulse_total - _pulse_left)
-			var cur_pulse_vx := _pulse_vx if (inflated or _carry_box != null) else _recoil_step_vx(_recoil_total_px, step_idx, _pulse_total, float(cfg.shrimp.get("recoil_decay", 0.72)), dt)
+			var cur_pulse_vx := _pulse_vx if (_steady_pulse or inflated or _carry_box != null) else _recoil_step_vx(_recoil_total_px, step_idx, _pulse_total, float(cfg.shrimp.get("recoil_decay", 0.72)), dt)
 			velocity.x += cur_pulse_vx
 			_pulse_left -= 1
 			# 最后一拍将反冲交给空中惯性，下一拍从当前速度自然衰减。

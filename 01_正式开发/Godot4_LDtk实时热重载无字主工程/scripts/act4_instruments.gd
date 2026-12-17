@@ -35,7 +35,7 @@ static func note(score: String, index: int, rate := 1.0) -> AudioStreamWAV:
 	rng.seed = 434+index
 	var prev := 0.0
 	for i in n:
-		var t := float(i)/RATE
+		var t := float(i+1)/RATE
 		var a := t*TAU*f
 		var noise := rng.randf_range(-1.0,1.0)
 		var knock := (noise-prev)*exp(-340*t)
@@ -43,25 +43,54 @@ static func note(score: String, index: int, rate := 1.0) -> AudioStreamWAV:
 		var v := 0.0
 		match kind:
 			"felt":
-				var string := (sin(a)+sin(a*1.003))/2
-				v = string*exp(-7.2*t)+0.30*sin(a*2.002)*exp(-14*t)+0.16*sin(a*3.008)*exp(-29*t)
-				v += (0.15*knock+0.23*sin(5.04*a)*exp(-96*t))
+				var pair := (sin(a)+sin(a*1.003))*0.5
+				var body := sin(a*0.5)*exp(-15*t)+0.55*sin(a*1.5)*exp(-22*t)
+				v = pair*exp(-7.2*t)+0.26*sin(a*2.002)*exp(-14*t)+0.28*body
+				v += 0.08*knock+0.17*sin(a*3.008)*exp(-55*t)
 			"bell":
-				v = sin(a)*exp(-9*t)+0.36*sin(a*2.76)*exp(-20*t)+0.22*sin(a*5.40)*exp(-49*t)
-				v += 0.16*sin(1.008*a)*exp(-8*t)
+				var shimmer := 0.64*sin(a)+0.45*sin(a*1.005)
+				v = shimmer*exp(-8*t)+0.29*sin(a*2.71)*exp(-19*t)
+				v += 0.13*sin(a*4.16)*exp(-37*t)+0.07*sin(a*5.43)*exp(-62*t)
 			"wood":
-				v = sin(a)*exp(-36*t)+0.53*sin(a*3.93)*exp(-76*t)+0.44*knock
-				v += 0.18*sin(a*1.52)*exp(-83*t)
+				var box := TAU*t/rate
+				v = sin(a)*exp(-36*t)+0.39*sin(a*3.93)*exp(-76*t)+0.30*knock
+				v += 0.50*sin(220*box)*exp(-35*t)+0.33*sin(340*box)*exp(-54*t)
 			"skin","heart":
-				var deep := kind=="heart"
+				var deep := kind == "heart"
 				var bend := 1.0-exp(-t*(85 if deep else 150))
-				var phi := a+(12.0 if deep else 4.0)*bend/rate
-				v = sin(phi)*exp(-t*(18 if deep else 23))
-				v += 0.38*sin(phi*(2.0 if deep else 1.59))*exp(-39*t)+0.32*knock
-				v += 0.24*sin(3.06*phi)*exp(-66*t)
-		var env := minf(1,t*1650)*(1.0-smoothstep(0.76,1.0,float(i)/n))
+				var phi := a+(9.0 if deep else 4.0)*bend/rate
+				# 胸腔由 98 Hz 下滑至 52 Hz，瓣膜回弹比鼓皮略迟。
+				var sub := TAU*(52*t+46*(1.0-exp(-32*t))/32)/rate
+				var valve := sin(2.07*phi+0.6*sin(phi))*exp(-72*t)+0.4*knock
+				v = 0.81*sin(phi)*exp(-t*(18 if deep else 23))
+				v += (0.88 if deep else 0.44)*sin(sub)*exp(-t*(13 if deep else 22))
+				v += 0.38*valve+0.18*sin(3.06*phi)*exp(-66*t)
+		var attack := 540.0 if kind == "felt" else 1650.0
+		var env := minf(1,t*attack)*(1.0-smoothstep(0.76,1.0,float(i)/n))
 		var gain := 0.68 if kind in ["bell","felt"] else 1.20
 		data.encode_s16(i*2,roundi(26500*env*tanh(v*gain)))
+	clip.data = data
+	samples[key] = clip
+	return clip
+
+static func overtone_ping(score: String, index: int, rate := 1.0) -> AudioStreamWAV:
+	var kind: String = COLORS[score][index]
+	var key := Vector3i(-1-TUNING.keys().find(kind),index,roundi(rate*96))
+	if samples.has(key):
+		return samples[key]
+	var clip := AudioStreamWAV.new()
+	clip.format = AudioStreamWAV.FORMAT_16_BITS
+	clip.mix_rate = RATE
+	var n := roundi(RATE*0.15)
+	var data := PackedByteArray()
+	data.resize(n*2)
+	var f: float = 2.0*TUNING[kind][index]/rate
+	for i in n:
+		var t := float(i+1)/RATE
+		var a := TAU*f*t
+		var tone := sin(a)+0.36*sin(2.003*a)+0.19*sin(3.01*a)*exp(-28*t)
+		var env := minf(1.0,t*1200)*exp(-25*t)*(1.0-smoothstep(0.11,0.15,t))
+		data.encode_s16(2*i,roundi(15500*env*tone))
 	clip.data = data
 	samples[key] = clip
 	return clip

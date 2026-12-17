@@ -42,6 +42,7 @@ const MUSIC_BUS := &"Score"
 const ACTION_BUS := &"Motion"
 const WATER_BUS := &"Submerged"
 const FEEDBACK_BUS := &"Feedback"
+const HEART_CHAMBER_BUS := &"HeartChamber"
 const URGENT := ["hippo_hurt", "hippo_death", "electric_shock", "bill_inhale",
 	"jelly_charge", "jelly_arc", "jelly_fracture", "boss_release", "gate_open", "teeth_snap", "plate_press"]
 var _alternate := false
@@ -57,6 +58,8 @@ func _ready() -> void:
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 	for clip in catalog.assets:
 		clips[String(clip.path).get_file().get_basename()] = clip
+	# 心腔在游戏内使用独立混音电平，保留原声带清单与循环帧。
+	clips[ACT_TRACKS.act4_heart].recommended_gain_db = -2.8
 	set_process(false)
 
 func _bus(id: StringName, send: StringName) -> int:
@@ -72,6 +75,15 @@ func _setup_buses() -> void:
 	_bus(MUSIC_BUS, &"Master")
 	_bus(SFX_BUS, &"Master")
 	_bus(FEEDBACK_BUS, SFX_BUS)
+	var chamber := _bus(HEART_CHAMBER_BUS, FEEDBACK_BUS)
+	var heart := AudioEffectReverb.new()
+	heart.room_size = 0.36
+	heart.damping = 0.62
+	heart.spread = 0.75
+	heart.hipass = 0.08
+	heart.wet = 0.18
+	heart.dry = 0.96
+	AudioServer.add_bus_effect(chamber, heart)
 	var motion := _bus(ACTION_BUS, SFX_BUS)
 	var wet := _bus(WATER_BUS, ACTION_BUS)
 	var lpf := AudioEffectLowPassFilter.new()

@@ -456,6 +456,9 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		PreviewOverlayFX.attach(self, str(data.identifier))
 
 func _mount_heart_music() -> void:
+	var arteries := preload("res://scripts/act4_artery_fx.gd").new()
+	arteries.name = "Act4ArteryFX"
+	add_child(arteries)
 	preload("res://scripts/act4_keys.gd").mount(self)
 	for mechanism in by_kind.get("Act2Platform", []) + by_kind.get("ToggleBlock", []):
 		var tuning: Dictionary = mechanism.get_meta("fields")
@@ -661,6 +664,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			boss_camera_rect = Rect2(pos - size * 0.5, size)
 			pb.set_meta("room_space", true)
 			node = pb
+		"Act4PumpPad":
+			node = preload("res://scripts/act4_pump_pad.gd").new()
+		"Act4PulseBell":
+			node = preload("res://scripts/act4_pulse_bell.gd").new()
 		"Act4Pulse":
 			node = HeartPulse.new()
 		"Act3FogBreath", "Act3PufferShrine", "Act3LungFan", "Act3WindJelly", "Act3SlowGate", "Act3Seesaw", "Act3MirrorV14", "Act3JellyBoss":
@@ -1250,9 +1257,9 @@ func _dissolve_salt(salt: CharacterBody2D) -> void:
 	FX.play(self, &"acid_splash_bubble", salt.position)
 	player.sound("salt_dissolve")
 
-# Distance to the first hit on a target's fixed 16px face, or INF on a miss.
-static func _shot_target_distance(origin: Vector2, end: Vector2, center: Vector2) -> float:
-	var hitbox := Rect2(center - Vector2(8, 8), Vector2(16, 16))
+# Distance to the first hit on a square target, or INF on a miss.
+static func _shot_target_distance(origin: Vector2, end: Vector2, center: Vector2, radius := 8.0) -> float:
+	var hitbox := Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
 	if hitbox.has_point(origin):
 		return 0.0
 	var corners := [hitbox.position, Vector2(hitbox.end.x, hitbox.position.y),
@@ -1276,7 +1283,28 @@ func resting_shot_aim(fallback: Vector2) -> Vector2:
 			return player.last_cling
 	return fallback
 
+# 命中通知早于虾炮反冲，等同一发的结算信号再托举。每炮只选最近一钟。
+func _heart_shot(point: Vector2) -> void:
+	var origin: Vector2 = player.body_rect().get_center()
+	var muzzle := origin + origin.direction_to(point) * 8.0
+	var nearest := INF
+	var device: Node2D
+	for bell in by_kind.get("Act4PulseBell", []):
+		var distance: float = bell.shot_distance(origin, muzzle, point)
+		if distance < nearest:
+			nearest = distance
+			device = bell
+	if not device:
+		for pad in by_kind.get("Act4PumpPad", []):
+			if pad.touching():
+				device = pad
+				break
+	if device:
+		player.shot_fired.connect(Callable(device, "strike").unbind(3), CONNECT_ONE_SHOT)
+
 func on_shot(target: Object, point: Vector2) -> void:
+	if by_kind.has("Act4PulseBell") or by_kind.has("Act4PumpPad"):
+		_heart_shot(point)
 	for conductor in by_kind.get("Act4Pulse", []):
 		conductor.reply()
 	for eye: LurkingEyeFX in by_kind.get("LurkingEye", []):

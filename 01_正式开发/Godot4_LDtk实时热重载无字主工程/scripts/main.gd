@@ -455,6 +455,13 @@ func shake_camera(strength := 2.4, duration := 0.12) -> void:
 		shake_duration = maxf(0.01, duration)
 		shake_left = duration
 
+func pulse_heart_hit(tight: bool, dir: Vector2) -> void:
+	if player.camera_pan_locked:
+		return
+	# 只动渲染偏移，保持分屏边界及物理坐标不变。
+	shake_camera(2.0 if tight else 1.2, 0.09 if tight else 0.06)
+	kick_camera(dir, 1.25 if tight else 0.8)
+
 func kick_camera(dir: Vector2, px := 3.2) -> void:
 	if dir.length() > 0.05:
 		kick_offset = (kick_offset + dir.normalized() * px).limit_length(6.5)
@@ -669,7 +676,7 @@ func mount_shader(id: int) -> void:
 			1:
 				mat.set_shader_parameter("strength", 0.16)
 			4:
-				mat.set_shader_parameter("pressure", 0.26)
+				mat.set_shader_parameter("pressure", 0.56)
 			5:
 				mat.set_shader_parameter("ripple_px", 1.1)
 			8:
@@ -680,8 +687,16 @@ func _process(dt: float) -> void:
 	if picture.material is ShaderMaterial and picture.material.shader == SHADERS[3]:
 		var clock: float = get_node("/root/AudioManager").beat_clock()
 		# 司祭静拍时屏边也停止搏动，音轨游标继续判拍。
-		if room.by_kind.has("Act4Pulse") and room.by_kind.Act4Pulse[0].count_in_silence():
-			clock = 0.0
+		if room.by_kind.has("Act4Pulse"):
+			var pulse = room.by_kind.Act4Pulse[0]
+			var pressure: float = picture.material.get_shader_parameter("pressure")
+			if pulse.count_in_silence():
+				clock = 0.0
+				pressure = 0.0
+			else:
+				var target := 0.56 + 0.20 * float(pulse.response_heat())
+				pressure = lerpf(maxf(0.56, pressure), target, 1.0 - exp(-9.0 * dt))
+			picture.material.set_shader_parameter("pressure", pressure)
 		picture.material.set_shader_parameter("clock_seconds", clock)
 	if _zoom_punch_hold > 0.0:
 		_zoom_punch_hold = maxf(0.0, _zoom_punch_hold - dt)

@@ -59,6 +59,8 @@ TILED_ENTITY_FIELDS.update({
     "Act2PhaseBlock": "channel phase",
     "Act3FogBreath": "", "Act3PufferShrine": "", "Act3LungFan": "",
     "Act3WindJelly": "", "Act3SlowGate": "", "Act3Seesaw": "",
+    "Act4PumpPad": "launch_dx launch_dy launch_tiles beat_stride beat_offset",
+    "Act4PulseBell": "channel note_index order_index beat_stride beat_offset boost_dx boost_dy boost_tiles",
     "Act3MirrorV14": "", "Act3JellyBoss": "", "Act4Pulse": "channel score",
 })
 
@@ -445,6 +447,7 @@ def check_tiled_world(path, required_rooms=()):
         "装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
         "晶泡跳台": "AeroBubble", "发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
         "猩红潜伏眼": "LurkingEye", "凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
+        "搏动心肌": "Act4PumpPad", "飞奏骨钟": "Act4PulseBell",
         "搏心乐师": "Act4Pulse", "交替开关": "ToggleSwitch", "鲸脑翻面拉杆": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
         "鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
         "向下风（第五幕专用）": "Act5Downwind", "滚动海胆": "RollingUrchin", "海胆（05适用）": "Act5WindUrchin", "海胆(05适用)": "Act5WindUrchin", "暗线黑幕区": "DarkPocket", "丁达尔光柱": "Sunbeam",
@@ -532,6 +535,21 @@ def check_tiled_world(path, required_rooms=()):
                         all(type(obj.get(k)) in (int, float) for k in ("x", "y")) and
                         all(type(obj.get(k)) in (int, float) and math.isfinite(obj[k]) and obj[k] > 0
                             for k in ("width", "height")), f"{rel}: invalid entity {oid}")
+                if kind in ("Act4PumpPad", "Act4PulseBell"):
+                    pad = kind == "Act4PumpPad"
+                    defaults = (dict(launch_dx=0., launch_dy=-1., launch_tiles=9.5) if pad else
+                                dict(channel="", note_index=0, order_index=0, boost_dx=1., boost_dy=-.65, boost_tiles=5.8))
+                    fields = dict(beat_stride=2, beat_offset=0.) | defaults | fields
+                    prefix = "launch_" if pad else "boost_"
+                    dx, dy, strength = (fields[prefix + key] for key in ("dx", "dy", "tiles"))
+                    require(type(fields["beat_stride"]) is int and fields["beat_stride"] > 0 and
+                            all(type(v) in (int, float) and math.isfinite(v) for v in (dx, dy, strength, fields["beat_offset"]))
+                            and (dx or dy) and strength > 0, f"{rid} #{oid} 节拍、方向或力度无效")
+                    if pad:
+                        require(4 <= strength <= 18, f"{rid} #{oid} 心肌力度超界")
+                    else:
+                        require(isinstance(fields["channel"], str) and all(type(fields[k]) is int and 0 <= fields[k] <= end
+                                for k, end in (("note_index", 2), ("order_index", 7))), f"{rid} #{oid} 骨钟频道、音高或次序无效")
                 if kind == "Act5Downwind":
                     require(tiled_properties(room)["act"] == 5, f"{rel}: 向下风仅限第五幕")
                 objects[oid] = kind

@@ -1,0 +1,42 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "搏动心肌",
+    "type": "Act4PumpPad",
+    "class": "搏动心肌",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 32,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "launch_dx",
+        "type": "float",
+        "value": 0.0
+      },
+      {
+        "name": "launch_dy",
+        "type": "float",
+        "value": -1.0
+      },
+      {
+        "name": "launch_tiles",
+        "type": "float",
+        "value": 9.5
+      },
+      {
+        "name": "beat_stride",
+        "type": "int",
+        "value": 2
+      },
+      {
+        "name": "beat_offset",
+        "type": "float",
+        "value": 0.0
+      }
+    ]
+  }
+}

@@ -10,7 +10,7 @@
   "renderorder": "right-down",
   "infinite": false,
   "compressionlevel": -1,
-  "nextobjectid": 16,
+  "nextobjectid": 20,
   "nextlayerid": 13,
   "layers": [
     {
@@ -965,10 +965,6 @@
         1942,
         1942,
         1942,
-        1988,
-        1922,
-        1990,
-        1923,
         0,
         0,
         0,
@@ -997,10 +993,6 @@
         0,
         0,
         0,
-        1922,
-        1988,
-        1989,
-        1923,
         0,
         0,
         0,
@@ -1029,10 +1021,18 @@
         0,
         0,
         0,
-        1990,
-        1989,
-        1988,
-        1923,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         0,
         0,
         0,
@@ -2148,7 +2148,7 @@
         0,
         0,
         0,
-        2041,
+        0,
         0,
         0,
         0,
@@ -2687,6 +2687,107 @@
           "id": 15,
           "x": 296.0,
           "y": 172.0
+        },
+        {
+          "name": "出生点(默认start)",
+          "type": "Spawn",
+          "class": "出生点",
+          "width": 16,
+          "height": 16,
+          "properties": [
+            {
+              "name": "spawn_id",
+              "type": "string",
+              "value": "from_A4_22"
+            }
+          ],
+          "id": 16,
+          "visible": true,
+          "x": 16,
+          "y": 208
+        },
+        {
+          "name": "出口_向左去隔壁(3格高)",
+          "type": "ExitDoor",
+          "class": "出口",
+          "width": 16,
+          "height": 48,
+          "properties": [
+            {
+              "name": "target_room",
+              "type": "string",
+              "value": "A4_22"
+            },
+            {
+              "name": "target_spawn",
+              "type": "string",
+              "value": "from_A4_19"
+            },
+            {
+              "name": "direction",
+              "type": "string",
+              "value": "left"
+            }
+          ],
+          "id": 17,
+          "visible": true,
+          "x": 0,
+          "y": 176
+        },
+        {
+          "name": "永久捷径门",
+          "type": "Gate",
+          "class": "闸门",
+          "width": 16.0,
+          "height": 53.0,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "perm_sanctuary_artery"
+            },
+            {
+              "name": "requires_plates",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "gate_mode",
+              "type": "string",
+              "value": "永久捷径门",
+              "propertytype": "闸门行为"
+            }
+          ],
+          "gid": 1611,
+          "id": 18,
+          "visible": true,
+          "x": 32.0,
+          "y": 224.0
+        },
+        {
+          "id": 19,
+          "height": 21.0,
+          "name": "单向开门拉杆",
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "perm_sanctuary_artery"
+            },
+            {
+              "name": "lever_mode",
+              "type": "string",
+              "value": "unlock"
+            }
+          ],
+          "rotation": 0,
+          "type": "ToggleSwitch",
+          "visible": true,
+          "width": 16.0,
+          "x": 160.0,
+          "y": 224.0,
+          "class": "ToggleSwitch",
+          "gid": 1617
         }
       ]
     }
