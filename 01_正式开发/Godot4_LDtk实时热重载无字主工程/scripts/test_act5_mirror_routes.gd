@@ -1,4 +1,4 @@
-extends "res://scripts/test_act2_shrimp_quest.gd"
+extends "res://scripts/test_stomach_loop.gd"
 ## @playthrough_test
 ## 正式鲸脑，从真实入口走到倒挂祭坛、双箱气闸和跨房烛。只有旧档样本写入历史存档坐标。
 const Store := preload("res://scripts/save_store.gd")
@@ -28,18 +28,14 @@ func run() -> void:
 	hero.octopus_unlocked = true
 	hero.puffer_unlocked = true
 	await checkpoint_route()
-	Engine.physics_ticks_per_second = 240
-	Engine.time_scale = 4.0
-	if not failures:
-		await plate_route()
-	if not failures:
-		await airlock_route()
-	if not failures:
-		await red_line_route()
-	if not failures:
-		await bridge_route()
-	if not failures:
-		await wind_route()
+	var checkpoint_only := "--checkpoint-only" in OS.get_cmdline_user_args()
+	if not checkpoint_only:
+		Engine.physics_ticks_per_second = 240
+		Engine.time_scale = 4.0
+		for route in [plate_route, airlock_route, red_line_route, bridge_route, wind_route]:
+			if failures:
+				break
+			await route.call()
 	Input.action_release(&"wr_cling")
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60
@@ -51,7 +47,7 @@ func run() -> void:
 	var delta := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) - before
 	if delta != 0:
 		failures += 1
-	print("ACT5_MIRROR_ROUTES_", "PASS" if not failures else "FAIL", " orphan_delta=", delta)
+	print("ACT5_CHECKPOINT_" if checkpoint_only else "ACT5_MIRROR_ROUTES_", "PASS" if not failures else "FAIL", " orphan_delta=", delta)
 	quit(1 if failures else 0)
 
 func flip() -> void:
@@ -66,11 +62,14 @@ func checkpoint_route() -> void:
 	game.enter("A5_06", "from_A5_18")
 	await ticks(40)
 	await walk(7.5)
-	await flip()
+	await interact()
 	await walk(10.5)
 	# ANTI_CHEESE: 经过祭坛不能自动覆盖存档。
-	check(game.checkpoint_room != "A5_06" and hero.is_on_floor(), "倒挂落脚")
-	if not check(hero.try_interact_altar() and game.checkpoint_room == "A5_06", "激活倒挂祭坛"):
+	if not check(game.checkpoint_room != "A5_06" and hero.is_on_floor() and hero.gravity_sign < 0,
+			"翻到倒挂面，站上祭坛未自动存档"):
+		return
+	await interact()
+	if not check(game.checkpoint_room == "A5_06", "按 E 激活倒挂祭坛"):
 		return
 	var safe: Vector2 = game.checkpoint_spawn
 	Input.action_press(&"wr_right")
@@ -86,26 +85,36 @@ func checkpoint_route() -> void:
 	check(deaths == 1 and hero.is_on_floor() and hero.gravity_sign < 0 and hero.position.distance_to(safe) < 1,
 		"再次触碰裸露红线致死一次，重生后保持站稳")
 	await walk(7.5, 1)
-	await flip()
-	await walk(4.5)
-	jump_input()
-	await ticks(15)
-	fire_input(Vector2.DOWN)
-	await ticks(90)
-	check(game.current == "A5_18", "复活后可以从上方离开")
+	await interact()
+	await ticks(18)
+	if not check(hero.gravity_sign > 0 and hero.is_on_floor(), "复活后可以拨杆翻回上舱"):
+		return
+	# A5_18 只向下进入本房。现有上舱西门通往沙漏殿。
+	await walk(0)
+	check(game.current == "A5_23" and game.entry == "from_A5_06", "从上舱西门正常离开")
+	await walk(32)
+	check(game.current == "A5_06" and game.entry == "from_A5_23", "从沙漏殿返回上舱")
 	var state := Store.read_save(game.source_path, slot)
 	if not check(state.get("checkpoint_room") == "A5_06", "独立磁盘存档"):
 		return
-	for legacy in [false, true]:
-		if legacy:
-			state.checkpoint_spawn = [264, 208]
-			check(Store.write_save(game.source_path, state, slot) == OK, "准备旧版悬空祭坛存档")
-		game.free()
-		await start_session()
-		await ticks(150)
-		check(game.current == "A5_06" and game.checkpoint_spawn == safe and deaths == 1
-			and hero.is_on_floor() and hero.position.distance_to(safe) < 1 and hero.gravity_sign < 0,
-			"读档后不再反复坠入镜轴，legacy=%s" % legacy)
+	await reload_checkpoint(safe, -1, "新档")
+	# 悬空旧档需迁到同侧祭坛。曾在上舱存的有效旧档应保持原位。
+	for feet in [Vector2(264, 208), Vector2(168, 112)]:
+		state.checkpoint_spawn = [feet.x, feet.y]
+		if not check(Store.write_save(game.source_path, state, slot) == OK, "准备旧版存档"):
+			return
+		if feet.y == 208:
+			await reload_checkpoint(safe, -1, "悬空旧档")
+		else:
+			await reload_checkpoint(feet, 1, "上舱旧档")
+
+func reload_checkpoint(expected: Vector2, gravity: int, label: String) -> void:
+	game.free()
+	await start_session()
+	await ticks(150)
+	check(game.current == "A5_06" and game.checkpoint_spawn == expected and deaths == 1
+		and hero.is_on_floor() and hero.position.distance_to(expected) < 1 and hero.gravity_sign == gravity,
+		label + "读档后保持站稳")
 
 func plate_route() -> void:
 	game.enter("A5_07", "from_A5_18")
@@ -256,10 +265,16 @@ func bridge_route() -> void:
 	await ticks(40)
 	var before := deaths
 	await walk(27.6)
-	await walk(24.7)
+	await walk(25.8, 1)
+	# ANTI_CHEESE: 踏上第一段隐形桥不会直接收果。
+	if not check(hero.is_on_floor() and not game.saved_special_oranges.has("21"), "21 号果悬在桥上方"):
+		return
+	await walk(23.5, 2)
+	check(game.saved_special_oranges.has("21"), "反冲跳取 21 号奇异橘子")
 	await walk(21, 1)
 	await walk(17.35, 1)
-	check(deaths == before and hero.is_on_floor() and game.saved_special_oranges.has("21"), "经三段隐形桥取得独立的 21 号奇异橘子")
+	check(game.current == "A5_17" and deaths == before and hero.is_on_floor() and hero.position.y < 7.1 * 16,
+		"穿过三段隐形桥回到中央台")
 
 func inflate_input() -> void:
 	button(&"wr_inflate", true)

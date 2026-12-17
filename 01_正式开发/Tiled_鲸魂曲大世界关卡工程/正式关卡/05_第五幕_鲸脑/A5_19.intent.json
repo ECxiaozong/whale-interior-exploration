@@ -11,7 +11,7 @@
   "expected_route": [
     "经中庭借骨箱站稳",
     "跳起破开上方两块脆岩",
-    "靠近紫烛点亮",
+    "向下开虾炮反冲登上暗龛，靠近紫烛开炮点亮。",
     "回 A5_21 核对同步"
   ],
   "forbidden_routes": [
@@ -22,5 +22,5 @@
   "playtests": [
     "test_act5_mirror_routes.gd"
   ],
-  "revision": "11351cc8f98f959e9cf1e1a0e2fd976b759d0082a0d3c7ce65f1529815d69911"
+  "revision": "5ada2c7db7a039e5d5f49a9fc80bf57b01c0a9c1ed1f475a41164b8383c22196"
 }

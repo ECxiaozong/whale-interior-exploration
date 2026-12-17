@@ -2745,6 +2745,24 @@
           "y": 160
         },
         {
+          "id": 24,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "a5_21_from_a5_19"
+            },
+            {
+              "name": "sync_key",
+              "type": "string",
+              "value": "a5_21_from_a5_19"
+            }
+          ],
+          "template": "../../搭图工具箱/01_放灯与布光/点烛开门/紫烛（贴近开虾炮点亮）.tj",
+          "x": 224,
+          "y": 64
+        },
+        {
           "height": 64,
           "id": 25,
           "template": "../../搭图工具箱/01_放灯与布光/暗区_从下往上进(头顶密室).tj",

@@ -4,7 +4,8 @@
   "purpose": "从余音井进入镜厅西台，跳过窄缝接触翻面拉杆，再经隐形桥前往倒影渡廊。",
   "required_abilities": [],
   "design_constraints": [
-    "镜面上下视野保持贯通。西台与余音井下层共用地坪，东侧保留隐形桥。"
+    "镜面上下视野保持贯通。西台与余音井下层共用地坪，东侧保留隐形桥。",
+    "21 号果悬在东侧隐形桥上方，可从桥上反冲跳取，普通过桥无需收果。"
   ],
   "expected_route": [
     "left → A4_21 (from_A5_17)",
@@ -24,7 +25,8 @@
     }
   ],
   "playtests": [
-    "test_act4_heart_loop.gd"
+    "test_act4_heart_loop.gd",
+    "test_act5_mirror_routes.gd"
   ],
   "crossings": [
     {
@@ -33,5 +35,5 @@
       "orders": []
     }
   ],
-  "revision": "5d750c8f6d2df43d73b79ecb7b0c51f5dd492b24531f0840e3577664a8bcbbac"
+  "revision": "68c1b9a2d0b89e2ecab51cb89468dfd8fa23dab2c3a57b4829a84c7cefe44bf0"
 }
