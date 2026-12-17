@@ -83,6 +83,46 @@ def map_bindings(owner, doc):
             for ref in doc.get("tilesets") or []]
 
 
+def ensure_tile_range(owner, doc, name, local_id):
+    """只在要写入的图块会落入下一套图集时搬迁。模板的局部 GID 不随地图搬迁。"""
+    refs = doc["tilesets"]
+    ref = next((r for r in refs if r["source"].split("/")[-1] == name), None)
+    if ref is not None:
+        first = ref["firstgid"]
+        stop = min((r["firstgid"] for r in refs if r["firstgid"] > first), default=0x10000000)
+        if first + local_id < stop:
+            return first
+
+    end = 1
+    for other in refs:
+        if other is ref:
+            continue
+        sheet = read_object_data(owner.parent / other["source"])
+        size = max(sheet.get("tilecount", 0), max((t["id"] + 1 for t in sheet.get("tiles", [])), default=0))
+        end = max(end, other["firstgid"] + size)
+    if ref is None:
+        refs.append(dict(firstgid=end, source="../../tilesets/" + name))
+        return end
+
+    def remap(gid):
+        return gid + end - first if first <= (gid & 0x0fffffff) < stop else gid
+
+    # 不依赖机关类型清单。未登记预览的对象和装饰层也可能引用这套图集。
+    def move(layers):
+        for layer in layers:
+            for obj in layer.get("objects", []):
+                if "gid" in obj:
+                    obj["gid"] = remap(obj["gid"])
+            if "data" in layer:
+                layer["data"] = [remap(gid) for gid in layer["data"]]
+            move(layer.get("layers", []))
+
+    move(doc["layers"])
+    ref["firstgid"] = end
+    refs.sort(key=lambda item: item["firstgid"])
+    return end
+
+
 def resolve_object(owner, instance, bindings):
     base = {}
     template_binding = []

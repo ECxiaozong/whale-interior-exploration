@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 
 from build_tiled_world import HERE, OBJECT_LABELS, OBJECT_NAME_ALIASES, VERSION, prop, read, write
 from tiled_object_geometry import ACT_TINTS, MECHANISM_TILESET, body_geometry, map_bindings, properties, terrain_tint
-from tiled_object_geometry import resolve_object, tile_geometry
+from tiled_object_geometry import ensure_tile_range, resolve_object, tile_geometry
 
 
 ENGINE = HERE.parent / "Godot4_LDtk实时热重载无字主工程"
@@ -404,38 +404,23 @@ def update_formal(tiles):
             tile = preview_tile(sample, by_sample)
             if tile is None:
                 raise ValueError(f"{path.stem} 的 {sample} 尚无贴图，请指定 --godot 重新导出")
-            if "gid" not in instance and body.get("gid"):
-                # 继承模板的对象应跟随模板更新，尤其是旋转的独立装饰图。
+            original_obj, _, current = resolve_object(path, instance, bindings)
+            if "gid" not in instance and body.get("gid") and current is None:
+                # 独立装饰图集保留模板继承。常用机关在不同幕可能需要覆盖模板配色。
                 continue
-            if body.get("rotation", 0):
-                raise ValueError(f"{path.stem}#{instance['id']} 含旋转，请在 Tiled 里核对锚点")
             if sample[:2] == ("ToggleSwitch", "ceiling_plate"):
                 body["gid"] = int(body.get("gid", 0)) | 0x40000000
+            if current and tile_sample(current)[:2] == tile_sample(tile)[:2]:
+                # 同款保留原图、缩放和锚点。需要翻转时仍按原图换算。
+                if body["gid"] == original_obj["gid"]:
+                    continue
+                tile = current
+            if body.get("rotation", 0):
+                raise ValueError(f"{path.stem}#{instance['id']} 含旋转，请在 Tiled 里核对锚点")
             edits.append((instance, body, tile))
-        source = Path(os.path.relpath(SHEET, path.parent)).as_posix()
         if edits:
-            ref = next((r for r in doc["tilesets"] if r["source"] == source), None)
-            other_max = max(
-                (r["firstgid"] + max([rd.get("tilecount", 0)] + [t["id"] + 1 for t in rd.get("tiles", [])])
-                 for r in doc["tilesets"] if r["source"] != source
-                 for rd in [read(path.parent / r["source"])]),
-                default=1,
-            )
-            if ref is None:
-                first = other_max
-                doc["tilesets"].append(dict(firstgid=first, source=source))
-            elif any(r["firstgid"] > ref["firstgid"] and ref["firstgid"] + len(tiles) > r["firstgid"] for r in doc["tilesets"]):
-                first = other_max
-                ref["firstgid"] = first
-            else:
-                first = ref["firstgid"]
+            first = ensure_tile_range(path, doc, MECHANISM_TILESET, max(t["id"] for _, _, t in edits))
             for instance, body, tile in edits:
-                current = resolve_object(path, instance, bindings)[2]
-                if current and tile_sample(current)[:2] == tile_sample(tile)[:2]:
-                    # 同款自定义缩放保持原图和锚点。仅图集重排时换编号。
-                    tile = current
-                    if instance["gid"] == (int(body["gid"]) & 0xf0000000) | (first + tile["id"]):
-                        continue
                 flags = int(body.get("gid", 0)) & 0xf0000000
                 updated = tile_geometry(body, tile) | {"gid": flags | (first + tile["id"])}
                 if any(instance.get(key) != value for key, value in updated.items()):

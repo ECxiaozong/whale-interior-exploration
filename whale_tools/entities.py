@@ -6,7 +6,7 @@ from pathlib import Path
 
 import build_tiled_mechanisms as art
 from build_tiled_world import prop
-from tiled_object_geometry import (body_geometry, map_bindings, properties, resolve_object,
+from tiled_object_geometry import (body_geometry, ensure_tile_range, map_bindings, properties, resolve_object,
                                    tile_geometry, MECHANISM_TILESET)
 from .storage import read
 
@@ -83,19 +83,6 @@ def set_fields(instance, kind, fields):
         instance["properties"] = list(values.values())
 
 
-def firstgid(doc, owner, name):
-    refs = map_bindings(owner, doc)
-    for first, path in refs:
-        if path.name == name:
-            return first
-    end = 1
-    for first, path in refs:
-        ts = read(path)
-        end = max(end, first + max([ts.get("tilecount", 0)] + [t["id"]+1 for t in ts.get("tiles", [])]))
-    doc["tilesets"].append(dict(firstgid=end, source="../../tilesets/" + name))
-    return end
-
-
 class Entities:
     @property
     def objects(self):
@@ -128,7 +115,9 @@ class Entities:
             raise ValueError("向下风只支持第五幕")
         if "gid" in obj:
             ref = doc["tileset"]
-            obj["gid"] += firstgid(self.data, self.path, Path(ref["source"]).name) - ref["firstgid"]
+            local_id = (obj["gid"] & 0x0fffffff) - ref["firstgid"]
+            first = ensure_tile_range(self.path, self.data, Path(ref["source"]).name, local_id)
+            obj["gid"] += first - ref["firstgid"]
         self.place(obj, (x, y), size, fields)
         self.objects.append(obj)
         if kind in ("Gate", "Plate"):
@@ -182,7 +171,8 @@ class Entities:
             match = art.preview_tile(sample, {art.tile_sample(t): t for t in sheet["tiles"]})
             if match:
                 tile = match
-                obj["gid"] = firstgid(self.data, self.path, MECHANISM_TILESET) + tile["id"]
+                first = ensure_tile_range(self.path, self.data, MECHANISM_TILESET, tile["id"])
+                obj["gid"] = first + tile["id"]
         if tile:
             obj.update(tile_geometry(body, tile))
         else:

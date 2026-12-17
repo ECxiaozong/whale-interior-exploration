@@ -307,6 +307,9 @@
                  "y":80
                 }, 
                 {
+                 "width":16,
+                 "height":44,
+                 "gid":547,
                  "id":23,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/01_\u653e\u706f\u4e0e\u5e03\u5149\/\u7167\u4eae\u6d1e\u9876\/\u5782\u540a\u9b9f\u9c47\u706f_\u957f\u987b\u5149\u6e90(32px).tj",
                  "x":96,
