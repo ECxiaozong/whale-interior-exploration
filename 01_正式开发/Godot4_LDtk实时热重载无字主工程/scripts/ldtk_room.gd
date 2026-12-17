@@ -273,7 +273,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 				make_entity(ent,offset)
 
 	if int(settings.act) == 4:
-		_mount_heart_music(str(data.identifier))
+		_mount_heart_music()
 	for control in by_kind.get("ToggleSwitch", []):
 		if control is LungControl:
 			control.bind_controls(self)
@@ -455,21 +455,8 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	if data.has("identifier"):
 		PreviewOverlayFX.attach(self, str(data.identifier))
 
-func _mount_heart_music(rid: String) -> void:
+func _mount_heart_music() -> void:
 	preload("res://scripts/act4_keys.gd").mount(self)
-	const Trace := preload("res://scripts/act4_trace.gd")
-	const Flowers := preload("res://scripts/act4_flowers.gd")
-	var remember := Flowers.remember.bind(player)
-	var audio := get_node("/root/AudioManager")
-	if not audio.effect_played.is_connected(remember):
-		audio.effect_played.connect(remember)
-		tree_exiting.connect(func(): audio.effect_played.disconnect(remember),CONNECT_ONE_SHOT)
-	if rid in Trace.STAGES or rid in Trace.HALLS.slice(1):
-		var trace := Trace.new()
-		trace.name = "MusicTrace"
-		trace.hint = rid in Trace.HALLS
-		trace.side = (Trace.HALLS if trace.hint else Trace.STAGES).find(rid)
-		add_child(trace)
 	for mechanism in by_kind.get("Act2Platform", []) + by_kind.get("ToggleBlock", []):
 		var tuning: Dictionary = mechanism.get_meta("fields")
 		if tuning.has("lift_height") or tuning.has("beat_seconds"):
@@ -484,39 +471,15 @@ func _mount_heart_music(rid: String) -> void:
 			duet.name = "BeanDuet"
 			add_child(duet)
 			break
-	var discs: Array[Rect2] = []
 	var seats: Array[Vector2] = []
 	for prop in by_kind.get("DecorProp", []):
-		match prop.get_meta("fields").sprite:
-			"heart_choir": seats.append(prop.position)
-			"tide_record":
-				var size: Vector2 = prop.get_meta("size")
-				discs.append(Rect2(prop.position - size*0.5, size))
-	if discs.size() == 3:
-		var album := preload("res://scripts/act4_tide_record.gd").new()
-		album.name = "TideRecord"
-		album.discs = discs
-		add_child(album)
+		if prop.get_meta("fields").sprite == "heart_choir":
+			seats.append(prop.position)
 	if not seats.is_empty():
 		var choir := preload("res://scripts/act4_choir.gd").new()
 		choir.name = "HeartChoir"
 		choir.seats = seats
 		add_child(choir)
-		if seats.size()==3:
-			var pearl := preload("res://scripts/act4_pearl.gd").new()
-			pearl.name = "Pearl"
-			add_child(pearl)
-
-	var memory: Node2D
-	if rid == Trace.HALLS[0]:
-		memory = preload("res://scripts/act4_fishbones.gd").new()
-	elif seats.size()==2:
-		memory = Flowers.new()
-	elif has_node("BeanDuet"):
-		memory = preload("res://scripts/act4_summer.gd").new()
-	if memory:
-		memory.name = "Memory"
-		add_child(memory)
 
 static func spike_hitbox(size: Vector2, direction: String) -> Dictionary:
 	var facing := direction.to_lower()
@@ -1157,12 +1120,6 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 	if room_id.begins_with("A4_"):
 		for conductor in by_kind.get("Act4Pulse", []):
 			conductor.restore_scores(unlocked, room_id)
-		if has_node("Memory"):
-			$Memory.restore(unlocked)
-		if has_node("Pearl"):
-			$Pearl.restore(unlocked)
-		if has_node("TideRecord"):
-			$TideRecord.restore_flips(unlocked)
 	# The west passage now connects to A3_07 independently of the old A3_13 valve.
 	if room_id == "A2_28":
 		channels["lung_west_valve"] = true

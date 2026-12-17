@@ -233,7 +233,7 @@ func _process(dt: float) -> void:
 		var target := gain if id == current_track else 0.0
 		if _listening and id in [ACT_TRACKS.act4_heart, ACT_TRACKS.act5_brain]:
 			target *= _backing_gain
-		# 独立唱片、回放和静拍进入时快速收掉上一个调性的伴奏。
+		# 回放和静拍进入时快速收掉上一个调性的伴奏。
 		var fade := 0.075 if _listening and target == 0.0 else FADE_SECONDS
 		var next := move_toward(db_to_linear(voice.volume_db), target, gain * dt / fade)
 		# 静拍仍靠当前曲目的读头判定。只回收已经换走的曲目。

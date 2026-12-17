@@ -10,7 +10,7 @@
   "renderorder": "right-down",
   "infinite": false,
   "compressionlevel": -1,
-  "nextobjectid": 15,
+  "nextobjectid": 13,
   "nextlayerid": 13,
   "layers": [
     {
@@ -962,9 +962,9 @@
         0,
         0,
         1941,
-        1982,
-        1942,
-        1942,
+        1984,
+        1922,
+        1988,
         0,
         0,
         0,
@@ -994,7 +994,9 @@
         0,
         0,
         0,
-        109,
+        1921,
+        1990,
+        1989,
         0,
         0,
         0,
@@ -1024,9 +1026,11 @@
         0,
         0,
         0,
+        1921,
+        1989,
+        1990,
         0,
         0,
-        109,
         0,
         0,
         0,
@@ -1054,13 +1058,9 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        109,
-        0,
-        0,
+        1921,
+        1988,
+        1922,
         1902,
         1902,
         1902,
@@ -1090,9 +1090,9 @@
         1902,
         1902,
         1902,
-        1967,
-        1902,
-        1902,
+        1968,
+        1922,
+        1988,
         1988,
         1922,
         1990,
@@ -2640,52 +2640,6 @@
           "id": 12,
           "x": 48,
           "y": 96
-        },
-        {
-          "name": "出生点(默认start)",
-          "type": "Spawn",
-          "class": "出生点",
-          "width": 16,
-          "height": 16,
-          "properties": [
-            {
-              "name": "spawn_id",
-              "type": "string",
-              "value": "from_A4_24"
-            }
-          ],
-          "id": 13,
-          "visible": true,
-          "x": 480,
-          "y": 208
-        },
-        {
-          "name": "出口_向右去隔壁(3格高)",
-          "type": "ExitDoor",
-          "class": "出口",
-          "width": 16,
-          "height": 48,
-          "properties": [
-            {
-              "name": "target_room",
-              "type": "string",
-              "value": "A4_24"
-            },
-            {
-              "name": "target_spawn",
-              "type": "string",
-              "value": "from_A4_15"
-            },
-            {
-              "name": "direction",
-              "type": "string",
-              "value": "right"
-            }
-          ],
-          "id": 14,
-          "visible": true,
-          "x": 496,
-          "y": 176
         }
       ]
     }

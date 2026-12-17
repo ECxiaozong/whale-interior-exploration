@@ -88,10 +88,7 @@ var timing_left := 0.0
 var offset_ms := 0.0
 var wake := 0.0
 
-var pearl_friend := false
-
 func restore_scores(unlocked: Dictionary, room_id: String) -> void:
-	pearl_friend = Recital.unlocked(unlocked,Recital.PEARL)
 	for i in 2:
 		records[i] = Recital.best(unlocked, room_id, fields.score, i == 1)
 
@@ -558,8 +555,6 @@ func reply() -> void:
 		data.resize(2 * roundi(BAR*MIX_RATE))
 		for i in 3:
 			_mix(data, 2 + i - PRE_ROLL/STEP, Choir.vowel([63,67,55][i], false, rate).data, 0.42)
-		if pearl_friend:
-			_mix(data,6-PRE_ROLL/STEP,make_hit(3,rate).data,0.48)
 		response.data = data
 		guide.stream = response
 		guide.play()

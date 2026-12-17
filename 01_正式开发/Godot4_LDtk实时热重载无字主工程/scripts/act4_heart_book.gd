@@ -10,7 +10,6 @@ const TEAL := Color("#7bffe5")
 const DIM := Color("#365066")
 var remix := false
 var can_flip := false
-var flips: Array[bool] = []
 var conductor
 var songs: Array[Dictionary] = []
 var oranges: Array[int] = []
@@ -18,9 +17,8 @@ var collected: Dictionary
 
 func _init(game: Node) -> void:
 	collected = game.saved_special_oranges
-	for flip in Recital.FLIPS:
-		flips.append(Recital.unlocked(game.saved_unlocked_channels, flip))
-	can_flip = not flips.has(false) or Recital.unlocked(game.saved_unlocked_channels,"perm_maestro") or Recital.unlocked(game.temp_unlocked_channels,"perm_maestro")
+	can_flip = Recital.unlocked(game.saved_unlocked_channels, "perm_maestro") \
+		or Recital.unlocked(game.temp_unlocked_channels, "perm_maestro")
 	if game.room.by_kind.has("Act4Pulse"):
 		conductor = game.room.by_kind.Act4Pulse[0]
 		remix = can_flip and conductor.remix
@@ -60,20 +58,16 @@ func can_replay() -> bool:
 	return is_instance_valid(conductor) and (conductor.cleared or conductor.replaying)
 
 func _draw_controls(c: CanvasItem, pos: Vector2) -> void:
-	for i in 3:
-		var dot := pos + Vector2(11*i,4)
-		c.draw_rect(Rect2(dot, Vector2(8,8)), Recital.COLORS[i] if flips[i] else DIM)
-		c.draw_rect(Rect2(dot+Vector2(2,2),Vector2(4,4)),Color("#050f19"))
 	if can_flip:
-		Keys.draw_glyph(c,pos+Vector2(36,5),"LEFT",1,TEAL)
-		Keys.draw_glyph(c,pos+Vector2(46,3),"B" if remix else "A",2,GOLD)
-		Keys.draw_glyph(c,pos+Vector2(59,5),"RIGHT",1,TEAL)
+		Keys.draw_glyph(c,pos+Vector2(0,5),"LEFT",1,TEAL)
+		Keys.draw_glyph(c,pos+Vector2(10,3),"B" if remix else "A",2,GOLD)
+		Keys.draw_glyph(c,pos+Vector2(23,5),"RIGHT",1,TEAL)
 	if can_replay():
-		Keys.draw_keycap(c,pos+Vector2(76,1),"E",1.2,TEAL)
-		Keys.draw_glyph(c,pos+Vector2(92,3),"RESET",2,TEAL)
+		Keys.draw_keycap(c,pos+Vector2(40,1),"E",1.2,TEAL)
+		Keys.draw_glyph(c,pos+Vector2(56,3),"RESET",2,TEAL)
 		if conductor.replaying:
-			Keys.draw_keycap(c,pos+Vector2(113,1),"R",1.2,GOLD)
-			Keys.draw_glyph(c,pos+Vector2(130,3),"X",2,GOLD)
+			Keys.draw_keycap(c,pos+Vector2(77,1),"R",1.2,GOLD)
+			Keys.draw_glyph(c,pos+Vector2(94,3),"X",2,GOLD)
 
 func draw_page(c: CanvasItem, panel: Rect2) -> void:
 	var area := panel.grow(-10)

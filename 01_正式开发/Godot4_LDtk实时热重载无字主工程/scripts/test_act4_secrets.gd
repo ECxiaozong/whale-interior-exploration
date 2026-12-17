@@ -153,31 +153,11 @@ func hidden_duet() -> void:
 		await ticks(50)
 	if not check(not game.room.by_kind.Gate[0].visible, "只回跳倒吸声的四个位置"):
 		return
-	await walk(32)
-	if not check(game.current == "A4_22", "穿过上龛进入唱片室"):
-		return
-	await walk(25)
-	jump_input()
-	await ticks(50)
-	check(game.room.get_node("TideRecord").section == 2, "羽毛旁起跳点播尾段")
-	for x in [22.5,9.5]:
-		await walk(x)
-		await drop_valve()
-		await walk(21.2 if x > 16 else 10.8,0,18)
-		check(hero.position.y > 14*16, "薄膜外缘能下到听音池")
-		jump_input()
-		await ticks(14)
-		fire_input(Vector2.DOWN)
-		await ticks(56)
-		check(absf(hero.position.y-10*16) < 1, "水下起跳接反冲落上骨台")
-		jump_input()
-		await ticks(65)
-		check(absf(hero.position.y-7*16) < 1, "从左右两池均可跳回唱片层")
-	var record = game.room.get_node("TideRecord")
-	check(record.stylus.playing and is_equal_approx(record.record.get_length(),30.0), "三段间奏完整播放")
-	await walk(0,0,35,360)
-	if not check(game.current == "A4_21" and not game.room.by_kind.Gate[0].visible, "回程保留开门记录"):
-		return
+	await walk(30.5,0,12)
+	check(hero.position.x > 30*16 and hero.nearby_orange()!=null, "开门后能碰到上龛红橘")
+	# ANTI_CHEESE: 红橘后是井壁，不能穿过房间边界。
+	await walk(32,0,8,30)
+	check(game.current=="A4_21" and hero.position.x < 31*16, "上龛东端封闭")
 	await walk(21.6)
 	await ticks(45)
 	check(hero.position.y > 13 * 16, "原路落回余音井下层")

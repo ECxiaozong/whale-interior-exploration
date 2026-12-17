@@ -1,12 +1,12 @@
 ## @playthrough_test
-extends "res://scripts/test_act4_traces.gd"
+extends "res://scripts/test_act4_secrets.gd"
 ## 先完成原谱和余音井，再经谱页重演。只在示范首音取时，之后靠物理帧回奏。
 func result_name() -> String:
 	return "ACT4_ENCORE"
 
 func route_sections() -> Array[Callable]:
 	return [west_arm, east_arm, learn_grip, unlock_crown, crown_prize, face_maestro,
-		hidden_duet, traces, flip_records, replay_songs, encore_boss]
+		hidden_duet, replay_songs, encore_boss]
 
 func tap_key(code: Key) -> void:
 	key(code,true)
@@ -18,40 +18,10 @@ func open_book() -> void:
 	await process_frame
 	check(paused and game.pause_menu.reading, "打开第四幕谱页")
 
-func flip_records() -> void:
-	game.enter("A4_22","from_A4_21")
-	await ticks(24)
-	var album = game.room.get_node("TideRecord")
-	await walk(7)
-	jump_input()
-	await ticks(165)
-	jump_input()
-	await ticks(50)
-	# ANTI_CHEESE: 点播间隔超过一小节不翻面，前一次也不能带到邻盘。
-	check(album.gag == -1 and not album.found.has(false), "重新点播无奖励")
-	for i in [1,0,2]:
-		await walk([7,16,25][i])
-		jump_input()
-		await ticks(48)
-		check(album.gag == -1, "第一跳只换曲")
-		jump_input()
-		await ticks(18)
-		check(album.gag == i and album.found[i], "第二跳回听已取得的曲目")
-		await ticks(42)
-		check(album.stylus.stream is AudioStreamOggVorbis and not album.stylus.stream.loop, "回听整套重奏一次")
-		jump_input()
-		await ticks(50)
-		check(album.parody and not album.stylus.voices[0].playing, "恶搞尾声不叠放伴奏")
-		check(album.stylus.stream == album.jokes[i] and album.theatre.side == i, "三段小剧场与恶搞对应")
-		await open_book()
-		check(game.pause_menu.book.can_flip, "三枚印记解锁反面")
-		tap_key(KEY_ESCAPE)
-	await walk(0,0,24,320)
-	check(game.current == "A4_21" and not game.room.by_kind.Gate[0].visible, "唱片室返程无阻")
-
 func restart_song(b: bool) -> void:
 	await open_book()
 	var book = game.pause_menu.book
+	check(book.can_flip, "破冠后可直接翻面")
 	check(book.can_replay(), "已通关房间可重演")
 	if b != book.remix:
 		tap_key(KEY_RIGHT)
@@ -62,9 +32,6 @@ func restart_song(b: bool) -> void:
 	check(game.room.channels.has(pulse.fields.channel), "重演保留通关记录")
 
 func replay_songs() -> void:
-	game.enter("A4_22","from_A4_21")
-	await ticks(5)
-	check(game.room.get_node("TideRecord").found == [true,true,true], "再次入房保留三枚印记")
 	game.enter("A4_09","from_A4_10")
 	await ticks(12)
 	await walk(16)
@@ -83,6 +50,7 @@ func replay_songs() -> void:
 	await ticks(beat_frames(11))
 	fire_input(Vector2.UP)
 	await ticks(4)
+	# ANTI_CHEESE: 只按原谱首拍不能跳过反面变奏。
 	check(pulse.broken, "原谱答案不能通过反面")
 	await open_book()
 	tap_key(KEY_R)
