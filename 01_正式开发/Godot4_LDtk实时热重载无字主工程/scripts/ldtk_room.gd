@@ -776,6 +776,11 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var key := str(variant)
 			if special_collected.has(key) or special_collected.has(str(f.get("orange_id", ""))):
 				mark_special_collected(node)
+			if f.get("orange_id") == "A4_clam_recital":
+				var clam := preload("res://scripts/act4_clam.gd").new()
+				clam.name = "PearlClam"
+				clam.bind_fruit(node)
+				add_child(clam)
 		"ElectricJelly":
 			var art := Sprite2D.new()
 			art.name = "Art"

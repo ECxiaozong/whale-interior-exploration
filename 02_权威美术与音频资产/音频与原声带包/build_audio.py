@@ -293,8 +293,13 @@ def main():
             print(f"OK  {entry['path']:40} {info['duration_s']:7.3f} s  {info['qc']['sample_peak_dbfs']:7.3f} dBFS",flush=True)
         except Exception as exc:
             raise RuntimeError(f"{path.name}: {exc}") from exc
+    # Indexed performance bank, generated independently by clam_score.py.
+    bank = "heart/clam.wav"
+    with wave.open(str(ROOT / bank), "rb") as stream:
+        require((stream.getnframes(), stream.getframerate(), stream.getnchannels(), stream.getsampwidth()) ==
+                (99 * 22050, 22050, 2, 2), "clam PCM slots")
     require({p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*.wav")}==
-            {e["path"] for e in expected},"unexpected WAV inventory")
+            {e["path"] for e in expected} | {bank},"unexpected WAV inventory")
     require(len({e["sha256"] for e in expected})==len(expected),"duplicate WAV content")
     if not args.verify:
         doc = dict(title="鲸魂曲 · Whale Requiem",audio_format="44.1 kHz / 16-bit little-endian linear PCM",

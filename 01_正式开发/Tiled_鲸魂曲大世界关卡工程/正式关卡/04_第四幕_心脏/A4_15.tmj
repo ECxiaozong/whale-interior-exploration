@@ -10,7 +10,7 @@
   "renderorder": "right-down",
   "infinite": false,
   "compressionlevel": -1,
-  "nextobjectid": 13,
+  "nextobjectid": 14,
   "nextlayerid": 13,
   "layers": [
     {
@@ -2640,6 +2640,30 @@
           "id": 12,
           "x": 48,
           "y": 96
+        },
+        {
+          "name": "蚌的一声 · 珍珠橘",
+          "type": "SpecialOrange",
+          "class": "奇异橘子",
+          "width": 16.0,
+          "height": 21.0,
+          "properties": [
+            {
+              "name": "orange_id",
+              "type": "string",
+              "value": "A4_clam_recital"
+            },
+            {
+              "name": "variant",
+              "type": "int",
+              "value": 57
+            }
+          ],
+          "gid": 1716,
+          "id": 13,
+          "visible": true,
+          "x": 376.0,
+          "y": 112.0
         }
       ]
     }

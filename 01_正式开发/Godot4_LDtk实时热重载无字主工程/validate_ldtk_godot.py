@@ -190,7 +190,13 @@ def check_assets():
     audio = ASSETS / "audio"
     clips = read(audio / "audio_manifest.json")["assets"]
     names = {c["path"] for c in clips}
-    require(len(names) == len(clips) == 61 and names == {p.relative_to(audio).as_posix() for p in audio.rglob("*.wav")}, "61 WAV files")
+    bank = "heart/clam.wav"
+    require(len(names) == len(clips) == 61 and bank not in names and
+            names | {bank} == {p.relative_to(audio).as_posix() for p in audio.rglob("*.wav")}, "61 clips plus clam bank")
+    with wave.open(str(audio / bank), "rb") as stream:
+        require((stream.getnframes(), stream.getframerate(), stream.getnchannels(), stream.getsampwidth()) ==
+                (99 * 22050, 22050, 2, 2), "clam PCM slots")
+    require("compress/mode=0" in (audio / (bank + ".import")).read_text(), "clam bank must stay PCM")
     for clip in clips:
         path = audio / clip["path"]
         require(digest(path) == clip["sha256"], path.name)
@@ -198,7 +204,7 @@ def check_assets():
             require((stream.getnframes(), stream.getframerate(), stream.getnchannels()) ==
                     (clip["frames"], clip["sample_rate_hz"], clip["channels"]), path.name)
     require(read(ASSETS / "data/physics_calibrated.json")["simulation_hz"] == 60, "calibration")
-    print(f"Assets verified: {len(shaders)} room shaders, 61 WAVs, {len(list(ASSETS.rglob('*.png')))} PNGs")
+    print(f"Assets verified: {len(shaders)} room shaders, 61 clips + clam bank, {len(list(ASSETS.rglob('*.png')))} PNGs")
 
 
 # Validation vocabulary used by the official LDtk 1.5.3 Draft 7 schema.

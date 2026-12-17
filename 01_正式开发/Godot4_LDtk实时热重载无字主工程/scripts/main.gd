@@ -1139,6 +1139,8 @@ func _input(event: InputEvent) -> void:
 		watcher.refresh(true)
 	elif get_tree().paused or not is_instance_valid(room):
 		return
+	elif event is InputEventKey and event.keycode == KEY_E and room.has_node("PearlClam") and room.get_node("PearlClam").handle(event):
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("room_jump"):
 		var ids := rooms.keys()
 		ids.sort()
