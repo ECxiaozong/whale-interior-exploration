@@ -1,6 +1,7 @@
 extends RefCounted
 ## 世界槽只接受 JSON 基本类型。磁盘格式与场景里的 Vector2、集合字典分开。
 const SCHEMA_VERSION := 1
+const SLOT_COUNT := 3
 const ABILITIES := ["shrimp", "puffer", "octopus"]
 
 static func normalize_world(world_path: String) -> String:
@@ -152,3 +153,71 @@ static func _read_legacy(world_path: String) -> Dictionary:
 		"saved_collected": oranges.keys(), "saved_unlocked_channels": channels.keys(),
 		"visited_cells": {}, "altar_rooms": [id], "crt_index": 1}
 	return data if _valid(data) else {}
+
+# 1 号槽（index=0）直接复用默认路径并兼容旧版 .cfg，实现玩家旧单档零迁移风险自动归入 1 号槽；
+# 2、3 号槽使用 _s2 / _s3 后缀独立落盘。
+static func slot_path(world_path: String, slot_idx: int, base_override := "") -> String:
+	var idx := clampi(slot_idx, 0, SLOT_COUNT - 1)
+	if not base_override.is_empty():
+		if idx == 0:
+			return base_override
+		var ext := base_override.get_extension()
+		if ext.is_empty():
+			return "%s_s%d" % [base_override, idx + 1]
+		return "%s_s%d.%s" % [base_override.trim_suffix("." + ext), idx + 1, ext]
+	var base := path_for_world(world_path)
+	if idx == 0:
+		return base
+	return base.trim_suffix(".json") + ("_s%d.json" % (idx + 1))
+
+static func read_slot(world_path: String, slot_idx: int, base_override := "") -> Dictionary:
+	var idx := clampi(slot_idx, 0, SLOT_COUNT - 1)
+	if idx == 0 and base_override.is_empty():
+		return read_save(world_path, "")
+	return read_save(world_path, slot_path(world_path, idx, base_override))
+
+static func clear_slot(world_path: String, slot_idx: int, base_override := "") -> Error:
+	var idx := clampi(slot_idx, 0, SLOT_COUNT - 1)
+	if idx == 0 and base_override.is_empty():
+		return clear_save(world_path, "")
+	return clear_save(world_path, slot_path(world_path, idx, base_override))
+
+static func infer_act_from_room(room_id: String, rooms := {}) -> int:
+	if rooms.has(room_id) and rooms[room_id] is Dictionary:
+		var act_val := int(rooms[room_id].get("act", 0))
+		if act_val >= 1 and act_val <= 6:
+			return act_val
+	if room_id.length() >= 3 and room_id[0] == "A" and room_id[2] == "_":
+		var n := room_id.substr(1, 1).to_int()
+		if n >= 1 and n <= 6:
+			return n
+	return 1
+
+static func slot_summary(world_path: String, slot_idx: int, base_override := "", rooms := {}) -> Dictionary:
+	var idx := clampi(slot_idx, 0, SLOT_COUNT - 1)
+	var state := read_slot(world_path, idx, base_override)
+	if state.is_empty():
+		return {"exists": false, "slot": idx, "act": 1, "room": "",
+			"hearts": 2, "abilities": {"shrimp": false, "puffer": false, "octopus": false},
+			"special_count": 0, "visited_count": 0}
+	var room_id := String(state.get("checkpoint_room", ""))
+	var specials: Array = state.get("saved_special_oranges", [])
+	var channels: Array = state.get("saved_unlocked_channels", [])
+	var bonus := int(specials.size() / 4)
+	if "badge:pelican" in channels or "A2_13:pelican_badge" in channels or "A2_13C:pelican_badge" in channels:
+		bonus += 1
+	var visited_total := 0
+	var cells_map: Dictionary = state.get("visited_cells", {})
+	for rid in cells_map:
+		if cells_map[rid] is Array:
+			visited_total += (cells_map[rid] as Array).size()
+	return {
+		"exists": true,
+		"slot": idx,
+		"room": room_id,
+		"act": infer_act_from_room(room_id, rooms),
+		"hearts": clampi(2 + bonus, 2, 6),
+		"abilities": (state.get("abilities", {}) as Dictionary).duplicate(),
+		"special_count": specials.size(),
+		"visited_count": maxi(1, visited_total),
+	}

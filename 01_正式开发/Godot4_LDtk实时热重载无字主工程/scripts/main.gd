@@ -7,6 +7,7 @@ const Picker := preload("res://scripts/dev_level_picker.gd")
 const RoomTransitionFX := preload("res://scripts/room_transition_fx.gd")
 const Minimap := preload("res://scripts/wordless_minimap.gd")
 const PauseMenu := preload("res://scripts/pause_menu_fx.gd")
+const TitleScreen := preload("res://scripts/title_screen_fx.gd")
 const MirrorBridgeOverlay := preload("res://scripts/mirror_bridge_fx.gd")
 const HERO := preload("res://scenes/player.tscn")
 const SHADERS := [
@@ -43,6 +44,10 @@ var collected: Dictionary:
 	get:
 		return saved_collected.merged(temp_collected)
 var save_enabled := not DisplayServer.get_name().to_lower().begins_with("headless")
+var title_enabled := not DisplayServer.get_name().to_lower().begins_with("headless")
+var active_slot := 0
+var _slot_base_override := ""
+var _title_shown_once := false
 var override_path := ""
 var save_path := ""
 var _world_path := ""
@@ -106,6 +111,7 @@ var closing := false
 var picker: CanvasLayer
 var minimap: Minimap
 var pause_menu: CanvasLayer
+var title_screen: CanvasLayer
 var telemetry: Node
 var transition_fx: RoomTransitionFX
 var _mirror_overlay: Node2D
@@ -165,7 +171,13 @@ func _ready() -> void:
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
 	pause_menu.setup(self)
+	title_screen = TitleScreen.new()
+	add_child(title_screen)
+	title_screen.setup(self)
+	_slot_base_override = override_path
 	_setup_playtest_telemetry()
+	if not override_path.is_empty() and _slot_base_override.is_empty():
+		_slot_base_override = override_path
 	watcher.world_ready.connect(_load_world)
 	watcher.watch(source_path if not source_path.is_empty() else Loader.path_for_session())
 
@@ -233,16 +245,20 @@ func _load_world(snapshot: Dictionary) -> void:
 		_first_room = "R01" if rooms.has("R01") else str(sorted_ids[0])
 	var world_path := SaveStore.normalize_world(watcher.path)
 	var new_world := _world_path != world_path
+	var open_boot_title := not _title_shown_once and _should_open_title_on_boot()
 	if new_world:
 		_world_path = world_path
 		save_path = SaveStore.path_for_world(_world_path, override_path)
 		_reset_progress()
-		if save_enabled:
+		if save_enabled and not open_boot_title:
 			_restore_checkpoint(SaveStore.read_save(_world_path, override_path))
-	var resume := new_world and rooms.has(checkpoint_room) and (cli_room.is_empty() or not rooms.has(cli_room))
+	var resume := not open_boot_title and new_world and rooms.has(checkpoint_room) and (cli_room.is_empty() or not rooms.has(cli_room))
 	var next := current if rooms.has(current) else _first_room
 	enter(checkpoint_room if resume else next, entry, live and next == current,
 		Vector2.ZERO, Vector2.ZERO, resume)
+	if open_boot_title and title_screen != null:
+		_title_shown_once = true
+		title_screen.open_title()
 	revision += 1
 	if live:
 		hud.flash_left = 0.14
@@ -799,6 +815,69 @@ func _reset_progress() -> void:
 	minimap.reset_exploration()
 	_apply_crt_mode(1)
 
+func _should_open_title_on_boot() -> bool:
+	if not title_enabled:
+		return false
+	if not _cli_start_room().is_empty():
+		return false
+	for arg in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+		if arg == "--skip-title":
+			return false
+	return true
+
+func _apply_slot_path(slot_idx: int) -> void:
+	active_slot = clampi(slot_idx, 0, SaveStore.SLOT_COUNT - 1)
+	if _slot_base_override.is_empty():
+		override_path = "" if active_slot == 0 else SaveStore.slot_path(_world_path, active_slot)
+	else:
+		override_path = SaveStore.slot_path(_world_path, active_slot, _slot_base_override)
+	if not _world_path.is_empty():
+		save_path = SaveStore.path_for_world(_world_path, override_path)
+
+func prepare_new_slot(slot_idx: int) -> void:
+	_apply_slot_path(slot_idx)
+	_reset_progress()
+	reset_camera_pan()
+	minimap.set_open(false)
+
+func begin_new_game_in_first_room() -> void:
+	_reset_progress()
+	reset_camera_pan()
+	minimap.set_open(false)
+	var start_room := "A1_01" if rooms.has("A1_01") else _first_room
+	enter(start_room, "start")
+	if save_enabled and not _world_path.is_empty() and is_instance_valid(room):
+		checkpoint_room = current
+		checkpoint_spawn = room.safe_spawn("start")
+		_write_checkpoint(checkpoint_spawn, {}, {}, "")
+
+func load_existing_slot(slot_idx: int) -> void:
+	_apply_slot_path(slot_idx)
+	_reset_progress()
+	reset_camera_pan()
+	minimap.set_open(false)
+	var state := SaveStore.read_slot(_world_path, active_slot, _slot_base_override)
+	_restore_checkpoint(state)
+	var has_cp := rooms.has(checkpoint_room)
+	var target := checkpoint_room if has_cp else _first_room
+	enter(target, "", false, Vector2.ZERO, Vector2.ZERO, has_cp)
+
+func delete_save_slot(slot_idx: int) -> void:
+	if save_enabled and not _world_path.is_empty():
+		var err := SaveStore.clear_slot(_world_path, slot_idx, _slot_base_override)
+		if err != OK:
+			push_warning("删除存档槽失败：" + error_string(err))
+
+func return_to_title() -> void:
+	get_tree().paused = false
+	if pause_menu != null and pause_menu.is_open():
+		pause_menu.set_open(false)
+	if minimap != null and minimap.is_open():
+		minimap.set_open(false)
+	reset_camera_pan()
+	if title_screen != null:
+		title_screen.open_title()
+
 func reset_save_and_restart() -> void:
 	if _world_path.is_empty():
 		return
@@ -1080,6 +1159,11 @@ func _input(event: InputEvent) -> void:
 			_toggle_fullscreen()
 			get_viewport().set_input_as_handled()
 			return
+	if title_screen != null and title_screen.is_blocking_gameplay():
+		if title_screen.handle_input(event):
+			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_R and event.shift_pressed and (event.ctrl_pressed or event.meta_pressed):
 			if picker != null and picker.is_open:
 				picker.close_picker()

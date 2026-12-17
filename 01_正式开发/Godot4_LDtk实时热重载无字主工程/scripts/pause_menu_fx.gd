@@ -12,8 +12,11 @@ const HeartBook := preload("res://scripts/act4_heart_book.gd")
 var book: HeartBook
 var reading := false
 
+func has_title_row() -> bool:
+	return is_instance_valid(_main) and bool(_main.get("title_enabled"))
+
 func item_count() -> int:
-	return 7 if book != null else 6
+	return (7 if book != null else 6) + (1 if has_title_row() else 0)
 
 func _init() -> void:
 	name = "PauseMenuFX"
@@ -73,10 +76,15 @@ func _activate_row(idx: int) -> void:
 		4:
 			_main.set_crt_mode((int(_main.get("crt_index")) + 1) % 3)
 			if _main.get("picker") != null: _main.picker._sync()
-		5, 6:
+		5, 6, 7:
 			if idx == 5 and book != null:
 				reading = not reading
 				_canvas.queue_redraw()
+				return
+			var home_idx := (6 if book != null else 5) if has_title_row() else -1
+			if idx == home_idx and _main.has_method("return_to_title"):
+				set_open(false)
+				_main.return_to_title()
 				return
 			get_tree().paused = false
 			get_tree().quit()
@@ -90,6 +98,10 @@ func handle_input(event: InputEvent) -> bool:
 		return true
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kc := (event as InputEventKey).keycode
+		if kc == KEY_H and has_title_row() and _main.has_method("return_to_title"):
+			set_open(false)
+			_main.return_to_title()
+			return true
 		if book != null and kc == KEY_J:
 			selected = 5
 			_activate_row(selected)
@@ -186,6 +198,8 @@ class MenuCanvas extends Control:
 		]
 		if menu.book != null:
 			rows.insert(5, ["NOTE", "J"])
+		if menu.has_title_row():
+			rows.insert(rows.size() - 1, ["HOME", "H"])
 		var row_h := floorf((ph - 44.0) / float(rows.size()))
 		for i in rows.size():
 			var rr := Rect2(lx, py + 22.0 + float(i) * row_h, lw, row_h - 6.0)

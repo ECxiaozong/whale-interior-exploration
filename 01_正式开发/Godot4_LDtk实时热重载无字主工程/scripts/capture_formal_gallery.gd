@@ -91,6 +91,7 @@ func capture_gallery() -> String:
 	main = MAIN.instantiate()
 	main.source_path = world
 	main.save_enabled = false
+	if "title_enabled" in main: main.title_enabled = false
 	root.add_child(main)
 	current_scene = main
 	main.watcher.set_process(false)
