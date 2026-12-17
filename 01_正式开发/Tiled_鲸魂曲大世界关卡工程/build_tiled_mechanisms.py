@@ -73,9 +73,7 @@ def variant_for(obj, fields, act, timed_targets=(), gate_targets=None):
     elif kind == "ToggleBlock":
         variant = str(int(fields.get("phase", 0)) & 1)
     elif kind == "SpecialOrange":
-        # The editor atlas has 12 legacy thumbnails; the runtime variant remains unrestricted.
-        orange_id = int(fields.get("variant", 1))
-        variant = str(orange_id if 1 <= orange_id <= 12 else 1)
+        variant = str(max(1, int(fields.get("variant", 1))))
     elif kind == "Spike":
         direction = str(fields.get("direction", "up")).lower()
         variant = direction if direction in ("up", "down", "left", "right") else "up"
@@ -247,7 +245,7 @@ def collect_samples():
         "Crate": ("hard_rough", "soft_rough", "soft_smooth"),
         "Act2Platform": ("idle", "orange", "cyan", "violet", "red"),
         "ToggleSwitch": ("touch", "toggle", "unlock", "mirror_flip"), "Spike": ("up", "down", "left", "right"),
-        "EchoMimic": ("echo", "shy"), "SpecialOrange": tuple(map(str, range(1, 13))),
+        "EchoMimic": ("echo", "shy"),
     }.items():
         for w, h in dimensions.get(kind, {(16, 16)}):
             for mode in modes:

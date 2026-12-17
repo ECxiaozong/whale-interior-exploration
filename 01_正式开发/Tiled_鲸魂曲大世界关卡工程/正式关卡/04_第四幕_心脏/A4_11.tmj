@@ -4697,7 +4697,7 @@
               "value": "A4_11_orange_1"
             }
           ],
-          "gid": 1711,
+          "gid": 2405,
           "id": 1,
           "visible": true,
           "x": 416.0,
@@ -4716,7 +4716,7 @@
               "value": 18.0
             }
           ],
-          "gid": 1636,
+          "gid": 2330,
           "id": 2,
           "visible": true,
           "x": 64.0,
@@ -4750,10 +4750,10 @@
               "value": 1.25
             }
           ],
-          "gid": 1738
+          "gid": 2432
         },
         {
-          "gid": 1776,
+          "gid": 2470,
           "name": "自动上下升降台",
           "type": "Act2Platform",
           "class": "移动平台",
@@ -4793,7 +4793,7 @@
           "y": 184.0
         },
         {
-          "name": "01_潮汐珍珠橘(第一幕口腔)",
+          "name": "46_落钟橘",
           "type": "SpecialOrange",
           "class": "奇异橘子",
           "width": 16.0,
@@ -4810,7 +4810,7 @@
               "value": 46
             }
           ],
-          "gid": 1716,
+          "gid": 2542,
           "id": 5,
           "visible": true,
           "x": 288.0,
@@ -4936,7 +4936,7 @@
               "value": 1.25
             }
           ],
-          "gid": 1742
+          "gid": 2436
         },
         {
           "name": "回血红橘子",
@@ -4951,7 +4951,7 @@
               "value": "A4_11_loft"
             }
           ],
-          "gid": 1711,
+          "gid": 2405,
           "id": 11,
           "visible": true,
           "x": 320.0,
@@ -5118,16 +5118,16 @@
       "source": "../../tilesets/特效与UI图标.tsj"
     },
     {
-      "firstgid": 1607,
-      "source": "../../tilesets/常用机关.tsj"
-    },
-    {
       "firstgid": 1827,
       "source": "../../tilesets/双向瓣膜.tsj"
     },
     {
       "firstgid": 1901,
       "source": "../../tilesets/鲸腔建筑与中景.tsj"
+    },
+    {
+      "firstgid": 2301,
+      "source": "../../tilesets/常用机关.tsj"
     }
   ]
 }

@@ -2606,7 +2606,7 @@
      "y": 16
     },
     {
-     "gid": 529,
+     "gid": 1150,
      "height": 29,
      "id": 105,
      "name": "观潮水厅垂须灯",
@@ -2674,7 +2674,7 @@
      "y": 96
     },
     {
-     "gid": 522,
+     "gid": 1143,
      "height": 24,
      "id": 122,
      "name": "锚井上沿滴酸口",
@@ -2737,6 +2737,8 @@
      "y": 256
     },
     {
+     "gid": 1355,
+     "name": "22_观潮橘",
      "id": 136,
      "template": "../../搭图工具箱/06_放补给与收藏/奇异橘子（每种全图一枚）/08_沉船锚印橘(第四幕心脏).tj",
      "x": 64,
@@ -2869,16 +2871,16 @@
    "source": "../../tilesets/特效与UI图标.tsj"
   },
   {
-   "firstgid": 501,
-   "source": "../../tilesets/常用机关.tsj"
-  },
-  {
    "firstgid": 721,
    "source": "../../tilesets/鲸腔建筑与中景.tsj"
   },
   {
    "firstgid": 1121,
    "source": "../../tilesets/双向瓣膜.tsj"
+  },
+  {
+   "firstgid": 1122,
+   "source": "../../tilesets/常用机关.tsj"
   }
  ],
  "tilewidth": 16,

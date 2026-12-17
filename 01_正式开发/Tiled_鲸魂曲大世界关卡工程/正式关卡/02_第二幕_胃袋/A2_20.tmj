@@ -217,7 +217,7 @@
                  "y":176
                 }, 
                 {
-                 "gid":505,
+                 "gid":1125,
                  "height":53,
                  "id":101,
                  "name":"\u897f\u53e3\u957f\u6309\u9aa8\u95f8",
@@ -246,7 +246,7 @@
                  "y":192
                 }, 
                 {
-                 "gid":512,
+                 "gid":1132,
                  "height":10,
                  "id":102,
                  "name":"\u843d\u7bb1\u6df1\u69fd\u627f\u76d8",
@@ -275,7 +275,7 @@
                  "y":224
                 }, 
                 {
-                 "gid":506,
+                 "gid":1126,
                  "height":21,
                  "id":105,
                  "name":"\u4e8c\u697c\u8fd0\u8f7d\u786c\u9aa8\u7bb1",
@@ -294,7 +294,7 @@
                  "y":112
                 }, 
                 {
-                 "gid":629,
+                 "gid":1249,
                  "height":37,
                  "id":106,
                  "name":"\u4e8c\u697c\u84dd\u76f8\u6321\u7bb1\u95f8",
@@ -318,7 +318,7 @@
                  "y":112
                 }, 
                 {
-                 "gid":636,
+                 "gid":1256,
                  "height":21,
                  "id":107,
                  "name":"\u4e8c\u697c\u6a59\u76f8\u865a\u6865",
@@ -342,7 +342,7 @@
                  "y":128
                 }, 
                 {
-                 "gid":529,
+                 "gid":1149,
                  "height":29,
                  "id":109,
                  "name":"\u4e2d\u5ead\u5782\u987b\u706f",
@@ -361,7 +361,7 @@
                  "y":64
                 }, 
                 {
-                 "gid":718,
+                 "gid":1338,
                  "height":19,
                  "id":110,
                  "name":"\u4e00\u697c\u6362\u76f8\u9aa8\u6746",
@@ -385,7 +385,7 @@
                  "y":192
                 }, 
                 {
-                 "gid":505,
+                 "gid":1125,
                  "height":53,
                  "id":113,
                  "name":"\u4e1c\u9f9b\u9f7f\u95e8",
@@ -414,7 +414,7 @@
                  "y":192
                 }, 
                 {
-                 "gid":660,
+                 "gid":1280,
                  "height":12,
                  "id":114,
                  "name":"\u4e1c\u9f9b\u627f\u76d8",
@@ -471,7 +471,7 @@
                  "y":144
                 }, 
                 {
-                 "gid":610,
+                 "gid":1348,
                  "height":21,
                  "id":116,
                  "name":"\u647a\u5e95\u5947\u5f02\u6a58",
@@ -495,7 +495,7 @@
                  "y":192
                 }, 
                 {
-                 "gid":631,
+                 "gid":1251,
                  "height":21,
                  "id":121,
                  "name":"\u4e00\u697c\u84dd\u76f8\u6321\u7bb1\u77f3",
@@ -616,12 +616,12 @@
          "source":"..\/..\/tilesets\/\u7279\u6548\u4e0eUI\u56fe\u6807.tsj"
         }, 
         {
-         "firstgid":501,
-         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
-        }, 
-        {
          "firstgid":721,
          "source":"..\/..\/tilesets\/\u9cb8\u8154\u5efa\u7b51\u4e0e\u4e2d\u666f.tsj"
+        },
+        {
+         "firstgid":1121,
+         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
         }],
  "tilewidth":16,
  "type":"map",

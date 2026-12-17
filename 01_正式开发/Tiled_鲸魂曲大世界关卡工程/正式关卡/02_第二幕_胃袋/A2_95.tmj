@@ -148,7 +148,7 @@
                  "y":105.333333333333
                 }, 
                 {
-                 "gid":678,
+                 "gid":1303,
                  "height":24,
                  "id":2,
                  "name":"\u751f\u7269\u5fae\u5149",
@@ -269,7 +269,7 @@
                  "y":48.1818181818182
                 }, 
                 {
-                 "gid":2147484253,
+                 "gid":2147484878,
                  "height":21,
                  "id":13,
                  "name":"\u955c\u5ba4\u6a58\u5b50 1",
@@ -288,7 +288,7 @@
                  "y":144
                 }, 
                 {
-                 "gid":2147484253,
+                 "gid":2147484878,
                  "height":21,
                  "id":15,
                  "name":"\u955c\u5ba4\u6a58\u5b50 3",
@@ -307,10 +307,10 @@
                  "y":144.083333333333
                 }, 
                 {
-                 "gid":2147484258,
+                 "gid":2147485000,
                  "height":21,
                  "id":16,
-                 "name":"03_\u80c3\u9178\u8367\u5149\u6a58(\u7b2c\u4e8c\u5e55\u80c3\u888b)",
+                 "name":"14_\u9178\u6ce1\u6a58",
                  "opacity":1,
                  "properties":[
                         {
@@ -331,7 +331,7 @@
                  "y":240.666666666667
                 }, 
                 {
-                 "gid":678,
+                 "gid":1303,
                  "height":24,
                  "id":17,
                  "name":"\u751f\u7269\u5fae\u5149",
@@ -446,12 +446,12 @@
          "source":"..\/..\/tilesets\/\u7279\u6548\u4e0eUI\u56fe\u6807.tsj"
         }, 
         {
-         "firstgid":501,
-         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
-        }, 
-        {
          "firstgid":726,
          "source":"..\/..\/tilesets\/\u9cb8\u8154\u5efa\u7b51\u4e0e\u4e2d\u666f.tsj"
+        },
+        {
+         "firstgid":1126,
+         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
         }],
  "tilewidth":16,
  "type":"map",

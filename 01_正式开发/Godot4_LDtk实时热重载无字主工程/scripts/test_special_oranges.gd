@@ -34,7 +34,7 @@ func level(entities: Array) -> Dictionary:
 	for x in 32:
 		grid[9 * 32 + x] = 1
 	return {
-		"pxWid": 512, "pxHei": 288, "worldX": 0, "worldY": 0,
+		"identifier": "S01", "pxWid": 512, "pxHei": 288, "worldX": 0, "worldY": 0,
 		"fieldInstances": [
 			{"__identifier": "act", "__value": 1},
 			{"__identifier": "bgm_track", "__value": "act1_mouth"},
@@ -79,12 +79,45 @@ func ticks(count: int) -> void:
 		await physics_frame
 
 func verify_art() -> void:
+	const Loader := preload("res://scripts/tiled_world_loader.gd")
+	var path := ProjectSettings.globalize_path("res://../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world").simplify_path()
+	var loader := Loader.new()
+	var index := Loader.parse_index(FileAccess.get_file_as_bytes(path))
+	var rooms := loader.assemble_rooms(index, loader.read_dependencies(index, path))
+	check(not rooms.is_empty(), "需从正式世界读取奇异橘子")
+	var silhouettes := {}
+	var ids := {}
+	var keys := {}
+	var counts := {}
+	for rid in rooms:
+		var act: int = Loader.fields(rooms[rid].fieldInstances).act
+		counts.get_or_add(act, 0)
+		for layer in rooms[rid].layerInstances:
+			for item in layer.get("entityInstances", []):
+				if item.__identifier != "SpecialOrange":
+					continue
+				var fields := Loader.fields(item.fieldInstances)
+				var v := int(fields.variant)
+				var key := str(fields.get("orange_id", ""))
+				check(not key.is_empty() and not keys.has(key), "%s 的奇异橘子标识缺失或重复 %s" % [rid, key])
+				keys[key] = true
+				check(v > 0 and not ids.has(v), "%s 的奇异橘子编号 #%d 必须全图唯一" % [rid, v])
+				ids[v] = true
+				counts[act] += 1
+				var img := SpecialArt.texture_for(v).get_image()
+				check(img.get_size() == Vector2i(16, 16), "奇异橘子 #%d 尺寸须为 16x16" % v)
+				# 忽略颜色，防止同一种剪影仅换色后反复出现。
+				var mask := ""
+				for y in 16:
+					for x in 16:
+						mask += "1" if img.get_pixel(x, y).a > 0.0 else "0"
+				check(not silhouettes.has(mask), "奇异橘子 #%d 与 #%d 轮廓重复" % [v, silhouettes.get(mask, 0)])
+				silhouettes[mask] = v
+	check(not ids.is_empty(), "正式世界缺少奇异橘子")
+	print("SPECIAL_ORANGE_CENSUS ", counts, " unique=", silhouettes.size())
 	var sigs := {}
-	for v in VARIANTS:
-		var tex := SpecialArt.texture_for(v)
-		var img := tex.get_image()
-		check(img.get_width() == 16 and img.get_height() == 16, "奇异橘子 #%d 尺寸须为 16x16" % v)
-		var digest := img.get_data().hex_encode()
+	for v in VARIANTS + [1000003]:
+		var digest := SpecialArt.texture_for(v).get_image().get_data().hex_encode()
 		check(not sigs.has(digest), "奇异橘子 #%d 像素造型与其他重复" % v)
 		sigs[digest] = true
 

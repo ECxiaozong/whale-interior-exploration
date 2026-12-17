@@ -2381,7 +2381,7 @@
       "draworder": "topdown",
       "objects": [
         {
-          "name": "01_潮汐珍珠橘(第一幕口腔)",
+          "name": "44_回声橘",
           "type": "SpecialOrange",
           "class": "奇异橘子",
           "width": 16.0,
@@ -2398,7 +2398,7 @@
               "value": 44
             }
           ],
-          "gid": 1717,
+          "gid": 1847,
           "id": 2,
           "visible": true,
           "x": 48.0,

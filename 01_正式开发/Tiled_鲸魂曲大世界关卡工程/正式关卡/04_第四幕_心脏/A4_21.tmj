@@ -2393,7 +2393,7 @@
               "value": "A4_21_orange_1"
             }
           ],
-          "gid": 1711,
+          "gid": 2405,
           "id": 1,
           "visible": true,
           "x": 480.0,
@@ -2412,14 +2412,14 @@
               "value": 18.0
             }
           ],
-          "gid": 1636,
+          "gid": 2330,
           "id": 2,
           "visible": true,
           "x": 144.0,
           "y": 73.0
         },
         {
-          "name": "01_潮汐珍珠橘(第一幕口腔)",
+          "name": "48_余音橘",
           "type": "SpecialOrange",
           "class": "奇异橘子",
           "width": 16.0,
@@ -2436,7 +2436,7 @@
               "value": 48
             }
           ],
-          "gid": 1716,
+          "gid": 2544,
           "id": 3,
           "visible": true,
           "x": 64.0,
@@ -2603,7 +2603,7 @@
               "value": "tendril_veil"
             }
           ],
-          "gid": 1693
+          "gid": 2387
         },
         {
           "id": 12,
@@ -2666,7 +2666,7 @@
           "y": 100.0
         },
         {
-          "gid": 1672,
+          "gid": 2366,
           "name": "指路海葵（静态装饰）",
           "type": "DecorProp",
           "class": "装饰与补充物",
@@ -2708,7 +2708,7 @@
               "propertytype": "闸门行为"
             }
           ],
-          "gid": 1610,
+          "gid": 2304,
           "id": 18,
           "visible": true,
           "x": 464.0,
@@ -2834,16 +2834,16 @@
       "source": "../../tilesets/特效与UI图标.tsj"
     },
     {
-      "firstgid": 1607,
-      "source": "../../tilesets/常用机关.tsj"
-    },
-    {
       "firstgid": 1827,
       "source": "../../tilesets/双向瓣膜.tsj"
     },
     {
       "firstgid": 1901,
       "source": "../../tilesets/鲸腔建筑与中景.tsj"
+    },
+    {
+      "firstgid": 2301,
+      "source": "../../tilesets/常用机关.tsj"
     }
   ]
 }

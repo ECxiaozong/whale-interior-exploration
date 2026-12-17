@@ -284,7 +284,7 @@
                  "y":32
                 }, 
                 {
-                 "gid":613,
+                 "gid":1233,
                  "height":21,
                  "id":6,
                  "name":"SpecialOrange",
@@ -308,7 +308,7 @@
                  "y":464
                 }, 
                 {
-                 "gid":506,
+                 "gid":1126,
                  "height":21,
                  "id":7,
                  "name":"Crate",
@@ -337,7 +337,7 @@
                  "y":464
                 }, 
                 {
-                 "gid":625,
+                 "gid":1245,
                  "height":21,
                  "id":35,
                  "name":"Spike",
@@ -356,7 +356,7 @@
                  "y":480
                 }, 
                 {
-                 "gid":625,
+                 "gid":1245,
                  "height":21,
                  "id":36,
                  "name":"Spike",
@@ -375,7 +375,7 @@
                  "y":480
                 }, 
                 {
-                 "gid":625,
+                 "gid":1245,
                  "height":21,
                  "id":37,
                  "name":"Spike",
@@ -394,7 +394,7 @@
                  "y":480
                 }, 
                 {
-                 "gid":625,
+                 "gid":1245,
                  "height":21,
                  "id":38,
                  "name":"Spike",
@@ -413,7 +413,7 @@
                  "y":480
                 }, 
                 {
-                 "gid":625,
+                 "gid":1245,
                  "height":21,
                  "id":39,
                  "name":"Spike",
@@ -444,7 +444,7 @@
                  "y":352
                 }, 
                 {
-                 "gid":670,
+                 "gid":1290,
                  "height":10,
                  "id":8,
                  "name":"\u4e0a\u5c42\u8d77\u8df3\u788e\u53f0",
@@ -509,7 +509,7 @@
                  "y":128
                 }, 
                 {
-                 "gid":670,
+                 "gid":1290,
                  "height":10,
                  "id":13,
                  "name":"\u5bc6\u5ba4\u9876\u76d6\u788e\u53f0",
@@ -543,7 +543,7 @@
                  "y":400
                 }, 
                 {
-                 "gid":670,
+                 "gid":1290,
                  "height":10,
                  "id":18,
                  "name":"\u4e0a\u5c42\u8d77\u8df3\u788e\u53f0",
@@ -577,7 +577,7 @@
                  "y":304
                 }, 
                 {
-                 "gid":670,
+                 "gid":1290,
                  "height":10,
                  "id":19,
                  "name":"\u4e0a\u5c42\u8d77\u8df3\u788e\u53f0",
@@ -623,7 +623,7 @@
                  "y":112
                 }, 
                 {
-                 "gid":631,
+                 "gid":1251,
                  "id":22,
                  "name":"\u6697\u9601\u84dd\u76f8\u8e0f\u53f0",
                  "properties":[
@@ -643,7 +643,7 @@
                  "y":176
                 }, 
                 {
-                 "gid":631,
+                 "gid":1251,
                  "id":23,
                  "name":"\u6697\u9601\u84dd\u76f8\u8e0f\u53f0",
                  "properties":[
@@ -716,8 +716,9 @@
                  "y":304
                 }, 
                 {
-                 "gid":610,
+                 "gid":1355,
                  "height":21,
+                 "name":"23_\u7bb1\u5370\u6a58",
                  "id":34,
                  "properties":[
                         {
@@ -892,12 +893,12 @@
          "source":"..\/..\/tilesets\/\u7279\u6548\u4e0eUI\u56fe\u6807.tsj"
         }, 
         {
-         "firstgid":501,
-         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
-        }, 
-        {
          "firstgid":721,
          "source":"..\/..\/tilesets\/\u9cb8\u8154\u5efa\u7b51\u4e0e\u4e2d\u666f.tsj"
+        },
+        {
+         "firstgid":1121,
+         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
         }],
  "tilewidth":16,
  "type":"map",

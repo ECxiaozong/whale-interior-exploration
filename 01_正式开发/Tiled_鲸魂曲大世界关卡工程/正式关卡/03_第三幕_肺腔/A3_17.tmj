@@ -322,7 +322,7 @@
                  "y":255.833333333333
                 }, 
                 {
-                 "gid":504,
+                 "gid":1138,
                  "height":53,
                  "id":3,
                  "name":"\u53cc\u8f6e\u95f8",
@@ -556,9 +556,9 @@
                  "y":224
                 }, 
                 {
-                 "gid":610,
+                 "gid":1381,
                  "id":25,
-                 "name":"51_双轮引风",
+                 "name":"51_\u53cc\u8f6e\u5f15\u98ce",
                  "properties":[
                         {
                          "name":"orange_id",
@@ -746,16 +746,16 @@
          "source":"..\/..\/tilesets\/\u7279\u6548\u4e0eUI\u56fe\u6807.tsj"
         }, 
         {
-         "firstgid":501,
-         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
-        }, 
-        {
          "firstgid":721,
          "source":"..\/..\/tilesets\/\u9cb8\u8154\u5efa\u7b51\u4e0e\u4e2d\u666f.tsj"
         }, 
         {
          "firstgid":1121,
          "source":"..\/..\/tilesets\/\u91d1\u67ab\/\u652f\u6c14\u7ba101.scenery.tsj"
+        },
+        {
+         "firstgid":1135,
+         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
         }],
  "tilewidth":16,
  "type":"map",

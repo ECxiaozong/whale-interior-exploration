@@ -42,7 +42,7 @@ func run() -> void:
 		viewport.size = Vector2i(ceilf(body.x), ceilf(body.y)) + Vector2i.ONE * (2 * PADDING)
 		var center := Vector2(PADDING, PADDING) + body * 0.5
 		var fields := []
-		room.settings = {"act": int(sample.get("act", 1))}
+		room.settings = {"act": int(sample.get("act", 1)), "visual_theme": ""}
 		if sample.kind == "Act2AcidDrop" and str(sample.variant).begins_with("pipe_"):
 			sample.fields.mount_y = center.y + str(sample.variant).trim_prefix("pipe_").to_float()
 		for key: String in sample.fields:
