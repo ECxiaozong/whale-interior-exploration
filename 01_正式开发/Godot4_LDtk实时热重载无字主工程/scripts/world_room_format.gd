@@ -305,6 +305,9 @@ static func valid_entity(e: Dictionary) -> bool:
 			var key_id: Variant = f.get("echo_variant", ECHO_CONCH_DEFAULTS.echo_variant)
 			if not integer(key_id) or key_id < 0:
 				return false
+		if f.get("sprite") == "puffer_dream_tree":
+			if not finite_number(f.get("flight_dx", 0.0)) or not finite_number(f.get("flight_dy", 0.0)):
+				return false
 		if not f.get("always_lit", false) is bool or not f.get("foreground", false) is bool:
 			return false
 		if str(f.get("patrol_axis", "x")).to_lower() not in ["x", "y"]:

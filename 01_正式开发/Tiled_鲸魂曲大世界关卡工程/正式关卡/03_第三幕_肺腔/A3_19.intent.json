@@ -1,0 +1,33 @@
+{
+  "room": "A3_19",
+  "theme": "星梦珊瑚庭",
+  "purpose": "从试炼暗流破岩抵达珊瑚庭，收身吐星噗将弹跳海果击回古树，骑金色海星登台取得五十六号奇异橘。",
+  "required_abilities": [
+    "shrimp",
+    "puffer"
+  ],
+  "design_constraints": [
+    "星台距地面十一格，井壁黏液阻止攀爬。",
+    "东侧通道随时退回暗渊裂风试炼。"
+  ],
+  "expected_route": [
+    "触碰海番茄后鼓气、收身，借三次星噗击晕古树。",
+    "膨胀骑星上台取果，落回庭院从东口返回 A3_20。"
+  ],
+  "forbidden_routes": [
+    "不触发传送海星仅靠跳跃与双发虾炮强登 11 格高星台",
+    "未膨胀普通小河马触碰传送海星起飞"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A3_20",
+      "target": 5,
+      "ability": "shrimp",
+      "expect": "blocked"
+    }
+  ],
+  "revision": "4eace4e1da1a1cb46a572be2c2e61d77ae32751962f964606b6952d7a1ff90ba",
+  "playtests": [
+    "test_nintendo_easter_eggs.gd"
+  ]
+}

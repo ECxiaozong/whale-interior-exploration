@@ -263,6 +263,16 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 			var lt := _spawn_light(decor.position, Color("#ffe6b8"), b_base, 1.05 if dark_room else 0.85)
 			if lt != null:
 				_prop_lights.append({"node": decor, "light": lt, "base": b_base, "phase": decor.position.x * 0.07, "lantern": true, "always_lit": true})
+		elif sp_name == "fairy_fountain":
+			var f_base := 0.92 if dark_room else 0.72
+			var lt := _spawn_light(decor.position, Color("#a6f6ff"), f_base, 2.75 if dark_room else 2.45)
+			if lt != null:
+				_prop_lights.append({"node": decor, "light": lt, "base": f_base, "phase": decor.position.x * 0.03, "lantern": true, "always_lit": true})
+		elif sp_name == "puffer_dream_tree":
+			var k_base := 0.78 if dark_room else 0.58
+			var lt := _spawn_light(decor.position, Color("#ffd4ea"), k_base, 2.45 if dark_room else 2.20)
+			if lt != null:
+				_prop_lights.append({"node": decor, "light": lt, "base": k_base, "phase": decor.position.x * 0.04, "lantern": true, "always_lit": true})
 	for lure in by_kind.get("AnglerLure", []):
 		if is_instance_valid(lure):
 			var tip: Vector2 = lure.bulb_world_pos() if lure.has_method("bulb_world_pos") else lure.position

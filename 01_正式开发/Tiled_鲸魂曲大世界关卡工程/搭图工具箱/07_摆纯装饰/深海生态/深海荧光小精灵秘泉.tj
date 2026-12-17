@@ -1,0 +1,18 @@
+{
+  "object": {
+    "height": 112,
+    "name": "深海荧光小精灵秘泉",
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "fairy_fountain"
+      }
+    ],
+    "rotation": 0,
+    "type": "DecorProp",
+    "visible": true,
+    "width": 160
+  },
+  "type": "template"
+}

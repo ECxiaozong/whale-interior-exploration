@@ -8,6 +8,8 @@ const EchoConchFX := preload("res://scripts/echo_conch_fx.gd")
 const LadderPair := preload("res://scripts/ladder_pair.gd")
 const WorldlineEcho := preload("res://scripts/worldline_echo_fx.gd")
 const HoppingBeanFX := preload("res://scripts/hopping_bean_fx.gd")
+const FairyFountainFX := preload("res://scripts/fairy_fountain_fx.gd")
+const PufferKirbyFX := preload("res://scripts/puffer_kirby_fx.gd")
 const Act3MuralFX := preload("res://scripts/act3_mural_fx.gd")
 const Act5TemplePropsFX := preload("res://scripts/act5_temple_props_fx.gd")
 const ORGAN_PROPS := preload("res://assets/environment/props/organ_landmarks.png")
@@ -35,6 +37,12 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		node = preload("res://scripts/keepsake_art.gd").straw_hat()
 	elif sp_name == "worldline_echo":
 		node = WorldlineEcho.new()
+	elif sp_name == "fairy_fountain":
+		node = FairyFountainFX.new()
+	elif sp_name == "puffer_dream_tree":
+		var pk := PufferKirbyFX.new()
+		pk.configure(float(f.get("flight_dx", 0.0)), float(f.get("flight_dy", 0.0)))
+		node = pk
 	elif sp_name == "hopping_bean":
 		var bean := HoppingBeanFX.new()
 		bean.configure(pos, Atmosphere.light_texture(), additive_material.call())

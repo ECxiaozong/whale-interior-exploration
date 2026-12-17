@@ -832,6 +832,27 @@
             "width": 512,
             "x": 3840,
             "y": 2880
+        },
+        {
+            "fileName": "03_第三幕_肺腔/A3_18.tmj",
+            "x": -1536,
+            "y": 864,
+            "width": 512,
+            "height": 288
+        },
+        {
+            "fileName": "03_第三幕_肺腔/A3_19.tmj",
+            "x": -2048,
+            "y": 1152,
+            "width": 512,
+            "height": 288
+        },
+        {
+            "fileName": "03_第三幕_肺腔/A3_20.tmj",
+            "x": -1536,
+            "y": 1152,
+            "width": 512,
+            "height": 288
         }
     ],
     "onlyShowAdjacentMaps": false,

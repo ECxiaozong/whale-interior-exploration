@@ -313,6 +313,8 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props["lever_mode"] = ""
 		if kind == "DecorProp" and props.get("sprite") == "echo_conch":
 			props.merge(ECHO_CONCH_DEFAULTS)
+		if kind == "DecorProp" and props.get("sprite") == "puffer_dream_tree":
+			props.merge({"flight_dx": 0.0, "flight_dy": 0.0})
 		if kind == "Act4Pulse":
 			props.merge({"score":"call", "channel":"perm_beat"})
 		if kind == "Act3LungFan":
