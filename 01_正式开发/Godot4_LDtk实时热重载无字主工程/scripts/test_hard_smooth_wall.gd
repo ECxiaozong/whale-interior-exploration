@@ -90,7 +90,7 @@ func enter_test_room() -> bool:
 		for row in range(cell.y - 2, cell.y + 1):
 			cells[row * WIDTH + cell.x] = columns[cell]
 	game.rooms["WallTest"] = {
-		"pxWid": WIDTH * 16, "pxHei": (FLOOR_Y + 1) * 16,
+		"identifier": "WallTest", "pxWid": WIDTH * 16, "pxHei": (FLOOR_Y + 1) * 16,
 		"fieldInstances": game.rooms.A1_01.fieldInstances,
 		"layerInstances": [{"__identifier": "Terrain", "__cWid": WIDTH, "intGridCsv": cells}],
 	}

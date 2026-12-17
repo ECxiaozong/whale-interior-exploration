@@ -112,6 +112,7 @@ var _mirror_overlay: Node2D
 @onready var source: SubViewport = $Source
 @onready var picture: TextureRect = $Picture
 @onready var hud = $HUD
+@onready var death_feedback := preload("res://scripts/death_feedback.gd").new()
 @onready var watcher = $Watcher
 
 func _ready() -> void:
@@ -136,6 +137,8 @@ func _ready() -> void:
 	player.died.connect(_request_respawn)
 	player.room_reset_requested.connect(_reset_requested)
 	hud.player = player
+	hud.add_child(death_feedback)
+	death_feedback.bind_player(player)
 	var stomach_route_rules := preload("res://scripts/stomach_route_rules.gd").new()
 	stomach_route_rules.game = self
 	add_child(stomach_route_rules)
@@ -765,6 +768,7 @@ func _respawn(force_altar := false) -> void:
 	death_pending = false
 
 func _reset_progress() -> void:
+	death_feedback.clear_notice()
 	room_puzzles.clear()
 	broken_rocks.clear()
 	saved_broken_rocks.clear()

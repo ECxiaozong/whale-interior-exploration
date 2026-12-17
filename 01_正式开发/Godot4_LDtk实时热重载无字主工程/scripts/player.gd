@@ -54,6 +54,10 @@ const FULL_HEALTH := BASE_HEALTH_LIMIT
 const EPS := 0.001
 const PUFFER_LIP_PX := 0.25
 const PUFFER_BANK_DEPTH := 4.0
+# 仅控制无外力时的空中微调，单位为格/秒和格/秒²。
+const PUFFER_STEER_SPEED := 1.8
+const PUFFER_STEER_ACCEL := 14.0
+const PUFFER_STEER_STOP := 8.0
 
 @export var room_root: Node2D
 @export var shrimp_unlocked := true
@@ -84,6 +88,7 @@ var _shape: RectangleShape2D
 var _shape_node: CollisionShape2D
 var _visual: Node2D
 var _surface_dir := Vector2.ZERO
+var _contour := preload("res://scripts/octo_contour.gd").new()
 var _cling_run := 0.0
 var grip_resume_y := INF
 var _cling_tangent := Vector2.ZERO
@@ -338,6 +343,8 @@ func _clear_shock_fx() -> void:
 	if sparks != null:
 		sparks.free()
 
+const DROWN_SECONDS := 600.0
+var submerged_seconds := 0.0
 var _sound_submerged := false
 
 func _physics_process(dt: float) -> void:
@@ -397,6 +404,8 @@ func _physics_process(dt: float) -> void:
 	moving_crate = false
 	var water := _water_at_feet()
 	_sound_submerged = water != null and _center().y > _waterline(water)
+	if _tick_submersion(water, dt):
+		return
 	_track_float(water)
 	_update_grip(y, x)
 	var fired := false
@@ -478,6 +487,7 @@ func _size_tiles() -> float:
 func set_gravity_sign(value: float) -> void:
 	if gravity_sign == value:
 		return
+	_contour.reset()
 	gravity_sign = value
 	up_direction = Vector2.UP * value
 	_shape_node.position.y = -absf(_shape_node.position.y) * value
@@ -561,15 +571,6 @@ func _ray(direction: Vector2, extra_tiles: float) -> Dictionary:
 func _grip_terrain(body: Object) -> bool:
 	return body is TileMapLayer or (body is StaticBody2D and body.has_meta("cell") and not body.is_in_group("one_way"))
 
-# 上攀越过墙沿时，腹部已经离墙，最后一排吸盘仍贴在墙上。
-# 仅续接同一侧的实体墙。不能隔空抓物、借粗墙爬过黏液或扩大初次吸附距离。
-func _climb_edge(direction: Vector2, reach: float) -> Dictionary:
-	var feet := -up_direction * (_shape.size.y * 0.5)
-	var query := PhysicsRayQueryParameters2D.create(_center() + feet,
-		_ray_end(direction, reach) + feet, collision_mask, [get_rid()])
-	var hit := get_world_2d().direct_space_state.intersect_ray(query)
-	return hit if _grip_terrain(hit.get("collider")) else {}
-
 func _material(hit: Dictionary) -> Array:
 	var body: Object = hit.get("collider")
 	if body is TileMapLayer:
@@ -593,17 +594,23 @@ func _update_grip(y: int = 0, x: int = 0) -> void:
 	_surface_dir = Vector2.ZERO
 	var old_dir := last_cling
 	last_cling = Vector2.ZERO
-	var slick := false
 	# 单向井由过房初速托过接收面。重新抓墙会截断上升，使半途松手的玩家坠出地图。
 	if velocity.y < 0 and position.y > grip_resume_y:
+		_contour.reset()
 		return
 	grip_resume_y = INF
 	if not _hat:
+		if _contour.normal != Vector2.ZERO:
+			_contour.reset()
 		_carry_box = null
 		slip_contact = false
 		return
 	if _release_left > 0.0 or _carry_box != null:
+		_contour.reset()
 		return
+	var slick := false
+	var faces := {}
+	var blocked := false
 	# 刚沿墙上爬就改为横向离墙时，允许提前 2px 转顶。原距离内的抓物规则不变。
 	var turning := old_dir.x * x < 0 and y == 0 and _cling_tangent == up_direction
 	for direction in GRIP_DIRECTIONS:
@@ -613,8 +620,8 @@ func _update_grip(y: int = 0, x: int = 0) -> void:
 			reach += 1.0 / tile
 		var corner := turning and direction == up_direction
 		var hit := _ray(direction, reach + 2.0 / tile if corner else reach)
-		if hit.is_empty() and direction == old_dir and direction.x != 0 and y * gravity_sign <= 0:
-			hit = _climb_edge(direction, reach)
+		if direction == _contour.normal:
+			blocked = not hit.is_empty()
 		var body: Object = hit.get("collider")
 		if body == null or body.get_meta("seated", false):
 			continue
@@ -635,14 +642,25 @@ func _update_grip(y: int = 0, x: int = 0) -> void:
 				sound("octo_suction_attach")
 				tugged.emit(body)
 			break
+		if _grip_terrain(body) and (direction != -up_direction or velocity.dot(up_direction) <= 0.0):
+			faces[direction] = hit
 		# 顶角按下可以沿墙返回，松开方向后维持当前面。仍优先抓实体。
 		var descend := y * gravity_sign > 0 and _surface_dir == up_direction and direction.x != 0
 		if direction != -up_direction and (_surface_dir == Vector2.ZERO or descend):
 			_surface_dir = direction
+	if _grip != null or (_surface_dir != Vector2.ZERO and not faces.has(_surface_dir)):
+		_contour.reset()
+	else:
+		_contour.follow(self, body_rect(), faces, Vector2(x, y), _surface_dir, blocked)
+		_surface_dir = Vector2.ZERO if _contour.normal == -up_direction else _contour.normal
 	last_cling = _surface_dir
 	if old_dir != _surface_dir:
-		_cling_run = 0.0
-		if _surface_dir != Vector2.ZERO:
+		if _surface_dir == Vector2.ZERO or old_dir == Vector2.ZERO:
+			_cling_run = 0.0
+		else:
+			# 转角时轻收身体，不重复播放初次吸附音。
+			_squash = Vector2(1.05, 0.95) if _surface_dir == up_direction else Vector2(0.95, 1.05)
+		if _surface_dir != Vector2.ZERO and old_dir == Vector2.ZERO:
 			sound("octo_suction_attach")
 			_aura_pulse = 1.0
 			_squash = Vector2(1.1, 0.9) if _surface_dir == up_direction else Vector2(0.9, 1.1)
@@ -825,6 +843,24 @@ func bounce_from_aero(boost: float) -> void:
 	_peak_fall_vy = 0.0
 	_squash = Vector2(0.78, 1.24)
 
+func _puffer_glide_x(x: int, at_surface: bool, dt: float) -> float:
+	# 风和虾炮的当帧输送量在外层结算，超出助跑速度的炮冲余速单独衰减。
+	var run_limit := float(cfg.movement.walk_speed) * tile
+	var cruise := clampf(velocity.x, -run_limit, run_limit)
+	var excess := velocity.x - cruise
+	var fall_ratio := clampf(velocity.y * gravity_sign / (float(cfg.puffer.fall_speed) * tile), 0.0, 1.0)
+	var drag := lerpf(0.02, 0.29, fall_ratio)
+	var speed := PUFFER_STEER_SPEED * tile
+	if at_surface or (absf(cruise) > speed and cruise * x >= 0.0):
+		# 保留助跑滑翔的原射程；液面干湿交替时不允许靠按键横渡。
+		var drift := 0.0 if at_surface else x * 0.5 * tile
+		cruise = lerpf(drift, cruise, exp(-drag * dt))
+	else:
+		# 低速直接响应方向，反按先刹车再折返，松键只收住微调余速。
+		var accel := PUFFER_STEER_STOP if x == 0 else PUFFER_STEER_ACCEL
+		cruise = move_toward(cruise, x * speed, accel * tile * dt)
+	return cruise + excess * exp(-3.4 * dt)
+
 func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	var wet := water != null
 	var before := global_position
@@ -838,8 +874,10 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	if _surface_dir != Vector2.ZERO:
 		_transport_vx = 0.0
 		var tangent := Vector2(x, 0) if _surface_dir == up_direction else Vector2(0, y)
-		# 短按微调，长距离爬行逐渐加速。停手、折返和转角都立即恢复精细控制。
-		if tangent == Vector2.ZERO or tangent != _cling_tangent:
+		if _contour.normal != Vector2.ZERO and (x != 0 or y != 0):
+			tangent = _contour.tangent
+		# 连续绕角保留步速，只有停步或折返才重新起步。
+		if tangent == Vector2.ZERO or tangent == -_cling_tangent:
 			_cling_run = 0.0
 		_cling_tangent = tangent
 		_cling_run += dt
@@ -849,22 +887,22 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			foot_clock = lerpf(0.35, 0.25, stride)
 		velocity = tangent * float(cfg.octopus.cling_speed) * tile * (1.0 + 0.32 * stride)
 		# 沿法线吸紧，避免从可吸墙的探测边缘悬空爬行。
-		move_and_collide(_surface_dir * float(cfg.octopus.contact_reach_tiles) * tile)
+		var pull := _surface_dir * float(cfg.octopus.contact_reach_tiles) * tile
+		if not _contour.on_edge or test_move(global_transform, pull):
+			move_and_collide(pull)
 	else:
+		if _contour.normal == -up_direction and _release_left <= 0.0:
+			if not is_on_floor():
+				velocity.y = 0.0
+			if x != 0 or y != 0:
+				x = int(_contour.tangent.x)
+				facing = x if x != 0 else facing
 		var locked_puffer := inflated and not puffer_can_walk and not wet
 		var gliding := locked_puffer and not is_on_floor()
 		if locked_puffer:
 			velocity.x -= _transport_vx
 			if gliding:
-				# 输入只能缓慢趋向微调速度。超出助跑速度的炮冲余速衰减更快。
-				var run_limit := float(cfg.movement.walk_speed) * tile
-				var cruise := clampf(velocity.x, -run_limit, run_limit)
-				var excess := velocity.x - cruise
-				# 起跳时保留助跑，进入慢落后逐渐增加空气阻力。
-				var fall_ratio := clampf(velocity.y * gravity_sign / (float(cfg.puffer.fall_speed) * tile), 0.0, 1.0)
-				var drag := lerpf(0.02, 0.29, fall_ratio)
-				var steer := 0.0 if is_finite(surface_y) else x * 0.5 * tile
-				velocity.x = lerpf(steer, cruise, exp(-drag * dt)) + excess * exp(-3.4 * dt)
+				velocity.x = _puffer_glide_x(x, is_finite(surface_y), dt)
 			else:
 				velocity.x = move_toward(velocity.x, 0.0, 100.0 * tile * dt)
 		else:
@@ -927,6 +965,12 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 			elif fall_vy > 0.0:
 				gravity *= float(cfg.movement.get("fall_gravity_mult", 1.38))
 		velocity.y = minf(limit * tile, (fall_vy + gravity * tile * dt) * damping) * gravity_sign
+		# 翻上平台时沿斜向实际行程压脚，只有本帧能碰到地板才施力。
+		if _contour.normal == -up_direction and not is_on_floor() and _release_left <= 0.0 and velocity.dot(up_direction) <= 0.0:
+			var step := Vector2(velocity.x * dt, gravity_sign * (tile * float(cfg.octopus.contact_reach_tiles) + 2.0))
+			var landing := KinematicCollision2D.new()
+			if test_move(global_transform, step, landing) and landing.get_normal() == up_direction:
+				velocity.y = step.y / dt
 		if x != 0 and not inflated and _pulse_left == 0 and is_on_floor() and _carry_box == null:
 			_push_box(signf(velocity.x), absf(velocity.x) * dt)
 	var wind := Vector2.ZERO
@@ -1213,6 +1257,33 @@ func _water_at_feet(probe_surface := false) -> Area2D:
 				return area
 	return null
 
+# 只计算连续没顶的游戏时间。水池可能拆成多个矩形，脚下水块的顶边未必是真水面。
+func _head_in_fresh_water(water: Area2D) -> bool:
+	if water == null or water.is_in_group("acid") or water.is_in_group("mirror_water"):
+		return false
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = global_position + up_direction * (_shape.size.y - 1.0)
+	query.collision_mask = collision_mask
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	for hit in get_world_2d().direct_space_state.intersect_point(query):
+		var area := hit.collider as Area2D
+		if area.is_in_group("water") and not area.is_in_group("acid") and not area.is_in_group("mirror_water") and query.position.y > _waterline(area):
+			return true
+	return false
+
+func _tick_submersion(water: Area2D, dt: float) -> bool:
+	if not _head_in_fresh_water(water):
+		submerged_seconds = 0.0
+		return false
+	submerged_seconds += dt
+	if submerged_seconds + 0.000001 < DROWN_SECONDS:
+		return false
+	submerged_seconds = 0.0
+	_change_health(0, "drowning")
+	_die()
+	return true
+
 func _track_float(water: Area2D) -> void:
 	if not inflated or water == null:
 		_float_volume = null
@@ -1364,7 +1435,7 @@ func _change_health(value: int, cause: String) -> void:
 	var before := half_hearts
 	_set_health(value)
 	var data := {"cause":cause, "before":before, "after":half_hearts, "limit":health_limit}
-	if cause in ["head","spike","acid","crush","mirror_axis"]:
+	if cause in ["head","spike","acid","crush","mirror_axis","drowning"]:
 		observed.emit("player_damage", data)
 	observed.emit("health_change", data)
 
@@ -1413,7 +1484,9 @@ func _reset_objects() -> void:
 			_box_fall[box] = 0.0
 
 func _respawn_at(feet: Vector2) -> void:
+	submerged_seconds = 0.0
 	grip_resume_y = INF
+	_contour.reset()
 	_clear_shock_fx()
 	_clear_input()
 	coyote = 0.0
@@ -1487,6 +1560,8 @@ func _update_visual() -> void:
 		return
 	var inverted := gravity_sign < 0.0
 	var ceiling := _surface_dir == up_direction
+	if ceiling and _contour.tangent.x != 0:
+		facing = int(_contour.tangent.x)
 	_visual.position = up_direction * _shape.size.y if ceiling else Vector2.ZERO
 	_visual.scale = Vector2(_squash.x, _squash.y * (-1.0 if ceiling else 1.0))
 	if _aura_sprite != null:
@@ -1564,6 +1639,7 @@ func _update_visual() -> void:
 
 func clear_room_contacts() -> void:
 	grip_resume_y = INF
+	_contour.reset()
 	_clear_shock_fx()
 	_grip = null
 	_carry_box = null

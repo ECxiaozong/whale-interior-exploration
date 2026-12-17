@@ -77,7 +77,71 @@ func ground() -> void:
 	Input.action_release("wr_right")
 	print("GROUND tiles=%.3f debug_tiles_per_sec=%.2f" % [distance, debug_speed])
 
-func glide(gap: float, drop: float, boost: bool, expect_landing := true) -> void:
+func air_control(dir: int) -> void:
+	fixture(Vector2.ZERO)
+	platform(Rect2(-16, 0, 32, 2))
+	await wait_frames(4)
+	tap("wr_jump")
+	await physics_frame
+	tap("wr_inflate")
+	var forward := &"wr_right" if dir > 0 else &"wr_left"
+	var back := &"wr_left" if dir > 0 else &"wr_right"
+	var start := hero.position.x
+	Input.action_press(forward)
+	await wait_frames(12)
+	Input.action_release(forward)
+	var press := (hero.position.x - start) * dir / TILE
+	check(hero.inflated and not hero.is_on_floor() and press > 0.14 and press < 0.35, "原地跳鼓起，短按能细调")
+	await wait_frames(15)
+	var coast := (hero.position.x - start) * dir / TILE - press
+	check(coast >= 0 and coast < 0.25 and is_zero_approx(hero.velocity.x), "松手后在四分之一格内停稳")
+	Input.action_press(back)
+	await wait_frames(30)
+	Input.action_release(back)
+	var reverse := press + coast - (hero.position.x - start) * dir / TILE
+	check(reverse > 0.6 and reverse < 1.0 and hero.velocity.x * dir < 0, "慢落时能反向修正，不能当作全速跑")
+	print("PUFFER_STEER dir=%d press=%.2f coast=%.2f reverse=%.2f" % [dir, press, coast, reverse])
+
+func wind_control() -> void:
+	fixture(Vector2.ZERO)
+	var stream := Area2D.new()
+	stream.collision_layer = 32
+	stream.add_to_group("wind")
+	stream.set_meta("wind_velocity", Vector2(8, 0))
+	var hull := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(24, 24) * TILE
+	hull.shape = shape
+	stream.add_child(hull)
+	room.add_child(stream)
+	tap("wr_inflate")
+	Input.action_press("wr_left")
+	await wait_frames(20)
+	check(hero.inflated and hero.in_wind and hero.velocity.x > 0 and hero.velocity.x < 8 * TILE, "逆按可减速但不能顶着横风前进")
+	stream.set_meta("wind_velocity", Vector2(0, -8))
+	var start := hero.position
+	await wait_frames(15)
+	Input.action_release("wr_left")
+	check(hero.position.x < start.x - 4 and is_equal_approx(hero.velocity.y, -8 * TILE), "切到上升风后能横向微调，原横风不残留")
+
+func brake() -> void:
+	fixture(Vector2.ZERO)
+	platform(Rect2(-16, 0, 32, 2))
+	await wait_frames(4)
+	Input.action_press("wr_right")
+	await wait_frames(8)
+	tap("wr_jump")
+	await physics_frame
+	Input.action_release("wr_right")
+	tap("wr_inflate")
+	Input.action_press("wr_left")
+	await physics_frame
+	check(hero.velocity.x > 0, "助跑后反按不能瞬间掉头")
+	await wait_frames(30)
+	Input.action_release("wr_left")
+	check(hero.inflated and hero.velocity.x < 0, "半秒内能刹住并折返")
+
+func glide(gap: float, drop: float, boost: bool, expect_landing := true, hold_forward := false) -> void:
 	fixture(Vector2(-1.75, 0))
 	platform(Rect2(-12, 0, 12, 2))
 	var bank := platform(Rect2(gap, drop, 9, 2))
@@ -91,11 +155,12 @@ func glide(gap: float, drop: float, boost: bool, expect_landing := true) -> void
 	check(hero.is_on_floor() and hero.velocity.x > 0, "岸边助跑")
 	tap("wr_jump")
 	await physics_frame
-	Input.action_release("wr_right")
+	if not hold_forward:
+		Input.action_release("wr_right")
 	check(not hero.is_on_floor() and hero.velocity.y < 0, "本体起跳离地")
 	tap("wr_inflate")
 	await physics_frame
-	check(hero.inflated and hero.velocity.x > 0.95 * float(hero.cfg.movement.walk_speed) * TILE, "松开方向键后保留起跳惯性")
+	check(hero.inflated and hero.velocity.x > 0.95 * float(hero.cfg.movement.walk_speed) * TILE, "鼓起后保留起跳惯性")
 	for frame in 300:
 		if boost and not shot_requested and hero.velocity.y >= 0:
 			Input.action_press("wr_left")
@@ -105,6 +170,7 @@ func glide(gap: float, drop: float, boost: bool, expect_landing := true) -> void
 		await physics_frame
 		if hero.is_on_floor() or hero.position.y > drop * TILE + 0.1:
 			break
+	Input.action_release("wr_right")
 	var landed := false
 	for index in hero.get_slide_collision_count():
 		if hero.get_slide_collision(index).get_collider() == bank:
@@ -117,7 +183,7 @@ func glide(gap: float, drop: float, boost: bool, expect_landing := true) -> void
 		check(not landed and hero.position.y > drop * TILE and hero.body_rect().end.x < gap * TILE,
 			"相同起点无炮应落在 K06 对岸前")
 	check(air_shots == int(boost), "有效空枪数")
-	print("GLIDE gap=%.0f drop=%.0f shots=%d tiles=%.2f" % [gap, drop, air_shots, distance])
+	print("GLIDE gap=%.0f drop=%.0f shots=%d held=%s tiles=%.2f" % [gap, drop, air_shots, hold_forward, distance])
 
 func cling(normal: Vector2, direction: Vector2, action: StringName) -> void:
 	fixture(Vector2.ZERO)
@@ -243,7 +309,10 @@ func last_frame_bank() -> void:
 func run() -> void:
 	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	await ground()
+	await brake()
+	await wind_control()
 	for dir in [-1, 1]:
+		await air_control(dir)
 		await wall_toggle(dir, false)
 		await wall_toggle(dir, true)
 		for fluid in [1, 2]:
@@ -255,12 +324,18 @@ func run() -> void:
 	await glide(10, 0, false)
 	await glide(16, 0, true)
 	await glide(17, 4, false, false)
+	# ANTI_CHEESE: 一直按向对岸也不能省掉这发虾炮。
+	await glide(17, 4, false, false, true)
 	await glide(17, 4, true)
 	await cling(Vector2.RIGHT, Vector2.UP, "wr_up")
 	await cling(Vector2.UP, Vector2.RIGHT, "wr_right")
 	room.free()
 	root.get_node("AudioManager").stop_all()
+	# 固定帧率回放会快于音频混音线程，留出真实的回收时间。
+	var drain_until := Time.get_ticks_msec() + 350
 	await create_timer(0.2, true, false, true).timeout
+	while Time.get_ticks_msec() < drain_until:
+		await process_frame
 	check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphans, "销毁后孤儿节点回到基线")
 	if failures == 0:
 		print("PUFFER_GLIDE_OCTO_PASS")

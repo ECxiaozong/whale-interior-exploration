@@ -125,7 +125,12 @@ func hidden_duet() -> void:
 	await ticks(12)
 	Input.action_press(&"wr_cling")
 	Input.action_press(&"wr_up")
-	await ticks(100)
+	# 脚越过井沿就松手开炮，持续按上会翻到左边的平台。
+	for frame in 100:
+		await physics_frame
+		if hero.position.y <= 7 * 16:
+			break
+	check(hero.last_cling == Vector2.LEFT and hero.position.y <= 7 * 16, "沿窄井左墙抵达井沿")
 	Input.action_release(&"wr_up")
 	Input.action_release(&"wr_cling")
 	fire_input(Vector2.DOWN)

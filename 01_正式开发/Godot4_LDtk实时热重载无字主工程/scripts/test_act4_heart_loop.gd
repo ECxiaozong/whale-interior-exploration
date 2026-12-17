@@ -399,7 +399,11 @@ func turn_onto_ceiling(x: float) -> void:
 	await ticks(12)
 	Input.action_press(&"wr_cling")
 	Input.action_press(&"wr_up")
-	await ticks(180)
+	# 持续按上会沿顶面继续前进，首次吸顶就换键。
+	for frame in 180:
+		await physics_frame
+		if hero.last_cling == Vector2.UP:
+			break
 	Input.action_release(&"wr_up")
 	check(hero.last_cling == Vector2.UP, "从井壁转上顶面")
 	await walk(x,0,8)
