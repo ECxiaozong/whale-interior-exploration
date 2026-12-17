@@ -747,6 +747,9 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node.set_meta("surface", "hard_rough")
 		"Crate":
 			node.set_meta("surface", f.get("surface", "hard_rough"))
+			const Keepsakes := preload("res://scripts/keepsake_art.gd")
+			if Keepsakes.marked_box(f):
+				node.add_child(Keepsakes.heart())
 			var req_ch := str(f.get("requires_channel", ""))
 			if not req_ch.is_empty():
 				node.set_meta("requires_channel", req_ch)

@@ -31,6 +31,8 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		node = shell
 	elif sp_name == "ladder_pair":
 		node = LadderPair.new()
+	elif sp_name == "straw_hat":
+		node = preload("res://scripts/keepsake_art.gd").straw_hat()
 	elif sp_name == "worldline_echo":
 		node = WorldlineEcho.new()
 	elif sp_name == "hopping_bean":

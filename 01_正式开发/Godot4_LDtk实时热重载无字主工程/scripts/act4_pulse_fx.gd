@@ -3,6 +3,7 @@ extends Node2D
 ## 表中的数字按八分音符计。只在完整的句子中判定，不处罚进房截到的半句。
 const Instruments := preload("res://scripts/act4_instruments.gd")
 const Recital := preload("res://scripts/act4_recital.gd")
+const Applause := preload("res://scripts/act4_applause.gd")
 const Objection := preload("res://scripts/act4_objection.gd")
 const Choir := preload("res://scripts/act4_choir.gd")
 const STEP := 60.0 / 96.0 / 2.0
@@ -51,6 +52,7 @@ var stage := 0
 var line := 0
 var retries := 0
 var objection: Objection
+var applause: Applause
 var hats: PackedByteArray
 var snare: PackedByteArray
 var hits := 0
@@ -99,6 +101,8 @@ func replay(side_b: bool) -> void:
 	if objection:
 		objection.next_round()
 		objection.streak = 0
+	if applause:
+		applause.stop()
 	remix = side_b
 	replaying = true
 	cleared = false
@@ -161,6 +165,10 @@ func _ready() -> void:
 		objection = Objection.new()
 		objection.position.y = 21 - size.y*0.5
 		add_child(objection)
+	elif Applause.accepts(fields):
+		applause = Applause.new(STEP / rate)
+		applause.position.y = 21 - size.y*0.5
+		add_child(applause)
 	z_index = 4
 	var luminous := CanvasItemMaterial.new()
 	luminous.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -558,6 +566,8 @@ func reply() -> void:
 		response.data = data
 		guide.stream = response
 		guide.play()
+	elif applause and stars == 3:
+		applause.celebrate()
 	else:
 		music.effect("altar_save_chime")
 

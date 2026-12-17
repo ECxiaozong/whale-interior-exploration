@@ -1,0 +1,18 @@
+{
+  "object": {
+    "height": 16,
+    "name": "红带草帽",
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "straw_hat"
+      }
+    ],
+    "rotation": 0,
+    "type": "DecorProp",
+    "visible": true,
+    "width": 16
+  },
+  "type": "template"
+}
