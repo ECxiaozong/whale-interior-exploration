@@ -551,6 +551,7 @@
  "nextobjectid":22,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "design_exemptions", "type": "string", "value": "critical_step[6,12>5,6|6,12>5,9]:西井高檐与顶龛供持虾回访，空手从下层两格骨台向东过酸"},
         {
          "name":"act",
          "type":"int",

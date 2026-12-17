@@ -5264,6 +5264,7 @@
  "nextobjectid": 32,
  "orientation": "orthogonal",
  "properties": [
+  {"name": "design_exemptions", "type": "string", "value": "G03:胃穹中轴贯通口腔落井与下层箱井，保留竖向落箱通道"},
   {
    "name": "act",
    "type": "int",
@@ -5302,7 +5303,7 @@
   {
    "name": "showcase_goal",
    "type": "string",
-   "value": "翻越西侧肉褶或击碎下方裂岩进入酸沟。向上沿肋架反冲可回口腔南井，击碎井盖后可下行。左壁另有暗龛。"
+   "value": "从上层回口腔，东侧暗龛接滴酸肋梯，下层落井通往盐纹回井。"
   },
   {
    "name": "showcase_title",

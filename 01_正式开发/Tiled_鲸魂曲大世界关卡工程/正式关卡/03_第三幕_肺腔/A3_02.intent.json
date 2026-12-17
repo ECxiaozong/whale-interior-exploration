@@ -1,28 +1,28 @@
 {
   "room": "A3_02",
   "theme": "错位的倒影 V14",
-  "purpose": "完成双层倒影谜题，向右进入折返廊。取得潮核后开启直达壁画房的落井。",
+  "purpose": "完成双层倒影谜题，向右进入折返廊。下方落井双向连接壁画房。",
   "required_abilities": [],
   "design_constraints": [
     "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐",
     "默认出生在下层风井右侧，普通形态落地，河豚形态可借风返回入口。",
     "上下层按 A、B、C、D 的顺序同色联锁，分别需要 2、2、4、2 个同时接触。单灯 G 随 C4 即时启闭。",
-    "未取潮核时以回程闸封住下穿瓣膜，出口同步检查同一扇闸。"
+    "下穿瓣膜无需潮核，允许从壁画房原路返回。"
   ],
   "expected_route": [
     "up → A3_01 (from_A3_02)",
     "right → A3_15 (from_A3_02)",
-    "down → A3_03 (from_A3_02，需潮核)"
+    "down → A3_03 (from_A3_02)"
   ],
   "forbidden_routes": [
-    "未取得潮核时经回程井跳过水槽"
+    "同色压板接触数量不足时穿过对应镜闸。"
   ],
   "checks": [
     {
       "spawn": "from_A3_01",
       "ability": "shrimp",
       "target": 43,
-      "expect": "blocked"
+      "expect": "reachable"
     },
     {
       "spawn": "start",
@@ -32,7 +32,8 @@
     }
   ],
   "playtests": [
-    "test_act3_mirror_v14.gd"
+    "test_act3_mirror_v14.gd",
+    "test_act3_mid_puzzles.gd"
   ],
-  "revision": "3b8aebc0463ef7e5b4b391acbe6993b17644628ede91a6cd157aa90532596ce3"
+  "revision": "ec3d423410a77c0797b1d92a91dc5248d6409345cf2033404b65825b84c37818"
 }

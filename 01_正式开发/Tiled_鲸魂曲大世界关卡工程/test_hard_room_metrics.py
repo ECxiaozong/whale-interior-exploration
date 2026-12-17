@@ -93,6 +93,71 @@ def make_test_doc():
 
 
 class HardRoomMetricsTests(unittest.TestCase):
+    def test_decorative_and_controlled_chambers_still_require_their_mechanism(self):
+        # 删除鲸眼、压板、风车目标或水母，原有轮廓不能单独证明封舱有用途。
+        for rid, oid in (("A1_04", 1), ("A1_05", 50), ("A3_05", 14), ("A3_06", 3)):
+            with self.subTest(room=rid):
+                path = next((ROOT / "正式关卡").glob(f"*/{rid}.tmj"))
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                objects = next(l for l in doc["layers"] if l["name"] == "机关与实体")["objects"]
+
+                def sealed():
+                    return [w for w in hard.evaluate_hard_metrics(path, doc, True)["warnings"] if "G06" in w]
+
+                self.assertFalse(sealed())
+                removed = next(o for o in objects if o["id"] == oid)
+                objects.remove(removed)
+                self.assertTrue(sealed())
+
+    def test_inaccessible_reward_in_sculpture_is_an_error(self):
+        path = next((ROOT / "正式关卡").glob("*/A1_04.tmj"))
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        objects = next(l for l in doc["layers"] if l["name"] == "机关与实体")["objects"]
+        objects.append(dict(id=999, type="Orange", x=20*16, y=2*16, width=16, height=16))
+        result = hard.evaluate_hard_metrics(path, doc, True)
+        self.assertTrue(any("G06" in w and "(20, 2)" in w for w in result["warnings"]))
+
+    def test_dark_sections_must_connect_by_edge_or_overlap(self):
+        cells = [{(1, 1), (2, 1)}, {(4, 1)}, {(2, 1), (3, 1)}, {(5, 2)}]
+        self.assertCountEqual(hard._dark_passages(cells), [{(x, 1) for x in range(1, 5)}, {(5, 2)}])
+
+    def test_offscreen_rewards_are_not_clamped_to_the_origin(self):
+        doc = make_test_doc()
+        for oid, kind, x, y in [(101, "Orange", -16, 20), (102, "Altar", 10, -55), (103, "Orange", -4, 10)]:
+            doc["layers"][2]["objects"].append(dict(id=oid, type=kind, x=x, y=y, width=16, height=16))
+        warnings = " ".join(hard.evaluate_hard_metrics(SHOWCASE, doc, True)["warnings"])
+        self.assertIn("Orange#101", warnings)
+        self.assertIn("Altar#102", warnings)
+        self.assertNotIn("Orange#103 回报未覆盖", warnings)
+        self.assertIn("Orange#103 物理体嵌入", warnings)
+
+    def test_reviewed_ledge_does_not_cover_other_jumps(self):
+        path = next((ROOT / "正式关卡").glob("*/A1_06.tmj"))
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        rules = next(p for p in doc["properties"] if p["name"] == "design_exemptions")
+        report = design.Report(path)
+        design.inspect_room(doc, report, force_hard=True)
+        self.assertFalse(any("临界台" in w for w in report.warnings))
+        rules["value"] = rules["value"].replace("28,9>29,6", "27,9>29,6")
+        report = design.Report(path)
+        design.inspect_room(doc, report, force_hard=True)
+        self.assertTrue(any("临界台 (28, 9) → (29, 6)" in w for w in report.warnings))
+        for rule in ("critical_step[*]", "G06[1,1>2,4]", "critical_step[1,1>2]"):
+            self.assertTrue(hard.parse_design_exemptions(rule + ":刻意保留外形")[1])
+
+    def test_reviews_are_specific_to_dead_end_or_trigger_and_gate(self):
+        for rid, tag, original, different in [
+            ("A1_04", "G08", "19,6", "19,7"),
+            ("A1_05", "G09", "23,11>20,11", "23,11>21,11"),
+        ]:
+            with self.subTest(room=rid):
+                path = next((ROOT / "正式关卡").glob(f"*/{rid}.tmj"))
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                rules = next(p for p in doc["properties"] if p["name"] == "design_exemptions")
+                self.assertFalse(any(tag in w for w in hard.evaluate_hard_metrics(path, doc, True)["warnings"]))
+                rules["value"] = rules["value"].replace(original, different)
+                self.assertTrue(any(tag in w for w in hard.evaluate_hard_metrics(path, doc, True)["warnings"]))
+
     def test_grounded_object_outside_room_has_actionable_warning(self):
         doc = make_test_doc()
         doc["layers"][2]["objects"].append(

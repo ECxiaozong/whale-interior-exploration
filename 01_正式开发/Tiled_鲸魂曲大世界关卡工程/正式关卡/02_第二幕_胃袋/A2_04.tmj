@@ -292,6 +292,7 @@
  "nextobjectid":13,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "design_exemptions", "type": "string", "value": "G02:上层直廊下留七号果龛，骨栅是唯一主动下穿处; G03:直行可到圣井，岔路藏在垂须下方"},
         {
          "name":"act",
          "type":"int",

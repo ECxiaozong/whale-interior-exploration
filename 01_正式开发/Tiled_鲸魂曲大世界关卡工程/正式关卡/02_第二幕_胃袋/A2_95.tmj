@@ -359,6 +359,7 @@
  "nextobjectid":18,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "design_exemptions", "type": "string", "value": "G02:镜片在中央拼合，底部果龛与两侧观察台组成独立展示区; G03:中央镜框须完整可见，左右补给龛对称展开"},
         {
          "name":"act",
          "type":"int",
@@ -372,7 +373,7 @@
         {
          "name":"camera_mode",
          "type":"string",
-         "value":"follow"
+         "value":"lock"
         }, 
         {
          "name":"entry_checkpoint",

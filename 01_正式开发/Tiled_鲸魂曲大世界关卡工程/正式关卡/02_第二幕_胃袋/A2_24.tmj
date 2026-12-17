@@ -369,6 +369,7 @@
   "nextobjectid": 28,
   "orientation": "orthogonal",
   "properties": [
+    {"name": "design_exemptions", "type": "string", "value": "G02:双坡围住反冲谷，保留从右壁横移到西井的净空; G08[21,14]:东侧刺床下凹标出落空区，补给设在上方安全岩台; critical_step[13,11>14,8]:从谷中借虾炮换向登西井，跨脊时已在空中"},
     {
       "name": "act",
       "type": "int",

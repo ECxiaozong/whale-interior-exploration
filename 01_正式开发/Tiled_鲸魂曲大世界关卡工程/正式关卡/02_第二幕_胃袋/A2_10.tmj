@@ -322,6 +322,7 @@
  "nextobjectid":30,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "design_exemptions", "type": "string", "value": "G02:右侧高龛要靠破岩升起托盘，固定中台会绕过沉锚; G03:锚底三处支撑与托盘需同屏可见，托盘上方保留二次反冲空间"},
         {
          "name":"act",
          "type":"int",
@@ -355,7 +356,7 @@
         {
          "name":"showcase_goal",
          "type":"string",
-         "value":"\u9996\u6b21\u6cbf\u6c89\u951a\u4e0b\u65b9\u843d\u7ba1\u62b5\u8fbe\u5723\u5802\u3002\u56de\u8bbf\u51fb\u788e\u4e09\u683c\u652f\u6491\uff0c\u501f\u4e0a\u5347\u6258\u76d8\u767b\u4e0a\u73bb\u7483\u7a97\u53d6\u679c\u3002\u4e1c\u53e3\u63a5\u4e1c\u5eca\u897f\u4e95\u3002"
+         "value":"初访向下进入虾灵圣堂，回访破坏三格支撑，借沉锚抬起的托盘反冲到十一号果龛。"
         }, 
         {
          "name":"showcase_title",

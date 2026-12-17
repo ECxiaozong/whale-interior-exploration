@@ -466,6 +466,7 @@
  "nextobjectid":34,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "room_type", "type": "string", "value": "hall"},
         {
          "name":"act",
          "type":"int",
@@ -484,7 +485,7 @@
         {
          "name":"design_exemptions",
          "type":"string",
-         "value":"G08:\u788e\u955c\u4e95\u53f3\u4e0b\u51f9\u69fd\u94fa\u6ee1\u4e09\u7ea7\u5c16\u523a\uff0c\u7528\u4e8e\u60e9\u7f5a\u4ece\u6a58\u5b50\u53f0\u8e0f\u7a7a\u7684\u843d\u70b9\uff0c\u4fdd\u7559\u539f\u6709\u523a\u5e8a\u9ad8\u5ea6"
+         "value":"G08:碎镜井右下凹槽铺满三级尖刺，用于惩罚从橘子台踏空的落点，保留原有刺床高度; critical_step[14,9>13,3|17,16>16,10|20,13>16,10|20,13>18,5|19,16>20,13|22,16>21,13]:折返上行沿西侧反冲，东段刺坑下沿与碎镜支路无需连续直跳"
         }, 
         {
          "name":"entry_checkpoint",

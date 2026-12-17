@@ -372,6 +372,7 @@
  "nextobjectid":16,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "design_exemptions", "type": "string", "value": "critical_step[10,12>11,9]:从南井借虾炮反冲登中烛台，瓣膜用于未点齐时返回西塔"},
         {
          "name":"act",
          "type":"int",

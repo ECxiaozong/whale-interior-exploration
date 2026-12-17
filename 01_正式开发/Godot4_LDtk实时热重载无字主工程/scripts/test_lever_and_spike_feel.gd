@@ -25,6 +25,7 @@ func run() -> void:
 	root.add_child(game)
 	game.add_child(game.room)
 	game.room.set_physics_process(false)
+	game.room.settings.visual_theme = ""
 	game.room.grid = Room.Grid.new()
 	game.room.add_child(game.room.grid)
 	game.room.grid.add_child(game.room.grid.terrain)

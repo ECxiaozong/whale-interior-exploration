@@ -6489,6 +6489,7 @@
  "nextobjectid": 36,
  "orientation": "orthogonal",
  "properties": [
+  {"name": "design_exemptions", "type": "string", "value": "G03:弯曲的咽喉井沿两侧交错设台，井中要留出躲刺的横移距离"},
   {
    "name": "act",
    "type": "int",

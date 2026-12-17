@@ -29,7 +29,7 @@ func run() -> void:
 	await _test_pulley_and_return_gate()
 	await _test_a2_09_drop_through()
 	await _test_water_exit_and_orange_full()
-	await _test_pelican_boss_and_a2_01_gate()
+	await _test_pelican_boss_and_east_gate()
 	await _test_a2_18b_crate_dash_and_boss_cam()
 
 	game.free()
@@ -52,7 +52,7 @@ func _test_pulley_and_return_gate() -> void:
 	fire_input(Vector2.DOWN)
 	check(str(game.room.settings.get("camera_mode", "")) == "lock", "A2_13A 相机模式应为 lock")
 	await walk(32, 0, 5, 180)
-	check(game.current == "A2_13A" and 24 * 16 < hero.position.x and hero.position.x < 25 * 16, "未从东侧开闸时不能横穿回程门")
+	check(game.current == "A2_13A" and hero.position.x < 24 * 16 and not game.saved_special_oranges.has("24"), "从南井直走不可穿墙进入东侧果龛")
 
 func _test_a2_09_drop_through() -> void:
 	game.enter("A2_09")
@@ -94,7 +94,7 @@ func _test_water_exit_and_orange_full() -> void:
 	await ticks(2)
 	check(hero.nearby_orange() == nook_o and hero.try_eat_orange() and not nook_o.visible, "满血靠近按 E 可吃掉普通红橘子")
 
-func _test_pelican_boss_and_a2_01_gate() -> void:
+func _test_pelican_boss_and_east_gate() -> void:
 	game.enter("A2_13C")
 	await ticks(2)
 	var bosses: Array = game.room.by_kind.get("PelicanBoss", [])
@@ -102,6 +102,8 @@ func _test_pelican_boss_and_a2_01_gate() -> void:
 		return
 	var boss = bosses[0]
 	hero.shrimp_unlocked = true
+	var gate: StaticBody2D = game.room.by_kind.Gate[0]
+	check(gate.visible and gate.collision_layer != 0, "未喂食前圣殿东门关闭")
 	# 虾炮连震 3 条池鱼喂给鹈鹕
 	for i in 3:
 		var fish = boss.fishes[0]
@@ -119,14 +121,8 @@ func _test_pelican_boss_and_a2_01_gate() -> void:
 	check(boss._badge_spat and boss._badge_arc_t > 0.0 and not boss.badge_taken, "飞行中不拾取")
 	await ticks(36)
 	check(game.saved_unlocked_channels.has("badge:pelican") and game.hud.has_pelican_badge, "拾取鹈鹕徽章应写入存档并亮起 HUD 图标")
-	# 带徽章回到 A2_01 接近西侧石柱门自动解锁 + 触发滑动关动画
-	game.enter("A2_01")
-	await ticks(2)
-	var gate: StaticBody2D = game.room.by_kind["Gate"][0]
-	check(gate.visible, "A2_01 西侧鹈鹕石柱门初始锁定")
-	hero._respawn_at(gate.position + Vector2(20.0, 16.0))
 	await ticks(4)
-	check(not gate.visible and gate.collision_layer == 0, "持鹈鹕徽章靠近石柱门后自动打开")
+	check(not gate.visible and gate.collision_layer == 0, "取徽章后圣殿东门解除碰撞")
 	var vis = gate.get_meta("slide_visual")
 	await ticks(12)
 	check(vis.open_t > 0.5, "GateSlideVisual 应推进平滑开门动画")

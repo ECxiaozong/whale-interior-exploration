@@ -2558,6 +2558,7 @@
  "nextobjectid": 49,
  "orientation": "orthogonal",
  "properties": [
+  {"name": "design_exemptions", "type": "string", "value": "G02:二号果的反冲高度由下层硬地整段量起，不能加垫脚台; G03:取果后沿右侧落井回二号房，起跳区与回程井同屏"},
   {
    "name": "act",
    "type": "int",

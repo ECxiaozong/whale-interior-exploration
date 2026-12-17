@@ -527,6 +527,8 @@
  "nextobjectid":27,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "design_exemptions", "type": "string", "value": "G02:交替方块本身组成跨刺阶梯，固定隔层会绕过换相; G08[2,1]:上层连续留空给换相跳跃和镜片回收，原路返西口; critical_step[5,14>1,8|5,14>1,11|1,8>2,2|21,14>22,8|23,14>22,8|25,14>26,6|29,14>28,6]:跨刺依次踏实相平台到东侧镜片，不从坑底冲上两侧高台"},
+        {"name": "room_type", "type": "string", "value": "hall"},
         {
          "name":"act",
          "type":"int",

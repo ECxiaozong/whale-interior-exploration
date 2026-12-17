@@ -791,6 +791,8 @@
  "nextobjectid":28,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "design_exemptions", "type": "string", "value": "G08[30,13]:阵列下方通道延至四叶风雕下，给操作后退回井底留出空间; thin_edge:左墙形成五杆操作井，底沿从井脚连至风门; critical_step[2,17>3,14|28,17>29,14]:底廊两侧的岩檐是转盘外框，操作在左侧交错骨台进行"},
+        {"name": "room_type", "type": "string", "value": "hall"},
         {
          "name":"abc_zone",
          "type":"string",

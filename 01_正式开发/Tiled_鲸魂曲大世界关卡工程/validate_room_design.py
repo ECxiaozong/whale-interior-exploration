@@ -8,7 +8,7 @@ from collections import Counter, deque
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from hard_room_metrics import evaluate_hard_metrics, parse_design_exemptions
+from hard_room_metrics import evaluate_hard_metrics, parse_design_exemptions, reviewed_positions
 from tiled_object_geometry import properties as obj_props, terrain_tint, body_geometry, map_bindings, resolve_object
 
 DEFAULT_WORLD = Path(__file__).resolve().parent / "正式关卡/正式大世界.world"
@@ -385,7 +385,10 @@ def inspect_room(doc, report, force_hard=False, whitebox=False):
 
     hard = evaluate_hard_metrics(report.path, doc, force_hard=force_hard, whitebox=whitebox) if report.path.is_file() else None
     if "critical_step" not in exempts:
+        reviewed = reviewed_positions(exempts, "critical_step")
         for lip, base in gravity_steps(solid, w, h, doors, hard["axis"] if hard else None):
+            if f"{base[0]},{base[1]}>{lip[0]},{lip[1]}" in reviewed:
+                continue
             report.warnings.append(f"疑似 {abs(base[1]-lip[1])} 格临界台 {base} → {lip}（格坐标）")
     if "伪装假墙" in layers:
         fake = tile_cells(layers["伪装假墙"], w, h)

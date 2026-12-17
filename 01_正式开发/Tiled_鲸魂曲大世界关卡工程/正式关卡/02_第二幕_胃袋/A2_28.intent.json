@@ -1,12 +1,12 @@
 {
   "room": "A2_28",
   "theme": "深胃回升井",
-  "purpose": "从 A2_27 连续攀上 A2_29，保留跨幕口的独立锁点。",
+  "purpose": "从 A2_27 连续攀上 A2_29，西口与第三幕肋骨秤相接。",
   "required_abilities": [
     "shrimp"
   ],
   "design_constraints": [
-    "上下井保留双向接缝，西口解锁后双向连接总厅指定落点，保留尖刺与两枚秘果的位置",
+    "上下井保留双向接缝、尖刺和两枚秘果，西口的烛火与闸门在肋骨秤一侧。",
     "上下转换镜头必须稳定"
   ],
   "expected_route": [
@@ -24,5 +24,5 @@
     "test_room_transition_camera.gd",
     "test_act3_macro_loops.gd"
   ],
-  "revision": "3995248253174d2aa9f5e31b81c8845435d23cc2305726145754dc57f22aa117"
+  "revision": "7a83cdbe8a2bfa74a48dc85fdc5e6df585ac5ddbee68fabf6cc657d069b15a0c"
 }

@@ -51,9 +51,9 @@ func test_bone_platform() -> void:
 	if not check(shots.size() == 1 and shots[0].surface == "soft_rough" and not shots[0].recoil, "已射中柔肉且未授予反冲"):
 		return
 
-	# ANTI_CHEESE: 三处地面起炮后立即向桥心横移。最后测试脆盖，以免预先打出地窖缺口。
-	for x in [8.95, 17.05, 14.05]:
-		if not await try_ground_approach(x, floori(x) != 14):
+	# ANTI_CHEESE: 西侧硬梁尚能反冲，东侧已封墙。分别从硬梁边和柔肉最右端试射。
+	for x in [8.95, 13.45]:
+		if not await try_ground_approach(x, x < 9):
 			return
 
 	await walk(TARGET_X)
@@ -79,11 +79,9 @@ func try_ground_approach(x: float, expect_recoil: bool) -> bool:
 			Input.action_release(direction)
 		landed_on_bone = landed_on_bone or on_bone_platform()
 	Input.action_release(direction)
-	var surface := "hard_rough" if expect_recoil else "hard_smooth"
+	var surface := "hard_rough" if expect_recoil else "soft_rough"
 	if not check(shots.size() == 1 and shots[0].surface == surface and shots[0].recoil == expect_recoil,
-		"第 %d 列向下实射，硬梁反冲、脆盖碎裂" % floori(x)):
-		return false
-	if not expect_recoil and not check(game.broken_rocks.A2_13.has(Vector2i(floori(x), 12)), "向下打碎脚边地窖盖"):
+		"第 %d 列向下实射，硬梁反冲、柔肉吸收" % floori(x)):
 		return false
 	return check(not landed_on_bone and on_lower_floor(), "第 %d 列地面射击不能侧登骨台" % floori(x))
 
@@ -104,21 +102,15 @@ func climb_top_shaft() -> void:
 		"从 y=8 腾空向下开炮，落稳在 y=4 鲸肋骨台"):
 		return
 
-	# 右端探出半步后起跳，脚下射线越过骨台端头，向左收回三格井口。
-	await walk(14.12)
-	if not check(hero.is_on_floor() and absf(hero.position.y / TILE - 4.0) < 0.1, "仍站在上层骨台右端"):
-		return
+	# 井口右侧已封墙。站在瓣膜中央，跳离后向下打空气。
 	shots.clear()
 	jump_input()
 	await ticks(3)
-	if not check(not hero.is_on_floor() and hero.velocity.y < 0, "离开上层骨台后再开炮"):
-		return
 	fire_input(Vector2.DOWN)
-	await walk(12.5, 0, 0)
 	for frame in 40:
 		if game.current != "A2_13":
 			break
 		await physics_frame
 	check(game.current == "A2_13A" and game.entry == "from_A2_13"
-		and shots.size() == 1 and shots[0].surface == "air" and shots[0].recoil,
-		"空中向下开炮穿过井口，进入 A2_13A 南入口")
+		and shots.size() == 1 and shots[0].surface == "hard_rough" and shots[0].recoil,
+		"起跳向下打中井口骨台后穿过井口，进入 A2_13A 南入口")

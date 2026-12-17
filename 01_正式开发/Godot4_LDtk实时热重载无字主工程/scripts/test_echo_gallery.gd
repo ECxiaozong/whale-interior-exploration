@@ -48,7 +48,8 @@ func run() -> void:
 					gaps += 1
 			check(gaps >= 6 and gaps < 12, "窗口骨架须保留贯通的透明间隙和落脚骨片")
 		else:
-			check(texture == grid.one_way_plank_texture(), "拉杆脚下的平台保持原样")
+			check(body.get_meta("custom_arch_plank", false) and texture.get_width() == 4 * 16
+				and texture != grid.open_rib_texture(), "拉杆下方四格铁栅台保留精装贴图")
 	check(planks == 2, "检查两条单向台")
 	var m = props.EchoMimic[0]
 	var strip = props.Plate[1].get_node_or_null("EchoStrip")

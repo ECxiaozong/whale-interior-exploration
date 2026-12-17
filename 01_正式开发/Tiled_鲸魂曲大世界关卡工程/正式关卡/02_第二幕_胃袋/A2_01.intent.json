@@ -1,22 +1,22 @@
 {
   "room": "A2_01",
   "theme": "贲门 · 下行岔口",
-  "purpose": "西口石柱让玩家提前看见鹈鹕徽章的用途。",
+  "purpose": "接住咽喉落下的玩家，让空手初访自然转入裂墙下厅。",
   "required_abilities": [],
   "design_constraints": [
-    "保留西口徽章柱和通往酸筏的支线。"
+    "保留西侧胃穹、北侧肋梯和下方落井。"
   ],
   "expected_route": [
-    "从咽喉抵达贲门，初访由井口落入 A2_09。",
-    "带着鹈鹕徽章回来，靠近石柱进入胃穹。"
+    "自咽喉进入，沿低处向东落入 A2_09。",
+    "可经北口探访肋梯，或向西前往胃穹。"
   ],
   "forbidden_routes": [
-    "未得徽章从贲门直通胃穹。"
+    "空手沿初访路线直走时跨过落井。"
   ],
   "checks": [],
   "playtests": [
     "test_stomach_return_paths.gd",
     "test_act2_shrimp_quest.gd"
   ],
-  "revision": "d62f94072c7cf18396f8cbfcf8cd7053b33d730c39485cd732315c1eea36c0ea"
+  "revision": "dabce6995138f54230f5f1665c30044119edc758373acfa18504b595348f3342"
 }

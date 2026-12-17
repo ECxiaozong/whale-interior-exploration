@@ -505,6 +505,7 @@
   "nextobjectid": 31,
   "orientation": "orthogonal",
   "properties": [
+    {"name": "design_exemptions", "type": "string", "value": "G02:横向折返避开刺床，向上另接镜片换相室; critical_step[14,8>15,5|16,11>15,5|17,14>16,11|24,13>23,7|26,13>27,10|28,13>27,10]:经右侧短台向左反冲越刺，刺底及高处支井不构成连续起跳点"},
     {
       "name": "act",
       "type": "int",

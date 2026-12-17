@@ -476,7 +476,7 @@
         {
          "name":"design_exemptions",
          "type":"string",
-         "value":"G02:\u4e09\u6bb5\u6a2a\u79fb\u6d6e\u53f0\u4e0e\u53cc\u6ef4\u9178\u5927\u5385\u9700\u4fdd\u6301\u5782\u76f4\u8d77\u843d\u89c6\u91ce"
+         "value":"G02:三段横移浮台与双滴酸大厅需保持垂直起落视野; critical_step[5,14>4,11|7,17>6,14|7,17>8,9|12,10>11,7|14,16>13,10]:越酸走错拍浮台，左上龛要从钥匙台横向反冲，池底和井壁都不是必跳台"
         }, 
         {
          "name":"id",

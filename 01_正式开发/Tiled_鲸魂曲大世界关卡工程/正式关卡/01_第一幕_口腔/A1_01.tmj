@@ -4022,6 +4022,7 @@
  "nextobjectid": 20,
  "orientation": "orthogonal",
  "properties": [
+  {"name": "design_exemptions", "type": "string", "value": "G03:初醒水潭与东岸出口同屏，保留从落水点看向岸边的视线"},
   {
    "name": "act",
    "type": "int",

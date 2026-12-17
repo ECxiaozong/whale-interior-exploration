@@ -1062,8 +1062,8 @@
                  "type":"Crate",
                  "visible":true,
                  "width":16,
-                 "x":399.666666666667,
-                 "y":208.333333333334
+                 "x":400.0,
+                 "y":208.0
                 }, 
                 {
                  "height":238.5,
@@ -1456,7 +1456,7 @@
         {
          "name":"design_exemptions",
          "type":"string",
-         "value":"critical_step:\u88c5\u7bb1\u6cbf\u9ad8\u5ea6\u7531\u8df7\u677f\u8f6c\u89d2\u53ca\u7bb1\u4f53\u843d\u70b9\u51b3\u5b9a;G08:\u8df7\u677f\u4e24\u7aef\u4e0b\u65b9\u4fdd\u7559\u884c\u7a0b\u53ca\u843d\u7bb1\u56de\u6536\u51c0\u7a7a;G01:\u7bb1\u4f53\u5f39\u9053\u548c\u8df7\u677f\u6446\u5e45\u9700\u8981\u8fde\u7eed\u51c0\u7a7a;G03:\u5de6\u53f3\u88c5\u7bb1\u53f0\u4e4b\u95f4\u987b\u4fdd\u7559\u5b8c\u6574\u6a2a\u8de8\u7684\u5e73\u8861\u6728"
+         "value":"critical_step:装箱沿高度由跷板转角及箱体落点决定; G08:跷板两端下方保留行程及落箱回收净空; G03:左右装箱台之间须保留完整横跨的平衡木; open_area:肋骨秤的轻落与高空重砸共用一条抛箱轨迹，井顶至秤臂须连续留空"
         }, 
         {
          "name":"id",

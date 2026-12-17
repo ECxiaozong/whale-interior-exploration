@@ -585,7 +585,7 @@
         {
          "name":"design_exemptions",
          "type":"string",
-         "value":"open_area:\u84dd\u773c\u6cea\u5723\u6bbf\u6c34\u5cb8\u5927\u5385\u4fdd\u7559\u5f00\u9614\u6c34\u57df\u4e0e\u5012\u5f71\u89c6\u91ce;G08:\u4ece\u5357\u4e95\u56de\u671b\u796d\u575b\u7684\u65e7\u5ca9\u9f9b\u4fdd\u7559\u80c3\u888b\u539f\u6709\u5730\u5f62"
+         "value":"open_area:蓝眼泪圣殿水岸大厅保留开阔水域与倒影视野; G08:从南井回望祭坛的旧岩龛保留胃袋原有地形; critical_step[42,11>48,8|47,16>48,8|53,11>52,8]:从水岸登中台再向西取钥匙，东侧高岩檐与水底之间不要求直跳"
         }, 
         {
          "name":"entry_checkpoint",

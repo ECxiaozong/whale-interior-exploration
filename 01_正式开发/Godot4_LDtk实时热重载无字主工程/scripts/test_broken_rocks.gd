@@ -29,6 +29,13 @@ func start() -> void:
 	game.watcher.set_process(false)
 	await ticks(4)
 
+func close_game() -> void:
+	# 三次读档共用全局音频节点。每次销毁场景时释放当次的祭坛音效和背景音乐。
+	await create_timer(0.2, true, false, true).timeout
+	game.free()
+	root.get_node("AudioManager").stop_all()
+	await create_timer(0.3, true, false, true).timeout
+
 func break_rock() -> void:
 	game.player.shrimp_unlocked = true
 	game.player._respawn_at(Vector2(328, 272))
@@ -62,7 +69,7 @@ func run() -> void:
 	check(game.player.try_interact_altar(), "靠近后主动交互祭坛")
 	var saved := Store.read_save(WORLD, slot)
 	check(saved.get("broken_rocks", {}).has("A1_01"), "异房祭坛提交")
-	game.free()
+	await close_game()
 	await start()
 	game.enter("A1_01", "from_east")
 	check_rock(false)
@@ -75,17 +82,14 @@ func run() -> void:
 	check(not game.broken_rocks.A1_01.has(CELL), "换成硬墙应丢弃过期记录")
 	game.reset_save_and_restart()
 	check(game.saved_broken_rocks.is_empty(), "重开清除旧记录")
-	game.free()
+	await close_game()
 	saved.erase("broken_rocks")
 	check(Store.write_save(WORLD, saved, slot) == OK, "兼容没有碎岩字段的旧档")
 	await start()
 	game.enter("A1_01", "from_east")
 	check_rock(true)
-	game.free()
+	await close_game()
 	Store.clear_save(WORLD, slot)
-	await create_timer(0.2, true, false, true).timeout
-	root.get_node("AudioManager").stop_all()
-	await create_timer(0.5, true, false, true).timeout
 	check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphans, "退出无孤儿节点")
 	if failures == 0:
 		print("BROKEN_ROCKS_PASS")

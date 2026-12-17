@@ -2801,6 +2801,7 @@
  "nextobjectid": 60,
  "orientation": "orthogonal",
  "properties": [
+  {"name": "design_exemptions", "type": "string", "value": "G09[23,11>20,11]:东侧解锁杆供回程使用，西面须先切相让封舱内的骨箱落到压板"},
   {
    "name": "act",
    "type": "int",

@@ -54,6 +54,9 @@ func check_lung_lighting() -> void:
 	for rid in ["A3_01", "A3_02", "A3_06", "A3_07", "A3_08", "A3_10", "A3_11", "A3_12"]:
 		game.enter(rid)
 		await ticks(3)
+		# 风口在物理帧更新，反光由 _process 同步。低帧率下多个物理帧会先于一次绘制。
+		await process_frame
+		await process_frame
 		var room = game.room
 		var lights = room.atmosphere
 		check(not room.grid.has_node("LungForest") and room.grid.terrain.visible, rid + " 隐藏肺林后须显示原地形")

@@ -771,6 +771,8 @@
   "nextobjectid": 155,
   "orientation": "orthogonal",
   "properties": [
+    {"name": "design_exemptions", "type": "string", "value": "G03:相位桥横跨刺床，需同时看到两组虚实落点; G09[28,3>30,2]:顶道压板从西侧开启捷径，拼镜侧进门时压板隔在闸后; thin_edge:顶部贴边横廊连接两间镜室，与下层换相区完全分隔"},
+    {"name": "room_type", "type": "string", "value": "hall"},
     {
       "name": "act",
       "type": "int",
@@ -784,7 +786,7 @@
     {
       "name": "camera_mode",
       "type": "string",
-      "value": "follow"
+      "value": "lock"
     },
     {
       "name": "entry_checkpoint",

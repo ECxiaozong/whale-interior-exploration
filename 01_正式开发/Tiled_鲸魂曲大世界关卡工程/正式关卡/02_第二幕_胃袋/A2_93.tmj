@@ -636,6 +636,7 @@
   "nextobjectid": 39,
   "orientation": "orthogonal",
   "properties": [
+    {"name": "design_exemptions", "type": "string", "value": "open_area:南井上方与镜片侧台共用换向跳跃空间; G09[9,16>6,16]:南井板从上方解锁回碎镜井的捷径，井下反走到不了压板; critical_step[18,8>19,5]:刺列分隔上下路径，换向靠虾炮，不从刺侧贴壁起跳"},
     {
       "name": "act",
       "type": "int",

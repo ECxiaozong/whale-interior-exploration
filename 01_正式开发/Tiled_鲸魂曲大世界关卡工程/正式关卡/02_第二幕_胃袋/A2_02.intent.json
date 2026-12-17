@@ -1,22 +1,23 @@
 {
   "room": "A2_02",
   "theme": "胃穹 · 回声大厅",
-  "purpose": "胃穹承担回程和暗龛探索，西行条件在贲门一侧交代。",
+  "purpose": "让胃穹连接口腔、贲门和梯田，上层暗龛另有回程奖励。",
   "required_abilities": [],
   "design_constraints": [
     "保留上龛原路撤回和下井通路。"
   ],
   "expected_route": [
-    "从贲门进东厅，越过肉褶或破岩西行。",
-    "持虾时可从酸筏高台背射进入上方暗龛。"
+    "向西进入滴酸梯田，向东回到贲门。",
+    "从肋梯反冲进上层暗龛，取果后原路退回。",
+    "持虾击破井盖进入盐纹回井。"
   ],
   "forbidden_routes": [
-    "空手由酸筏的钥匙台普通跳直接上暗龛。"
+    "未破井盖落入盐纹回井。"
   ],
   "checks": [],
   "playtests": [
     "test_stomach_return_paths.gd",
     "test_act2_crate_chute.gd"
   ],
-  "revision": "750da36f03309acba4078223b1028d17ab670106670f67cb2f304cc363ab2328"
+  "revision": "a26d141078d0787626861ae576b6ae4d5da56e3d6c0babe1db524fbeb8a1604a"
 }
