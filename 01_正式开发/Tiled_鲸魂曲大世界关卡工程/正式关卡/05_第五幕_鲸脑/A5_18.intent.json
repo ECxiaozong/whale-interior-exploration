@@ -6,8 +6,8 @@
     "octopus"
   ],
   "design_constraints": [
-    "保留一格窥视窗",
-    "未完成双向挤窗实测，待验证"
+    "中墙两侧错开一格，保留两侧凹窗。",
+    "左侧推箱起跳，不能从凹窗进入右舱。"
   ],
   "expected_route": [
     "从 A5_03 进入",
@@ -45,5 +45,8 @@
       "expect": "blocked"
     }
   ],
-  "revision": "9c5bb352b06e115f4491e2ee6e1cc4f2687c177a14f76bce3b0b4790efc1986d"
+  "revision": "d0d829be1c62a8335a481465600896b26ce55c336658d06b90117175deb5665e",
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ]
 }

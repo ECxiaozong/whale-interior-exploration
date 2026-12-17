@@ -6,7 +6,8 @@
     "puffer"
   ],
   "design_constraints": [
-    "保留两条海胆轨道和风井的两格开口"
+    "保留两条海胆轨道和风井的两格开口",
+    "从 A5_16 回落后留出首轮海胆的反应时间。"
   ],
   "expected_route": [
     "从镜井返回落脚处",
@@ -20,5 +21,5 @@
   "playtests": [
     "test_act5_wind_shaft_seam.gd"
   ],
-  "revision": "0a6b1584c125126e0df2c2462c3d8dd3c6d44c7b81b6ec50e0779fd3fa00f7f3"
+  "revision": "fa40d0a0b05283ab9f0da1160b139088cb528d52c456c5fa77c7ee21ace6e351"
 }

@@ -1,0 +1,24 @@
+{
+  "room": "A5_23",
+  "theme": "鲸脑 · 水晶记忆沙漏殿",
+  "purpose": "从倒挂祭坛进入沙漏殿。锁门只守 25 号果，出口始终可用。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留沙漏流动与中央翻面轴，上下东墙各有一处反冲落脚点。"
+  ],
+  "expected_route": [
+    "随流沙翻面，从右侧石阶反冲到下层。",
+    "拨杆到上龛取钥匙，再翻回下层开锁取果。",
+    "从右侧翻面，沿上层东墙返回 A5_06。"
+  ],
+  "forbidden_routes": [
+    "无钥匙直接进入果龛"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ],
+  "revision": "121b17efb516137096b750b1d1c2a80c16e2da5710cbb5e8a1de61364a42b40f"
+}

@@ -14,7 +14,7 @@ from collections import Counter, deque
 from pathlib import Path
 
 from tiled_object_geometry import (body_geometry, hard_wall_style, map_bindings, properties,
-                                  resolve_object, temple_axis_px)
+                                  resolve_object, temple_axis_px, temple_realm)
 
 ALLOWED_EXEMPT_TAGS = {
     "G01", "G02", "G03", "G04", "G05", "G08", "G09", "G10", "G11", "G15", "G16",
@@ -90,6 +90,8 @@ def _obj_cells(geom: dict, ox: int, oy: int, tw: int, th: int, w: int, h: int) -
 
 def mirror_axis(props, entities):
     """返回重力翻面的像素轴。普通镜面水不改变重力。"""
+    if temple_realm(props) == "lower":
+        return 0  # 整间倒挂，所有台阶按向上的重力检查。
     raw = int(props.get("mirror_y", -1))
     if raw < 0 or not (props.get("brain_mirror") or any(_flip_lever(e) for e in entities)):
         return None
@@ -726,7 +728,15 @@ def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False, 
     if enforce and props.get("visual_theme") != "frutiger_aero":
         # ldtk_room.gd / room_grid.gd: 神殿双材质着色，隐藏旧中景和前景修饰。
         axis = temple_axis_px(props, min((y*16 for (_, y), fk in fluids.items() if fk == 6), default=-1))
-        if axis > 0:
+        realm = temple_realm(props)
+        if realm:
+            # 单界房在 Godot 中也会隐藏普通中景，检查该侧专属墙材。
+            side = "表界" if realm == "upper" else "里界"
+            first = next((gid for gid, path in bindings if path.stem == "墙面2x2材质_第五幕" + side), None)
+            walls = layers["地形墙体"]["data"]
+            if first is None or not any(first <= (int(gid) & 0x0FFFFFFF) < first + 200 for gid in walls):
+                warns.append(f"[造景硬指标 G15] 单界神殿缺少{side}专属墙材")
+        elif axis > 0:
             if axis >= h*16 or not any(phys[:w*(axis//16)]) or not any(phys[w*math.ceil(axis/16):]):
                 warns.append("[造景硬指标 G15] 双层神殿须在房间内设置镜轴，且上下两侧均有地形")
         else:

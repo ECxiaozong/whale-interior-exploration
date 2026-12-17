@@ -32,7 +32,8 @@ func run() -> void:
 	if not checkpoint_only:
 		Engine.physics_ticks_per_second = 240
 		Engine.time_scale = 4.0
-		for route in [plate_route, airlock_route, red_line_route, bridge_route, wind_route]:
+		for route in [plate_route, airlock_route, red_line_route, bridge_route, wind_route,
+				ferry_route, key_route, cargo_route, rock_route, hourglass_route, gallery_route, sample_route]:
 			if failures:
 				break
 			await route.call()
@@ -118,23 +119,31 @@ func reload_checkpoint(expected: Vector2, gravity: int, label: String) -> void:
 
 func plate_route() -> void:
 	game.enter("A5_07", "from_A5_18")
-	await ticks(40)
-	await walk(8.75)
-	await walk(13, 1)
-	await walk(21.5)
-	await flip()
-	# ANTI_CHEESE: 只压下层板时闸门仍有碰撞。
+	await ticks(50)
+	await walk(5.55)
+	await grip()
+	await walk(21.65, 0, 48, 340)
+	await interact()
+	release_box()
 	var gate = game.room.entities["7"]
-	check(gate.collision_layer != 0, "单板不可开双板门")
-	await walk(22.7)
-	check(gate.collision_layer == 0, "上舱与下舱双板联动")
-	await walk(14.7)
+	# ANTI_CHEESE: 只把第一箱带到上层压住一块板仍然无法开门。
+	check(hero.gravity_sign > 0 and gate.collision_layer != 0, "单板不可开双板门")
+	await walk(14.55)
 	await walk(12.5, 1)
-	check(hero.nearby_altar() != null and gate.collision_layer != 0, "上舱可进入，松板闸门复位")
-	await walk(6, 1)
+	check(hero.nearby_altar() != null, "上舱可达祭坛")
+	await walk(8.42)
+	await grip()
 	await walk(5.5)
-	await flip()
-	check(hero.gravity_sign < 0 and hero.is_on_floor(), "返回下舱")
+	await interact()
+	await walk(10.61)
+	check(hero.gravity_sign < 0 and gate.collision_layer == 0, "第二箱翻回下舱，双板联动")
+	await walk(13.55)
+	check(gate.collision_layer != 0, "拖离下板后闸门复位")
+	await walk(10.65)
+	release_box()
+	await walk(27.5)
+	await walk(32, 1)
+	check(game.current == "A5_02B" and game.entry == "from_A5_07", "留下两箱压板，实际走过东闸")
 
 func grip() -> void:
 	Input.action_press(&"wr_cling")
@@ -288,6 +297,24 @@ func red_line_route() -> void:
 	check(game.room.entities["32"].get_meta("lit", false) and game.room.entities["33"].get_meta("lit", false)
 		and not game.room.entities["34"].get_meta("lit", false) and game.room.entities["18"].collision_layer != 0,
 		"两盏同步仍不足以开门")
+	# ANTI_CHEESE: 两盏时也要实际撞门，不能从风井的另一侧回穿。
+	await approach_candle_gate()
+	check(game.current == "A5_21" and hero.position.x > 26 * 16 and hero.position.x < 27 * 16, "两盏时在闸门西侧被挡")
+	game.enter("A5_16", "from_A5_21_lower")
+	await ticks(50)
+	await walk(0)
+	await walk(25, 0, 20, 90)
+	check(game.current == "A5_21" and hero.position.x > 28 * 16 and hero.position.x < 29 * 16, "风井侧不能回穿闸门")
+	await walk(32)
+	check(game.current == "A5_16", "未开门也能回到风井")
+
+func approach_candle_gate() -> void:
+	game.enter("A5_21", "from_A5_19")
+	await ticks(50)
+	await walk(8)
+	await walk(10.55, 1)
+	await walk(26.4, 1)
+	await walk(32, 1, 48, 100)
 
 func bridge_route() -> void:
 	game.enter("A5_17", "from_A5_02")
@@ -333,3 +360,181 @@ func wind_route() -> void:
 	for candle in game.room.by_kind.PurpleCandle:
 		check(candle.get_meta("lit", false), "三处来源均已点亮")
 	check(game.room.entities["18"].collision_layer == 0, "三烛齐亮后才开门")
+
+	await approach_candle_gate()
+	check(game.current == "A5_16" and game.entry == "from_A5_21_lower", "三烛点齐后倒挂穿过新通道")
+	await walk(0)
+	await walk(24.5)
+	check(game.current == "A5_21" and game.entry == "from_A5_16_lower" and hero.position.x < 25 * 16,
+		"重进后仍能从风井回穿三烛门")
+
+func ferry_route() -> void:
+	game.enter("A5_02", "from_A5_17")
+	await ticks(50)
+	var hp: int = hero.half_hearts
+	await walk(6.45, 1)
+	for frame in 300:
+		if game.room.entities["19"].position.x < 9.8 * 16:
+			break
+		await ticks(1)
+	await walk(9, 1)
+	for frame in 240:
+		if hero.position.x > 12.2 * 16:
+			break
+		await ticks(1)
+	await walk(15.5, 1)
+	check(hero.is_on_floor() and hero.half_hearts == hp and hero.position.distance_to(Vector2(15.5, 6) * 16) < 3,
+		"乘移动台无伤越过渡廊地刺")
+	game.enter("A5_02B", "from_A5_07")
+	await ticks(50)
+	await walk(5.5)
+	await interact()
+	await walk(12.35)
+	await walk(15.5, 1)
+	await walk(20.5, 1)
+	check(game.current == "A5_02B" and hero.position.distance_to(Vector2(20.5, 7) * 16) < 3 and hero.half_hearts == hp,
+		"隔岸换箱可经升降台抵达东岸翻面杆")
+
+func key_route() -> void:
+	game.enter("A5_03", "from_A5_02_top")
+	await ticks(50)
+	await walk(14.5, 1)
+	await interact()
+	await walk(20.5)
+	if not check(hero.gravity_sign < 0 and game.room.entities["205"].opened, "倒挂进入宝箱范围拿钥匙"):
+		return
+	await walk(22.5, 1)
+	await interact()
+	check(hero.gravity_sign > 0 and hero.is_on_floor(), "东杆在矮坎下可拨动并翻回上舱")
+	await walk(32)
+	check(game.current == "A5_18" and game.entry == "from_A5_03", "钥匙解锁东口")
+
+func cargo_route() -> void:
+	game.enter("A5_18", "from_A5_03")
+	await ticks(50)
+	# ANTI_CHEESE: 推箱到中墙再起跳，角色与箱子都不能挤过窥视窗。
+	await walk(12.4)
+	await walk(18.55, 1, 24, 90)
+	check(hero.position.x < 15 * 16 and game.room.entities["4"].position.x < 14 * 16, "窥视窗不能直接穿过")
+	game.enter("A5_03", "from_A5_18")
+	await ticks(12)
+	game.enter("A5_18", "from_A5_03")
+	await ticks(50)
+	await walk(7.45)
+	await grip()
+	await walk(11.45)
+	await interact()
+	await walk(17.5)
+	await interact()
+	await walk(19.3)
+	release_box()
+	await walk(28.5, 1)
+	check(game.room.entities["9"].collision_layer == 0 and game.room.entities["16"].opened, "隔镜运箱压板后可取钥匙")
+	await walk(21.55)
+	await walk(17.5, 1)
+	await interact()
+	await walk(20.5)
+	await walk(27, 1)
+	await walk(32, 1)
+	check(game.current == "A5_07" and hero.gravity_sign < 0, "从倒挂东口前往双板房")
+
+func rock_route() -> void:
+	game.enter("A5_20", "from_A5_06")
+	await ticks(50)
+	var hp: int = hero.half_hearts
+	await walk(5.5)
+	await interact()
+	await walk(6.55)
+	await walk(10.5, 1)
+	await shoot(Vector2.RIGHT)
+	await walk(15.5)
+	await interact()
+	await walk(18.45, 1)
+	await shoot(Vector2.RIGHT)
+	await walk(18.5)
+	jump_input()
+	await ticks(5)
+	fire_input(Vector2.RIGHT)
+	await ticks(22)
+	await walk(18.5)
+	await walk(21.6, 1)
+	await walk(25.45, 1)
+	await shoot(Vector2.RIGHT)
+	await walk(29.45)
+	if not check(game.current == "A5_20" and game.room.entities["35"].opened, "击碎上下两格脆岩，借落脚台抵达钥匙宝箱"):
+		return
+	await walk(28.55)
+	await interact()
+	await walk(30, 1)
+	await walk(32, 1)
+	check(game.current == "A5_19" and hero.half_hearts == hp, "隔镜破岩无伤开锁进入红线跳板")
+
+func recoil_to(x: float, aim: Vector2, delay: int) -> void:
+	jump_input()
+	await ticks(13)
+	fire_input(aim)
+	await ticks(delay)
+	await walk(x)
+
+func hourglass_route() -> void:
+	game.enter("A5_06", "from_A5_23")
+	await ticks(50)
+	var before := deaths
+	await walk(0)
+	await walk(20.5)
+	await walk(22.5)
+	if not check(game.current == "A5_23" and hero.gravity_sign < 0 and hero.is_on_floor(), "从真实西门进入沙漏并随沙翻面"):
+		return
+	await recoil_to(24.5, Vector2.UP, 12)
+	await walk(23.5)
+	await recoil_to(18.5, Vector2.UP, 1)
+	# ANTI_CHEESE: 下层先到达锁门，没有钥匙不能取果。
+	await walk(14.5, 0, 24, 60)
+	check(hero.position.x > 17 * 16 and not game.saved_special_oranges.has("25"), "秘果位于锁门内")
+	await walk(17.5)
+	await interact()
+	await walk(14.5)
+	check(game.room.entities["21"].opened, "从倒挂杆翻进上层宝箱龛")
+	await walk(17.5)
+	await interact()
+	await walk(14.5)
+	check(game.saved_special_oranges.has("25"), "带钥匙翻回下层取 25 号果")
+	await walk(22.5)
+	await walk(20.5)
+	await interact()
+	await walk(22.5)
+	await recoil_to(23.5, Vector2.DOWN, 12)
+	await recoil_to(27.5, Vector2.DOWN, 9)
+	await walk(32)
+	check(game.current == "A5_06" and deaths == before, "取果后经右侧石阶回到倒挂祭坛房")
+
+func gallery_route() -> void:
+	game.enter("A5_17", "from_A5_24")
+	await ticks(50)
+	fire_input(Vector2.DOWN)
+	await ticks(16)
+	fire_input(Vector2.DOWN)
+	await ticks(65)
+	check(game.current == "A5_24" and hero.is_on_floor(), "镜厅反冲进入上画廊")
+	await walk(17.5)
+	await ticks(40)
+	check(game.current == "A5_17" and hero.gravity_sign > 0, "上画廊从台沿落回镜厅")
+	await walk(16.5)
+	await interact()
+	await walk(15.5)
+	jump_input()
+	await ticks(102)
+	# ANTI_CHEESE: 从镜厅实际穿门后松手，倒挂重力不应把人吸回镜厅。
+	check(game.current == "A5_25" and hero.gravity_sign < 0 and hero.is_on_floor(), "下画廊停在出口西侧")
+	await walk(16)
+	check(game.current == "A5_17" and hero.gravity_sign < 0, "下画廊能倒挂返回镜厅")
+
+func sample_route() -> void:
+	game.enter("A5_01", "start")
+	await ticks(50)
+	await walk(11)
+	check(hero.nearby_altar() != null, "独立样板房保留原祭坛")
+	await walk(21)
+	await walk(21.3, 2)
+	await walk(25.5, 1)
+	check(game.current == "A5_01" and hero.nearby_orange() != null, "经单向台到达东侧补给台")

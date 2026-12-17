@@ -236,6 +236,20 @@ class HardRoomMetricsTests(unittest.TestCase):
         for tag in ("G06", "G09", "G10", "G12"):
             self.assertIn(tag, joined)
 
+    def test_single_realm_temple_material_and_gravity(self):
+        for rid, axis in (("A5_24", None), ("A5_25", 0)):
+            path = ROOT / "正式关卡/05_第五幕_鲸脑" / (rid + ".tmj")
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            original = copy.deepcopy(doc)
+            self.assertEqual(dress_room.dress_document(doc, path)["status"], "temple")
+            self.assertEqual(doc, original)
+            result = hard.evaluate_hard_metrics(path, doc, force_hard=True)
+            self.assertEqual(result["axis"], axis)
+            self.assertFalse(any("G15" in w or "G16" in w for w in result["warnings"]))
+            realm = next(p for p in doc["properties"] if p["name"] == "act5_realm")
+            realm["value"] = "upper" if axis == 0 else "lower"
+            self.assertTrue(any("G15" in w for w in hard.evaluate_hard_metrics(path, doc, True)["warnings"]))
+
     def test_dress_room_preserves_physics_and_eliminates_glitches(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "正式关卡/03_第三幕_肺腔") as tmp:
             p = Path(tmp) / "tmp_room.tmj"

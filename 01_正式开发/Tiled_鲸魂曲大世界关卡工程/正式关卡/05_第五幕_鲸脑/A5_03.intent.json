@@ -1,0 +1,22 @@
+{
+  "room": "A5_03",
+  "theme": "鲸脑 · 倒悬弹道",
+  "purpose": "西侧双路接 A5_02。上舱翻入倒挂面取钥匙，越过矮坎拨杆回上舱，向东开锁进入 A5_18。",
+  "required_abilities": [],
+  "design_constraints": [
+    "倒挂回程杆的脚点及其正上方落脚面必须对齐。"
+  ],
+  "expected_route": [
+    "从西侧跳上翻面台",
+    "倒挂触碰宝箱，跳过矮坎，翻回上层。",
+    "带钥匙走进 A5_18。"
+  ],
+  "forbidden_routes": [
+    "空手穿过东侧钥匙门"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ],
+  "revision": "fea1f4236167ea283de919cac96fc7a383abc6c747d221f45b61f276137f2a9f"
+}

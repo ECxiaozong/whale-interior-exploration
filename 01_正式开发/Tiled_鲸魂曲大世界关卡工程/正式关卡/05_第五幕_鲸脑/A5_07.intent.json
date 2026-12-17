@@ -2,16 +2,17 @@
   "room": "A5_07",
   "theme": "一根拉杆，两个结果",
   "purpose": "从 A5_18 一侧进入下舱。上下舱各有一只骨箱和一块压板，两板同时受压才开启通往 A5_02B 的临时闸门。",
-  "required_abilities": [],
+  "required_abilities": [
+    "octopus"
+  ],
   "design_constraints": [
     "松开压板后恢复门的碰撞"
   ],
   "expected_route": [
-    "从 A5_18 一侧进入下舱",
-    "压住下板",
-    "翻面压上板",
-    "进入上侧祭坛区",
-    "松板后返回下舱"
+    "从 A5_18 进入下舱",
+    "粘住下箱到东杆，翻面压上板。",
+    "越过祭坛，带另一箱到西杆，翻回下舱压下板。",
+    "留下两箱压板，向东抵达 A5_02B。"
   ],
   "forbidden_routes": [
     "仅压一块板就打开双板门"
@@ -20,5 +21,5 @@
   "playtests": [
     "test_act5_mirror_routes.gd"
   ],
-  "revision": "bd2ae0781dc2d83dfe35f91cad8274b14034b33f5966145931c1ea9da50ea2e8"
+  "revision": "92a39f53818c3639e2c20e0f5dcaacf2ad3f2fab0fa8feec6a9b4fea68920fea"
 }

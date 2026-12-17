@@ -24,7 +24,7 @@ from inspect_rooms import find_repo_root, props_dict, resolve_targets
 TILED_ROOT = str(find_repo_root() / "01_正式开发/Tiled_鲸魂曲大世界关卡工程")
 if TILED_ROOT not in sys.path:
     sys.path.append(TILED_ROOT)
-from tiled_object_geometry import map_bindings, temple_axis_px, terrain_tint
+from tiled_object_geometry import map_bindings, temple_axis_px, temple_realm, terrain_tint
 
 OFFSETS = ((0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1))
 ORG_INNER = ((1, 1), (7, 4), (8, 4), (9, 4))
@@ -286,7 +286,7 @@ def scene_mode(doc, path):
         flow = next((l["data"] for l in doc["layers"] if l["name"] == "流体与风道"), [])
         water_y = next((i // doc["width"] * 16 for i, gid in enumerate(flow)
                         if int(gid) & 0x0FFFFFFF in mirror_gids), -1)
-    return "temple" if temple_axis_px(meta, water_y) > 0 else "cavern"
+    return "temple" if temple_realm(meta) or temple_axis_px(meta, water_y) > 0 else "cavern"
 
 
 def dress_document(doc: dict, tmj_path: Path, recipe: dict | None = None, *, rebuild=False) -> dict:

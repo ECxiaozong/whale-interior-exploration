@@ -1,0 +1,21 @@
+{
+  "room": "A5_02",
+  "theme": "鲸脑 · 倒影渡廊",
+  "purpose": "在倒影渡廊乘移动台越过地刺，到中央翻面台选择上下两路。",
+  "required_abilities": [],
+  "design_constraints": [
+    "保持升降空间与上下两条移动轨迹。"
+  ],
+  "expected_route": [
+    "从 A5_17 登西台",
+    "等待平台回程，登台随行，到东端跳向翻面杆。"
+  ],
+  "forbidden_routes": [
+    "直接走过地刺而不受伤"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ],
+  "revision": "fb3806130bcdb5d7fa9414e1b98adf3154d15e3d697b246f73c59fa62fa7baee"
+}

@@ -62,7 +62,7 @@ func verify_interaction(id: String, entry: String, first: String, last: String) 
 	var previous: float = hero.gravity_sign
 	var before: String = game.checkpoint_room
 	Input.action_press(direction)
-	for i in 30:
+	for i in 50:
 		await ticks(1)
 		if lever.can_interact(hero) and (hero.nearby_altar() != null or hero.nearby_orange() != null):
 			break
@@ -107,7 +107,7 @@ func run() -> void:
 	start()
 	check(game.current == "A1_01" and game.room.entities["16"].collision_layer == 0,
 		"首次存档前的收藏重启仍在，未跳到假祭坛")
-	await verify_interaction("A5_03", "from_A5_18", "105", "106")
+	await verify_interaction("A5_19", "from_A5_04", "", "39")
 	await verify_interaction("A5_16", "from_A5_04", "8", "7")
 	await verify_interaction("A5_02B", "from_A5_07", "37", "27")
 	await verify_interaction("A5_20", "from_A5_19", "", "11")

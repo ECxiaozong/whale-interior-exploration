@@ -5,6 +5,14 @@ MECHANISM_TILESET = "常用机关.tsj"
 ACT_TINTS = dict(zip(range(2, 7), ("#4dff52", "#a8f0ff", "#ff5e7a", "#c48aff", "#ffd26a")))
 
 
+def temple_realm(settings):
+    """单界神殿不画镜轴，但和双界共用神殿材质与背景。"""
+    realm = settings.get("act5_realm")
+    if settings.get("act") == 5 and settings.get("visual_theme") != "frutiger_aero" and realm in ("upper", "lower"):
+        return realm
+    return None
+
+
 def temple_axis_px(settings, water_y=-1):
     """与 Godot 的 mirror_y_px 一致。双界场景与翻面机关可独立启用。"""
     if settings.get("act") != 5 or settings.get("visual_theme") == "frutiger_aero":

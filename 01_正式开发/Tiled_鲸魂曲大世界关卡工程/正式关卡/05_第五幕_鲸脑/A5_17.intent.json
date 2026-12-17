@@ -5,7 +5,8 @@
   "required_abilities": [],
   "design_constraints": [
     "镜面上下视野保持贯通。西台与余音井下层共用地坪，东侧保留隐形桥。",
-    "21 号果悬在东侧隐形桥上方，可从桥上反冲跳取，普通过桥无需收果。"
+    "21 号果悬在东侧隐形桥上方，可从桥上反冲跳取，普通过桥无需收果。",
+    "上下画廊使用各自的指定落点，避免倒挂入场后自动返回。"
   ],
   "expected_route": [
     "left → A4_21 (from_A5_17)",
@@ -35,5 +36,5 @@
       "orders": []
     }
   ],
-  "revision": "68c1b9a2d0b89e2ecab51cb89468dfd8fa23dab2c3a57b4829a84c7cefe44bf0"
+  "revision": "8b6d4919f0b68ba381917cd2e04c877063bc66850bb276da3fd2c949779858bc"
 }

@@ -2588,6 +2588,11 @@
        "name": "target_spawn",
        "type": "string",
        "value": "from_A5_17"
+      },
+      {
+       "name": "use_authored_spawn",
+       "type": "bool",
+       "value": true
       }
      ],
      "rotation": 0,

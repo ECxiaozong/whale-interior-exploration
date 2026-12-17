@@ -1,0 +1,21 @@
+{
+  "room": "A5_02B",
+  "theme": "鲸脑 · 隔岸换箱",
+  "purpose": "西侧翻面，可搭升降台到东侧换箱。",
+  "required_abilities": [],
+  "design_constraints": [
+    "保留隔岸通道、两块压板、两条出口闸的联动。"
+  ],
+  "expected_route": [
+    "从 A5_07 倒挂入场",
+    "拨杆回上层，乘移动台到东岸。"
+  ],
+  "forbidden_routes": [
+    "仅靠走路穿过未开启的东闸"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ],
+  "revision": "fd96b791875ceb1a9fd3ad7664c887f736a7548cd8564c7eff3b107a993739aa"
+}
