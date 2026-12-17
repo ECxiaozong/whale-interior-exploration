@@ -1,13 +1,13 @@
-extends "res://scripts/test_act2_shrimp_quest.gd"
+extends "res://scripts/test_a2_13a_east_shortcut.gd"
 ## @playthrough_test
-## 从虾灵圣堂东口攀上西塔，实走塔冠，再经东井开回程闸并抵达鹈鹕房。
+## 从虾灵圣堂东口攀上西塔，实走塔冠，再经东井取钥匙打开果龛并抵达鹈鹕房。
 
 func result_name() -> String:
 	return "STOMACH_OUTER"
 
 func route_sections() -> Array[Callable]:
 	var sections := quest_sections()
-	sections.append_array([open_east_door, west_shaft, blind_sac, return_east])
+	sections.append_array([open_east_door, west_shaft, blind_sac, take_east_key, revisit_shortcut, return_east])
 	return sections
 
 func west_shaft() -> void:
@@ -16,22 +16,20 @@ func west_shaft() -> void:
 	await walk(10.5)
 	await walk(10.5, 2)
 	await walk(12.5, 2)
-	await walk(14.12)
-	jump_input()
-	await ticks(3)
-	fire_input(Vector2.DOWN)
-	await walk(12.5, 0, 0)
-	await ticks(1)
-	if not check(game.current == "A2_13A", "从骨台攀入东廊"):
+	await walk(12.5, 2)
+	if not check(game.current == "A2_13A" and game.entry == "from_A2_13", "从骨台攀入东廊"):
 		return
+	if not await raise_tray(18.3, 1):
+		return
+	await walk(15.85, 2)
+	# 在升起的托盘上先打硬面，近顶点再打空气，向右落在井壁凸台。
 	fire_input(Vector2.DOWN)
+	await ticks(21)
+	fire_input(Vector2.DOWN)
+	await ticks(9)
 	await walk(17.55)
-	await walk(17.55, 2)
-	await walk(16.5)
-	fire_input(Vector2.DOWN)
-	await ticks(16)
-	fire_input(Vector2.DOWN)
-	await ticks(52)
+	if not check(hero.is_on_floor() and absf(hero.position.y / 16 - 5) < 0.1, "反冲登上北井右侧凸台"):
+		return
 	await walk(16.5, 2)
 	if not check(game.current == "A2_14", "借虾炮穿过北井进入西塔"):
 		return
@@ -39,13 +37,19 @@ func west_shaft() -> void:
 	await walk(20.55, 2)
 	await walk(21, 2)
 	await walk(13.5, 1)
-	# ANTI_CHEESE: 未点烛时向西走，脆岩和烛门应阻挡通行。
+	# ANTI_CHEESE: 直接向西走时，三层脆岩封住通往北井的洞口。
 	await walk(9.5, 0, 12, 36)
-	check(hero.position.x > 13 * 16 and game.room.by_kind.Gate[0].visible, "西塔封口不能直接通过")
-	await shoot(Vector2.LEFT)
-	if not check(game.room.channels.has("a2_14_exit") and not game.room.by_kind.Gate[0].visible, "破岩时点亮首烛，开启北闸"):
+	var candle: Area2D = game.room.by_kind.PurpleCandle[0]
+	if not check(hero.position.x > 13 * 16 and not candle.get_meta("lit", false), "西塔封口不能直接通过"):
 		return
-	await walk(9.5)
+	await shoot(Vector2.LEFT)
+	if not check(candle.get_meta("lit", false) and game.broken_rocks.A2_14.has(Vector2i(12, 4)), "破岩时点亮首烛"):
+		return
+	for delay in [6, 14]:
+		jump_input()
+		await ticks(delay)
+		await shoot(Vector2.LEFT)
+	await walk(9.5, 1)
 	await walk(9.5, 2)
 	if not check(game.current == "A2_17", "击碎脆岩并点烛后进入悬阁"):
 		return
@@ -141,51 +145,18 @@ func blind_sac() -> void:
 	check(game.current == "A2_15", "从盲囊东井下行")
 
 func return_east() -> void:
-	await walk(20.5)
-	await walk(21.5)
-	Input.action_press(&"wr_down")
-	jump_input()
-	await ticks(32)
-	Input.action_release(&"wr_down")
-	await shoot(Vector2.LEFT)
-	await walk(15.5)
-	for i in 3:
-		if game.current != "A2_15":
-			break
-		Input.action_press(&"wr_down")
-		jump_input()
-		await ticks(35)
-		Input.action_release(&"wr_down")
-	if not check(game.current == "A2_13B", "点亮东塔烛芯后沿落井进入鹈鹕前厅"):
-		return
-	await walk(12.5)
 	await walk(17.5, 1)
 	await walk(23)
-	check(hero.try_interact_altar(), "交互祭坛")
-	await walk(15.55, 1)
-	fire_input(Vector2.RIGHT)
-	await walk(11.5)
-	await walk(0)
-	if not check(game.current == "A2_13A" and game.entry == "from_A2_13B", "前厅西门回到东廊"):
+	if not check(hero.try_interact_altar() and game.checkpoint_room == "A2_13B", "在前厅祭坛存档"):
 		return
-	await walk(28.5)
-	check(pull_lever("a2_13a_east_shortcut"), "回程杆")
-	await walk(23.5)
-	check(hero.position.x < 384, "拉杆打开东廊后能穿过闸门")
-	await walk(32)
-	if not check(game.current == "A2_13B", "从捷径再次进入前厅"):
-		return
-	await walk(0)
-	if not check(game.current == "A2_13A" and game.room.channels.has("a2_13a_east_shortcut"), "回程闸持久开启"):
-		return
-	await walk(32)
-	await walk(14.5, 0, 90)
-	# ANTI_CHEESE: 从西廊折返时停在井口，未主动下穿不能进入首领房。
-	if not check(game.current == "A2_13B" and not hero.drop_supports().is_empty(), "前厅井口应能站稳"):
+	await walk(19.6)
+	await walk(14.5, 1, 90)
+	# ANTI_CHEESE: 从祭坛返回井口也不能自动跌入首领房。
+	if not check(game.current == "A2_13B" and not hero.drop_supports().is_empty(), "从祭坛折返应能在井口站稳"):
 		return
 	await drop_through_membrane()
 	await ticks(60)
-	check(game.current == "A2_13C" and game.entry == "from_A2_13B", "从前厅经落井到达白鹈鹕圣殿")
+	check(game.current == "A2_13C" and game.entry == "from_A2_13B", "主动下穿到达白鹈鹕圣殿")
 
 
 func wait_for_east_gap(jelly: Area2D) -> void:

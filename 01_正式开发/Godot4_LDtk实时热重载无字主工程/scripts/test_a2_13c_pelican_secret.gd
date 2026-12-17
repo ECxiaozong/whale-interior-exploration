@@ -7,7 +7,7 @@ func result_name() -> String:
 	return "A2_13C_PELICAN_SECRET"
 
 func route_sections() -> Array[Callable]:
-	return [check_authored_spawns, cross_upper_door, cross_left_door, collect_behind_pelican]
+	return [cross_east_well, cross_upper_door, collect_behind_pelican]
 
 func idle_at_entry(spawn_id: String) -> void:
 	await ticks(18)
@@ -15,10 +15,20 @@ func idle_at_entry(spawn_id: String) -> void:
 	# ANTI_CHEESE: standing still after either arrival must leave the secret available.
 	check(not game.saved_special_oranges.has("16"), "automatic pickup at " + spawn_id)
 
-func check_authored_spawns() -> void:
-	for spawn_id in ["from_A2_13B", "from_A2_13"]:
-		game.enter(ROOM, spawn_id)
-		await idle_at_entry(spawn_id)
+func cross_east_well() -> void:
+	game.enter("A2_21", "from_A2_13")
+	hero.shrimp_unlocked = true
+	await walk(10.0, 0, 12)
+	jump_input()
+	await ticks(16)
+	fire_input(Vector2.DOWN)
+	for frame in 40:
+		if game.current != "A2_21":
+			break
+		await physics_frame
+	await idle_at_entry("from_A2_21")
+	await ticks(70)
+	check(game.current == ROOM and not hero.drop_supports().is_empty(), "从东井回升后落稳在瓣膜上")
 
 func cross_upper_door() -> void:
 	game.enter("A2_13B", "from_A2_15")
@@ -32,12 +42,7 @@ func cross_upper_door() -> void:
 			break
 		await physics_frame
 	await idle_at_entry("from_A2_13B")
-
-func cross_left_door() -> void:
-	# 未点烛时，西返门外仍有退回池岸的空间。
-	game.enter("A2_13", "from_A2_13C")
-	await walk(32, 0, 0)
-	await idle_at_entry("from_A2_13")
+	await ticks(55)
 
 func collect_behind_pelican() -> void:
 	var fruits: Array = game.room.by_kind.get("SpecialOrange", [])
@@ -58,6 +63,8 @@ func collect_behind_pelican() -> void:
 
 	hero._set_health(1)
 	check(hero.half_hearts == 1 and hero.health_limit > 1, "pickup requires an injured player")
+	await walk(8.5)
+	await walk(7.1, 2)
 	await walk(fruit.position.x / 16.0, 0, 2)
 	check(game.current == ROOM and game.saved_special_oranges.has("16"), "walking behind the Pelican must collect #16")
 	check(hero.half_hearts == hero.health_limit, "secret orange must heal to full")
