@@ -21,6 +21,8 @@ func setup(room_size: Vector2, mirror_y: float, room_id: String = "", realm: Str
 	var unlit := CanvasItemMaterial.new()
 	unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = unlit
+	# 远景退到冷色暗部，镜面与机关的自发光不受影响。
+	self_modulate = Color(0.78, 0.79, 0.86)
 	_size = Vector2i(room_size)
 	_realm = realm
 	if _realm == "upper":
@@ -94,8 +96,8 @@ func _draw() -> void:
 			draw_rect(Rect2(0, _axis + TEX_H, _size.x, _size.y - (_axis + TEX_H)), Color("#090306"))
 
 	# 上界适度压暗分离前景大理石与背景；克制微呼吸氛围叠加
-	draw_rect(Rect2(0, 0, _size.x, _axis), Color(0.12, 0.09, 0.14, 0.28))
-	var gold_pulse := 0.012 + 0.008 * sin(_time * 1.1)
+	draw_rect(Rect2(0, 0, _size.x, _axis), Color(0.045, 0.052, 0.125, 0.69))
+	var gold_pulse := 0.007 + 0.004 * sin(_time * 1.1)
 	draw_rect(Rect2(0, 0, _size.x, _axis), Color(0.86, 0.88, 1.0, gold_pulse))
 	var crimson_pulse := 0.045 + 0.03 * sin(_time * 1.7 + 1.2)
 	draw_rect(Rect2(0, _axis, _size.x, lower_avail), Color(0.28, 0.04, 0.12, crimson_pulse))

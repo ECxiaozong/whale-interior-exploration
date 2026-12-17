@@ -5,10 +5,10 @@ extends Node2D
 ## 3) 自由陷沙跨镜互动：触沙缓慢随流越过 mirror_y 自动翻面，任意时刻可按跳跃脱出或在沙池内左右游出，绝不卡死。
 
 const UPPER_SAND: Array[Color] = [
-	Color("#fff6d6"),
-	Color("#f0d48c"),
-	Color("#d4a454"),
-	Color("#9b6d32"),
+	Color("#ffecb7"),
+	Color("#cf9851"),
+	Color("#965433"),
+	Color("#542e30"),
 ]
 const LOWER_SAND: Array[Color] = [
 	Color("#ffd8ca"),
@@ -274,8 +274,8 @@ func _draw_curved_sand_pool(y_min: int, y_max: int, pal: Array[Color], is_upper:
 					continue
 			var depth := (float(py - (y_min + funnel_dip)) / span) if is_upper else (float((y_max - 2 - funnel_dip) - py) / span)
 			depth = clampf(depth, 0.0, 1.0)
-			var edge_dist := minf(float(px - x0), float(x1 - 2 - px))
-			var shade := depth * 2.1 + (0.65 if edge_dist < 4.0 else 0.0)
+			# 玻璃两侧收暗，亮沙集中在流动的中轴与沙脊。
+			var shade := 0.58 + depth * 1.65 + 0.92 * smoothstep(0.42, 1.0, dx / inner_hw)
 			var bayer: float = float(BAYER2[(py >> 1) & 1][(px >> 1) & 1]) * 0.25
 			var idx := clampi(int(floorf(shade + bayer)), 1, 3)
 			var is_crest := (is_upper and py <= y_min + funnel_dip + 2) or (not is_upper and py >= y_max - 4 - funnel_dip)
@@ -285,7 +285,7 @@ func _draw_curved_sand_pool(y_min: int, y_max: int, pal: Array[Color], is_upper:
 				var inward := int(floorf(dx * 0.5)) + flow_step
 				var drift_y := (py >> 1) - flow_step if is_upper else (py >> 1) + flow_step
 				var h := _hash2(px >> 1, drift_y)
-				if (h & 15) == 0 or ((inward + (py >> 1)) % 7 == 0 and (h & 3) == 0):
+				if (h & 63) == 0 or ((inward + (py >> 1)) % 9 == 0 and (h & 15) == 0):
 					idx = 0
 				elif (h & 7) == 1:
 					idx = maxi(1, idx - 1)

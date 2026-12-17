@@ -225,6 +225,19 @@ void fragment() {
 				else if (wrow == 3.0) { rgb = walk_line; }
 			}
 		}
+		// 白石只在受光面露出原色。按相邻空气格塑造明暗，走面留一线高光。
+		if (upper) {
+			float top = walk_open ? 1.0 - smoothstep(1.0, 16.0, wrow) : 0.0;
+			float side = max(air_lt ? 1.0 - smoothstep(0.0, 13.0, p.x) : 0.0,
+				air_rt ? 0.65 * smoothstep(2.0, 15.0, p.x) : 0.0);
+			float bounce = back_open ? 0.38 * smoothstep(5.0, 15.0, wrow) : 0.0;
+			float exposure = max(top, max(side * 0.58, bounce));
+			vec3 shade = mix(vec3(0.30, 0.34, 0.49), vec3(0.88, 0.93, 1.0), exposure);
+			rgb *= shade;
+		} else if (is_deep_brick) {
+			// 里界深层血肉退入暗红，保留倒挂踏面和危险边缘的亮度。
+			rgb *= vec3(0.32, 0.42, 0.58);
+		}
 		COLOR = vec4(clamp(rgb, 0.0, 1.0), 1.0);
 	}
 }

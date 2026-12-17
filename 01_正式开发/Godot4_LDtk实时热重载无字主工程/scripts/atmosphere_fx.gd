@@ -5,6 +5,8 @@ const MIST_SHADER := preload("res://scripts/atmos_mist.gdshader")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const NeonRim := preload("res://scripts/cavern_neon_rim.gd")
 const MAX_LIGHTS := 16
+const HERO_ENERGY := 0.48
+const HERO_RADIUS_SCALE := 0.94
 const DARK_BACKDROP := Color(0.28, 0.34, 0.40, 1.0)
 const TWILIGHT_BACKDROP := Color(0.56, 0.62, 0.68, 1.0)
 const POCKET_AMBIENT_TINT := Color(0.035, 0.075, 0.14)
@@ -199,11 +201,14 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 		mat.set_shader_parameter("fog_color", ACT_FOG[_act] if _temple else preset.fog)
 		mat.set_shader_parameter("strength", 0.10 if _act in [1, 2, 3] else 0.08)
 		mat.set_shader_parameter("speed", 0.85)
+		if _temple:
+			var axis: float = bounds.y if realm == "upper" else (0.0 if realm == "lower" else room.mirror_y_px())
+			mat.set_shader_parameter("sanctuary_height", axis)
 		mist.material = mat
 		add_child(mist)
 
 		# 4. 主角随身柔光灯 + 瞬态开火枪口补光（把周围精雕骨砖与后景石柱染出柔和青蓝光晕）
-		_hero_light = _spawn_light(Vector2.ZERO, hero_color, 0.22 if _temple else 0.38, 1.05)
+		_hero_light = _spawn_light(Vector2.ZERO, hero_color, 0.22 if _temple else HERO_ENERGY, HERO_RADIUS_SCALE)
 		_muzzle_light = _spawn_light(Vector2.ZERO, Color("#c8fbff"), 0.0, 2.2)
 		_muzzle_light.enabled = false
 
@@ -229,7 +234,7 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 			var v := int(special.get_meta("variant", 1))
 			var col := SpecialArt.glow_color(v)
 			col.a = 1.0
-			var lt := _spawn_light(special.position, col, 0.58, 1.75)
+			var lt := _spawn_light(special.position, col, 0.58, 1.75 if dark_room else 1.44)
 			if lt != null:
 				_prop_lights.append({"node": special, "light": lt, "base": 0.58, "phase": float(v) * 0.9, "special": true})
 	for candle in by_kind.get("PurpleCandle", []):
@@ -277,13 +282,13 @@ func setup(room: Node2D, hero: Node2D, act: int, dark_room: bool, bounds: Vector
 		if is_instance_valid(lure):
 			var tip: Vector2 = lure.bulb_world_pos() if lure.has_method("bulb_world_pos") else lure.position
 			var lure_color := STOMACH_LURE_LIGHT if _act == 2 else Color("#68ffe8")
-			var lt := _spawn_light(tip, lure_color, 0.68, 2.35)
+			var lt := _spawn_light(tip, lure_color, 0.68, 2.35 if dark_room else 1.82)
 			if lt != null:
 				_prop_lights.append({"node": lure, "light": lt, "base": 0.68, "phase": lure.position.x * 0.05, "lure": true})
 	for jelly in by_kind.get("ElectricJelly", []):
 		if is_instance_valid(jelly):
 			var j_base := 1.32 if dark_room else 0.68
-			var lt := _spawn_light(jelly.position, Color("#76b8ff"), j_base, 2.95 if dark_room else 2.20)
+			var lt := _spawn_light(jelly.position, Color("#76b8ff"), j_base, 2.95 if dark_room else 1.86)
 			if lt != null:
 				_prop_lights.append({"node": jelly, "light": lt, "base": j_base, "phase": jelly.position.x * 0.05, "jelly": true})
 	for orange in by_kind.get("Orange", []):
@@ -353,12 +358,18 @@ func _bake_cavity_light(grid, mat: ShaderMaterial, sun: Color) -> void:
 			var aperture := smoothstep(1.0, 8.0, y - top)
 			for row in range(top, y):
 				var depth := float(row - top)
-				var sky := aperture * exp(-depth * 0.125)
+				# 斜光从右上方落入。沿光束反查上方的岩檐，在背阴处只保留散射光。
+				var sky := aperture * exp(-depth * 0.15)
+				for rise in range(2, row - top + 1):
+					var sx := x + roundi(rise * 0.27)
+					if sx >= w or grid._terrain_raw[(row - rise) * w + sx] not in [0, 5, 8]:
+						sky *= 0.18
+						break
 				var rim := exp(-float(y - row - 1) * 0.64)
-				var focus := pow(0.5 + 0.5 * cos((x + row * 0.27 - 9.0) * TAU / 17.0), 3.0)
+				var focus := pow(0.5 + 0.5 * cos((x + row * 0.27 - 9.0) * TAU / 17.0), 5.0)
 				field.set_pixel(x, row, Color(sky, rim, aperture))
-				var light := sun * (sky * (0.13 + 0.52 * focus))
-				light += BOUNCE[_act] * (rim * (0.10 + 0.26 * focus))
+				var light := sun * (sky * (0.055 + 0.46 * focus))
+				light += BOUNCE[_act] * (rim * (0.075 + 0.24 * focus * aperture))
 				bounce.set_pixel(x, row, light)
 			top = y + 1
 	var size := Vector2(w, h) * 16.0
@@ -553,8 +564,8 @@ func _process(dt: float) -> void:
 			_hero_light.texture_scale = lerpf(0.68, 0.92, candle_glow)
 			_hero_light.energy = lerpf(0.34, 0.44, candle_glow) + 0.03 * sin(t * 2.1)
 		else:
-			_hero_light.texture_scale = lerpf(1.05, 1.32, hero_focus)
-			_hero_light.energy = lerpf(0.38, 0.56, hero_focus) + 0.03 * sin(t * 2.1)
+			_hero_light.texture_scale = lerpf(HERO_RADIUS_SCALE, 1.32, hero_focus)
+			_hero_light.energy = lerpf(HERO_ENERGY, 0.56, hero_focus) + 0.03 * sin(t * 2.1)
 	if _muzzle_left > 0.0 and _muzzle_light != null:
 		_muzzle_left = maxf(0.0, _muzzle_left - dt)
 		_muzzle_light.energy = 1.35 * (_muzzle_left / 0.15)

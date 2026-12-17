@@ -6,48 +6,48 @@ extends Node2D
 const PRESETS := {
 	"mouth_sunlit": {
 		"flora": Color("#38e4d8"),
-		"ambient": Color(0.42, 0.50, 0.64, 1.0), "fog": Color("#061326"),
+		"ambient": Color(0.33, 0.41, 0.56, 1.0), "fog": Color("#061326"),
 		"backdrop": Color(0.54, 0.62, 0.78, 1.0)
 	},
 	"baleen_violet": {
 		"flora": Color("#32d8d0"),
-		"ambient": Color(0.42, 0.38, 0.60, 1.0), "fog": Color("#0a061c"),
+		"ambient": Color(0.35, 0.31, 0.53, 1.0), "fog": Color("#0a061c"),
 		"backdrop": Color(0.50, 0.44, 0.74, 1.0)
 	},
 	"coral_echo": {
 		"flora": Color("#36dec8"),
-		"ambient": Color(0.46, 0.37, 0.56, 1.0), "fog": Color("#0f0618"),
+		"ambient": Color(0.39, 0.31, 0.50, 1.0), "fog": Color("#0f0618"),
 		"backdrop": Color(0.54, 0.42, 0.68, 1.0)
 	},
 	"throat_abyss": {
 		"flora": Color("#36e6b4"),
-		"ambient": Color(0.36, 0.48, 0.54, 1.0), "fog": Color("#041218"),
+		"ambient": Color(0.30, 0.40, 0.49, 1.0), "fog": Color("#041218"),
 		"backdrop": Color(0.44, 0.60, 0.66, 1.0)
 	},
 	"act_2": {
 		"flora": Color("#a7ef73"),
-		"ambient": Color(0.40, 0.48, 0.42, 1.0), "fog": Color("#06140a"),
+		"ambient": Color(0.34, 0.41, 0.39, 1.0), "fog": Color("#06140a"),
 		"backdrop": Color(0.56, 0.68, 0.56, 1.0)
 	},
 	"act_3": {
 		"flora": Color("#48d0f0"),
-		"ambient": Color(0.40, 0.50, 0.62, 1.0), "fog": Color("#05101e"),
-		"backdrop": Color(0.58, 0.70, 0.84, 1.0)
+		"ambient": Color(0.30, 0.39, 0.53, 1.0), "fog": Color("#05101e"),
+		"backdrop": Color(0.49, 0.60, 0.76, 1.0)
 	},
 	"act_4": {
 		"flora": Color("#d45ca0"),
-		"ambient": Color(0.46, 0.36, 0.44, 1.0), "fog": Color("#14050c"),
-		"backdrop": Color(0.68, 0.48, 0.58, 1.0)
+		"ambient": Color(0.39, 0.29, 0.39, 1.0), "fog": Color("#14050c"),
+		"backdrop": Color(0.58, 0.42, 0.53, 1.0)
 	},
 	"act_5": {
 		"flora": Color("#6ca8ff"),
-		"ambient": Color(0.38, 0.42, 0.60, 1.0), "fog": Color("#06061a"),
+		"ambient": Color(0.31, 0.35, 0.53, 1.0), "fog": Color("#06061a"),
 		"backdrop": Color(0.56, 0.56, 0.84, 1.0)
 	},
 	"act_6": {
 		"flora": Color("#d4c878"),
-		"ambient": Color(0.46, 0.44, 0.48, 1.0), "fog": Color("#100c14"),
-		"backdrop": Color(0.68, 0.62, 0.66, 1.0)
+		"ambient": Color(0.39, 0.36, 0.43, 1.0), "fog": Color("#100c14"),
+		"backdrop": Color(0.57, 0.54, 0.62, 1.0)
 	}
 }
 
