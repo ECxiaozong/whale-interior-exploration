@@ -9,7 +9,32 @@ func result_name() -> String:
 	return "PELICAN_REENTRY_GATE"
 
 func route_sections() -> Array[Callable]:
-	return [bank_alone_cannot_feed, retry_after_defeat, beat_pelican_and_return, restore_old_saves]
+	return [west_gate_locked, bank_alone_cannot_feed, retry_after_defeat, beat_pelican_and_return,
+			cross_west_gate, restore_old_saves]
+
+func west_gate_locked() -> void:
+	game.enter("A2_01", "from_A2_09")
+	await ticks(48)
+	# ANTI_CHEESE: 从下厅井口先空手左跳，再持虾反冲，均须被石柱挡回。
+	for shrimp in [false, true]:
+		hero.shrimp_unlocked = shrimp
+		await walk(0, 2 if shrimp else 1, 30, 90)
+		if not check(game.current == "A2_01" and hero.position.x > 4 * 16
+				and game.room.by_kind.Gate[0].collision_layer != 0, "无徽章不能从井口西行"):
+			return
+	game.reset_save_and_restart()
+
+func cross_west_gate() -> void:
+	# 沿用本局实际拾取或从旧档恢复的徽章，从下厅入口单独验证贲门往返。
+	game.enter("A2_01", "from_A2_09")
+	await ticks(48)
+	await walk(0, 1, 30, 90)
+	if not check(game.current == "A2_02", "持徽章由井口跳过西门进入胃穹"):
+		return
+	await walk(32)
+	await walk(3.7)
+	await walk(9, 1)
+	check(game.current == "A2_01" and hero.position.x > 7 * 16, "从胃穹穿回西门，跳过下厅井口")
 
 func east_gate() -> StaticBody2D:
 	for gate: StaticBody2D in game.room.by_kind.get("Gate", []):
@@ -178,3 +203,4 @@ func restore_old_saves() -> void:
 			await reach_east_bank()
 			if not await drop_to_a2_21():
 				return
+		await cross_west_gate()

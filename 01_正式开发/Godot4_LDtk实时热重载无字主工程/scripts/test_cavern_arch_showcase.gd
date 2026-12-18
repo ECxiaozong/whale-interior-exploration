@@ -49,9 +49,11 @@ func run() -> void:
 				"异质单向台须保留自身材质色彩而非被单色绿染覆盖")
 	check(custom_planks == 5, "A2_01 五处单向跳台均应升级为异质像素单向台 (实际=%d)" % custom_planks)
 
-	# 贲门西口通胃穹，徽章闸在鹈鹕圣殿东岸。
+	# 贲门西口和圣殿东闸共用鹈鹕徽章，两个房间各自开门。
+	var west_gates: Array = game.room.by_kind.get("Gate", [])
 	check(game.room.by_kind.ExitDoor.any(func(e): return e.get_meta("fields").target_room == "A2_02")
-		and game.room.by_kind.get("Gate", []).is_empty(), "贲门西口连接胃穹且无需徽章")
+		and west_gates.size() == 1 and west_gates[0].get_meta("fields").get("requires_badge") == "pelican"
+		and west_gates[0].collision_layer != 0, "贲门西口连接胃穹，无鹈鹕徽章时石柱门关闭")
 
 	# 验证小河马可稳稳站立在东侧古神白石地坪与中央沉船木吊桥上
 	await ticks(14)
