@@ -41,6 +41,7 @@ OBJECT_LABELS = NAMES | dict(
     Act3FogBreath="肺息黑雾", Act3PufferShrine="河豚授能演出", Act3LungFan="肺腔生物风扇",
     Act3WindJelly="风道机关水母", Act3SlowGate="缓归移动机关", Act3Seesaw="肺腔跷跷板",
     Act3MirrorV14="错位倒影控制器", Act3JellyBoss="电母首领", Act4Pulse="搏心乐师", GlowSwarm="荧光飞虫群",
+    Act4PumpPad="搏动心肌", Act4PulseBell="飞奏骨钟",
     CounterweightAnchor="配重锚", CounterweightTray="配重托盘",
 )
 OBJECT_NAME_ALIASES = {"设计便签":"DesignNote","备注占位":"DesignNote","宝箱":"KeyChest","钥匙门":"KeyDoor",
@@ -60,6 +61,7 @@ OBJECT_COLORS = {
     "Act3FogBreath":"#596d82", "Act3PufferShrine":"#7be0c4", "Act3LungFan":"#7fd4ff",
     "Act3WindJelly":"#e988fa", "Act3SlowGate":"#ff9f7f", "Act3Seesaw":"#d6b37c",
     "Act3MirrorV14":"#91c8ff", "Act3JellyBoss":"#ff7494", "Act4Pulse":"#ff8975", "GlowSwarm":"#e988fa",
+    "Act4PumpPad":"#ff786d", "Act4PulseBell":"#7bffe5",
     "CounterweightAnchor":"#d9a65a", "CounterweightTray":"#83dca6",
 }
 IDS = tuple(f"R{i:02}" for i in range(1, 31)) + ("SEA",)
@@ -299,6 +301,10 @@ GATE_ENUM = dict(name="闸门行为", type="enum", storageType="string", values=
 def editor_files(out, definitions):
     classes = []
     members_by_kind = {
+        "Act4PumpPad": [prop("launch_dx", 0.), prop("launch_dy", -1.), prop("launch_tiles", 9.5),
+                        prop("beat_stride", 2), prop("beat_offset", 0.)],
+        "Act4PulseBell": [prop("channel", ""), prop("note_index", 0), prop("order_index", 0), prop("beat_stride", 2),
+                          prop("beat_offset", 0.), prop("boost_dx", 1.), prop("boost_dy", -.65), prop("boost_tiles", 5.8)],
         "Act4Pulse": [prop("channel", "perm_beat"), prop("score", "call")],
         "AeroBubble": [prop("respawn_seconds", 2.2), prop("bounce_boost", 1.22)],
         "ToggleSwitch": [prop("shot_only", False)],

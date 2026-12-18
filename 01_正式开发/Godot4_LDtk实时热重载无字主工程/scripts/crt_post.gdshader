@@ -87,4 +87,10 @@ void fragment() {
 
 		COLOR = vec4(clamp(col, 0.0, 1.0), 1.0);
 	}
+
+	// 288 行洞腔在量化前保留深蓝暗部。关闭扫描线时也保留，标题和鲸背沿用独立色调。
+	if (!aero_daylight && source_rows == 288.0) {
+		float peak = max(COLOR.r, max(COLOR.g, COLOR.b));
+		COLOR.rgb += vec3(0.009, 0.014, 0.034) * (1.0 - smoothstep(0.0, 0.070, peak));
+	}
 }

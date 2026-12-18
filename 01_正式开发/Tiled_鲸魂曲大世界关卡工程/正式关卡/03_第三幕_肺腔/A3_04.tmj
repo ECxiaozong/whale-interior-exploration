@@ -167,7 +167,7 @@
                  "y":256
                 }, 
                 {
-                 "gid":1080,
+                 "gid":1301,
                  "height":21.9999999999999,
                  "id":3,
                  "name":"\u8c1c\u9898\u95e8",
@@ -196,7 +196,7 @@
                  "y":288.666666666667
                 }, 
                 {
-                 "gid":1006,
+                 "gid":1227,
                  "height":27.5625,
                  "id":4,
                  "name":"\u9ab7\u9ac5\u70db 1",
@@ -225,7 +225,7 @@
                  "y":207
                 }, 
                 {
-                 "gid":1006,
+                 "gid":1227,
                  "height":27.5625,
                  "id":5,
                  "name":"\u9ab7\u9ac5\u70db 2",
@@ -254,7 +254,7 @@
                  "y":143
                 }, 
                 {
-                 "gid":1006,
+                 "gid":1227,
                  "height":27.5625,
                  "id":6,
                  "name":"\u9ab7\u9ac5\u70db 3",
@@ -283,7 +283,7 @@
                  "y":191.666666666667
                 }, 
                 {
-                 "gid":1006,
+                 "gid":1227,
                  "height":27.5625,
                  "id":7,
                  "name":"\u9ab7\u9ac5\u70db 4",
@@ -312,7 +312,7 @@
                  "y":145
                 }, 
                 {
-                 "gid":1006,
+                 "gid":1227,
                  "height":27.5625,
                  "id":8,
                  "name":"\u9ab7\u9ac5\u70db 5",
@@ -486,7 +486,7 @@
                  "y":16
                 }, 
                 {
-                 "gid":909,
+                 "gid":1130,
                  "height":27.5625,
                  "id":20,
                  "name":"\u6362\u98ce\u62c9\u6746",
@@ -528,7 +528,8 @@
                  "y":240
                 }, 
                 {
-                 "gid":1010,
+                 "gid":1367,
+                 "name":"50_\u796d\u9aa8\u6a58",
                  "id":22,
                  "properties":[
                         {
@@ -623,6 +624,7 @@
  "nextobjectid":25,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "design_exemptions", "type": "string", "value": "open_area:五座骸骨烛台跨满整屏，吹雾时须同时读到点火顺序; G03:横向风带覆盖五烛区域，立柱会遮断风向提示; thin_edge:上下边框围住整幅祭坛，右侧与壁画廊对接; critical_step[2,13>3,7|6,13>5,7|8,17>9,9|13,15>12,9|15,12>12,9|14,15>15,12|19,15>18,12|18,12>23,9|22,15>23,9|26,17>25,9|25,9>26,6]:烛台按祭祀次序分布，须借风与虾炮往返，不按地形高差逐级跳"},
         {
          "name":"abc_zone",
          "type":"string",
@@ -704,12 +706,12 @@
          "source":"..\/..\/tilesets\/\u9cb8\u8154\u5efa\u7b51\u4e0e\u4e2d\u666f.tsj"
         }, 
         {
-         "firstgid":901,
-         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
-        }, 
-        {
          "firstgid":1121,
          "source":"..\/..\/tilesets\/\u53cc\u5411\u74e3\u819c.tsj"
+        },
+        {
+         "firstgid":1122,
+         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
         }],
  "tilewidth":16,
  "type":"map",

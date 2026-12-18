@@ -39,17 +39,17 @@ def edge(t, attack, release):
 CUES = [
     ("hippo_step_bone","硬骨脚步 · 小爪碰骨的双击","硬骨表面步态落足帧，每步一次",-14,None),
     ("hippo_step_flesh","软肉脚步 · 低软挤压","肉壁地面步态落足帧，每步一次",-13,None),
-    ("hippo_jump","起跳 · 弹起的脚垫和短气流","本体成功起跳的离地帧",-12,None),
-    ("hippo_land","落地 · 脚垫与地腔回响","空中转接地的首帧",-10,None),
-    ("hippo_push_box","推箱 · 粗糙边缘断续摩擦","推力实际造成箱子位移时按推步触发",-12,None),
+    ("hippo_jump","起跳 · 弹起的脚垫和短气流","本体成功起跳的离地帧",-13,None),
+    ("hippo_land","落地 · 脚垫与地腔回响","空中转接地的首帧",-12,None),
+    ("hippo_push_box","推箱 · 粗糙边缘断续摩擦","推力实际造成箱子位移时按推步触发",-14,None),
     ("hippo_hurt","受伤 · 短促吸气与低撞击","普通受伤结算时一次；河豚扎刺使用专用音",-7,None),
     ("hippo_death","死亡 · 下落的弦音与远涌","生命归零或致命挤压进入复活流程",-6,"D 小调"),
     ("hippo_eat_orange","吃橘子 · 橘皮脆裂与汁水","确认吃掉一颗橘子、成功消耗时一次",-8,None),
     ("shrimp_shoot_air","对空虾光 · 脆泡与闪光","有效射击落空并产生空气反冲",-12,None),
-    ("shrimp_shoot_hard","硬面反冲 · 爆裂与骨腔低频冲击","命中硬实体同帧起音，游戏侧执行两帧顿帧，音频继续",-6,None),
-    ("shrimp_shoot_soft_muffled","软肉吸能 · 短促棉闷声","虾击软肉判定成立",-9,None),
-    ("shrimp_shoot_water","水下射击 · 液下闷爆与上浮泡群","清水中射击的介质反馈",-9,None),
-    ("shrimp_break_rock","碎岩 · 裂纹、碎片与落石","脆岩破碎状态提交时一次",-8,None),
+    ("shrimp_shoot_hard","硬面反冲 · 爆裂与骨腔低频冲击","命中硬实体同帧起音，游戏侧执行两帧顿帧，音频继续",-9,None),
+    ("shrimp_shoot_soft_muffled","软肉吸能 · 短促棉闷声","虾击软肉判定成立",-11,None),
+    ("shrimp_shoot_water","水下射击 · 液下闷爆与上浮泡群","清水中射击的介质反馈",-11,None),
+    ("shrimp_break_rock","碎岩 · 裂纹、碎片与落石","脆岩破碎状态提交时一次",-10,None),
     ("shrimp_ignite_candle","点烛 · 火花擦亮和小焰颤鸣","虾光使一支未点燃的蜡烛亮起",-10,None),
     ("puffer_inflate","鼓起 · 气囊扩张与扣紧","E 切换成功进入河豚形态",-9,None),
     ("puffer_deflate","收起 · 降调放气","E 切换成功退出河豚形态",-10,None),
@@ -67,8 +67,8 @@ CUES = [
     ("plate_timer_tick","压板计时 · 短木钟","限时双压板倒数的每个计时脉冲",-12,None),
     ("gate_open","机关门 · 锁舌、轨道与限位闩","机关条件满足且门开始由关转开",-9,None),
     ("salt_dissolve","溶盐 · 细粒崩解与液面冒泡","盐块进入可溶介质并开始溶解",-11,None),
-    ("altar_save_chime","祭坛存档 · 白光短吟与悬铃","与祭坛交互成功、存档回满血时一次",-8,"F 大调"),
-    ("whale_ghost_roar","鲸魂低吼 · 胸腔次音与远处啸鸣","大脑突破、鲸魂苏醒或导演指定的追近演出点",-6,None),
+    ("altar_save_chime","祭坛存档 · 白光短吟与悬铃","与祭坛交互成功、存档回满血时一次",-11,"F 大调"),
+    ("whale_ghost_roar","鲸魂低吼 · 胸腔次音与远处啸鸣","大脑突破、鲸魂苏醒或导演指定的追近演出点",-10,None),
 ]
 
 CUES.extend((key,title,title,gain,None) for key,title,gain in EXTRA)
@@ -293,8 +293,13 @@ def main():
             print(f"OK  {entry['path']:40} {info['duration_s']:7.3f} s  {info['qc']['sample_peak_dbfs']:7.3f} dBFS",flush=True)
         except Exception as exc:
             raise RuntimeError(f"{path.name}: {exc}") from exc
+    # Indexed performance bank, generated independently by clam_score.py.
+    bank = "heart/clam.wav"
+    with wave.open(str(ROOT / bank), "rb") as stream:
+        require((stream.getnframes(), stream.getframerate(), stream.getnchannels(), stream.getsampwidth()) ==
+                (99 * 22050, 22050, 2, 2), "clam PCM slots")
     require({p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*.wav")}==
-            {e["path"] for e in expected},"unexpected WAV inventory")
+            {e["path"] for e in expected} | {bank},"unexpected WAV inventory")
     require(len({e["sha256"] for e in expected})==len(expected),"duplicate WAV content")
     if not args.verify:
         doc = dict(title="鲸魂曲 · Whale Requiem",audio_format="44.1 kHz / 16-bit little-endian linear PCM",

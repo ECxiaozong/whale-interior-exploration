@@ -5,7 +5,7 @@ func result_name() -> String:
 	return "STOMACH_RETURN_PATHS"
 
 func route_sections() -> Array[Callable]:
-	return [key_stair, acid_crossing, niche_dash, pulley_reward, check_west_lock]
+	return [key_stair, acid_crossing, niche_dash, pulley_reward, check_niche_return]
 
 func key_stair() -> void:
 	game.enter("A2_01B", "from_citrus_niche")
@@ -91,28 +91,23 @@ func pulley_reward() -> void:
 	await shoot(Vector2.UP)
 	await walk(9.2, 0, 40)
 	check(anchor.position.y - start_y > 48 and tray_y - tray.position.y > 48, "沉锚带起托盘")
-	await walk(12.4, 2, 40)
-	await walk(13.3, 0, 40)
-	check(hero.is_on_floor() and absf(hero.position.y / 16 - 10.1) < 0.1, "站稳升起的托盘")
-	jump_input()
-	await ticks(16)
+	await walk(15.4, 2, 30)
+	await walk(17.4, 2, 36)
+	check(hero.is_on_floor() and absf(hero.position.y / 16 - 10.1) < 0.1 and absf(hero.position.x - tray.position.x) < 16, "站稳升起的托盘")
+	await walk(18.1)
 	fire_input(Vector2.DOWN)
-	await ticks(6)
-	await walk(15.3, 0, 40)
-	await walk(17.3, 0, 40)
-	await walk(21, 1, 40)
-	await walk(21.5, 0, 40)
-	await walk(23.5, 2, 40)
+	await ticks(21)
+	fire_input(Vector2.DOWN)
+	await ticks(11)
+	await walk(23.5)
 	check(game.current == "A2_10" and game.saved_special_oranges.has("11")
 			and hero.half_hearts == hero.health_limit, "从托盘穿过上层窄廊取得十一号秘果")
 
-func check_west_lock() -> void:
-	await walk(32)
-	if not check(game.current == "A2_13A" and game.entry == "from_A2_10_secret", "从秘果窗穿进东廊西井"):
-		return
-	# ANTI_CHEESE: 托盘路线只通往秘果，未拿西龛钥匙不能从果廊直穿西井。
-	await walk(9)
-	if not check(game.current == "A2_13A" and hero.position.x < 5 * 16 and not game.room.by_kind.KeyDoor[0].unlocked, "无钥匙止步于西井"):
-		return
-	await walk(0)
-	check(game.current == "A2_10", "无钥匙能从门外退回果廊")
+func check_niche_return() -> void:
+	# ANTI_CHEESE: 旧西井已封闭。取得果实后从原路回到落管。
+	await walk(32, 2, 24, 70)
+	check(game.current == "A2_10" and hero.position.x < 26 * 16, "秘果龛东侧封墙不能穿越")
+	await walk(17.4)
+	await walk(21.4, 1)
+	await walk(22.5)
+	check(game.current == "A2_12" and game.entry == "from_A2_10", "从果龛退回落管进入圣堂外厅")

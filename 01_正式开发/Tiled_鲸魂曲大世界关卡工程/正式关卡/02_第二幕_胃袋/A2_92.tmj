@@ -690,6 +690,8 @@
  "nextobjectid":45,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "design_exemptions", "type": "string", "value": "G08[25,3|28,3]:高拱两侧留给换相后从中台折返上井，镜片在西侧高台; critical_step[15,15>16,12|18,15>17,12|26,14>23,11]:上行借蓝紫相位台，刺床和东壁高檐不构成固定三级台阶"},
+        {"name": "room_type", "type": "string", "value": "hall"},
         {
          "name":"act",
          "type":"int",

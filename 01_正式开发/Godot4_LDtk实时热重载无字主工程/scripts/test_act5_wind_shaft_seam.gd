@@ -29,9 +29,13 @@ func run() -> void:
 	# Previous acts have already granted puffer; near-seam fixture starts at the authored return spawn.
 	game.player.puffer_unlocked = true
 	game.player.shrimp_unlocked = true
-	await steps(9)
+	var hp: int = game.player.half_hearts
+	await steps(60)
 	# ANTI_CHEESE: the authored spawn must not trigger the exit without input.
-	assert_case(game.current == "A5_04", "spawn does not auto-cross")
+	assert_case(game.current == "A5_04" and game.player.half_hearts == hp, "落稳前不会自动换房或被首轮海胆击中")
+	input_event("wr_jump", true)
+	await steps(12)
+	input_event("wr_jump", false)
 	input_event("wr_inflate", true)
 	await steps(3)
 	input_event("wr_inflate", false)

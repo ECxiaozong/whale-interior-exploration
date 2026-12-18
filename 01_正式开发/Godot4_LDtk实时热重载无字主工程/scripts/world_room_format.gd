@@ -5,6 +5,8 @@ const FIELDS := {
 	"Act2Solid":["surface"], "Act2AcidPool":[],
 	"Act3FogBreath":[], "Act3PufferShrine":[], "Act3LungFan":[], "Act3WindJelly":[], # 风扇可选 reverse_on_toggle，兼容旧房
 	"Act3SlowGate":[], "Act3Seesaw":[], "Act3MirrorV14":[], "Act3JellyBoss":[], "Act4Pulse":["channel","score"],
+	"Act4PumpPad":["launch_dx","launch_dy","launch_tiles","beat_stride","beat_offset"],
+	"Act4PulseBell":["channel","note_index","order_index","beat_stride","beat_offset","boost_dx","boost_dy","boost_tiles"],
 	"Spawn":["spawn_id"], "ExitDoor":["target_room","target_spawn","direction"],
 	"Crate":["channel"], # 可选 surface 见下方校验
 	"Plate":["channel","linked_gate"], "Gate":["channel","requires_plates"], # 可选 gate_mode、gate_seconds、unlock_key 见下方校验
@@ -172,6 +174,19 @@ static func valid_entity(e: Dictionary) -> bool:
 		return false
 	if e.__identifier == "ToggleBlock" and not f.get("one_way",false) is bool:
 		return false
+	if e.__identifier in ["Act4PumpPad", "Act4PulseBell"]:
+		if not integer(f.beat_stride) or f.beat_stride < 1 or not finite_number(f.beat_offset):
+			return false
+		var pad: bool = e.__identifier == "Act4PumpPad"
+		var prefix := "launch_" if pad else "boost_"
+		var dx: Variant = f[prefix + "dx"]
+		var dy: Variant = f[prefix + "dy"]
+		var tiles: Variant = f[prefix + "tiles"]
+		if not finite_number(dx) or not finite_number(dy) or (dx == 0 and dy == 0) or not positive_dimension(tiles):
+			return false
+		if pad:
+			return tiles >= 4.0 and tiles <= 18.0
+		return f.channel is String and integer(f.note_index) and f.note_index >= 0 and f.note_index <= 2 and integer(f.order_index) and f.order_index >= 0 and f.order_index <= 7
 	if e.__identifier == "Act4Pulse":
 		return f.channel is String and not f.channel.strip_edges().is_empty() and f.score in ["call","echo","rest","trio","boss"]
 	if e.__identifier in ["Act3SlowGate","ToggleSwitch"] and f.has("signal_color"):
@@ -304,6 +319,9 @@ static func valid_entity(e: Dictionary) -> bool:
 		if f.get("sprite") == "echo_conch":
 			var key_id: Variant = f.get("echo_variant", ECHO_CONCH_DEFAULTS.echo_variant)
 			if not integer(key_id) or key_id < 0:
+				return false
+		if f.get("sprite") == "puffer_dream_tree":
+			if not finite_number(f.get("flight_dx", 0.0)) or not finite_number(f.get("flight_dy", 0.0)):
 				return false
 		if not f.get("always_lit", false) is bool or not f.get("foreground", false) is bool:
 			return false

@@ -1,0 +1,33 @@
+{
+  "room": "A3_18",
+  "theme": "避风荧光秘泉",
+  "purpose": "暴风尽头的无风浅泉。带伤入池，四只海灵按缺血量依次飞扑，东岸留有五十五号奇异橘。",
+  "required_abilities": [
+    "shrimp",
+    "puffer"
+  ],
+  "design_constraints": [
+    "西侧三格风井与下层同列，入室在井东石唇站稳。",
+    "果实与池心分离，避免提前回满血。每只海灵本次来访仅赐福一次。"
+  ],
+  "expected_route": [
+    "从 A3_20 上行，向右入池疗伤，满血起跳触碰海灵。",
+    "越过东岸取果，折回西井落入 A3_20。"
+  ],
+  "forbidden_routes": [
+    "站在岸上自动消耗全部海灵",
+    "松开方向键立刻落回试炼"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A3_20",
+      "target": 6,
+      "ability": "shrimp,puffer",
+      "expect": "reachable"
+    }
+  ],
+  "revision": "34f7596428d1ac03ee2db52ffe84a88b0080b69a7dbe09a8a97cfba268e28093",
+  "playtests": [
+    "test_nintendo_easter_eggs.gd"
+  ]
+}

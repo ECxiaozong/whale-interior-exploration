@@ -369,12 +369,6 @@
                  "width":16,
                  "x":32,
                  "y":192
-                }, 
-                {
-                 "id":30,
-                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/05_\u5b58\u6863\u4e0e\u89e3\u9501\u80fd\u529b\/\u796d\u575b_\u666e\u901a\u5b58\u6863\u70b9.tj",
-                 "x":-2605,
-                 "y":-624.5
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -386,6 +380,7 @@
  "nextobjectid":31,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "design_exemptions", "type": "string", "value": "open_area:两侧暗口之间留出横向反冲的越刺净空; G08[30,3]:双暗口上方高拱为东岸起跳和越刺留出上升空间; critical_step[14,15>13,9|16,12>13,9|15,15>16,12|19,15>18,12|21,14>19,8]:从东侧石阶借虾横越刺床，刺底不作安全起点"},
         {
          "name":"act",
          "type":"int",

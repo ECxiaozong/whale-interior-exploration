@@ -67,6 +67,14 @@ func run() -> void:
 			continue
 		game.enter(id)
 		var axis: int = int(game.room.mirror_y_px())
+		if id in ["A5_24", "A5_25"]:
+			var side := "upper" if id == "A5_24" else "lower"
+			var backdrop = game.room.get_node_or_null("Act5TempleBackdropFX")
+			check(axis < 0 and backdrop != null and backdrop._realm == side and not game.room.backdrop.visible,
+				"单界画廊使用对应神殿背景 " + id)
+			check(not game.room.grid.midground.visible and not game.room.grid.trim_layer.visible,
+				"单界画廊隐藏普通洞腔中景与修饰 " + id)
+			continue
 		if axis <= 0:
 			continue
 		inspected += 1

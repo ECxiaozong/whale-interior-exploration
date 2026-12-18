@@ -5,7 +5,11 @@ const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const ForegroundArchFX := preload("res://scripts/foreground_arch_fx.gd")
 const SkullLanternFX := preload("res://scripts/skull_lantern_fx.gd")
 const EchoConchFX := preload("res://scripts/echo_conch_fx.gd")
+const LadderPair := preload("res://scripts/ladder_pair.gd")
+const WorldlineEcho := preload("res://scripts/worldline_echo_fx.gd")
 const HoppingBeanFX := preload("res://scripts/hopping_bean_fx.gd")
+const FairyFountainFX := preload("res://scripts/fairy_fountain_fx.gd")
+const PufferKirbyFX := preload("res://scripts/puffer_kirby_fx.gd")
 const Act3MuralFX := preload("res://scripts/act3_mural_fx.gd")
 const Act5TemplePropsFX := preload("res://scripts/act5_temple_props_fx.gd")
 const ORGAN_PROPS := preload("res://assets/environment/props/organ_landmarks.png")
@@ -27,6 +31,18 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		var shell := EchoConchFX.new()
 		shell.configure(int(f.get("echo_variant", 0)), Atmosphere.light_texture(), additive_material.call())
 		node = shell
+	elif sp_name == "ladder_pair":
+		node = LadderPair.new()
+	elif sp_name == "straw_hat":
+		node = preload("res://scripts/keepsake_art.gd").straw_hat()
+	elif sp_name == "worldline_echo":
+		node = WorldlineEcho.new()
+	elif sp_name == "fairy_fountain":
+		node = FairyFountainFX.new()
+	elif sp_name == "puffer_dream_tree":
+		var pk := PufferKirbyFX.new()
+		pk.configure(float(f.get("flight_dx", 0.0)), float(f.get("flight_dy", 0.0)))
+		node = pk
 	elif sp_name == "hopping_bean":
 		var bean := HoppingBeanFX.new()
 		bean.configure(pos, Atmosphere.light_texture(), additive_material.call())
@@ -44,6 +60,52 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		node = Votive.new()
 	elif sp_name == "mural_whale_sacrifice":
 		node = Act3MuralFX.build(size)
+	elif sp_name == "mural_act5_mirror_carry":
+		node = Node2D.new()
+		node.z_index = -1
+		var art := Sprite2D.new()
+		art.texture = load("res://assets/environment/props/mural_act5_mirror_carry.png")
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var tw := float(art.texture.get_width()) if art.texture != null else 128.0
+		var th := float(art.texture.get_height()) if art.texture != null else 96.0
+		art.scale = size / Vector2(tw, th)
+		art.modulate = Color(0.92, 0.90, 0.90, 0.94)
+		node.add_child(art)
+	elif sp_name in ["mural_sea_academy", "mural_sea_socrates"]:
+		node = Node2D.new()
+		node.z_index = -1
+		var art := Sprite2D.new()
+		var tex_path := "res://assets/environment/props/mural_sea_academy.png" if sp_name == "mural_sea_academy" else "res://assets/environment/props/mural_sea_socrates.png"
+		art.texture = load(tex_path)
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.flip_h = bool(f.get("flip_h", false))
+		art.flip_v = bool(f.get("flip_v", false))
+		var tw := float(art.texture.get_width()) if art.texture != null else 160.0
+		var th := float(art.texture.get_height()) if art.texture != null else (120.0 if sp_name == "mural_sea_academy" else 112.0)
+		art.scale = size / Vector2(tw, th)
+		art.modulate = Color(0.90, 0.90, 0.92, 0.94)
+		node.add_child(art)
+	elif sp_name in ["pillar_hippo_clean", "pillar_hippo_corrupt"]:
+		node = Node2D.new()
+		node.z_index = 6 if is_foreground else -2
+		var art := Sprite2D.new()
+		var is_clean := sp_name == "pillar_hippo_clean"
+		var tex_path := "res://assets/environment/props/pillar_hippo_clean.png" if is_clean else "res://assets/environment/props/pillar_hippo_corrupt.png"
+		art.texture = load(tex_path)
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.flip_h = bool(f.get("flip_h", false))
+		art.flip_v = bool(f.get("flip_v", false))
+		var tw := float(art.texture.get_width()) if art.texture != null else 64.0
+		var th := float(art.texture.get_height()) if art.texture != null else 144.0
+		art.scale = size / Vector2(tw, th)
+		art.modulate = Color(0.95, 0.96, 0.99, 0.98) if is_clean else Color(0.96, 0.92, 0.94, 0.98)
+		node.add_child(art)
+		# 柱头承重接缝阴影：增强女神柱托住上方/下方墙体的建筑实感
+		var cap_shadow := ColorRect.new()
+		cap_shadow.color = Color(0.14, 0.17, 0.26, 0.28) if is_clean else Color(0.05, 0.01, 0.03, 0.42)
+		cap_shadow.size = Vector2(size.x * 0.84, 2.0)
+		cap_shadow.position = Vector2(-size.x * 0.42, (size.y * 0.5 - 2.0) if art.flip_v else (-size.y * 0.5))
+		node.add_child(cap_shadow)
 	elif sp_name in ["mural_pelican", "mural_shrimp_grant"]:
 		node = Node2D.new()
 		node.z_index = -1

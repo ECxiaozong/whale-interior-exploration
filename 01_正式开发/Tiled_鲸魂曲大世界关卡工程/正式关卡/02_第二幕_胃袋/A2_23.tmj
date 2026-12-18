@@ -613,6 +613,8 @@
  "nextobjectid":43,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "design_exemptions", "type": "string", "value": "G01:长刺坡上方要留向右开炮向左飞越的轨迹; G02:刺床连成一片，掺入楼板会给长冲增加安全落脚点; G08[18,15]:下方是两片刺坡之间的落空惩罚区，不引导玩家下探; critical_step[8,14>9,11|11,14>10,11|16,14>17,11|21,16>22,13|27,15>28,12]:从右端起跳后横向反冲跨越棱脊，不从刺坑底逐级攀爬"},
+        {"name": "room_type", "type": "string", "value": "hall"},
         {
          "name":"act",
          "type":"int",

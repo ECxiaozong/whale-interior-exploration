@@ -9,6 +9,7 @@ const ENTITY_CLASSES := {
 	"肺腔生物风扇": "Act3LungFan", "风道机关水母": "Act3WindJelly",
 	"缓归移动机关": "Act3SlowGate", "肺腔跷跷板": "Act3Seesaw",
 	"错位倒影控制器": "Act3MirrorV14", "电母首领": "Act3JellyBoss", "搏心乐师": "Act4Pulse",
+	"搏动心肌": "Act4PumpPad", "飞奏骨钟": "Act4PulseBell",
 	"出生点": "Spawn", "出口": "ExitDoor", "骨箱": "Crate", "压力板": "Plate", "闸门": "Gate",
 	"盐块": "Salt", "酸液浮台": "AcidRaft", "橘子": "Orange", "奇异橘子": "SpecialOrange", "祭坛": "Altar", "尖刺": "Spike",
 	"重锚": "HeavyAnchor", "动物灵": "Spirit", "深渊巨眼": "AbyssalEye", "鲸魂触发": "WhaleGhostTrigger",
@@ -256,6 +257,12 @@ func expand_object(instance: Dictionary, cached: Dictionary) -> Dictionary:
 							obj.y -= bottom * sy
 					obj.width = body_width * sx
 					obj.height = body_height * sy
+			var raw_kind := str(obj.get("type") if obj.get("type") else obj.get("class", ""))
+			if ENTITY_CLASSES.get(raw_kind, raw_kind) == "DecorProp":
+				if hflip:
+					props["flip_h"] = not bool(props.get("flip_h", false))
+				if vflip:
+					props["flip_v"] = not bool(props.get("flip_v", false))
 	return obj
 
 func convert_entities(objects: Variant, cached: Dictionary) -> Array:
@@ -307,6 +314,13 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props["lever_mode"] = ""
 		if kind == "DecorProp" and props.get("sprite") == "echo_conch":
 			props.merge(ECHO_CONCH_DEFAULTS)
+		if kind == "DecorProp" and props.get("sprite") == "puffer_dream_tree":
+			props.merge({"flight_dx": 0.0, "flight_dy": 0.0})
+		if kind == "Act4PumpPad":
+			props.merge({"launch_dx":0.0, "launch_dy":-1.0, "launch_tiles":9.5, "beat_stride":2, "beat_offset":0.0})
+		if kind == "Act4PulseBell":
+			props.merge({"channel":"", "note_index":0, "order_index":0, "beat_stride":2, "beat_offset":0.0,
+				"boost_dx":1.0, "boost_dy":-0.65, "boost_tiles":5.8})
 		if kind == "Act4Pulse":
 			props.merge({"score":"call", "channel":"perm_beat"})
 		if kind == "Act3LungFan":

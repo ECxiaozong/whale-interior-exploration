@@ -60,7 +60,7 @@ function variantFor(object, kind, body, act, timedTargets, gateTargets) {
     case "ToggleBlock":
         return String(Number(field("phase")) & 1)
     case "SpecialOrange":
-        return String(Number(field("variant")) >= 1 && Number(field("variant")) <= 12 ? Math.trunc(Number(field("variant"))) : 1)
+        return String(Math.max(1, Math.trunc(Number(field("variant") ?? 1))))
     case "Spike": {
         const direction = String(field("direction") ?? "up").toLowerCase()
         return ["up", "down", "left", "right"].includes(direction) ? direction : "up"

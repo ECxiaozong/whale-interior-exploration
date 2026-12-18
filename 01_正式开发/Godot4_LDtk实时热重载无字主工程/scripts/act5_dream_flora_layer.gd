@@ -37,18 +37,32 @@ static func lily_tex(moon_ghost := false, tall := true, bend := 0) -> ImageTextu
 	if _tex_cache.has(key):
 		return _tex_cache[key]
 	var rows := [
-		"..........p........",
-		".........pwc.......",
-		"......w...cs.......",
-		".....pwc..l...p....",
-		"......cs..l..cwp...",
-		"...cw..l.s..csl....",
-		"...pc...sl...s.....",
-		".....l..ls..l......",
-		"......s..s.s.......",
-		".......s.ls........",
-		".....ll.sls..l.....",
-		".......lsd.ll......",
+		"......w...w........",
+		".....wyg.wyg.......",
+		"......w...w..w.....",
+		"......s...s.wyg....",
+		"......s..ls..w.....",
+		".....ls..s...s.....",
+		"......s..s..ls.....",
+		".....ls.ls..s......",
+		"......s..s..s......",
+		".....ll.sls.ll.....",
+		"......llsdsl.......",
+		".......lsdl........",
+		"........sdl........",
+		".......dsds........",
+	] if (moon_ghost and tall) else ([
+		"........h..........",
+		".......hbh.........",
+		"......bhwbh........",
+		"......hbhbh...h....",
+		".......bhb...hbh...",
+		"......bhwbh.bhwbh..",
+		".......hbh...hbh...",
+		"......ls.s..ls.s...",
+		".....ll..s.ll..s...",
+		"......llsdsl.......",
+		".......lsdl........",
 		"........sdl........",
 		".......dsds........",
 	] if moon_ghost else [
@@ -67,9 +81,13 @@ static func lily_tex(moon_ghost := false, tall := true, bend := 0) -> ImageTextu
 		"........ds.........",
 		"........rs.........",
 		".......dsds........",
-	]
-	var pal := {"d": Color("#4a3f38"), "s": Color("#6e5d50"), "l": Color("#94806d"), "p": Color("#ffb8d2"), "w": Color("#fff2f6"), "c": Color("#ffd6e6")} if moon_ghost else {"d": Color("#1f060e"), "s": Color("#5e1123"), "r": Color("#a81c36"), "h": Color("#e03854"), "t": Color("#ff8095")}
-	if not tall:
+	])
+	var pal := {
+		"d": Color("#385c4e"), "s": Color("#558c6e"), "l": Color("#82ba8e"),
+		"w": Color("#ffffff"), "y": Color("#f5d76e"), "g": Color("#e0a838"),
+		"h": Color("#8e9be8"), "b": Color("#6472cc"),
+	} if moon_ghost else {"d": Color("#1f060e"), "s": Color("#5e1123"), "r": Color("#a81c36"), "h": Color("#e03854"), "t": Color("#ff8095")}
+	if not tall and not moon_ghost:
 		# Short tufts keep their crown and foot, with three fewer stem rows.
 		rows = rows.slice(0, 8) + rows.slice(11)
 	for y in rows.size():
@@ -104,26 +122,26 @@ static func sakura_bough_tex(corrupt := false) -> ImageTexture:
 		".....br.....................",
 		"......t.....................",
 	] if corrupt else [
-		"sbbo........................",
-		".ssbboo.....................",
-		"...osbsbo....ss.............",
-		".....obbsbssbo..............",
-		".......oobbo..ssbb..........",
-		"......bo...bb...oobbsss.....",
-		".....shp...sbo......obbbss..",
-		"....phwp...bs..hp.....b..ss.",
-		".....pp....b..phwp....s...h.",
-		".....p....phw..pp....hwp..pp",
-		"..........whp...p....pp...p.",
-		"..........ps....h....p......",
-		"...........p....p....h......",
-		"...........h........ph......",
-		"...........p.........p......",
-		".....................h......",
-		".....................p......",
-		".....................p......",
+		"osls........................",
+		".osllso.....os..............",
+		"...oslglso..osl.............",
+		".....osllglgslo.............",
+		".......oslso..osll..........",
+		"......ls...ll...osllgso.....",
+		".....glw...slo......osllgs..",
+		"....lgwl...ls..gl.....l..ss.",
+		".....ll....l..glwg....s...l.",
+		".....g....lgw..ll....glw..lg",
+		"..........wgl...g....ll...l.",
+		"..........ls....l....g......",
+		"...........g....l....l......",
+		"...........l........gl......",
+		"...........g.........l......",
+		".....................l......",
+		".....................g......",
+		".....................w......",
 	]
-	var pal := {"o": Color("#220710"), "b": Color("#5c1324"), "r": Color("#9e2039"), "t": Color("#db3d5a")} if corrupt else {"o": Color("#3b2824"), "b": Color("#5c3f36"), "s": Color("#7a5648"), "p": Color("#f49ab8"), "h": Color("#ffd4e4"), "w": Color("#fff3f7")}
+	var pal := {"o": Color("#220710"), "b": Color("#5c1324"), "r": Color("#9e2039"), "t": Color("#db3d5a")} if corrupt else {"o": Color("#385c4e"), "s": Color("#558c6e"), "l": Color("#82ba8e"), "g": Color("#e8cf7a"), "w": Color("#ffffff")}
 	_tex_cache[key] = _bake(rows, pal)
 	return _tex_cache[key]
 
@@ -165,13 +183,13 @@ static func petal_tex(snow := false, small := false, corrupt := false) -> ImageT
 	if _tex_cache.has(key):
 		return _tex_cache[key]
 	var rows := ["p", "m"] if small else [".p", "pm"]
-	var pal := {"p": Color("#ffd6e6"), "m": Color("#f49ab8")}
+	var pal := {"p": Color("#fff8e0"), "m": Color("#e8d48c")}
 	if corrupt:
 		rows = ["r"] if small else ["rv"]
 		pal = {"r": Color("#d42c49c0"), "v": Color("#9142b8b8")}
 	elif snow:
 		rows = ["p", "m"]
-		pal = {"p": Color("#ffd6e6"), "m": Color("#f49ab8")}
+		pal = {"p": Color("#fff8e0"), "m": Color("#c8cff8")}
 	_tex_cache[key] = _bake(rows, pal)
 	return _tex_cache[key]
 
@@ -222,6 +240,7 @@ func configure(
 	unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = unshaded
 
+	var single_realm := str(room.settings.get("act5_realm", "")) if (room != null and room.get("settings") is Dictionary) else ""
 	var exclusions := blocked_rects + water_rects
 	var bough_anchors := {false: [] as Array[Vector2], true: [] as Array[Vector2]}
 	for y in h:
@@ -230,7 +249,7 @@ func configure(
 				continue
 			var corner := offset + Vector2(x, y) * 16.0
 			var cell := Rect2(corner, Vector2(16, 16))
-			var lower := _mirror_y > 0.0 and cell.position.y >= _mirror_y
+			var lower := (single_realm == "lower") or (single_realm != "upper" and _mirror_y > 0.0 and cell.position.y >= _mirror_y)
 			if lower or _mirror_y <= 0.0 or cell.end.y <= _mirror_y:
 				_spawn_cells[-1.0 if lower else 1.0].append(corner)
 			if _mirror_y > 0.0 and not lower and cell.end.y > _mirror_y:
@@ -350,6 +369,16 @@ func _respawn(pt: Dictionary) -> void:
 	var cells: Array = _spawn_cells[pt.side]
 	var corner: Vector2 = cells[_rng.randi_range(0, cells.size() - 1)]
 	pt.pos = corner + Vector2(_rng.randf_range(2, 13), _rng.randf_range(2, 13))
+	if is_instance_valid(_room) and is_instance_valid(_room.brain_mirror) and not _room.brain_mirror.bridges.is_empty() and _rng.randf() < 0.28:
+		var pairs: Array = _room.brain_mirror.bridges
+		var pair = pairs[_rng.randi_range(0, pairs.size() - 1)]
+		var face: Vector2 = pair.face(float(pt.side))
+		var cand := Vector2(
+			face.x + _rng.randf_range(-pair.size.x * 0.42, pair.size.x * 0.42),
+			face.y - float(pt.side) * _rng.randf_range(20.0, 52.0)
+		)
+		if _bounds.has_point(cand) and (_mirror_y <= 0.0 or (_mirror_y - cand.y) * float(pt.side) > 4.0):
+			pt.pos = cand
 	pt.spd = _rng.randf_range(11, 22)
 	pt.drift = _rng.randf_range(-8, 8)
 	pt.phase = _rng.randf_range(0, TAU)

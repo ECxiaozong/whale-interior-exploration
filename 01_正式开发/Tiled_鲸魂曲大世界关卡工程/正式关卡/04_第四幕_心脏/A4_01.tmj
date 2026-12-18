@@ -2520,12 +2520,12 @@
       {
        "name": "target_room",
        "type": "string",
-       "value": "A3_14"
+       "value": "A3_13"
       },
       {
        "name": "target_spawn",
        "type": "string",
-       "value": "from_A3_13"
+       "value": "from_A4_01"
       },
       {
        "name": "direction",
@@ -2613,6 +2613,24 @@
       }
      ],
      "gid": 1739
+    },
+    {
+     "name": "心瓣歌者",
+     "height": 20,
+     "width": 16,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "heart_choir"
+      }
+     ],
+     "rotation": 0,
+     "type": "DecorProp",
+     "visible": true,
+     "id": 11,
+     "x": 144.0,
+     "y": 172.0
     }
    ],
    "opacity": 1,
@@ -2623,7 +2641,7 @@
   }
  ],
  "nextlayerid": 13,
- "nextobjectid": 11,
+ "nextobjectid": 12,
  "orientation": "orthogonal",
  "properties": [
   {

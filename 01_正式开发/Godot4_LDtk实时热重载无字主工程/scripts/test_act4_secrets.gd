@@ -101,14 +101,21 @@ func book_progress() -> void:
 	key(KEY_J, false)
 	await process_frame
 	var menu = game.pause_menu
-	check(paused and menu.reading and menu.item_count() == 7, "暂停中翻到心脏谱页")
+	check(paused and menu.reading and menu.item_count() == 8, "暂停中翻到心脏谱页")
 	if menu.book != null:
-		check(menu.book.oranges.size() == 8 and menu.book.collected.has("54"), "按本幕实体与收藏记录展示果实")
+		check(menu.book.oranges.size() == 9 and menu.book.oranges.has(57) and menu.book.collected.has("54"), "按本幕实体与收藏记录展示果实")
 		check(menu.book.songs.size() == 5 and not menu.book.songs[0].done, "未完成的乐师不泄题")
 	key(KEY_ESCAPE, true)
 	key(KEY_ESCAPE, false)
 	await process_frame
 	check(not paused and not menu.visible, "退出谱页恢复游戏")
+
+func wait_duet(duet) -> bool:
+	for frame in 420:
+		if duet.state == duet.State.ANSWER:
+			return true
+		await physics_frame
+	return check(false, "双豆示范没有结束")
 
 func hidden_duet() -> void:
 	game.enter("A4_21","from_A4_20")
@@ -118,13 +125,44 @@ func hidden_duet() -> void:
 	await ticks(12)
 	Input.action_press(&"wr_cling")
 	Input.action_press(&"wr_up")
-	await ticks(100)
+	# 脚越过井沿就松手开炮，持续按上会翻到左边的平台。
+	for frame in 100:
+		await physics_frame
+		if hero.position.y <= 7 * 16:
+			break
+	check(hero.last_cling == Vector2.LEFT and hero.position.y <= 7 * 16, "沿窄井左墙抵达井沿")
 	Input.action_release(&"wr_up")
 	Input.action_release(&"wr_cling")
 	fire_input(Vector2.DOWN)
 	await walk(24.5)
 	await walk(27)
 	check(hero.position.y < 7.1 * 16 and hero.position.x > 26 * 16, "窄井脱手反冲进入双豆暗龛")
+	var duet = game.room.get_node("BeanDuet")
+	# ANTI_CHEESE: 贴门走和同侧连跳都不能开门。
+	await walk(32,0,4,35)
+	if not check(game.current == "A4_21" and hero.position.x < 29*16, "听音前暗门封闭"):
+		return
+	await walk(26.4,0,4)
+	if not await wait_duet(duet):
+		return
+	for i in 4:
+		jump_input()
+		await ticks(50)
+	if not check(game.room.by_kind.Gate[0].visible and duet.state == duet.State.RETRY, "错序重听"):
+		return
+	if not await wait_duet(duet):
+		return
+	for x in [26.4,24.4,24.4,26.4]:
+		await walk(x,0,4)
+		jump_input()
+		await ticks(50)
+	if not check(not game.room.by_kind.Gate[0].visible, "只回跳倒吸声的四个位置"):
+		return
+	await walk(30.5,0,12)
+	check(hero.position.x > 30*16 and hero.nearby_orange()!=null, "开门后能碰到上龛红橘")
+	# ANTI_CHEESE: 红橘后是井壁，不能穿过房间边界。
+	await walk(32,0,8,30)
+	check(game.current=="A4_21" and hero.position.x < 31*16, "上龛东端封闭")
 	await walk(21.6)
 	await ticks(45)
 	check(hero.position.y > 13 * 16, "原路落回余音井下层")

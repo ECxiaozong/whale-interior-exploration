@@ -1,4 +1,5 @@
 extends Node2D
+const GameKeys := preload("res://scripts/gameplay_keys.gd")
 const RELIEF := preload("res://scripts/act3_jelly_relief.gdshader")
 const CORE_A := "A3_12:perm_lung_core_a"
 const CORE_B := "A3_11:perm_lung_core_b"
@@ -59,7 +60,7 @@ static func mount(boss: Node2D, flags: Dictionary) -> Node2D:
 	return ritual
 
 func _ready() -> void:
-	e_held = Input.is_physical_key_pressed(KEY_E)
+	e_held = GameKeys.held(KEY_E)
 	z_index = -2
 	var pigment := CanvasItemMaterial.new()
 	pigment.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -76,7 +77,7 @@ func step(delta: float, target: Vector2) -> void:
 	t += delta
 	var v := (target - eye) / Vector2(105, 96)
 	gaze = gaze.lerp(v.limit_length(), 1.0 - exp(-delta * 11.0))
-	var down := Input.is_physical_key_pressed(KEY_E)
+	var down := GameKeys.held(KEY_E)
 	if down and not e_held:
 		for candle in candles:
 			var stand := candle.get_node("JellyVotive") as Votive

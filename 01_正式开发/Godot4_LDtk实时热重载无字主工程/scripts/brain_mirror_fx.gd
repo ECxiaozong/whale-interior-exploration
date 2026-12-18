@@ -1,6 +1,9 @@
 extends Node2D
 ## Room-local gravity, paired bridge bodies and pixel overlay for the whale brain.
 
+signal mirror_flipped
+
+const WorldlineEcho := preload("res://scripts/worldline_echo_fx.gd")
 const Format := preload("res://scripts/world_room_format.gd")
 const Grid := preload("res://scripts/room_grid.gd")
 const LeverFX := preload("res://scripts/lever_fx.gd")
@@ -19,7 +22,7 @@ class FlipLever extends LeverFX.Lever:
 	static var _stamps: Array[ImageTexture] = []
 
 	func is_inverted() -> bool:
-		return mirror != null and global_position.y > mirror.axis_y
+		return mirror != null and (mirror.lower_only or global_position.y > mirror.axis_y)
 
 	func can_interact(hero: Node2D) -> bool:
 		if not is_instance_valid(mirror) or not super.can_interact(hero) or not hero.is_on_floor():
@@ -62,6 +65,8 @@ class BridgePair:
 	var speed: float
 	var distance := 0.0
 	var size: Vector2
+	var reveal_pulse := 0.0
+	var reveal_x := 0.0
 
 	func body(sign_y: float) -> StaticBody2D:
 		return upper if sign_y > 0.0 else lower
@@ -70,6 +75,7 @@ class BridgePair:
 		return body(sign_y).position - Vector2(0.0, sign_y * size.y * 0.5)
 
 var axis_y: float
+var lower_only := false
 var room: Node2D
 var player: CharacterBody2D
 var bridges: Array[BridgePair] = []
@@ -82,14 +88,20 @@ var _surface: ShaderMaterial
 var _elapsed := 0.0
 var _wave := Vector2(0.0, 2.0)
 
+static func is_lower_only(settings: Dictionary) -> bool:
+	return int(settings.get("act", 0)) == 5 and str(settings.get("act5_realm", "")) == "lower" and int(settings.get("mirror_y", -1)) < 0
+
 static func enabled(settings: Dictionary, switches: Array) -> bool:
+	if is_lower_only(settings):
+		return true
 	return int(settings.get("mirror_y", -1)) >= 0 and (settings.get("brain_mirror", false)
 		or switches.any(func(sw): return sw is FlipLever))
 
 func setup(owner_room: Node2D, hero: CharacterBody2D) -> void:
 	room = owner_room
 	player = hero
-	axis_y = room.mirror_y_px()
+	lower_only = is_lower_only(room.settings)
+	axis_y = -1.0 if lower_only else room.mirror_y_px()
 	z_index = 110
 	var material_unlit := CanvasItemMaterial.new()
 	material_unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -99,33 +111,90 @@ func setup(owner_room: Node2D, hero: CharacterBody2D) -> void:
 			node.mirror = self
 			node.queue_redraw()
 			levers.append(node)
-	for bridge in room.by_kind.get("MirrorBridge", []):
-		var pair := BridgePair.new()
-		pair.upper = bridge
-		pair.origin = bridge.position
-		pair.initial_side = side_at(pair.origin.y)
-		pair.size = bridge.get_meta("size")
-		var fields := Format.MIRROR_BRIDGE_MOVEMENT.merged(bridge.get_meta("fields"), true)
-		pair.travel = Vector2(fields.move_dx, fields.move_dy)
-		pair.speed = float(fields.move_speed)
-		pair.lower = StaticBody2D.new()
-		pair.lower.name = "InvertedFace"
-		Grid.collision(pair.lower, pair.size, Vector2.ZERO, true)
-		pair.lower.get_child(0).rotation = PI
-		pair.lower.collision_layer = CRATE_ONLY_LAYER
-		pair.lower.collision_mask = 0
-		add_child(pair.lower)
-		pair.upper.position = upper_center(pair.origin)
-		pair.lower.position = reflect(pair.upper.position)
-		bridges.append(pair)
+	for prop in room.by_kind.get("DecorProp", []):
+		if prop is WorldlineEcho:
+			mirror_flipped.connect(prop.on_flip)
+			player.shot_impact.connect(prop.on_shot.bind(player))
+	if not lower_only:
+		for bridge in room.by_kind.get("MirrorBridge", []):
+			var pair := BridgePair.new()
+			pair.upper = bridge
+			pair.origin = bridge.position
+			pair.initial_side = side_at(pair.origin.y)
+			pair.size = bridge.get_meta("size")
+			var fields := Format.MIRROR_BRIDGE_MOVEMENT.merged(bridge.get_meta("fields"), true)
+			pair.travel = Vector2(fields.move_dx, fields.move_dy)
+			pair.speed = float(fields.move_speed)
+			pair.lower = StaticBody2D.new()
+			pair.lower.name = "InvertedFace"
+			Grid.collision(pair.lower, pair.size, Vector2.ZERO, true)
+			pair.lower.get_child(0).rotation = PI
+			pair.lower.collision_layer = CRATE_ONLY_LAYER
+			pair.lower.collision_mask = 0
+			add_child(pair.lower)
+			pair.upper.position = upper_center(pair.origin)
+			pair.lower.position = reflect(pair.upper.position)
+			bridges.append(pair)
 	for box in room.by_kind.get("Crate", []):
 		set_crate_side(box, side_at(box.position.y))
 	_align_and_invert_lower_props()
 	# Transport riders before their own movement and floor checks.
 	process_physics_priority = -1
-	if int(room.settings.act) == 5:
+	if is_instance_valid(player) and player.has_signal("shot_impact") and not player.shot_impact.is_connected(_on_player_shot):
+		player.shot_impact.connect(_on_player_shot)
+	if int(room.settings.act) == 5 and not lower_only:
 		# 地形蒙版在房间构建末尾生成。与砖墙共享，脆岩破碎时同步更新。
 		_mount_surface.call_deferred()
+
+func _exit_tree() -> void:
+	if is_instance_valid(player) and player.has_signal("shot_impact") and player.shot_impact.is_connected(_on_player_shot):
+		player.shot_impact.disconnect(_on_player_shot)
+
+func pulse_bridge_node(node: Node, strength := 0.34, hit_x := NAN) -> void:
+	if node == null or not is_instance_valid(player):
+		return
+	var active_sign: float = player.gravity_sign
+	for pair in bridges:
+		if pair.body(active_sign) == node:
+			pair.reveal_pulse = maxf(pair.reveal_pulse, clampf(strength, 0.0, 1.0))
+			if is_finite(hit_x):
+				pair.reveal_x = hit_x
+			else:
+				pair.reveal_x = pair.face(active_sign).x
+			queue_redraw()
+			return
+
+func _on_player_shot(target: Object, contact: Vector2) -> void:
+	if room == null or room.exiting or not is_instance_valid(player) or bridges.is_empty():
+		return
+	var origin: Vector2 = player.body_rect().get_center()
+	var seg := contact - origin
+	var seg_len := seg.length()
+	var end_pt := contact
+	if seg_len > 0.5 and seg_len < 76.0 and target == null:
+		end_pt = origin + seg / seg_len * 76.0
+	var sign_y: float = player.gravity_sign
+	var revealed := false
+	for pair in bridges:
+		var body := pair.body(sign_y)
+		var center := body.position
+		var half := pair.size * 0.5
+		if target == body:
+			pair.reveal_pulse = maxf(pair.reveal_pulse, 0.92)
+			pair.reveal_x = clampf(contact.x, center.x - half.x, center.x + half.x)
+			revealed = true
+			continue
+		var closest := Geometry2D.get_closest_point_to_segment(center, origin, end_pt)
+		var dx := maxf(0.0, absf(closest.x - center.x) - half.x)
+		var dy := maxf(0.0, absf(closest.y - center.y) - half.y)
+		var dist := Vector2(dx, dy).length()
+		if dist <= 26.0:
+			var strength := lerpf(0.85, 0.42, clampf(dist / 26.0, 0.0, 1.0))
+			pair.reveal_pulse = maxf(pair.reveal_pulse, strength)
+			pair.reveal_x = clampf(closest.x, center.x - half.x, center.x + half.x)
+			revealed = true
+	if revealed:
+		queue_redraw()
 
 func _mount_surface() -> void:
 	if not is_inside_tree() or not is_instance_valid(room.grid):
@@ -167,7 +236,7 @@ func _update_surface(dt: float) -> void:
 func _align_and_invert_lower_props() -> void:
 	for kind in INVERTED_PROP_KINDS:
 		for node in room.by_kind.get(kind, []):
-			if not is_instance_valid(node) or node.position.y <= axis_y:
+			if not is_instance_valid(node) or (not lower_only and node.position.y <= axis_y):
 				continue
 			_snap_to_ceiling(node)
 			_invert_prop(node, kind)
@@ -176,11 +245,12 @@ func _snap_to_ceiling(node: Node2D) -> void:
 	var size: Vector2 = node.get_meta("size", Vector2(16.0, 16.0))
 	var max_y: float = node.position.y + size.y * 0.5 + 2.0
 	var ceiling_y := -INF
+	var min_ceiling := -INF if lower_only else axis_y + 1.0
 	for wall: Rect2 in room.grid.solids:
 		if node.position.x > wall.position.x and node.position.x < wall.end.x:
-			if wall.end.y >= axis_y + 1.0 and wall.end.y <= max_y and wall.end.y > ceiling_y:
+			if wall.end.y >= min_ceiling and wall.end.y <= max_y and wall.end.y > ceiling_y:
 				ceiling_y = wall.end.y
-	if ceiling_y > axis_y:
+	if ceiling_y > min_ceiling:
 		node.position.y = ceiling_y + size.y * 0.5
 		node.set_meta("origin", node.position)
 
@@ -241,7 +311,7 @@ func upper_center(point: Vector2) -> Vector2:
 	return Vector2(point.x, axis_y - absf(point.y - axis_y))
 
 func side_at(y: float) -> float:
-	return -1.0 if y > axis_y else 1.0
+	return -1.0 if lower_only or y > axis_y else 1.0
 
 # 旧地图的祭坛可能已经迁移。仅修复朝镜轴无任何地形支撑的旧落点，
 # 同侧有唯一稳固祭坛时沿用它，否则交给房间入口。正常读档不改位置。
@@ -251,7 +321,7 @@ func recover_checkpoint(feet: Vector2, size: Vector2, fallback: Vector2) -> Vect
 		if feet.x <= wall.position.x or feet.x >= wall.end.x:
 			continue
 		var face := wall.position.y if side > 0 else wall.end.y
-		if (face - feet.y) * side >= -0.04 and (axis_y - face) * side >= 0:
+		if (face - feet.y) * side >= -0.04 and (lower_only or (axis_y - face) * side >= 0):
 			return feet
 	var candidates: Array[Vector2] = []
 	for altar in room.by_kind.get("Altar", []):
@@ -298,7 +368,7 @@ func reset_crate_side(box: CharacterBody2D) -> void:
 func _sync_crate_side(box: CharacterBody2D) -> void:
 	var previous: float = box.get_meta("gravity_sign")
 	var side := side_at(box.position.y)
-	if box.position.y != axis_y and side != previous:
+	if (lower_only or box.position.y != axis_y) and side != previous:
 		set_crate_side(box, side)
 		# Gravity changes with the side. Preserve the box's actual vertical momentum.
 		player._box_fall[box] = -float(player._box_fall.get(box, 0.0))
@@ -365,7 +435,7 @@ func is_blocked(target_rect: Rect2, target_sign: float, ignore_crate: CharacterB
 
 func flip() -> bool:
 	var frame := Engine.get_physics_frames()
-	if room.exiting or not player.is_on_floor() or _flip_frame == frame:
+	if lower_only or room.exiting or not player.is_on_floor() or _flip_frame == frame:
 		return false
 	var sign_y: float = -player.gravity_sign
 	var held_crate := attached_crate()
@@ -402,10 +472,11 @@ func flip() -> bool:
 		player._carry_box = null
 	apply_side(sign_y)
 	player.sound("mirror_turn")
+	mirror_flipped.emit()
 	return true
 
 func hit_axis(previous_y: float) -> bool:
-	if player.is_on_floor():
+	if lower_only or player.is_on_floor() or player.get_meta("hourglass_sand_immersed", false):
 		return false
 	var hull: Rect2 = player.body_rect()
 	var dy: float = previous_y - player.position.y
@@ -433,11 +504,16 @@ func _physics_process(dt: float) -> void:
 	for pair in bridges:
 		var face := pair.face(sign_y)
 		var on_bridge := player.is_on_floor() and _rests_on(player.position, player.body_rect().size.x * 0.5, face, pair.size.x)
+		var was_stepped := bool(pair.upper.get_meta("was_stepped", false))
 		var pulse := float(pair.upper.get_meta("step_pulse"))
 		if on_bridge:
-			pulse = maxf(pulse - dt * 1.4, 0.42) if pair.upper.get_meta("was_stepped") else 1.0
+			pulse = maxf(pulse - dt * 1.4, 0.42) if was_stepped else 1.0
+			if not was_stepped:
+				pair.reveal_pulse = 1.0
+				pair.reveal_x = player.position.x
 		else:
 			pulse = maxf(0.0, pulse - dt * 2.8)
+		pair.reveal_pulse = maxf(0.0, pair.reveal_pulse - dt * 1.65)
 		pair.upper.set_meta("was_stepped", on_bridge)
 		pair.upper.set_meta("step_pulse", pulse)
 		if pair.travel != Vector2.ZERO:
@@ -496,7 +572,7 @@ func bridge_reflection(pair: BridgePair) -> Vector2:
 	return pair.face(bridge_display_side(pair))
 
 func _draw() -> void:
-	if room == null:
+	if room == null or lower_only:
 		return
 	var width: float = room.level.pxWid
 	for sign_y: float in [1.0, -1.0]:
@@ -521,18 +597,71 @@ func _draw() -> void:
 			var ox := roundf(cos(t_sec * 1.3 + float(gx) * 0.05) * 4.0)
 			draw_rect(Rect2(float(gx) + ox, axis_y, sw, 1.0), Color("#ffd6e4", 0.52))
 			draw_rect(Rect2(float(gx) - ox + 4.0, axis_y + 1.0, maxf(3.0, sw - 3.0), 1.0), Color("#9cb8ff", 0.26))
+	var is_act5_temple := int(room.settings.get("act", 1)) == 5 and axis_y > 0.0
 	for pair in bridges:
 		var reflection := bridge_reflection(pair)
 		var draw_dir := -bridge_display_side(pair)
 		var reflected_y := axis_y + draw_dir * roundf(absf(reflection.y - axis_y))
 		var left := roundf(reflection.x) - pair.size.x * 0.5
 		var face_y := reflected_y if draw_dir < 0.0 else reflected_y - 1.0
+		var pulse: float = pair.upper.get_meta("step_pulse")
+		var reveal := pair.reveal_pulse
+		var fx_pulse := maxf(pulse, reveal)
+		if is_act5_temple:
+			var tiles_w := maxi(1, int(roundf(pair.size.x / 16.0)))
+			var lower_refl := draw_dir > 0.0
+			var refl_tex := Grid.act5_plank_strip_texture(tiles_w, lower_refl, false)
+			var tint := Color.WHITE.lerp(Color(1.25, 1.22, 1.15, 1.0) if not lower_refl else Color(1.30, 1.05, 1.08, 1.0), fx_pulse * 0.7)
+			var draw_y := face_y if not lower_refl else (face_y - 4.0)
+			draw_texture_rect(refl_tex, Rect2(left, draw_y, pair.size.x, 16.0), false, tint)
+			if reveal > 0.02:
+				var active_dir: float = player.gravity_sign
+				var active_face := pair.face(active_dir)
+				var active_left := roundf(active_face.x) - pair.size.x * 0.5
+				var active_y := roundf(active_face.y) if active_dir > 0.0 else roundf(active_face.y) - 1.0
+				var lower_act := active_dir < 0.0
+				var act_tex := Grid.act5_plank_strip_texture(tiles_w, lower_act, false)
+				var act_draw_y := active_y if not lower_act else (active_y - 4.0)
+				draw_texture_rect(act_tex, Rect2(active_left, act_draw_y, pair.size.x, 16.0), false, Color(1.0, 1.0, 1.0, reveal * 0.90))
+				if reveal > 0.25:
+					var axis_w := roundf(pair.size.x * (0.45 + 0.35 * reveal))
+					var axis_x := roundf(active_face.x - axis_w * 0.5)
+					var axis_col := Color(1.0, 0.92, 0.68, (reveal - 0.25) * 0.55) if not lower_act else Color(1.0, 0.35, 0.42, (reveal - 0.25) * 0.55)
+					draw_rect(Rect2(axis_x, roundf(axis_y), axis_w, 1.0), axis_col)
+			if pulse > 0.02:
+				var foot := roundf(float(pair.upper.get_meta("step_foot_x")))
+				var foot_y := roundf(pair.face(player.gravity_sign).y)
+				var step_col := Color(1.0, 0.95, 0.78, pulse * 0.65) if player.gravity_sign > 0.0 else Color(1.0, 0.38, 0.44, pulse * 0.65)
+				draw_rect(Rect2(foot - 3, foot_y, 7, 1), step_col)
+			continue
+		var top_col := Color("#dcd0ff").lerp(Color("#ffffff"), fx_pulse * 0.72)
+		var mid_col := Color("#9979df").lerp(Color("#d2baff"), fx_pulse * 0.65)
+		var bot_col := Color("#68519c").lerp(Color("#a886f0"), fx_pulse * 0.60)
+		if fx_pulse > 0.03:
+			var expand := roundf((1.0 - fx_pulse) * 7.0)
+			var halo_a := fx_pulse * 0.34
+			draw_rect(Rect2(left - 1.0, face_y - 1.0, pair.size.x + 2.0, 4.0), Color(0.76, 0.58, 1.0, halo_a))
+			draw_rect(Rect2(left - expand - 3.0, face_y, 3.0, 1.0), Color(0.95, 0.88, 1.0, fx_pulse * 0.72))
+			draw_rect(Rect2(left + pair.size.x + expand, face_y, 3.0, 1.0), Color(0.95, 0.88, 1.0, fx_pulse * 0.72))
 		for tile in range(int(pair.size.x / 16.0)):
 			var x := left + tile * 16.0
-			draw_rect(Rect2(x + 1, face_y, 14, 1), Color("#dcd0ff"))
-			draw_rect(Rect2(x + 2, face_y - draw_dir, 12, 1), Color("#9979df"))
-			draw_rect(Rect2(x + 5, face_y - 2 * draw_dir, 6, 1), Color("#68519c"))
-		var pulse: float = pair.upper.get_meta("step_pulse")
+			draw_rect(Rect2(x + 1, face_y, 14, 1), top_col)
+			draw_rect(Rect2(x + 2, face_y - draw_dir, 12, 1), mid_col)
+			draw_rect(Rect2(x + 5, face_y - 2 * draw_dir, 6, 1), bot_col)
+		if reveal > 0.02:
+			var active_dir: float = player.gravity_sign
+			var active_face := pair.face(active_dir)
+			var active_left := roundf(active_face.x) - pair.size.x * 0.5
+			var active_y := roundf(active_face.y) if active_dir > 0.0 else roundf(active_face.y) - 1.0
+			for tile in range(int(pair.size.x / 16.0)):
+				var ax := active_left + tile * 16.0
+				draw_rect(Rect2(ax + 1, active_y, 14, 1), Color(0.94, 0.89, 1.0, reveal * 0.88))
+				draw_rect(Rect2(ax + 2, active_y + active_dir, 12, 1), Color(0.68, 0.52, 0.94, reveal * 0.58))
+				draw_rect(Rect2(ax + 5, active_y + 2 * active_dir, 6, 1), Color(0.46, 0.34, 0.72, reveal * 0.40))
+			if reveal > 0.25:
+				var axis_w := roundf(pair.size.x * (0.45 + 0.35 * reveal))
+				var axis_x := roundf(active_face.x - axis_w * 0.5)
+				draw_rect(Rect2(axis_x, roundf(axis_y), axis_w, 1.0), Color(0.95, 0.84, 1.0, (reveal - 0.25) * 0.55))
 		if pulse > 0.02:
 			var foot := roundf(float(pair.upper.get_meta("step_foot_x")))
 			var foot_y := roundf(pair.face(player.gravity_sign).y)

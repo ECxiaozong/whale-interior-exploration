@@ -2,7 +2,9 @@
 # Build in a private staging copy. Only --push calls butler.
 set -euo pipefail
 kit=$(cd "$(dirname "$0")" && pwd -P)
-source_project="$kit/../Godot4_鲸魂曲原型工程"
+development="$kit/../../01_正式开发"
+source_project="$development/Godot4_LDtk实时热重载无字主工程"
+tiled="$development/Tiled_鲸魂曲大世界关卡工程"
 presets=${PRESETS_FILE:-"$kit/export_presets.cfg"}
 editor=${GODOT_BIN:-godot}
 uploader=${BUTLER_BIN:-butler}
@@ -90,12 +92,29 @@ stage=$(mktemp -d "$kit/.export.XXXXXXXX")
 project="$stage/project"
 pkg="$stage/payload"
 mkdir -p "$project" "$pkg/macos" "$pkg/windows" "$pkg/web"
-rsync -a --exclude=.godot --exclude=.git --exclude=.DS_Store --exclude=export_presets.cfg "$source_project/" "$project/"
+rsync -a --exclude=.DS_Store --exclude='test_*' --exclude='capture_*' --exclude='export_*' \
+  "$source_project"/{project.godot,assets,scenes,scripts} "$project/"
+python3 "$kit/stage_campaign.py" "$tiled" "$project"
 cp "$presets" "$project/export_presets.cfg"
 "$editor" --headless --path "$project" --import
 "$editor" --headless --path "$project" --export-release macOS "$pkg/macos/WhaleRequiem.zip"
 "$editor" --headless --path "$project" --export-release "Windows Desktop" "$pkg/windows/WhaleRequiem.exe"
 "$editor" --headless --path "$project" --export-release Web "$pkg/web/index.html"
+# Validate actual resource packs outside the project, including the copy inside the signed app.
+python3 - "$pkg/macos/WhaleRequiem.zip" "$stage/macos.pck" <<'PYTHON'
+import sys, zipfile
+from pathlib import Path
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    pack, = (name for name in archive.namelist() if name.endswith(".pck"))
+    Path(sys.argv[2]).write_bytes(archive.read(pack))
+PYTHON
+for pack in "$stage/macos.pck" "$pkg/windows/WhaleRequiem.pck" "$pkg/web/index.pck"; do
+  env -u WR_PLAYTEST_LOG -u WR_PLAYTEST_SAVE "$editor" --headless --main-pack "$pack" \
+    --script "$kit/check_campaign.gd" -- --skip-title --world-path=/missing --start-room=A5_17 \
+    2>&1 | tee "$stage/check.log"
+  grep -q '^CAMPAIGN_PASS ' "$stage/check.log" || die "Campaign failed to boot: $pack"
+  if grep -q 'ERROR:' "$stage/check.log"; then die "Runtime errors in $pack"; fi
+done
 integrity "$pkg" write
 mv "$pkg" "$out"
 printf 'Built %s\n' "$out"

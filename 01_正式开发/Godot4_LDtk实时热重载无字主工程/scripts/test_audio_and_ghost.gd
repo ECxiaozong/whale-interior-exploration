@@ -39,6 +39,7 @@ func _run() -> void:
 	await _test_effects(audio)
 	await _test_music(audio)
 	_test_mix(audio)
+	_test_heart_tempo(audio)
 	_test_audio_exit()
 	_test_ghost(1)
 	_test_ghost(-1)
@@ -161,6 +162,29 @@ func _test_mix(audio: Node) -> void:
 		audio.effect("altar_save_chime")
 	audio.effect("jelly_charge")
 	check(played.back() == "jelly_charge" and audio.get_child_count() == 12, "warning displaces low priority playback")
+	audio.stop_all()
+
+func _test_heart_tempo(audio: Node) -> void:
+	audio.enter_room("act4_heart", false)
+	var original: AudioStream = audio.music.stream
+	for bpm in [108, 120, 96]:
+		var ratio: float = bpm / 96.0
+		audio.enter_room("act4_heart", false, ratio)
+		var take: AudioStream = audio.music.stream
+		check(audio.music.playing and is_equal_approx(audio.music.pitch_scale, ratio), "tempo playback")
+		check(absf(take.get_length() - 80.0) < 0.001, "shared score timeline")
+		if bpm == 96:
+			check(take == original, "restore exploration take")
+		else:
+			check(take is AudioStreamOggVorbis and take.loop and take.resource_path.ends_with("pulse_%d.ogg" % bpm),
+				"pre-rendered tempo take")
+		audio.enter_room("act4_heart", false, ratio)
+		check(audio.music.stream == take, "same tempo reuses take")
+	audio.set_listening(true, 0.0)
+	audio.effect("shrimp_shoot_air")
+	audio.effect("plate_timer_tick")
+	for voice in audio._voices:
+		check(is_equal_approx(voice.pitch_scale, 1.0), "fixed rhythmic attack")
 	audio.stop_all()
 
 func _test_audio_exit() -> void:

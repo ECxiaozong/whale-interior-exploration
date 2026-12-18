@@ -3,6 +3,11 @@ extends Node
 signal effect_played(id: String)
 
 const MANIFEST := "res://assets/audio/audio_manifest.json"
+# 两个重奏版都以原曲的 80 秒为读头坐标。速度还原后，拍长变而音高不变。
+const HEART_TAKES := {
+	108: preload("res://assets/audio/heart/pulse_108.ogg"),
+	120: preload("res://assets/audio/heart/pulse_120.ogg"),
+}
 const MAX_VOICES := 12
 const COOLDOWN_MS := 48
 const FADE_SECONDS := 0.48
@@ -37,11 +42,14 @@ const MUSIC_BUS := &"Score"
 const ACTION_BUS := &"Motion"
 const WATER_BUS := &"Submerged"
 const FEEDBACK_BUS := &"Feedback"
+const HEART_CHAMBER_BUS := &"HeartChamber"
 const URGENT := ["hippo_hurt", "hippo_death", "electric_shock", "bill_inhale",
 	"jelly_charge", "jelly_arc", "jelly_fracture", "boss_release", "gate_open", "teeth_snap", "plate_press"]
 var _alternate := false
 var _output_latency := 0.0
 var _room_track := ""
+var _listening := false
+var _backing_gain := 0.56
 var _encounter: WeakRef
 
 func _ready() -> void:
@@ -50,6 +58,8 @@ func _ready() -> void:
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 	for clip in catalog.assets:
 		clips[String(clip.path).get_file().get_basename()] = clip
+	# 心腔在游戏内使用独立混音电平，保留原声带清单与循环帧。
+	clips[ACT_TRACKS.act4_heart].recommended_gain_db = -2.8
 	set_process(false)
 
 func _bus(id: StringName, send: StringName) -> int:
@@ -65,6 +75,15 @@ func _setup_buses() -> void:
 	_bus(MUSIC_BUS, &"Master")
 	_bus(SFX_BUS, &"Master")
 	_bus(FEEDBACK_BUS, SFX_BUS)
+	var chamber := _bus(HEART_CHAMBER_BUS, FEEDBACK_BUS)
+	var heart := AudioEffectReverb.new()
+	heart.room_size = 0.36
+	heart.damping = 0.62
+	heart.spread = 0.75
+	heart.hipass = 0.08
+	heart.wet = 0.18
+	heart.dry = 0.96
+	AudioServer.add_bus_effect(chamber, heart)
 	var motion := _bus(ACTION_BUS, SFX_BUS)
 	var wet := _bus(WATER_BUS, ACTION_BUS)
 	var lpf := AudioEffectLowPassFilter.new()
@@ -74,7 +93,7 @@ func _setup_buses() -> void:
 	var rev := AudioEffectReverb.new()
 	rev.room_size = 0.43
 	rev.damping = 0.68
-	rev.wet = 0.07
+	rev.wet = 0.035
 	rev.dry = 1.0
 	AudioServer.add_bus_effect(motion, rev)
 	set_sfx_volume(sfx_volume)
@@ -93,14 +112,25 @@ func set_bgm_volume(v: float) -> void:
 	bgm_volume = clampf(v, 0.0, 1.0)
 	_level(MUSIC_BUS, bgm_volume, 0.0)
 
-func enter_room(track: String, daylight: bool) -> void:
+func enter_room(track: String, daylight: bool, rate := 1.0) -> void:
 	# Don't carry a charging attack into the next room or the next attempt.
 	for voice in _voices:
 		if voice.playing and voice.get_meta("encounter", false):
 			voice.stop()
+	set_listening(false)
 	_room_track = "07_sky_garden" if daylight else track
 	_encounter = null
 	change_music(_room_track)
+	if current_track == ACT_TRACKS.act4_heart and not is_equal_approx(music.pitch_scale, rate):
+		var cursor := music.get_playback_position()
+		var take: AudioStreamOggVorbis = HEART_TAKES.get(roundi(96.0 * rate))
+		if take:
+			take.loop = true
+			music.stream = take
+		else:
+			music.stream = _stream(current_track)
+		music.pitch_scale = rate
+		music.play(cursor)
 
 func start_encounter(owner_node: Node, track: String) -> void:
 	_encounter = weakref(owner_node)
@@ -112,10 +142,17 @@ func end_encounter(owner_node: Node) -> void:
 		if not _room_track.is_empty():
 			change_music(_room_track)
 
+# 听答或来电时压低房间伴奏。音量滑杆、背景音乐游标和跨房淡入淡出保持独立。
+func set_listening(active: bool, backing_gain := 0.56) -> void:
+	if active != _listening or backing_gain != _backing_gain:
+		_backing_gain = backing_gain
+		_listening = active
+		set_process(true)
+
 func beat_clock() -> float:
 	if not is_instance_valid(music) or not music.playing:
 		return -1.0
-	return maxf(0.0, music.get_playback_position() + AudioServer.get_time_since_last_mix() - _output_latency)
+	return maxf(0.0, music.get_playback_position() + (AudioServer.get_time_since_last_mix() - _output_latency) * music.pitch_scale)
 
 func _stream(id: String) -> AudioStreamWAV:
 	if not streams.has(id):
@@ -146,7 +183,11 @@ func effect(id: String, trim_db := 0.0, submerged := false) -> void:
 	voice.volume_db = float(clips[id].recommended_gain_db) + trim_db
 	voice.pitch_scale = 1.0
 	if not group.is_empty():
-		voice.pitch_scale = _pitch_rng.randf_range(0.94, 1.07)
+		# 只给反复动作做小幅变化，虾炮和机关计时器保留固定音头。
+		if group not in ["shot", "tick"]:
+			voice.pitch_scale = _pitch_rng.randf_range(0.976, 1.024)
+		if _listening and group in ["step", "jump", "land", "climb", "box"]:
+			voice.volume_db -= 5.0
 		_last_played[group] = Time.get_ticks_msec()
 	voice.play()
 	effect_played.emit(id)
@@ -202,8 +243,13 @@ func _process(dt: float) -> void:
 		var voice: AudioStreamPlayer = _music_players[id]
 		var gain := db_to_linear(float(clips[id].recommended_gain_db))
 		var target := gain if id == current_track else 0.0
-		var next := move_toward(db_to_linear(voice.volume_db), target, gain * dt / FADE_SECONDS)
-		if next <= db_to_linear(SILENCE_DB) and target == 0.0:
+		if _listening and id in [ACT_TRACKS.act4_heart, ACT_TRACKS.act5_brain]:
+			target *= _backing_gain
+		# 回放和静拍进入时快速收掉上一个调性的伴奏。
+		var fade := 0.075 if _listening and target == 0.0 else FADE_SECONDS
+		var next := move_toward(db_to_linear(voice.volume_db), target, gain * dt / fade)
+		# 静拍仍靠当前曲目的读头判定。只回收已经换走的曲目。
+		if next <= db_to_linear(SILENCE_DB) and id != current_track:
 			_music_players.erase(id)
 			streams.erase(id)
 			voice.stop()
@@ -214,6 +260,7 @@ func _process(dt: float) -> void:
 	set_process(fading)
 
 func stop_all() -> void:
+	_listening = false
 	set_process(false)
 	for child in get_children():
 		if child is AudioStreamPlayer:

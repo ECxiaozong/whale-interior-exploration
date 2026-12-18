@@ -7,7 +7,7 @@
     "shrimp"
   ],
   "design_constraints": [
-    "从 A5_04 逆向入场的路线需独立验证",
+    "从 A5_04 回程可倒挂落稳。左下新增通道通往 A5_21 的三烛闸门外侧。",
     "紫烛进度同步至 A5_21",
     "保留右侧倒挂祭坛与风井下口，不用墙角替代河豚乘风"
   ],
@@ -24,5 +24,5 @@
   "playtests": [
     "test_act5_mirror_routes.gd"
   ],
-  "revision": "ee6611c75b93f424b8a71d8d637bc521352f4ffea34154f622ab2af370a6e940"
+  "revision": "0a420bc035be48293363a018ee213902b91b182cb1b47d412e4da2b7a1074e10"
 }

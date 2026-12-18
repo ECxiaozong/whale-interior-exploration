@@ -2,6 +2,7 @@ extends SceneTree
 ## 验收：2 整心起步、红橘子满血保留且受伤回 0.5 心、编号超过12的奇异橘独立收集、奖励、陈列和存档恢复。
 
 const MAIN := preload("res://scenes/main.tscn")
+const Notice := preload("res://scripts/orange_notice.gd")
 const SpecialArt := preload("res://scripts/special_orange_art.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
 const FLOOR_Y := 144.0
@@ -34,7 +35,7 @@ func level(entities: Array) -> Dictionary:
 	for x in 32:
 		grid[9 * 32 + x] = 1
 	return {
-		"pxWid": 512, "pxHei": 288, "worldX": 0, "worldY": 0,
+		"identifier": "S01", "pxWid": 512, "pxHei": 288, "worldX": 0, "worldY": 0,
 		"fieldInstances": [
 			{"__identifier": "act", "__value": 1},
 			{"__identifier": "bgm_track", "__value": "act1_mouth"},
@@ -73,18 +74,62 @@ func start_game() -> void:
 	game.watcher.path = "user://special_oranges_world.world"
 	game._load_world(make_world())
 	hero = game.player
+	game.orange_notice.enabled = true
 
 func ticks(count: int) -> void:
 	for i in count:
 		await physics_frame
 
 func verify_art() -> void:
+	const Loader := preload("res://scripts/tiled_world_loader.gd")
+	var path := ProjectSettings.globalize_path("res://../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world").simplify_path()
+	var loader := Loader.new()
+	var index := Loader.parse_index(FileAccess.get_file_as_bytes(path))
+	var rooms := loader.assemble_rooms(index, loader.read_dependencies(index, path))
+	check(not rooms.is_empty(), "需从正式世界读取奇异橘子")
+	var silhouettes := {}
+	var ids := {}
+	var keys := {}
+	var counts := {}
+	for rid in rooms:
+		var act: int = Loader.fields(rooms[rid].fieldInstances).act
+		counts.get_or_add(act, 0)
+		for layer in rooms[rid].layerInstances:
+			for item in layer.get("entityInstances", []):
+				if item.__identifier != "SpecialOrange":
+					continue
+				var fields := Loader.fields(item.fieldInstances)
+				var v := int(fields.variant)
+				var key := str(fields.get("orange_id", ""))
+				check(not key.is_empty() and not keys.has(key), "%s 的奇异橘子标识缺失或重复 %s" % [rid, key])
+				keys[key] = true
+				check(v > 0 and not ids.has(v), "%s 的奇异橘子编号 #%d 必须全图唯一" % [rid, v])
+				ids[v] = true
+				check(Notice.Lore.ENTRIES.has(v), "#%d 缺少拾取小记" % v)
+				for english in [false, true]:
+					var caption := Notice.Lore.caption(v, english)
+					for j in 2:
+						var line: String = caption[j]
+						var font := Notice.title_font if j == 0 else Notice.body_font
+						var width := font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,Notice.TITLE_SIZE if j == 0 else Notice.BODY_SIZE).x
+						check(width > 0 and width <= 298, "#%d 拾取页文字空白或越界 %s" % [v,line])
+						for ch in line:
+							check(Notice.FONT.has_char(ch.unicode_at(0)), "拾取页缺字 %s" % ch)
+				counts[act] += 1
+				var img := SpecialArt.texture_for(v).get_image()
+				check(img.get_size() == Vector2i(16, 16), "奇异橘子 #%d 尺寸须为 16x16" % v)
+				# 忽略颜色，防止同一种剪影仅换色后反复出现。
+				var mask := ""
+				for y in 16:
+					for x in 16:
+						mask += "1" if img.get_pixel(x, y).a > 0.0 else "0"
+				check(not silhouettes.has(mask), "奇异橘子 #%d 与 #%d 轮廓重复" % [v, silhouettes.get(mask, 0)])
+				silhouettes[mask] = v
+	check(not ids.is_empty(), "正式世界缺少奇异橘子")
+	print("SPECIAL_ORANGE_CENSUS ", counts, " unique=", silhouettes.size())
 	var sigs := {}
-	for v in VARIANTS:
-		var tex := SpecialArt.texture_for(v)
-		var img := tex.get_image()
-		check(img.get_width() == 16 and img.get_height() == 16, "奇异橘子 #%d 尺寸须为 16x16" % v)
-		var digest := img.get_data().hex_encode()
+	for v in VARIANTS + [1000003]:
+		var digest := SpecialArt.texture_for(v).get_image().get_data().hex_encode()
 		check(not sigs.has(digest), "奇异橘子 #%d 像素造型与其他重复" % v)
 		sigs[digest] = true
 
@@ -106,6 +151,7 @@ func run() -> void:
 	check(hero.try_eat_orange(), "受伤后靠近按 E 应成功吃掉红橘子")
 	await ticks(2)
 	check(not red.visible and game.temp_collected.has("red_1") and hero.half_hearts == 3, "受伤吃红橘子应恰好回半心 2->3，实际 %d" % hero.half_hearts)
+	check(not game.orange_notice.visible and not paused, "普通橘子不应弹出收藏页")
 	# 4. 靠近祭坛按 E 建档与回满血
 	var altar: Area2D = game.room.entities["altar"]
 	hero._respawn_at(altar.position + Vector2.DOWN * 8)
@@ -130,6 +176,15 @@ func run() -> void:
 		check(game.hud.special_count == i and sp.collision_layer == 0
 			and art != null and art.modulate.a < 0.35 and (glow == null or not glow.visible),
 			"第 %d 枚奇异橘子虚影与 HUD 计数同步异常" % i)
+		var page = game.orange_notice
+		check(paused and page.visible and page.current == variant and page.count == i, "应暂停并展示第 %d 枚真实拾取" % i)
+		check(page.gained == (i <= 16 and i % 4 == 0) and page.capped == (i > 16), "加心及封顶提示异常 %d" % i)
+		await create_timer(Notice.FILLED + 0.1).timeout
+		var confirm := InputEventKey.new()
+		confirm.keycode = KEY_E if i % 2 else KEY_ENTER
+		confirm.pressed = true
+		root.push_input(confirm)
+		check(not paused and not page.visible, "确认后恢复游戏")
 		if i == 5:
 			# 致死复活后已拿奇异橘子永久保留（血上限仍为 3 心）
 			hero._invulnerable = 0.0
@@ -145,6 +200,7 @@ func run() -> void:
 	game.free()
 	# 7. 重启读档恢复独立编号和原有血量上限。
 	start_game()
+	check(not game.orange_notice.visible and not paused, "读档不应重复展示收藏页")
 	check(game.saved_special_oranges.size() == VARIANTS.size() and hero.health_limit == 12
 		and hero.half_hearts == 12 and game.hud.special_count == VARIANTS.size(),
 		"重启读档应恢复全部奇异橘子与现有 6 心上限，实际 count=%d limit=%d" % [game.saved_special_oranges.size(), hero.health_limit])

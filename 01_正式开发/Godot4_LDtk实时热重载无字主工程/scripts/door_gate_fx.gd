@@ -2,6 +2,7 @@ extends Node
 ## 过图出口柔光与按逻辑像素分段绘制的锁门。
 
 const Art := preload("res://scripts/mechanism_art.gd")
+const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const GATE_SHEET := preload("res://assets/environment/props/extra_props_decor_sheet.png")
 const BONE_GATE := Vector2(80, 64)
@@ -15,11 +16,25 @@ const BEAM_OFFSET := 1
 class DoorwayPortalFX extends Node2D:
 	var box_size := Vector2(16, 48)
 	var dir := Vector2.RIGHT
+	var act5_mode := 0 # 0=默认深海青, 1=第五幕表界微金光, -1=第五幕里界微红光
 
-	func configure(sz: Vector2, direction: Vector2) -> void:
+	func configure(sz: Vector2, direction: Vector2, act5_realm := 0) -> void:
 		box_size = sz
 		dir = direction.normalized() if direction.length() > 0.1 else Vector2.RIGHT
-		z_index = 1
+		act5_mode = act5_realm
+		z_index = 4 if act5_mode != 0 else 1
+		if act5_mode != 0:
+			var unshaded := CanvasItemMaterial.new()
+			unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			unshaded.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			material = unshaded
+			var light := PointLight2D.new()
+			light.name = "ExitGuideLight"
+			light.texture = Atmosphere.light_texture()
+			light.color = Color("#ffe6a3") if act5_mode > 0 else Color("#e62e42")
+			light.energy = 0.36 if act5_mode > 0 else 0.42
+			light.texture_scale = 0.72
+			add_child(light)
 
 	func _process(_dt: float) -> void:
 		queue_redraw()
@@ -28,6 +43,9 @@ class DoorwayPortalFX extends Node2D:
 		var half := box_size * 0.5
 		var t := Time.get_ticks_msec() * 0.0022
 		var pulse := 0.85 + 0.15 * sin(t)
+		if act5_mode != 0:
+			_draw_act5_guidance(half, t, pulse)
+			return
 		var c_out := Color(0.56, 0.90, 0.96, 0.24 * pulse)
 		var c_in := Color(0.28, 0.66, 0.82, 0.0)
 		var tl := Vector2(-half.x, -half.y)
@@ -52,6 +70,42 @@ class DoorwayPortalFX extends Node2D:
 				pos = Vector2(across * box_size.x, lerpf(-half.y * 0.7, half.y * 0.7, p if dir.y > 0.0 else 1.0 - p))
 			var a := sin(p * PI) * 0.65
 			draw_rect(Rect2(roundf(pos.x), roundf(pos.y), 1.5, 1.5), Color(0.76, 0.96, 1.0, a), true)
+
+	func _draw_act5_guidance(half: Vector2, t: float, pulse: float) -> void:
+		# 零生硬几何光锥！只用柔和径向微光晕 + 灵动漂浮微颗粒营造自然吸引感
+		var upper := act5_mode > 0
+		var glow_col := Color(1.0, 0.86, 0.42) if upper else Color(1.0, 0.22, 0.30)
+		var mote_hi := Color(1.0, 0.97, 0.82) if upper else Color(1.0, 0.56, 0.62)
+		var inner_dir := -dir
+		var horiz := absf(dir.x) >= absf(dir.y)
+		var halo_tex := Atmosphere.light_texture()
+
+		# 1. 贴在门洞边缘的柔和径向微光（完全高斯羽化，零直线硬边）
+		var edge_center := Vector2(half.x if dir.x > 0.0 else -half.x, 0.0) if horiz else Vector2(0.0, half.y if dir.y > 0.0 else -half.y)
+		var outer_r := Vector2(36.0, half.y + 18.0) if horiz else Vector2(half.x + 18.0, 36.0)
+		var inner_r := Vector2(18.0, half.y + 6.0) if horiz else Vector2(half.x + 6.0, 18.0)
+		var c_out := edge_center + inner_dir * 6.0
+		draw_texture_rect(halo_tex, Rect2(c_out - outer_r, outer_r * 2.0), false, Color(glow_col, (0.30 if upper else 0.38) * pulse))
+		draw_texture_rect(halo_tex, Rect2(edge_center - inner_r, inner_r * 2.0), false, Color(mote_hi, (0.24 if upper else 0.30) * pulse))
+
+		# 2. 12 颗 1px/2px 灵动微颗粒，从门洞处轻柔飘散并带微弱波浪轨迹（营造吸引感）
+		for i in 12:
+			var fi := float(i)
+			var speed := 0.22 + fmod(fi * 0.17, 0.14)
+			var p := fmod(t * speed + fi * 0.193, 1.0)
+			var across := -0.44 + fmod(fi * 0.317, 0.88)
+			var sway := sin(t * 1.4 + fi * 1.7) * (2.5 + p * 3.5)
+			var dist := p * 42.0
+			var pos: Vector2
+			if horiz:
+				pos = Vector2(edge_center.x + inner_dir.x * dist, across * box_size.y + sway)
+			else:
+				pos = Vector2(across * box_size.x + sway, edge_center.y + inner_dir.y * dist)
+			var fade := sin(p * PI)
+			var alpha := fade * fade * (0.82 if upper else 0.90)
+			var sz := 2.0 if (i % 3 == 0 and fade > 0.55) else 1.0
+			var col := mote_hi if (i % 2 == 0) else glow_col
+			draw_rect(Rect2(roundf(pos.x), roundf(pos.y), sz, sz), Color(col, alpha), true)
 
 
 class GateArt extends Node2D:

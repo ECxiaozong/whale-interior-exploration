@@ -1,29 +1,33 @@
 {
   "room": "A2_10",
   "theme": "东折高崖 · 落管",
-  "purpose": "下行路上先看见玻璃上的十一号奇异橘，持虾后可解沉锚、走西井或挑战连续反冲。",
+  "purpose": "初访经过高龛下方，持虾回访再借沉锚取十一号奇异橘。",
   "required_abilities": [],
   "design_constraints": [
-    "保留玻璃、沉锚、托盘和东侧双向接缝。",
-    "三种取法共用同一收藏编号，保留下方硬骨起跳点。"
+    "三格支撑全部破坏后托盘才上升。",
+    "东侧果龛须能原路退出。"
   ],
   "expected_route": [
-    "空手从沉锚下方走到落管，进入圣堂外厅。",
-    "击碎三格支撑，借托盘攀上果廊。",
-    "也可持西龛钥匙从 A2_13A 西井反向进入。",
-    "高手可从下方连续反冲登上果廊，不动沉锚直接取果，西井仍需钥匙。"
+    "从西口入落管，沿南井到圣堂。",
+    "回访击碎锚底支撑，从升起的托盘连续反冲到果龛。"
   ],
   "forbidden_routes": [
-    "空手从东口绕过圣堂。",
-    "只破部分支撑就升起托盘。",
-    "从果廊无钥匙穿过西井门。"
+    "空手从下厅直取秘果。",
+    "支撑尚存时沉锚落下。",
+    "从果龛穿过东墙。"
   ],
   "checks": [
     {
       "spawn": "from_A2_09",
       "ability": "base",
-      "target": "23",
+      "target": "22",
       "expect": "blocked"
+    },
+    {
+      "spawn": "from_A2_09",
+      "ability": "base",
+      "target": "12",
+      "expect": "reachable"
     }
   ],
   "playtests": [
@@ -31,5 +35,5 @@
     "test_act2_return_locks.gd",
     "test_act2_shrimp_quest.gd"
   ],
-  "revision": "48ddf23d427997e083625fe279cb8d8fe5715ac9530a60ded809a8127692d684"
+  "revision": "d9c24c39182c0f0fe508486f922505a76475d3a2a2ad575cedde6c0a20e7c967"
 }

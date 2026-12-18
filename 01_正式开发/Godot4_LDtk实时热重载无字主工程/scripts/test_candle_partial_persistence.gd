@@ -91,6 +91,9 @@ func light_two_in_a2_17() -> void:
 		return
 	await walk(10.55)
 	await walk(10.4)
+	if not check(not hero.drop_supports().is_empty(), "南井瓣膜接住自然下落"):
+		return
+	await drop_through_membrane()
 	await ticks(36)
 	check(game.current == "A2_14" and game.entry == "from_A2_17", "由井口右缘回到西塔")
 

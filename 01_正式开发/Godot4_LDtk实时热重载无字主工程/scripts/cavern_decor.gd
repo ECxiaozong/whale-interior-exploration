@@ -76,7 +76,8 @@ func _collect_blocked_rects(room: Node) -> Array[Rect2]:
 func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = null) -> void:
 	name = "CavernDecor"
 	var clamped_act := clampi(act, 1, 6)
-	var temple := clamped_act == 5 and room != null and room.has_method("mirror_y_px") and float(room.mirror_y_px()) > 0.0
+	var realm := str(room.settings.get("act5_realm", "")) if (room != null and room.get("settings") is Dictionary) else ""
+	var temple := clamped_act == 5 and room != null and ((room.has_method("mirror_y_px") and float(room.mirror_y_px()) > 0.0) or realm in ["upper", "lower"])
 	var preset_name := ""
 	if room != null and ("settings" in room) and room.settings is Dictionary:
 		preset_name = str(room.settings.get("light_preset", ""))

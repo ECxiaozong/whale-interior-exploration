@@ -294,6 +294,10 @@ def asset_pairs(root):
                 pairs[root / TILED / "assets" / file.name] = file
             if file.name in FLAT_ATLASES:
                 pairs[root / LDTK / "assets" / file.name] = file
+    # 第五幕彩蛋短曲随 Godot 主工程分发，旧版 LDtk 不加载。
+    chime = root / "02_权威美术与音频资产/音频与原声带包/sfx/worldline_chime.mp3"
+    if chime.is_file():
+        pairs[root / GODOT / "assets/audio/sfx/worldline_chime.mp3"] = chime
     overlay = root / "99_历史归档与废弃原型/Godot4_鲸魂曲原型工程/scripts/addon/colorblind_pattern_overlay.gdshader"
     if overlay.is_file():
         for engine in (GODOT, LDTK):

@@ -1,0 +1,18 @@
+{
+  "object": {
+    "name": "心瓣歌者",
+    "height": 20,
+    "width": 16,
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "heart_choir"
+      }
+    ],
+    "rotation": 0,
+    "type": "DecorProp",
+    "visible": true
+  },
+  "type": "template"
+}

@@ -1753,6 +1753,184 @@
           "value": "call"
         }
       ]
+    },
+    {
+      "id": 125,
+      "name": "Act4PumpPad",
+      "type": "class",
+      "color": "#ff786d",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "launch_dx",
+          "type": "float",
+          "value": 0.0
+        },
+        {
+          "name": "launch_dy",
+          "type": "float",
+          "value": -1.0
+        },
+        {
+          "name": "launch_tiles",
+          "type": "float",
+          "value": 9.5
+        },
+        {
+          "name": "beat_stride",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "beat_offset",
+          "type": "float",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "name": "搏动心肌",
+      "type": "class",
+      "color": "#ff786d",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "launch_dx",
+          "type": "float",
+          "value": 0.0
+        },
+        {
+          "name": "launch_dy",
+          "type": "float",
+          "value": -1.0
+        },
+        {
+          "name": "launch_tiles",
+          "type": "float",
+          "value": 9.5
+        },
+        {
+          "name": "beat_stride",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "beat_offset",
+          "type": "float",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "name": "Act4PulseBell",
+      "type": "class",
+      "color": "#7bffe5",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "note_index",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "order_index",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "beat_stride",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "beat_offset",
+          "type": "float",
+          "value": 0.0
+        },
+        {
+          "name": "boost_dx",
+          "type": "float",
+          "value": 1.0
+        },
+        {
+          "name": "boost_dy",
+          "type": "float",
+          "value": -0.65
+        },
+        {
+          "name": "boost_tiles",
+          "type": "float",
+          "value": 5.8
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "name": "飞奏骨钟",
+      "type": "class",
+      "color": "#7bffe5",
+      "drawFill": true,
+      "useAs": [
+        "object"
+      ],
+      "members": [
+        {
+          "name": "channel",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "note_index",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "order_index",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "beat_stride",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "beat_offset",
+          "type": "float",
+          "value": 0.0
+        },
+        {
+          "name": "boost_dx",
+          "type": "float",
+          "value": 1.0
+        },
+        {
+          "name": "boost_dy",
+          "type": "float",
+          "value": -0.65
+        },
+        {
+          "name": "boost_tiles",
+          "type": "float",
+          "value": 5.8
+        }
+      ]
     }
   ]
 }

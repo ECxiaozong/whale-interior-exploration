@@ -1,4 +1,5 @@
 extends Node2D
+const GameKeys := preload("res://scripts/gameplay_keys.gd")
 signal travel(room_id: String, spawn_id: String, direction: Vector2, offset: Vector2)
 signal observed(event: String, data: Dictionary)
 signal channel_unlocked(channel: String)
@@ -116,6 +117,7 @@ var elapsed := 0.0
 var exiting := false
 var _orange_prompt: Sprite2D
 var _orange_prompt_tex: ImageTexture
+var _orange_prompt_code := 0
 var entry_shaft: Area2D
 var arrival_velocity_x := 0.0
 var revealed := false
@@ -151,7 +153,7 @@ func step_act2_controls(hull: Rect2) -> void:
 	for trigger in by_kind.get("Act2Control", []):
 		var info: Dictionary = trigger.get_meta("fields")
 		if info.phase == "shot":
-			if info.get("interact_nearby", false) and Input.is_physical_key_pressed(KEY_E) and trigger.position.distance_to(hull.get_center()) <= 24.0:
+			if info.get("interact_nearby", false) and GameKeys.held(KEY_E) and trigger.position.distance_to(hull.get_center()) <= 24.0:
 				if not act2_channels_on(info.channel):
 					act2_phase_values[info.channel] = true
 					changed = true
@@ -179,7 +181,7 @@ func step_act2_controls(hull: Rect2) -> void:
 func step_act2_phases() -> void:
 	if not by_kind.has("Act2PhaseLever"):
 		return
-	var pressed := Input.is_physical_key_pressed(KEY_E)
+	var pressed := GameKeys.held(KEY_E)
 	if pressed and not act2_phase_key_down and player.is_on_floor():
 		var center: Vector2 = player.body_rect().get_center()
 		var closest: Node2D = null
@@ -272,6 +274,8 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			for ent in layer.entityInstances:
 				make_entity(ent,offset)
 
+	if int(settings.act) == 4:
+		_mount_heart_music()
 	for control in by_kind.get("ToggleSwitch", []):
 		if control is LungControl:
 			control.bind_controls(self)
@@ -387,13 +391,16 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	if is_aero():
 		grid.apply_aero_palette()
 	else:
-		if int(settings.act) == 5 and mirror_y_px() > 0.0:
-			EnvironmentFX.add_temple_backdrop(self, backdrop, room_size, mirror_y_px())
-		grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"), mirror_y_px())
+		var act5_realm := str(settings.get("act5_realm", ""))
+		if int(settings.act) == 5 and (mirror_y_px() > 0.0 or act5_realm in ["upper", "lower"]):
+			EnvironmentFX.add_temple_backdrop(self, backdrop, room_size, mirror_y_px(), level.identifier, act5_realm)
+		grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"), mirror_y_px(), act5_realm)
 		if settings.visual_theme == "pearl_inlay":
 			grid.apply_pearl_inlay()
 	if level.identifier == "A3_02":
 		grid.apply_mirror_grid(room_size)
+	elif level.identifier == "A5_23" and mirror_y_px() > 0.0:
+		preload("res://scripts/act5_hourglass_sand_fx.gd").mount(self, grid, player, mirror_y_px())
 	elif data.has("scenery"):
 		preload("res://scripts/gastric_scenery.gd").mount(grid, data, player)
 		if settings.visual_theme == "pearl_inlay":
@@ -426,10 +433,11 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			counterweight_rig.add_actor(box)
 		for salt in by_kind.get("Salt", []):
 			counterweight_rig.add_actor(salt)
-	if dark_canvas != null and not is_aero():
+	if atmosphere != null:
 		dark_occluders = DarkOccluderFX.new()
 		dark_occluders.setup(grid)
 		add_child(dark_occluders)
+	if dark_canvas != null and not is_aero():
 		shrimp_flash_light = EnvironmentFX.add_shrimp_flash(self)
 	visibility_mask = null
 	var sight_radius := float(settings.get("sight_radius_tiles", 0.0))
@@ -449,6 +457,35 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	update_act2_phases()
 	if data.has("identifier"):
 		PreviewOverlayFX.attach(self, str(data.identifier))
+
+func _mount_heart_music() -> void:
+	var arteries := preload("res://scripts/act4_artery_fx.gd").new()
+	arteries.name = "Act4ArteryFX"
+	add_child(arteries)
+	preload("res://scripts/act4_keys.gd").mount(self)
+	for mechanism in by_kind.get("Act2Platform", []) + by_kind.get("ToggleBlock", []):
+		var tuning: Dictionary = mechanism.get_meta("fields")
+		if tuning.has("lift_height") or tuning.has("beat_seconds"):
+			var pipes := preload("res://scripts/act4_organ_fx.gd").new()
+			pipes.source = mechanism
+			pipes.lift = tuning.has("lift_height")
+			add_child(pipes)
+	const Duet := preload("res://scripts/act4_bean_duet.gd")
+	for gate in by_kind.get("Gate", []):
+		if gate.get_meta("fields").get("channel") == Duet.CHANNEL:
+			var duet := Duet.new()
+			duet.name = "BeanDuet"
+			add_child(duet)
+			break
+	var seats: Array[Vector2] = []
+	for prop in by_kind.get("DecorProp", []):
+		if prop.get_meta("fields").sprite == "heart_choir":
+			seats.append(prop.position)
+	if not seats.is_empty():
+		var choir := preload("res://scripts/act4_choir.gd").new()
+		choir.name = "HeartChoir"
+		choir.seats = seats
+		add_child(choir)
 
 static func spike_hitbox(size: Vector2, direction: String) -> Dictionary:
 	var facing := direction.to_lower()
@@ -630,6 +667,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			boss_camera_rect = Rect2(pos - size * 0.5, size)
 			pb.set_meta("room_space", true)
 			node = pb
+		"Act4PumpPad":
+			node = preload("res://scripts/act4_pump_pad.gd").new()
+		"Act4PulseBell":
+			node = preload("res://scripts/act4_pulse_bell.gd").new()
 		"Act4Pulse":
 			node = HeartPulse.new()
 		"Act3FogBreath", "Act3PufferShrine", "Act3LungFan", "Act3WindJelly", "Act3SlowGate", "Act3Seesaw", "Act3MirrorV14", "Act3JellyBoss":
@@ -716,6 +757,9 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			node.set_meta("surface", "hard_rough")
 		"Crate":
 			node.set_meta("surface", f.get("surface", "hard_rough"))
+			const Keepsakes := preload("res://scripts/keepsake_art.gd")
+			if Keepsakes.marked_box(f):
+				node.add_child(Keepsakes.heart())
 			var req_ch := str(f.get("requires_channel", ""))
 			if not req_ch.is_empty():
 				node.set_meta("requires_channel", req_ch)
@@ -742,6 +786,11 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var key := str(variant)
 			if special_collected.has(key) or special_collected.has(str(f.get("orange_id", ""))):
 				mark_special_collected(node)
+			if f.get("orange_id") == "A4_clam_recital":
+				var clam := preload("res://scripts/act4_clam.gd").new()
+				clam.name = "PearlClam"
+				clam.bind_fruit(node)
+				add_child(clam)
 		"ElectricJelly":
 			var art := Sprite2D.new()
 			art.name = "Art"
@@ -821,7 +870,16 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			var d_art := DoorGateFX.DoorwayPortalFX.new()
 			d_art.name = "Art"
 			var d_vec: Vector2 = DOOR_DIRECTIONS.get(str(f.direction).to_lower(), Vector2.RIGHT)
-			d_art.configure(size, d_vec)
+			var act5_realm := 0
+			if int(settings.get("act", 1)) == 5:
+				var realm_str := str(settings.get("act5_realm", ""))
+				if realm_str == "upper":
+					act5_realm = 1
+				elif realm_str == "lower":
+					act5_realm = -1
+				elif mirror_y_px() > 0.0:
+					act5_realm = 1 if node.position.y < mirror_y_px() else -1
+			d_art.configure(size, d_vec, act5_realm)
 			node.add_child(d_art)
 		"PurpleCandle":
 			if not str(f.get("sync_key", "")).is_empty():
@@ -1077,6 +1135,9 @@ func pending_keys() -> Array[String]:
 	return pending
 
 func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channels := true) -> void:
+	if room_id.begins_with("A4_"):
+		for conductor in by_kind.get("Act4Pulse", []):
+			conductor.restore_scores(unlocked, room_id)
 	# The west passage now connects to A3_07 independently of the old A3_13 valve.
 	if room_id == "A2_28":
 		channels["lung_west_valve"] = true
@@ -1199,9 +1260,9 @@ func _dissolve_salt(salt: CharacterBody2D) -> void:
 	FX.play(self, &"acid_splash_bubble", salt.position)
 	player.sound("salt_dissolve")
 
-# Distance to the first hit on a target's fixed 16px face, or INF on a miss.
-static func _shot_target_distance(origin: Vector2, end: Vector2, center: Vector2) -> float:
-	var hitbox := Rect2(center - Vector2(8, 8), Vector2(16, 16))
+# Distance to the first hit on a square target, or INF on a miss.
+static func _shot_target_distance(origin: Vector2, end: Vector2, center: Vector2, radius := 8.0) -> float:
+	var hitbox := Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
 	if hitbox.has_point(origin):
 		return 0.0
 	var corners := [hitbox.position, Vector2(hitbox.end.x, hitbox.position.y),
@@ -1213,13 +1274,40 @@ static func _shot_target_distance(origin: Vector2, end: Vector2, center: Vector2
 			distance = minf(distance, origin.distance_squared_to(hit))
 	return distance
 
+func rhythm_target():
+	for conductor in by_kind.get("Act4Pulse", []):
+		if conductor.engaged and not conductor.cleared and not exiting:
+			return conductor
+	return null
+
 func resting_shot_aim(fallback: Vector2) -> Vector2:
 	for conductor in by_kind.get("Act4Pulse", []):
 		if conductor.boss and conductor.stage > 0 and conductor.engaged and not conductor.cleared:
 			return player.last_cling
 	return fallback
 
+# 命中通知早于虾炮反冲，等同一发的结算信号再托举。每炮只选最近一钟。
+func _heart_shot(point: Vector2) -> void:
+	var origin: Vector2 = player.body_rect().get_center()
+	var muzzle := origin + origin.direction_to(point) * 8.0
+	var nearest := INF
+	var device: Node2D
+	for bell in by_kind.get("Act4PulseBell", []):
+		var distance: float = bell.shot_distance(origin, muzzle, point)
+		if distance < nearest:
+			nearest = distance
+			device = bell
+	if not device:
+		for pad in by_kind.get("Act4PumpPad", []):
+			if pad.touching():
+				device = pad
+				break
+	if device:
+		player.shot_fired.connect(Callable(device, "strike").unbind(3), CONNECT_ONE_SHOT)
+
 func on_shot(target: Object, point: Vector2) -> void:
+	if by_kind.has("Act4PulseBell") or by_kind.has("Act4PumpPad"):
+		_heart_shot(point)
 	for conductor in by_kind.get("Act4Pulse", []):
 		conductor.reply()
 	for eye: LurkingEyeFX in by_kind.get("LurkingEye", []):
@@ -1347,7 +1435,7 @@ func _on_toggle_switch(ch: String, world_pos: Vector2) -> void:
 	var burst_col := TogglePuzzle.COLOR_A_EDGE if next_phase == 0 else TogglePuzzle.COLOR_B_EDGE
 	pixel_burst(self, world_pos, burst_col, 72.0)
 	if is_instance_valid(player):
-		player.sound("switch_latch")
+		player.sound("switch_latch",-12.0 if int(settings.act)==4 else 0.0)
 	observed.emit("toggle_phase", {"channel": ch, "phase": next_phase})
 
 func _candle_persist_key(candle: Area2D) -> String:
@@ -1455,6 +1543,8 @@ func _open_final_exit(restoring: bool) -> void:
 	for teeth in grid.get_children():
 		if teeth.is_in_group("exit_teeth"):
 			grid.remove_teeth(teeth)
+	if dark_occluders != null:
+		dark_occluders.rebuild()
 	reveal(restoring)
 
 func has_mirror_water() -> bool:
@@ -1649,7 +1739,7 @@ func step_act2_platforms(hull: Rect2, dt: float) -> void:
 		else:
 			var surface := Rect2(raft.position - size * 0.5, size)
 			var riding := absf(hull.end.y - surface.position.y) <= 3.0 and hull.end.x > surface.position.x and hull.position.x < surface.end.x
-			if riding and Input.is_physical_key_pressed(KEY_E):
+			if riding and GameKeys.held(KEY_E):
 				raft.set_meta("started", true)
 			if raft.get_meta("started", false):
 				goal.y = move_toward(raft.position.y, origin.y - float(fields.range_px), 108.0 * dt)
@@ -1961,8 +2051,9 @@ func _physics_process(dt: float) -> void:
 	if x != player.position.x:
 		player.position.x = x
 		player.velocity.x = 0.0
-	if player.position.y < hull.size.y:
-		player.position.y = hull.size.y
+	var min_y := 0.0 if player.gravity_sign < 0.0 else hull.size.y
+	if player.position.y < min_y:
+		player.position.y = min_y
 		player.velocity.y = maxf(player.velocity.y, 0.0)
 	if player.position.y > float(level.pxHei)+24:
 		player.reset_room()
@@ -2087,13 +2178,16 @@ func update_gates(dt := 0.0, play_feedback := true) -> void:
 			if play_feedback and not pressed and hold_left > 0.0 and hold_left <= 1.5 and ceilf(previous * 2) > ceilf(hold_left * 2):
 				player.sound("plate_timer_tick")
 			plate.set_meta("hold_left", hold_left)
+		var instrument := plate.get_node_or_null("Keybed") as Node
+		if instrument:
+			instrument.contact(pressed,play_feedback)
 		var down := pressed or hold_left > 0.0
 		if hold_seconds > 0.0 and down:
 			var pulse := 0.5 + 0.5 * cos((hold_seconds - hold_left) * TAU * 2.0)
 			plate.get_node("Glow").self_modulate = Color(plate.get_meta("idle_glow",GLOW_COLORS.Plate)).lerp(ACTIVE_PLATE, 0.3 + 0.7 * pulse)
 		if down != bool(plate.get_meta("down", false)):
 			if down and play_feedback:
-				player.sound("plate_press")
+				player.sound("plate_press",-12.0 if instrument else 0.0)
 			if down and not plate.has_node("WeightLink"):
 				_signal_plate(plate, play_feedback)
 			if down and str(f.get("channel", "")) == "a2_11_crate_drop" and not channels.has("a2_11_crate_drop"):
@@ -2350,12 +2444,12 @@ func _update_orange_prompt() -> void:
 		if _orange_prompt != null:
 			_orange_prompt.hide()
 		return
-	if _orange_prompt_tex == null:
+	if _orange_prompt_tex == null or _orange_prompt_code != GameKeys.code(KEY_E):
+		_orange_prompt_code = GameKeys.code(KEY_E)
 		_orange_prompt_tex = preload("res://scripts/pixel_keycap_fx.gd").make_keycap_texture("E", Color("#ffe26d"))
 	if _orange_prompt == null or not is_instance_valid(_orange_prompt):
 		_orange_prompt = Sprite2D.new()
 		_orange_prompt.name = "OrangeInteractPrompt"
-		_orange_prompt.texture = _orange_prompt_tex
 		_orange_prompt.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_orange_prompt.z_index = 22
 		var mat := CanvasItemMaterial.new()
@@ -2364,4 +2458,5 @@ func _update_orange_prompt() -> void:
 		add_child(_orange_prompt)
 	var bob := roundf(sin(float(Time.get_ticks_msec()) * 0.008) * 1.5)
 	_orange_prompt.position = near.position + Vector2(0.0, y_off + bob)
+	_orange_prompt.texture = _orange_prompt_tex
 	_orange_prompt.show()

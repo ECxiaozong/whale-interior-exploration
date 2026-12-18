@@ -3185,6 +3185,7 @@
  "nextobjectid": 51,
  "orientation": "orthogonal",
  "properties": [
+  {"name": "design_exemptions", "type": "string", "value": "G02:双烛沿回访长廊展开，入口到烛台之间留出射程; G03:两盏紫烛与末端闸门需要横向对照"},
   {
    "name": "act",
    "type": "int",

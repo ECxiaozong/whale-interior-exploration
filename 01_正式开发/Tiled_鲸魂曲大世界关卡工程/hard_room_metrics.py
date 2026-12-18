@@ -14,12 +14,18 @@ from collections import Counter, deque
 from pathlib import Path
 
 from tiled_object_geometry import (body_geometry, hard_wall_style, map_bindings, properties,
-                                  resolve_object, temple_axis_px)
+                                  resolve_object, temple_axis_px, temple_realm)
 
 ALLOWED_EXEMPT_TAGS = {
     "G01", "G02", "G03", "G04", "G05", "G08", "G09", "G10", "G11", "G15", "G16",
     "critical_step", "open_area", "thin_edge", "camera_mode", "whitebox",
 }
+
+
+def reviewed_positions(exempts, rule):
+    prefix = rule + "["
+    return {position for tag in exempts if tag.startswith(prefix)
+            for position in tag[len(prefix):-1].split("|")}
 
 
 def parse_design_exemptions(raw_val) -> tuple[dict[str, str], list[str]]:
@@ -40,7 +46,9 @@ def parse_design_exemptions(raw_val) -> tuple[dict[str, str], list[str]]:
             errs.append(f"design_exemptions 条目 '{item}' 缺少冒号与具体设计理由（格式 TAG:中文设计意图）")
             continue
         tag, reason = [s.strip() for s in item.split(sep, 1)]
-        if tag not in ALLOWED_EXEMPT_TAGS:
+        # 局部复核只覆盖指定的盲端、开关与门、起落点。同房新增的疑点仍须复查。
+        if tag not in ALLOWED_EXEMPT_TAGS and not re.fullmatch(
+                r"G08\[\d+,\d+(?:\|\d+,\d+)*\]|(?:critical_step|G09)\[\d+,\d+>\d+,\d+(?:\|\d+,\d+>\d+,\d+)*\]", tag):
             errs.append(f"design_exemptions 不允许豁免 '{tag}'（硬伤错误 G06/G07/G12/G13/G14 严禁豁免；允许项: {sorted(ALLOWED_EXEMPT_TAGS)}）")
             continue
         cjk_chars = re.findall(r"[\u4e00-\u9fff]", reason)
@@ -83,6 +91,8 @@ def _load_tsj_meta(bindings: list[tuple[int, Path]]) -> tuple[dict[int, int], di
 def _obj_cells(geom: dict, ox: int, oy: int, tw: int, th: int, w: int, h: int) -> set[tuple[int, int]]:
     x, y = geom["x"] + ox, geom["y"] + oy
     l, t = max(0, math.floor(x / tw)), max(0, math.floor(y / th))
+    if (x < 0 and x + geom["width"] <= 0) or (y < 0 and y + geom["height"] <= 0):
+        return set()
     r = min(w, max(l + 1, math.ceil((x + geom["width"]) / tw)))
     b = min(h, max(t + 1, math.ceil((y + geom["height"]) / th)))
     return {(i, j) for j in range(t, b) for i in range(l, r)}
@@ -90,6 +100,8 @@ def _obj_cells(geom: dict, ox: int, oy: int, tw: int, th: int, w: int, h: int) -
 
 def mirror_axis(props, entities):
     """返回重力翻面的像素轴。普通镜面水不改变重力。"""
+    if temple_realm(props) == "lower":
+        return 0  # 整间倒挂，所有台阶按向上的重力检查。
     raw = int(props.get("mirror_y", -1))
     if raw < 0 or not (props.get("brain_mirror") or any(_flip_lever(e) for e in entities)):
         return None
@@ -270,9 +282,99 @@ def _phase_tank(comp, fluids, entities):
     return False
 
 
+def _remote_chamber(comp, entities, reachable):
+    """只认可隔墙控制且有实际响应端的机构。单个箱子、拉杆或备注不能证明房间有用。"""
+    inside = [e for e in entities if e["cells"] & comp]
+    outside = [e for e in entities if e["cells"] & reachable]
+
+    def channels(group, kinds):
+        return {e["props"]["channel"] for e in group if e["kind"] in kinds and e["props"].get("channel")}
+
+    switches = channels(outside, {"ToggleSwitch", "交替开关"})
+    if any(e["kind"] in ("Crate", "骨箱") for e in inside):
+        if (channels(inside, {"ToggleBlock", "交替方块", "红蓝块"}) & switches and
+                channels(inside, {"Plate", "压力板"}) & channels(
+                    [e for e in outside if e["props"].get("requires_plates")], {"Gate", "闸门"})):
+            return True
+    if any(e["kind"] in ("Act3WindJelly", "风道机关水母") for e in inside):
+        signals = channels([e for e in inside if e["props"].get("jelly_sensor")], {"ToggleSwitch", "交替开关"})
+        fans = [e for e in inside if not e["props"].get("visual_only")]
+        gates = [e for e in outside if e["props"].get("jelly_signal")]
+        if (channels(fans, {"Act3LungFan", "肺腔生物风扇"}) & switches and
+                signals and signals <= channels(gates, {"Act3SlowGate", "缓归移动机关"})):
+            return True
+    return False
+
+
+def _wind_panel(chambers, entities, reachable):
+    """风之祭坛由外侧拨杆遥控。仅识别完整转子阵列及同组四叶镂空，普通封洞仍报错。"""
+    def markers(area, role, field):
+        return {e["props"].get(field) for e in entities if e["kind"] == "DesignNote"
+                and e["props"].get("abc_role") == role and e["cells"] & area}
+    levers = markers(reachable, "lever", "abc_id")
+    if levers != set("ABCDE") or not any(
+            e["kind"] in ("Gate", "闸门") and e["cells"] & reachable for e in entities):
+        return set()
+    panel = next((c for c in chambers if markers(c, "rotor", "abc_id") == levers
+                  and markers(c, "fan", "index") == set(range(1, 10))), None)
+    if not panel:
+        return set()
+    artwork = set(panel)
+    # 四片三角叶围绕同一格中心旋转对称。缺一片就交由 G06 复查。
+    blade = {(x, y) for x in range(3) for y in range(3-x)}
+    parts = {frozenset(c) for c in chambers if len(c) == len(blade)}
+    for part in parts:
+        left, top = min(part)
+        if {(x-left, y-top) for x, y in part} != blade:
+            continue
+        cx, cy = left, top+3
+        shape = part
+        for _ in range(3):
+            shape = frozenset((cx-(y-cy), cy+(x-cx)) for x, y in shape)
+            if shape not in parts:
+                break
+        else:
+            for _ in range(4):
+                artwork.update(shape)
+                shape = frozenset((cx-(y-cy), cy+(x-cx)) for x, y in shape)
+    # 控制列和转盘之间仅一格宽的竖向灯槽，两侧均有实岩隔断。
+    left = min(x for x, y in panel)
+    levers_x = max(x for e in entities if e["props"].get("abc_role") == "lever"
+                   for x, y in e["cells"] & reachable)
+    for part in parts:
+        if len({x for x, y in part}) == 1 and levers_x+1 < min(part)[0] < left-1:
+            artwork.update(part)
+    return artwork
+
+
+def _carved_spout(comp, smooth, entities):
+    """鲸眼砖雕上方的倒三角刻槽，两侧必须有对称的光滑硬壁包边。"""
+    if len(comp) != 4 or not any(e["kind"] in ("GazeEye", "凝视深渊眼") and not e["props"].get("channel")
+                                 for e in entities):
+        return False
+    x, y = min(comp)
+    if comp != {(x, y), (x+1, y), (x+2, y), (x+1, y+1)}:
+        return False
+    return all((x+1+side*(2-row), y+row) in smooth for side in (-1, 1) for row in range(3))
+
+
+def _dark_passages(rects):
+    """多个相接的暗区可组成折线暗道。只合并有重叠或共边的区段。"""
+    pending = list(rects)
+    while pending:
+        passage = set(pending.pop())
+        while True:
+            border = passage | {p for cell in passage for p in _neighbors(cell, None)}
+            index = next((i for i, rect in enumerate(pending) if rect & border), None)
+            if index is None:
+                break
+            passage.update(pending.pop(index))
+        yield passage
+
+
 def _check_anti_patrick_and_cavities(
     w: int, h: int, phys: list[int], fluids: dict, props: dict,
-    spawns: set, doors: set, rewards: set, puzzles: set, dark_rects: list[set], gate_cells: set, entities=()
+    spawns: set, doors: set, rewards: set, puzzles: set, dark_rects: list[set], gate_cells: set, entities=(), reviewed_ends=()
 ) -> list[str]:
     warns = []
     solid_wall = {(i % w, i // w) for i, k in enumerate(phys) if k in (1, 3, 4, 6, 7)}
@@ -289,8 +391,14 @@ def _check_anti_patrick_and_cavities(
     entry_seeds = (spawns | doors) & open_all
     if entry_seeds:
         reachable_max = _flood(entry_seeds, open_all, links)
-        for comp in _components(open_all - reachable_max):
-            if len(comp) >= 2 and not comp <= indicators and not _phase_tank(comp, fluids, entities):
+        chambers = _components(open_all - reachable_max)
+        artwork = _wind_panel(chambers, entities, reachable_max) if props.get("abc_zone") == "C" else set()
+        smooth = {(i % w, i // w) for i, material in enumerate(phys) if material == 7}
+        for comp in chambers:
+            if len(comp) < 2 or comp <= indicators or _phase_tank(comp, fluids, entities):
+                continue
+            display = comp <= artwork or _carved_spout(comp, smooth, entities)
+            if comp & rewards or not (display or _remote_chamber(comp, entities, reachable_max)):
                 warns.append(f"[空穴硬指标 G06] 墙内存在无法进入的封闭死腔 {min(comp)}（共 {len(comp)} 格，必须填实为厚岩）")
 
     # G07a: 脆岩背后的独立支腔必须有出口/收集品/机关
@@ -302,7 +410,7 @@ def _check_anti_patrick_and_cavities(
 
     # G07b: DarkPocket 必须覆盖或紧邻回报/出口/机关
     meaningful = doors | spawns | rewards | puzzles
-    for dcells in dark_rects:
+    for dcells in _dark_passages(dark_rects):
         near = {
             (x + dx, y + dy) for x, y in dcells
             for dy in range(-2, 3) for dx in range(-2, 3)
@@ -316,7 +424,12 @@ def _check_anti_patrick_and_cavities(
 
     supports = solid_wall | oneway | bridges
     standable = {(x, y) for x, y in open_all if (x, y + gravity(y)) in supports}
-    key_nodes = list((meaningful | oneway | bridges | brittle | set(fluids.keys())) & open_all)
+    # 风道本身是河豚的通路，隔墙远控的壁画和拨杆是玩家会主动接近的目标。
+    routes = {cell for e in entities for cell in e["cells"]
+              if (e["kind"] in ("Act3LungFan", "肺腔生物风扇") and not e["props"].get("visual_only"))
+              or (props.get("abc_zone") and e["kind"] == "DesignNote"
+                  and e["props"].get("abc_role") in ("lever", "mural"))}
+    key_nodes = list((routes | meaningful | oneway | bridges | brittle | set(fluids.keys())) & open_all)
     active_route = set(key_nodes)
     for kx, ky in key_nodes:
         step = gravity(ky)
@@ -355,7 +468,9 @@ def _check_anti_patrick_and_cavities(
         for comp in _components(far_void):
             dead_floors = comp & standable
             if dead_floors and len(comp) >= 6 and max(dist[c] for c in dead_floors) >= 5:
-                deepest = max(dead_floors, key=lambda c: dist[c])
+                deepest = max(dead_floors, key=lambda c: (dist[c], c))
+                if f"{deepest[0]},{deepest[1]}" in reviewed_ends:
+                    continue
                 warns.append(f"[空穴硬指标 G08] 发现无意义死胡同空穴 {deepest}（偏离主干动线深达 {dist[deepest]} 格、共 {len(comp)} 格却无任何出口/机关/奖励）")
 
     # Domain A: 反「派大星他家」多层多舱硬指标（豁免显式声明的 boss / sanctuary 释放大厅与超窄纯竖井）
@@ -365,6 +480,14 @@ def _check_anti_patrick_and_cavities(
 
     # G01: 最大无遮挡纯空大肚腩上限 (不允许 >= 12x7 且面积 >= 96 格无实墙/无跳台/无水面的大空洞)
     visual_splitters = solid_wall | brittle | oneway | bridges | gate_cells | set(fluids.keys())
+    # 交替平台有实体图像和相位轮廓，但不能视作永久实墙参与连通性检查。
+    visual_splitters.update(cell for e in entities if e["kind"] in ("ToggleBlock", "交替方块", "红蓝块")
+                            for cell in e["cells"])
+    # 真正分割画面的风带、石刻和转盘是场景主体。纯备注和全屏雾层不算。
+    visual_splitters.update(cell for e in entities for cell in e["cells"]
+                            if (e["kind"] in ("Act3LungFan", "肺腔生物风扇") and not e["props"].get("visual_only"))
+                            or (props.get("abc_zone") and e["kind"] == "DesignNote"
+                                and e["props"].get("abc_role") in ("mural", "rotor", "fan")))
     max_area, (bx, by, bw, bh) = _largest_empty_rect(visual_splitters, w, h)
     if max_area >= 96:
         warns.append(f"[反派大星硬指标 G01] 房间中央存在 {bw}×{bh}={max_area} 格无分层大空洞 @({bx},{by})（上限 <96 格，须用复式实心隔层、垂岩柱或分层跳台切分）")
@@ -436,7 +559,7 @@ def _ceiling_edges(phys, width):
 
 def _check_puzzles_and_flow(
     w: int, h: int, phys: list[int], fluids: dict, props: dict,
-    entities: list[dict], spawns: set, doors: set
+    entities: list[dict], spawns: set, doors: set, reviewed_links=()
 ) -> list[str]:
     warns = []
     solid_or_ow = {(i % w, i // w) for i, k in enumerate(phys) if k in (1, 2, 3, 4, 5, 6, 7, 8)}
@@ -459,6 +582,8 @@ def _check_puzzles_and_flow(
         k = e["kind"]
         cx, cy = e["center"]
         ch = str(e["props"].get("channel", ""))
+        if k in REWARD_KINDS - GROUNDED_KINDS and not e["cells"]:
+            warns.append(f"[流程硬指标 G12] {k}#{e['id']} 回报未覆盖房内格子，请检查对象坐标")
         if k in HAZARD_KINDS:
             hazards.update(e["cells"])
         static_bridge = k in ("MirrorBridge", "镜中桥") and not any(
@@ -566,6 +691,8 @@ def _check_puzzles_and_flow(
             multi_plate_ids.update(gate_plates)
         for t in matched:
             tx, ty = t["center"]
+            if f"{tx},{ty}>{gx},{gy}" in reviewed_links:
+                continue
             is_plate = t["kind"] in ("Plate", "压力板")
             needs_weight = is_plate and has_box_or_echo
             if abs(tx - gx) + abs(ty - gy) <= 6 and abs(ty - gy) <= 2 and not dark_room and not needs_weight:
@@ -716,8 +843,10 @@ def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False, 
     exempts, ex_errs = parse_design_exemptions(props.get("design_exemptions", ""))
     errors = ex_errs + _check_trim_and_chains(layers, phys, w, h, arch_first)
     warns = []
-    warns.extend(_check_anti_patrick_and_cavities(w, h, phys, fluids, props, spawns, doors, rewards, puzzles, dark_rects, gate_cells, parsed_entities))
-    warns.extend(_check_puzzles_and_flow(w, h, phys, fluids, props, parsed_entities, spawns, doors))
+    warns.extend(_check_anti_patrick_and_cavities(w, h, phys, fluids, props, spawns, doors, rewards, puzzles, dark_rects, gate_cells,
+                                             parsed_entities, reviewed_positions(exempts, "G08")))
+    warns.extend(_check_puzzles_and_flow(w, h, phys, fluids, props, parsed_entities, spawns, doors,
+                                        reviewed_positions(exempts, "G09")))
 
     # 对精装房、第 3~6 幕正式在建房（非 0 出口初始占位空桩）或 --hard 显式开启视觉与全项硬指标
     is_unbuilt_act36_stub = (formal and act in (3, 4, 5, 6) and door_count == 0 and arch_first is None
@@ -726,7 +855,15 @@ def evaluate_hard_metrics(room_path: Path, doc: dict, force_hard: bool = False, 
     if enforce and props.get("visual_theme") != "frutiger_aero":
         # ldtk_room.gd / room_grid.gd: 神殿双材质着色，隐藏旧中景和前景修饰。
         axis = temple_axis_px(props, min((y*16 for (_, y), fk in fluids.items() if fk == 6), default=-1))
-        if axis > 0:
+        realm = temple_realm(props)
+        if realm:
+            # 单界房在 Godot 中也会隐藏普通中景，检查该侧专属墙材。
+            side = "表界" if realm == "upper" else "里界"
+            first = next((gid for gid, path in bindings if path.stem == "墙面2x2材质_第五幕" + side), None)
+            walls = layers["地形墙体"]["data"]
+            if first is None or not any(first <= (int(gid) & 0x0FFFFFFF) < first + 200 for gid in walls):
+                warns.append(f"[造景硬指标 G15] 单界神殿缺少{side}专属墙材")
+        elif axis > 0:
             if axis >= h*16 or not any(phys[:w*(axis//16)]) or not any(phys[w*math.ceil(axis/16):]):
                 warns.append("[造景硬指标 G15] 双层神殿须在房间内设置镜轴，且上下两侧均有地形")
         else:

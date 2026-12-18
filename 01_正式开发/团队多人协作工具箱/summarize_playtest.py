@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 MILESTONES = {
+    "campaign_complete": "第五幕通关（三烛门）",
     "puffer": "河豚", "shrimp": "手枪虾", "octopus": "章鱼",
     "K3": "K3 二段虾", "K14": "K14 假墙淡出", "K17": "K17 重锚", "K12": "K12 全烛点亮",
 }
@@ -78,6 +79,8 @@ def read_session(path):
                     session.ended = True
                 elif room is None or room != nonempty(row, "room_id"):
                     raise ValueError("事件房号与最近的 room_enter 不符")
+                elif event == "campaign_complete":
+                    session.first.setdefault(event, (ts, room))
                 elif event == "death":
                     cause = nonempty(row, "cause")
                     coords = [row.get(k) for k in ("x", "y")]

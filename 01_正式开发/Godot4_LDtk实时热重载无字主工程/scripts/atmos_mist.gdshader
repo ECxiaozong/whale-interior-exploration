@@ -6,6 +6,7 @@ uniform vec4 fog_color : source_color = vec4(0.16, 0.42, 0.52, 1.0);
 uniform float strength : hint_range(0.0, 0.35) = 0.12;
 uniform float speed : hint_range(0.0, 2.0) = 1.0;
 
+uniform float sanctuary_height = 0.0;
 uniform bool use_cavity = false;
 uniform sampler2D cavity : filter_linear, repeat_disable;
 uniform vec2 grid_offset;
@@ -52,13 +53,23 @@ void fragment() {
 		float focus = 0.5 + 0.5 * cos((u - 154.0) * 0.0231);
 		float bands = vnoise(vec2(u * 0.055 + t * 0.14, t * 0.098));
 		float silk = vnoise(vec2(u * 0.19 - t * 0.12, t * 0.065));
-		float rays = focus * focus * focus * (0.045 + 0.24 * bands * bands + 0.06 * silk);
-		float light = field.r * (rays + 0.018 * cloud);
-		float floor_glow = field.g * field.b * (0.016 + 0.054 * cloud);
+		float rays = pow(focus, 5.0) * (0.026 + 0.28 * bands * bands + 0.072 * silk * silk);
+		float light = field.r * (rays + 0.009 * cloud);
+		float floor_glow = field.g * field.b * (0.009 + 0.032 * cloud);
 		haze *= 0.64;
 		a *= 0.64;
 		haze += sun.rgb * light + reflected.rgb * floor_glow;
 		a += light + floor_glow;
+	} else if (room_px.y < sanctuary_height) {
+		// 镜厅上界的晨光穿过柱间，接近水面逐渐散开。下界只保留原有血色脉动。
+		vec2 p = floor(room_px);
+		float u = p.x - p.y * 0.34 + 1.5 * sin(t * 0.28 + p.y * 0.01);
+		float arch = 0.5 + 0.5 * cos(u * 0.029 + 0.42);
+		float slit = vnoise(vec2(u * 0.060, t * 0.08));
+		float shafts = pow(arch, 5.0) * (0.025 + 0.09 * slit * slit);
+		float light = shafts * (1.0 - 0.72 * p.y / sanctuary_height);
+		haze += vec3(1.0, 0.91, 0.72) * light;
+		a += light;
 	}
 	COLOR = vec4(haze / max(a, 0.0001), a);
 }

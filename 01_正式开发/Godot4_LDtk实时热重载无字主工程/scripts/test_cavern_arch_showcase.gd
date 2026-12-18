@@ -49,9 +49,9 @@ func run() -> void:
 				"异质单向台须保留自身材质色彩而非被单色绿染覆盖")
 	check(custom_planks == 5, "A2_01 五处单向跳台均应升级为异质像素单向台 (实际=%d)" % custom_planks)
 
-	var gates: Array = game.room.by_kind.get("Gate", [])
-	var pelican_gates := gates.filter(func(g): return str(g.get_meta("fields").get("requires_badge", "")) == "pelican")
-	check(pelican_gates.size() == 1, "A2_01 西侧捷径应已改为鹈鹕徽章石柱门 (实际=%d)" % pelican_gates.size())
+	# 贲门西口通胃穹，徽章闸在鹈鹕圣殿东岸。
+	check(game.room.by_kind.ExitDoor.any(func(e): return e.get_meta("fields").target_room == "A2_02")
+		and game.room.by_kind.get("Gate", []).is_empty(), "贲门西口连接胃穹且无需徽章")
 
 	# 验证小河马可稳稳站立在东侧古神白石地坪与中央沉船木吊桥上
 	await ticks(14)
@@ -62,6 +62,11 @@ func run() -> void:
 	check(game.player.is_on_floor() and absf(game.player.global_position.y - (game.room.global_position.y + 10.0 * 16.0)) < 20.0,
 		"中央沉船木单向吊桥须保持准确上沿单向碰撞")
 
+	game.enter("A2_13C", "from_A2_13B")
+	await ticks(6)
+	var gates: Array = game.room.by_kind.get("Gate", [])
+	check(gates.size() == 1 and gates[0].get_meta("fields").channel == "pelican_badge"
+		and gates[0].collision_layer != 0, "未取得徽章时鹈鹕圣殿东闸应关闭")
 	game.free()
 	root.get_node("AudioManager").stop_all()
 	await create_timer(0.2, true, false, true).timeout

@@ -1,0 +1,19 @@
+{
+  "object": {
+    "height": 24,
+    "id": 1,
+    "name": "圣殿发光火盆",
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "temple_brazier_holy"
+      }
+    ],
+    "rotation": 0,
+    "type": "装饰与补充物",
+    "visible": true,
+    "width": 16
+  },
+  "type": "template"
+}

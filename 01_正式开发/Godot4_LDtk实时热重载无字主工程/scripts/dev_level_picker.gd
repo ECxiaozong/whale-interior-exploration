@@ -130,7 +130,7 @@ func update_room_tag() -> void:
 		return
 	var rid := str(main_ref.current)
 	var cur_text := _format_room_name(rid)
-	if map_open:
+	if map_open and map.reveal_all_rooms:
 		var hovered := str(map.get("hovered_room")) if map.get("hovered_room") != null else ""
 		if not hovered.is_empty():
 			_tag_btn.text = "当前: %s  |  点击跳转: %s" % [cur_text, _format_room_name(hovered)]

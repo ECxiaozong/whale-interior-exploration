@@ -411,6 +411,7 @@
  "nextobjectid":24,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "room_type", "type": "string", "value": "hall"},
         {
          "name":"act",
          "type":"int",
@@ -429,7 +430,7 @@
         {
          "name":"design_exemptions",
          "type":"string",
-         "value":"open_area:\u4e0a\u5c42\u80ba\u53f6\u4e0e\u4e1c\u4fa7\u5b58\u6863\u5385\u5171\u7528\u540c\u5c4f\u5ead\u9662; critical_step:\u65e2\u6709\u796d\u575b\u4e3b\u8def\u5e73\u7f13\u7a7f\u884c\uff0c\u4e34\u754c\u9ad8\u5dee\u4ec5\u4e3a\u4e0a\u5c42\u7ed5\u884c\u6a90\u53e3; G08:\u4e0a\u4e0b\u56de\u73af\u56f4\u7ed5\u796d\u575b\u4e0e\u4e0a\u5c42\u6a58\u5b50\uff0c\u652f\u5eca\u53ef\u4ece\u53e6\u4e00\u5934\u8fd4\u56de; G03:\u4f4e\u5c42\u6a2a\u5eca\u4fdd\u7559\u5723\u4e95\u6298\u8fd4\u6d4b\u8bd5\u6240\u9700\u7684\u8fde\u7eed\u6b65\u884c\u51c0\u7a7a"
+         "value":"critical_step:既有祭坛主路平缓穿行，临界高差仅为上层绕行檐口; G03:低层横廊保留圣井折返测试所需的连续步行净空; G02:上下肺叶围绕祭坛回环，西侧风井连通倒影厅"
         }, 
         {
          "name":"id",

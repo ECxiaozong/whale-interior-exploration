@@ -366,7 +366,7 @@
         {
          "name":"design_exemptions",
          "type":"string",
-         "value":"G02:\u6ef4\u9178\u68af\u7530\u9178\u6c60\u8df3\u8dc3\u5eca\u9053\u9700\u4fdd\u6301\u5782\u76f4\u6ef4\u9178\u89c6\u91ce; G03:\u6ef4\u9178\u68af\u7530\u9178\u5751\u8fde\u8df3\u9700\u4fdd\u7559\u5f00\u9614\u8d77\u8df3\u89c6\u91ce"
+         "value":"G02:滴酸梯田酸池跳跃廊道需保持垂直滴酸视野; G03:滴酸梯田酸坑连跳需保留开阔起跳视野; critical_step[9,13>5,7]:西岸从硬骨台先打地面再打空气登上西口，六格落差不要求单次虾跳"
         }, 
         {
          "name":"id",

@@ -1,0 +1,19 @@
+{
+  "object": {
+    "height": 40,
+    "id": 1,
+    "name": "里界哥特血腥祭坛",
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "temple_blood_altar"
+      }
+    ],
+    "rotation": 0,
+    "type": "装饰与补充物",
+    "visible": true,
+    "width": 48
+  },
+  "type": "template"
+}

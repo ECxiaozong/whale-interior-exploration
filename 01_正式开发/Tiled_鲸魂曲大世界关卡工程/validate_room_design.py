@@ -8,7 +8,7 @@ from collections import Counter, deque
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from hard_room_metrics import evaluate_hard_metrics, parse_design_exemptions
+from hard_room_metrics import evaluate_hard_metrics, parse_design_exemptions, reviewed_positions
 from tiled_object_geometry import properties as obj_props, terrain_tint, body_geometry, map_bindings, resolve_object
 
 DEFAULT_WORLD = Path(__file__).resolve().parent / "正式关卡/正式大世界.world"
@@ -309,7 +309,11 @@ def inspect_room(doc, report, force_hard=False, whitebox=False):
                     report.errors.append(f'场景层 {layer["name"]} 引用了错误的图块或动画中间帧 {raw}')
                     break
     if formal and refs:
-        if len(sources - scenery - {"../../tilesets/双向瓣膜.tsj", "../../tilesets/常用机关.tsj", "../../tilesets/鲸腔建筑与中景.tsj"}) != 8:
+        extras = {"../../tilesets/双向瓣膜.tsj", "../../tilesets/常用机关.tsj", "../../tilesets/鲸腔建筑与中景.tsj"}
+        if props.get("act") == 5:
+            extras.update(f"../../tilesets/{name}.tsj" for name in (
+                "墙面2x2材质_第五幕表界", "墙面2x2材质_第五幕里界", "第五幕双界单向平台", "第五幕双界机关"))
+        if len(sources - scenery - extras) != 8:
             report.errors.append("正式关卡须引用八套基础瓦片集")
     for ref in refs or []:
         source = ref["source"]
@@ -381,7 +385,10 @@ def inspect_room(doc, report, force_hard=False, whitebox=False):
 
     hard = evaluate_hard_metrics(report.path, doc, force_hard=force_hard, whitebox=whitebox) if report.path.is_file() else None
     if "critical_step" not in exempts:
+        reviewed = reviewed_positions(exempts, "critical_step")
         for lip, base in gravity_steps(solid, w, h, doors, hard["axis"] if hard else None):
+            if f"{base[0]},{base[1]}>{lip[0]},{lip[1]}" in reviewed:
+                continue
             report.warnings.append(f"疑似 {abs(base[1]-lip[1])} 格临界台 {base} → {lip}（格坐标）")
     if "伪装假墙" in layers:
         fake = tile_cells(layers["伪装假墙"], w, h)

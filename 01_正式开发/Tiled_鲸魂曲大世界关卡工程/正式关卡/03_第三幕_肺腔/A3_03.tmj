@@ -459,7 +459,8 @@
                  "y":0.5
                 }, 
                 {
-                 "gid":1010,
+                 "gid":1145,
+                 "name":"49_\u58c1\u753b\u6a58",
                  "id":15,
                  "properties":[
                         {
@@ -521,6 +522,7 @@
  "nextobjectid":18,
  "orientation":"orthogonal",
  "properties":[
+        {"name": "design_exemptions", "type": "string", "value": "open_area:三幅壁画需大面积显影，主角沿下方拨杆廊行走; thin_edge:左侧出口与底部操作廊沿壁画边缘排布，保留完整画幅"},
         {
          "name":"abc_zone",
          "type":"string",

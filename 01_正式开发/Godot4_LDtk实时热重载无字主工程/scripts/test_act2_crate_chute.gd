@@ -114,6 +114,7 @@ func without_box() -> void:
 	# ANTI_CHEESE: 角色独自落井不触发箱子，贴地空气反冲不能过五格刺坑。
 	check(not game.saved_unlocked_channels.has(DROP) and landing_box().collision_layer == 0,
 			"空井没有借力点")
+	check(not landing_box().get_node("HeartStud").is_visible_in_tree(), "空井看不到心扣")
 	await fire_across()
 	check(hero.position.x > 12 * 16 and not game.saved_special_oranges.has("12"), "无箱不能借力取果")
 	await ticks(50)
@@ -138,6 +139,7 @@ func push_and_cross(slot: String) -> void:
 	if not check(game.room.by_kind.get("Crate", []).size() == 1, "北井放置跨房骨箱"):
 		return
 	var box = game.room.by_kind.Crate[0]
+	check(box.has_node("HeartStud"), "井口骨箱有粉心扣")
 	check(hero.is_on_floor() and hero.position.x < box.position.x and box.collision_layer != 0,
 			"跃过井口和骨箱，落在箱子西侧")
 	check(hero.half_hearts == hero.health_limit, "推箱前无伤")
@@ -146,6 +148,9 @@ func push_and_cross(slot: String) -> void:
 		return
 	check(game.saved_unlocked_channels.has(DROP) and landing_box().collision_layer != 0, "骨箱在井底生效")
 	check(DROP in Store.read_save(WORLD, slot).get("saved_unlocked_channels", []), "尚未取果或触坛就已写入测试存档")
+	check(landing_box().get_node("HeartStud").is_visible_in_tree() and
+		game.room.by_kind.Crate.filter(func(c): return c.has_node("HeartStud")).size() == 1,
+		"井底只有落箱保留心扣，双配重箱无心扣")
 	await fire_across()
 	check(hero.position.x <= 12 * 16 and hero.half_hearts == hero.health_limit and game.saved_special_oranges.has("12"),
 			"背靠骨箱反冲无伤过刺并拾取十二号秘果")

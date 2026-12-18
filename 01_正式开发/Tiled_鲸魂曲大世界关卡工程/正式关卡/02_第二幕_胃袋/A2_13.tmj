@@ -272,7 +272,7 @@
         {
          "name":"design_exemptions",
          "type":"string",
-         "value":"critical_step:\u67d4\u8089\u4e95\u5206\u4e24\u6b21\u56db\u683c\u7a7a\u4e2d\u53cd\u51b2\uff0c\u9700\u7ecf\u4e2d\u53f0\uff0c\u7981\u6b62\u4ece\u8106\u76d6\u76f4\u8fbe\u9876\u53f0"
+         "value":"critical_step:柔肉井分两次四格空中反冲，需经中台，禁止从脆盖直达顶台; G02:柔肉底上只有两层窄瓣膜供连续空中反冲; G03:竖井与西侧补给龛隔开，右墙封实限定射击练习范围; open_area:柔肉反冲教学只需三格井口与西龛，保留井壁阻止侧绕"
         }, 
         {
          "name":"id",
@@ -292,7 +292,7 @@
         {
          "name":"showcase_goal",
          "type":"string",
-         "value":"\u8df3\u79bb\u67d4\u8089\u518d\u5f00\u70ae\u767b\u5317\u4e95\u3002\u897f\u9f9b\u94a5\u5319\u53ea\u5f00\u4e1c\u5eca\u897f\u4e95\u3002\u4e1c\u95f8\u4ece\u9e48\u9e55\u53f3\u5cb8\u70b9\u70db\u5f00\u542f\uff0c\u95f8\u4e1c\u53ef\u81ea\u7531\u6298\u8fd4\u3002"
+         "value":"西龛补给，向上跳离柔肉再开炮，经两层瓣膜登北井。"
         }, 
         {
          "name":"showcase_title",

@@ -111,7 +111,7 @@ func _draw() -> void:
 	# 1. 左下角：无框透明极简三灵图标（仅显示已解锁灵物，平直暗底阴影融入画面，平时零字母）
 	var lit := [bool(player.shrimp_unlocked), bool(player.puffer_unlocked), bool(player.octopus_unlocked)]
 	var cells := [Vector2(0, 1), Vector2(3, 1), Vector2(0, 2)]
-	var keys := ["J", "K", "SH"]
+	var keys := ["J", "F", "SH"]
 	var sx := 6
 	var sy := 165
 	for i in 3:

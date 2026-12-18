@@ -1,0 +1,23 @@
+{
+  "room": "A5_24",
+  "theme": "表界画廊",
+  "purpose": "从镜厅上行参观表界壁画，再从台沿落回镜厅。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保留壁画前的视野、中央单向台和右侧落口。"
+  ],
+  "expected_route": [
+    "双发反冲进画廊",
+    "站稳后向右走下台沿。"
+  ],
+  "forbidden_routes": [
+    "落地后自动退回镜厅"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ],
+  "revision": "d835fda86dd4daeac29cbfb4ad11b4e8f3cf088d8b9257f9b5b99235532d04d7"
+}

@@ -137,6 +137,7 @@ func enter_fixture(ground: int, shaft := false) -> void:
 			if y >= FLOOR_ROW - 9:
 				cells[y * WIDTH + RIGHT_EDGE] = 3
 	game.rooms["Fixture"] = {
+		"identifier": "Fixture",
 		"pxWid": WIDTH * tile, "pxHei": (FLOOR_ROW + 1) * tile,
 		"fieldInstances": game.rooms.A1_01.fieldInstances,
 		"layerInstances": [{"__identifier": "Terrain", "__cWid": WIDTH, "intGridCsv": cells}]
@@ -239,12 +240,12 @@ func add_prop(kind: String, id: String, at: Vector2, fields: Dictionary) -> Node
 func mechanism_feedback() -> bool:
 	await enter_fixture(1)
 	var room = game.room
-	var candle := add_prop("PurpleCandle", "wick", Vector2(30, 32), {"channel": 1})
-	var second := add_prop("PurpleCandle", "wick2", Vector2(60, 32), {"channel": 1})
-	var gate := add_prop("Gate", "gate", Vector2(90, 32), {"channel": 1, "requires_plates": 0})
-	var plate := add_prop("Plate", "pad", Vector2(32, FLOOR_ROW * tile - 4), {"channel": 2, "linked_gate": null})
-	var salt := add_prop("Salt", "salt", Vector2(48, 96), {"channel": 3})
-	var anchor := add_prop("HeavyAnchor", "anchor", Vector2(80, 96), {"channel": 4, "is_final": false})
+	var candle := add_prop("PurpleCandle", "wick", Vector2(30, 32), {"channel": "test_1"})
+	var second := add_prop("PurpleCandle", "wick2", Vector2(60, 32), {"channel": "test_1"})
+	var gate := add_prop("Gate", "gate", Vector2(90, 32), {"channel": "test_1", "requires_plates": 0})
+	var plate := add_prop("Plate", "pad", Vector2(32, FLOOR_ROW * tile - 4), {"channel": "test_2", "linked_gate": null})
+	var salt := add_prop("Salt", "salt", Vector2(48, 96), {"channel": "test_3"})
+	var anchor := add_prop("HeavyAnchor", "anchor", Vector2(80, 96), {"channel": "test_4", "is_final": false})
 	for entity in [candle, second, plate, salt, anchor]:
 		if glow_of(entity) == null:
 			return false
@@ -284,7 +285,7 @@ func mechanism_feedback() -> bool:
 		check(not is_instance_id_valid(id), "重建释放旧光晕及粒子")
 	for ref in resources:
 		check(ref.get_ref() == null, "重建释放旧纹理与材质")
-	var fresh := glow_of(add_prop("Salt", "new_salt", Vector2(48, 96), {"channel": 3}))
+	var fresh := glow_of(add_prop("Salt", "new_salt", Vector2(48, 96), {"channel": "test_3"}))
 	if fresh == null:
 		return false
 	var fresh_texture: WeakRef = weakref(fresh.texture)

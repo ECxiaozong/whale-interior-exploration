@@ -13,7 +13,7 @@ const PLACEMENT := {
 	"A3_11": Rect2i(512, 1152, 512, 288),
 	"A3_12": Rect2i(512, 2016, 512, 288),
 	"A3_13": Rect2i(512, 2304, 512, 288),
-	"A3_14": Rect2i(1024, 2304, 512, 288),
+	"A3_14": Rect2i(0, 2304, 512, 288),
 	"A3_15": Rect2i(512, 864, 512, 288)
 }
 
@@ -530,7 +530,47 @@ func ascend_tiers() -> bool:
 	await walk(3.95, 1, 42)
 	return check(hero.position.y < 6.1*16, "乘升降台登上西上层")
 
-func climb_wings(to_heart := false) -> void:
+func climb_wings() -> void:
+	var inlay := game.room.grid.terrain.material as ShaderMaterial
+	check(inlay != null and inlay.get_shader_parameter("pearl_inlay") == true, "拱廊实体砖启用珠母嵌色")
+	await walk(28.5, 1)
+	await walk(26.5)
+	await walk(25.5, 1)
+	await walk(24.5)
+	await interact()
+	if not check(game.temp_collected.has("A3_11S_orange_2"), "由东门落入低龛取右果"):
+		return
+	# 从东侧果龛出发，两次跳虾登上拱顶，沿西翼逐级下行。
+	await walk(25.5, 1)
+	jump_input()
+	await ticks(16)
+	fire_input(Vector2.DOWN)
+	await ticks(9)
+	await walk(23.5)
+	await walk(22.5, 1)
+	jump_input()
+	await ticks(16)
+	fire_input(Vector2.DOWN)
+	await ticks(10)
+	await walk(21.5)
+	await walk(20.5, 1)
+	for x in [19, 18, 14, 13]:
+		if not game.broken_rocks.A3_14.has(Vector2i(x, 1)):
+			await shoot(Vector2.LEFT)
+		if x == 18:
+			await walk(16.5, 1)
+			if not check(game.saved_special_oranges.has("18"), "拱顶取得十八号果"):
+				return
+		elif x == 19 or x == 14:
+			await walk(20.5 if x == 19 else 16.5, 1)
+	if not check(game.broken_rocks.A3_14.size() == 4, "拱顶两侧脆岩均已打通"):
+		return
+	await walk(12.5, 1)
+	for x in [10.5, 9.5, 6.5, 4.5, 2.5, 1.5, 0.0]:
+		await walk(x)
+	# ANTI_CHEESE: 西井尽头是实墙，不能从旧门穿出。
+	if not check(game.current == "A3_14" and hero.position.x > 16, "西井不再连接主路"):
+		return
 	# 从一格宽的西井垂直起跳，反冲超过左侧石阶再向右落脚。
 	await walk(1.5)
 	jump_input()
@@ -548,53 +588,13 @@ func climb_wings(to_heart := false) -> void:
 	fire_input(Vector2.DOWN)
 	await ticks(10)
 	await walk(12.5, 0, 64)
-	# 两侧各两块脆岩，向右射击后回到起跳台。已开通的回访无需再破岩。
-	for x in [13, 14, 18, 19]:
-		if not game.broken_rocks.A3_14.has(Vector2i(x, 1)):
-			await shoot(Vector2.RIGHT)
-		if x == 14:
-			await walk(16.5, 1)
-			if not check(game.saved_special_oranges.has("18"), "拱顶取得十八号果"):
-				return
-		elif x == 13 or x == 18:
-			await walk(12.5 if x == 13 else 16.5, 1)
-	if not check(game.broken_rocks.A3_14.size() == 4, "拱顶两侧脆岩均已打通"):
-		return
-	await walk(21.5, 1)
+	for x in [16.5, 21.5]:
+		await walk(x, 1)
 	for x in [23.3, 24.5, 25.5, 24.5]:
 		await walk(x)
-	await interact()
-	if not check(game.temp_collected.has("A3_11S_orange_2"), "从东翼窄口落下取右果"):
-		return
-	if to_heart:
-		await walk(26.5, 1)
-		await walk(31.5)
-		if not check(game.current == "A4_01" and game.entry == "start", "由右翼进入第四幕"):
-			return
-		await walk(0, 0, 32)
-		if not check(game.current == "A3_14" and hero.position.x > 30 * 16, "第四幕折返落在东侧入口"):
-			return
-		await walk(31.5)
-		check(game.current == "A4_01" and game.entry == "start", "折返后由东口再入第四幕")
-		return
-	# 从东侧果龛出发，两次跳虾登上拱顶，沿西翼逐级下行。
-	await walk(25.5, 1)
-	jump_input()
-	await ticks(16)
-	fire_input(Vector2.DOWN)
-	await ticks(9)
-	await walk(23.5)
-	await walk(22.5, 1)
-	jump_input()
-	await ticks(16)
-	fire_input(Vector2.DOWN)
-	await ticks(10)
-	await walk(21.5)
-	for x in [20.5, 16.5, 12.5]:
-		await walk(x, 1)
-	for x in [10.5, 9.5, 6.5, 4.5, 2.5, 1.5, 0.0]:
-		await walk(x)
-	check(game.current == "A3_13" and game.entry == "from_A3_14", "三枚果实到手后沿左翼返回水母厅")
+	await walk(26.5, 1)
+	await walk(32)
+	check(game.current == "A3_13" and game.entry == "from_A3_14", "三枚果实到手后沿东翼返回水母厅")
 
 
 func check_wind_exits(rooms: Dictionary) -> void:
@@ -605,8 +605,8 @@ func check_wind_exits(rooms: Dictionary) -> void:
 		"A3_10": ["A3_07/up", "A3_09/left", "A3_12/down"],
 		"A3_11": ["A3_03/left", "A3_15/up"],
 		"A3_12": ["A3_13/down"],
-		"A3_13": ["A3_12/up", "A3_14/right"],
-		"A3_14": ["A3_13/left", "A4_01/right"],
+		"A3_13": ["A3_12/up", "A3_14/left", "A4_01/right"],
+		"A3_14": ["A3_13/right"],
 		"A3_15": ["A3_02/left", "A3_11/down"]
 	}
 	for id in rooms:
@@ -618,7 +618,7 @@ func check_wind_exits(rooms: Dictionary) -> void:
 				var fields := World.fields(entity.fieldInstances)
 				var target: String = fields.target_room
 				if target == "A3_14":
-					check(id in ["A3_13", "A4_01"], "拱廊只与水母厅和心脏门廊相连")
+					check(id == "A3_13", "拱廊只与水母厅相连")
 				if target == "A3_07":
 					check(id in ["A3_06", "A3_10", "A2_28"], "肋骨秤无废弃入口")
 				if target == "A3_12":
@@ -672,9 +672,6 @@ func run() -> void:
 			await section.call()
 	if not failures and await start_case("A3_14", "A3_13"):
 		await climb_wings()
-	if not failures and sanctuary_only:
-		await start_case("A3_14", "A3_13")
-		await climb_wings(true)
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60
 	game.free()

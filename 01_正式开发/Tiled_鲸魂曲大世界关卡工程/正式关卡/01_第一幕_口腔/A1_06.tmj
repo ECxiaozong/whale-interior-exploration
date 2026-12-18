@@ -3339,6 +3339,7 @@
  "nextobjectid": 23,
  "orientation": "orthogonal",
  "properties": [
+  {"name": "design_exemptions", "type": "string", "value": "G02:横厅是祭坛后的休息区，保留东侧下井落差; G03:从祭坛横看井口与暗道，途中不加遮挡立柱; critical_step[28,9>29,6]:祭坛东侧高檐位于下井支路上方，通往咽喉只需下落"},
   {
    "name": "act",
    "type": "int",

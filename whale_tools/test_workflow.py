@@ -99,7 +99,12 @@ class SandboxWorkflow(unittest.TestCase):
         original = Room("A5_06").file.raw
         with sandbox.use("sandbox"):
             r = Room("A5_06")
-            r.update(31, at=(16, 13))
+            # 倒挂祭坛的翻转位和贴图锚点必须保留。先核对 API 保护，再模拟 Tiled 水平平移一格。
+            with self.assertRaisesRegex(ValueError, "翻转或旋转对象"):
+                r.update(31, at=(16, 13))
+            altar = r.objects[r.index(31)]
+            self.assertTrue(altar["gid"] & 0x40000000)
+            altar["x"] += 16
             r.save()
             report = changes.report(r, visual=True, out=self.dest)
             self.assertIn(31, report["objects"])

@@ -2462,7 +2462,7 @@
      "y": 240
     },
     {
-     "gid": 605,
+     "gid": 1226,
      "height": 21,
      "id": 51,
      "name": "东廊红橘子",
@@ -2527,6 +2527,8 @@
      "y": 112
     },
     {
+     "gid": 1357,
+     "name": "24_折返橘",
      "id": 66,
      "template": "../../搭图工具箱/06_放补给与收藏/奇异橘子（每种全图一枚）/08_沉船锚印橘(第四幕心脏).tj",
      "x": 464,
@@ -2622,7 +2624,7 @@
   {
    "name": "design_exemptions",
    "type": "string",
-   "value": "G09:东廊回程拉杆须绕行暗室从闸东侧开启"
+   "value": "G02:东廊锚盘要连续升降，不能在盘上补固定楼层; G03:东侧果龛由前厅绕回，西侧保留从托盘向北井反冲的横移空间; critical_step[14,15>11,7]:南井至高台先破岩沉锚，再从升起的托盘二次反冲"
   },
   {
    "name": "id",
@@ -2642,7 +2644,7 @@
   {
    "name": "showcase_goal",
    "type": "string",
-   "value": "从南井向上接回流台，东侧红橘指示闸前落脚点。先从东室绕到拉杆侧，开闸后才可回走。"
+   "value": "破岩落锚，借托盘登北井。东侧果龛需绕塔取钥匙后从鹈鹕前厅进入。"
   },
   {
    "name": "showcase_title",
@@ -2687,16 +2689,16 @@
    "source": "../../tilesets/特效与UI图标.tsj"
   },
   {
-   "firstgid": 501,
-   "source": "../../tilesets/常用机关.tsj"
-  },
-  {
    "firstgid": 721,
    "source": "../../tilesets/鲸腔建筑与中景.tsj"
   },
   {
    "firstgid": 1121,
    "source": "../../tilesets/双向瓣膜.tsj"
+  },
+  {
+   "firstgid": 1122,
+   "source": "../../tilesets/常用机关.tsj"
   }
  ],
  "tilewidth": 16,

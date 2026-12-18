@@ -1,0 +1,22 @@
+{
+  "room": "A5_01",
+  "theme": "第五幕·鲸脑 起步示例房",
+  "purpose": "独立选房用的鲸脑普通洞腔样板，保留存档与台阶。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "保持无翻面机关、无换房出口，供普通洞腔渲染对照。"
+  ],
+  "expected_route": [
+    "西侧出生，经过祭坛，借单向台攀上东侧补给台。"
+  ],
+  "forbidden_routes": [
+    "自动传送到主线"
+  ],
+  "checks": [],
+  "revision": "a4c54b7e462dda7dcff65e92970454c482795e8549f0f72fee2cdb59e78de31e",
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ]
+}

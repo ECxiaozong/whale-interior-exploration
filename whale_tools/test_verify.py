@@ -144,7 +144,7 @@ class Verification(unittest.TestCase):
                 self.assertFalse(result["passed"])
 
     def test_act3_physical_links(self):
-        """潮歌拱廊左右两侧都能往返，去第四幕走指定落点，但门洞仍需完整对齐。"""
+        """水母厅左接拱廊、右接第四幕，余音井直达镜厅，三个门洞双向对齐。"""
         from collections import Counter
         from validate_tiled_world import check_open_seam
         from whale_tools.tiles import WALL
@@ -152,7 +152,8 @@ class Verification(unittest.TestCase):
         maps = scope.entries(scope.world().data)
         rooms = {rid: Room(rid) for rid in maps}
         links = {("A3_13", "A3_14"): 1, ("A3_14", "A3_13"): 1,
-                 ("A3_14", "A4_01"): 1, ("A4_01", "A3_14"): 1}
+                 ("A3_13", "A4_01"): 1, ("A4_01", "A3_13"): 1,
+                 ("A4_21", "A5_17"): 1, ("A5_17", "A4_21"): 1}
         geometry = {}
         for rid in {rid for pair in links for rid in pair}:
             m, t = maps[rid], rooms[rid].tiles
@@ -172,7 +173,7 @@ class Verification(unittest.TestCase):
                     continue
                 found[pair] += 1
                 self.assertIn(pair, links)
-                if pair == ("A3_14", "A4_01"):
+                if pair == ("A3_13", "A4_01"):
                     self.assertTrue(f["use_authored_spawn"])
                     self.assertEqual(f["target_spawn"], "start")
                 else:

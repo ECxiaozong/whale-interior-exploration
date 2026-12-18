@@ -207,9 +207,9 @@
             752, 752, 818, 753, 808, 742, 807, 723, 0, 0, 0, 731, 793, 742, 810, 809, 808, 742, 810, 756, 733, 0, 0, 0, 0, 0, 0, 0, 731, 798, 818, 820,
             752, 752, 818, 753, 742, 808, 809, 743, 0, 0, 0, 751, 753, 808, 809, 810, 742, 808, 809, 751, 753, 0, 0, 0, 0, 0, 0, 0, 751, 752, 818, 820,
             752, 816, 772, 773, 762, 762, 762, 763, 0, 0, 0, 771, 773, 762, 762, 762, 762, 762, 762, 771, 799, 757, 0, 0, 0, 726, 736, 759, 774, 772, 772, 772,
-            752, 753, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            752, 753, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            752, 753, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            122, 123, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            122, 123, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            122, 123, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             752, 817, 732, 732, 732, 733, 722, 722, 722, 731, 732, 732, 733, 722, 722, 722, 722, 722, 722, 731, 732, 732, 733, 722, 722, 722, 731, 732, 732, 732, 732, 732],
          "height":18,
          "id":1,
@@ -322,7 +322,7 @@
                  "y":255.833333333333
                 }, 
                 {
-                 "gid":504,
+                 "gid":1138,
                  "height":53,
                  "id":3,
                  "name":"\u53cc\u8f6e\u95f8",
@@ -556,9 +556,9 @@
                  "y":224
                 }, 
                 {
-                 "gid":610,
+                 "gid":1381,
                  "id":25,
-                 "name":"51_双轮引风",
+                 "name":"51_\u53cc\u8f6e\u5f15\u98ce",
                  "properties":[
                         {
                          "name":"orange_id",
@@ -573,6 +573,86 @@
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/06_\u653e\u8865\u7ed9\u4e0e\u6536\u85cf\/\u5947\u5f02\u6a58\u5b50\uff08\u6bcf\u79cd\u5168\u56fe\u4e00\u679a\uff09\/12_\u7834\u6653\u91d1\u6a58(\u7b2c\u516d\u5e55\u6216\u9690\u85cf\u6377\u5f84).tj",
                  "x":47.5,
                  "y":271.25
+                },
+                {
+                    "id": 26,
+                    "name": "暗道区域（走近显现）",
+                    "type": "DarkPocket",
+                    "class": "DarkPocket",
+                    "x": 0,
+                    "y": 208,
+                    "width": 64,
+                    "height": 64,
+                    "rotation": 0,
+                    "visible": true,
+                    "properties": [
+                        {
+                            "name": "rehide",
+                            "type": "bool",
+                            "value": true
+                        },
+                        {
+                            "name": "open_side",
+                            "type": "string",
+                            "value": "right"
+                        },
+                        {
+                            "name": "reveal_strength",
+                            "type": "float",
+                            "value": 0.28
+                        }
+                    ]
+                },
+                {
+                    "name": "出口_向左去隔壁(3格高)",
+                    "type": "ExitDoor",
+                    "class": "出口",
+                    "width": 16,
+                    "height": 48,
+                    "properties": [
+                        {
+                            "name": "target_room",
+                            "type": "string",
+                            "value": "A3_20"
+                        },
+                        {
+                            "name": "target_spawn",
+                            "type": "string",
+                            "value": "from_A3_17"
+                        },
+                        {
+                            "name": "direction",
+                            "type": "string",
+                            "value": "left"
+                        },
+                        {
+                            "name": "use_authored_spawn",
+                            "type": "bool",
+                            "value": true
+                        }
+                    ],
+                    "id": 27,
+                    "visible": true,
+                    "x": 0,
+                    "y": 224
+                },
+                {
+                    "name": "出生点(默认start)",
+                    "type": "Spawn",
+                    "class": "出生点",
+                    "width": 16,
+                    "height": 16,
+                    "properties": [
+                        {
+                            "name": "spawn_id",
+                            "type": "string",
+                            "value": "from_A3_20"
+                        }
+                    ],
+                    "id": 28,
+                    "visible": true,
+                    "x": 32,
+                    "y": 256
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -581,7 +661,7 @@
          "y":0
         }],
  "nextlayerid":14,
- "nextobjectid":26,
+ "nextobjectid":29,
  "orientation":"orthogonal",
  "properties":[
         {
@@ -666,16 +746,16 @@
          "source":"..\/..\/tilesets\/\u7279\u6548\u4e0eUI\u56fe\u6807.tsj"
         }, 
         {
-         "firstgid":501,
-         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
-        }, 
-        {
          "firstgid":721,
          "source":"..\/..\/tilesets\/\u9cb8\u8154\u5efa\u7b51\u4e0e\u4e2d\u666f.tsj"
         }, 
         {
          "firstgid":1121,
          "source":"..\/..\/tilesets\/\u91d1\u67ab\/\u652f\u6c14\u7ba101.scenery.tsj"
+        },
+        {
+         "firstgid":1135,
+         "source":"..\/..\/tilesets\/\u5e38\u7528\u673a\u5173.tsj"
         }],
  "tilewidth":16,
  "type":"map",

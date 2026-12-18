@@ -1,0 +1,21 @@
+{
+  "room": "A5_25",
+  "theme": "里界画廊",
+  "purpose": "从镜厅倒挂进入里界壁画厅，西侧落稳再向右返回。",
+  "required_abilities": [],
+  "design_constraints": [
+    "整间保持反向重力，入口使用画廊内指定落点。"
+  ],
+  "expected_route": [
+    "在镜厅翻面，从下口跳进画廊。",
+    "在开口西侧倒挂站稳，向东返回。"
+  ],
+  "forbidden_routes": [
+    "入场无操作就被吸回镜厅"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ],
+  "revision": "6d7404da78fbd75f12957660e96932b2f1fa92b9ed8b05276180860eae32c1c5"
+}

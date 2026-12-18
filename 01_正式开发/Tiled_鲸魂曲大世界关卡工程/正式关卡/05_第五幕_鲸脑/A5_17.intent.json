@@ -1,0 +1,40 @@
+{
+  "room": "A5_17",
+  "theme": "鲸脑镜厅",
+  "purpose": "从余音井进入镜厅西台，跳过窄缝接触翻面拉杆，再经隐形桥前往倒影渡廊。",
+  "required_abilities": [],
+  "design_constraints": [
+    "镜面上下视野保持贯通。西台与余音井下层共用地坪，东侧保留隐形桥。",
+    "21 号果悬在东侧隐形桥上方，可从桥上反冲跳取，普通过桥无需收果。",
+    "上下画廊使用各自的指定落点，避免倒挂入场后自动返回。"
+  ],
+  "expected_route": [
+    "left → A4_21 (from_A5_17)",
+    "right → A5_02 (from_A5_17)",
+    "up → A5_24 (from_A5_17)",
+    "down → A5_25 (from_A5_17)"
+  ],
+  "forbidden_routes": [
+    "从余音井进入镜厅时直接掉入镜面。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A4_21",
+      "target": 67,
+      "ability": "shrimp,puffer,octopus",
+      "expect": "reachable"
+    }
+  ],
+  "playtests": [
+    "test_act4_heart_loop.gd",
+    "test_act5_mirror_routes.gd"
+  ],
+  "crossings": [
+    {
+      "door": 67,
+      "script": "test_act4_heart_loop.gd",
+      "orders": []
+    }
+  ],
+  "revision": "8b6d4919f0b68ba381917cd2e04c877063bc66850bb276da3fd2c949779858bc"
+}

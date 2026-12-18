@@ -2582,6 +2582,7 @@
  "nextobjectid": 17,
  "orientation": "orthogonal",
  "properties": [
+  {"name": "design_exemptions", "type": "string", "value": "G08[19,6]:鲸眼上方弧槽勾出鲸背和喷水口，循外轮廓绕行可看见五号果"},
   {
    "name": "act",
    "type": "int",

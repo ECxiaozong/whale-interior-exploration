@@ -154,24 +154,14 @@ func stomach_shaft() -> void:
 
 	await walk(32, 0, 42, 210)
 	check(game.current == "A2_12" and game.entry == "from_A2_18", "副井连通圣堂上廊")
-	# ANTI_CHEESE: 走向拉杆按交互，再向东跳，既不能开栅也不能跌入圣堂深坑。
+	# ANTI_CHEESE: 旧拉杆换成双箱称重。只推一箱不能登上虾灵祭坛。
 	await walk(7.5)
-	key_event(KEY_E, true)
-	await ticks(8)
-	key_event(KEY_E, false)
-	await ticks(24)
 	await walk(19.5, 1)
-	if not check(game.current == "A2_12" and not game.room.channels.has("a2_shrimp_grille")
-			and hero.position.x < 4 * 16 and absf(hero.position.y - 5 * 16) < 1, "未授虾时止步上廊骨栅"):
+	if not check(game.current == "A2_12" and not hero.shrimp_unlocked
+			and is_zero_approx(game.room.by_kind.CounterweightAnchor[0].travel), "单箱不能启动授虾托盘"):
 		return
 	await walk(0)
-	if not check(game.current == "A2_18" and game.entry == "from_A2_12", "折返仍在上廊，不会误入中层"):
-		return
-	await walk(20)
-	for i in 4:
-		await walk(20, 1)
-	check(game.current == "A2_09" and game.entry == "from_A2_18_gallery"
-			and not hero.shrimp_unlocked and absf(hero.position.y - 12 * 16) < 1, "空手原路跳回副井顶端")
+	check(game.current == "A2_18" and game.entry == "from_A2_12_service", "下层维修口返回观潮厅")
 
 func well_platforms() -> void:
 	# 当前北井整段都是双向瓣膜，旧版单向骨台已移除。
@@ -184,28 +174,42 @@ func well_platforms() -> void:
 			and hero.position.x > 20 * 16, "北井下穿后站稳在落箱井东岸")
 	game.enter("A2_18", "from_A2_09")
 	await ticks(90)
-	check(hero.is_on_floor() and hero.drop_supports().is_empty(), "主井骨台无下穿提示")
-	await jump_with(KEY_S)
-	check(game.current == "A2_18" and hero.is_on_floor() and absf(hero.position.y - 2 * 16) < 1, "不能穿透主井落脚点")
-	game.enter("A2_18", "from_A2_19")
-	await ticks(6)
-	await walk(8.5, 1)
-	# ANTI_CHEESE: 学会下穿后，西井的单向骨台仍能上穿、不能下穿。
-	if not check(hero.is_on_floor() and absf(hero.position.y - 15 * 16) < 1, "从下方跳上西井骨台"): return
-	await jump_with(KEY_S)
-	check(game.current == "A2_18" and absf(hero.position.y - 15 * 16) < 1, "西井骨台拒绝下穿")
-
-func returns() -> void:
-	for step in [["A2_13A", "from_A2_14", 17.5, 10], ["A2_14", "from_A2_17", 10.55, 12]]:
-		game.enter(step[0], step[1])
-		await ticks(48)
-		await walk(step[2])
-		if not check(support_fx() != null, "北口沿右侧落到回程瓣膜"):
+	# 主井已改成三层双向瓣膜，每次下穿只降到下一层。
+	for y in [3, 5, 8]:
+		if not check(support_fx() != null and absf(hero.position.y - y * 16) < 1, "主井瓣膜第 %d 层" % y):
 			return
 		await jump_with(KEY_S)
-		check(game.current == step[0] and absf(hero.position.y-16*step[3]) < 0.1, "离开入口夹层")
+	# ANTI_CHEESE: 西井底的瓣膜能原路返回，东侧普通骨台不能主动下穿。
+	game.enter("A2_18", "from_A2_19")
+	await ticks(42)
+	if not check(support_fx() != null, "西井落脚点为瓣膜"): return
+	await jump_with(KEY_S)
+	check(game.current == "A2_19", "下穿西井回双升井")
+	game.enter("A2_18", "from_A2_19")
+	await ticks(48)
+	await walk(8.35)
+	await walk(10.0, 1, 40)
+	await walk(12.5, 1, 24)
+	await walk(14.6, 1)
+	await walk(18.7, 1)
+	if not check(game.current == "A2_18" and hero.is_on_floor() and support_fx() == null
+			and absf(hero.position.y - 13 * 16) < 1, "酸池普通骨台无下穿提示"): return
+	await jump_with(KEY_S)
+	check(game.current == "A2_18" and absf(hero.position.y - 13 * 16) < 1, "普通骨台拒绝下穿")
+
+func returns() -> void:
+	game.enter("A2_14", "from_A2_17")
+	await ticks(48)
+	await walk(10.55)
+	if not check(support_fx() != null, "北口沿右侧落到回程瓣膜"):
+		return
+	await jump_with(KEY_S)
+	await ticks(32)
+	check(game.current == "A2_14" and absf(hero.position.y-16*12) < 1, "离开入口夹层")
 	for step in [["A3_07", "from_A3_10", "A3_10"], ["A2_28", "from_27", "A2_27"]]:
 		game.enter(step[0], step[1])
 		await ticks(48)
+		if step[0] == "A3_07":
+			await walk(2.5)
 		await jump_with(KEY_S)
 		check(game.current == step[2], "下穿返回 " + step[2])

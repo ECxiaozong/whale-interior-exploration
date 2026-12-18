@@ -49,7 +49,7 @@ func fixture(mode: String) -> Dictionary:
 	var fields := []
 	for key in {"act": 2, "bgm_track": "act2_stomach", "shader_id": 1, "mirror_y": -1, "camera_mode": "lock"}:
 		fields.append({"__identifier":key,"__value":{"act": 2, "bgm_track": "act2_stomach", "shader_id": 1, "mirror_y": -1, "camera_mode": "lock"}[key]})
-	return {"worldX":0,"worldY":0,"pxWid":512,"pxHei":288,"fieldInstances":fields,"layerInstances":[
+	return {"identifier":mode,"worldX":0,"worldY":0,"pxWid":512,"pxHei":288,"fieldInstances":fields,"layerInstances":[
 		{"__identifier":"Terrain","__cWid":32,"__cHei":18,"intGridCsv":walls},
 		{"__identifier":"Fluids","__cWid":32,"__cHei":18,"intGridCsv":[]},
 		{"__identifier":"Entities","entityInstances":entities}]}

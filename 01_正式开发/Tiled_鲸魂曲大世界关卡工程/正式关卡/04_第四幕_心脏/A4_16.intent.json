@@ -1,20 +1,23 @@
 {
   "room": "A4_16",
   "theme": "反牵室",
-  "purpose": "从背面打开永久回流门，在上层看见尚未拿到的果实。",
+  "purpose": "从背面打开永久回流门，在上层看见尚未拿到的果实。重锚上方的心肌第一次示范对拍升井。",
   "required_abilities": [
     "shrimp",
     "octopus"
   ],
   "design_constraints": [
-    "保留回到上一处安全落脚点的通路。"
+    "保留回到上一处安全落脚点的通路。",
+    "锚台与左侧双出口位置不变。井顶三格宽，黏液阻断连续攀附。"
   ],
   "expected_route": [
     "先去东侧吸住重锚，向锚打出反冲，西门返回心房。",
-    "从心房的东侧上口再入独立暗龛。"
+    "从心房的东侧上口再入独立暗龛。",
+    "从锚台起跳吸住左侧红囊，金框合拢时跳起或开炮，从北井进入搏动动脉堂。"
   ],
   "forbidden_routes": [
-    "从下层打穿暗龛，或从上层绕开重锚。"
+    "从下层打穿暗龛，或从上层绕开重锚。",
+    "无章鱼硬地双炮越井，或在弱拍直接起飞。"
   ],
   "checks": [
     {
@@ -22,10 +25,17 @@
       "target": "6,7",
       "ability": "shrimp,puffer",
       "expect": "blocked"
+    },
+    {
+      "spawn": "from_A4_15",
+      "target": "24,0",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
     }
   ],
   "playtests": [
-    "test_act4_heart_loop.gd"
+    "test_act4_heart_loop.gd",
+    "test_act4_pump_flight.gd"
   ],
-  "revision": "a6cbda846727480d394dc463c1eb3027f139bd1b0e9400377fed5366b8c70e8c"
+  "revision": "4ad0f0fecc9f6c170c54c005d268628c07a3c22ae9b480a6a3775b60e653b258"
 }

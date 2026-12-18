@@ -1,0 +1,48 @@
+{
+  "room": "A3_20",
+  "theme": "暗渊裂风试炼",
+  "purpose": "让已解开双轮的玩家记住一面爬不上去的风崖。带河豚折返，在横风中收身稳落，再选上冲或潜入暗流。",
+  "required_abilities": [
+    "shrimp",
+    "puffer"
+  ],
+  "design_constraints": [
+    "东井落差十格，黏液包住崖口，柔肉井底吸收反冲。",
+    "上井与泉底同列三格，回程落在风外的实台。",
+    "西侧低檐藏刺床和双层脆岩，落刺回到安全地面。"
+  ],
+  "expected_route": [
+    "从东井膨胀乘风，越过崖口收身落在分水台。",
+    "看准巡游水母离开后借中井升力接西风，避开刺尖穿过天井到 A3_18。",
+    "或从井底西漂越刺，收身两炮凿开暗壁到 A3_19。",
+    "回程在中井升到台面收身，向东跳下高崖返回 A3_17。"
+  ],
+  "forbidden_routes": [
+    "无河豚用跳跃、虾炮或蹬墙绕过东井。",
+    "不破岩直走进入珊瑚庭。"
+  ],
+  "checks": [
+    {
+      "spawn": "from_A3_17",
+      "target": 14,
+      "ability": "shrimp",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A3_17",
+      "target": 15,
+      "ability": "shrimp",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A3_17",
+      "target": 13,
+      "ability": "base",
+      "expect": "reachable"
+    }
+  ],
+  "revision": "c54b66e38420088a2da9939626a75641e1f9baf3948a73e3f4e770eb212609b1",
+  "playtests": [
+    "test_nintendo_easter_eggs.gd"
+  ]
+}

@@ -38,21 +38,21 @@ func cross_acid_terraces() -> void:
 	hero.shrimp_unlocked = true
 	game.enter("A2_03", "start")
 	await ticks(5)
-	# ANTI_CHEESE: 东岸钥匙台必须能在门外抵达，沿地面直走不能穿门。
-	await walk(25, 0, 20, 55)
-	check(hero.position.x > 26 * 16 and not game.room.by_kind.KeyDoor[0].unlocked, "匙门阻挡直接向西穿过")
-	await walk(28, 1)
-	await walk(27)
+	# 东岸已撤去钥匙门。走到池边再越过滴酸区，不应踩酸。
+	var hp: int = hero.half_hearts
 	await walk(24.5)
-	check(game.room.by_kind.KeyDoor[0].unlocked, "登上东岸钥匙台后向西打开锁门")
-	await walk(18.6, 2)
-	await ticks(80)
-	await walk(16.4)
-	await walk(10, 2)
-	await walk(7.8, 2)
-	await walk(5, 1)
+	await walk(17.2, 2, 12)
+	await walk(16.45)
+	await walk(11.0, 2)
+	# 从硬骨台原地双反冲到西侧高口。单跳高度不够。
+	await walk(9.45)
+	fire_input(Vector2.DOWN)
+	await ticks(20)
+	fire_input(Vector2.DOWN)
+	await ticks(5)
+	await walk(4.5)
 	await walk(0, 0, 32)
-	check(game.current == "A2_04", "穿过滴酸梯田，由东口进入西廊")
+	check(game.current == "A2_04" and hero.half_hearts == hp, "穿过滴酸梯田，由东口进入西廊")
 
 func explore_west_hall() -> void:
 	await walk(23, 0, 36)

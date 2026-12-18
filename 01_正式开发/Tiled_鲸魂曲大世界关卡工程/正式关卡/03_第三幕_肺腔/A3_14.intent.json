@@ -1,25 +1,23 @@
 {
   "room": "A3_14",
   "theme": "潮歌拱廊",
-  "purpose": "从水母厅进入西井，借虾炮反冲沿阶上行，穿过拱顶脆岩取十八号奇异橘，再从东翼落到第四幕入口。",
+  "purpose": "水母厅西侧的战后取果支线。沿东翼登顶取十八号奇异橘，可继续探索西井，或直接原路离开。",
   "required_abilities": [
     "shrimp"
   ],
   "design_constraints": [
-    "保留水母厅和第四幕双向门及原落点",
+    "拱廊只有东侧一扇门，进出均经过水母厅西闸。",
     "普通橘子分别位于西井石阶和东侧低龛，十八号奇异橘位于拱顶。",
     "拱顶东西两侧各两格脆岩。两翼高度不同，均可用普通跳与虾炮反冲攀登。"
   ],
   "expected_route": [
-    "从西井反冲登上第一阶取左果，沿石阶上行并打通西侧脆岩，跃至拱顶取十八号果。",
-    "向右击碎东侧脆岩，沿东翼窄口下落取右果，跳出低龛后向右进入第四幕。",
-    "right → A4_01 (start)",
-    "从东侧低龛跳回右阶，沿东翼两次跳虾返回拱顶，沿西翼下行回到水母厅。",
-    "left → A3_13 (from_A3_14)"
+    "从东口跳进低龛取右果，沿东翼反冲登高，向左击碎拱顶脆岩取十八号果。",
+    "沿西翼下到石阶取左果，借西井反冲回到拱顶，沿东翼下行。",
+    "right → A3_13 (from_A3_14)"
   ],
   "forbidden_routes": [
-    "未经水母厅从第三幕其他房间直接进入",
-    "从第四幕退回时落在左侧或立即弹回门廊"
+    "从西井穿墙离开",
+    "由拱廊直接进入第四幕"
   ],
   "checks": [
     {
@@ -48,15 +46,21 @@
     },
     {
       "spawn": "from_A3_13",
-      "target": 13,
+      "target": 12,
       "ability": "shrimp",
       "expect": "reachable"
     }
   ],
-  "revision": "7c775a6452a58e7bc7a72c2448c2074cf15d955681725598450076f562938f4e",
+  "revision": "cf7bf0bb0fafce373f4938b27876085ca09b204c9dd5fc4e3e3d3cf161fdb044",
   "playtests": [
-    "test_act3_jelly_boss.gd",
-    "test_act3_mid_puzzles.gd",
-    "test_act4_heart_loop.gd"
+    "test_act3_macro_loops.gd",
+    "test_act3_mid_puzzles.gd"
+  ],
+  "crossings": [
+    {
+      "door": 12,
+      "script": "test_act3_macro_loops.gd",
+      "orders": []
+    }
   ]
 }

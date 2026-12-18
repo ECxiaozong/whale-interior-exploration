@@ -2743,6 +2743,24 @@
      "width": 16,
      "x": 464,
      "y": 32
+    },
+    {
+     "height": 16,
+     "name": "红带草帽",
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "straw_hat"
+      }
+     ],
+     "rotation": 0,
+     "type": "DecorProp",
+     "visible": true,
+     "width": 16,
+     "id": 18,
+     "x": 188.0,
+     "y": 176
     }
    ],
    "opacity": 1,
@@ -2753,7 +2771,7 @@
   }
  ],
  "nextlayerid": 13,
- "nextobjectid": 11,
+ "nextobjectid": 19,
  "orientation": "orthogonal",
  "properties": [
   {

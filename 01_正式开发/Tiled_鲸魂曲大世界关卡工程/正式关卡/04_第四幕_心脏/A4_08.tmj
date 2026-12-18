@@ -2393,14 +2393,14 @@
               "value": "A4_08_orange_1"
             }
           ],
-          "gid": 1711,
+          "gid": 2405,
           "id": 1,
           "visible": true,
           "x": 352.0,
           "y": 224.0
         },
         {
-          "name": "01_潮汐珍珠橘(第一幕口腔)",
+          "name": "45_冠冕橘",
           "type": "SpecialOrange",
           "class": "奇异橘子",
           "width": 16.0,
@@ -2417,14 +2417,14 @@
               "value": 45
             }
           ],
-          "gid": 1716,
+          "gid": 2541,
           "id": 2,
           "visible": true,
           "x": 416.0,
           "y": 80.0
         },
         {
-          "gid": 1775,
+          "gid": 2469,
           "name": "自动上下升降台",
           "type": "Act2Platform",
           "class": "移动平台",
@@ -2491,7 +2491,7 @@
               "value": 1.25
             }
           ],
-          "gid": 1739
+          "gid": 2433
         },
         {
           "id": 6,
@@ -2521,7 +2521,7 @@
               "value": 1.25
             }
           ],
-          "gid": 1735
+          "gid": 2429
         },
         {
           "name": "垂吊鮟鱇灯_短须光源(18px)",
@@ -2536,7 +2536,7 @@
               "value": 18.0
             }
           ],
-          "gid": 1636,
+          "gid": 2330,
           "id": 7,
           "visible": true,
           "x": 432.0,
@@ -2555,7 +2555,7 @@
               "value": "A4_08_orange_8"
             }
           ],
-          "gid": 1711,
+          "gid": 2405,
           "id": 8,
           "visible": true,
           "x": 48.0,
@@ -2727,16 +2727,16 @@
       "source": "../../tilesets/特效与UI图标.tsj"
     },
     {
-      "firstgid": 1607,
-      "source": "../../tilesets/常用机关.tsj"
-    },
-    {
       "firstgid": 1827,
       "source": "../../tilesets/双向瓣膜.tsj"
     },
     {
       "firstgid": 1901,
       "source": "../../tilesets/鲸腔建筑与中景.tsj"
+    },
+    {
+      "firstgid": 2301,
+      "source": "../../tilesets/常用机关.tsj"
     }
   ]
 }

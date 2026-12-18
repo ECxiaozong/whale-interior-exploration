@@ -1,0 +1,16 @@
+鲸魂曲 / Whale Requiem — Instrument credits
+
+Salamander Grand Piano V3 by Alexander Holm. SFZ mapping by kinwie.
+https://sfzinstruments.github.io/pianos/salamander/
+Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+Selected velocity layers 6 and 9. Edited, converted to mono, retuned,
+resampled, transposed, sequenced, processed and mixed for this soundtrack.
+
+Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE).
+Recorded by Sam Gossner and Simon Dalzell. Samples cut by Elan Hickler / Soundemote.
+https://github.com/sgossner/VSCO-2-CE
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Harp, flute, strings and plucked bass. Edited, retuned, resampled and mixed.
+
+These licenses describe the source instruments only.

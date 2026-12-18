@@ -806,10 +806,10 @@
     829,
     829,
     827,
-    924,
-    925,
-    925,
-    926,
+    88,
+    88,
+    88,
+    88,
     816,
     839,
     855,
@@ -2746,6 +2746,7 @@
  "nextobjectid": 16,
  "orientation": "orthogonal",
  "properties": [
+  {"name": "design_exemptions", "type": "string", "value": "G09[27,11>25,10]:东侧拉杆在闸后，西面要让箱子和替身同时压板; G11:交替桥与骨箱配合双压板，机关种类多但共用同一扇门"},
   {
    "name": "act",
    "type": "int",

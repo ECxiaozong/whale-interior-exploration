@@ -1,0 +1,19 @@
+{
+  "object": {
+    "height": 24,
+    "id": 1,
+    "name": "里界腐化余烬盆",
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "temple_brazier_corrupt"
+      }
+    ],
+    "rotation": 0,
+    "type": "装饰与补充物",
+    "visible": true,
+    "width": 16
+  },
+  "type": "template"
+}

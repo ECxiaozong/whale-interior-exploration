@@ -29,6 +29,12 @@ class PlaytestSummaryTests(unittest.TestCase):
         path.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in events), encoding="utf-8")
         return path
 
+    def test_lower_passage_has_its_own_finish_event(self):
+        rooms = [enter(0, "A5_21"), enter(40, "A5_16")]
+        self.assertNotIn("campaign_complete", read_session(self.log("upper", *rooms)).first)
+        report = read_session(self.log("lower", *rooms, record(45, "campaign_complete", "A5_16")))
+        self.assertEqual(report.first["campaign_complete"], (45, "A5_16"))
+
     def test_revisit_and_last_room_dwell_across_sessions(self):
         a = self.log("1.jsonl", enter(500), enter(2500, "B"), enter(9500), record(10500, "session_end"))
         b = self.log("2.jsonl", enter(0, "B"), record(1800, "session_end", "B"))

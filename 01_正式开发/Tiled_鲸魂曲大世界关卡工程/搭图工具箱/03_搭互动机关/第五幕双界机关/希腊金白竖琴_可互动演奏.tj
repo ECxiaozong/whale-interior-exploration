@@ -1,0 +1,19 @@
+{
+  "object": {
+    "height": 28,
+    "id": 1,
+    "name": "希腊金白竖琴",
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "temple_harp"
+      }
+    ],
+    "rotation": 0,
+    "type": "装饰与补充物",
+    "visible": true,
+    "width": 20
+  },
+  "type": "template"
+}

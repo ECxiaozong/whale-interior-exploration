@@ -356,6 +356,9 @@
                  "y":80
                 }, 
                 {
+                 "width":16,
+                 "height":30,
+                 "gid":531,
                  "id":116,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/01_\u653e\u706f\u4e0e\u5e03\u5149\/\u7167\u4eae\u6d1e\u9876\/\u5782\u540a\u9b9f\u9c47\u706f_\u77ed\u987b\u5149\u6e90(18px).tj",
                  "x":432,
@@ -439,7 +442,7 @@
         {
          "name":"showcase_goal",
          "type":"string",
-         "value":"\u4e1c\u53f0\u62e8\u6746\u51dd\u5b9e\u897f\u4fa7\u4f4e\u53f0\uff0c\u5728\u4e2d\u53f0\u78b0\u6c34\u6676\u5207\u51fa\u9ad8\u53f0\uff0c\u6298\u8fd4\u6500\u5165\u89c2\u6f6e\u5385\u3002"
+         "value":"先在东夹层碰水晶架出低台，再碰中台水晶切出高台，折返上行。"
         }, 
         {
          "name":"showcase_title",

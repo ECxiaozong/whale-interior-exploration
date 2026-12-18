@@ -1,18 +1,19 @@
 {
   "room": "A4_21",
   "theme": "余音井",
-  "purpose": "战后从下层看见上龛的果光。东壁的血藤拱已封闭，向上回到离心岔口。",
+  "purpose": "司祭战后沿下层穿过血藤拱进入鲸脑。上层取果、东侧暗龛及回程井均可选。",
   "required_abilities": [
     "octopus"
   ],
   "design_constraints": [
-    "血藤拱后是实墙，不设置跨幕出口或可交互开关。",
+    "下层与镜厅西台双向齐平，通路位于暗龛下方。",
     "先从下口隔岩看果，经下口退回已破冠的司祭厅后改走东井上口。"
   ],
   "expected_route": [
     "从司祭厅东井上口取果，回到水井。",
-    "下层东壁止于血藤，借中央左壁回到离心岔口。",
-    "从下层向东，沿拱门西侧窄井攀到壁缘，松手向下开炮，进入右上暗龛惊动一对小跳豆。"
+    "下层东行穿过血藤拱进入镜厅，折返后可借中央左壁回到离心岔口。",
+    "从下层向东，沿拱门西侧窄井攀到壁缘，松手向下开炮，进入右上暗龛惊动一对小跳豆。",
+    "听八声水滴，只记倒吸声，在对应的跳豆旁依次起跳。取走门后的红橘，从西侧窄井原路落回下层。"
   ],
   "forbidden_routes": [
     "从下层射穿暗袋或由回程口反向绕过司祭。",
@@ -24,11 +25,30 @@
       "target": "4,8",
       "ability": "shrimp,puffer",
       "expect": "blocked"
+    },
+    {
+      "spawn": "from_A4_20",
+      "target": 19,
+      "ability": "shrimp,puffer,octopus",
+      "expect": "reachable"
+    },
+    {
+      "spawn": "from_A5_17",
+      "target": 6,
+      "ability": "shrimp,puffer,octopus",
+      "expect": "reachable"
     }
   ],
   "playtests": [
     "test_act4_heart_loop.gd",
     "test_act4_secrets.gd"
   ],
-  "revision": "fffb5ba307cece390d6048584172e39d6b8457f5a7f6f9814d9d889be7bd653d"
+  "revision": "5bd1055a0080689e2562c525937485dee9939faa544817060d3a7cb6c9d263e8",
+  "crossings": [
+    {
+      "door": 19,
+      "script": "test_act4_heart_loop.gd",
+      "orders": []
+    }
+  ]
 }

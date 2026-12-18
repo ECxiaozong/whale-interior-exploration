@@ -23,14 +23,14 @@ func entity(kind: String, id: String, x: float, y: float, fields: Dictionary) ->
 	return {"__identifier": kind, "iid": id, "px": [x, y], "__pivot": [0.5, 0.5],
 		"fieldInstances": Tiled.field_instances(fields)}
 
-func level(props: Array) -> Dictionary:
+func level(id: String, props: Array) -> Dictionary:
 	var cells := PackedInt32Array()
 	cells.resize(32 * 9)
 	for x in 32:
 		cells[8 * 32 + x] = 1
 	cells[BRITTLE.y * 32 + BRITTLE.x] = 2
 	props.append(entity("Spawn", "start", 24, FLOOR_Y, {"spawn_id": "start"}))
-	return {"pxWid": 512, "pxHei": 144, "fieldInstances": Tiled.field_instances(
+	return {"identifier": id, "pxWid": 512, "pxHei": 144, "fieldInstances": Tiled.field_instances(
 		{"act": 1, "bgm_track": "act1_mouth", "shader_id": 1, "mirror_y": -1}),
 		"layerInstances": [{"__identifier": "Terrain", "__cWid": 32, "intGridCsv": cells},
 			{"__identifier": "Entities", "entityInstances": props}]}
@@ -44,9 +44,9 @@ func start_game() -> void:
 	current_scene = game
 	game.watcher.set_process(false)
 	game._load_world({
-		"A": level([entity("Altar", "altar", 104, 120, {"ability": "shrimp", "act": 1}),
+		"A": level("A", [entity("Altar", "altar", 104, 120, {"ability": "shrimp", "act": 1}),
 			entity("Orange", "a_fruit", 64, 120, {"orange_id": "saved"})]),
-		"B": level([entity("Orange", "b_fruit", 64, 120, {"orange_id": "trail"}),
+		"B": level("B", [entity("Orange", "b_fruit", 64, 120, {"orange_id": "trail"}),
 			entity("LoosePlug", "plug", 128, 120, {"channel": "bone"}),
 			entity("Gate", "bone_gate", 176, 120, {"channel": "bone", "requires_plates": 0}),
 			entity("PurpleCandle", "wick", 240, 120, {"channel": "light"}),

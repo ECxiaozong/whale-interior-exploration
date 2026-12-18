@@ -66,14 +66,17 @@ func run() -> void:
 	root.add_child(game)
 	current_scene = game
 	game.watcher.set_process(false)
-	game._load_world({
+	var world := {
 		"direct": fixture(Vector2i(136, 152), false),
 		"guarded": fixture(Vector2i(136, 152), false),
 		"near_miss": fixture(Vector2i(136, 130), false),
 		"blocked": fixture(Vector2i(154, 152), true),
 		"beyond": fixture(Vector2i(177, 152), false),
 		"contact": fixture(Vector2i(136, 152), false)
-	})
+	}
+	for rid in world:
+		world[rid].identifier = rid
+	game._load_world(world)
 	var player = game.player
 	var zaps: Array[String] = []
 	var audio := root.get_node("AudioManager")

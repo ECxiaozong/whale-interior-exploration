@@ -13,11 +13,11 @@ func route_sections() -> Array[Callable]:
 
 func locked_shortcuts() -> void:
 	hero.shrimp_unlocked = true
-	# ANTI_CHEESE: 三处回程口均从背面用移动和虾炮尝试穿门。
+	# ANTI_CHEESE: 圣殿钥匙门在东入口内侧，朝西反走时不能进入圣殿。
 	game.enter("A2_27", "from_26")
 	await ticks(5)
-	await walk(64, 2, 30)
-	check(game.current == "A2_27" and hero.position.x < 62 * 16, "回环侧的闸挡住首次反走")
+	await walk(57, 2, 30, 75)
+	check(game.current == "A2_27" and hero.position.x > 61 * 16 and not game.room.by_kind.KeyDoor[0].unlocked, "无钥匙不能从双暗口向西反走")
 	game.enter("A2_25", "lower_93")
 	await ticks(5)
 	await walk(17.5, 2, 40)
@@ -205,9 +205,9 @@ func open_west_exit() -> void:
 	await walk(3.8, 0, 24)
 	await walk(0, 0, 40)
 	check(game.current == "A2_27" and hero.half_hearts == hero.health_limit, "无伤进入 A2_27")
-	check(game.saved_unlocked_channels.has("A2_26:perm_deep_west"), "双暗口内侧压板永久开启回环门")
+	check(not game.room.by_kind.KeyDoor[0].unlocked, "从双暗口进入东侧门廊不自动解锁")
 	await walk(64, 0, 40)
-	check(game.current == "A2_26", "开闸后从圣殿东口实走返回双暗口")
+	check(game.current == "A2_26", "圣殿锁门外仍可原路返回双暗口")
 
 func open_side_shortcuts() -> void:
 	game.enter("A2_91", "tunnel_92")
@@ -256,8 +256,21 @@ func test_anti_cheese_a2_03_cap() -> void:
 	check(game.current == "A2_29", "获虾炮向下击碎 A2_03 脆岩盖可直接落入 A2_29")
 
 func western_ascent() -> void:
-	game.enter("A2_27", "from_26")
+	game.enter("A2_27", "from_28")
 	await ticks(8)
+	await walk(41.5, 1, 24, 360)
+	await walk(41.5, 2)
+	await walk(39.5, 2)
+	await walk(32.5)
+	if not check(game.room.pending_keys().has("A2_27:key1"), "从回升井一侧登上宝箱梁取得圣殿钥匙"):
+		return
+	await walk(51.5, 0, 24, 300)
+	await walk(56, 2)
+	await walk(64)
+	if not check(game.current == "A2_26", "携钥匙开启东门回到双暗口"):
+		return
+	await walk(0)
+	await walk(51.5, 1)
 	await walk(37.5, 1, 12, 360)
 	await walk(27, 0, 12)
 	await walk(23.5, 1, 32)

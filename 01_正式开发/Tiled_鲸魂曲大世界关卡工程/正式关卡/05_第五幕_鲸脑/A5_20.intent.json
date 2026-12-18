@@ -1,0 +1,24 @@
+{
+  "room": "A5_20",
+  "theme": "鲸脑 · 隔镜破岩",
+  "purpose": "从西井翻面进入下舱，借隔镜射击与反冲通过红线，带钥匙离开东口。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "中庭脆岩后保留两格落脚面，两侧祭坛与上方回血龛保持可用。"
+  ],
+  "expected_route": [
+    "西侧翻面跳过断口，水平破岩后在中杆回上舱。",
+    "越过骨箱，从地面和空中分别破岩，跳到对岸。",
+    "击碎东龛入口，拿钥匙翻面，跳入 A5_19。"
+  ],
+  "forbidden_routes": [
+    "未拿钥匙穿过下层东口"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act5_mirror_routes.gd"
+  ],
+  "revision": "47213ac5c0e986762c3b798ef2a73846f344fe95afce6762eea9a8b56ff6e2e2"
+}

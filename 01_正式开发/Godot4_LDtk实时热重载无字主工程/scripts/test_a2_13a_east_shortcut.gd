@@ -1,18 +1,16 @@
 extends "res://scripts/test_act2_shrimp_quest.gd"
 ## @playthrough_test
+## 东廊现为两侧隔开的果龛。东塔钥匙开的是前厅西门。
 
-const ROOM := "A2_13A"
-const EAST := "A2_13B"
-const CHANNEL := "a2_13a_east_shortcut"
+const EAST_KEY := "a2_15_13b_key"
 
 func result_name() -> String:
 	return "A2_13A_EAST_SHORTCUT"
 
 func route_sections() -> Array[Callable]:
-	return [approach_from_hall, unlock_from_east, revisit_shortcut]
+	return [approach_from_hall, try_locked_door, start_east_tower, take_east_key, revisit_shortcut]
 
 func press_e() -> void:
-	# The unlock lever polls the physical E key each physics tick.
 	for pressed in [true, false]:
 		var event := InputEventKey.new()
 		event.physical_keycode = KEY_E
@@ -21,79 +19,110 @@ func press_e() -> void:
 		Input.flush_buffered_events()
 		await ticks(2)
 
-func approach_from_hall() -> void:
-	game.enter(ROOM, "from_A2_13")
-	hero.shrimp_unlocked = true
-	fire_input(Vector2.DOWN)
-	await walk(23.5)
-	if not check(game.current == ROOM and hero.nearby_orange() != null, "从南井可达闸西红橘"):
-		return
-	var orange: Area2D = hero.nearby_orange()
-	await press_e()
-	check(not orange.visible, "在闸西按 E 可吃掉红橘")
+# 东廊和东塔的锚各由两列脆岩托住，逐列打掉下层和上层。
+func raise_tray(x: float, first_jump := 0) -> bool:
+	var tray: Node2D = game.room.by_kind.CounterweightTray[0]
+	var start_y := tray.position.y
+	for column in 2:
+		await walk(x, first_jump if column == 0 else 0)
+		await shoot(Vector2.RIGHT)
+		await walk(x)
+		jump_input()
+		await ticks(6)
+		await shoot(Vector2.RIGHT)
+		if column == 0 and not check(is_equal_approx(tray.position.y, start_y), "余下一列脆岩仍能承重"):
+			return false
+	return check(tray.position.y < start_y - 1.8 * 16, "破完锚底两列脆岩，托盘上升")
 
-	var gates: Array = game.room.by_kind.get("Gate", [])
-	var switches: Array = game.room.by_kind.get("ToggleSwitch", [])
-	if not check(gates.size() == 1 and switches.size() == 1, "东廊应有一扇闸和一把拉杆"):
+func approach_from_hall() -> void:
+	game.enter("A2_13A", "from_A2_13")
+	hero.shrimp_unlocked = true
+	await ticks(30)
+	if not await raise_tray(18.3, 1):
 		return
-	var gate: StaticBody2D = gates[0]
-	var lever = switches[0]
-	check(gate.position == Vector2(408, 216) and gate.get_meta("size") == Vector2(16, 48),
-		"运行时门体应填满 y=192..240 的通道")
-	# ANTI_CHEESE: continuous eastward movement, jumping, E and a real shrimp shot at the gate.
-	await walk(32, 0, 2, 90)
-	if not check(game.current == ROOM and hero.position.x >= 390 and hero.position.x < 400, "持续右行必须停在闸西"):
+	await walk(22.5, 1)
+	var orange: Area2D = hero.nearby_orange()
+	if not check(game.current == "A2_13A" and orange != null, "跨过沉锚到达红橘"):
 		return
-	var floor_y: float = hero.position.y
-	var highest_y := floor_y
-	Input.action_press(&"wr_right")
-	jump_input()
-	for frame in 60:
-		await physics_frame
-		highest_y = minf(highest_y, hero.position.y)
-	Input.action_release(&"wr_right")
-	if not check(game.current == ROOM and highest_y < floor_y - 16 and hero.position.x < 400, "贴闸向右起跳仍不能翻过闸顶"):
+	await press_e()
+	check(not orange.visible, "在东廊按 E 可吃掉红橘")
+	# ANTI_CHEESE: 不能从南井一侧翻过或轰穿果龛隔墙。
+	await walk(32, 2, 12, 80)
+	await shoot(Vector2.RIGHT)
+	await walk(32, 0, 12, 80)
+	check(game.current == "A2_13A" and hero.position.x < 24 * 16
+		and not game.saved_special_oranges.has("24"), "未绕塔不能从红橘侧直取秘果")
+
+func try_locked_door() -> void:
+	game.enter("A2_13B", "from_A2_15")
+	await ticks(80)
+	await walk(12.5)
+	var door = game.room.by_kind.KeyDoor[0]
+	# ANTI_CHEESE: 无钥匙时，贴门跳跃、交互和虾炮均不能开门。
+	await walk(0, 0, 12, 60)
+	if not check(door.channel == EAST_KEY and absf(hero.position.x - 9.4 * 16) < 1, "无钥匙止步于前厅锁门"):
 		return
+	await walk(0, 1, 12, 60)
 	await press_e()
 	var hits: Array = []
 	hero.shot_fired.connect(func(direction, target, _recoil): hits.append([direction, target]), CONNECT_ONE_SHOT)
-	fire_input(Vector2.RIGHT)
-	await ticks(48)
-	check(hits == [[Vector2.RIGHT, gate]], "向东的虾炮须命中闸体")
-	await walk(32, 0, 4, 90)
-	if not check(game.current == ROOM and hero.position.x >= 390 and hero.position.x < 400, "跳跃和虾炮不能越闸进入鹈鹕前厅"):
-		return
-	check(gate.visible and gate.collision_layer != 0 and lever.phase == 0, "西侧按键和射击后闸门仍锁闭")
+	await shoot(Vector2.LEFT)
+	check(hits == [[Vector2.LEFT, door]], "虾炮确实命中锁门")
+	await walk(0, 0, 12, 60)
+	check(game.current == "A2_13B" and not door.unlocked and door.collision_layer != 0
+		and hero.position.x >= 9 * 16, "无钥匙不能穿过前厅西门")
 
-func unlock_from_east() -> void:
-	game.enter(EAST, "from_A2_13A")
-	await walk(-1)
-	if not check(game.current == ROOM and game.entry == "from_A2_13B", "从鹈鹕前厅西口实走进入东廊"):
+func start_east_tower() -> void:
+	game.enter("A2_15", "from_A2_16")
+	await ticks(48)
+
+func wait_for_tower_gap() -> void:
+	var jelly: Area2D = game.room.by_kind.ElectricJelly[0]
+	for frame in 480:
+		if jelly.position.y > 8.35 * 16:
+			return
+		await physics_frame
+	check(false, "东塔水母未让开上层入口")
+
+func take_east_key() -> void:
+	if not await raise_tray(22.8):
 		return
-	await walk(28.5)
-	var gate: StaticBody2D = game.room.by_kind.Gate[0]
-	var lever = game.room.by_kind.ToggleSwitch[0]
-	if not check(gate.visible and lever.phase == 0 and lever.channel == CHANNEL and lever.can_interact(hero),
-			"走到东侧拉杆旁仍需按 E"):
+	if not check(game.room.channels.has("a2_15_finish"), "破岩时点亮东塔紫烛"):
 		return
-	await press_e()
-	await ticks(40)
-	if not check(not gate.visible and gate.collision_layer == 0 and lever.phase == 1, "按 E 后闸门开启，拉杆锁存"):
+	await walk(17.6)
+	await wait_for_tower_gap()
+	await walk(15.55, 2, 0)
+	await walk(12.6, 0, 14)
+	await walk(8.5, 1)
+	if not check(game.current == "A2_15" and game.room.pending_keys().has(EAST_KEY), "从东塔上层宝箱取得前厅钥匙"):
 		return
-	await walk(23.5)
-	check(hero.position.x < 384 and game.current == ROOM, "从东向西穿过已开启的闸门")
+	await walk(12.8)
+	await wait_for_tower_gap()
+	await walk(17.4, 1)
+	await walk(15.5)
+	if not check(game.current == "A2_15" and not hero.drop_supports().is_empty(), "从抬起的托盘下方走到井底瓣膜"):
+		return
+	await drop_through_membrane()
+	await ticks(65)
+	check(game.current == "A2_13B" and game.entry == "from_A2_15" and game.room.pending_keys().has(EAST_KEY),
+		"携钥匙从东塔下行到前厅")
 
 func revisit_shortcut() -> void:
-	await walk(33)
-	if not check(game.current == EAST and game.entry == "from_A2_13A", "开闸后向东走入鹈鹕前厅"):
+	await walk(12.5)
+	await walk(9.5)
+	var door = game.room.by_kind.KeyDoor[0]
+	if not check(door.unlocked and door.collision_layer == 0 and not game.room.pending_keys().has(EAST_KEY),
+			"靠近锁门后消耗东塔钥匙并解除碰撞"):
 		return
-	await walk(-1)
-	if not check(game.current == ROOM and game.entry == "from_A2_13B", "经同一房门返回东廊"):
+	await walk(0)
+	if not check(game.current == "A2_13A" and game.entry == "from_A2_13B", "从前厅西口走入东廊果龛"):
 		return
-	var gate: StaticBody2D = game.room.by_kind.Gate[0]
-	var lever = game.room.by_kind.ToggleSwitch[0]
-	check(not gate.visible and gate.collision_layer == 0 and lever.phase == 1, "重新进房时闸门保持开启、拉杆保持锁存")
-	await walk(23.5)
-	check(game.current == ROOM and hero.position.x < 384, "重新进房后仍可向西过闸")
-	await walk(33)
-	check(game.current == EAST and game.entry == "from_A2_13A", "从闸西再次向东穿回鹈鹕前厅")
+	await walk(28)
+	check(game.saved_special_oranges.has("24"), "从果龛取得二十四号奇异橘")
+	await walk(32)
+	if not check(game.current == "A2_13B" and game.entry == "from_A2_13A", "取果后经原门返回前厅"):
+		return
+	door = game.room.by_kind.KeyDoor[0]
+	check(door.unlocked and not door.visible and door.collision_layer == 0, "换房后门锁保持开启")
+	await walk(14.5, 0, 90)
+	check(game.current == "A2_13B" and not hero.drop_supports().is_empty(), "从西侧穿过已开锁门，在南井口站稳")

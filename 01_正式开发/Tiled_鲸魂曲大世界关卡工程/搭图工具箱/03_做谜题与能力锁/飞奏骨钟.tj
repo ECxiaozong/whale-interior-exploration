@@ -1,0 +1,57 @@
+{
+  "type": "template",
+  "object": {
+    "id": 1,
+    "name": "飞奏骨钟",
+    "type": "Act4PulseBell",
+    "class": "飞奏骨钟",
+    "x": 0,
+    "y": 0,
+    "width": 24,
+    "height": 24,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "note_index",
+        "type": "int",
+        "value": 0
+      },
+      {
+        "name": "order_index",
+        "type": "int",
+        "value": 0
+      },
+      {
+        "name": "beat_stride",
+        "type": "int",
+        "value": 2
+      },
+      {
+        "name": "beat_offset",
+        "type": "float",
+        "value": 0.0
+      },
+      {
+        "name": "boost_dx",
+        "type": "float",
+        "value": 1.0
+      },
+      {
+        "name": "boost_dy",
+        "type": "float",
+        "value": -0.65
+      },
+      {
+        "name": "boost_tiles",
+        "type": "float",
+        "value": 5.8
+      }
+    ]
+  }
+}

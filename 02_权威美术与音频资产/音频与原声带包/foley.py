@@ -2,6 +2,7 @@
 import zlib
 import numpy as np
 from scipy import signal
+from orchestra import note as instrument
 
 SR = 44100
 EXTRA = [
@@ -47,7 +48,9 @@ def render_cue(key):
         filt = signal.butter(2,[lo,hi],fs=SR,btype="bandpass",output="sos")
         x = signal.sosfilt(filt, rng.standard_normal(len(t)))
         env = np.minimum(1,t/attack)*np.exp(-decay*np.maximum(t-attack,0)/dur)
-        add(at,x/x.std()*gain*env)
+        # 空气在短时间内逐渐散开，避免每一次摩擦都像一记军鼓。
+        breath = np.interp(t, np.linspace(0,dur,9), rng.uniform(.59,1,9))
+        add(at,x/x.std()*gain*env*breath)
 
     def body(at, dur, f, gain, material="wood", fall=0, attack=.001, decay=6):
         # Damped modes. Pitch relaxation is fastest immediately after contact.
@@ -62,14 +65,15 @@ def render_cue(key):
         phase = f*t + fall*f*dur*.16*(1-np.exp(-t/(dur*.16)))
         x = np.zeros_like(t)
         for r,v in modes:
-            x += v*np.sin(2*np.pi*r*phase)*np.exp(-t/dur*decay*(.78+.22*r))
+            weight = 1 if r==1 else .61
+            x += weight*v*np.sin(2*np.pi*r*phase)*np.exp(-t/dur*decay*(.62+.38*r))
         add(at,gain*x*np.minimum(1,t/attack))
 
     def bubbles(at, span, count, pitch, gain):
         for _ in range(count):
             start = at+span*rng.random()
             f = pitch*rng.uniform(.6,2.3)
-            body(start,rng.uniform(.032,.105),f,gain*rng.uniform(.24,1),"skin",-.45)
+            body(start,rng.uniform(.042,.112),f,gain*rng.uniform(.22,.77),"skin",-.39,.002,4)
 
     def debris(at, span, count, pitch, gain, material="bone"):
         for _ in range(count):
@@ -78,36 +82,38 @@ def render_cue(key):
             body(at+span*d,rng.uniform(.029,.131),f,gain*(1-.65*d)*rng.uniform(.35,1),material)
 
     def thud(at, f, gain):
-        body(at,.186,f,gain,"skin",.95)
-        air(at,.108,90,920,.31*gain)
-        air(at,.048,1200,3800,.13*gain)
+        body(at,.133,f,gain,"skin",.71)
+        air(at,.108,90,920,.225*gain)
+        air(at,.048,1200,3800,.079*gain)
 
     def chime(at, notes, gap, dur, gain):
         for j,n in enumerate(notes):
-            f = 440*2**((n-69)/12)
-            body(at+j*gap,dur,f,gain/(1+.15*j),"glass",0,.008,4)
-            body(at+.013+j*gap,dur,f*1.003,.37*gain,"glass",0,.026,3)
+            family = "piano" if j==0 else "harp"
+            ring = instrument(family,n,dur*(.73 if j else .96))
+            add(at+j*gap,signal.resample_poly(ring,2,1)*gain/(1+.11*j))
 
     if key.startswith("hippo_step_"):
         hard = "bone" in key
-        ratio = .87 if key.endswith("alt") else 1
-        body(0,.085,245*ratio if hard else 154*ratio,.72,"wood" if hard else "skin",.36)
-        air(0,.08,270,2100 if hard else 900,.19)
+        ratio = .91 if key.endswith("alt") else 1
         if hard:
-            debris(.004,.028,4,880,.23)
-            air(.014,.043,1700,5400,.074)
+            # 爪尖与脚垫先后受力。
+            air(0,.051,1200,6600,.123)
+            body(.001,.083,422*ratio,.39,"bone",.064)
+            body(.018,.093,174*ratio,.26,"wood",.16)
+            air(.018,.089,400,1640,.109)
         else:
-            bubbles(.012,.034,3,485,.18)
-            air(.02,.071,560,1410,.09)
+            air(0,.15,130,1600,.186,.007,3.2)
+            body(0,.163,98*ratio,.51,"skin",1.19,.004,4.1)
+            bubbles(.023,.059,5,521,.18)
     elif key=="hippo_jump":
-        body(0,.083,215,.56,"wood",.42)
-        air(.007,.162,340,2040,.155,.023)
-        air(.024,.135,1680,4350,.043,.031)
-        body(.017,.132,367,.29,"skin",-.59,.009,5)
+        air(0,.131,430,3310,.17)
+        body(0,.178,428,.37,"skin",-.70,.008,3.92)
+        air(.026,.156,2100,4850,.067,.04)
     elif key=="hippo_land":
-        thud(0,112,.9)
-        debris(.01,.088,6,470,.135)
-        air(.024,.147,250,1500,.125)
+        body(0,.182,87,.81,"skin",1.24,.002,4.6)
+        air(0,.153,130,1560,.228,.003)
+        debris(.009,.063,5,490,.083)
+        air(.021,.171,1200,5300,.063)
     elif key=="hippo_push_box":
         air(0,.198,110,1100,.3,.024)
         debris(0,.149,13,151,.29,"wood")
@@ -131,19 +137,23 @@ def render_cue(key):
         hard = key.endswith("hard")
         soft = key.endswith("muffled")
         wet = key.endswith("water")
-        thud(.002,77 if hard else 101,.98)
-        air(0,.087,1050,2250 if soft or wet else 7400,.14 if soft else .31)
-        air(.009,.26,190,780 if soft else 2100,.17)
+        # 同一干脆的前沿，不同介质的反射。前 10 ms 给按键，后面才是命中。
+        body(0,.146,89,1,"skin",4.25,.0008,5.2)
+        air(0,.043,1620,3350 if soft or wet else 7600,.13 if soft else .235)
         if hard:
-            debris(0,.085,8,860,.35)
-            body(.014,.275,304,.37,"bone")
+            body(.014,.14,192,.38,"bone",.14)
+            body(.015,.127,714,.32,"bone",.017)
+            air(.012,.149,410,3600,.165)
+            debris(.032,.093,5,1520,.141)
         elif wet:
-            bubbles(.008,.26,20,422,.29)
+            bubbles(.012,.216,13,569,.43)
+            air(.017,.235,173,985,.26,.011)
         elif soft:
-            body(.02,.154,157,.62,"skin",.67)
+            body(.013,.134,127,.49,"skin",.73)
+            air(.002,.146,170,790,.33)
         else:
-            air(.017,.183,1550,4720,.13)
-            body(.006,.125,472,.28,"wood",.56)
+            air(.008,.149,1350,5100,.146)
+            body(.001,.116,747,.33,"wood",.35)
     elif key in ("shrimp_break_rock","jelly_fracture"):
         thud(0,68,1.2)
         air(0,.41,120,3300,.31)
@@ -211,25 +221,30 @@ def render_cue(key):
             thud(.034,135,.83)
         else:
             debris(.023,.11,7,520,.26,"iron")
-            body(.089,.278,219,.68,"iron")
+            body(.079,.185,219,.56,"iron")
+            air(.075,.09,1400,5970,.117)
         if gate:
             air(.066,.59,68,770,.25,.156)
             debris(.11,.35,13,162,.185,"wood")
             thud(.495,84,.95)
         if key=="chest_unlock":
-            chime(.153,[74,81],.08,.56,.23)
+            chime(.153,[74,81],.08,.45,.55)
     elif key in ("plate_timer_tick","menu_touch"):
-        body(0,.095,750 if key=="plate_timer_tick" else 456,.61,"wood")
-        air(0,.075,1100,4010,.114)
+        if key=="plate_timer_tick":
+            body(0,.076,753,.53,"wood")
+            air(0,.046,1100,4010,.089)
+        else:
+            add(0,signal.resample_poly(instrument("harp",81,.056),2,1))
+            air(0,.036,1700,3830,.042)
     elif key=="mirror_turn":
         air(.006,.59,280,2250,.19,.16)
-        chime(.01,[83,78,71],.043,.68,.31)
+        chime(.01,[83,78,71],.062,.57,.59)
         bubbles(.06,.26,6,808,.15)
     elif key in ("altar_save_chime","relic_found","boss_release","jelly_weak"):
-        notes = {"altar_save_chime":[53,60,69,72],"relic_found":[69,76,81],
+        notes = {"altar_save_chime":[53,60,65,72],"relic_found":[62,69,76,81],
                  "boss_release":[50,57,65,69,76],"jelly_weak":[80,73,68]}[key]
         short = key in ("jelly_weak","relic_found")
-        chime(0,notes,.089 if short else .174,.76 if short else 1.97,.43)
+        chime(0,notes,.089 if short else .174,.56 if short else 1.38,.64)
         air(0,.81,700,4100,.038,.126)
     elif key=="jelly_rise":
         # Glass resonances arrive from the far end of the vault, then a soft pressure wave.
@@ -250,6 +265,9 @@ def render_cue(key):
         freq = f*(.83+.34*np.sin(4.4*t/span)+.041*np.sin(52*t))
         p = np.cumsum(freq)*2*np.pi/SR
         x = sum(np.sin(j*p+.21*np.sin(38*t))/j**.96 for j in range(1,10))
+        # 鲸魂的呼吸在中低频留出形状，小扬声器也能听见上方的泛音。
+        if span>2:
+            x = .54*x+.42*np.sin(3*p+.11*np.sin(t*9))+.21*np.sin(5*p)
         add(0,x*np.sin(np.pi*t/span)**1.4)
         air(.01,span,104,1120,.26,span*.32,3)
         if key=="bill_call":
@@ -279,4 +297,8 @@ def render_cue(key):
                 body(.021,.71,108,.86,"iron",.34)
     else:
         raise KeyError(key)
-    return np.tanh(y[:end,None])
+    # 持续气流和近场的瞬态分开处理，保留警告的清晰音头。
+    cutoff = 40 if key=="whale_ghost_roar" else 75 if key.startswith(("hippo_step","octo_")) else 52
+    hp = signal.butter(2,cutoff,btype="highpass",fs=SR,output="sos")
+    cleaned = signal.sosfilt(hp,y[:end])
+    return np.tanh(.81*cleaned[:,None])

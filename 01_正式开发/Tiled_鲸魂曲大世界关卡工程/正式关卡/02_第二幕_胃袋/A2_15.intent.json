@@ -1,24 +1,25 @@
 {
   "room": "A2_15",
   "theme": "回流东塔",
-  "purpose": "用最后一盏紫烛收束暗塔路线，给玩家下行与折返的选择。",
+  "purpose": "沿东塔下行回到前厅，也可先升起托盘取得前厅钥匙。",
   "required_abilities": [
     "shrimp"
   ],
   "design_constraints": [
-    "保留下井瓣膜与西塔横廊两条路。"
+    "保留西侧高龛、水母与南井。"
   ],
   "expected_route": [
-    "从塔冠下穿至东岸，开炮点亮紫烛。",
-    "下井抵达前厅，或越过井口涉水西行开横闸。"
+    "从盲囊落下，向右破岩落锚。",
+    "登高取钥匙，避开水母，可点亮东侧末烛再向南回前厅。"
   ],
   "forbidden_routes": [
-    "未点烛横穿回环骨门。"
+    "向西直接跨到西塔。",
+    "未回前厅直接取二十四号秘果。"
   ],
   "checks": [],
   "playtests": [
     "test_stomach_outer_loop.gd",
     "test_act2_return_locks.gd"
   ],
-  "revision": "b8a5298f793d4453fe6af8b3e4676954586bb4faaf9ed1750f12085b95176e48"
+  "revision": "ac2707fa66250dd5433ac1c89f9fa169477ac1ad104cb81589d6ce1bc03616c3"
 }

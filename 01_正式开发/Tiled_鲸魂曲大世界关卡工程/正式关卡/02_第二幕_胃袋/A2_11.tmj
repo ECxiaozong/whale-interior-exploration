@@ -415,7 +415,7 @@
         {
          "name":"design_exemptions",
          "type":"string",
-         "value":"G03:\u4fdd\u6301\u53f3\u4fa7\u5e73\u5766\u63a8\u7bb1\u843d\u4e95\u901a\u9053\u4e0d\u88ab\u67f1\u4f53\u963b\u6321"
+         "value":"G03:保持右侧平坦推箱落井通道不被柱体阻挡; G11:盐筏与落箱共用回井，落箱在隔房刺坑提供借力点"
         }, 
         {
          "name":"id",
@@ -435,7 +435,7 @@
         {
          "name":"showcase_goal",
          "type":"string",
-         "value":"\u4ece\u4e0b\u5385\u56de\u5230\u719f\u6089\u7684\u80c3\u7a79\u3002\u5411\u4e0a\u51fb\u7834\u4e95\u76d6\u5373\u53ef\u6253\u5f00\u8de8\u5c42\u6377\u5f84\u3002"
+         "value":"从胃穹入井，借相位和骨箱给下层刺坑留下反冲支点。"
         }, 
         {
          "name":"showcase_title",

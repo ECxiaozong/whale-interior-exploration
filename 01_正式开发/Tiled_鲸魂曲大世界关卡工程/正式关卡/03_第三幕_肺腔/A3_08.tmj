@@ -520,7 +520,7 @@
         {
          "name":"design_exemptions",
          "type":"string",
-         "value":"G01:\u9f13\u8179\u6cb3\u8c5a\u526a\u5f71\u4fdd\u7559\u9c7c\u5c3e\u3001\u80cc\u68d8\u53ca\u7075\u4f53\u4e0a\u6d6e\u51c0\u7a7a; G02:\u77ed\u9ccd\u60ac\u53f0\u5206\u9694\u5de6\u53f3\u98ce\u9053; G03:\u9178\u6c60\u5ef6\u81f3\u4e1c\u53e3\u88c2\u5ca9\u3002;critical_step:\u5de6\u5cb8\u53f0\u9636\u4f4d\u4e8e\u9178\u6c60\u8fb9\uff0c\u53d6\u5f97\u6cb3\u8c5a\u540e\u7531\u4e0a\u5347\u6c14\u6d41\u6258\u4e3e"
+         "value":"critical_step:左岸台阶位于酸池边，取得河豚后由上升气流托举; G08[5,2|2,14]:西翼上方是河豚背棘，下方是与酸池相连的浮起区，留出膨胀宽度"
         }, 
         {
          "name":"id",

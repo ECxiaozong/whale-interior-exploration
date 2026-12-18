@@ -46,7 +46,7 @@ def require(value, msg):
 
 
 def call(args, *, success=True, **kwargs):
-    p = subprocess.run(args, cwd=KIT, text=True, capture_output=True, timeout=120, **kwargs)
+    p = subprocess.run(args, cwd=kwargs.pop("cwd", KIT), text=True, capture_output=True, timeout=120, **kwargs)
     require((p.returncode==0)==success, f"{args}: exit {p.returncode}\n{p.stdout}\n{p.stderr}")
     return p.stdout
 
@@ -207,12 +207,22 @@ def release_test(tmp):
     call([str(SHELL),"--push","missing-version"],success=False)
     # Exercise staging, hashes and partial-build rollback using an offline exporter double.
     fixture = tmp/"release test"
-    desk = fixture/"kit"
-    project = fixture/GAME.name
+    desk = fixture/"delivery/kit"
+    dev = fixture/"01_正式开发"
+    project = dev/"Godot4_LDtk实时热重载无字主工程"
+    maps = dev/"Tiled_鲸魂曲大世界关卡工程/正式关卡"
     desk.mkdir(parents=True)
-    project.mkdir()
+    for folder in ("scenes", "scripts", "assets"):
+        (project/folder).mkdir(parents=True)
+    maps.mkdir(parents=True)
+    entries = []
+    for rid, act in (("A1_01", 1), ("A5_01", 5), ("A6_01", 6)):
+        entries.append({"fileName":rid+".tmj"})
+        (maps/(rid+".tmj")).write_text(json.dumps({"properties":[{"name":"act","value":act},
+            {"name":"id","value":rid}], "tilesets":[], "layers":[]}))
+    (maps/"正式大世界.world").write_text(json.dumps({"maps":entries}))
     (project/"project.godot").write_text("config_version=5")
-    for path in (SHELL,KIT/"export_presets.cfg"):
+    for path in (SHELL,KIT/"export_presets.cfg",KIT/"stage_campaign.py",KIT/"check_campaign.gd"):
         shutil.copy2(path,desk/path.name)
     editor = fixture/"fake editor"
     editor.write_text("""#!/usr/bin/env python3
@@ -220,13 +230,20 @@ import os, sys, zipfile
 from pathlib import Path
 if "--version" in sys.argv:
     print("4.4.1.stable.fixture")
+elif "--main-pack" in sys.argv:
+    assert Path(sys.argv[sys.argv.index("--main-pack")+1]).is_file()
+    assert Path(sys.argv[sys.argv.index("--script")+1]).is_file()
+    print("CAMPAIGN_PASS 1")
 elif "--import" in sys.argv:
-    assert (Path(sys.argv[sys.argv.index("--path")+1])/"export_presets.cfg").exists()
+    project = Path(sys.argv[sys.argv.index("--path")+1])
+    assert (project/"export_presets.cfg").exists()
+    assert sorted(p.name for p in (project/"campaign").rglob("*.tmj")) == ["A1_01.tmj"]
 else:
     platform, out = sys.argv[-2], Path(sys.argv[-1])
     if platform == "macOS":
         with zipfile.ZipFile(out,"w") as z:
             z.writestr("Whale.app/Contents/MacOS/game","fixture")
+            z.writestr("Whale.app/Contents/Resources/game.pck","pack")
     elif platform == "Windows Desktop":
         out.write_bytes(b"MZ")
         out.with_suffix(".pck").write_bytes(b"pack")
@@ -257,6 +274,7 @@ else:
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack-press",action="store_true",help="rebuild the public selection before verification")
+    parser.add_argument("--five-act",action="store_true",help="verify the staged five-act world and current Godot project")
     args=parser.parse_args()
     telemetry_io.FORGE = WORKSHOP / "samples/whale-requiem-full.whaleforge.json"
     validate_assets(args.pack_press)
@@ -266,6 +284,22 @@ def main():
         tmp = Path(path)
         exercise(tmp)
         release_test(tmp)
+        if args.five_act:
+            from stage_campaign import stage
+            dev = ROOT/"01_正式开发"
+            current = dev/"Godot4_LDtk实时热重载无字主工程"
+            project = tmp/"campaign-check"
+            project.mkdir()
+            shutil.copy2(current/"project.godot", project)
+            stage(dev/"Tiled_鲸魂曲大世界关卡工程", project)
+            world = project/"campaign/正式关卡/正式大世界.world"
+            result = call([sys.executable, "-B", str(current/"validate_ldtk_godot.py")])
+            require("STATIC_LDTK_GODOT_PASS" in result, "five-act project verifier")
+            call([sys.executable, "-B", "-c",
+                  "from pathlib import Path; import sys, validate_ldtk_godot as v; "
+                  "v.check_tiled_world(Path(sys.argv[1]), required_rooms=False)", str(world)], cwd=current)
+            print("PASS current Godot project and staged world\nFIVE_ACT_LAUNCH_KIT_PASS")
+            return
         # The frozen verifier requires a sibling shader library and checks project symlinks.
         project = shutil.copytree(GAME, tmp/GAME.name, symlinks=True, ignore=shutil.ignore_patterns(".godot"))
         shaders = ASSETS / "Godot4_像素着色器与氛围特效库"

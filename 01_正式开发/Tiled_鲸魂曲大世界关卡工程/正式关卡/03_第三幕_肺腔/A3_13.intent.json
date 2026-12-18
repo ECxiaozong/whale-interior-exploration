@@ -10,25 +10,39 @@
     "水母烛不阻挡通行，靠近按 E 或开虾炮点亮，不额外检查风核和潮核",
     "三烛齐亮只召唤一次，战败重试直接进入战斗",
     "三处刺床各只能造成一次有效撞击",
-    "击败水母后经东侧出口到达潮歌拱廊，再从拱廊前往第四幕",
+    "战胜水母后东西两闸同时开放。东行直接进入第四幕，西行进入可选的潮歌拱廊。",
     "遵循用户2026-12-13路线图，出口与相邻房间门洞在世界坐标对齐",
     "战败在本房入口重试，保留河豚祭坛存档"
   ],
   "expected_route": [
-    "right → A3_14 (from_A3_13)",
+    "right → A4_01 (start)",
+    "left → A3_14 (from_A3_13)",
     "up → A3_12 (from_A3_13)"
   ],
   "forbidden_routes": [
     "未点齐三烛就唤醒水母",
-    "未破三处尖刺进入潮歌拱廊"
+    "未破三处尖刺进入初音门廊或潮歌拱廊"
   ],
-  "checks": [],
+  "checks": [
+    {
+      "spawn": "from_A3_12",
+      "target": 35,
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A3_12",
+      "target": 44,
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    }
+  ],
   "playtests": [
     "test_act3_jelly_boss.gd",
     "test_act3_macro_loops.gd",
     "test_act3_hatch.gd"
   ],
-  "revision": "2bd7abd5726dc46ada6a04ec0fbdf7f14ef9cfc3f751e21eb0c0bf6f84a6e0bf",
+  "revision": "aae156b9be68fd2525a18af46ba6d3f0dfd838a7b54b25143bd0013ab7bddbca",
   "arrivals": [
     {
       "source": "A3_12",
@@ -45,6 +59,11 @@
     {
       "door": 37,
       "script": "test_act3_hatch.gd",
+      "orders": []
+    },
+    {
+      "door": 44,
+      "script": "test_act3_macro_loops.gd",
       "orders": []
     }
   ]

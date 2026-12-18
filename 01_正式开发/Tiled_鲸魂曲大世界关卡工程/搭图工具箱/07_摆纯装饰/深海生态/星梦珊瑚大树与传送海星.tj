@@ -1,0 +1,28 @@
+{
+  "object": {
+    "height": 160,
+    "name": "星梦珊瑚大树与传送海星",
+    "properties": [
+      {
+        "name": "sprite",
+        "type": "string",
+        "value": "puffer_dream_tree"
+      },
+      {
+        "name": "flight_dx",
+        "type": "float",
+        "value": 0.0
+      },
+      {
+        "name": "flight_dy",
+        "type": "float",
+        "value": -162.0
+      }
+    ],
+    "rotation": 0,
+    "type": "DecorProp",
+    "visible": true,
+    "width": 224
+  },
+  "type": "template"
+}

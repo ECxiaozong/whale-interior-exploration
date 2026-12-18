@@ -1,22 +1,22 @@
 {
   "room": "A2_19",
   "theme": "肋窗双升井 · 换相折返",
-  "purpose": "区分主动拨杆与身体触发水晶，让玩家借两次换相爬出升井。",
+  "purpose": "让玩家借两次触碰水晶换相，折返爬出升井。",
   "required_abilities": [],
   "design_constraints": [
     "初次攀升无需虾灵，保留两次独立换相。"
   ],
   "expected_route": [
-    "东侧手动拨杆架出低台。",
+    "在东侧夹层触碰水晶，架出低台。",
     "登中台触碰水晶切出高台，折返上行至观潮下厅。"
   ],
   "forbidden_routes": [
-    "路过拉杆自动换相。",
+    "空手不碰第一枚水晶就直接跳上中台。",
     "未换相沿地面直达上井。"
   ],
   "checks": [],
   "playtests": [
     "test_act2_shrimp_quest.gd"
   ],
-  "revision": "b024692dcbb612cdf9f759e213ef50b811362bc9e73a0caa4855a59da400e33b"
+  "revision": "569ce6d3cb3968fed32f7f65cdfe60dcd83e1dd8ef154b17f6d1612163d634ad"
 }

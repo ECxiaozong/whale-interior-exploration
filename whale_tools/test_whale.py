@@ -26,6 +26,14 @@ class Fixture(unittest.TestCase):
             folder = formal / source.parent.name
             folder.mkdir(parents=True)
             shutil.copy(source, folder)
+            # 临时地图仍通过相对路径继承工具箱模板，保留与正式工程相同的目录层级。
+            for layer in storage.read(source)["layers"]:
+                for obj in layer.get("objects", []):
+                    if obj.get("template"):
+                        template = (source.parent / obj["template"]).resolve()
+                        target = root / template.relative_to(TILED)
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy(template, target)
         for tsj in (TILED / "tilesets").glob("*.tsj"):
             (root / "tilesets").mkdir(exist_ok=True)
             shutil.copy(tsj, root / "tilesets")
@@ -62,6 +70,30 @@ class WhaleTests(Fixture):
         diff = self.cli("room", "carve", "A3_90", "--rect", "4,4,2,2", "--dry-run", "--diff")
         self.assertIn([4, 4, 22, 0], diff["changes"][0][WALL])
         self.assertEqual(old, Room("A3_90").file.raw)
+
+    def test_expanded_mechanism_sheet_keeps_old_map_references(self):
+        r = self.make_room("A3_90")
+        oid = r.add("Orange", 8, 12)
+        orange = r.objects[r.index(oid)]
+        orange["gid"] |= 0x40000000
+        before = r.resolve(orange)[2]
+        ref = next(t for t in r.data["tilesets"] if t["source"].endswith("/常用机关.tsj"))
+        first = ref["firstgid"]
+        # 旧地图仅给常用机关预留了 220 格，下一套图集已占用后续编号。
+        stop = first + 220
+        r.data["tilesets"].append(dict(firstgid=stop, source="../../tilesets/双向瓣膜.tsj"))
+        layer = dict(type="tilelayer", data=[0, first, 0x80000000 | (stop - 1), stop])
+        r.data["layers"].append(layer)
+        r.add("Orange", 9, 12)
+        self.assertEqual(ref["firstgid"], first)
+        special = r.add("SpecialOrange", 10, 12, variant=55)
+        new = ref["firstgid"]
+        self.assertGreater(new, stop)
+        self.assertEqual(layer["data"], [0, new, 0x80000000 | (new + 219), stop])
+        self.assertTrue(orange["gid"] & 0x40000000)
+        self.assertEqual(r.resolve(orange)[2], before)
+        from build_tiled_mechanisms import tile_sample
+        self.assertEqual(tile_sample(r.resolve(r.objects[r.index(special)])[2])[:2], ("SpecialOrange", "55"))
 
     def test_ascii_and_locality(self):
         r = Room.create("A3_90")

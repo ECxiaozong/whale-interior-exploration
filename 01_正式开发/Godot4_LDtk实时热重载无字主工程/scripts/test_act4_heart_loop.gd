@@ -16,10 +16,13 @@ func drop_valve() -> void:
 	Input.action_release(&"wr_down")
 
 func west_arm() -> void:
+	# 初访第四幕的存档已击败水母，第三幕连续实走另测写入。
+	game.saved_unlocked_channels["A3_13:perm_jelly_v3"] = true
 	game.enter("A4_01", "start")
 	hero.shrimp_unlocked = true
 	hero.puffer_unlocked = true
 	await ticks(8)
+	check(game.room.get_node("HeartChoir").parts.size() == 1, "初音门廊独唱")
 	# ANTI_CHEESE: 初访从入口直跳加空中反冲，不应越上十格高橘龛。
 	await walk(5.5)
 	jump_input()
@@ -102,9 +105,9 @@ func learn_grip() -> void:
 	await ticks(75)
 	check(call.failures == misses and not call.cleared and not call.broken, "远处射击不干扰乐师")
 	await walk(16)
-	await answer([[4]], true)
+	await answer([[4],[2,4,5]], true)
 	await walk(0)
-	if not check(game.current == "A4_10", "单音回奏开西门"):
+	if not check(game.current == "A4_10", "两轮回奏开西门"):
 		return
 	await walk(11.35, 0, 35, 500)
 	# ANTI_CHEESE: 贴底起跳加虾炮仍回到下层。
@@ -141,9 +144,9 @@ func learn_grip() -> void:
 	await drop_valve()
 	await walk(15)
 	check_shell(false, false, false)
-	await answer([[0,4]])
+	await answer([[0,4],[0,3,6],[0,1,3,6]])
 	await walk(32)
-	if not check(game.current == "A4_13", "双音开门到切分隙"):
+	if not check(game.current == "A4_13", "三句叠奏开门到切分隙"):
 		return
 	await solve_rest()
 	await walk(32)
@@ -213,10 +216,18 @@ func learn_grip() -> void:
 	check(game.current == "A4_02", "吸住左侧心肌爬回中殿")
 
 # 只取示范第一声的起点。之后按 60 Hz 输入回放，不逐击读取机关时钟。
+func beat_frames(slots: float) -> int:
+	var bpm: float = {"A4_09":96.0, "A4_20":120.0}.get(game.current, 108.0)
+	return roundi(slots * 1800.0 / bpm)
+
 func listen_for_call(first := 0) -> bool:
 	var pulse = game.room.by_kind.Act4Pulse[0]
+	var audio = root.get_node("AudioManager")
+	if not check(is_equal_approx(audio.music.pitch_scale, pulse.guide.pitch_scale) and
+			absf(150.0 / audio.music.pitch_scale - beat_frames(8)) < 0.51, "伴奏和示范拍长一致"):
+		return false
 	for frame in 650:
-		if pulse.started and pulse.last_slot == first and pulse.flash > 0.145 and pulse.accent == 0:
+		if pulse.started and pulse.last_slot == first and pulse.flash > 0.145 and pulse.accent >= 0:
 			return true
 		await physics_frame
 	return check(false,"未等到完整示范")
@@ -226,7 +237,7 @@ func repeat_line(notes: Array, aim := Vector2.UP, delay_frames := 0) -> void:
 		return
 	var elapsed := 0
 	for beat in notes:
-		var at := 150 + roundi((beat - notes[0])*18.75) + delay_frames
+		var at := beat_frames(8 + beat - notes[0]) + delay_frames
 		await ticks(at-elapsed)
 		if aim == Vector2.ZERO:
 			button(&"wr_shoot", true)
@@ -246,8 +257,15 @@ func answer(lines: Array, try_wrong := false) -> void:
 		fire_input(Vector2.UP)
 		await ticks(18)
 		check(conductor.broken and game.room.by_kind.Gate[0].visible, "抢拍失败，闸门保持关闭")
-	for line in lines:
-		await repeat_line(line)
+	for i in lines.size():
+		await repeat_line(lines[i])
+		if i + 1 < lines.size():
+			if not check(conductor.line == i+1 and not conductor.cleared and game.room.by_kind.Gate[0].visible, "单句成功不放行"):
+				return
+			if game.current == "A4_12" and i == 1:
+				# ANTI_CHEESE: 最后一轮漏掉新增的反拍，前两轮保留，门仍关闭。
+				await repeat_line([0,3,6])
+				check(conductor.broken and conductor.line == 2 and not conductor.cleared, "旧答案不能替代叠奏")
 	await ticks(46)
 	check(conductor.cleared and not game.room.by_kind.Gate[0].visible, "完整复奏才过关")
 
@@ -267,13 +285,28 @@ func solve_rest() -> void:
 	check(pulse.broken and not pulse.cleared, "中途多射被拒绝")
 	if not await listen_for_call():
 		return
-	await ticks(145)
+	await ticks(beat_frames(8)-5)
 	check(pulse.time < pulse.BAR and pulse.time >= pulse.BAR - pulse.window() and pulse.cue_beat() == 0, "提前应答时光点已回到左侧")
 	fire_input(Vector2.UP)
 	Input.action_press(&"wr_right")
 	await ticks(55)
 	Input.action_release(&"wr_right")
-	await ticks(20)
+	await ticks(beat_frames(4)-55)
+	fire_input(Vector2.UP)
+	await ticks(5)
+	if not check(pulse.line == 1 and not pulse.cleared, "左右换位后要反向答第二句"):
+		return
+	if not await listen_for_call():
+		return
+	await ticks(beat_frames(8))
+	fire_input(Vector2.UP)
+	Input.action_press(&"wr_left")
+	await ticks(beat_frames(3))
+	Input.action_release(&"wr_left")
+	fire_input(Vector2.UP)
+	Input.action_press(&"wr_right")
+	await ticks(beat_frames(3))
+	Input.action_release(&"wr_right")
 	fire_input(Vector2.UP)
 	await ticks(40)
 	check(pulse.cleared and not game.room.by_kind.Gate[0].visible, "休止拍换位")
@@ -283,12 +316,12 @@ func solve_trio() -> void:
 	# ANTI_CHEESE: 上轮评审复现的等分三连，第二下就应被拒绝。
 	if not await listen_for_call():
 		return
-	await ticks(119)
+	await ticks(beat_frames(6)+5)
 	check(trio.accent == 1 and trio.flash == 0, "示范第七格只有体心收缩，不示范低音")
-	await ticks(37)
+	await ticks(beat_frames(2)+1)
 	for i in 3:
 		fire_input(Vector2.UP)
-		await ticks(50 if i < 2 else 12)
+		await ticks(beat_frames(8.0/3.0) if i < 2 else 12)
 	check(not trio.cleared and game.room.by_kind.Gate[0].visible, "等距三连不能替代体心")
 	# ANTI_CHEESE: 1、3、5 前两击有效，白点要停在按早处，不能靠补射翻案。
 	var before: int = trio.failures
@@ -298,7 +331,7 @@ func solve_trio() -> void:
 		and absf(frozen - 4) < 0.12, "抢拍停在第五格")
 	check(trio.trio_miss_voice.bus == &"Feedback" and trio.trio_miss_voice.playing,
 		"抢拍音独立于虾炮冷却")
-	await ticks(32)
+	await ticks(beat_frames(2)-5)
 	fire_input(Vector2.UP)
 	await ticks(4)
 	check(trio.trio_early_beat == frozen and trio.cue_beat() > 6 and trio.trio_feedback_left > 0
@@ -306,7 +339,7 @@ func solve_trio() -> void:
 	# ANTI_CHEESE: 超时后第一次补射只触发散光，后续开火不能重播或重新判罚。
 	before = trio.failures
 	await repeat_line([0,2])
-	await ticks(82)
+	await ticks(beat_frames(4)+5)
 	check(trio.broken and trio.trio_feedback == "missing" and trio.trio_feedback_left == 0,
 		"超时仅留红影")
 	fire_input(Vector2.UP)
@@ -340,16 +373,39 @@ func solve_trio() -> void:
 	check(not trio.engaged and trio.time > trio.BAR and trio.trio_feedback == ""
 		and trio.trio_feedback_left == 0 and trio.missing_heart == 0, "离场立即清空白点和红影")
 	await walk(14)
-	await repeat_line([0,2,6],Vector2.UP,4)
+	# 只看示范起点，按 108 BPM 演奏。方向键在同一帧内按下松开也要收到三拍。
+	if not await listen_for_call():
+		return
+	await ticks(beat_frames(8)+4)
+	for i in 3:
+		key(KEY_UP, true)
+		key(KEY_UP, false)
+		check(trio.voices[i].playing and trio.hits == i, "按下立即起音，物理结算前不提前开门")
+		await ticks(1)
+		if not check((trio.hits == i + 1 if i < 2 else trio.line == 1) and not trio.broken, "短点方向键在下一物理帧只发射一次"):
+			return
+		await ticks([beat_frames(2)-1, beat_frames(4)-1, 4][i])
+	await ticks(40)
+	if not check(trio.line == 1 and not trio.cleared, "体心入拍后接弱起句"):
+		return
+	await repeat_line([1,4,7])
+	if not check(trio.line == 2 and not trio.cleared, "弱起后尚有双侧加花"):
+		return
+	await repeat_line([0,1,3,4,6])
 	await ticks(40)
 	check(trio.cleared and not game.room.by_kind.Gate[0].visible, "稍晚回奏仍能开门")
+	check(not root.get_node("AudioManager")._listening, "听答完成后恢复伴奏")
 
 func turn_onto_ceiling(x: float) -> void:
 	jump_input()
 	await ticks(12)
 	Input.action_press(&"wr_cling")
 	Input.action_press(&"wr_up")
-	await ticks(180)
+	# 持续按上会沿顶面继续前进，首次吸顶就换键。
+	for frame in 180:
+		await physics_frame
+		if hero.last_cling == Vector2.UP:
+			break
 	Input.action_release(&"wr_up")
 	check(hero.last_cling == Vector2.UP, "从井壁转上顶面")
 	await walk(x,0,8)
@@ -529,6 +585,7 @@ func unlock_crown() -> void:
 		return
 	await walk(32)
 	check(game.current == "A4_06" and game.entry == "from_A4_02_high", "高门落在唱席上层")
+	check(game.room.get_node("HeartChoir").parts.size() == 2, "双层唱席左右应答")
 	await walk(13)
 	await walk(17.5, 1)
 	await walk(21.5)
@@ -613,7 +670,7 @@ func fight() -> void:
 	await walk(7.5,2)
 	check(hero.position.y < 10.1 * 16, "回到入口平台")
 	await ticks(310)
-	for beat in [0, 4]:
+	for beat in [0, 3, 6]:
 		for i in 320:
 			if absf(pulse.time - 2.5 - beat * 0.3125) < 0.012:
 				break
@@ -626,13 +683,16 @@ func fight() -> void:
 	if not await listen_for_call():
 		return
 	var health: int = hero.half_hearts
-	await ticks(186)
+	await ticks(beat_frames(8)+36)
 	check(pulse.wave >= 0,"漏拍预警")
 	await ticks(37)
 	jump_input()
 	await ticks(54)
 	check(hero.half_hearts == health and pulse.wave < 0, "起跳躲过贴地浪")
-	await repeat_line([0,4])
+	await repeat_line([0,3,6])
+	if not check(pulse.stage == 0 and pulse.line == 1 and not pulse.cleared, "底鼓后还要在地面填两拍"):
+		return
+	await repeat_line([0,2,3,6,7])
 	if not check(pulse.stage == 1, "地面听答拆第一层"):
 		return
 	await walk(12.44,0,1)
@@ -653,7 +713,10 @@ func fight() -> void:
 			break
 		await physics_frame
 	check(hero.half_hearts == health-1 and pulse.stage == 1, "失拍锁高扫过墙面，保留上一段进度")
-	await repeat_line([0,2,6],Vector2.LEFT)
+	await repeat_line([1,4,7],Vector2.LEFT)
+	if not check(pulse.stage == 1 and pulse.line == 3, "贴墙保留弱起再加双击"):
+		return
+	await repeat_line([1,2,4,5,7],Vector2.LEFT)
 	check(pulse.stage == 2, "墙面三心回奏")
 	# ANTI_CHEESE: 停在旧墙无法开启穹顶应答。
 	await ticks(310)
@@ -666,7 +729,25 @@ func fight() -> void:
 	Input.action_release(&"wr_up")
 	await walk(19.4,0,5,110)
 	check(hero.last_cling == Vector2.UP and pulse.engaged, "转角爬到右上发亮处")
+	await repeat_line([0,2,5],Vector2.ZERO)
 	await repeat_line([0,2,5,7],Vector2.ZERO)
+	if not check(pulse.line == 6 and not pulse.cleared, "穹顶两句后还有六击合奏"):
+		return
+	await repeat_line([0,1,2,4,5,7],Vector2.ZERO)
+	if not check(pulse.line == 7 and not pulse.cleared, "六击后还需静数四拍"):
+		return
+	if not await listen_for_call(6):
+		return
+	await ticks(beat_frames(4))
+	check(pulse.count_in_silence() and pulse.guide.pitch_scale == 1.25, "静拍收起画面提示，速度保持不变")
+	var guide: PackedByteArray = pulse.next_guide.data
+	var tail := guide.slice(2*roundi((pulse.PRE_ROLL + pulse.BAR)*pulse.MIX_RATE))
+	check(tail.count(0) == tail.size(), "末句回奏没有镲、拍手或人声提示")
+	await ticks(beat_frames(4))
+	button(&"wr_shoot", true)
+	button(&"wr_shoot", false)
+	await ticks(5)
+	check(pulse.farewell >= 0.0, "最后一击唤回唱诗班")
 	await ticks(40)
 	check(pulse.cleared and not game.room.by_kind.Gate[0].visible, "吸顶切分破冠")
 	Input.action_release(&"wr_cling")
@@ -745,6 +826,7 @@ func face_maestro() -> void:
 	await walk(0,0,45,400)
 	if not check(game.current == "A4_19", "从岔口进入静息廊"):
 		return
+	check(game.room.get_node("HeartChoir").parts.size() == 3, "静息廊祭坛三声合唱")
 	await walk(15)
 	await interact()
 	await ticks(80)
@@ -796,9 +878,31 @@ func face_maestro() -> void:
 	await walk(32)
 	if not check(game.current == "A4_21", "打破骨冠进入余音井"):
 		return
-	# ANTI_CHEESE: 血藤是封闭的地标，战后也不能从东墙穿出。
-	await walk(32,0,24,300)
-	check(game.current == "A4_21" and 26 < hero.position.x / 16 and hero.position.x / 16 < 27, "东壁血藤后有实墙")
+	await walk(32,0,32,360)
+	if not check(game.current == "A5_17" and game.entry == "from_A4_21" and hero.is_on_floor(), "穿过血藤拱，落在鲸脑镜厅西台"):
+		return
+	await walk(10.2)
+	await walk(15.5,1)
+	if not check(hero.is_on_floor() and hero.position.y < 7.1 * 16, "从西台跳到镜轴拉杆"):
+		return
+	var hearts_before_bridge: int = hero.half_hearts
+	await walk(18.4)
+	for x in [21.0, 24.7, 27.6, 29.6]:
+		await walk(x, 1)
+	await walk(32)
+	if not check(game.current == "A5_02" and game.entry == "from_A5_17", "经隐形桥前往倒影渡廊"):
+		return
+	await walk(0)
+	await walk(27.6)
+	await walk(21, 1)
+	await walk(17.35, 1)
+	if not check(game.current == "A5_17" and hero.half_hearts == hearts_before_bridge, "从渡廊无伤回到镜厅中央"):
+		return
+	await walk(13.6)
+	await walk(9.5,1)
+	await walk(0)
+	if not check(game.current == "A4_21" and game.entry == "from_A5_17" and hero.is_on_floor() and hero.position.y > 13 * 16, "从镜厅退回余音井下层"):
+		return
 	await walk(14.5)
 	await climb_left_wall()
 	if not check(game.current == "A4_18", "从余音井爬回岔口"):
@@ -861,11 +965,12 @@ func return_path() -> void:
 	await drop_valve()
 	check(hero.position.y > 15 * 16, "橘龛落回入口，绕过脉动门")
 	await walk(0, 0, 32, 420)
-	check(game.current == "A3_14" and hero.position.x > 30 * 16, "回到双角圣龛右侧")
+	check(game.current == "A3_13" and game.entry == "from_A4_01" and hero.position.x > 29 * 16, "从门廊直回水母厅东侧")
 	await walk(31.5)
-	check(game.current == "A4_01" and game.entry == "start", "从圣龛右侧再入门廊")
+	check(game.current == "A4_01" and game.entry == "start", "从水母厅再入门廊")
 
 func check_book() -> void:
+	check(is_equal_approx(root.get_node("AudioManager").music.pitch_scale, 1.0), "离开乐师房恢复探索速度")
 	key(KEY_ESCAPE, true)
 	key(KEY_ESCAPE, false)
 	key(KEY_J, true)

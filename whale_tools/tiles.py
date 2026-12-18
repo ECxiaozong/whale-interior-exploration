@@ -23,7 +23,8 @@ class Tiles:
         self.doc, self.path = doc, path
         self.drop_gids = set()
         for first, sheet in map_bindings(path, doc):
-            if sheet.stem not in ("墙面2x2材质", "流体与风道", "鲸腔建筑与中景", "双向瓣膜"):
+            if sheet.stem not in ("墙面2x2材质", "流体与风道", "鲸腔建筑与中景", "双向瓣膜",
+                                  "墙面2x2材质_第五幕表界", "墙面2x2材质_第五幕里界", "第五幕双界单向平台"):
                 continue
             ts = read(sheet)
             for tile in ts["tiles"]:

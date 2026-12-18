@@ -402,6 +402,8 @@
   "nextobjectid": 21,
   "orientation": "orthogonal",
   "properties": [
+    {"name": "design_exemptions", "type": "string", "value": "G01:断池上方连续留空以观察浮台行程和横向虾炮落点; G02:连续酸面分隔两岸，中央由活动平台承接"},
+    {"name": "room_type", "type": "string", "value": "hall"},
     {
       "name": "act",
       "type": "int",

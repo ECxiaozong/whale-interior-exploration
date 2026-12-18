@@ -1,4 +1,5 @@
 extends Node2D
+const GameKeys := preload("res://scripts/gameplay_keys.gd")
 const Controls := preload("res://scripts/lung_control_art.gd")
 const Wheel := preload("res://scripts/lung_wheel_art.gd")
 const KEYS := preload("res://scripts/pixel_keycap_fx.gd")
@@ -142,7 +143,7 @@ func handle_control(event: InputEvent) -> bool:
 		return _control_b(event)
 	if levers.is_empty() or not event is InputEventKey or not event.pressed or event.echo:
 		return not active.is_empty()
-	if event.physical_keycode == KEY_E:
+	if GameKeys.matches(event, KEY_E):
 		if not active.is_empty():
 			active = ""
 			hero.sound("plate_press")
@@ -164,8 +165,8 @@ func handle_control(event: InputEvent) -> bool:
 				hero.set_physics_process(false)
 		return true
 	elif not active.is_empty():
-		if event.physical_keycode in [KEY_A, KEY_D]:
-			rotors[active].turn(-1 if event.physical_keycode == KEY_A else 1)
+		if event.physical_keycode in [GameKeys.code(KEY_A), GameKeys.code(KEY_D)]:
+			rotors[active].turn(-1 if GameKeys.matches(event, KEY_A) else 1)
 			hero.sound("plate_press")
 		return true
 	return false
@@ -266,7 +267,7 @@ func _control_b(event: InputEvent) -> bool:
 	# 与壁画房同一套手感：站到拉杆旁按 E 扶住，A/D 把扇头转到下一个朝向，再按 E 松手。
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return active == "B"
-	if event.physical_keycode == KEY_E:
+	if GameKeys.matches(event, KEY_E):
 		if active == "B":
 			active = ""
 			# 松手时把 E 记成仍按着，免得同一帧又被拉杆判成一次拨动。
@@ -279,8 +280,8 @@ func _control_b(event: InputEvent) -> bool:
 			hero.set_physics_process(false)
 			return true
 		return false
-	if active == "B" and event.physical_keycode in [KEY_A, KEY_D]:
-		var step := 1 if event.physical_keycode == KEY_D else -1
+	if active == "B" and event.physical_keycode in [GameKeys.code(KEY_A), GameKeys.code(KEY_D)]:
+		var step := 1 if GameKeys.matches(event, KEY_D) else -1
 		b_aim = wrapi(b_aim + step, 0, B_AIMS.size())
 		wind_age = 0.0
 		b_dir = B_AIMS[b_aim].normalized()
