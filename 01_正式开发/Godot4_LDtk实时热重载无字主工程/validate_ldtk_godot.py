@@ -149,7 +149,7 @@ def check_assets():
     for name, expected in hashes.items():
         path = ROOT / name
         require(digest(path) == expected, f"damaged asset: {name}")
-        if path.suffix.lower() == ".png":
+        if path.suffix.lower() in {".png", ".ttf"}:
             relative = path.relative_to(ASSETS)
             pack = PNG_PACKS.get(relative.parts[0])
             require(pack is not None and ".." not in relative.parts, f"unknown PNG source: {name}")
@@ -179,7 +179,7 @@ def check_assets():
             require(master.is_file() and digest(master) == expected, f"authoritative copy differs: {master}")
     for path in ASSETS.rglob("*"):
         require(not path.is_symlink(), f"symlink in assets: {path}")
-        if path.suffix.lower() in {".png", ".tres", ".gdshader"}:
+        if path.suffix.lower() in {".png", ".ttf", ".tres", ".gdshader"}:
             require(path.relative_to(ROOT).as_posix() in hashes, f"untracked art: {path}")
     for folder in ("sprites", "npc", "vfx", "environment"):
         for src in (original / "assets" / folder).rglob("*"):

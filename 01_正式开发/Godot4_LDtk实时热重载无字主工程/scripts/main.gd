@@ -118,6 +118,7 @@ var _mirror_overlay: Node2D
 @onready var source: SubViewport = $Source
 @onready var picture: TextureRect = $Picture
 @onready var hud = $HUD
+@onready var orange_notice := preload("res://scripts/orange_notice.gd").new()
 @onready var death_feedback := preload("res://scripts/death_feedback.gd").new()
 @onready var watcher = $Watcher
 
@@ -171,6 +172,7 @@ func _ready() -> void:
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
 	pause_menu.setup(self)
+	orange_notice.setup(self)
 	title_screen = TitleScreen.new()
 	add_child(title_screen)
 	title_screen.setup(self)
@@ -684,6 +686,8 @@ func mount_shader(id: int) -> void:
 		picture.material = mat
 
 func _process(dt: float) -> void:
+	if orange_notice.visible:
+		return
 	if picture.material is ShaderMaterial and picture.material.shader == SHADERS[3]:
 		var clock: float = get_node("/root/AudioManager").beat_clock()
 		# 司祭静拍时屏边也停止搏动，音轨游标继续判拍。
@@ -799,6 +803,7 @@ func _respawn(force_altar := false) -> void:
 	death_pending = false
 
 func _reset_progress() -> void:
+	orange_notice.clear_notice()
 	death_feedback.clear_notice()
 	room_puzzles.clear()
 	broken_rocks.clear()
@@ -884,6 +889,7 @@ func delete_save_slot(slot_idx: int) -> void:
 			push_warning("删除存档槽失败：" + error_string(err))
 
 func return_to_title() -> void:
+	orange_notice.clear_notice()
 	get_tree().paused = false
 	if pause_menu != null and pause_menu.is_open():
 		pause_menu.set_open(false)
@@ -1132,15 +1138,17 @@ func _special_orange(area: Area2D) -> void:
 	var f: Dictionary = area.get_meta("fields")
 	var variant := Room.SpecialArt.variant_id(int(f.get("variant", 1)))
 	var key := str(variant)
-	var before_bonus := int(saved_special_oranges.size() / SPECIAL_ORANGES_PER_HEART)
+	if saved_special_oranges.has(key):
+		return
+	var old_limit: int = player.health_limit
 	saved_special_oranges[key] = true
-	var after_bonus := int(saved_special_oranges.size() / SPECIAL_ORANGES_PER_HEART)
 	room.mark_special_collected(area)
 	_sync_special_health_limit(true)
 	hud.special_count = saved_special_oranges.size()
 	hud.orange_lit = true
 	player.sound("relic_found")
-	if after_bonus > before_bonus:
+	var gained: bool = player.health_limit > old_limit
+	if gained:
 		hud.flash_left = 0.55
 		shake_camera(2.2, 0.14)
 	else:
@@ -1148,6 +1156,7 @@ func _special_orange(area: Area2D) -> void:
 	Room.FX.play(room, &"orange_heal_sparkle", area.position)
 	room.pixel_burst(room, area.position, Room.SpecialArt.glow_color(variant), -18.0)
 	_commit_reward("saved_special_oranges", key)
+	orange_notice.collect(variant, hud.special_count, gained, player.health_limit >= player.MAX_HEALTH_LIMIT)
 	if minimap != null:
 		minimap._redraw()
 
