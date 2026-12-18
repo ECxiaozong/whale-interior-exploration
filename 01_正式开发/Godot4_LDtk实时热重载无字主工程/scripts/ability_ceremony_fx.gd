@@ -80,13 +80,22 @@ func _draw() -> void:
 		var fade := clampf(cue_left / 0.45, 0.0, 1.0)
 		var bob := roundf(sin(timer * 4.5) * 1.5)
 		var anchor := p_center + Vector2(0.0, -24.0 + bob)
-		var pw := 68.0 if ability == "shrimp" else 52.0
+		var arrows: bool = ability == "shrimp" and player.twin_stick_arrows
+		var pw := 76.0 if arrows else 68.0 if ability == "shrimp" else 52.0
 		var box := Rect2(anchor.x - pw * 0.5, anchor.y - 11.0, pw, 22.0)
 		draw_rect(box, Color(0.03, 0.06, 0.13, 0.92 * fade))
 		draw_rect(box, Color(col.r, col.g, col.b, 0.85 * fade), false, 1.0)
 		draw_texture_rect_region(ICONS, Rect2(box.position + Vector2(4, 3), Vector2(14, 14)),
 			Rect2(_icon_cell() * 16.0, Vector2(16, 16)), Color(1, 1, 1, fade))
-		if ability == "shrimp":
+		if arrows:
+			# 方向键独立开炮。逐个点亮，先示范朝右破岩。
+			var keys := ["UP", "DOWN", "LEFT", "RIGHT"]
+			var beat := (timer - 1.55) / 0.72
+			for i in keys.size():
+				var pressed := (int(beat) + 3) % 4 == i and fmod(beat, 1.0) < 0.45
+				Keycaps.draw_keycap(self, box.position + Vector2(21 + 13 * i, 5), keys[i], 1.0,
+					Color("#ffe26d") if pressed else col, pressed, fade)
+		elif ability == "shrimp":
 			var pressed_j := fmod(timer, 1.0) < 0.25
 			Keycaps.draw_keycap(self, box.position + Vector2(21, 5), "WASD", 1.0, Color("#a5f4ff"), false, fade)
 			Keycaps.draw_glyph(self, box.position + Vector2(47, 8), "+", 1.0, Color(col.r, col.g, col.b, fade))

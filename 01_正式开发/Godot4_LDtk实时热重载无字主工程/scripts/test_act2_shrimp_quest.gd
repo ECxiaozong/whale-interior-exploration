@@ -446,7 +446,11 @@ func reach_shrine() -> void:
 	await walk(9.5, 1)
 	await walk(12.8, 1)
 	await walk(16.7, 1)
-	check(not hero.shrimp_unlocked, "走到虾灵神龛旁不按 E 不可自动解锁")
+	# ANTI_CHEESE: 首次进坛就封住上层退路，空手回头仍能按 E，不能摔入试射区。
+	await walk(0, 0, 12, 50)
+	if not check(not hero.shrimp_unlocked and hero.position.x >= 16 * 16 and hero.position.y <= 5.1 * 16,
+			"未按 E 不授虾，向左仍留在祭坛旁"):
+		return
 	check(hero.try_interact_altar(), "按 E 触碰虾灵神龛开启授能仪式")
 	await ticks(25)
 	check(hero.shrimp_unlocked and game.checkpoint_room == "A2_12", "抵达祭坛获得虾灵并存档")
@@ -463,7 +467,15 @@ func climb_crate_ledge() -> void:
 	await walk(4.5)
 
 func open_sanctuary() -> void:
-	await walk(15.1)
+	# ANTI_CHEESE: 领虾后持续向左、空炮、只破一列均不能从维修口退回观潮厅。
+	await walk(0, 0, 16, 180)
+	if not check(game.current == "A2_12" and hero.position.x >= 15 * 16 and hero.position.y > 14 * 16,
+			"领虾后可落到试射区，左门仍锁"):
+		return
+	await shoot(Vector2.RIGHT)
+	await walk(0, 0, 12, 48)
+	if not check(hero.position.x >= 15 * 16 and game.broken_rocks.A2_12.is_empty(), "打空后仍不可向左"):
+		return
 	await walk(18.5)
 	for column in 2:
 		jump_input()
@@ -471,6 +483,11 @@ func open_sanctuary() -> void:
 		await shoot(Vector2.RIGHT)
 		if not check(game.broken_rocks.A2_12.has(Vector2i(19 + column, 11)), "跳射逐列打通内外厅裂柱"):
 			return
+		if column == 0:
+			await walk(0, 0, 12, 60)
+			if not check(hero.position.x >= 15 * 16, "只打穿第一列不能退回"):
+				return
+			await walk(18.5)
 	await walk(22.5, 1)
 	check(hero.position.x > 21 * 16 and hero.is_on_floor(), "从内殿跳穿裂柱到达外厅")
 
