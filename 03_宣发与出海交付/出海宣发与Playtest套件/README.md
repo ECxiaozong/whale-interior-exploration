@@ -1,5 +1,16 @@
 # 鲸魂曲 · Whale Requiem 海外宣发与盲测套件
 
+## 当前五幕版
+
+打包入口使用[正式工程](../../01_正式开发/Godot4_LDtk实时热重载无字主工程/project.godot)。在本目录执行 `python3 -B validate_launch_kit.py --five-act` 核验正式工程与暂存地图，再按[发布清单](05_Release_Export_Checklist_and_Itch_Manifest.md)运行 `./itch_butler_release.sh --build five-rc4`，每次选未用过的版本号。构建会从三个成品逐间加载房间，检查标题、开发快捷键与地图跳转。构建不会上传。
+
+首次从 A5_21 右下方通过三烛闸门后进入无字尾声，自动回标题。带金冠的槽可以从上次祭坛继续。开启本地试玩记录时，通关事件为 `campaign_complete`，用[正式工程复盘工具](../../01_正式开发/团队多人协作工具箱/summarize_playtest.py)统计。
+
+## 历史演示与宣发材料
+
+下方旧版房间编号、表单和样例报告沿用原演示。未传 `--five-act` 的验证器仍检查归档原型。
+
+
 要发给英文媒体，取 [Press Selection ZIP](Whale_Requiem_Press_Selection.zip)。里面是可独立打开的英文介绍、5 张商店与社交头图、首幕壁画、透明字标和图片说明。给评委的镜像解析在内部 Press Kit 下半部。寄出前在邮件或表单补齐团队署名、授权口径、联系邮箱和实际下载地址。
 
 要做第一场真机盲测，准备一台运行游戏的电脑和一台记录机。从下表第 3 项开始。**Godot 六房演示、WhaleForge 51 房战役、30 房设计蓝图分别使用 G01–G06、英文房间 slug、R01–R30。** 打包后的 Godot HTML5 仍选 godot6。 [Godot 入口](../Godot4_鲸魂曲原型工程/project.godot) · [工坊入口](../鲸体关卡工坊/index.html) · [房间蓝图](../完整关卡策划蓝图/rooms_blueprint.json)

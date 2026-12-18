@@ -1,8 +1,11 @@
 extends Node
+const GameKeys := preload("res://scripts/gameplay_keys.gd")
 const Loader := preload("res://scripts/ldtk_world_loader.gd")
 const Room := preload("res://scripts/ldtk_room.gd")
 const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
+const Epilogue := preload("res://scripts/act5_epilogue.gd")
+var epilogue: Epilogue
 const Picker := preload("res://scripts/dev_level_picker.gd")
 const RoomTransitionFX := preload("res://scripts/room_transition_fx.gd")
 const Minimap := preload("res://scripts/wordless_minimap.gd")
@@ -111,7 +114,7 @@ var closing := false
 var picker: CanvasLayer
 var minimap: Minimap
 var pause_menu: CanvasLayer
-var title_screen: CanvasLayer
+var title_screen: TitleScreen
 var telemetry: Node
 var transition_fx: RoomTransitionFX
 var _mirror_overlay: Node2D
@@ -166,22 +169,28 @@ func _ready() -> void:
 	minimap.setup(self)
 	# Main drives the map tick alongside the camera, including its open-map pulse.
 	minimap.set_process(false)
-	picker = Picker.new()
-	add_child(picker)
-	picker.setup(self)
+	if not Loader.player_build():
+		picker = Picker.new()
+		add_child(picker)
+		picker.setup(self)
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
 	pause_menu.setup(self)
 	orange_notice.setup(self)
 	title_screen = TitleScreen.new()
 	add_child(title_screen)
+	move_child(title_screen, $CRTRect.get_index())
 	title_screen.setup(self)
 	_slot_base_override = override_path
 	_setup_playtest_telemetry()
 	if not override_path.is_empty() and _slot_base_override.is_empty():
 		_slot_base_override = override_path
 	watcher.world_ready.connect(_load_world)
-	watcher.watch(source_path if not source_path.is_empty() else Loader.path_for_session())
+	if Loader.player_build():
+		watcher.watch(Loader.path_for_session())
+		watcher.set_process(false)
+	else:
+		watcher.watch(source_path if not source_path.is_empty() else Loader.path_for_session())
 
 func _setup_playtest_telemetry() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -206,7 +215,8 @@ func _setup_playtest_telemetry() -> void:
 		shutdown.call_deferred(1)
 
 func switch_world(world_file: String) -> void:
-	watcher.watch(world_file)
+	if not Loader.player_build():
+		watcher.watch(world_file)
 
 func mouse_aim_vector(origin_world: Vector2) -> Vector2:
 	if picture == null or source == null:
@@ -220,6 +230,8 @@ func mouse_aim_vector(origin_world: Vector2) -> Vector2:
 	return world_mouse - origin_world
 
 func _cli_start_room() -> String:
+	if Loader.player_build():
+		return ""
 	for arg in OS.get_cmdline_user_args() + OS.get_cmdline_args():
 		if arg.begins_with("--start-room="):
 			return arg.trim_prefix("--start-room=").strip_edges()
@@ -248,6 +260,12 @@ func _load_world(snapshot: Dictionary) -> void:
 	var world_path := SaveStore.normalize_world(watcher.path)
 	var new_world := _world_path != world_path
 	var open_boot_title := not _title_shown_once and _should_open_title_on_boot()
+	# A live edit can replace the room data during a dive. Build it at slot entry
+	# so enter() never resets the swimming player or takes over the camera.
+	if not new_world and title_screen != null and title_screen.at_sea():
+		revision += 1
+		title_screen.refresh_slots()
+		return
 	if new_world:
 		_world_path = world_path
 		save_path = SaveStore.path_for_world(_world_path, override_path)
@@ -261,6 +279,8 @@ func _load_world(snapshot: Dictionary) -> void:
 	if open_boot_title and title_screen != null:
 		_title_shown_once = true
 		title_screen.open_title()
+	elif title_screen != null and title_screen.at_sea():
+		title_screen.suspend_room()
 	revision += 1
 	if live:
 		hud.flash_left = 0.14
@@ -424,6 +444,7 @@ func _setup_crt_post() -> void:
 	rect.color = Color(1, 1, 1, 1)
 	crt_mat = ShaderMaterial.new()
 	crt_mat.shader = CRT_SHADER
+	crt_mat.set_shader_parameter("source_rows", 288.0)
 	crt_mat.set_shader_parameter("intensity", CRT_PRESETS[crt_index])
 	crt_mat.set_shader_parameter("glitch", 0.0)
 	rect.material = crt_mat
@@ -552,10 +573,10 @@ func _update_camera_pan(dt: float) -> void:
 	if stick_active:
 		_pan_target += Vector2(rx if absf(rx) > 0.25 else 0.0, ry if absf(ry) > 0.25 else 0.0) * 260.0 * dt
 	# 2. 纯键盘不明说二段探头：静止站定按住 W/S 0.32s 进入移镜态，按 WASD 自由滑出视野；按 Q 钉住镜头即可控替身！
-	var held_w := Input.is_physical_key_pressed(KEY_W)
-	var held_s := Input.is_physical_key_pressed(KEY_S)
-	var held_a := Input.is_physical_key_pressed(KEY_A)
-	var held_d := Input.is_physical_key_pressed(KEY_D)
+	var held_w := GameKeys.held(KEY_W)
+	var held_s := GameKeys.held(KEY_S)
+	var held_a := GameKeys.held(KEY_A)
+	var held_d := GameKeys.held(KEY_D)
 	if not camera_pan_pinned and not _pan_rmb_drag:
 		var still_ground: bool = player.is_on_floor() and absf(player.velocity.x) < 8.0 and not player._hat
 		if not _pan_peeking:
@@ -644,17 +665,17 @@ func _update_camera(immediate := false) -> void:
 			camera.reset_smoothing()
 			camera.force_update_scroll()
 
-func mount_shader(id: int) -> void:
+func mount_shader(id: int, prologue := false) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADERS[id-1]
 	picture.material = null
 	player.body_sprite.material = null
-	var daylight := room != null and room.is_aero()
+	var daylight := not prologue and room != null and room.is_aero()
 	if crt_mat != null:
 		crt_mat.set_shader_parameter("aero_daylight", daylight)
 	if daylight:
 		return # The branch uses its own glass post-process and pool-local reflection.
-	if room != null:
+	if not prologue and room != null:
 		room.set_backdrop_shader(null)
 		if room.brain_mirror != null and id == 5:
 			return
@@ -685,8 +706,26 @@ func mount_shader(id: int) -> void:
 				mat.set_shader_parameter("dawn", 0.36)
 		picture.material = mat
 
+func _update_camera_shake(dt: float) -> void:
+	var cam_ofs := Vector2.ZERO
+	if kick_offset.length_squared() > 0.04:
+		cam_ofs += kick_offset.round()
+		kick_offset = kick_offset.lerp(Vector2.ZERO, minf(1.0, dt * 20.0))
+	else:
+		kick_offset = Vector2.ZERO
+	if shake_left > 0.0:
+		shake_left = maxf(0.0, shake_left - dt)
+		var decay := shake_left / maxf(0.01, shake_duration)
+		var amp := shake_strength * decay
+		cam_ofs += Vector2(randf_range(-amp, amp), randf_range(-amp, amp))
+	if camera.offset != cam_ofs:
+		camera.offset = cam_ofs
+
 func _process(dt: float) -> void:
-	if orange_notice.visible:
+	if orange_notice.visible or epilogue != null:
+		return
+	if title_screen != null and title_screen.at_sea():
+		_update_camera_shake(dt)
 		return
 	if picture.material is ShaderMaterial and picture.material.shader == SHADERS[3]:
 		var clock: float = get_node("/root/AudioManager").beat_clock()
@@ -722,19 +761,7 @@ func _process(dt: float) -> void:
 	_update_camera_pan(dt)
 	_update_camera(false)
 	minimap._process(dt)
-	var cam_ofs := Vector2.ZERO
-	if kick_offset.length_squared() > 0.04:
-		cam_ofs += kick_offset.round()
-		kick_offset = kick_offset.lerp(Vector2.ZERO, minf(1.0, dt * 20.0))
-	else:
-		kick_offset = Vector2.ZERO
-	if shake_left > 0.0:
-		shake_left = maxf(0.0, shake_left - dt)
-		var decay := shake_left / maxf(0.01, shake_duration)
-		var amp := shake_strength * decay
-		cam_ofs += Vector2(randf_range(-amp, amp), randf_range(-amp, amp))
-	if camera.offset != cam_ofs:
-		camera.offset = cam_ofs
+	_update_camera_shake(dt)
 	if crt_mat != null:
 		var g := 0.0
 		if crt_glitch_left > 0.0:
@@ -762,7 +789,33 @@ func _request_travel(id: String, spawn_id: String, direction := Vector2.ZERO, of
 
 func _finish_travel(previous: int, id: String, spawn_id: String, direction: Vector2, offset: Vector2) -> void:
 	if not death_pending and is_instance_valid(room) and room.get_instance_id() == previous:
+		var finish := current == "A5_21" and id == "A5_16" and spawn_id == "from_A5_21_lower" \
+			and not saved_unlocked_channels.has(SaveStore.COMPLETED) \
+			and saved_unlocked_channels.has_all(Epilogue.LIGHTS)
 		enter(id,spawn_id,false,direction,offset)
+		if finish and current == id:
+			saved_unlocked_channels[SaveStore.COMPLETED] = true
+			_commit_reward("saved_unlocked_channels", SaveStore.COMPLETED)
+			if telemetry != null:
+				telemetry.campaign_complete()
+			if title_enabled:
+				_play_epilogue()
+
+func _play_epilogue() -> void:
+	transition_fx.finish()
+	source.process_mode = Node.PROCESS_MODE_DISABLED
+	player.set_physics_process(false)
+	hud.hide()
+	epilogue = Epilogue.new()
+	add_child(epilogue)
+	move_child(epilogue, $CRTRect.get_index())
+	epilogue.finished.connect(_end_epilogue, CONNECT_ONE_SHOT)
+
+func _end_epilogue() -> void:
+	epilogue.queue_free()
+	epilogue = null
+	source.process_mode = Node.PROCESS_MODE_PAUSABLE
+	return_to_title()
 
 func _reset_requested() -> void:
 	if room:
@@ -838,6 +891,8 @@ func _reset_progress() -> void:
 func _should_open_title_on_boot() -> bool:
 	if not title_enabled:
 		return false
+	if Loader.player_build():
+		return true
 	if not _cli_start_room().is_empty():
 		return false
 	for arg in OS.get_cmdline_user_args() + OS.get_cmdline_args():
@@ -868,8 +923,8 @@ func begin_new_game_in_first_room() -> void:
 	enter(start_room, "start")
 	if save_enabled and not _world_path.is_empty() and is_instance_valid(room):
 		checkpoint_room = current
-		checkpoint_spawn = room.safe_spawn("start")
-		_write_checkpoint(checkpoint_spawn, {}, {}, "")
+		checkpoint_spawn = player.room_spawn
+		_write_checkpoint(checkpoint_spawn, {}, {}, "", false)
 
 func load_existing_slot(slot_idx: int) -> void:
 	_apply_slot_path(slot_idx)
@@ -1029,13 +1084,13 @@ func _cell_lists(by_room: Dictionary) -> Dictionary:
 		cells[id] = coords
 	return cells
 
-func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary, ability: String) -> bool:
+func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary, ability: String, at_altar := true) -> bool:
 	var abilities := {}
 	for spirit in Room.SPIRITS:
 		abilities[spirit] = spirit == ability or player.get(spirit + "_unlocked")
 	minimap._sync()
 	var altars := minimap._altars.keys()
-	if current not in altars:
+	if at_altar and current not in altars:
 		altars.append(current)
 	return _persist({"checkpoint_room": current, "checkpoint_spawn": [feet.x, feet.y],
 		"abilities": abilities, "saved_collected": oranges.keys(),
@@ -1175,7 +1230,11 @@ func _toggle_fullscreen() -> void:
 func _input(event: InputEvent) -> void:
 	if closing or not is_instance_valid(player):
 		return
-	if is_instance_valid(room) and is_instance_valid(room.abc_controller) and room.abc_controller.handle_control(event):
+	if epilogue != null:
+		get_viewport().set_input_as_handled()
+		return
+	if (not title_screen.is_blocking_gameplay() and not get_tree().paused and not event.is_action_pressed("pause_game")
+			and is_instance_valid(room) and is_instance_valid(room.abc_controller) and room.abc_controller.handle_control(event)):
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -1183,18 +1242,22 @@ func _input(event: InputEvent) -> void:
 			_toggle_fullscreen()
 			get_viewport().set_input_as_handled()
 			return
+	if pause_menu != null and pause_menu.is_open():
+		if pause_menu.handle_input(event):
+			get_viewport().set_input_as_handled()
+		return
 	if title_screen != null and title_screen.is_blocking_gameplay():
 		if title_screen.handle_input(event):
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_R and event.shift_pressed and (event.ctrl_pressed or event.meta_pressed):
-			if picker != null and picker.is_open:
+		if picker != null and event.keycode == KEY_R and event.shift_pressed and (event.ctrl_pressed or event.meta_pressed):
+			if picker.is_open:
 				picker.close_picker()
 			reset_save_and_restart()
 			get_viewport().set_input_as_handled()
 			return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_TAB, KEY_F1]:
+	if picker != null and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_TAB, KEY_F1]:
 		picker.toggle()
 		get_viewport().set_input_as_handled()
 		return
@@ -1203,7 +1266,7 @@ func _input(event: InputEvent) -> void:
 			picker.close_picker()
 			get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.keycode == KEY_Q and event.pressed and not event.echo and not get_tree().paused:
+	if event is InputEventKey and GameKeys.matches(event, KEY_Q) and event.pressed and not event.echo and not get_tree().paused:
 		if camera_pan_pinned:
 			reset_camera_pan()
 		elif camera_pan_offset.length() > 8.0 or _pan_peeking:
@@ -1211,10 +1274,6 @@ func _input(event: InputEvent) -> void:
 			_pan_peeking = false
 			player.camera_pan_locked = false
 		get_viewport().set_input_as_handled()
-		return
-	if pause_menu != null and pause_menu.is_open():
-		if pause_menu.handle_input(event):
-			get_viewport().set_input_as_handled()
 		return
 	if minimap != null and minimap.is_open() and (event is InputEventMouse or event is InputEventGesture or (event is InputEventKey and event.pressed and (event as InputEventKey).keycode in [KEY_EQUAL, KEY_MINUS, KEY_KP_ADD, KEY_KP_SUBTRACT, KEY_BRACKETLEFT, KEY_BRACKETRIGHT, KEY_0, KEY_HOME])):
 		_pan_rmb_drag = false
@@ -1230,7 +1289,7 @@ func _input(event: InputEvent) -> void:
 		var z_drag: float = maxf(0.1, camera.zoom.x)
 		_pan_target += event.relative * (1.15 / z_drag)
 		return
-	if event is InputEventKey and event.keycode == KEY_M and event.pressed and not event.echo and not get_tree().paused:
+	if event is InputEventKey and GameKeys.matches(event, KEY_M) and event.pressed and not event.echo and not get_tree().paused:
 		minimap.toggle()
 		get_viewport().set_input_as_handled()
 		return
@@ -1243,17 +1302,17 @@ func _input(event: InputEvent) -> void:
 			pause_menu.toggle()
 		else:
 			get_tree().paused = not get_tree().paused
-	elif event.is_action_pressed("reload_room"):
+	elif picker != null and event.is_action_pressed("reload_room"):
 		watcher.refresh(true)
 	elif get_tree().paused or not is_instance_valid(room):
 		return
-	elif event is InputEventKey and event.keycode == KEY_E and room.has_node("PearlClam") and room.get_node("PearlClam").handle(event):
+	elif event is InputEventKey and GameKeys.matches(event, KEY_E) and room.has_node("PearlClam") and room.get_node("PearlClam").handle(event):
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("room_jump"):
+	elif picker != null and event.is_action_pressed("room_jump"):
 		var ids := rooms.keys()
 		ids.sort()
 		enter(str(ids[(ids.find(current)+1)%ids.size()]))
-	elif event.is_action_pressed("patterns"):
+	elif picker != null and event.is_action_pressed("patterns"):
 		patterns = not patterns
 		room.grid.show_patterns(patterns)
 	else:

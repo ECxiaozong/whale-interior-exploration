@@ -21,7 +21,7 @@ var _hero: Node2D
 var _here := ""
 var _cell := Vector2i.ZERO
 var _pulse_in := 0.0
-var reveal_all_rooms := true
+var reveal_all_rooms := false
 var hovered_room := ""
 var user_zoom := 1.0
 var user_pan := Vector2.ZERO
@@ -307,6 +307,8 @@ func room_at_point(pt: Vector2) -> String:
 
 
 func warp_to_room(rid: String) -> bool:
+	if not reveal_all_rooms or preload("res://scripts/ldtk_world_loader.gd").player_build():
+		return false
 	if rid.is_empty() or not _rooms.has(rid) or not is_instance_valid(_main):
 		return false
 	set_open(false)

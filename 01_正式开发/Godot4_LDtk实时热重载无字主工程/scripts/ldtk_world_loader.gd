@@ -6,7 +6,16 @@ const FORMAL_WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正�
 const TILED_SIBLING := "../Tiled_鲸魂曲大世界关卡工程/示例/01_14房精选示范大世界/14房精选示范大世界.world"
 const TiledWorldLoader := preload("res://scripts/tiled_world_loader.gd")
 
+# 关卡只在导出暂存目录内装配，开发工程没有副本。
+static func packed_world() -> String:
+	return "res://".path_join("campaign/正式关卡/正式大世界.world")
+
+static func player_build() -> bool:
+	return not OS.has_feature("editor") or OS.has_feature("five_act")
+
 static func path_for_session() -> String:
+	if player_build():
+		return packed_world()
 	for arg in OS.get_cmdline_user_args() + OS.get_cmdline_args():
 		if arg.begins_with("--world-path="):
 			return arg.trim_prefix("--world-path=")

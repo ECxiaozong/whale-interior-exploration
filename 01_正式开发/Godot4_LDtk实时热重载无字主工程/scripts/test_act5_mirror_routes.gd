@@ -306,7 +306,7 @@ func red_line_route() -> void:
 	await walk(25, 0, 20, 90)
 	check(game.current == "A5_21" and hero.position.x > 28 * 16 and hero.position.x < 29 * 16, "风井侧不能回穿闸门")
 	await walk(32)
-	check(game.current == "A5_16", "未开门也能回到风井")
+	check(game.current == "A5_16" and not game.saved_unlocked_channels.has(Store.COMPLETED), "未开门回到风井不能通关")
 
 func approach_candle_gate() -> void:
 	game.enter("A5_21", "from_A5_19")
@@ -361,8 +361,27 @@ func wind_route() -> void:
 		check(candle.get_meta("lit", false), "三处来源均已点亮")
 	check(game.room.entities["18"].collision_layer == 0, "三烛齐亮后才开门")
 
+	check(not game.saved_unlocked_channels.has(Store.COMPLETED), "点齐三烛本身不结算")
+	var checkpoint: String = game.checkpoint_room
+	game.title_enabled = true
 	await approach_candle_gate()
+	var cleared := Store.read_save(game.source_path, slot)
+	check(Store.COMPLETED in cleared.saved_unlocked_channels and cleared.checkpoint_room == checkpoint,
+		"正向越过三烛门后立即记入通关，保留原祭坛")
 	check(game.current == "A5_16" and game.entry == "from_A5_21_lower", "三烛点齐后倒挂穿过新通道")
+	if not check(game.epilogue != null and not hero.is_physics_processing(), "首次过门冻结操作并开始尾声"):
+		return
+	await create_timer(17.5).timeout
+	if not check(game.epilogue == null and game.title_screen.visible and game.title_screen.slots[0].get("completed", false)
+			and not game.title_screen.slots[1].get("completed", false), "尾声自动回标题，仅当前槽显示通关"):
+		return
+	game.title_screen.open_slots()
+	game.title_screen._activate_slot(0)
+	await ticks(12)
+	check(game.current == checkpoint and hero.is_physics_processing(), "通关档从原祭坛继续")
+	# ANTI_CHEESE: 重访同一出口不会把玩家再次送回标题，风井回程仍然可走。
+	await approach_candle_gate()
+	check(game.epilogue == null and game.current == "A5_16", "重访三烛门恢复双向探索")
 	await walk(0)
 	await walk(24.5)
 	check(game.current == "A5_21" and game.entry == "from_A5_16_lower" and hero.position.x < 25 * 16,

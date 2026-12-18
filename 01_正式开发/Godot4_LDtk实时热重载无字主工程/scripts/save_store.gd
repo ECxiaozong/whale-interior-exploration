@@ -2,9 +2,13 @@ extends RefCounted
 ## 世界槽只接受 JSON 基本类型。磁盘格式与场景里的 Vector2、集合字典分开。
 const SCHEMA_VERSION := 1
 const SLOT_COUNT := 3
+const COMPLETED := "campaign:three_lights"
 const ABILITIES := ["shrimp", "puffer", "octopus"]
 
 static func normalize_world(world_path: String) -> String:
+	# 内置世界使用固定标识，移动应用或更新版本后仍能找到三个槽。
+	if world_path == preload("res://scripts/ldtk_world_loader.gd").packed_world():
+		return world_path.simplify_path()
 	if world_path.is_relative_path():
 		world_path = "res://".path_join(world_path)
 	return ProjectSettings.globalize_path(world_path).simplify_path()
@@ -213,6 +217,7 @@ static func slot_summary(world_path: String, slot_idx: int, base_override := "",
 			visited_total += (cells_map[rid] as Array).size()
 	return {
 		"exists": true,
+		"completed": COMPLETED in channels,
 		"slot": idx,
 		"room": room_id,
 		"act": infer_act_from_room(room_id, rooms),

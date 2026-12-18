@@ -101,7 +101,7 @@ func book_progress() -> void:
 	key(KEY_J, false)
 	await process_frame
 	var menu = game.pause_menu
-	check(paused and menu.reading and menu.item_count() == 7, "暂停中翻到心脏谱页")
+	check(paused and menu.reading and menu.item_count() == 8, "暂停中翻到心脏谱页")
 	if menu.book != null:
 		check(menu.book.oranges.size() == 9 and menu.book.oranges.has(57) and menu.book.collected.has("54"), "按本幕实体与收藏记录展示果实")
 		check(menu.book.songs.size() == 5 and not menu.book.songs[0].done, "未完成的乐师不泄题")

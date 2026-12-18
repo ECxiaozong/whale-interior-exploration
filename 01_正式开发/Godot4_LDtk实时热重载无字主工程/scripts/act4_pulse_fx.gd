@@ -1,4 +1,5 @@
 extends Node2D
+const GameKeys := preload("res://scripts/gameplay_keys.gd")
 ## 《双生脉搏》每小节四拍。前一小节示范，后一小节用虾炮回句。
 ## 表中的数字按八分音符计。只在完整的句子中判定，不处罚进房截到的半句。
 const Keycaps := preload("res://scripts/pixel_keycap_fx.gd")
@@ -447,11 +448,11 @@ func _clear_trio_feedback() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPAUSED:
-		e_down = Input.is_physical_key_pressed(KEY_E)
+		e_down = GameKeys.held(KEY_E)
 
 func _reserve_interaction(_source = null, _at = null) -> void:
 	# 吃果、存档和一次性拉杆会在同一帧改变可交互目标。
-	e_down = Input.is_physical_key_pressed(KEY_E)
+	e_down = GameKeys.held(KEY_E)
 
 func response_heat() -> float:
 	if cleared or broken or not engaged:
@@ -484,7 +485,7 @@ func _physics_process(dt: float) -> void:
 		if engaged or started:
 			music.set_listening(false)
 		return
-	var down := Input.is_physical_key_pressed(KEY_E)
+	var down := GameKeys.held(KEY_E)
 	var pressed := down and not e_down
 	e_down = down
 	if not hit_arcs.is_empty():

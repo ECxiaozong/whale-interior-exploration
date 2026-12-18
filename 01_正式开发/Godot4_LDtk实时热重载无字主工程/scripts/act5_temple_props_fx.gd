@@ -1,4 +1,5 @@
 extends RefCounted
+const GameKeys := preload("res://scripts/gameplay_keys.gd")
 
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 
@@ -496,7 +497,7 @@ class TempleMechanismFX extends Node2D:
 				_sparks.remove_at(i)
 		var hero := get_tree().get_first_node_in_group("player") as Node2D
 		var near := hero != null and hero.global_position.distance_to(global_position) <= 30.0
-		var e_now := Input.is_physical_key_pressed(KEY_E)
+		var e_now := GameKeys.held(KEY_E)
 		if _cooldown <= 0.0:
 			if kind == "fishbone" and near and not _prev_near:
 				_trigger()
@@ -574,7 +575,7 @@ class HarpInteract extends Node2D:
 			sp.pos = Vector2(sp.pos) + Vector2(sp.vel) * dt
 			if float(sp.t) >= float(sp.life):
 				_sparks.remove_at(i)
-		var e_now := Input.is_physical_key_pressed(KEY_E)
+		var e_now := GameKeys.held(KEY_E)
 		if _cooldown <= 0.0 and e_now and not _prev_e:
 			var hero := get_tree().get_first_node_in_group("player") as Node2D
 			if hero != null and hero.global_position.distance_to(global_position) <= 28.0:

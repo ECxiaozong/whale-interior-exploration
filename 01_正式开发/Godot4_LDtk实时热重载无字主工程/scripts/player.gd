@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const GameKeys := preload("res://scripts/gameplay_keys.gd")
 ## Feet are the simulation origin. Velocities in the calibration file are in tiles/second.
 signal observed(event: String, data: Dictionary)
 signal orange_taken(area: Area2D)
@@ -289,7 +290,7 @@ func handle_action(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPAUSED:
-		_e_was_down = Input.is_physical_key_pressed(KEY_E)
+		_e_was_down = GameKeys.held(KEY_E)
 	if what == NOTIFICATION_PAUSED:
 		_clear_input()
 		pad_trigger_down = false
@@ -382,7 +383,7 @@ func _physics_process(dt: float) -> void:
 	var move_v := _read_move_vec()
 	var x := int(signf(move_v.x))
 	var y := int(signf(move_v.y))
-	_aim_lock = Input.is_physical_key_pressed(KEY_ALT) and not (is_instance_valid(room_root) and room_root.get("settings") is Dictionary and room_root.settings.get("disable_shift", false))
+	_aim_lock = GameKeys.held(KEY_ALT) and not (is_instance_valid(room_root) and room_root.get("settings") is Dictionary and room_root.settings.get("disable_shift", false))
 	_poll_arrow_fire(dt)
 	if _shot_aim != Vector2.ZERO:
 		_buffer_shot()
@@ -1732,11 +1733,11 @@ func _read_move_vec() -> Vector2:
 	var y := 0
 	if arrow.x != 0:
 		# 右手按方向键开炮时，水平移动仅听 WASD，彻底解耦不两头堵。
-		x = int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A))
+		x = int(GameKeys.held(KEY_D)) - int(GameKeys.held(KEY_A))
 	else:
 		x = int(Input.is_action_pressed("wr_right") or (not twin_stick_arrows and Input.is_action_pressed("ui_right"))) - int(Input.is_action_pressed("wr_left") or (not twin_stick_arrows and Input.is_action_pressed("ui_left")))
 	if arrow.y != 0:
-		y = int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
+		y = int(GameKeys.held(KEY_S)) - int(GameKeys.held(KEY_W))
 	else:
 		y = int(Input.is_action_pressed("wr_down") or (not twin_stick_arrows and Input.is_action_pressed("ui_down"))) - int(Input.is_action_pressed("wr_up") or (not twin_stick_arrows and Input.is_action_pressed("ui_up")))
 	return Vector2(x, y)
@@ -2000,7 +2001,7 @@ func interaction_target() -> Node2D:
 	return target
 
 func _poll_interaction() -> void:
-	var down := Input.is_physical_key_pressed(KEY_E)
+	var down := GameKeys.held(KEY_E)
 	var pressed := down and not _e_was_down
 	_e_was_down = down
 	if not pressed:

@@ -85,6 +85,9 @@ func _write(event: String, data: Dictionary = {}) -> void:
 		set_process(false)
 		set_physics_process(false)
 
+func campaign_complete() -> void:
+	_write("campaign_complete")
+
 func _room_added(node: Node) -> void:
 	if not node.has_signal("channel_unlocked"):
 		return

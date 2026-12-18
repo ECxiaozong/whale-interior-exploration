@@ -22,6 +22,8 @@ static func _radial_glow() -> ImageTexture:
 
 
 static func attach(room: Node2D, room_id: String) -> Node2D:
+	if preload("res://scripts/ldtk_world_loader.gd").player_build():
+		return null
 	var cfg_path := ProjectSettings.globalize_path("res://").path_join(".preview_overlays.json")
 	if not FileAccess.file_exists(cfg_path):
 		return null

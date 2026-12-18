@@ -470,5 +470,18 @@
   "assets/environment/act5_temple/act5_lower_wall_2x2.png": "486c8dee3a3b73db4b51cbd1dfef2201eb2571aed188f64be6731b04f36c11f6",
   "assets/environment/act5_temple/act5_upper_deep_rock.png": "cfbe9a6bf5b4230a2eb5f88b575edeb69d60f63c26ce3f9ee1063224c78089f1",
   "assets/environment/act5_temple/act5_upper_platform.png": "81991cf2b67c5c733c531d8b04cbcd86ea10ee624c39b98e578371ea5fb15ab1",
-  "assets/environment/act5_temple/act5_upper_wall_2x2.png": "46c688d12dd0b887d128493e09eac34dc5341ee2ba4bee9e642d43d8e656a958"
+  "assets/environment/act5_temple/act5_upper_wall_2x2.png": "46c688d12dd0b887d128493e09eac34dc5341ee2ba4bee9e642d43d8e656a958",
+  "assets/ui/title_encounter.jpg": "e2388e2c45a4707bbe8c48d2b2cbfa72f9789249a5bb6f04506a94cb92aed095",
+  "assets/ui/title_crest.png": "ef2aced58aebdb713da0d352c4b9d05342451f5ef3623f978908ca1f917f05fd",
+  "assets/ui/title_shrine.png": "c4eec478b4fd1ef10cd3c48f4638cb69d9c7f41dc635b93b334433de5383079a",
+  "assets/ui/title_bar.png": "8cf20de838e5afe10ba6d9bbc77ad298ed04d2ba865979b11536139bed02e3e8",
+  "assets/ui/title_distance.png": "a3033a87ae1dc01b0037ff02566868e03b75409372afb28a5eccff36b0968e5b",
+  "assets/ui/title_swim.png": "0cd9f6baf89bc15f476d92551ce36e25d534234e22deab346ae6c6c9c1a13966",
+  "assets/ui/MenuSerifSC.ttf": "1ced568cd53aea20d24f3589330f56cc83ff5167d31dc4a6ad15a3a5d66a0527",
+  "assets/ui/OFL.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+  "assets/ui/gallery/mural_01_swallowed_harmony.png": "cfa62f3353553b18b58a282fbdd99c24b0da45c77315adb6d052bfba4d0c5e3a",
+  "assets/ui/gallery/mural_02_shrimp_sacrifice.png": "084a011bc143907f5bc3bb8b5a453cb3a0ca010262fd0c2dac68bdd8134b4c68",
+  "assets/ui/gallery/mural_03_puffer_ascent.png": "00bbf5a4e20cbb3ba36747df0ccf5268bcd73367aea531d68f823d5e8a31f7db",
+  "assets/ui/gallery/mural_04_octopus_anchor.png": "3cd46043dfd28025d89b10ad77c1bdfcb276c6b7ead985cea381818ef2f5d866",
+  "assets/ui/gallery/mural_05_mirror_truth.png": "7a3ae32afdb474678d97a5d463b24ce22e4d167ac1f403e0a18244b0938bcf2f"
 }

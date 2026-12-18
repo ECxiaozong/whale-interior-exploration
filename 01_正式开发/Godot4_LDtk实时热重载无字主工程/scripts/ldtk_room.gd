@@ -1,4 +1,5 @@
 extends Node2D
+const GameKeys := preload("res://scripts/gameplay_keys.gd")
 signal travel(room_id: String, spawn_id: String, direction: Vector2, offset: Vector2)
 signal observed(event: String, data: Dictionary)
 signal channel_unlocked(channel: String)
@@ -116,6 +117,7 @@ var elapsed := 0.0
 var exiting := false
 var _orange_prompt: Sprite2D
 var _orange_prompt_tex: ImageTexture
+var _orange_prompt_code := 0
 var entry_shaft: Area2D
 var arrival_velocity_x := 0.0
 var revealed := false
@@ -151,7 +153,7 @@ func step_act2_controls(hull: Rect2) -> void:
 	for trigger in by_kind.get("Act2Control", []):
 		var info: Dictionary = trigger.get_meta("fields")
 		if info.phase == "shot":
-			if info.get("interact_nearby", false) and Input.is_physical_key_pressed(KEY_E) and trigger.position.distance_to(hull.get_center()) <= 24.0:
+			if info.get("interact_nearby", false) and GameKeys.held(KEY_E) and trigger.position.distance_to(hull.get_center()) <= 24.0:
 				if not act2_channels_on(info.channel):
 					act2_phase_values[info.channel] = true
 					changed = true
@@ -179,7 +181,7 @@ func step_act2_controls(hull: Rect2) -> void:
 func step_act2_phases() -> void:
 	if not by_kind.has("Act2PhaseLever"):
 		return
-	var pressed := Input.is_physical_key_pressed(KEY_E)
+	var pressed := GameKeys.held(KEY_E)
 	if pressed and not act2_phase_key_down and player.is_on_floor():
 		var center: Vector2 = player.body_rect().get_center()
 		var closest: Node2D = null
@@ -1737,7 +1739,7 @@ func step_act2_platforms(hull: Rect2, dt: float) -> void:
 		else:
 			var surface := Rect2(raft.position - size * 0.5, size)
 			var riding := absf(hull.end.y - surface.position.y) <= 3.0 and hull.end.x > surface.position.x and hull.position.x < surface.end.x
-			if riding and Input.is_physical_key_pressed(KEY_E):
+			if riding and GameKeys.held(KEY_E):
 				raft.set_meta("started", true)
 			if raft.get_meta("started", false):
 				goal.y = move_toward(raft.position.y, origin.y - float(fields.range_px), 108.0 * dt)
@@ -2442,12 +2444,12 @@ func _update_orange_prompt() -> void:
 		if _orange_prompt != null:
 			_orange_prompt.hide()
 		return
-	if _orange_prompt_tex == null:
+	if _orange_prompt_tex == null or _orange_prompt_code != GameKeys.code(KEY_E):
+		_orange_prompt_code = GameKeys.code(KEY_E)
 		_orange_prompt_tex = preload("res://scripts/pixel_keycap_fx.gd").make_keycap_texture("E", Color("#ffe26d"))
 	if _orange_prompt == null or not is_instance_valid(_orange_prompt):
 		_orange_prompt = Sprite2D.new()
 		_orange_prompt.name = "OrangeInteractPrompt"
-		_orange_prompt.texture = _orange_prompt_tex
 		_orange_prompt.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_orange_prompt.z_index = 22
 		var mat := CanvasItemMaterial.new()
@@ -2456,4 +2458,5 @@ func _update_orange_prompt() -> void:
 		add_child(_orange_prompt)
 	var bob := roundf(sin(float(Time.get_ticks_msec()) * 0.008) * 1.5)
 	_orange_prompt.position = near.position + Vector2(0.0, y_off + bob)
+	_orange_prompt.texture = _orange_prompt_tex
 	_orange_prompt.show()
