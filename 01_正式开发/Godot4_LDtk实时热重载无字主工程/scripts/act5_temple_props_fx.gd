@@ -29,6 +29,7 @@ const VINE := [Color("#280814"), Color("#6b142a"), Color("#a82644"), Color("#995
 const BARK_SAKURA := [Color("#2e1c18"), Color("#4d322b"), Color("#704b3e"), Color("#8c6252")]
 const PROP_SAKURA_TEX := preload("res://assets/environment/act5_temple/prop_sakura_tree.png")
 const PROP_SPIDER_TEX := preload("res://assets/environment/act5_temple/prop_spider_lily_tree.png")
+const PROPS := preload("res://assets/environment/props/props_sheet.png")
 
 const OCTOPUS := [
 	"...........11111",
@@ -232,9 +233,10 @@ static func _art_frames(key: String) -> SpriteFrames:
 			_outline_pass(img, Color("#4a538a"))
 			frames.add_frame(&"default", ImageTexture.create_from_image(img))
 	elif key == "temple_blood_altar":
+		var props := PROPS.get_image()
 		for i in 3:
 			var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
-			_draw_blood_altar(img, i)
+			_draw_blood_altar(img, i, props)
 			_outline_pass(img, Color("#0c0104"))
 			frames.add_frame(&"default", ImageTexture.create_from_image(img))
 	else:
@@ -359,11 +361,10 @@ static func _draw_vine_fishbone(img: Image) -> void:
 				img.set_pixel(vx + 1, dy, vine[1])
 				img.set_pixel(vx + 2, dy, vine[0])
 
-static func _draw_blood_altar(img: Image, idx: int) -> void:
+static func _draw_blood_altar(img: Image, idx: int, props: Image) -> void:
 	# 48x40 正立高对比暗黑哥特血腥祭坛（冷灰石轮廓+尖拱石柱+鲜红血池血瀑+双烛台火苗）
 	var st := [Color("#0c0104"), Color("#3b2830"), Color("#6b565e"), Color("#a68c94")]
 	var bl := [Color("#5c0916"), Color("#a81426"), Color("#e62238"), Color("#ff7582")]
-	var fi := [Color("#a81426"), Color("#e62238"), Color("#ff7540"), Color("#ffe08a")]
 	# 两级宽大阶梯底座
 	img.fill_rect(Rect2i(3, 35, 42, 4), st[2])
 	img.fill_rect(Rect2i(4, 35, 40, 1), st[3])
@@ -377,21 +378,21 @@ static func _draw_blood_altar(img: Image, idx: int) -> void:
 		for x in range(24 - half, 24 + half):
 			img.set_pixel(x, y, st[0])
 	# 祭台宽大石桌面（冷灰高光顶缘，在暗红背景前一眼辨认！）
-	img.fill_rect(Rect2i(5, 14, 38, 5), st[2])
-	img.fill_rect(Rect2i(4, 13, 40, 2), st[3])
+	img.fill_rect(Rect2i(4, 17, 40, 4), st[2])
+	img.fill_rect(Rect2i(2, 16, 44, 2), st[3])
 	# 台面发光鲜红血池 + 3 道醒目垂流血瀑
-	img.fill_rect(Rect2i(9, 13, 30, 3), bl[2])
-	img.fill_rect(Rect2i(12, 13, 24, 1), bl[3])
+	img.fill_rect(Rect2i(9, 16, 30, 3), bl[2])
+	img.fill_rect(Rect2i(12, 16, 24, 1), bl[3])
 	for sx: int in [15, 23, 31]:
-		var drip: int = 10 + ((sx + idx * 3) % 8)
+		var drip: int = 7 + ((sx + idx * 3) % 8)
 		for dy in range(drip):
-			img.set_pixel(sx, 16 + dy, bl[3] if dy == drip - 1 else bl[2])
-			img.set_pixel(sx + 1, 16 + dy, bl[1])
-	# 祭坛中央悬浮献祭鲜红火苗 + 左右两支哥特烛台
-	for cx: int in [8, 38]:
-		img.fill_rect(Rect2i(cx, 9, 2, 4), st[3])
-		_stamp(img, Vector2i(cx - 2, 2), FLAMES[idx], fi)
-	_stamp(img, Vector2i(21, 4), FLAMES[(idx + 1) % 3], bl)
+			img.set_pixel(sx, 19 + dy, bl[3] if dy == drip - 1 else bl[2])
+			img.set_pixel(sx + 1, 19 + dy, bl[1])
+	# 两侧复用紫烛的三帧燃烧图，错开一帧。中央仍是祭坛自己的红焰。
+	for side in 2:
+		var frame := 1 + (idx + side) % 3
+		img.blend_rect(props, Rect2i(frame * 16, 16, 16, 16), Vector2i(2 + side * 28, 0))
+	_stamp(img, Vector2i(20, 7), FLAMES[(idx + 1) % 3], bl)
 
 static func _glow_texture() -> ImageTexture:
 	if _halo == null:

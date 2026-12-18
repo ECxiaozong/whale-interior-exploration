@@ -173,7 +173,17 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 				node.set_meta("bio_glow", 1.0 if always_lit else 0.0)
 	return node
 
-# 跨房烛保留火芯，接收端只显示镶嵌的灯石。箱形承盘只在有效配重落位后亮起。
+# 跨房烛的接收端通常只显示灯石，第五幕保留完整烛身。
+static func attach_candle_mark(candle: Node2D, indicator: bool, act: int) -> void:
+	var art: Sprite2D = candle.get_node("Art")
+	art.visible = not indicator or act == 5
+	# 镜殿两端都显示双面烛，用底座标记区分。相邻紫光不能把未燃替身照成亮烛。
+	var shape := "indicator" if indicator else "source"
+	if act == 5 and indicator:
+		art.modulate = Color(0.72, 0.70, 0.84)
+		art.self_modulate = Color(0.62, 0.64, 0.75)
+	candle.add_child(SignalMark.new("mirror_" + shape if act == 5 else shape))
+
 class SignalMark extends Node2D:
 	var shape: String
 	var active := false
@@ -191,6 +201,17 @@ class SignalMark extends Node2D:
 		var ink := Color("#10172d")
 		var rim := Color("#8379b9") if shape != "crate" else Color("#c39558")
 		var light := Color("#95ffdf") if active else Color("#f1d09c")
+		if shape == "mirror_indicator":
+			# 菱形嵌在托座中央，留出两侧面孔和上方火芯。
+			draw_rect(Rect2(-3, 5, 6, 3), ink)
+			var gem := Color("#95ffdf") if active else Color("#c5affe")
+			draw_rect(Rect2(-2, 6, 4, 1), gem)
+			draw_rect(Rect2(-1, 5, 2, 3), gem)
+			return
+		if shape == "mirror_source":
+			for side in [-1, 1]:
+				draw_rect(Rect2(side * 5 - 2, 6, 4, 1), light)
+			return
 		if shape == "crate":
 			if not active:
 				draw_rect(Rect2(-5, -10, 10, 9), ink)

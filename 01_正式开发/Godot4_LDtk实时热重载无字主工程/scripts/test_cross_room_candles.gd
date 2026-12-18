@@ -81,6 +81,12 @@ func make_fixture() -> String:
 func _lit(id: String) -> bool:
 	return bool(game.room.entities[id].get_meta("lit", false))
 
+func check_candle_art(id: String, state: String) -> void:
+	var candle: Area2D = game.room.entities[id]
+	var art: Sprite2D = candle.get_node("Art")
+	check(art.is_visible_in_tree() and art.texture == game.room.PROPS and
+		art.region_rect == game.room.prop_rect("candle", state), "镜殿双面烛 " + id + " " + state)
+
 func run() -> void:
 	var baseline := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	var world := make_fixture()
@@ -111,6 +117,7 @@ func test_cross_room() -> void:
 	await ticks(2)
 	check(not _lit("10") and not _lit("11") and not _lit("12") and game.room.entities["20"].visible,
 		"initial Hub proxies unlit and gate closed")
+	check_candle_art("10", "unlit")
 	game.room.on_shot(game.room.entities["10"], game.room.entities["10"].global_position)
 	game.room.light_candle(game.room.entities["10"])
 	await ticks(2)
@@ -121,10 +128,13 @@ func test_cross_room() -> void:
 	game.player.position = Vector2(160, 264)
 	game.room.on_shot(null, Vector2(160, 256))
 	check(_lit("2"), "R1 candle lights on shot")
+	check_candle_art("2", "flame_1")
 	game.enter("Hub")
 	await ticks(2)
 	check(_lit("10") and not _lit("11") and not _lit("12") and game.room.entities["20"].visible,
 		"Hub syncs first proxy without opening gate prematurely")
+	check_candle_art("10", "flame_1")
+	check_candle_art("11", "unlit")
 	game.enter("R1")
 	check(_lit("2"), "returning to R1 keeps candle lit")
 

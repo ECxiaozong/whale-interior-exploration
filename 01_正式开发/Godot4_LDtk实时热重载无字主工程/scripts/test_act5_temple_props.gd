@@ -12,8 +12,24 @@ func check(ok: bool, message: String) -> void:
 		failed = true
 		printerr("ACT5_TEMPLE_PROPS_FAIL ", message)
 
+func check_altar_candles() -> void:
+	var frames := Props.Act5TemplePropsFX._art_frames("temple_blood_altar")
+	var sheet := Props.Act5TemplePropsFX.PROPS.get_image()
+	check(frames.get_frame_count(&"default") == 3, "祭坛双烛三帧")
+	for i in 3:
+		var altar := frames.get_frame_texture(&"default", i).get_image()
+		for side in 2:
+			var frame := 1 + (i + side) % 3
+			for y in 16:
+				for x in 16:
+					var pixel := sheet.get_pixel(frame * 16 + x, 16 + y)
+					if pixel.a > 0.0 and pixel != altar.get_pixel(2 + side * 28 + x, y):
+						check(false, "祭坛烛台未使用完整双面烛")
+						return
+
 func run() -> void:
 	var baseline := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	check_altar_candles()
 	var game := Node2D.new()
 	root.add_child(game)
 	var shared := CanvasItemMaterial.new()

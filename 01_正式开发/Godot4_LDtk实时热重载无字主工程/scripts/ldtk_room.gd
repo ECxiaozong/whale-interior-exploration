@@ -901,8 +901,7 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 					node.set_meta("lit", false)
 					node.get_node("Glow").hide()
 
-				node.get_node("Art").visible = not indicator
-				node.add_child(PropFX.SignalMark.new("indicator" if indicator else "source"))
+				PropFX.attach_candle_mark(node, indicator, int(settings.get("act", 0)))
 		"Plate":
 			if float(f.get("hold_seconds", 0.0)) > 0.0:
 				timed_plate_targets[_plate_target(f)] = true
