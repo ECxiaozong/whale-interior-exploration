@@ -84,30 +84,20 @@ void fragment() {
 	}
 	float value = l < -0.23 ? 1.0 : (l < 0.39 ? 2.0 : (l < 0.82 ? 3.0 : (l < 1.035 ? 4.0 : 5.0)));
 	if (stage == 3) {
-		if (gape > 0.08 && gum > 0.085 && oral > 0.07 && !bone && !wraith) {
-			// Keep the comb continuous across the lip, with square, dark ends.
-			float plate = -rest.x - 0.52*abs(rest.z) + 2.5*gum;
-			// At the fixed close camera, snap the short filaments to logical columns.
-			float bar = turn>0.5 ? mod(floor(FRAGCOORD.x),3.0) : fract(plate*0.47)*3.0;
-			value = bar<1.0 ? 0.0 : 2.0;
-			if (gum<0.15 || gum>0.87 || rest.x < -43.5) { value = 1.0; }
-			if (rest.x > -13.5) { value = fract(rest.z*0.36) < 0.45 ? 0.0 : 1.0; }
-		} else if (oral > 0.51) {
+		if (oral > 0.51) {
 			value = 0.0;
-			if (gape>0.08 && turn>0.5) {
-				float radius = length(vec2((rest.x+12.5)*0.88,rest.z));
-				float band = abs(fract(radius/4.5)-0.5);
-				if (radius>9.0 && radius<22.0 && band<0.11 && rest.z > -4.0+0.45*(radius-13.0)) { value = 1.0; }
+			if (gum > 0.42 && gum < 0.92 && gape > 0.08 && !bone && !wraith) {
+				value = 1.0;
 			}
 		} else if (abs(rest.z) > 10.0 && socket < 1.58) {
 			value = socket < 0.79 ? 0.0 : 1.0;
 		} else if (throat > 0.34) {
 			float lon = atan(abs(rest.z), max(0.05,-rest.y+0.4)) / (PI*0.5);
-			float fold = lon*6.4 + 0.33*sin(0.125*rest.x+0.6);
+			float fold = lon*4.6 + 0.42*sin(0.125*rest.x+0.6);
 			value = min(value,2.0);
 			if (lon < 0.60 + 0.21*throat && throat > 0.65) { value = 1.0; }
-			if (fold>1.5 && fold<6.5 && rest.x > -39.0 && rest.x < -5.0) {
-				value = abs(fold-round(fold))<0.19 ? 1.0 : 2.0;
+			if (fold > 1.5 && fold < 4.2 && abs(fold-round(fold)) < 0.145 && rest.x > -38.0 && rest.x < -4.0) {
+				value = 2.0;
 			}
 		}
 	}
@@ -116,7 +106,7 @@ void fragment() {
 		if (n.y < -0.1 && n.z < 0.24 && tissue.g < 0.05) { value = 1.0; }
 		if (throat > 0.22 && rest.x < 2.0) { value = min(value,2.0); }
 	}
-	if (stage == 3 && oral < 0.51 && gum<0.085) {
+	if (stage == 3 && oral < 0.51) {
 		if (oral > 0.075) { value = min(value,2.0); }
 		if (abs(rest.z)>11.0 && rest.x > -13.0 && rest.x < 8.0 && rest.y < 5.6 - 0.055*(rest.x+9.0)*(rest.x+9.0)) {
 			value = min(value,2.0);
@@ -155,7 +145,8 @@ void fragment() {
 	}
 	ember = max(ember,smoothstep(30.0,38.0,rest.y)*smoothstep(42.0,46.0,rest.x));
 	float key = stage == 1 ? lightness*0.5+0.5 : value/8.0;
-	float depth = fog*mix(0.84, smoothstep(5.0,185.0,-VERTEX.z-focus_depth),turn);
+	float persp = step(0.1, abs(focus_depth - 160.0));
+	float depth = fog * mix(0.84, clamp(0.16 + 0.84 * smoothstep(-8.0, 96.0, -VERTEX.z - focus_depth), 0.0, 1.0), max(turn, persp));
 	float dorsal = n.y > 0.25 && rest.y > 0.0 && throat < 0.1 && oral < 0.1 ? n.y+0.35*n.x : 0.0;
 	ALBEDO = vec3(key,depth,clamp(dorsal,0.03125,1.0));
 	if (wraith) { ALBEDO = vec3(0.0,depth,ember); }

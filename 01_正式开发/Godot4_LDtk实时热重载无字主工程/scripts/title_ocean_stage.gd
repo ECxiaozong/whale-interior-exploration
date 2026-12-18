@@ -4,12 +4,16 @@ const GameKeys := preload("res://scripts/gameplay_keys.gd")
 
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const SWIM := preload("res://assets/ui/title_swim.png")
+const PROPS := preload("res://assets/environment/props/props_sheet.png")
 const SEA := preload("res://scripts/title_sea.gdshader")
 const Whale3DPixelRig := preload("res://scripts/whale_3d_pixel_rig.gd")
 const NIGHT := Color("#040712")
-# The open gullet projects near (107,86) on the 256×144 pass at this camera angle.
-const GULLET := Vector2(107, 86)
-const GULLET_OFFSET := (GULLET - Vector2(128, 72)) * 2.0
+const SURFACE_Y := 58.0
+const SUBMERGE_T := 4.15
+const HARD_CUT_T := 10.22
+# The open gullet projects at (310, 169) on the 512×288 1:1 world pass at the 22-degree upward Jaws lunge.
+const GULLET := Vector2(310, 169)
+const GULLET_OFFSET := GULLET - Vector2(256, 144)
 const RINGS := [
 	["+"], ["+#", "#."], [".+.", "#.#", ".-."],
 	[".++.", "#..#", "-..#", ".--."],
@@ -28,10 +32,14 @@ var pull := 0.0
 var gape := 0.0
 var _whale := Whale3DPixelRig.new()
 var _distant := Whale3DPixelRig.new()
+var _orange := Sprite2D.new()
+var _ambient := CanvasModulate.new()
 var _flow := Node2D.new()
 var _shafts: Array[Sprite2D] = []
 var _sea := ShaderMaterial.new()
 var _fade := ColorRect.new()
+var orange_pos := Vector2(404, 59)
+var _peek_puffed := false
 var _kick_left := 0.0
 var _puff_left := 0.0
 var _jump_down := false
@@ -55,9 +63,8 @@ static func _soft_shaft() -> ImageTexture:
 func _ready() -> void:
 	name = "PrologueSeaStage"
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var ambient := CanvasModulate.new()
-	ambient.color = Color(0.74, 0.82, 0.92)
-	add_child(ambient)
+	_ambient.color = Color(0.86, 0.92, 0.98)
+	add_child(_ambient)
 	var sea := ColorRect.new()
 	sea.position.x = -8
 	sea.size = Vector2(528, 540)
@@ -82,11 +89,19 @@ func _ready() -> void:
 		shaft.material = add
 		shaft.centered = false
 		shaft.z_index = -4
-		shaft.position = Vector2(x - 24, -22)
+		shaft.position = Vector2(x - 24, SURFACE_Y - 4.0)
 		shaft.scale.y = 1.42 + (x % 5) * 0.13
 		shaft.self_modulate = Atmosphere.ACT_SHAFT[1]
 		add_child(shaft)
 		_shafts.append(shaft)
+	_orange.name = "FloatingOrange"
+	_orange.texture = PROPS
+	_orange.region_enabled = true
+	_orange.region_rect = Rect2(208, 0, 16, 16)
+	_orange.z_index = 2
+	_orange.light_mask = 0
+	_orange.hide()
+	add_child(_orange)
 	_distant.name = "CruisingWhale"
 	_distant.canvas_size = Vector2i(152,96)
 	_distant.pixel_scale = 1
@@ -95,17 +110,17 @@ func _ready() -> void:
 	_distant.yaw = -12
 	_distant.pitch = 5
 	_whale.name = "Leviathan"
-	_whale.canvas_size = Vector2i(256,144)
-	_whale.pixel_scale = 2
+	_whale.canvas_size = Vector2i(512, 288)
+	_whale.pixel_scale = 1
 	_whale.z_index = 1
 	_whale.orthographic = false
-	_whale.fov = 45.0
-	_whale.yaw = -135.0
+	_whale.fov = 31.0
+	_whale.yaw = -146.0
 	_whale.pitch = -5.0
-	_whale.roll = -16.0
-	_whale.view_height = 73.0
-	_whale.focus = Vector3(-26,-8,0)
-	_whale.turn = 1.0
+	_whale.roll = -22.0
+	_whale.view_height = 95.0
+	_whale.focus = Vector3(4.0, -2.0, 0.0)
+	_whale.turn = 0.0
 	_whale.hide()
 	for rig in [_distant, _whale]:
 		rig.mode = Whale3DPixelRig.LIVING
@@ -141,9 +156,14 @@ func bind_light(room: Node2D) -> void:
 	hero_light.enabled = true
 
 func begin_dive() -> void:
-	player.position = Vector2(360, -18)
-	player.velocity = Vector2(0, 152)
+	player.position = Vector2(332, 65)
+	player.velocity = Vector2(11, 0)
 	player.visible = true
+	orange_pos = Vector2(404, 59)
+	_peek_puffed = false
+	_orange.position = orange_pos.round()
+	_orange.modulate = Color.WHITE
+	_orange.show()
 	var body := player.get_node("Visual/Body") as AnimatedSprite2D
 	_body_scale = body.scale
 	_body_mask = body.light_mask
@@ -166,7 +186,7 @@ func begin_dive() -> void:
 	body.position = Vector2(-16, -22)
 	body.modulate = Color.WHITE
 	body.flip_v = false
-	body.flip_h = true
+	body.flip_h = false
 	body.offset = Vector2.ZERO
 	player.get_node("Visual/Hat").hide()
 	player.get_node("Visual").transform = Transform2D.IDENTITY
@@ -177,6 +197,7 @@ func begin_dive() -> void:
 	_jump_down = Input.is_action_pressed("wr_jump")
 
 func end_dive() -> void:
+	_orange.hide()
 	if not is_instance_valid(scarf):
 		return
 	scarf.free()
@@ -195,10 +216,10 @@ func simulate(until: float) -> bool:
 	elif GameKeys.held(KEY_A) or Input.is_key_pressed(KEY_LEFT):
 		axis = -1.0
 	var held := Input.is_action_pressed("wr_jump") or GameKeys.held(KEY_SPACE) or Input.is_key_pressed(KEY_Z)
-	var kick := held and not _jump_down and _kick_left <= 0.0 and dive >= 0.6 and dive < 8.8
+	var kick := held and not _jump_down and _kick_left <= 0.0 and dive >= SUBMERGE_T + 0.25 and dive < 9.0
 	_jump_down = held
 	if kick:
-		player.velocity.y = -26.0
+		player.velocity.y = -28.0
 		_kick_left = 0.45
 		_puff(5)
 	# Bounded integration keeps water drag and suction stable even on a slow frame.
@@ -207,50 +228,75 @@ func simulate(until: float) -> bool:
 		dive += dt
 		_swim(dt, axis)
 	var body := player.get_node("Visual/Body") as AnimatedSprite2D
-	var paddling := absf(axis) > 0.05 and dive >= 0.6 and dive < 8.8
-	if paddling:
+	var peeking := dive >= 2.55 and dive < 3.45
+	var paddling := absf(axis) > 0.05 and not peeking and dive >= 0.25 and dive < 9.0
+	if peeking:
+		body.flip_h = true
+		body.frame = 0
+		return kick
+	if dive < SUBMERGE_T and not paddling:
+		body.flip_h = false
+	elif paddling:
 		body.flip_h = axis < 0
 	if _kick_left > 0.0:
 		body.frame = 2 if _kick_left > 0.24 else 3
-	elif paddling:
+	elif paddling or (dive < SUBMERGE_T and dive >= 3.45):
 		body.frame = 2 + int(dive * 8) % 2
 	else:
-		body.frame = int(dive * 2.5) % 2
+		body.frame = int(dive * 3.0) % 2
 	return kick
 
 func _swim(dt: float, axis: float) -> void:
 	_kick_left = maxf(0, _kick_left - dt)
 	_puff_left -= dt
-	if dive < 0.6 or dive >= 8.8:
+	if dive < SUBMERGE_T:
+		var peeking := dive >= 2.55 and dive < 3.45
+		if peeking and dive >= 2.82 and not _peek_puffed:
+			_peek_puffed = true
+			_puff(3)
+		var surf_vx := 0.0 if peeking else (42.0 * axis if absf(axis) > 0.05 else (20.0 if dive >= 3.45 else 11.0))
+		player.velocity.x = lerpf(player.velocity.x, surf_vx, 1.0 - exp(-6.0 * dt))
+		var target_y := (75.0 if peeking else 65.0) + 2.1 * sin(dive * 3.1)
+		player.velocity.y = (target_y - player.position.y) * 7.5
+		player.position += player.velocity * dt
+		player.position.x = clampf(player.position.x, 248.0, 392.0)
+		orange_pos.x = maxf(402.0, player.position.x + 21.0) + 2.3 * sin(dive * 2.4)
+		orange_pos.y = 59.0 + 1.8 * sin(dive * 3.1 + 0.9)
+		camera.position.y = lerpf(camera.position.y, 144.0, 1.0 - exp(-5.0 * dt))
+		return
+	if dive >= 9.0:
 		axis = 0.0
-	if _puff_left <= 0.0 and dive > 0.35 and dive < 9.9:
+	if _puff_left <= 0.0 and dive < 9.9:
 		_puff(3 if absf(axis) > 0.05 else 1)
 		_puff_left = 0.28 if absf(axis) > 0.05 else 0.52
-	pull = smoothstep(8.2, 10.15, dive)
+	pull = smoothstep(8.2, 10.12, dive)
 	_surge = smoothstep(8.55, 9.35, dive)
-	var throat_x := lerpf(-173, 163, smoothstep(4.4, 8.55, dive))
-	throat = Vector2(throat_x, 380) + Vector2(38, -13) * _surge
-	var water := Vector2(42 * axis if axis != 0 else 2.5 * sin(dive * 1.2), 36)
+	var approach := smoothstep(5.35, 8.55, dive)
+	throat = Vector2(lerpf(-155.0, 171.0, approach), lerpf(468.0, 391.0, approach)) + Vector2(40.0, -14.0) * _surge
+	var plunge := 1.0 - smoothstep(SUBMERGE_T, SUBMERGE_T + 1.25, dive)
+	var sink_vy := lerpf(58.0, 148.0, plunge) if dive < 7.9 else 38.0
+	var water := Vector2(44.0 * axis if axis != 0 else 2.8 * sin(dive * 1.4), sink_vy)
 	var v := player.velocity
-	v.x = lerpf(v.x, water.x, 1.0 - exp(-5.0 * dt))
-	v.y = lerpf(v.y, water.y, 1.0 - exp(-(1.2 if dive < 2.2 and _kick_left <= 0 else 6.0) * dt))
-	# Increasing attraction wins over paddling. Damp relative to the moving throat.
+	v.x = lerpf(v.x, water.x, 1.0 - exp(-5.2 * dt))
+	v.y = lerpf(v.y, water.y, 1.0 - exp(-(2.6 if _kick_left > 0 else 6.0) * dt))
 	var delta := throat - player.position
-	# After repeated upward kicks, steer past the snout first. Only turn
-	# inward once the swimmer is level with the opening beneath the baleen.
 	var high := smoothstep(4.0, 34.0, delta.y)
 	var inlet := Vector2(153.0 * high, 0)
-	var stream := (delta + inlet) * (1.2 + 6.2 * pull) + Vector2(0, 36 * sin(pull * TAU))
+	var stream := (delta + inlet) * (1.2 + 6.4 * pull) + Vector2(0, 34 * sin(pull * TAU))
 	stream.y += high * minf(310, delta.y * 3.8)
 	v = v.lerp(stream, 1.0 - exp(-18 * pull * dt))
 	player.velocity = v
 	player.position += v * dt
-	var left_edge := lerpf(326, 80, pull)
+	var left_edge := lerpf(316, 80, pull)
 	if dive > 8.2:
 		left_edge = maxf(left_edge, throat.x + 146.0 * high)
 	player.position.x = clampf(player.position.x, left_edge, 486)
-	var follow := clampf(player.position.y + 8, 150, 360)
-	camera.position.y = lerpf(camera.position.y, follow, 1.0 - exp(-4 * dt))
+	var o_pull := smoothstep(7.95, 9.42, dive)
+	orange_pos.x = lerpf(orange_pos.x, 342.0 + 11.0 * sin(dive * 2.1), 1.0 - exp(-3.5 * dt))
+	orange_pos.y = minf(386.0, orange_pos.y + (118.0 + 96.0 * plunge) * dt)
+	orange_pos = orange_pos.lerp(throat, 1.0 - exp(-16.0 * o_pull * dt))
+	var follow := clampf(player.position.y + 18.0, 144.0, 362.0)
+	camera.position.y = lerpf(camera.position.y, follow, 1.0 - exp(-4.2 * dt))
 
 func _puff(count: int) -> void:
 	for i in count:
@@ -258,47 +304,67 @@ func _puff(count: int) -> void:
 
 func advance(t: float) -> void:
 	clock = t
+	var dread := smoothstep(SUBMERGE_T, 7.85, dive)
 	_sea.set_shader_parameter("seconds", clock)
-	var approach := smoothstep(4.4, 8.55, dive)
-	gape = smoothstep(5.65, 8.55, dive) * (1.0 - smoothstep(10.0, 10.7, dive))
+	_sea.set_shader_parameter("dread", dread)
+	_ambient.color = Color(0.86, 0.92, 0.98).lerp(Color(0.68, 0.77, 0.89), dread)
+	var approach := smoothstep(5.35, 8.55, dive)
+	gape = smoothstep(6.2, 8.45, dive) * (1.0 - 0.88 * smoothstep(9.98, 10.21, dive))
 	var glide := sin(clock * 0.13)
-	var far_pos := Vector2(354 + glide * 54, 152 + sin(clock * 0.48) * 5)
-	var deep_pos := Vector2(89 + glide * 8, 186 + sin(clock * 0.48) * 4)
-	_distant.position = far_pos.lerp(deep_pos, smoothstep(0.0, 2.2, dive)).round()
-	_distant.visible = dive < 4.3
-	_distant.modulate.a = 0.57 * (1.0 - smoothstep(1.5, 4.3, dive))
+	if dive <= 0.0:
+		_distant.yaw = -12.0
+		_distant.pitch = 5.0
+		_distant.spine_arch = 1.0
+		_distant.fog = 0.78
+		_distant.position = Vector2(354 + glide * 54, 152 + sin(clock * 0.48) * 5).round()
+		_distant.visible = true
+		_distant.modulate.a = 0.57
+	else:
+		# Jaws dorsal-fin surface fake-out: 4 dorsal spikes & V-tail slice beneath the waterline, then vanish.
+		var stalk := smoothstep(0.95, 2.72, dive)
+		_distant.yaw = -6.0
+		_distant.pitch = 2.0
+		_distant.spine_arch = 1.12
+		_distant.fog = 0.58
+		_distant.position = Vector2(lerpf(232.0, 62.0, stalk), 92.0 + sin(clock * 1.4) * 1.5).round()
+		_distant.visible = dive >= 0.95 and dive < 2.75
+		_distant.modulate.a = 0.78 * smoothstep(0.95, 1.32, dive) * (1.0 - smoothstep(2.28, 2.72, dive))
 	if _distant.visible:
-		_distant.swim_phase = clock * 1.5
+		_distant.swim_phase = clock * (2.2 if dive > 0.0 else 1.5)
 		_distant.apply_pose()
 	for i in _shafts.size():
 		_shafts[i].skew = 0.40 + 0.018 * sin(clock * 0.52 + i) + i * 0.012
-		_shafts[i].self_modulate.a = 0.22 + 0.07 * sin(clock * 1.1 + i * 7.4)
+		_shafts[i].self_modulate.a = (0.24 + 0.07 * sin(clock * 1.1 + i * 7.4)) * (1.0 - 0.62 * dread)
+	if _orange.visible:
+		_orange.position = orange_pos.round()
+		_orange.modulate.a = 1.0 - smoothstep(9.20, 9.48, dive)
 	_whale.visible = approach > 0
 	if _whale.visible:
 		_whale.position = (throat - GULLET_OFFSET).round()
-		_whale.swim_phase = clock * 1.5
+		_whale.swim_phase = clock * 1.8
 		_whale.gape = gape
-		_whale.fog = lerpf(1.0,0.25,approach)
-		_whale.modulate.a = smoothstep(0.0,0.83,approach)
+		_whale.fog = lerpf(1.0, 0.22, approach)
+		_whale.modulate.a = smoothstep(0.0, 0.76, approach)
 		_whale.apply_pose()
-	_flow.visible = dive > 8.0 and dive < 10.35
+	_flow.visible = dive > 8.0 and dive < HARD_CUT_T
 	if _flow.visible:
 		_flow.queue_redraw()
 	if scarf == null:
 		camera.position = Vector2(256, 152 + 1.5 * sin(clock * 0.6))
 	else:
 		var vis := player.get_node("Visual") as Node2D
-		vis.modulate = Color(0.98, 0.96, 0.94, 1.0 - smoothstep(9.78, 10.21, dive))
+		vis.modulate = Color(0.98, 0.96, 0.94, 1.0 - smoothstep(9.76, 10.15, dive))
 		scarf.position = Vector2(1 if player.body_sprite.flip_h else -1, -6)
 		scarf.modulate.a = vis.modulate.a
 		scarf.flutter = clock
-		scarf.heading = pull * 1.46 - 0.009 * clampf(player.velocity.x, -42, 42)
+		scarf.heading = (0.72 if dive < SUBMERGE_T else pull * 1.46) - 0.009 * clampf(player.velocity.x, -42, 42)
 		scarf.queue_redraw()
 	hero_light.position = player.position + Vector2(0, -7)
 	hero_light.energy = (0.15 + 0.02 * sin(clock * 2.1)) * (1.0 - smoothstep(0.0, 0.2, pull))
 	hero_light.enabled = player.visible and hero_light.energy > 0.001
 	camera.zoom = Vector2.ONE * lerpf(2.0, 2.24, _surge)
-	_fade.color.a = smoothstep(9.99, 10.6, dive)
+	# Horror-movie frame-accurate hard cut to abyssal darkness on the bite!
+	_fade.color.a = 1.0 if dive >= HARD_CUT_T else 0.0
 	camera.force_update_scroll()
 	queue_redraw()
 
@@ -310,18 +376,25 @@ func _draw() -> void:
 		_eddy_bubbles()
 	if dive <= 0:
 		return
-	if dive < 1.65:
-		for i in 37:
-			var age := dive - 0.24 - 0.012 * i
+	if dive < SUBMERGE_T:
+		for s in [-1, 1]:
+			var rx := roundf(player.position.x + s * (12 + fposmod(dive * 14.0, 9.0)))
+			draw_rect(Rect2(rx, roundf(SURFACE_Y + 2.0), 4, 1), Color("#b7eef5", 0.55))
+			draw_rect(Rect2(roundf(orange_pos.x - 3 + s * 7), roundf(SURFACE_Y + 1.0), 3, 1), Color("#b7eef5", 0.5))
+	elif dive < SUBMERGE_T + 1.4:
+		for i in 34:
+			var age := (dive - SUBMERGE_T) - 0.012 * i
 			if age <= 0.0:
 				continue
-			var p := Vector2(360 + sin(i * 7.3) * (4 + 53 * age), 14 + age * (65 + i % 7 * 11) - 94 * age * age)
-			_bubble(p, 1 + i % 5, 0.93 * (1.0 - smoothstep(0.2, 1.0, age)))
+			var p := Vector2(player.position.x + sin(i * 7.3) * (4 + 46 * age), SURFACE_Y + 6 + age * (68 + i % 7 * 11) - 88 * age * age)
+			if p.y > SURFACE_Y + 1.0:
+				_bubble(p, 1 + i % 5, 0.92 * (1.0 - smoothstep(0.2, 1.05, age)))
 	for puff in _breath:
 		var age := dive - puff.z
 		if age < 1.45:
 			var p := Vector2(puff.x + sin(age * 5 + puff.x) * age * 5, puff.y - age * 42)
-			_bubble(p.lerp(throat, pull), 1 + int(puff.z * 8) % 3, 0.86 * (1.0 - age / 1.45))
+			if p.y > SURFACE_Y + 2.0:
+				_bubble(p.lerp(throat, pull), 1 + int(puff.z * 8) % 3, 0.86 * (1.0 - age / 1.45))
 
 func _reefs() -> void:
 	# Two submerged shelves slide past the camera at different rates.
@@ -359,6 +432,8 @@ func _snow() -> void:
 		var y := fposmod(i * i * 14.67 + i * 33.4 - clock * layer * (5.4 if i < 44 else 1.4), 552.0) - 6.0
 		var p := Vector2(x, y)
 		p = throat + (p - throat).rotated(pull * layer * 0.5) * (1.0 - pull)
+		if p.y < SURFACE_Y + 3.0:
+			continue
 		var a := (0.17 + 0.06 * sin(i + clock * 1.6)) * layer * (1.0 - pull)
 		if i < 44:
 			_bubble(p, 1 + (i * 7 % 6), a + 0.11 * (1.0 - pull))
@@ -366,10 +441,10 @@ func _snow() -> void:
 			draw_rect(Rect2(p.round(), Vector2.ONE), Color(0.38, 0.57, 0.66, a) if p.y < 33 else Color(0.47, 0.77, 0.91, a))
 
 func _school() -> void:
-	for i in 11:
-		var dart := smoothstep(4.37 + i * 0.054, 5.72 + i * 0.07, dive)
-		var x := 249 + (i * 53 % 121) + sin(clock * 0.4 + i) * 5 + dart * 284
-		var y := 188 + (i * 17 % 52) + sin(clock * 1.3 + i) * 2 + dart * (i % 4) * 6
+	for i in 12:
+		var dart := smoothstep(1.18 + i * 0.045, 2.32 + i * 0.06, dive)
+		var x := 232 + (i * 47 % 132) + sin(clock * 0.45 + i) * 5 + dart * 310
+		var y := (114 if dive > 0.0 else 188) + (i * 17 % 48) + sin(clock * 1.3 + i) * 2 + dart * (i % 4) * 5
 		var p := Vector2(x, y).round()
 		var c := Color("#060f24", 0.78)
 		draw_rect(Rect2(p, Vector2(6, 2)), c)

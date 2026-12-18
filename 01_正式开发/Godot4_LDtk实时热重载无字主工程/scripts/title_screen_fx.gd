@@ -18,7 +18,7 @@ const ACT_INKS := [
 	Color("#db6a83"), Color("#ab87df"), Color("#e4b865"),
 ]
 const DELETE_HOLD_SEC := 0.80
-const INTRO_DURATION := 10.6
+const INTRO_DURATION := 11.05
 const WAKEUP_DURATION := 1.15
 
 const ENCOUNTER := preload("res://assets/ui/title_encounter.jpg")
@@ -310,28 +310,55 @@ func _process(dt: float) -> void:
 	_refresh_stage()
 
 func _drive_intro_audio() -> void:
-	_cue(0.32, "submerge", "puffer_water_breach", -9.0)
-	for stamp in [0.61, 1.97, 3.12, 8.92]:
-		if intro_t >= stamp and not _fired_cues.has(stamp):
-			_fired_cues[stamp] = true
-			_bubbles.play()
-	if intro_t >= 2.65 and not _fired_cues.has("quiet"):
+	if intro_t >= OceanStage.HARD_CUT_T:
+		if not _fired_cues.has("hard_cut"):
+			_fired_cues["hard_cut"] = true
+			_heartbeat.stop()
+			_bubbles.stop()
+			var cut_audio := _audio()
+			if cut_audio != null and cut_audio.has_method("stop_all"):
+				cut_audio.stop_all()
+		return
+	# Beat 1: Jaws dorsal-fin surface fake-out (slow E1 -> F1 two-note warning, then peek bubble pop).
+	for note in [[1.12, 0, -2.2, 0.55], [1.70, 1, -1.6, 0.75]]:
+		if intro_t >= note[0] and not _fired_cues.has(note[0]):
+			_fired_cues[note[0]] = true
+			_heartbeat.play_note(int(note[1]), float(note[2]))
+			_main.shake_camera(float(note[3]), 0.11)
+	# Beat 2: Undertow yanks orange & hippo into the darkening abyss; BGM drops out.
+	_cue(OceanStage.SUBMERGE_T, "submerge", "puffer_water_breach", -6.5)
+	if intro_t >= OceanStage.SUBMERGE_T and not _fired_cues.has("quiet"):
 		_fired_cues["quiet"] = true
 		var a := _audio()
 		if a != null:
-			# 沿用混音器的渐弱与回收，保留正在发声的水下音效。
 			a.current_track = ""
 			a.set_process(true)
-	for stamp in [3.36, 4.93, 6.28, 7.41, 8.36]:
+	for stamp in [2.85, 4.28, 6.45, 8.92]:
 		if intro_t >= stamp and not _fired_cues.has(stamp):
 			_fired_cues[stamp] = true
-			_heartbeat.play()
-			_main.shake_camera(1.15, 0.13)
-	if intro_t >= 7.92 and not _fired_cues.has("roar"):
-		_main.shake_camera(3.1, 0.34)
-	_cue(7.92, "roar", "whale_ghost_roar", -4.0)
-	_cue(8.24, "inhale", "bill_inhale", -3.0)
-	_cue(10.03, "swallow", "bill_swallow", -2.0)
+			_bubbles.play()
+	# Beat 2 -> Beat 3: Accelerating Jaws semitone bass ostinato (E1 -> F1).
+	const JAWS_OSTINATO := [
+		[4.82, 0, -2.0], [5.30, 1, -1.6],
+		[5.98, 0, -1.4], [6.36, 1, -1.0],
+		[6.92, 0, -0.8], [7.21, 1, -0.5],
+		[7.60, 0, -0.3], [7.82, 1, 0.0],
+		[8.14, 0, 0.3], [8.31, 1, 0.6],
+		[8.58, 0, 0.8], [8.73, 1, 1.0],
+		[8.98, 0, 1.1], [9.12, 1, 1.3],
+		[9.36, 0, 1.4], [9.49, 1, 1.5],
+		[9.72, 0, 1.6], [9.84, 1, 1.8],
+	]
+	for pulse in JAWS_OSTINATO:
+		if intro_t >= pulse[0] and not _fired_cues.has(pulse[0]):
+			_fired_cues[pulse[0]] = true
+			_heartbeat.play_note(int(pulse[1]), float(pulse[2]))
+			_main.shake_camera(1.25 if pulse[0] < 8.0 else 1.85, 0.12)
+	if intro_t >= 8.06 and not _fired_cues.has("roar"):
+		_main.shake_camera(3.2, 0.35)
+	_cue(8.06, "roar", "whale_ghost_roar", -3.5)
+	_cue(8.32, "inhale", "bill_inhale", -2.5)
+	_cue(10.01, "swallow", "bill_swallow", -1.5)
 
 func _finish_intro_into_wakeup() -> void:
 	_heartbeat.stop()

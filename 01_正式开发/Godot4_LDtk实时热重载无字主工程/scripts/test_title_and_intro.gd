@@ -87,9 +87,10 @@ func check_live_whale(rig: TitleFX.OceanStage.Whale3DPixelRig, grid: Vector2i, z
 			if c.a > 0.5:
 				palette[c.to_rgba32()] = true
 	check(palette.size() >= 2 and palette.size() <= 7, "活体色阶数量 %d" % palette.size())
-	if zoom == 2:
+	if grid == Vector2i(512, 288):
 		var center := TitleFX.OceanStage.GULLET
-		check(resolved.get_pixelv(Vector2i(center)) == Color("#040712"), "真实吸力中心落在口腔深处")
+		check(is_zero_approx(rig.turn) and resolved.get_pixelv(Vector2i(center)) == Color("#040712"),
+			"无躯干畸变且真实吸力中心落在口腔深处")
 	plate.free()
 	ts.set_process(running)
 
@@ -232,13 +233,20 @@ func run() -> void:
 	check(hero == game.player and hero.visible and not hero.is_physics_processing()
 		and hero.has_node("DiveRibbon") and ts._stage.hero_light == game.room.atmosphere._hero_light,
 		"深潜绑定主角与随身光")
-	ts._process(2.2)
-	check(hero.position.y > 135 and hero.position.y < 165 and ts._stage.pull == 0, "入水后减速")
+	ts._process(1.8)
+	check(hero.position.y > 58 and hero.position.y < 76 and ts._stage._orange.visible
+		and ts._fired_cues.has(1.12) and ts._fired_cues.has(1.70) and ts._stage._distant.visible,
+		"第一拍海面仰泳够橘子与大白鲨二连音背棘假警报")
 	check(body.scale == Vector2.ONE and body.sprite_frames.get_frame_texture(body.animation, body.frame).get_size() == Vector2(32, 32)
 		and body.rotation == 0 and hero.rotation == 0 and hero.get_node("Visual").rotation == 0,
-		"下沉使用原生像素仰漂帧")
-	check(not aura.visible and body.light_mask == 0 and ts._stage.hero_light.energy < 0.2
-		and ts._stage._distant.position.x < 120 and ts._stage._distant.position.y > 170, "面部控光和远鲸错位")
+		"原生像素仰漂帧且零旋转畸变")
+	ts._process(1.25)
+	check(not ts._stage._distant.visible and body.flip_h and hero.position.y > 70,
+		"假警报后远鲸消失，小河马低头窥探空海面")
+	ts._process(1.75)
+	check(hero.position.y > 120 and ts._stage.orange_pos.y > hero.position.y and not aura.visible
+		and body.light_mask == 0 and ts._stage.hero_light.energy < 0.2,
+		"第二拍暗流先拽沉橘子，小河马失足入渊且面部控光")
 	var start := hero.position
 	Input.action_press("wr_right")
 	Input.action_press("wr_jump")
@@ -258,33 +266,35 @@ func run() -> void:
 	check(hero.position.x < right_x - 10 and game.player.body_sprite.flip_h, "左划换向")
 	Input.action_release("wr_left")
 	Input.action_press("wr_right")
-	ts._process(1.25)
-	check(ts._fired_cues.has(3.36) and ts._fired_cues.has(4.93), "双拍低频")
-	ts._process(3.4)
-	check(ts._stage.throat.x < 175 and ts._stage.gape > 0.98 and game.camera.position.y > 320,
-		"相机向下跟随，巨鲸在左侧张口")
+	ts._process(1.90)
+	check(ts._fired_cues.has(4.82) and ts._fired_cues.has(5.30) and ts._fired_cues.has(7.60), "渐快半音二连低频")
+	check(ts._stage.throat.x < 175 and ts._stage.gape > 0.98 and game.camera.position.y > 320
+		and ts._stage._whale.roll <= -20.0,
+		"相机向下跟随，巨鲸从左下方仰冲张口")
 	check(game.crt_mat.get_shader_parameter("source_rows") == 288.0 and game.picture.material.shader == game.SHADERS[0],
 		"深潜一直保持真实 CRT 和焦散")
-	await check_live_whale(ts._stage._whale, Vector2i(256,144), 2)
+	await check_live_whale(ts._stage._whale, Vector2i(512, 288), 1)
 	check(ts._stage._whale.z_index < hero.z_index and ts._stage._whale.gape > 0.98
 		and ts._stage._whale.position.distance_to(ts._stage.throat-TitleFX.OceanStage.GULLET_OFFSET)<1.0,
 		"吸入时玩家在巨鲸前方，喉口与吸力中心对齐")
 	var before_pull := hero.position.x
 	var jaw_start: Vector2 = ts._stage._whale.position
 	Input.action_press("wr_jump")
-	ts._process(0.85)
+	ts._process(0.90)
 	check(hero.position.x < before_pull - 65 and hero.velocity.x < -45 and ts._fired_cues.has("inhale")
 		and ts._fired_cues.has("roar"), "逆流持续向右划仍被吞入")
 	var surge: Vector2 = ts._stage._whale.position - jaw_start
 	check(surge.x >= 36 and surge.x <= 44 and surge.y < 0 and game.camera.zoom.is_equal_approx(Vector2(2.24, 2.24)),
-		"鲸头向右上冲刺，镜头同步推进")
+		"鲸头向右上仰冲，镜头同步推进")
 	check(not ts._stage.hero_light.enabled and not aura.visible and ts._stage._whale.light_mask == 0
-		and hero.get_node("Visual").rotation == 0, "无喉内补光和斜向旋转")
-	ts._process(0.85)
+		and hero.get_node("Visual").rotation == 0 and is_zero_approx(ts._stage._fade.color.a), "硬切前零渐暗且无喉内补光")
+	ts._process(0.75)
 	check(ts._fired_cues.has("swallow") and hero.position.distance_to(ts._stage.throat) < 10, "真实主角抵达咽喉")
+	ts._process(0.20)
+	check(ts._fired_cues.has("hard_cut") and is_equal_approx(ts._stage._fade.color.a, 1.0), "咬合瞬间一帧硬切黑屏死寂")
 	Input.action_release("wr_right")
 	Input.action_release("wr_jump")
-	ts._process(0.35)
+	ts._process(0.80)
 	check(not world.has_node("PrologueSeaStage") and not hero.has_node("DiveRibbon") and game.room.visible
 		and game.room.can_process() and hero == game.player, "苏醒时移除舞台并恢复房间")
 	check(ts.phase == TitleFX.Phase.WAKEUP and game.current == "A1_01", "巨口吞入后切入 A1_01 摔落苏醒")
