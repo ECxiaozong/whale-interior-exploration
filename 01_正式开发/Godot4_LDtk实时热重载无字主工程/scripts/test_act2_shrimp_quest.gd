@@ -466,21 +466,42 @@ func climb_crate_ledge() -> void:
 	await ticks(14)
 	await walk(4.5)
 
+# 默认方向键走物理键轮询，不能用 wr_shoot 代替。
+func shoot_arrow(key: Key, direction: Vector2) -> void:
+	var shots := []
+	var observe := func(aim: Vector2, _hit: Object, _recoil: bool): shots.append(aim)
+	hero.shot_fired.connect(observe)
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = true
+	Input.parse_input_event(event)
+	await ticks(6)
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	await ticks(64)
+	hero.shot_fired.disconnect(observe)
+	check(shots == [direction], "单按方向键应向对应方向发射一次：" + str(direction))
+
 func open_sanctuary() -> void:
 	# ANTI_CHEESE: 领虾后持续向左、空炮、只破一列均不能从维修口退回观潮厅。
 	await walk(0, 0, 16, 180)
 	if not check(game.current == "A2_12" and hero.position.x >= 15 * 16 and hero.position.y > 14 * 16,
 			"领虾后可落到试射区，左门仍锁"):
 		return
-	await shoot(Vector2.RIGHT)
+	await shoot_arrow(KEY_RIGHT, Vector2.RIGHT)
 	await walk(0, 0, 12, 48)
 	if not check(hero.position.x >= 15 * 16 and game.broken_rocks.A2_12.is_empty(), "打空后仍不可向左"):
 		return
+	await shoot_arrow(KEY_UP, Vector2.UP)
+	await shoot_arrow(KEY_DOWN, Vector2.DOWN)
+	await shoot_arrow(KEY_LEFT, Vector2.LEFT)
 	await walk(18.5)
 	for column in 2:
 		jump_input()
-		await ticks(14)
-		await shoot(Vector2.RIGHT)
+		await ticks(12)
+		await shoot_arrow(KEY_RIGHT, Vector2.RIGHT)
 		if not check(game.broken_rocks.A2_12.has(Vector2i(19 + column, 11)), "跳射逐列打通内外厅裂柱"):
 			return
 		if column == 0:

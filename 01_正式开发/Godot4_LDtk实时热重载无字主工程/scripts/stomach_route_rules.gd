@@ -19,6 +19,8 @@ func _step_shrine(room: Node) -> void:
 		if rocks.has(left) and rocks.has(right):
 			if is_instance_valid(shrine_gate):
 				shrine_gate.free()
+				if is_instance_valid(shrine_lip):
+					shrine_lip.free()
 				game.player.sound("gate_open")
 				_save_shrine_passage(left, right)
 			return
@@ -26,11 +28,15 @@ func _step_shrine(room: Node) -> void:
 	var armed: bool = game.player.shrimp_unlocked
 	if not is_instance_valid(shrine_gate):
 		# 不依赖进房方向。只在身体越过坛沿后落闸，兼容空中按 E 和祭坛读档。
-		if feet.y > 5.1 or feet.x >= 19 or feet.x < (15.41 if armed else 16.41):
+		var left_edge: float = game.player.body_rect().position.x / 16.0
+		if feet.x >= 19 or left_edge < (15 if armed else 16):
+			return
+		if feet.y > 5.1 and not (armed and game.player.nearby_altar() != null):
 			return
 		shrine_gate = _bone_gate(room, Rect2(14, 2, 1, 13))
 		if not armed:
-			shrine_lip = _bone_gate(shrine_gate, Rect2(0.5, -6.5, 1, 3))
+			# 空手时补齐坛沿的一格，防止掉下去后无法登坛。
+			shrine_lip = _bone_gate(room, Rect2(15, 2, 1, 3))
 		game.player.sound("teeth_snap")
 	if armed and is_instance_valid(shrine_lip):
 		shrine_lip.free()
@@ -58,10 +64,9 @@ func _save_shrine_passage(left: Vector2i, right: Vector2i) -> void:
 		return
 	var saved: Array = state.get_or_add("broken_rocks", {}).get_or_add("A2_12", [])
 	for cell in [left, right]:
-		if [cell.x, cell.y] not in saved:
+		if not saved.any(func(pair: Array): return Vector2i(pair[0], pair[1]) == cell):
 			saved.append([cell.x, cell.y])
 	game._persist(state)
-
 
 func _shard_key(index: int) -> String:
 	return "%s:mirror_shard_%d" % [game.room.settings.get("mirror_shard_room", "A2_95"), index]

@@ -123,7 +123,13 @@ func _draw() -> void:
 		if _hint_left[i] > 0.0:
 			var kc := Color("#6cf5ff") if i == 0 else (Color("#ffd36b") if i == 1 else Color("#cf8dff"))
 			kc.a = minf(1.0, _hint_left[i]) * 0.90
-			Keycaps.draw_glyph(self, Vector2(sx + (2 if i < 2 else 0), sy - 7), keys[i], 1.0, kc)
+			if i == 0 and player.twin_stick_arrows:
+				# 首授时和头顶键帽一致，同时列出四个方向，不挤占相邻灵物。
+				var arrows := ["UP", "DOWN", "LEFT", "RIGHT"]
+				for j in arrows.size():
+					Keycaps.draw_glyph(self, Vector2(sx + 6 * (j % 2), sy - 13 + 6 * (j >> 1)), arrows[j], 1.0, kc)
+			else:
+				Keycaps.draw_glyph(self, Vector2(sx + (2 if i < 2 else 0), sy - 7), keys[i], 1.0, kc)
 		sx += 13
 	if has_pelican_badge and _badge_toast_left > 0.0:
 		if _badge_tex == null:
