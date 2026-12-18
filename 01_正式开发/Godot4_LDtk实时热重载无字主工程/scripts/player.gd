@@ -251,11 +251,14 @@ func handle_action(event: InputEvent) -> void:
 	# 听答区用按下沿接住两次物理帧之间的短点，长按与第二轴不重复开火。
 	if twin_stick_arrows and shrimp_unlocked and event is InputEventKey and event.pressed and not event.echo:
 		var key: int = event.physical_keycode
-		if key in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN] and _arrow_prev == Vector2i.ZERO and _rhythm_target() != null:
+		if key in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN] and _arrow_prev == Vector2i.ZERO:
 			var dir := _physical_arrow_vec()
 			if dir == Vector2i.ZERO:
 				dir = {KEY_LEFT: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT, KEY_UP: Vector2i.UP, KEY_DOWN: Vector2i.DOWN}[key]
-			_aim_arrow(dir)
+			if _rhythm_target() != null:
+				_aim_arrow(dir)
+			else:
+				_arm_arrow(dir)
 			return
 	if event.is_action_pressed("wr_jump"):
 		_jump_requested = true
@@ -743,6 +746,14 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	var reach := float(cfg.shrimp.reach_tiles)
 	var hit := _ray(aim, reach)
 	var target: Object = hit.get("collider")
+	# 普通滞空只接受一发，先拦下命中、机关、音效和伤害。水中沿用原规则，不补空中炮。
+	var traits := _material(hit)
+	var hard := target != null and bool(traits[0])
+	# 司祭战要求吸墙、吸顶连续回奏。仅允许对吸附软面的无反冲答拍，不刷新次数。
+	var reply := shot_clock >= 0.0 and aim == _surface_dir and target != null and not hard
+	var bank_kick := target == null and not air_shot_ready and _touching_level_bank(aim)
+	if not air_shot_ready and not wet and not bank_kick and not reply:
+		return false
 	var jelly: Area2D = null
 	if is_instance_valid(room_root):
 		var jelly_ray_end := _ray_end(aim, reach)
@@ -750,9 +761,6 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 			jelly_ray_end = (hit.position as Vector2) - aim * 0.01
 		if (jelly_ray_end - _center()).dot(aim) > 0.02:
 			jelly = JellyFeedback.find_hit(get_world_2d().direct_space_state, _center(), jelly_ray_end)
-	var bank_kick := target == null and not air_shot_ready and _touching_level_bank(aim)
-	var traits := _material(hit)
-	var hard := target != null and bool(traits[0])
 	var surface := "air"
 	if target != null:
 		surface = ("hard_" if hard else "soft_") + ("rough" if traits[1] else "smooth")
@@ -772,10 +780,18 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 		ShrimpFX.spawn(room_root, muzzle, impact, aim, ShrimpFX.Mode.HARD if hard else ShrimpFX.Mode.SOFT)
 	elif air_shot_ready or bank_kick:
 		ShrimpFX.spawn(room_root, muzzle, impact, aim, ShrimpFX.Mode.AIR)
+	# 射线仍命中脚下柔肉，只有实际离地且未吸附时才按空气力度反冲。
+	var airborne := not is_on_floor() and not wet
+	var above_soft: bool = airborne and target != null and not hard and (target is TileMapLayer or target.has_meta("surface")) \
+		and _surface_dir == Vector2.ZERO and _grip == null and _contour.normal == Vector2.ZERO \
+		and hit.normal == up_direction and (global_position - impact).dot(up_direction) > EPS
+	# 先扣次数，再让房间处理破岩和续炮机关。命中硬面、柔肉或脆岩均算一发。
+	var air_recoil := target == null and air_shot_ready
+	if airborne or air_recoil:
+		air_shot_ready = false
 	shot_impact.emit(target, impact)
-	# 房间同步结算碎岩和点烛。只有仍承力的硬面会反弹，碎岩也不消耗空中一发。
 	var shattered := is_instance_valid(target) and bool(target.get_meta("shattered", false))
-	var grants_recoil := (hard and not shattered) or (target == null and air_shot_ready) or bank_kick
+	var grants_recoil := (hard and not shattered) or air_recoil or above_soft or bank_kick
 	observed.emit("shrimp_shot", {"surface":surface, "wet":wet, "recoil":grants_recoil})
 	_cooldown = int(cfg.shrimp.cooldown_frames)
 	if not grants_recoil:
@@ -785,8 +801,6 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 		shot_fired.emit(aim, target, false)
 		_apply_jelly_shot_feedback(jelly, aim)
 		return false
-	if not hard:
-		air_shot_ready = false
 	var distance := float(cfg.shrimp.hard_tiles if hard else cfg.shrimp.air_tiles)
 	if inflated:
 		distance *= float(cfg.puffer.recoil_scale)
@@ -1742,6 +1756,11 @@ func _read_move_vec() -> Vector2:
 		y = int(Input.is_action_pressed("wr_down") or (not twin_stick_arrows and Input.is_action_pressed("ui_down"))) - int(Input.is_action_pressed("wr_up") or (not twin_stick_arrows and Input.is_action_pressed("ui_up")))
 	return Vector2(x, y)
 
+func _arm_arrow(dir: Vector2i) -> void:
+	_arrow_prev = dir
+	_arrow_armed = true
+	_arrow_chord_timer = 0.045 # 斜向双键宽容窗
+
 func _poll_arrow_fire(dt: float) -> void:
 	if not twin_stick_arrows or not shrimp_unlocked:
 		_arrow_prev = Vector2i.ZERO
@@ -1749,6 +1768,9 @@ func _poll_arrow_fire(dt: float) -> void:
 		return
 	var cur := _physical_arrow_vec()
 	if cur == Vector2i.ZERO:
+		# 斜向宽容窗内松开单键也算一次短按。
+		if _arrow_armed:
+			_aim_arrow(_arrow_prev)
 		_arrow_prev = Vector2i.ZERO
 		_arrow_armed = false
 		_arrow_chord_timer = 0.0
@@ -1760,8 +1782,7 @@ func _poll_arrow_fire(dt: float) -> void:
 			_aim_arrow(cur)
 		return
 	if _arrow_prev == Vector2i.ZERO:
-		_arrow_armed = true
-		_arrow_chord_timer = 0.045 # 45ms 斜向双键宽容窗，轻松按出 ↙/↘
+		_arm_arrow(cur)
 	elif not _arrow_armed and cur != _arrow_prev and (cur.x != 0 and cur.y != 0):
 		# 单键刚按完又迅速补了第二轴，允许切斜向重新触发
 		_arrow_armed = true

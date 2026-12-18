@@ -44,6 +44,8 @@ func fixture(mode: String) -> Dictionary:
 		ent("ToggleSwitch", "shot", 116, 247 if mode != "miss" else 228, {"channel":"shot", "shot_only":true}),
 		ent("Gate", "gate", 184, 232, {"channel":"shot", "requires_plates":0}, 48),
 	]
+	if mode == "air":
+		entities[1] = ent("ToggleSwitch", "shot", 116, 170, {"channel":"shot", "shot_only":true}, 32)
 	if mode == "crate":
 		entities.append(ent("Crate", "crate", 112, 248, {}))
 	var fields := []
@@ -62,7 +64,7 @@ func run() -> void:
 	if game.watcher.world_ready.is_connected(game._load_world):
 		game.watcher.world_ready.disconnect(game._load_world)
 	var rooms := {}
-	for mode in ["clear", "walled", "crate", "miss"]:
+	for mode in ["clear", "walled", "crate", "miss", "air"]:
 		rooms[mode] = fixture(mode)
 	game._load_world(rooms)
 	# ANTI_CHEESE: physically visit the crystal without firing. Even touch/box overlap must do nothing.
@@ -88,6 +90,25 @@ func run() -> void:
 	await fire()
 	await steps(50)
 	check(game.room.channels.has("shot") and game.room.entities["gate"].collision_layer == 0, "real shot latches the linked gate")
+	# ANTI_CHEESE: 同一高处横射，先跳再打硬地会耗尽空中炮，地面起炮则保留一发。
+	for jump_first in [true, false]:
+		game.enter("air", "start")
+		await steps(24)
+		if jump_first:
+			use_action("wr_jump", true)
+			await steps(2)
+			use_action("wr_jump", false)
+		Input.action_press("wr_down")
+		await fire()
+		Input.action_release("wr_down")
+		await steps(14)
+		check(not game.player.is_on_floor() and game.player._cooldown == 0 and
+			absf(game.player.body_rect().get_center().y - 170) < 16, "冷却结束时空中对准水晶")
+		Input.action_press("wr_right")
+		await fire()
+		Input.action_release("wr_right")
+		await steps(12)
+		check(game.room.channels.has("shot") != jump_first, "只有空中首发能点亮高处水晶")
 	game.free()
 	root.get_node("AudioManager").stop_all()
 	await create_timer(0.25, true, false, true).timeout
