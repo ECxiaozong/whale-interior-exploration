@@ -50,6 +50,33 @@ class TwinLamps extends Node2D:
 				draw_rect(Rect2(p - Vector2(1, 8), Vector2(3, 2)), c)
 				draw_rect(Rect2(p - Vector2(7, 7), Vector2(15, 15)), Color(c, .16))
 
+class ContactArc extends Node2D:
+	var swimmer: Node2D
+	var tone: Color
+	var age := 0.0
+
+	func _process(dt: float) -> void:
+		age += dt
+		if age >= 0.32:
+			queue_free()
+		else:
+			queue_redraw()
+
+	func _draw() -> void:
+		if not is_instance_valid(swimmer):
+			return
+		var start := to_local(swimmer.global_position).round()
+		var bend := start.direction_to(Vector2.ZERO).orthogonal()
+		var jitter := 1 if int(age * 25) % 2 else -1
+		var arc := PackedVector2Array([start, (start * 0.7 + bend * 4 * jitter).round(),
+			(start * 0.35 - bend * 3 * jitter).round(), Vector2.ZERO])
+		var fade := 1.0 - smoothstep(0.18, 0.32, age)
+		draw_polyline(arc, Color(tone, fade), 3)
+		draw_polyline(arc, Color(Color.WHITE, fade), 1)
+		for i in 6:
+			var ray := Vector2.RIGHT.rotated(i * TAU / 6)
+			draw_line((ray * 4).round(), (ray * (10 + age * 16)).round(), Color(tone, fade), 2)
+
 class Shoal extends Node2D:
 	var age := 0.0
 
@@ -276,6 +303,18 @@ func _sense() -> void:
 				pressed = true
 				break
 		if pressed:
+			if next.has(f.channel) and not room.channels.get(f.channel, false):
+				var arc := ContactArc.new()
+				arc.swimmer = self
+				arc.tone = Color(f.get("signal_color", "#86f9ef"))
+				arc.position = sensor.position
+				arc.z_index = 6
+				var ink := CanvasItemMaterial.new()
+				ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+				arc.material = ink
+				room.add_child(arc)
+				hero.sound("jelly_arc")
+				hero.sound("switch_latch")
 			room.channels[f.channel] = true
 			if f.has("patrol_id"):
 				room.toggle_phases[f.channel] = 1

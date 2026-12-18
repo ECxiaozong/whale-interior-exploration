@@ -13,15 +13,15 @@ func tank_clock(scale: int) -> void:
 	Engine.time_scale = float(scale)
 
 func opened() -> bool:
-	return exit_door.collision_layer == 0
+	return exit_door.collision_layer == 0 and game.room.entities["34"].collision_layer == 0
 
 func touched(id: String) -> bool:
 	return game.room.channels.get("a315_"+id+"_touch",false)
 
 func check_lamps(mask: int) -> void:
 	await ticks(5)
-	var lamps = exit_door.get_meta("twin_lamps", null)
-	check(is_instance_valid(lamps) and lamps.mask == mask, "双灯状态 %d" % mask)
+	check((exit_door.collision_layer == 0) == bool(mask & 1), "琥珀门状态")
+	check((game.room.entities["34"].collision_layer == 0) == bool(mask & 2), "薄荷门状态")
 
 func approach(id: String) -> void:
 	await walk(20.5 if id=="a" else 27.5,0,5)
@@ -135,7 +135,7 @@ func solve_pair(first: String, quick: bool) -> void:
 		return
 	check(touched("a") and touched("b"),"both contacts physically acquired")
 	await check_lamps(3)
-	check(game.saved_unlocked_channels.has("A3_15:a315_exit"), "双灯全亮即时永久记录")
+	check(game.saved_unlocked_channels.has_all(["A3_15:a315_exit_a", "A3_15:a315_exit_b"]), "双灯全亮即时永久记录")
 	if not quick:
 		await interact()
 		await ticks(35)

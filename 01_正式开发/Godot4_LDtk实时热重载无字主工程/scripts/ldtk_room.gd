@@ -288,6 +288,9 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 					mark.position.y = roundf(plate.get_meta("size").y * 0.5) - 5.0
 					plate.add_child(mark)
 
+	if data.identifier == "A3_07":
+		preload("res://scripts/rib_balance_wiring.gd").install(self)
+
 	if settings.has("abc_zone"):
 		abc_controller = preload("res://scripts/lung_abc.gd").new()
 		add_child(abc_controller)
@@ -330,11 +333,21 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		else:
 			var b_art := DoorGateFX.BoneGateFX.new()
 			b_art.name = "Art"
+			b_art.signal_color = Color(gate_fields.get("signal_color", "#00000000"))
 			b_art.configure(gate.get_meta("size"), _momentary_gate(gate), str(gate_fields.get("requires_badge", "")), mode)
 			for pocket in by_kind.get("DarkPocket", []):
 				if pocket.room_rect().has_point(gate.position):
 					b_art.bind_pocket(pocket)
 			art = b_art
+		if gate_fields.get("open_on_puffer_entry", false):
+			var enamel := CanvasItemMaterial.new()
+			enamel.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			art.material = enamel
+			for lever in by_kind.get("ToggleSwitch", []):
+				if lever.channel == gate_fields.channel:
+					lever.material = enamel
+			if is_instance_valid(player) and player.puffer_unlocked:
+				disable(gate)
 		add_child(vis)
 		vis.setup(gate, art, gate.get_meta("size"))
 		gate.set_meta("slide_visual", vis)
@@ -913,7 +926,9 @@ func prop(node: Node2D, id: String, state: String, size: Vector2) -> void:
 		if id == "whale_candle":
 			# Keep the belly seated on the ledge as the carving grows around it.
 			art.scale *= Vector2(1.5, 1.25)
-			art.position.y -= size.y * 0.125
+			art.region_rect.size.y = art.texture.get_height() - art.region_rect.position.y
+			art.position.y = (size.y - art.region_rect.size.y * art.scale.y) * 0.5
+			node.set_meta("wick_offset", art.position + Vector2(1, 3 - art.region_rect.size.y * 0.5) * art.scale)
 			var enamel := CanvasItemMaterial.new()
 			enamel.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 			art.material = enamel
@@ -1135,6 +1150,9 @@ func pending_keys() -> Array[String]:
 	return pending
 
 func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channels := true) -> void:
+	if room_id == "A3_15" and unlocked.has("A3_15:a315_exit"):
+		channels["a315_exit_a"] = true
+		channels["a315_exit_b"] = true
 	if room_id.begins_with("A4_"):
 		for conductor in by_kind.get("Act4Pulse", []):
 			conductor.restore_scores(unlocked, room_id)
@@ -1488,7 +1506,8 @@ func _set_candle_lit(candle: Area2D) -> void:
 		candle.get_node("SongGallery").reveal()
 	if candle.has_node("SignalMark"):
 		candle.get_node("SignalMark").set_active(true)
-	candle.get_node("Art").region_rect = prop_rect("candle", "flame_1")
+	var art := candle.get_node("Art") as Sprite2D
+	art.region_rect.position = prop_rect("candle", "flame_1").position
 
 func light_candle(candle: Area2D) -> void:
 	if candle.get_meta("ignition_locked", false) or candle.get_meta("lit", false):
@@ -1868,6 +1887,10 @@ func _physics_process(dt: float) -> void:
 		if f.has("blocked_by_gate_id"):
 			var gate = entities.get(str(int(f.blocked_by_gate_id)))
 			if not is_instance_valid(gate) or gate.get_meta("kind", "") != "Gate" or gate.collision_layer != 0:
+				continue
+		if f.has("second_gate_id"):
+			var second_gate = entities.get(str(int(f.second_gate_id)))
+			if not is_instance_valid(second_gate) or second_gate.collision_layer != 0:
 				continue
 		if f.target_room == "SEA" and final_anchor_closed():
 			continue
@@ -2336,6 +2359,10 @@ func doorway_spawn(id: String, from_room: String, direction: Vector2, offset: Ve
 		var mouth_width := 48.0
 		if return_door != null:
 			entry_shaft = return_door
+			var lock_id := int(return_door.get_meta("fields").get("blocked_by_gate_id", -1))
+			var lock_gate: Node = entities.get(str(lock_id))
+			if lock_gate != null and lock_gate.get_meta("fields").get("open_on_puffer_entry", false) and lock_gate.visible:
+				return safe_spawn(id, size)
 			var mouth_size: Vector2 = return_door.get_meta("size")
 			mouth_width = mouth_size.x
 		var margin := maxf(0.0, (mouth_width - size.x) * 0.5)

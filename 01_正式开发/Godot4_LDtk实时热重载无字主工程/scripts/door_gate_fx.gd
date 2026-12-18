@@ -309,6 +309,7 @@ class GateSlideVisual extends Node2D:
 
 
 class BoneGateFX extends GateArt:
+	var signal_color := Color.TRANSPARENT
 	var _pockets: Array[Node2D] = []
 	var _badge_req := ""
 	var _pillar_tex: ImageTexture
@@ -325,6 +326,9 @@ class BoneGateFX extends GateArt:
 			_draw_pelican_pillar(self, Color.WHITE)
 		else:
 			draw_art(self, Color.WHITE)
+			if signal_color.a > 0:
+				draw_rect(Rect2(-2, -box_size.y / 2 + 2, 4, box_size.y - 4), signal_color)
+				draw_rect(Rect2(-1, -3, 2, 6), signal_color.lightened(0.65))
 
 	func _draw_pelican_pillar(canvas: Node2D, tint: Color) -> void:
 		if _pillar_tex == null:

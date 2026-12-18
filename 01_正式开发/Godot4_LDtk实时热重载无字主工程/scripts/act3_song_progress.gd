@@ -22,6 +22,11 @@ class SongOrangeArt extends Node2D:
 	var stage := 0
 	var clock := 0.0
 
+	func _ready() -> void:
+		var ink := CanvasItemMaterial.new()
+		ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		material = ink
+
 	func set_stage(value: int) -> void:
 		var next := clampi(value, 0, 3)
 		if next == stage:
@@ -62,6 +67,15 @@ class SongOrangeArt extends Node2D:
 				if (py + int(clock * 4.0)) % 3 == 0:
 					draw_rect(Rect2(roundf(-half * 0.45), y, 1.0, 1.0),
 						Color(0.78, 0.58, 1.0, 0.28 + 0.20 * pulse))
+		if stage == 0:
+			# Cold reflected light picks out the shell while its center stays translucent.
+			draw_rect(Rect2(-4, -5, 3, 1), Color("#c8a9f0"))
+			draw_rect(Rect2(-5, -4, 2, 1), Color("#f2e4ff"))
+			draw_rect(Rect2(-6, -3, 1, 3), Color("#cab2ed"))
+			draw_rect(Rect2(3, 4, 2, 1), Color("#9b80c5"))
+			var gleam := clampf((pulse - 0.65) / 0.35, 0.0, 1.0)
+			draw_rect(Rect2(-7, -4, 5, 1), Color(0.90, 0.80, 1.0, gleam))
+			draw_rect(Rect2(-5, -6, 1, 5), Color(0.90, 0.80, 1.0, gleam))
 		# 骨肋：虚段用暗骨色，已经凝实的段用亮骨色，边界就是"进度线"。
 		for i: int in [1, 2]:
 			var ry := -R + seg * float(i)

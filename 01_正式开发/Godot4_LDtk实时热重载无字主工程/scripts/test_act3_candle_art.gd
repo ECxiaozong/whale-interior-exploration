@@ -46,8 +46,8 @@ func song_carvings() -> void:
 				check(art.texture != Art.whale_candle(), "其他支线保留普通烛")
 				continue
 			keys.append("candle_sync:" + sync)
-			check(art.texture == Art.whale_candle() and art.region_rect.size == Vector2(16,16), "鲸烛复用四帧图集")
-			check(art.region_rect.size * art.scale == Vector2(24,20) and candle.get_meta("size") == Vector2(16,16), "鲸烛保持原有显示和碰撞大小")
+			check(art.texture == Art.whale_candle() and art.region_rect.size == Vector2(16,28), "鲸烛复用四帧图集")
+			check((art.region_rect.size * art.scale).is_equal_approx(Vector2(candle.get_meta("size")) * Vector2(1.5, 35.0/16.0)), "高烛柱保留鲸座触发范围")
 			check(not candle.get_meta("lit", false), "独立点烛不解锁鲸歌")
 	check(keys == Array(Song.KEYS), "三枚鲸歌同步键各有一根烛")
 

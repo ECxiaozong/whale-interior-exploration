@@ -234,16 +234,29 @@ static var _whale_candle: ImageTexture
 static func whale_candle() -> ImageTexture:
 	if _whale_candle != null:
 		return _whale_candle
+	# The pooled wax lip overlaps the whale's back; the bare wick stays visible before ignition.
 	var rows := [
 		"................",
 		"................",
-		"................",
+		"........KK......",
 		".........k......",
-		"........WWw.....",
-		"........Www.....",
-		"H...H...WWw.....",
-		"TT.hT..tHHHHHt..",
-		".hTTh.tHTTTTTTt.",
+		".........k......",
+		".......P.k......",
+		"......sPPkuPP...",
+		"......vWPPPPs...",
+		"......vWWWvPs...",
+		"......vPWWvPs...",
+		"......vPWWvPs...",
+		"......vPWWvws...",
+		"......vPWWwws...",
+		"......vPWWwws...",
+		"......vPWWwws...",
+		"......vWWWwws...",
+		".....sPPWWWwws..",
+		"....sWWvwwwwWWs.",
+		"H...H...HHHHH...",
+		"TT.hT..tHTTTTHt.",
+		".hTTh.tHTTTTTTTt",
 		"..th.tHTTTTTTTTt",
 		"...tTThTTTTHkTTt",
 		"....thhhhhTektth",
@@ -252,10 +265,12 @@ static func whale_candle() -> ImageTexture:
 		".......tthhtbt..",
 		".........tht....",
 	]
-	var palette := {"k": Color("#18273e"), "W": Color("#fff2bd"), "w": Color("#ffb660"),
+	var palette := {"k": Color("#302430"), "K": Color("#ab9387"),
+		"W": Color("#f8dfb3"), "w": Color("#ebbf90"), "v": Color("#d99d73"), "s": Color("#805443"),
+		"P": Color("#fff9e8"), "u": Color("#ae775d"),
 		"t": Color("#20465f"), "h": Color("#1586a4"), "T": Color("#32cee1"),
-		"H": Color("#a0fff4"), "B": Color("#fff0d4"), "b": Color("#88c8d8"), "e": Color("#fff5d0")}
-	var sheet := Image.create(64, 32, false, Image.FORMAT_RGBA8)
+		"H": Color("#ddfff6"), "B": Color("#fff0d4"), "b": Color("#88c8d8"), "e": Color("#fff5d0")}
+	var sheet := Image.create(64, 16 + rows.size(), false, Image.FORMAT_RGBA8)
 	for frame in 4:
 		var offset := Vector2i(frame * 16, 16)
 		for y in rows.size():
@@ -264,11 +279,15 @@ static func whale_candle() -> ImageTexture:
 				if palette.has(key):
 					sheet.set_pixelv(offset + Vector2i(x, y), palette[key])
 		if frame > 0:
+			sheet.set_pixelv(offset + Vector2i(8, 2), Color.TRANSPARENT)
 			var flame := Color("#d399ff")
-			sheet.set_pixelv(offset + Vector2i(9 + frame % 2, 1), flame)
-			sheet.set_pixelv(offset + Vector2i(9, 2), flame)
+			sheet.set_pixelv(offset + Vector2i(9 + frame % 2, 0), flame)
+			sheet.set_pixelv(offset + Vector2i(9, 1), flame)
+			sheet.set_pixelv(offset + Vector2i(10, 1), flame)
+			sheet.set_pixelv(offset + Vector2i(9, 2), Color("#fff0cb"))
 			sheet.set_pixelv(offset + Vector2i(10, 2), flame)
 			sheet.set_pixelv(offset + Vector2i(9, 3), Color("#fff0cb"))
+			sheet.set_pixelv(offset + Vector2i(9, 4), Color("#ffe3ab"))
 	_whale_candle = ImageTexture.create_from_image(sheet)
 	return _whale_candle
 
