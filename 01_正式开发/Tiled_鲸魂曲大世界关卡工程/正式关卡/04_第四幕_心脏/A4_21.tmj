@@ -2715,7 +2715,7 @@
           "y": 112.0
         },
         {
-          "name": "通往 A5_17",
+          "name": "通往 A5_24",
           "type": "ExitDoor",
           "class": "出口",
           "width": 16,
@@ -2724,7 +2724,7 @@
             {
               "name": "target_room",
               "type": "string",
-              "value": "A5_17"
+              "value": "A5_24"
             },
             {
               "name": "target_spawn",
@@ -2743,7 +2743,7 @@
           "y": 176
         },
         {
-          "name": "来自 A5_17",
+          "name": "来自 A5_24",
           "type": "Spawn",
           "class": "出生点",
           "width": 16,
@@ -2752,7 +2752,7 @@
             {
               "name": "spawn_id",
               "type": "string",
-              "value": "from_A5_17"
+              "value": "from_A5_24"
             }
           ],
           "id": 20,
