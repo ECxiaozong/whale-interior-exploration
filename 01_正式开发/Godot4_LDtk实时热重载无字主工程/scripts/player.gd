@@ -102,6 +102,7 @@ var _box_fall: Dictionary = {} # CharacterBody2D -> 下落速度（像素/秒）
 var _carry_box: CharacterBody2D
 var _carry_shape_owner: int
 var _pulse_vx := 0.0
+var _acid_slide_vx := 0.0
 # 上一拍随风或脉冲临时增加的速度；下一拍只继承自身惯性。
 var _transport_vx := 0.0
 var _pulse_left := 0
@@ -827,6 +828,7 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	_recoil_total_px = recoil.x * distance * tile
 	_ground_recoil_y = body_rect().end.y if is_on_floor() and is_zero_approx(aim.y) else INF
 	_pulse_vx = _recoil_total_px / (float(_pulse_total) * dt)
+	_acid_slide_vx = _pulse_vx if inflated and is_zero_approx(aim.y) else 0.0
 	if not is_zero_approx(_pulse_vx):
 		_recoil_protect_dir = -int(signf(_pulse_vx))
 		_recoil_protect_left = 0.16
@@ -908,12 +910,26 @@ func _puffer_glide_x(x: int, at_surface: bool, dt: float) -> float:
 		cruise = move_toward(cruise, x * speed, accel * tile * dt)
 	return cruise + excess * exp(-3.4 * dt)
 
+func _floating_on_acid(water: Area2D) -> bool:
+	if not inflated or puffer_can_walk or is_on_floor() or gravity_sign < 0.0 or absf(velocity.y) > 0.5 * tile:
+		return false
+	# 脚点会在干湿两帧间切换。致死酸池自行结算伤害，会从 acid 组移除，按原液体格判断。
+	var pool := water if water != null else _water_at_feet(true)
+	if pool == null or absf(global_position.y - _waterline(pool)) > PUFFER_LIP_PX:
+		return false
+	var grid := pool.get_parent()
+	return grid.has_method("acid_at") and grid.acid_at(pool.position) and _wind_at_body().is_zero_approx()
+
 func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	var wet := water != null
 	var before := global_position
-	var surface_y := _puffer_surface_y(water, PUFFER_BANK_DEPTH) if _pulse_left > 0 or x != 0 else INF
+	if _acid_slide_vx != 0.0 and (_steady_pulse or not _floating_on_acid(water)):
+		_acid_slide_vx = 0.0
+	var sliding := _acid_slide_vx != 0.0
+	var brake := sliding and _pulse_left == _pulse_total and _acid_slide_vx * velocity.x < 0.0
+	var surface_y := _puffer_surface_y(water, PUFFER_BANK_DEPTH) if sliding or _pulse_left > 0 or x != 0 else INF
 	var lip_y := INF
-	if gravity_sign > 0.0 and _pulse_left > 0 and _surface_dir == Vector2.ZERO:
+	if gravity_sign > 0.0 and (_pulse_left > 0 or sliding) and _surface_dir == Vector2.ZERO:
 		if not wet and not inflated:
 			lip_y = _ground_recoil_y
 		elif inflated and not is_zero_approx(_pulse_vx) and absf(velocity.y) < 2.0 * tile:
@@ -960,7 +976,16 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 				speed = float(cfg.puffer.walk_speed)
 			velocity.x = x * speed * tile
 		_transport_vx = 0.0
-		if _pulse_left > 0:
+		if sliding:
+			# 保留起步力度，末三拍起连续减速。反推先用开炮顿帧刹停，连发不叠速。
+			if _pulse_left <= 3:
+				_acid_slide_vx *= exp(-10.5 * dt)
+				if absf(_acid_slide_vx) < 0.25 * tile:
+					_acid_slide_vx = 0.0
+			_pulse_left = maxi(0, _pulse_left - 1)
+			_transport_vx = 0.0 if brake else _acid_slide_vx
+			velocity.x = _transport_vx
+		elif _pulse_left > 0:
 			var step_idx := maxi(0, _pulse_total - _pulse_left)
 			var cur_pulse_vx := _pulse_vx if (_steady_pulse or inflated or _carry_box != null) else _recoil_step_vx(_recoil_total_px, step_idx, _pulse_total, float(cfg.shrimp.get("recoil_decay", 0.72)), dt)
 			velocity.x += cur_pulse_vx
@@ -1074,6 +1099,7 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	# 滑动求解若已消掉法向速度，下一拍不能再扣除被墙挡住的输送速度。
 	if not is_equal_approx(velocity.x, requested_vx):
 		_transport_vx = 0.0
+		_acid_slide_vx = 0.0
 	if wet and inflated and _float_volume == water:
 		var top := _waterline(water)
 		if before.y >= top - EPS and global_position.y <= top and velocity.y < 0.0:
@@ -1565,6 +1591,7 @@ func _respawn_at(feet: Vector2) -> void:
 	_pulse_left = 0
 	_pulse_total = 0
 	_recoil_total_px = 0.0
+	_acid_slide_vx = 0.0
 	_transport_vx = 0.0
 	_shrimp_rising = false
 	_normal_jump_rising = false
@@ -1698,6 +1725,7 @@ func _update_visual() -> void:
 	_sync_flash()
 
 func clear_room_contacts() -> void:
+	_acid_slide_vx = 0.0
 	grip_resume_y = INF
 	_contour.reset()
 	_clear_shock_fx()
