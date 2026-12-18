@@ -102,6 +102,7 @@ var _box_fall: Dictionary = {} # CharacterBody2D -> 下落速度（像素/秒）
 var _carry_box: CharacterBody2D
 var _carry_shape_owner: int
 var _pulse_vx := 0.0
+var _acid_slide_vx := 0.0
 # 上一拍随风或脉冲临时增加的速度；下一拍只继承自身惯性。
 var _transport_vx := 0.0
 var _pulse_left := 0
@@ -251,11 +252,14 @@ func handle_action(event: InputEvent) -> void:
 	# 听答区用按下沿接住两次物理帧之间的短点，长按与第二轴不重复开火。
 	if twin_stick_arrows and shrimp_unlocked and event is InputEventKey and event.pressed and not event.echo:
 		var key: int = event.physical_keycode
-		if key in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN] and _arrow_prev == Vector2i.ZERO and _rhythm_target() != null:
+		if key in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN] and _arrow_prev == Vector2i.ZERO:
 			var dir := _physical_arrow_vec()
 			if dir == Vector2i.ZERO:
 				dir = {KEY_LEFT: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT, KEY_UP: Vector2i.UP, KEY_DOWN: Vector2i.DOWN}[key]
-			_aim_arrow(dir)
+			if _rhythm_target() != null:
+				_aim_arrow(dir)
+			else:
+				_arm_arrow(dir)
 			return
 	if event.is_action_pressed("wr_jump"):
 		_jump_requested = true
@@ -743,6 +747,14 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	var reach := float(cfg.shrimp.reach_tiles)
 	var hit := _ray(aim, reach)
 	var target: Object = hit.get("collider")
+	# 普通滞空只接受一发，先拦下命中、机关、音效和伤害。水中沿用原规则，不补空中炮。
+	var traits := _material(hit)
+	var hard := target != null and bool(traits[0])
+	# 司祭战要求吸墙、吸顶连续回奏。仅允许对吸附软面的无反冲答拍，不刷新次数。
+	var reply := shot_clock >= 0.0 and aim == _surface_dir and target != null and not hard
+	var bank_kick := target == null and not air_shot_ready and _touching_level_bank(aim)
+	if not air_shot_ready and not wet and not bank_kick and not reply:
+		return false
 	var jelly: Area2D = null
 	if is_instance_valid(room_root):
 		var jelly_ray_end := _ray_end(aim, reach)
@@ -750,9 +762,6 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 			jelly_ray_end = (hit.position as Vector2) - aim * 0.01
 		if (jelly_ray_end - _center()).dot(aim) > 0.02:
 			jelly = JellyFeedback.find_hit(get_world_2d().direct_space_state, _center(), jelly_ray_end)
-	var bank_kick := target == null and not air_shot_ready and _touching_level_bank(aim)
-	var traits := _material(hit)
-	var hard := target != null and bool(traits[0])
 	var surface := "air"
 	if target != null:
 		surface = ("hard_" if hard else "soft_") + ("rough" if traits[1] else "smooth")
@@ -772,10 +781,18 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 		ShrimpFX.spawn(room_root, muzzle, impact, aim, ShrimpFX.Mode.HARD if hard else ShrimpFX.Mode.SOFT)
 	elif air_shot_ready or bank_kick:
 		ShrimpFX.spawn(room_root, muzzle, impact, aim, ShrimpFX.Mode.AIR)
+	# 射线仍命中脚下柔肉，只有实际离地且未吸附时才按空气力度反冲。
+	var airborne := not is_on_floor() and not wet
+	var above_soft: bool = airborne and target != null and not hard and (target is TileMapLayer or target.has_meta("surface")) \
+		and _surface_dir == Vector2.ZERO and _grip == null and _contour.normal == Vector2.ZERO \
+		and hit.normal == up_direction and (global_position - impact).dot(up_direction) > EPS
+	# 先扣次数，再让房间处理破岩和续炮机关。命中硬面、柔肉或脆岩均算一发。
+	var air_recoil := target == null and air_shot_ready
+	if airborne or air_recoil:
+		air_shot_ready = false
 	shot_impact.emit(target, impact)
-	# 房间同步结算碎岩和点烛。只有仍承力的硬面会反弹，碎岩也不消耗空中一发。
 	var shattered := is_instance_valid(target) and bool(target.get_meta("shattered", false))
-	var grants_recoil := (hard and not shattered) or (target == null and air_shot_ready) or bank_kick
+	var grants_recoil := (hard and not shattered) or air_recoil or above_soft or bank_kick
 	observed.emit("shrimp_shot", {"surface":surface, "wet":wet, "recoil":grants_recoil})
 	_cooldown = int(cfg.shrimp.cooldown_frames)
 	if not grants_recoil:
@@ -785,8 +802,6 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 		shot_fired.emit(aim, target, false)
 		_apply_jelly_shot_feedback(jelly, aim)
 		return false
-	if not hard:
-		air_shot_ready = false
 	var distance := float(cfg.shrimp.hard_tiles if hard else cfg.shrimp.air_tiles)
 	if inflated:
 		distance *= float(cfg.puffer.recoil_scale)
@@ -813,6 +828,7 @@ func _fire(aim: Vector2, wet: bool, dt: float) -> bool:
 	_recoil_total_px = recoil.x * distance * tile
 	_ground_recoil_y = body_rect().end.y if is_on_floor() and is_zero_approx(aim.y) else INF
 	_pulse_vx = _recoil_total_px / (float(_pulse_total) * dt)
+	_acid_slide_vx = _pulse_vx if inflated and is_zero_approx(aim.y) else 0.0
 	if not is_zero_approx(_pulse_vx):
 		_recoil_protect_dir = -int(signf(_pulse_vx))
 		_recoil_protect_left = 0.16
@@ -894,12 +910,26 @@ func _puffer_glide_x(x: int, at_surface: bool, dt: float) -> float:
 		cruise = move_toward(cruise, x * speed, accel * tile * dt)
 	return cruise + excess * exp(-3.4 * dt)
 
+func _floating_on_acid(water: Area2D) -> bool:
+	if not inflated or puffer_can_walk or is_on_floor() or gravity_sign < 0.0 or absf(velocity.y) > 0.5 * tile:
+		return false
+	# 脚点会在干湿两帧间切换。致死酸池自行结算伤害，会从 acid 组移除，按原液体格判断。
+	var pool := water if water != null else _water_at_feet(true)
+	if pool == null or absf(global_position.y - _waterline(pool)) > PUFFER_LIP_PX:
+		return false
+	var grid := pool.get_parent()
+	return grid.has_method("acid_at") and grid.acid_at(pool.position) and _wind_at_body().is_zero_approx()
+
 func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	var wet := water != null
 	var before := global_position
-	var surface_y := _puffer_surface_y(water, PUFFER_BANK_DEPTH) if _pulse_left > 0 or x != 0 else INF
+	if _acid_slide_vx != 0.0 and (_steady_pulse or not _floating_on_acid(water)):
+		_acid_slide_vx = 0.0
+	var sliding := _acid_slide_vx != 0.0
+	var brake := sliding and _pulse_left == _pulse_total and _acid_slide_vx * velocity.x < 0.0
+	var surface_y := _puffer_surface_y(water, PUFFER_BANK_DEPTH) if sliding or _pulse_left > 0 or x != 0 else INF
 	var lip_y := INF
-	if gravity_sign > 0.0 and _pulse_left > 0 and _surface_dir == Vector2.ZERO:
+	if gravity_sign > 0.0 and (_pulse_left > 0 or sliding) and _surface_dir == Vector2.ZERO:
 		if not wet and not inflated:
 			lip_y = _ground_recoil_y
 		elif inflated and not is_zero_approx(_pulse_vx) and absf(velocity.y) < 2.0 * tile:
@@ -946,7 +976,16 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 				speed = float(cfg.puffer.walk_speed)
 			velocity.x = x * speed * tile
 		_transport_vx = 0.0
-		if _pulse_left > 0:
+		if sliding:
+			# 保留起步力度，末三拍起连续减速。反推先用开炮顿帧刹停，连发不叠速。
+			if _pulse_left <= 3:
+				_acid_slide_vx *= exp(-10.5 * dt)
+				if absf(_acid_slide_vx) < 0.25 * tile:
+					_acid_slide_vx = 0.0
+			_pulse_left = maxi(0, _pulse_left - 1)
+			_transport_vx = 0.0 if brake else _acid_slide_vx
+			velocity.x = _transport_vx
+		elif _pulse_left > 0:
 			var step_idx := maxi(0, _pulse_total - _pulse_left)
 			var cur_pulse_vx := _pulse_vx if (_steady_pulse or inflated or _carry_box != null) else _recoil_step_vx(_recoil_total_px, step_idx, _pulse_total, float(cfg.shrimp.get("recoil_decay", 0.72)), dt)
 			velocity.x += cur_pulse_vx
@@ -1031,7 +1070,11 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	else:
 		if x != 0 and not inflated and _surface_dir == Vector2.ZERO and _drop_through_left <= 0.0:
 			_try_squeeze_nudge(x, requested_vx * dt)
+		var previous_snap := floor_snap_length
+		if _walking_on_seesaw():
+			floor_snap_length = 2.5
 		move_and_slide()
+		floor_snap_length = previous_snap
 		if was_rising and is_on_ceiling():
 			if not _try_head_corner_correction(x, pre_vy):
 				_normal_jump_rising = false
@@ -1056,6 +1099,7 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	# 滑动求解若已消掉法向速度，下一拍不能再扣除被墙挡住的输送速度。
 	if not is_equal_approx(velocity.x, requested_vx):
 		_transport_vx = 0.0
+		_acid_slide_vx = 0.0
 	if wet and inflated and _float_volume == water:
 		var top := _waterline(water)
 		if before.y >= top - EPS and global_position.y <= top and velocity.y < 0.0:
@@ -1108,6 +1152,15 @@ func _cross_level_lip(end_x: float, vx: float, dt: float, lip_y: float) -> void:
 		move_and_slide()
 		velocity.x = vx
 		return
+
+# 正常承重时秤梁每拍梁端最多下降约 2.25 px。只在原本踩梁的这一拍贴坡，
+# 防止误离地反复卸载力矩。贴坡时 slide 列表可能为空，用脚下射线核实支撑物。
+func _walking_on_seesaw() -> bool:
+	if not is_on_floor() or inflated or velocity.y < 0.0 or not is_instance_valid(room_root):
+		return false
+	if not "by_kind" in room_root or not room_root.by_kind.has("Act3Seesaw"):
+		return false
+	return _ray(Vector2.DOWN, 0.3).get("collider") in room_root.by_kind.Act3Seesaw
 
 func _move_with_box(box: CharacterBody2D) -> void:
 	# 把箱子的矩形临时并入玩家碰撞体，每段滑动都由先碰壁的一方限制行程。
@@ -1538,6 +1591,7 @@ func _respawn_at(feet: Vector2) -> void:
 	_pulse_left = 0
 	_pulse_total = 0
 	_recoil_total_px = 0.0
+	_acid_slide_vx = 0.0
 	_transport_vx = 0.0
 	_shrimp_rising = false
 	_normal_jump_rising = false
@@ -1671,6 +1725,7 @@ func _update_visual() -> void:
 	_sync_flash()
 
 func clear_room_contacts() -> void:
+	_acid_slide_vx = 0.0
 	grip_resume_y = INF
 	_contour.reset()
 	_clear_shock_fx()
@@ -1742,6 +1797,11 @@ func _read_move_vec() -> Vector2:
 		y = int(Input.is_action_pressed("wr_down") or (not twin_stick_arrows and Input.is_action_pressed("ui_down"))) - int(Input.is_action_pressed("wr_up") or (not twin_stick_arrows and Input.is_action_pressed("ui_up")))
 	return Vector2(x, y)
 
+func _arm_arrow(dir: Vector2i) -> void:
+	_arrow_prev = dir
+	_arrow_armed = true
+	_arrow_chord_timer = 0.045 # 斜向双键宽容窗
+
 func _poll_arrow_fire(dt: float) -> void:
 	if not twin_stick_arrows or not shrimp_unlocked:
 		_arrow_prev = Vector2i.ZERO
@@ -1749,6 +1809,9 @@ func _poll_arrow_fire(dt: float) -> void:
 		return
 	var cur := _physical_arrow_vec()
 	if cur == Vector2i.ZERO:
+		# 斜向宽容窗内松开单键也算一次短按。
+		if _arrow_armed:
+			_aim_arrow(_arrow_prev)
 		_arrow_prev = Vector2i.ZERO
 		_arrow_armed = false
 		_arrow_chord_timer = 0.0
@@ -1760,8 +1823,7 @@ func _poll_arrow_fire(dt: float) -> void:
 			_aim_arrow(cur)
 		return
 	if _arrow_prev == Vector2i.ZERO:
-		_arrow_armed = true
-		_arrow_chord_timer = 0.045 # 45ms 斜向双键宽容窗，轻松按出 ↙/↘
+		_arm_arrow(cur)
 	elif not _arrow_armed and cur != _arrow_prev and (cur.x != 0 and cur.y != 0):
 		# 单键刚按完又迅速补了第二轴，允许切斜向重新触发
 		_arrow_armed = true

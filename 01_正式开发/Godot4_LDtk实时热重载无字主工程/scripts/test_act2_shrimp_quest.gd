@@ -446,7 +446,11 @@ func reach_shrine() -> void:
 	await walk(9.5, 1)
 	await walk(12.8, 1)
 	await walk(16.7, 1)
-	check(not hero.shrimp_unlocked, "走到虾灵神龛旁不按 E 不可自动解锁")
+	# ANTI_CHEESE: 首次进坛就封住上层退路，空手回头仍能按 E，不能摔入试射区。
+	await walk(0, 0, 12, 50)
+	if not check(not hero.shrimp_unlocked and hero.position.x >= 16 * 16 and hero.position.y <= 5.1 * 16,
+			"未按 E 不授虾，向左仍留在祭坛旁"):
+		return
 	check(hero.try_interact_altar(), "按 E 触碰虾灵神龛开启授能仪式")
 	await ticks(25)
 	check(hero.shrimp_unlocked and game.checkpoint_room == "A2_12", "抵达祭坛获得虾灵并存档")
@@ -462,15 +466,49 @@ func climb_crate_ledge() -> void:
 	await ticks(14)
 	await walk(4.5)
 
+# 默认方向键走物理键轮询，不能用 wr_shoot 代替。
+func shoot_arrow(key: Key, direction: Vector2) -> void:
+	var shots := []
+	var observe := func(aim: Vector2, _hit: Object, _recoil: bool): shots.append(aim)
+	hero.shot_fired.connect(observe)
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = true
+	Input.parse_input_event(event)
+	await ticks(6)
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	await ticks(64)
+	hero.shot_fired.disconnect(observe)
+	check(shots == [direction], "单按方向键应向对应方向发射一次：" + str(direction))
+
 func open_sanctuary() -> void:
-	await walk(15.1)
+	# ANTI_CHEESE: 领虾后持续向左、空炮、只破一列均不能从维修口退回观潮厅。
+	await walk(0, 0, 16, 180)
+	if not check(game.current == "A2_12" and hero.position.x >= 15 * 16 and hero.position.y > 14 * 16,
+			"领虾后可落到试射区，左门仍锁"):
+		return
+	await shoot_arrow(KEY_RIGHT, Vector2.RIGHT)
+	await walk(0, 0, 12, 48)
+	if not check(hero.position.x >= 15 * 16 and game.broken_rocks.A2_12.is_empty(), "打空后仍不可向左"):
+		return
+	await shoot_arrow(KEY_UP, Vector2.UP)
+	await shoot_arrow(KEY_DOWN, Vector2.DOWN)
+	await shoot_arrow(KEY_LEFT, Vector2.LEFT)
 	await walk(18.5)
 	for column in 2:
 		jump_input()
-		await ticks(14)
-		await shoot(Vector2.RIGHT)
+		await ticks(12)
+		await shoot_arrow(KEY_RIGHT, Vector2.RIGHT)
 		if not check(game.broken_rocks.A2_12.has(Vector2i(19 + column, 11)), "跳射逐列打通内外厅裂柱"):
 			return
+		if column == 0:
+			await walk(0, 0, 12, 60)
+			if not check(hero.position.x >= 15 * 16, "只打穿第一列不能退回"):
+				return
+			await walk(18.5)
 	await walk(22.5, 1)
 	check(hero.position.x > 21 * 16 and hero.is_on_floor(), "从内殿跳穿裂柱到达外厅")
 

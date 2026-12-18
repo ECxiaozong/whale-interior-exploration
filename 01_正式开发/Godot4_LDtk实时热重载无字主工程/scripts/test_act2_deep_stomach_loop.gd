@@ -154,10 +154,11 @@ func climb_rebound_well() -> void:
 	fire_input(Vector2.DOWN)
 	await ticks(8)
 	await walk(6.5, 0, 32)
-	await walk(5.6, 2, 24)
-	fire_input(Vector2.DOWN)
-	await ticks(16)
-	fire_input(Vector2.DOWN)
+	# 先站稳在左侧骨台，下一跳再补一发出井。
+	await walk(5.6, 2)
+	if not check(hero.is_on_floor() and absf(hero.position.y / 16 - 5.0) < 0.1, "反冲井左台真实落地"):
+		return
+	await walk(5.6, 2, 16)
 	check(game.current == "A2_25" and hero.half_hearts == hero.health_limit, "无伤进入 A2_25")
 	await ticks(20)
 
@@ -190,18 +191,19 @@ func open_west_exit() -> void:
 	jump_input()
 	await ticks(13)
 	fire_input(Vector2.LEFT)
+	# ANTI_CHEESE: 冷却结束后仍在空中，不能再击碎正下方的中排。
 	await ticks(11)
-	fire_input(Vector2.LEFT)
-	await ticks(15)
+	check(not hero.is_on_floor() and hero._cooldown == 0 and not hero.air_shot_ready
+		and game.broken_rocks.A2_26.has(Vector2i(5, 10)), "首发破上排也消耗空中炮")
+	fire_input(Vector2.DOWN)
+	await ticks(13)
 	Input.action_release(&"wr_left")
 	await ticks(32)
-	Input.action_press(&"wr_left")
-	jump_input()
-	await ticks(5)
-	fire_input(Vector2.LEFT)
-	await ticks(42)
-	Input.action_release(&"wr_left")
-	await ticks(12)
+	if not check(hero.is_on_floor() and hero.position.x < 6 * 16 and not game.broken_rocks.A2_26.has(Vector2i(5, 11)),
+			"中排完好，落稳后才能向下打通"):
+		return
+	await walk(5.5)
+	await shoot(Vector2.DOWN)
 	await walk(3.8, 0, 24)
 	await walk(0, 0, 40)
 	check(game.current == "A2_27" and hero.half_hearts == hero.health_limit, "无伤进入 A2_27")

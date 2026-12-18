@@ -321,7 +321,7 @@ func mechanics() -> void:
 		if fired:
 			check(hero._pulse_vx < 0,"opposing recoil impulse")
 		if i == 2:
-			check(hero.air_shot_ready and hero._pulse_left == 0, "shattering preserves air shot without recoil")
+			check(not hero.air_shot_ready and hero._pulse_left == 0, "airborne shattering consumes the shot without recoil")
 			check(room.grid.terrain.get_cell_source_id(Vector2i(x,7)) == -1,"brittle collision shatters tile")
 	hero._respawn_at(Vector2(56,150))
 	hero.puffer_unlocked = true

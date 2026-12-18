@@ -310,6 +310,8 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props["act"] = map_fields.act
 		if kind == "Orange" and props.get("orange_id") == "orange_1" and map_fields.has("id"):
 			props["orange_id"] = "%s_orange_%d" % [map_fields.id, int(obj.id)]
+		if kind == "Act2Platform" and props.has("crumble_delay"):
+			props.merge({"crumble_warning_seconds":0.0})
 		if kind == "ToggleSwitch" and not props.has("lever_mode"):
 			props["lever_mode"] = ""
 		if kind == "DecorProp" and props.get("sprite") == "echo_conch":

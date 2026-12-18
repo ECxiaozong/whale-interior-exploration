@@ -306,6 +306,34 @@ func last_frame_bank() -> void:
 			check(absf(hero.position.x - end) < 0.05, "池中不能额外获得空中反冲")
 		await wait_frames(36)
 
+func cling_after_shot() -> void:
+	fixture(Vector2.ZERO)
+	var wall := platform(Rect2(0.5, -12, 1, 24), "soft_rough")
+	wall.set_meta("cell", Vector2i.ZERO)
+	var shots := []
+	hero.shot_fired.connect(func(aim, _target, recoil): shots.append([aim, recoil]))
+	Input.action_press("wr_right")
+	tap("wr_shoot")
+	await wait_frames(2)
+	Input.action_release("wr_right")
+	Input.action_press("wr_cling")
+	await wait_frames(12)
+	check(hero.last_cling == Vector2.RIGHT and not hero.is_on_floor() and not hero.air_shot_ready,
+		"空中射中柔肉侧壁无反冲，吸住后不补炮")
+	tap("wr_shoot")
+	await wait_frames(2)
+	Input.action_release("wr_cling")
+	Input.action_press("wr_left")
+	await wait_frames(6)
+	Input.action_release("wr_left")
+	check(shots == [[Vector2.RIGHT, false]], "普通贴墙不能再次触发射击")
+	for i in 2:
+		tap("wr_inflate")
+		await wait_frames(3)
+		tap("wr_shoot")
+		await wait_frames(3)
+		check(hero.inflated == (i == 0) and not hero.air_shot_ready and shots.size() == 1, "空中膨胀收身不补炮")
+
 func run() -> void:
 	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	await ground()
@@ -321,6 +349,7 @@ func run() -> void:
 	await cross_bank(1, 1, 8, true)
 	await cross_bank(1, 1, 8, false, true)
 	await last_frame_bank()
+	await cling_after_shot()
 	await glide(10, 0, false)
 	await glide(16, 0, true)
 	await glide(17, 4, false, false)

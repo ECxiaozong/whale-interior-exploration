@@ -15,7 +15,8 @@ const FIELDS := {
 	"Altar":["ability","act"], "Spike":["direction"], "HeavyAnchor":["channel","is_final"],
 	"Spirit":["animal","is_mirror_reveal"], "AbyssalEye":["radius_px"],
 	"WhaleGhostTrigger":["speed"], "HoldoutGate":["animal"], "MirrorBridge":["width_tiles"], # 可选移动参数见下方校验
-	"Act2Control":["channel","phase"], "Act2Platform":["channel","range_px"], "Act2AcidDrop":["channel"], "Act2PhaseLever":["channel"], "Act2PhaseBlock":["channel","phase"],
+	"Act2Control":["channel","phase"], "Act2Platform":["channel","range_px"], # 可选 crumble_warning_seconds 见下方校验
+	"Act2AcidDrop":["channel"], "Act2PhaseLever":["channel"], "Act2PhaseBlock":["channel","phase"],
 	"PurpleCandle":["channel"], "DecorProp":["sprite"],
 	"ElectricJelly":["axis","range_px","speed"], "AnglerLure":["stalk_px"],
 	"GazeEye":["channel"], "LurkingEye": [], "ShyGate":[], "EchoMimic":[], # 可选 shy_occlusion 见下方校验
@@ -172,6 +173,10 @@ static func valid_entity(e: Dictionary) -> bool:
 	var f := fields(e.get("fieldInstances"))
 	if not f.has_all(FIELDS[e.__identifier]):
 		return false
+	if e.__identifier == "Act2Platform" and f.has("crumble_warning_seconds"):
+		var warning: Variant = f.crumble_warning_seconds
+		if not finite_number(warning) or warning < 0 or not positive_dimension(f.get("crumble_delay")) or warning >= f.crumble_delay:
+			return false
 	if e.__identifier == "ToggleBlock" and not f.get("one_way",false) is bool:
 		return false
 	if e.__identifier in ["Act4PumpPad", "Act4PulseBell"]:

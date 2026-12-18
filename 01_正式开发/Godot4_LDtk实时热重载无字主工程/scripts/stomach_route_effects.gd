@@ -104,15 +104,27 @@ func _crumble(raft: Node2D, fields: Dictionary, hull: Rect2, dt: float) -> void:
 	var age := elapsed - started
 	var delay := maxf(float(fields.crumble_delay), 1.25)
 	if age < delay:
-		var warning_time := age - delay * 0.45
+		# 未指定末段警告的旧碎台仍在承重时间的 45% 处开始闪烁。
+		var warning := float(fields.get("crumble_warning_seconds", 0.0))
+		var warn_start := delay - warning if warning > 0.0 else delay * 0.45
+		var warning_time := age - warn_start
+		var cracks := art.get_node("Cracks") as Sprite2D
 		if warning_time < 0.0:
 			art.position = Vector2.DOWN if fmod(age, 0.24) < 0.05 else Vector2.ZERO
 			art.modulate = Color.WHITE
+			if warning > 0.0:
+				cracks.show()
+				cracks.self_modulate.a = smoothstep(0.15, 1.0, age / warn_start)
 		else:
 			var beat := floori(warning_time * 12)
 			art.position = Vector2.LEFT if beat % 2 == 0 else Vector2.RIGHT
-			art.modulate = Color("#ffc298") if beat % 2 == 0 else Color.WHITE
-			art.get_node("Cracks").visible = beat % 2 == 0
+			if warning > 0.0:
+				art.modulate = Color("#ff7865") if beat % 2 == 0 else Color("#ffb69a")
+				cracks.self_modulate = Color.WHITE
+				cracks.show()
+			else:
+				art.modulate = Color("#ffc298") if beat % 2 == 0 else Color.WHITE
+				cracks.visible = beat % 2 == 0
 			var dust_beat := beat / 3
 			if dust_beat != int(raft.get_meta("dust_beat", -1)):
 				raft.set_meta("dust_beat", dust_beat)

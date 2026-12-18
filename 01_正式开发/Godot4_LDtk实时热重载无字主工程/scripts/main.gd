@@ -337,6 +337,8 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		broken_rocks.erase(id)
 	room.build(rooms[id],player,collected,saved_special_oranges,broken_rocks.get_or_add(id, {}))
 	room.restore_channels(id, saved_unlocked_channels.merged(temp_unlocked_channels), not room_puzzles.has(id))
+	if id == "A2_05":
+		preload("res://scripts/well_gate.gd").setup(self, previous_id)
 	room.restore_puzzle(room_puzzles.get(id, {}))
 	room.grid.show_patterns(patterns)
 	player.room_root = room
@@ -1032,7 +1034,10 @@ func _remember_channel(channel: String) -> void:
 	if explicit:
 		return
 	var key := current + ":" + channel
-	if channel == "a2_11_crate_drop":
+	# 圣井只记每根烛，通行资格每次进房重算，不能从旧闸记录推断已过幕。
+	if current == "A2_05" and channel == "a2_lung_passage":
+		return
+	if channel == "a2_11_crate_drop" or (current == "A2_05" and channel.begins_with("candle_lit:")):
 		if not saved_unlocked_channels.has(key):
 			saved_unlocked_channels[key] = true
 			_commit_reward("saved_unlocked_channels", key)

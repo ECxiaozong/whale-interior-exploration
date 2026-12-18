@@ -7,6 +7,66 @@ const PERMANENT_SHORTCUT_GATES := {
 }
 
 var decor: Array[Dictionary] = []
+var shrine_gate: StaticBody2D
+var shrine_lip: StaticBody2D
+
+# A2_12 上层登坛，授虾后从坛沿左侧落入下层试射区。两层共用一扇门。
+func _step_shrine(room: Node) -> void:
+	var rocks: Dictionary = room.grid.broken_cells
+	for y in range(10, 13):
+		var left := Vector2i(19, y)
+		var right := Vector2i(20, y)
+		if rocks.has(left) and rocks.has(right):
+			if is_instance_valid(shrine_gate):
+				shrine_gate.free()
+				if is_instance_valid(shrine_lip):
+					shrine_lip.free()
+				game.player.sound("gate_open")
+				_save_shrine_passage(left, right)
+			return
+	var feet: Vector2 = game.player.position / 16.0
+	var armed: bool = game.player.shrimp_unlocked
+	if not is_instance_valid(shrine_gate):
+		# 不依赖进房方向。只在身体越过坛沿后落闸，兼容空中按 E 和祭坛读档。
+		var left_edge: float = game.player.body_rect().position.x / 16.0
+		if feet.x >= 19 or left_edge < (15 if armed else 16):
+			return
+		if feet.y > 5.1 and not (armed and game.player.nearby_altar() != null):
+			return
+		shrine_gate = _bone_gate(room, Rect2(14, 2, 1, 13))
+		if not armed:
+			# 空手时补齐坛沿的一格，防止掉下去后无法登坛。
+			shrine_lip = _bone_gate(room, Rect2(15, 2, 1, 3))
+		game.player.sound("teeth_snap")
+	if armed and is_instance_valid(shrine_lip):
+		shrine_lip.free()
+
+func _bone_gate(parent: Node, bounds: Rect2) -> StaticBody2D:
+	var gate := StaticBody2D.new()
+	gate.position = bounds.get_center() * 16
+	gate.set_meta("surface", "hard_rough")
+	preload("res://scripts/room_grid.gd").collision(gate, bounds.size * 16)
+	var art := preload("res://scripts/door_gate_fx.gd").BoneGateFX.new()
+	art.configure(bounds.size * 16)
+	gate.add_child(art)
+	parent.add_child(gate)
+	return gate
+
+# 只合并已经打通的一行，死亡和重启保留通路，不提交其它临时进度。
+func _save_shrine_passage(left: Vector2i, right: Vector2i) -> void:
+	var cells: Dictionary = game.saved_broken_rocks.get_or_add("A2_12", {})
+	cells[left] = true
+	cells[right] = true
+	if not game.save_enabled:
+		return
+	var state: Dictionary = game.SaveStore.read_save(game._world_path, game.override_path)
+	if state.is_empty() or not state.abilities.shrimp:
+		return
+	var saved: Array = state.get_or_add("broken_rocks", {}).get_or_add("A2_12", [])
+	for cell in [left, right]:
+		if not saved.any(func(pair: Array): return Vector2i(pair[0], pair[1]) == cell):
+			saved.append([cell.x, cell.y])
+	game._persist(state)
 
 func _shard_key(index: int) -> String:
 	return "%s:mirror_shard_%d" % [game.room.settings.get("mirror_shard_room", "A2_95"), index]
@@ -26,6 +86,8 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(game) or not is_instance_valid(game.room):
 		return
 	var room: Node = game.room
+	if game.current == "A2_12":
+		_step_shrine(room)
 	var settings: Dictionary = room.settings
 	var has_act2_platform := false
 	for raft in room.by_kind.get("Act2Platform", []):

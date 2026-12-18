@@ -4,19 +4,22 @@
   "purpose": "接住咽喉落下的玩家，让空手初访自然转入裂墙下厅。",
   "required_abilities": [],
   "design_constraints": [
-    "保留西侧胃穹、北侧肋梯和下方落井。"
+    "保留西侧胃穹、北侧肋梯和下方落井。",
+    "西口石柱门认鹈鹕徽章，不改变下井与北口通路。"
   ],
   "expected_route": [
-    "自咽喉进入，沿低处向东落入 A2_09。",
-    "可经北口探访肋梯，或向西前往胃穹。"
+    "自咽喉向西进入贲门，沿低处落入 A2_09。",
+    "可经北口探访肋梯。在 A2_13C 喂饱鹈鹕并拾取徽章后，回到西口靠近石柱门，往返胃穹。"
   ],
   "forbidden_routes": [
-    "空手沿初访路线直走时跨过落井。"
+    "空手沿初访路线直走时跨过落井。",
+    "未获徽章时从下厅井口跳进胃穹，即使已获虾灵。"
   ],
   "checks": [],
   "playtests": [
     "test_stomach_return_paths.gd",
-    "test_act2_shrimp_quest.gd"
+    "test_act2_shrimp_quest.gd",
+    "test_pelican_reentry_gate.gd"
   ],
-  "revision": "dabce6995138f54230f5f1665c30044119edc758373acfa18504b595348f3342"
+  "revision": "f416c0c994ee8f52128337bad53420ec1ce61ccca1af07d8be255f316f6ac598"
 }
