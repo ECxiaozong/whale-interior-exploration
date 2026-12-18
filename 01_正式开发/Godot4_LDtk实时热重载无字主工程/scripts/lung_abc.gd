@@ -281,8 +281,11 @@ func _control_b(event: InputEvent) -> bool:
 			return true
 		return false
 	if active == "B" and event.physical_keycode in [GameKeys.code(KEY_A), GameKeys.code(KEY_D)]:
-		var step := 1 if GameKeys.matches(event, KEY_D) else -1
-		b_aim = wrapi(b_aim + step, 0, B_AIMS.size())
+		var step := 1 if GameKeys.matches(event, KEY_A) else -1
+		var next_aim := clampi(b_aim + step, 0, B_AIMS.size() - 1)
+		if next_aim == b_aim:
+			return true
+		b_aim = next_aim
 		wind_age = 0.0
 		b_dir = B_AIMS[b_aim].normalized()
 		if is_instance_valid(b_fog_layer):

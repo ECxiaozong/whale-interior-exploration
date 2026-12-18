@@ -83,7 +83,10 @@ func step(delta: float) -> void:
 	_swim_fish(delta)
 	var phase := int(beat_clock / beat_seconds)
 	var progress := fposmod(beat_clock, beat_seconds)
+	var previous_lit_count := lit_count
 	lit_count = mini(4, int(progress * 4.0 / beat_seconds) + 1)
+	if phase != active or lit_count != previous_lit_count:
+		player.sound("plate_timer_tick", 9.0 if phase != active else 5.0)
 	warning = 1.0 - smoothstep(0.0, minf(0.30, beat_seconds * 0.25), beat_seconds - progress)
 	arc_left = maxf(0.0, arc_left - delta)
 	if phase != active:

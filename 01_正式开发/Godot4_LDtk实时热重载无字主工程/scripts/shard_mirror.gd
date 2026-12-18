@@ -28,6 +28,12 @@ func _draw() -> void:
 	var frame := Rect2(-extent * .5, extent)
 	draw_rect(frame, Color("#292035"))
 	draw_rect(frame.grow(-2), Color("#93729c"))
+	draw_rect(frame.grow(-3), Color("#49394f"))
+	draw_rect(frame.grow(-5), Color("#b3a3b5"))
+	for corner in [frame.position, Vector2(frame.end.x - 5, frame.position.y),
+			Vector2(frame.position.x, frame.end.y - 5), frame.end - Vector2(5, 5)]:
+		draw_rect(Rect2(corner + Vector2.ONE, Vector2(3, 3)), Color("#bc9da9"))
+		draw_rect(Rect2(corner + Vector2.ONE, Vector2.ONE), Color("#efe4dc"))
 	var glass := frame.grow(-6)
 	draw_rect(glass, Color("#171221"))
 	if count < SHARD_COUNT:
@@ -93,7 +99,15 @@ func _draw_shards(glass: Rect2) -> void:
 		for y in range(int(bounds.position.y), int(bounds.end.y) + 1):
 			for x in range(int(bounds.position.x), int(bounds.end.x) + 1):
 				if Geometry2D.is_point_in_polygon(Vector2(x, y), points):
-					image.set_pixel(x, y, fill)
+					var stripe := posmod(x + y * 2 + i * 13, 52)
+					var silver := fill
+					if stripe < 4:
+						silver = Color("#dbf2f5")
+					elif stripe < 12:
+						silver = Color("#a3c6ce")
+					elif stripe > 34:
+						silver = Color("#45596b")
+					image.set_pixel(x, y, silver)
 		for j in points.size():
 			_ink_line(image, points[j], points[(j + 1) % points.size()], Color("#b9eaff"))
 		var glint := points[0].lerp(points[2], .25).round()

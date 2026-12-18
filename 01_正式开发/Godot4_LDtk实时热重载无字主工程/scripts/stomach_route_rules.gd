@@ -107,9 +107,10 @@ func _install_markers(room: Node) -> void:
 class MarkerArt extends Node2D:
 	const PIXELS := {
 		"shard": [
-			"", ".....ss", ".....shss", ".....shhhsss", "....shhwwhhsss",
-			"....shhhhbbbb", "....shhbbbbbb", "...shhbbbbbs", "...shbbbbbbs",
-			"...sbbbbbbs", "...ssbbbbbs", ".....sbbbs", "......sbbs", "........ss",
+			"..........s", "........shs", "......shhhs", "....shhhwws",
+			"..shhhwwwhs", ".shhwwwhhds", "..swwwhddds", "..swhdddbbs",
+			"...sdddbbbs", "...sddbbbbs", "....sbbbhhs", "....sbbhhhs",
+			".....shhhhs", ".....shhs", "......ss", "......s",
 		],
 		"thorn": [
 			".......rr", ".......rr", "..r...rrrr...r", "...rrrrrrrrrr",
@@ -126,17 +127,28 @@ class MarkerArt extends Node2D:
 		],
 	}
 	const INKS := {
-		"shard": {"s": Color("#508db1"), "h": Color("#b7efff"), "b": Color("#9de4ff"), "w": Color.WHITE},
+		"shard": {"s": Color("#d5f4fa"), "h": Color("#80acbd"), "b": Color("#50657b"), "w": Color.WHITE, "d": Color("#22334c")},
 		"thorn": {"r": Color("#e75c62"), "d": Color("#141527")},
 		"glyph": {"s": Color("#9e723f"), "h": Color("#f9d77a"), "b": Color("#d8b557"), "d": Color("#4b3428")},
 	}
 	static var textures: Dictionary = {}
 	var mode := ""
+	var glint_time := 0.0
 	var art_texture: ImageTexture
 
 	func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		art_texture = texture_for(mode)
+		set_process(mode == "shard")
+		if mode == "shard":
+			var silver := CanvasItemMaterial.new()
+			silver.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			material = silver
+
+	func _process(delta: float) -> void:
+		if visible:
+			glint_time = fmod(glint_time + delta, 2.4)
+			queue_redraw()
 
 	static func texture_for(kind: String) -> ImageTexture:
 		if not textures.has(kind):
@@ -153,6 +165,12 @@ class MarkerArt extends Node2D:
 
 	func _draw() -> void:
 		draw_texture(art_texture, Vector2(-8, -8))
+		if mode == "shard":
+			var reach := roundi(3.0 * maxf(0.0, 1.0 - absf(glint_time - 0.32) / 0.32))
+			if reach > 0:
+				var tip := Vector2(2, -7)
+				draw_rect(Rect2(tip - Vector2(reach, 0), Vector2(2 * reach + 1, 1)), Color.WHITE)
+				draw_rect(Rect2(tip - Vector2(0, reach), Vector2(1, 2 * reach + 1)), Color.WHITE)
 
 
 class PhaseInk extends Node2D:
