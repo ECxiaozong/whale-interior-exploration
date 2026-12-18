@@ -924,8 +924,7 @@ func prop(node: Node2D, id: String, state: String, size: Vector2) -> void:
 		art.region_rect = prop_rect("candle", state)
 		art.scale = size / Vector2(16, 16)
 		if id == "whale_candle":
-			# Keep the belly seated on the ledge as the carving grows around it.
-			art.scale *= Vector2(1.5, 1.25)
+			# 发光鲸鱼烛按触发盒等比绘制，不再额外放大；鲸歌主题由青蓝鲸身承接。
 			art.region_rect.size.y = art.texture.get_height() - art.region_rect.position.y
 			art.position.y = (size.y - art.region_rect.size.y * art.scale.y) * 0.5
 			node.set_meta("wick_offset", art.position + Vector2(1, 3 - art.region_rect.size.y * 0.5) * art.scale)

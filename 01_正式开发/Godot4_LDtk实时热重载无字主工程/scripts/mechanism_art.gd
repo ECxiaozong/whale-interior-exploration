@@ -231,65 +231,74 @@ const SKULL_FRAMES := [
 
 static var _whale_candle: ImageTexture
 
+## 鲸歌同步烛：发光青蓝鲸鱼背驮一支白蜡烛，四帧横排（x=0/16/32/48，y=16）。
+## 熄灭帧芯尖留一点红色火星提示「可点燃」；点亮帧换暖橙火焰、蜡身提亮。
+## 鲸鱼用 UNSHADED 材质自发光；美术风格对齐参考图（青蓝鲸身 + 白蜡 + 橙焰）。
 static func whale_candle() -> ImageTexture:
 	if _whale_candle != null:
 		return _whale_candle
-	# The pooled wax lip overlaps the whale's back; the bare wick stays visible before ignition.
 	var rows := [
 		"................",
 		"................",
-		"........KK......",
-		".........k......",
-		".........k......",
-		".......P.k......",
-		"......sPPkuPP...",
-		"......vWPPPPs...",
-		"......vWWWvPs...",
-		"......vPWWvPs...",
-		"......vPWWvPs...",
-		"......vPWWvws...",
-		"......vPWWwws...",
-		"......vPWWwws...",
-		"......vPWWwws...",
-		"......vWWWwws...",
-		".....sPPWWWwws..",
-		"....sWWvwwwwWWs.",
-		"H...H...HHHHH...",
-		"TT.hT..tHTTTTHt.",
-		".hTTh.tHTTTTTTTt",
-		"..th.tHTTTTTTTTt",
-		"...tTThTTTTHkTTt",
-		"....thhhhhTektth",
-		".....tBBhTthBBBt",
-		"......tbThTBbBb.",
-		".......tthhtbt..",
-		".........tht....",
+		".d...d...k......",
+		".CCCdCC.PPPPP...",
+		".CCCCC..PWWWP...",
+		"..dCCC..PWWWP...",
+		"..dCCd..PPPPP...",
+		"...dCCCCCCCCCCC.",
+		"....CCCCCCCCCCC.",
+		"....dCWWCCWWWWW.",
+		".....dWCCC.WWWW.",
+		"......dCCCWdWWWC",
+		".......dCCCddCC.",
+		".........ddd....",
+		"................",
+		"................",
 	]
-	var palette := {"k": Color("#302430"), "K": Color("#ab9387"),
-		"W": Color("#f8dfb3"), "w": Color("#ebbf90"), "v": Color("#d99d73"), "s": Color("#805443"),
-		"P": Color("#fff9e8"), "u": Color("#ae775d"),
-		"t": Color("#20465f"), "h": Color("#1586a4"), "T": Color("#32cee1"),
-		"H": Color("#ddfff6"), "B": Color("#fff0d4"), "b": Color("#88c8d8"), "e": Color("#fff5d0")}
+	var palette := {"C": Color("#4dd8e8"), "c": Color("#2bb8d0"),
+		"d": Color("#1586a4"), "P": Color("#fff9e8"), "W": Color("#f8dfb3"),
+		"k": Color("#4a3020"), "E": Color("#e8452a"),
+		"f": Color("#ff8a3c"), "F": Color("#ffd98a"), "r": Color("#d9502b")}
+	# 点燃火苗逐帧长大；熄灭帧为空，芯尖红点单独绘制。
+	var flames := [
+		[],
+		[[10,0,"f"], [9,1,"f"], [10,1,"F"], [11,1,"f"]],
+		[[10,0,"f"], [9,0,"f"], [11,0,"f"], [9,1,"f"], [10,1,"F"], [11,1,"f"], [10,2,"r"]],
+		[[10,0,"F"],
+			[9,0,"f"],
+			[11,0,"f"],
+			[8,1,"f"],
+			[9,1,"F"],
+			[10,1,"f"],
+			[11,1,"F"],
+			[12,1,"f"],
+			[9,2,"f"],
+			[10,2,"F"],
+			[11,2,"f"]],
+	]
 	var sheet := Image.create(64, 16 + rows.size(), false, Image.FORMAT_RGBA8)
 	for frame in 4:
 		var offset := Vector2i(frame * 16, 16)
+		var unlit := frame == 0
 		for y in rows.size():
 			for x in rows[y].length():
 				var key: String = rows[y][x]
-				if palette.has(key):
-					sheet.set_pixelv(offset + Vector2i(x, y), palette[key])
-		if frame > 0:
-			sheet.set_pixelv(offset + Vector2i(8, 2), Color.TRANSPARENT)
-			var flame := Color("#d399ff")
-			sheet.set_pixelv(offset + Vector2i(9 + frame % 2, 0), flame)
-			sheet.set_pixelv(offset + Vector2i(9, 1), flame)
-			sheet.set_pixelv(offset + Vector2i(10, 1), flame)
-			sheet.set_pixelv(offset + Vector2i(9, 2), Color("#fff0cb"))
-			sheet.set_pixelv(offset + Vector2i(10, 2), flame)
-			sheet.set_pixelv(offset + Vector2i(9, 3), Color("#fff0cb"))
-			sheet.set_pixelv(offset + Vector2i(9, 4), Color("#ffe3ab"))
+				if not palette.has(key):
+					continue
+				var ink: Color = palette[key]
+				# 熄灭态只压暗蜡烛（P/W），鲸鱼保持发光；点亮时 self_modulate 复位为白色。
+				if unlit and (key == "P" or key == "W"):
+					ink = ink.darkened(0.28)
+				sheet.set_pixelv(offset + Vector2i(x, y), ink)
+		if unlit:
+			# 芯尖一点红色火星：熄灭但可点燃的提示。
+			sheet.set_pixelv(offset + Vector2i(10, 1), palette["E"])
+		else:
+			for px in flames[frame]:
+				sheet.set_pixelv(offset + Vector2i(int(px[0]), int(px[1])), palette[str(px[2])])
 	_whale_candle = ImageTexture.create_from_image(sheet)
 	return _whale_candle
+
 
 ## 颅顶插烛的骷髅：骨白颅骨直接坐在地上，颅顶凿孔插一支残烛，点亮时烛芯燃火。
 static func skull_candle() -> ImageTexture:
