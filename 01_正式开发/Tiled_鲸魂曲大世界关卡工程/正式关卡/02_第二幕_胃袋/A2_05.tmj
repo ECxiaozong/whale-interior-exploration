@@ -4736,7 +4736,12 @@
             {
               "name": "channel",
               "type": "string",
-              "value": "a2_wicks"
+              "value": "a2_lung_passage"
+            },
+            {
+              "name": "required_channels",
+              "type": "string",
+              "value": "a2_wicks,pelican_badge"
             },
             {
               "name": "requires_plates",
@@ -5272,7 +5277,7 @@
     {
       "name": "showcase_goal",
       "type": "string",
-      "value": "在东岸祭坛休整，登上井顶、探入下层暗龛，点亮双紫烛打开西侧肺门。"
+      "value": "在东岸祭坛休整，登上井顶、探入下层暗龛，点亮双紫烛。西侧肺门还需鹈鹕徽章；从落箱室南井提前到达时可沿东廊折返补章。"
     },
     {
       "name": "dark_room",

@@ -1,12 +1,12 @@
-extends "res://scripts/test_act2_shrimp_quest.gd"
+extends "res://scripts/test_pelican_reentry_gate.gd"
 ## @playthrough_test
-## 两次出发分别覆盖空手直达圣井，以及持虾探索暗龛和跨幕折返。
+## 两次出发分别覆盖空手直达圣井，以及喂饱鹈鹕取章后探索暗龛和跨幕折返。
 
 func result_name() -> String:
 	return "STOMACH"
 
 func route_sections() -> Array[Callable]:
-	return [approach_without_shrimp, cross_acid_terraces, explore_west_hall,
+	return [approach_without_shrimp, beat_pelican_and_return, cross_acid_terraces, explore_west_hall,
 		light_upper_wick, try_locked_gate, light_lower_wick, visit_lung]
 
 func lit_wicks() -> int:
@@ -35,7 +35,8 @@ func approach_without_shrimp() -> void:
 		and hero.position.x > 5 * 16 and hero.position.x < 6 * 16, "空手在西闸内侧被挡住")
 
 func cross_acid_terraces() -> void:
-	hero.shrimp_unlocked = true
+	if not check(hero.shrimp_unlocked and game.saved_unlocked_channels.has(BADGE), "已取得鹈鹕徽章和虾炮"):
+		return
 	game.enter("A2_03", "start")
 	await ticks(5)
 	# 东岸已撤去钥匙门。走到池边再越过滴酸区，不应踩酸。
@@ -115,7 +116,7 @@ func light_lower_wick() -> void:
 	await walk(25.65)
 	await shoot(Vector2.RIGHT)
 	check(lit_wicks() == 2 and game.room.channels.get("a2_wicks", false) and not game.room.by_kind.Gate[0].visible,
-		"虾炮点亮下龛第二盏烛，西闸打开")
+		"持章用虾炮点亮下龛第二盏烛，西闸打开")
 	await walk(11)
 	await walk(8, 1)
 	await walk(0)

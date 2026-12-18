@@ -1179,6 +1179,9 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 			var ch := str(fields.channel)
 			var unlock_key := room_id + ":" + ch
 			if kind == "Gate":
+				# 圣井通行由双烛、徽章或已过幕历史推导，不恢复独立门闩。
+				if room_id == "A2_05" and ch == "a2_lung_passage":
+					continue
 				unlock_key = GateMode.record_key(room_id, fields)
 			if kind == "PurpleCandle":
 				var sync_key := str(fields.get("sync_key", ""))
@@ -2078,7 +2081,9 @@ func _signal_gates(origin: Vector2, channel: String, tint := SwitchLink.MINT) ->
 	var first := true
 	for gate in by_kind.get("Gate", []):
 		var f: Dictionary = gate.get_meta("fields")
-		if channels.has(channel) or not gate.visible or channel != str(f.channel) or _momentary_gate(gate):
+		if channels.has(channel) or not gate.visible or _momentary_gate(gate):
+			continue
+		if channel != str(f.channel) and channel not in str(f.get("required_channels", "")).split(",", false):
 			continue
 		_send_link(origin, gate, tint, first)
 		first = false
