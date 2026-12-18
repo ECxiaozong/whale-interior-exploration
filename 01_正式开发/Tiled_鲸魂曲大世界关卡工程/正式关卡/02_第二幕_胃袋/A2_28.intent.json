@@ -7,7 +7,8 @@
   ],
   "design_constraints": [
     "上下井保留双向接缝、尖刺和两枚秘果，西口的烛火与闸门在肋骨秤一侧。",
-    "上下转换镜头必须稳定"
+    "上下转换镜头必须稳定",
+    "下区两块回升碎台各承重 1.55 秒，先轻颤并渐显裂纹，最后 0.25 秒变红。"
   ],
   "expected_route": [
     "从井底借虾灵登上碎台",
@@ -22,7 +23,8 @@
   "playtests": [
     "test_act2_deep_stomach_loop.gd",
     "test_room_transition_camera.gd",
-    "test_act3_macro_loops.gd"
+    "test_act3_macro_loops.gd",
+    "test_a2_28_crumble.gd"
   ],
-  "revision": "7a83cdbe8a2bfa74a48dc85fdc5e6df585ac5ddbee68fabf6cc657d069b15a0c"
+  "revision": "3aefaf2f9e410f4aadbed1d95c81235baf4fd6904eb453b0def0196b042a3f95"
 }

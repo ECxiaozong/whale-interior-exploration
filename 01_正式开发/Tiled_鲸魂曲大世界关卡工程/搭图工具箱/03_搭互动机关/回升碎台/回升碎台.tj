@@ -1,0 +1,44 @@
+{
+  "type": "template",
+  "tileset": {
+    "firstgid": 1,
+    "source": "../../../tilesets/常用机关.tsj"
+  },
+  "object": {
+    "gid": 170,
+    "name": "回升碎台",
+    "type": "Act2Platform",
+    "class": "移动平台",
+    "width": 48,
+    "height": 10,
+    "rotation": 0,
+    "visible": true,
+    "properties": [
+      {
+        "name": "channel",
+        "type": "string",
+        "value": "crumble1"
+      },
+      {
+        "name": "range_px",
+        "type": "int",
+        "value": 0
+      },
+      {
+        "name": "crumble_delay",
+        "type": "float",
+        "value": 0.55
+      },
+      {
+        "name": "crumble_warning_seconds",
+        "type": "float",
+        "value": 0.0
+      },
+      {
+        "name": "reset_seconds",
+        "type": "float",
+        "value": 2.5
+      }
+    ]
+  }
+}

@@ -589,6 +589,11 @@ def check_tiled_world(path, required_rooms=()):
                     shot_only = fields.get("shot_only", False)
                     require(type(shot_only) is bool and (not shot_only or fields.get("lever_mode", "") == ""),
                             f"{rel}: shot_only must be a boolean on a non-lever switch")
+                if kind == "Act2Platform" and "crumble_warning_seconds" in fields:
+                    delay = fields.get("crumble_delay")
+                    warning = fields["crumble_warning_seconds"]
+                    require(all(type(v) in (int, float) and math.isfinite(v) for v in (delay, warning))
+                            and 0 <= warning < delay, f"{rel} #{oid} 末段警告秒数应非负并短于承重时间")
                 if kind == "ShrimpDropPlatform":
                     distance = fields.get("drop_px")
                     channel = fields.get("channel")
