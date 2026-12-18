@@ -1045,7 +1045,11 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 	else:
 		if x != 0 and not inflated and _surface_dir == Vector2.ZERO and _drop_through_left <= 0.0:
 			_try_squeeze_nudge(x, requested_vx * dt)
+		var previous_snap := floor_snap_length
+		if _walking_on_seesaw():
+			floor_snap_length = 2.5
 		move_and_slide()
+		floor_snap_length = previous_snap
 		if was_rising and is_on_ceiling():
 			if not _try_head_corner_correction(x, pre_vy):
 				_normal_jump_rising = false
@@ -1122,6 +1126,15 @@ func _cross_level_lip(end_x: float, vx: float, dt: float, lip_y: float) -> void:
 		move_and_slide()
 		velocity.x = vx
 		return
+
+# 正常承重时秤梁每拍梁端最多下降约 2.25 px。只在原本踩梁的这一拍贴坡，
+# 防止误离地反复卸载力矩。贴坡时 slide 列表可能为空，用脚下射线核实支撑物。
+func _walking_on_seesaw() -> bool:
+	if not is_on_floor() or inflated or velocity.y < 0.0 or not is_instance_valid(room_root):
+		return false
+	if not "by_kind" in room_root or not room_root.by_kind.has("Act3Seesaw"):
+		return false
+	return _ray(Vector2.DOWN, 0.3).get("collider") in room_root.by_kind.Act3Seesaw
 
 func _move_with_box(box: CharacterBody2D) -> void:
 	# 把箱子的矩形临时并入玩家碰撞体，每段滑动都由先碰壁的一方限制行程。
