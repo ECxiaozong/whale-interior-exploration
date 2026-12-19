@@ -62,7 +62,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_art.texture = ENCOUNTER
 	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_water.shader = SURFACE
 	_art.material = _water

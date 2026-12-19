@@ -109,6 +109,8 @@ func setup(grid: Node, hero: Node2D, act: int, bounds: Vector2, room: Node = nul
 		_arch_layer.name = "BackWallDepth"
 		_arch_layer.z_index = -3
 		_arch_layer.configure(w, h, raw, offset, pal, clamped_act, blocked)
+		if clamped_act in [1, 2, 3, 4]:
+			_arch_layer.visible = false
 		add_child(_arch_layer)
 
 		var forced_col := -2
