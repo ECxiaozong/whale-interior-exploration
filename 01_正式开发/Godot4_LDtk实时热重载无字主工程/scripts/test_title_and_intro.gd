@@ -51,6 +51,19 @@ func check_live_whale(rig: TitleFX.OceanStage.Whale3DPixelRig, grid: Vector2i, z
 	check(rig.mode == rig.LIVING and rig.viewport.size == grid and not rig.viewport.disable_3d
 		and rig.sprite.texture == rig.viewport.get_texture() and rig.sprite.scale == Vector2.ONE*zoom
 		and rig.get_node("WhalePass/BodyMesh").mesh.get_surface_count() > 0, "活体巨鲸实时三维通道")
+	if grid == Vector2i(512,288):
+		var arrays := rig._model.mesh.surface_get_arrays(0)
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var marks: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var rows := [0,0,0,0]
+		for i in uv.size():
+			if is_equal_approx(uv[i].y,1.0):
+				var row := (2 if marks[i].b > 0.5 else 0) + (1 if points[i].z > 0 else 0)
+				rows[row] += 1
+		# Four vertices per tooth, counted separately on each half-jaw.
+		for count in rows:
+			check(count >= 15*4 and count <= 20*4, "每侧每颌 15 至 20 颗牙")
 	# The dummy renderer has no framebuffer. Run this test with a display
 	# as well to verify both the packed texture and the resolved pixel pass.
 	if DisplayServer.get_name() == "headless":
@@ -86,14 +99,15 @@ func check_live_whale(rig: TitleFX.OceanStage.Whale3DPixelRig, grid: Vector2i, z
 		for x in grid.x:
 			var c := resolved.get_pixel(x,y)
 			if c.a > 0.5:
-				palette[c.to_rgba32()] = true
+				palette[c.to_rgba32()] = palette.get(c.to_rgba32(),0) + 1
 	check(palette.size() >= 2 and palette.size() <= 9, "活体色阶数量 %d" % palette.size())
 	if grid == Vector2i(512, 288):
-		check(palette.has(Color("#b7171e").to_rgba32()) and palette.has(Color("#7691b0").to_rgba32()),
-			"红瞳和上下颌齿色可见")
-		var center := TitleFX.OceanStage.GULLET
-		check(is_zero_approx(rig.turn) and resolved.get_pixelv(Vector2i(center)) == Color("#040712"),
-			"无躯干畸变且真实吸力中心落在口腔深处")
+		var pupil: int = palette.get(Color("#911824").to_rgba32(),0)
+		var enamel: int = palette.get(Color("#8ea0b8").to_rgba32(),0)
+		check(pupil >= 1 and pupil <= 8 and enamel >= 60, "针尖红瞳与细牙像素 %d / %d" % [pupil,enamel])
+		var center := Vector2i(TitleFX.OceanStage.GULLET)
+		check(rig.turn > 0.98 and resolved.get_pixelv(center) == Color("#122036"),
+			"卷身张口且吸力中心落在深喉")
 	plate.free()
 	ts.set_process(running)
 

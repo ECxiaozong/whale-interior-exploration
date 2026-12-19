@@ -12,13 +12,13 @@ uniform vec4 body_lit : source_color;
 uniform vec4 rim_light : source_color;
 
 vec3 ramp(int k) {
-	if (k == 0) { return vec3(4.0, 7.0, 18.0) / 255.0; }
+	if (k == 0) { return vec3(18,32,54) / 255.0; }
 	if (k == 1) { return deep_shade.rgb; }
 	if (k == 2) { return body_dark.rgb; }
 	if (k == 3) { return body_mid.rgb; }
 	if (k == 4) { return body_lit.rgb; }
-	if (k == 6) { return vec3(118,145,176)/255.0; }
-	if (k == 7) { return vec3(183,23,30)/255.0; }
+	if (k == 6) { return vec3(142,160,184)/255.0; }
+	if (k == 7) { return vec3(145,24,36)/255.0; }
 	return rim_light.rgb;
 }
 
@@ -87,10 +87,6 @@ void fragment() {
 			ink = deep_shade.rgb;
 		} else if (stage == 1) {
 			ink = mix(deep_shade.rgb, rim_light.rgb, p.r * p.r);
-		} else if (stage == 3) {
-			if (p.b > 0.4 && t.a < 0.5 && p.r > 0.25) {
-				ink = rim_light.rgb;
-			}
 		}
 	}
 	// Fog also attenuates the ink on the outside of distant flukes.

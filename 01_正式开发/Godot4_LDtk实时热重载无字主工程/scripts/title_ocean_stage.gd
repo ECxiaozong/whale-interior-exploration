@@ -21,8 +21,8 @@ const SUBMERGE_T := 3.02
 const LANDING := Vector2(267,SURFACE_Y)
 const FRUIT_LANDING := Vector2(239,SURFACE_Y)
 const HARD_CUT_T := 10.22
-# The open gullet projects at (330, 151) on the 512×288 1:1 world pass at the 22-degree upward Jaws lunge.
-const GULLET := Vector2(330, 151)
+# Deepest band of the open throat in the 512×288 whale pass.
+const GULLET := Vector2(287, 155)
 const GULLET_OFFSET := GULLET - Vector2(256, 144)
 const RINGS := [
 	["+"], ["+#", "#."], [".+.", "#.#", ".-."],
@@ -118,20 +118,16 @@ func _ready() -> void:
 	_distant.pixel_scale = 1
 	_distant.z_index = -3
 	_distant.fog = 0.78
-	_distant.yaw = -12
-	_distant.pitch = 5
+	_distant.yaw = -16
+	_distant.view_height = 91.0
+	_distant.focus = Vector3(15,0,0)
 	_whale.name = "Leviathan"
 	_whale.canvas_size = Vector2i(512, 288)
 	_whale.pixel_scale = 1
 	_whale.z_index = 1
 	_whale.orthographic = false
 	_whale.fov = 31.0
-	_whale.yaw = -139.0
-	_whale.pitch = 2.0
-	_whale.roll = -22.0
-	_whale.view_height = 85.0
-	_whale.focus = Vector3(-4.0, -3.0, 0.0)
-	_whale.turn = 0.0
+	_whale.focus = Vector3(-7,-4,0)
 	_whale.hide()
 	for rig in [_distant, _whale]:
 		rig.mode = Whale3DPixelRig.LIVING
@@ -331,7 +327,7 @@ func advance(t: float) -> void:
 	_sea.set_shader_parameter("dread", dread)
 	_ambient.color = Color(0.86, 0.92, 0.98).lerp(Color(0.68, 0.77, 0.89), dread)
 	var approach := smoothstep(5.35, 8.55, dive)
-	gape = smoothstep(6.2, 8.45, dive) * (1.0 - 0.88 * smoothstep(9.98, 10.21, dive))
+	gape = smoothstep(6.48, 8.38, dive) * (1.0 - 0.92 * smoothstep(10.0, HARD_CUT_T, dive))
 	_distant.visible = dive < JUMP_T
 	_distant.position = Vector2(157 + sin(clock * 0.19)*63,244 + sin(clock*0.48)*6).round()
 	_distant.modulate.a = 0.5*(1.0-smoothstep(ROLL_T,JUMP_T,dive))
@@ -347,9 +343,16 @@ func advance(t: float) -> void:
 	_whale.visible = approach > 0
 	if _whale.visible:
 		_whale.position = (throat - GULLET_OFFSET).round()
+		# Bank into the lunge, then keep the mouth on the suction line as the camera closes in.
+		var bank := smoothstep(5.95, 8.52, dive)
+		_whale.yaw = lerpf(-164.0,-140.0,bank)
+		_whale.pitch = lerpf(5.0,-1.0,bank)
+		_whale.roll = lerpf(-12.0,-33.0,bank)
+		_whale.turn = bank
+		_whale.view_height = 134.0 - 35.0*approach - 7.0*_surge
 		_whale.swim_phase = clock * 1.8
 		_whale.gape = gape
-		_whale.fog = lerpf(1.0, 0.22, approach)
+		_whale.fog = lerpf(1.0, 0.10, approach)
 		_whale.modulate.a = smoothstep(0.0, 0.76, approach)
 		_whale.apply_pose()
 	_flow.visible = dive > 8.0 and dive < HARD_CUT_T

@@ -8,8 +8,8 @@ const TOON := preload("res://scripts/whale_3d_toon.gdshader")
 const INK := preload("res://scripts/whale_3d_outline.gdshader")
 const Bones := preload("res://scripts/whale_3d_bones.gd")
 enum { LIVING, WRAITH }
-const BLUE := [Color("#070f20"), Color("#131d33"), Color("#273a58"),
-	Color("#3f5878"), Color("#516f90"), Color("#799cba")]
+const BLUE := [Color("#0e1b31"), Color("#192e49"), Color("#21334f"),
+	Color("#385073"), Color("#435c7f"), Color("#799cba")]
 const PENS := [&"outline_col", &"deep_shade", &"body_dark", &"body_mid", &"body_lit", &"rim_light"]
 
 @export_enum("Living", "Wraith") var mode: int = LIVING
@@ -58,6 +58,7 @@ func _ready() -> void:
 	camera.current = true
 	viewport.add_child(_model)
 	_skin.shader = TOON
+	_skin.set_shader_parameter("eye_center",Sculpt.EYE)
 	_ink.shader = INK
 	sprite.light_mask = 0
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -113,9 +114,10 @@ func apply_pose() -> void:
 	camera.fov = fov
 	camera.near = 2.0
 	camera.far = 600.0
-	_jaw.rotation.z = deg_to_rad(52.0)*clampf(gape,0,1)
+	var opening := clampf(gape,0,1)
+	_jaw.rotation.z = deg_to_rad(52.0)*opening
 	_skeleton.visible = mode == WRAITH
-	_skin.set_shader_parameter("gape",_jaw.rotation.z/deg_to_rad(52.0))
+	_skin.set_shader_parameter("gape",opening)
 	for mat in [_skin,_bone_mat]:
 		mat.set_shader_parameter("turn",turn)
 		mat.set_shader_parameter("fog",fog)
