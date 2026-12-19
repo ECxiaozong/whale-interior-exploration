@@ -5443,9 +5443,9 @@
     },
     {
       "id": 221,
-      "image": "../assets/常用机关/DecorProp-mural_sea_academy-160x120.png",
+      "image": "../assets/常用机关/DecorProp-mural_sea_academy-160x96.png",
       "imagewidth": 160,
-      "imageheight": 125,
+      "imageheight": 101,
       "properties": [
         {
           "name": "mechanism_kind",
@@ -5460,15 +5460,15 @@
         {
           "name": "body_height",
           "type": "int",
-          "value": 120
+          "value": 96
         }
       ]
     },
     {
       "id": 222,
-      "image": "../assets/常用机关/DecorProp-mural_sea_socrates-160x112.png",
-      "imagewidth": 160,
-      "imageheight": 117,
+      "image": "../assets/常用机关/DecorProp-mural_sea_socrates-144x96.png",
+      "imagewidth": 144,
+      "imageheight": 101,
       "properties": [
         {
           "name": "mechanism_kind",
@@ -5483,15 +5483,15 @@
         {
           "name": "body_height",
           "type": "int",
-          "value": 112
+          "value": 96
         }
       ]
     },
     {
       "id": 223,
-      "image": "../assets/常用机关/DecorProp-pillar_hippo_clean-64x144.png",
-      "imagewidth": 64,
-      "imageheight": 149,
+      "image": "../assets/常用机关/DecorProp-pillar_hippo_clean-32x48.png",
+      "imagewidth": 32,
+      "imageheight": 53,
       "properties": [
         {
           "name": "mechanism_kind",
@@ -5506,15 +5506,15 @@
         {
           "name": "body_height",
           "type": "int",
-          "value": 144
+          "value": 48
         }
       ]
     },
     {
       "id": 224,
-      "image": "../assets/常用机关/DecorProp-pillar_hippo_corrupt-64x144.png",
-      "imagewidth": 64,
-      "imageheight": 149,
+      "image": "../assets/常用机关/DecorProp-pillar_hippo_corrupt-32x64.png",
+      "imagewidth": 32,
+      "imageheight": 69,
       "properties": [
         {
           "name": "mechanism_kind",
@@ -5529,7 +5529,7 @@
         {
           "name": "body_height",
           "type": "int",
-          "value": 144
+          "value": 64
         }
       ]
     },

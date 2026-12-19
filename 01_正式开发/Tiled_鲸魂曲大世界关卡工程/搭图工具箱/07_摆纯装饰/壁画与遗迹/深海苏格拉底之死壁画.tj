@@ -9,8 +9,8 @@
     "name": "深海苏格拉底之死壁画",
     "type": "DecorProp",
     "class": "装饰与补充物",
-    "width": 160,
-    "height": 117,
+    "width": 144,
+    "height": 101,
     "properties": [
       {
         "name": "sprite",

@@ -10,7 +10,7 @@
     "type": "DecorProp",
     "class": "装饰与补充物",
     "width": 160,
-    "height": 125,
+    "height": 101,
     "properties": [
       {
         "name": "sprite",
