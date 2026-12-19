@@ -405,7 +405,7 @@
   "assets/environment/props/organ_landmarks.json": "430c6ecc1f5fe7f0cb0ebea2703f4b14d99933f14407b79a9e9650b897633110",
   "assets/environment/props/organ_landmarks.png": "65173ca75a1b2422567bd283f984f4b0eb525e394e2e956d176d43f16d6d7b65",
   "assets/environment/props/props_sheet.json": "ebe568afe6af1a57f93a7769063514d2b1b8de1313316f954300e2c5084bbfff",
-  "assets/environment/props/props_sheet.png": "43e47541480ea75504cf4f4aab973253260024df475765bc151b0b6f07f977c7",
+  "assets/environment/props/props_sheet.png": "546c68be0824052e198c638bbe445b96a5ad1cbe2ea91ce22e3f9a32ae609e7c",
   "assets/environment/props/shrine_shrimp.png": "af3b98362be7974f4142a527ca4d0a1f93ff642b7282a0cf305f52b07b4c464e",
   "assets/environment/tilesets/cavern_arch_midground_sheet.png": "2df5a9bfa11cbc16bf6b4f181326b9f56db7e35c38797a0f3d67fbc58dc1e44b",
   "assets/environment/tilesets/fluid_water_acid_sheet.png": "932feacf6a6e7580bbdc3da3d69dd338b7572fd10e06c26c37cf93147b68449d",
@@ -453,7 +453,7 @@
   "assets/sprites/shrimp_claw_vfx_sheet.json": "84cb1dc5d90b3cde97044f9fc6d83c9470257c9971eb5e02e004ad1acca616b7",
   "assets/sprites/shrimp_claw_vfx_sheet.png": "fbca986e3ce785d90a43909fb42982f1e3ac0609843a614ab9f22af3f796467b",
   "assets/sprites/shrimp_claw_vfx_sheet.tres": "6042bbf5569ecea37155bfbee24fb283c4ada2fc15bfa77094aac4dc427637e8",
-  "assets/ui/CitrusSC.ttf": "00ac1862c8044579bd3b269ffd222d28e6269b279224d330a9af513f24fabda5",
+  "assets/ui/CitrusSC.ttf": "fd297549f6f51e32fced01f197da7ca38dd09bfd123343be045e890cc36b10ad",
   "assets/ui/hud_icons_sheet.png": "50c98ace04429e1879a9f3d3b6f0ac2be79228aa45ef5b26cc83acdfbfb096dd",
   "assets/vfx/vfx_combat_impact.json": "0c7789baa44d6db391372eee692c5c32d737e050386deff0ab641c27b083be1c",
   "assets/vfx/vfx_combat_impact.tres": "ad257526a9848276e0267127bf1158e18332da9f06465eb546d718086223cbe4",
@@ -483,5 +483,6 @@
   "assets/ui/gallery/mural_02_shrimp_sacrifice.png": "084a011bc143907f5bc3bb8b5a453cb3a0ca010262fd0c2dac68bdd8134b4c68",
   "assets/ui/gallery/mural_03_puffer_ascent.png": "00bbf5a4e20cbb3ba36747df0ccf5268bcd73367aea531d68f823d5e8a31f7db",
   "assets/ui/gallery/mural_04_octopus_anchor.png": "3cd46043dfd28025d89b10ad77c1bdfcb276c6b7ead985cea381818ef2f5d866",
-  "assets/ui/gallery/mural_05_mirror_truth.png": "7a3ae32afdb474678d97a5d463b24ce22e4d167ac1f403e0a18244b0938bcf2f"
+  "assets/ui/gallery/mural_05_mirror_truth.png": "7a3ae32afdb474678d97a5d463b24ce22e4d167ac1f403e0a18244b0938bcf2f",
+  "assets/environment/act5_temple/act5_mirror_candle.png": "b79708108791b0003c0548747d948a316e83a91837561ce37796b3898f0c4db6"
 }

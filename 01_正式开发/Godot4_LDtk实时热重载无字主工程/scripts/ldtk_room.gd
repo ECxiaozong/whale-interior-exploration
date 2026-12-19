@@ -53,6 +53,7 @@ const WaterFX := preload("res://scripts/interactive_water.gd")
 const Ghost := preload("res://scripts/whale_ghost.gd")
 const EYE := preload("res://assets/environment/parallax/act5_brain/abyss_eye.tscn")
 const PROPS := preload("res://assets/environment/props/props_sheet.png")
+const ACT5_CANDLE := preload("res://assets/environment/act5_temple/act5_mirror_candle.png")
 const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 const SHAFT_ENTRY_GRACE := 0.18
 const PROP_KIND := {"Crate":"bone_crate",
@@ -757,6 +758,8 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			art_id = "skull_candle"
 		elif art_id == "candle" and ("candle_sync:" + str(f.get("sync_key", ""))) in preload("res://scripts/act3_song_progress.gd").KEYS:
 			art_id = "whale_candle"
+		elif art_id == "candle" and int(settings.get("act", 0)) == 5:
+			art_id = "act5_candle"
 		prop(node,art_id,str(f.get("direction","")).to_lower() if kind == "Spike" else "",size)
 	if kind == "Crate" and f.get("surface", "hard_rough") != "hard_rough":
 		SoftCrate.new().bind_box(node, size, f.surface)
@@ -913,10 +916,13 @@ func prop(node: Node2D, id: String, state: String, size: Vector2) -> void:
 		const Art := preload("res://scripts/mechanism_art.gd")
 		art.texture = Art.crate(size) if id == "bone_crate" else Art.spikes(size, state)
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	elif id in ["skull_candle", "whale_candle"]:
+	elif id in ["skull_candle", "whale_candle", "act5_candle"]:
 		# 与通用烛台共用同一套取帧坐标，所以点亮/熄灭逻辑无需分支。
-		const CandleArt := preload("res://scripts/mechanism_art.gd")
-		art.texture = CandleArt.whale_candle() if id == "whale_candle" else CandleArt.skull_candle()
+		if id == "act5_candle":
+			art.texture = ACT5_CANDLE
+		else:
+			const CandleArt := preload("res://scripts/mechanism_art.gd")
+			art.texture = CandleArt.whale_candle() if id == "whale_candle" else CandleArt.skull_candle()
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		art.region_enabled = true
 		art.region_rect = prop_rect("candle", state)

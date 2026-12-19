@@ -14,7 +14,7 @@ func check(ok: bool, message: String) -> void:
 
 func check_altar_candles() -> void:
 	var frames := Props.Act5TemplePropsFX._art_frames("temple_blood_altar")
-	var sheet := Props.Act5TemplePropsFX.PROPS.get_image()
+	var sheet := Props.Act5TemplePropsFX.ACT5_CANDLE.get_image()
 	check(frames.get_frame_count(&"default") == 3, "祭坛双烛三帧")
 	for i in 3:
 		var altar := frames.get_frame_texture(&"default", i).get_image()

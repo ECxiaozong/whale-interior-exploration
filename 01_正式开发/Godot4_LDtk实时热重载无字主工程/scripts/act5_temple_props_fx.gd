@@ -29,7 +29,7 @@ const VINE := [Color("#280814"), Color("#6b142a"), Color("#a82644"), Color("#995
 const BARK_SAKURA := [Color("#2e1c18"), Color("#4d322b"), Color("#704b3e"), Color("#8c6252")]
 const PROP_SAKURA_TEX := preload("res://assets/environment/act5_temple/prop_sakura_tree.png")
 const PROP_SPIDER_TEX := preload("res://assets/environment/act5_temple/prop_spider_lily_tree.png")
-const PROPS := preload("res://assets/environment/props/props_sheet.png")
+const ACT5_CANDLE := preload("res://assets/environment/act5_temple/act5_mirror_candle.png")
 
 const OCTOPUS := [
 	"...........11111",
@@ -233,7 +233,7 @@ static func _art_frames(key: String) -> SpriteFrames:
 			_outline_pass(img, Color("#4a538a"))
 			frames.add_frame(&"default", ImageTexture.create_from_image(img))
 	elif key == "temple_blood_altar":
-		var props := PROPS.get_image()
+		var props := ACT5_CANDLE.get_image()
 		for i in 3:
 			var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 			_draw_blood_altar(img, i, props)

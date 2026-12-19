@@ -84,7 +84,8 @@ func _lit(id: String) -> bool:
 func check_candle_art(id: String, state: String) -> void:
 	var candle: Area2D = game.room.entities[id]
 	var art: Sprite2D = candle.get_node("Art")
-	check(art.is_visible_in_tree() and art.texture == game.room.PROPS and
+	var expected_tex: Texture2D = game.room.ACT5_CANDLE if int(game.room.settings.get("act", 0)) == 5 else game.room.PROPS
+	check(art.is_visible_in_tree() and art.texture == expected_tex and
 		art.region_rect == game.room.prop_rect("candle", state), "镜殿双面烛 " + id + " " + state)
 
 func run() -> void:
