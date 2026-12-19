@@ -47,6 +47,7 @@ const ENTRIES := {
 	58: ["滴下来之前，先在叶尖晃了三下。", "Acid Drop", "It trembled thrice on the leaf before falling."],
 	59: ["左脸望着来路，右脸已经看见门后。", "Janus Peel", "One face looks back; the other sees ahead."],
 	60: ["剥到最后一瓣，它反问我甜是什么。", "Daylight Lamp", "Last slice left, it asked what sweet means."],
+	Art.WHALEWICK: [Art.FRUITS[Art.WHALEWICK].comment, Art.FRUITS[Art.WHALEWICK].name_en, Art.FRUITS[Art.WHALEWICK].comment_en],
 }
 
 static func caption(id: int, english: bool) -> Array:

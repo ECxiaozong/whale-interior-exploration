@@ -4,6 +4,7 @@ const Lore := preload("res://scripts/orange_lore.gd")
 const Art := preload("res://scripts/special_orange_art.gd")
 const Hud := preload("res://scripts/wordless_hud.gd")
 const FONT := preload("res://assets/ui/CitrusSC.ttf")
+const WICK_FONT := preload("res://assets/ui/CitrusWickFallback.ttf")
 const Keycaps := preload("res://scripts/pixel_keycap_fx.gd")
 const TITLE_SIZE := 24
 const BODY_SIZE := 12
@@ -32,10 +33,12 @@ var _shade: ImageTexture
 var _glow: ImageTexture
 static var title_font := _spaced_font(2)
 static var body_font := _spaced_font(1)
+static var compact_body_font := _spaced_font(0)
 
 static func _spaced_font(gap: int) -> FontVariation:
 	var variant := FontVariation.new()
 	variant.base_font = FONT
+	variant.fallbacks = [WICK_FONT]
 	variant.spacing_glyph = gap
 	return variant
 
@@ -136,8 +139,15 @@ static func _make_glow() -> ImageTexture:
 			img.set_pixel(x,y,Color(1,1,1,pow(maxf(0,1-distance/20.0),2)))
 	return ImageTexture.create_from_image(img)
 
+static func text_font(line: String, px: int) -> Font:
+	if px == TITLE_SIZE:
+		return title_font
+	if body_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > 298:
+		return compact_body_font
+	return body_font
+
 func _text(line: String, y: int, px: int, ink: Color, x := 0) -> void:
-	var font := title_font if px == TITLE_SIZE else body_font
+	var font := text_font(line, px)
 	var w := font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 	var at := Vector2(x-roundf(w/2),y)
 	draw_string(font,at+Vector2(0,px/12),line,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color("#030717",ink.a))

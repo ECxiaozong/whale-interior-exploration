@@ -388,11 +388,6 @@
                  "opacity":1,
                  "properties":[
                         {
-                         "name":"after_rebound",
-                         "type":"string",
-                         "value":"hs_baffle"
-                        }, 
-                        {
                          "name":"channel",
                          "type":"string",
                          "value":"hs_d"

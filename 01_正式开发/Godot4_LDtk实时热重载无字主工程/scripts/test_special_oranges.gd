@@ -110,11 +110,11 @@ func verify_art() -> void:
 					var caption := Notice.Lore.caption(v, english)
 					for j in 2:
 						var line: String = caption[j]
-						var font := Notice.title_font if j == 0 else Notice.body_font
+						var font := Notice.text_font(line, Notice.TITLE_SIZE if j == 0 else Notice.BODY_SIZE)
 						var width := font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,Notice.TITLE_SIZE if j == 0 else Notice.BODY_SIZE).x
 						check(width > 0 and width <= 298, "#%d 拾取页文字空白或越界 %s" % [v,line])
 						for ch in line:
-							check(Notice.FONT.has_char(ch.unicode_at(0)), "拾取页缺字 %s" % ch)
+							check(Notice.FONT.has_char(ch.unicode_at(0)) or Notice.WICK_FONT.has_char(ch.unicode_at(0)), "拾取页缺字 %s" % ch)
 				counts[act] += 1
 				var img := SpecialArt.texture_for(v).get_image()
 				check(img.get_size() == Vector2i(16, 16), "奇异橘子 #%d 尺寸须为 16x16" % v)
