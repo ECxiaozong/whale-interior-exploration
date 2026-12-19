@@ -456,6 +456,10 @@ func tiers() -> void:
 	await solve_tiers()
 
 func solve_tiers() -> void:
+	await walk(6.5)
+	await interact()
+	if not check(game.checkpoint_room == "A3_15" and hero.is_on_floor(), "A3_15 挑战前在入口平地按 E 存档"):
+		return
 	const CORE := "A3_11:perm_lung_core_b"
 	var hatch = game.room.entities["15"]
 	if not check(hatch.collision_layer != 0, "双缸未解时水槽入口封闭"):
@@ -485,6 +489,9 @@ func solve_tiers() -> void:
 	await ticks(6)
 	await walk(9.5, 1, 40)
 	await walk(11.4, 0, 4)
+	# 等下行风把水母送回两个触点重叠的高度，再停风让它往返驱动两台。
+	if not await wait_for(func(): return jelly.position.x > 27 * 16 and jelly.position.y > 9.4 * 16, "回到双触点高度", 640):
+		return
 	await interact()
 	check(not game.room.toggle_phases.get("tier_fans", 0), "停风拉杆生效")
 	var stopped_y: float = jelly.position.y
@@ -500,10 +507,14 @@ func solve_tiers() -> void:
 	await ticks(32)
 	check(absf(jelly.position.y - stopped_y) < 4 and gate("tier_d_plate").progress == 1.0, "停风后拨杆向右撤去横挡")
 	check(not game.saved_unlocked_channels.has(CORE), "横挡撤去还需要重新送风")
+	var before_return: int = hero.half_hearts
 	await walk(11.55,0,2)
 	await walk(9.5,1,32)
-	await walk(7.7, 1)
-	if not check(hero.is_on_floor() and hero.position.x < 9 * 16, "两台间有足够净空，普通跳回左台"):
+	# 隔墙下沿已延长一格。右触点抬起左台后从台底穿回送风杆。
+	if not await wait_for(func(): return lift.progress > 0.8, "右触点再次抬起左台", 640):
+		return
+	await walk(7.7, 0, 3)
+	if not check(hero.is_on_floor() and hero.position.x < 9 * 16 and hero.half_hearts == before_return, "从台底无伤返回左侧"):
 		return
 	await walk(5.1)
 	await interact()
@@ -571,13 +582,13 @@ func climb_wings() -> void:
 	# ANTI_CHEESE: 西井尽头是实墙，不能从旧门穿出。
 	if not check(game.current == "A3_14" and hero.position.x > 16, "西井不再连接主路"):
 		return
-	# 从一格宽的西井垂直起跳，反冲超过左侧石阶再向右落脚。
+	# 从两格宽的西井垂直起跳，反冲超过左侧石阶再向右落脚。
 	await walk(1.5)
 	jump_input()
 	await ticks(16)
 	fire_input(Vector2.DOWN)
 	await ticks(16)
-	await walk(2.5)
+	await walk(3.5)
 	await interact()
 	if not check(game.temp_collected.has("A3_11S_orange_1"), "西井第一阶取得左果"):
 		return

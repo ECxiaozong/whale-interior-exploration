@@ -30,6 +30,7 @@ static func configure(_pos: Vector2, _size: Vector2, f: Dictionary, player: Node
 
 func _ready() -> void:
 	z_index = 2
+	_bind_controls.call_deferred()
 	if fields.has("move_axis"):
 		position = get_meta("origin") + travel * progress
 		process_physics_priority = -3
@@ -44,6 +45,10 @@ func _ready() -> void:
 	add_child(pearl)
 	if fields.get("wind_baffle", false):
 		add_to_group("wind_baffle")
+
+func _bind_controls() -> void:
+	if is_inside_tree() and not fields.get("crate_plates", false):
+		preload("res://scripts/switch_link_fx.gd").bind_controls(room, self, true)
 
 func _active(channel: String) -> bool:
 	if fields.get("jelly_signal", false):
@@ -94,6 +99,8 @@ func can_depart() -> bool:
 
 func depart() -> void:
 	destination_phase = 1.0 - progress
+	if has_meta("dock_trace"):
+		get_meta("dock_trace").signal_start()
 	queue_redraw()
 
 func _step_dock(dt: float) -> void:

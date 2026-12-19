@@ -44,7 +44,7 @@ const WATER_BUS := &"Submerged"
 const FEEDBACK_BUS := &"Feedback"
 const HEART_CHAMBER_BUS := &"HeartChamber"
 const URGENT := ["hippo_hurt", "hippo_death", "electric_shock", "bill_inhale",
-	"jelly_charge", "jelly_arc", "jelly_fracture", "boss_release", "gate_open", "teeth_snap", "plate_press"]
+	"jelly_contact_zap", "jelly_charge", "jelly_arc", "jelly_fracture", "boss_release", "gate_open", "teeth_snap", "plate_press"]
 var _alternate := false
 var _output_latency := 0.0
 var _room_track := ""
@@ -60,7 +60,28 @@ func _ready() -> void:
 		clips[String(clip.path).get_file().get_basename()] = clip
 	# 心腔在游戏内使用独立混音电平，保留原声带清单与循环帧。
 	clips[ACT_TRACKS.act4_heart].recommended_gain_db = -2.8
+	clips["jelly_contact_zap"] = {"path": "generated/jelly_contact_zap", "loop": null, "recommended_gain_db": -4.0}
 	set_process(false)
+
+# 两次快速放电后留下短促的水晶余音，包络两端归零。首次触发时合成并缓存。
+func _contact_zap() -> AudioStreamWAV:
+	var sample := AudioStreamWAV.new()
+	sample.format = AudioStreamWAV.FORMAT_16_BITS
+	sample.mix_rate = 24000
+	var pcm := PackedByteArray()
+	pcm.resize(2 * int(sample.mix_rate * 0.18))
+	for i in pcm.size() / 2:
+		var t := float(i) / sample.mix_rate
+		var v := 0.25 * sin(TAU * 880 * t) * exp(-18 * t)
+		for delay in [0.0, 0.042]:
+			var u: float = t - delay
+			if u > 0:
+				var phase := TAU * (1520 - 5300 * u) * u
+				v += 0.54 * sin(phase + 1.4 * sin(TAU * 460 * u)) * exp(-65 * u)
+		v *= smoothstep(0, 0.002, t) * (1.0 - smoothstep(0.14, 0.18, t))
+		pcm.encode_s16(i * 2, roundi(32767 * clampf(v, -1, 1)))
+	sample.data = pcm
+	return sample
 
 func _bus(id: StringName, send: StringName) -> int:
 	var idx := AudioServer.bus_count
@@ -156,7 +177,7 @@ func beat_clock() -> float:
 
 func _stream(id: String) -> AudioStreamWAV:
 	if not streams.has(id):
-		streams[id] = load(MANIFEST.get_base_dir().path_join(String(clips[id].path)))
+		streams[id] = _contact_zap() if id == "jelly_contact_zap" else load(MANIFEST.get_base_dir().path_join(String(clips[id].path)))
 	return streams[id] as AudioStreamWAV
 
 func effect(id: String, trim_db := 0.0, submerged := false) -> void:

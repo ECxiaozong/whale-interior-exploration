@@ -269,6 +269,7 @@ class GateSlideVisual extends Node2D:
 		_clip.size = box_size
 		add_child(_clip)
 		_clip.add_child(art)
+		preload("res://scripts/switch_link_fx.gd").bind_controls(get_parent(), gate, false)
 		snap_state()
 
 	func snap_state() -> void:

@@ -57,7 +57,10 @@ func single(id: String) -> void:
 	check(absf(a.position.x-first.x)>2 and absf(b.position.y-second.y)>2 and a.position.y==first.y and b.position.x==second.x,"T01 original axes")
 	await walk(11.0)
 	await drop_through_gallery()
-	if not check(game.current == "A3_15" and hero.is_on_floor() and absf(hero.position.y/16 - 15.0) < .05, "T01 双缸未解锁，闸门挡住落井"):
+	# 下穿单向瓣膜后应落在上层闸门的实际顶面，两扇闸都必须仍有碰撞。
+	var top := exit_door.position.y - float(exit_door.get_meta("size").y) * 0.5
+	if not check(game.current == "A3_15" and hero.is_on_floor() and absf(hero.position.y - top) < 0.8
+			and exit_door.collision_layer != 0 and game.room.entities["34"].collision_layer != 0, "T01 双缸未解锁，闸门挡住落井"):
 		return
 	var shots: int = hero.mimic_shot_seq
 	await shoot(Vector2.DOWN)

@@ -3,9 +3,7 @@ extends Node2D
 const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const Pulse := preload("res://scripts/switch_link_fx.gd")
 const Weight := preload("res://scripts/weight_link_fx.gd")
-const IDLE := Color("#274c5c")
-const MULTI_IDLE := Color("#518395")
-const FLOW := Color("#63f2d6")
+const FLOW := Pulse.MINT
 const FULL := Color("#efffff")
 const SOCKET_RADIUS := 4
 
@@ -29,6 +27,7 @@ var cores: Array[Vector2i] = []
 var branches: Array[Array] = []
 var trunk: Array[Vector2i] = []
 var junction: Vector2i
+var traces: Array[Pulse.Trace] = []
 var progress := PackedFloat32Array()
 var pulses := {}
 var slots := PackedInt32Array()
@@ -51,6 +50,9 @@ func setup(target: StaticBody2D, inputs: Array, required: int, solids: Array[Rec
 	rocks = solids
 	mirror_row = roundi(axis)
 	z_index = 4
+	var ink := CanvasItemMaterial.new()
+	ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = ink
 	# 锁座固定在闸门收回的一端。偶数宽灯槽以像素交界为中心，双槽对称排布。
 	var size: Vector2 = gate.get_meta("size")
 	var inward := Vector2i.RIGHT if size.x > size.y else Vector2i.DOWN
@@ -61,6 +63,10 @@ func setup(target: StaticBody2D, inputs: Array, required: int, solids: Array[Rec
 		cores.append(anchor + across * ((2 * i - required + 1) * SOCKET_RADIUS))
 	for i in plates.size():
 		slots.append(i % required)
+		var trace := Pulse.Trace.new()
+		trace.zones = zones
+		trace.tone = Color(gate.get_meta("fields").get("signal_color", FLOW))
+		traces.append(trace)
 	junction = anchor + inward * 8
 	if required == 1 and plates.size() > 1:
 		for i in 9:
@@ -90,7 +96,7 @@ func _route() -> void:
 		var inner := Rect2i(rock).intersection(nav.region)
 		if inner.has_area():
 			nav.fill_weight_scale_region(inner, 1.0)
-	for point in trunk + cores:
+	for point in cores:
 		buried[point] = nav.get_point_weight_scale(point) == 1.0
 	for point in trunk:
 		if point != junction:
@@ -104,12 +110,17 @@ func _route() -> void:
 		nav.set_point_solid(end, false)
 		var path := nav.get_id_path(start, end)
 		branches.append(path)
+		var corners := PackedVector2Array()
+		for j in path.size():
+			if j == 0 or j == path.size()-1 or path[j]-path[j-1] != path[j+1]-path[j]:
+				corners.append(path[j])
+		if not trunk.is_empty():
+			corners.append(trunk[-1])
+		traces[i].route(corners)
 		if nav is SlotGrid:
 			(nav as SlotGrid).reserve(path)
 		# Expensive occupied pixels allow an isolated crossing where necessary.
 		for point in path:
-			if not buried.has(point):
-				buried[point] = nav.get_point_weight_scale(point) == 1.0
 			nav.set_point_weight_scale(point, 100.0)
 		nav.set_point_solid(end)
 
@@ -120,7 +131,7 @@ func tick(dt: float, feedback: bool) -> void:
 	clock += dt
 	flash_left = maxf(0, flash_left - dt)
 	if not gate.visible and not was_open and feedback:
-		flash_left = 0.26
+		flash_left = Pulse.ECHO
 	was_open = not gate.visible
 	var f: Dictionary = gate.get_meta("fields")
 	latched = was_open and gate.get_meta("locks_open", false)
@@ -128,6 +139,7 @@ func tick(dt: float, feedback: bool) -> void:
 		remaining = float(gate.get_meta("gate_time_left", 0.0)) / float(f.get("gate_seconds", GateMode.DEFAULTS.gate_seconds))
 	lit.fill(0)
 	var occupied := {}
+	var restore := not feedback and latched and plates.size() == cores.size()
 	for i in plates.size():
 		var plate: Area2D = plates[i]
 		var value := 1.0 if plate.get_meta("down", false) else 0.0
@@ -138,6 +150,9 @@ func tick(dt: float, feedback: bool) -> void:
 			var pulse: Pulse = pulses[plate]
 			if not pulse.is_queued_for_deletion():
 				value = minf(1, pulse.age / pulse.travel)
+		# 锁存和倒计时保留实际通电的支路。持续门中途卸压立即撤回光头。
+		var keep := (latched or (was_open and remaining < 1.0)) and traces[i].powered
+		traces[i].tick(value > 0 or keep or restore, dt, feedback)
 		progress[i] = value
 		if value > 0:
 			occupied[slots[i]] = true
@@ -164,69 +179,35 @@ func tick(dt: float, feedback: bool) -> void:
 func _draw() -> void:
 	if cores.is_empty():
 		return
-	var trunk_head := -1.0
-	var trunk_strength := 0.0
-	var trunk_offset := 0
-	var trunk_exposure := 0.0
-	for i in branches.size():
-		var path := branches[i]
-		if path.is_empty():
-			continue
-		var head := progress[i] * (path.size() + maxi(0, trunk.size() - 1) - 1) if progress[i] > 0 else -1.0
-		var strength := Pulse.pocket_exposure(Vector2(path[0]), pockets)
-		trunk_exposure = maxf(trunk_exposure, strength)
-		_draw_path(path, head, strength, 0)
-		var arrival := head - (path.size() - 1)
-		if arrival >= 0:
-			if arrival > trunk_head:
-				trunk_offset = path.size() - 1
-				trunk_head = arrival
-			trunk_strength = maxf(trunk_strength, strength)
-	if not trunk.is_empty():
-		_draw_path(trunk, trunk_head, trunk_strength if trunk_head >= 0 else trunk_exposure, trunk_offset)
-		_pixel(junction, Vector2i(2, 2), Color(FLOW, trunk_strength) if trunk_head >= 0 else Color(IDLE, trunk_exposure))
+	# 汇合段最后画亮支路，避免空闲支路盖掉通电状态。
+	for active in [false, true]:
+		for trace in traces:
+			if trace.powered == active:
+				trace.paint(self, clock)
+				if active and was_open:
+					trace.frame(self, gate.position, gate.get_meta("size"), flash_left / Pulse.ECHO)
 	for i in cores.size():
 		_draw_socket(cores[i], lit[i] != 0 or was_open)
 
 func _draw_socket(p: Vector2i, powered: bool) -> void:
-	# 琥珀空环呼应压板，信号到达后填成发光的海珠。明暗和轮廓都能区分进度。
+	# 岩青空环呼应压板，信号到达后填成发光的海珠。明暗和轮廓都能区分进度。
 	var frame := Color("#10192c")
 	var counting := was_open and remaining < 1.0
-	var rim := Pulse.AMBER if counting else (FLOW if powered else Color("#e8b867"))
+	var rim := Pulse.AMBER if counting else (traces[0].tone if powered else Pulse.IDLE)
 	var well := Color("#142139")
 	_pixel(p - Vector2i(3, 4), Vector2i(6, 8), frame)
 	_pixel(p - Vector2i(4, 3), Vector2i(8, 6), frame)
 	_pixel(p - Vector2i(2, 3), Vector2i(4, 6), rim.darkened(0.32))
 	_pixel(p - Vector2i(3, 2), Vector2i(6, 4), rim)
 	_pixel(p - Vector2i(2, 3), Vector2i(4, 1), rim.lightened(0.35))
-	_pixel(p - Vector2i(2, 2), Vector2i(4, 4), FLOW if powered and not counting else well)
+	_pixel(p - Vector2i(2, 2), Vector2i(4, 4), traces[0].tone if powered and not counting else well)
 	if counting:
 		var rows := clampi(ceili(remaining * 4), 1, 4)
 		_pixel(p + Vector2i(-2, 2 - rows), Vector2i(4, rows), Pulse.AMBER)
 	elif powered:
 		_pixel(p - Vector2i.ONE, Vector2i(2, 2), FULL)
 		if flash_left > 0:
-			_pixel(p - Vector2i(2, 2), Vector2i(4, 4), Color(FULL, flash_left / 0.26))
-
-func _draw_path(path: Array, head: float, strength: float, offset: int) -> void:
-	for i in path.size():
-		var p: Vector2i = path[i]
-		var crossing: bool = mirror_row > 0 and p.y == mirror_row and (
-			(i > 0 and path[i-1].y != p.y) or (i+1 < path.size() and path[i+1].y != p.y))
-		if not crossing and (i % 2 != 0 if cores.size() == 1 else i % 5 >= 3):
-			continue
-		var color := Color(MULTI_IDLE if cores.size() > 1 else IDLE, 0.85)
-		if latched:
-			color.a *= 0.35 + 0.65 * flash_left / 0.26
-		elif i <= head:
-			var spark := maxf(0, 1.0 - posmod(floori(clock * 60) - i - offset, 24) / 9.0)
-			color = color.lerp(FLOW.lerp(Pulse.AMBER, spark), strength * (0.6 + 0.4 * spark))
-		if flash_left > 0 and (cores.size() > 1 or head >= 0):
-			color = FULL
-		if crossing:
-			color = color.lerp(FLOW, 0.48)
-		color.a *= strength
-		_pixel(p, Vector2i(2, 2) if crossing else Vector2i.ONE, color)
+			_pixel(p - Vector2i(2, 2), Vector2i(4, 4), Color(FULL, flash_left / Pulse.ECHO))
 
 func _pixel(p: Vector2i, size: Vector2i, color: Color) -> void:
 	color.a *= Pulse.pocket_exposure(Vector2(p), pockets)

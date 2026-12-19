@@ -1,6 +1,7 @@
 extends CharacterBody2D
 ## Primary swimming stroke reverses on contact. Only the transverse component
 ## of a jet drifts the animal between tracks, even when its bell hits a shelf.
+const CONTACT_COOLDOWN_MS := 240
 const Art := preload("res://scripts/biolum_art.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 # A long wall contact has a visible row of feelers along its whole active span.
@@ -71,11 +72,19 @@ class ContactArc extends Node2D:
 		var arc := PackedVector2Array([start, (start * 0.7 + bend * 4 * jitter).round(),
 			(start * 0.35 - bend * 3 * jitter).round(), Vector2.ZERO])
 		var fade := 1.0 - smoothstep(0.18, 0.32, age)
-		draw_polyline(arc, Color(tone, fade), 3)
-		draw_polyline(arc, Color(Color.WHITE, fade), 1)
+		for width in [3, 1]:
+			for i in range(1, arc.size()):
+				_stroke(arc[i-1], arc[i], width, Color(tone if width == 3 else Color.WHITE, fade))
 		for i in 6:
 			var ray := Vector2.RIGHT.rotated(i * TAU / 6)
-			draw_line((ray * 4).round(), (ray * (10 + age * 16)).round(), Color(tone, fade), 2)
+			_stroke((ray * 4).round(), (ray * (10 + age * 16)).round(), 2, Color(tone, fade))
+
+	func _stroke(a: Vector2, b: Vector2, width: int, color: Color) -> void:
+		var delta := (b-a).abs()
+		var count := maxi(1, roundi(maxf(delta.x, delta.y)))
+		for i in count + 1:
+			var p := a.lerp(b, float(i) / count).round()
+			draw_rect(Rect2(p - Vector2.ONE * floorf(width * 0.5), Vector2.ONE * width), color)
 
 class Shoal extends Node2D:
 	var age := 0.0
@@ -265,6 +274,25 @@ func _rib_extent(sensor: Node2D, f: Dictionary) -> Vector2:
 	extent.y = float(f.get("rib_height", extent.y))
 	return extent
 
+func _contact_feedback(sensor: Node2D, f: Dictionary) -> void:
+	var arc := ContactArc.new()
+	arc.swimmer = self
+	arc.tone = Color(f.get("signal_color", "#86f9ef"))
+	arc.position = sensor.position
+	arc.z_index = 6
+	var ink := CanvasItemMaterial.new()
+	ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	arc.material = ink
+	room.add_child(arc)
+	# 普通开关自身发出 toggled。水母专属触点直接写频道，需要单独通知导线。
+	if f.get("jelly_sensor", false):
+		for wire in sensor.get_meta("control_traces", []):
+			wire.signal_start()
+	var now := Time.get_ticks_msec()
+	if now >= int(sensor.get_meta("zap_ready_ms", 0)):
+		hero.sound("jelly_contact_zap")
+		sensor.set_meta("zap_ready_ms", now + CONTACT_COOLDOWN_MS)
+
 func _sense() -> void:
 	var size: Vector2 = get_meta("size")
 	var hull := Rect2(global_position - size * 0.5, size)
@@ -287,8 +315,8 @@ func _sense() -> void:
 			next[channel] = true
 			if contacts.has(channel) or kind != "ToggleSwitch":
 				continue
-			if not f.get("jelly_sensor", false):
-				sensor.trigger_switch(false)
+			if not f.get("jelly_sensor", false) and sensor.trigger_switch(false):
+				_contact_feedback(sensor, f)
 	var previous := contacts
 	contacts = next
 	for sensor in room.by_kind.get("ToggleSwitch", []):
@@ -304,17 +332,7 @@ func _sense() -> void:
 				break
 		if pressed:
 			if next.has(f.channel) and not room.channels.get(f.channel, false):
-				var arc := ContactArc.new()
-				arc.swimmer = self
-				arc.tone = Color(f.get("signal_color", "#86f9ef"))
-				arc.position = sensor.position
-				arc.z_index = 6
-				var ink := CanvasItemMaterial.new()
-				ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-				arc.material = ink
-				room.add_child(arc)
-				hero.sound("jelly_arc")
-				hero.sound("switch_latch")
+				_contact_feedback(sensor, f)
 			room.channels[f.channel] = true
 			if f.has("patrol_id"):
 				room.toggle_phases[f.channel] = 1
