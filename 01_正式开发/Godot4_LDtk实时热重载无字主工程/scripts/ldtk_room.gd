@@ -353,8 +353,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		gate.set_meta("slide_visual", vis)
 		var required := int(gate.get_meta("fields").requires_plates)
 		if required > 0:
-			var keys := ["gate:" + str(gate.get_meta("iid")), "channel:" + str(gate.get_meta("fields").channel)]
-			var inputs: Array = by_kind.get("Plate", []).filter(func(p): return _plate_target(p.get_meta("fields")) in keys)
+			var inputs := _gate_plates(gate)
 			if not inputs.is_empty():
 				if mode != GateMode.AUTO:
 					for plate in inputs:
@@ -1027,26 +1026,81 @@ func _box_on_plate(box: CharacterBody2D, area: Rect2, crate_only: bool) -> bool:
 	# 秤盘与单向台共底。向上穿过或从下方擦过时不能点灯、锁门或保存配重。
 	return box.get_meta("kind") == "Crate" and absf(bounds.end.y - area.end.y) < 1.0 and is_zero_approx(player._box_fall.get(box, 0.0))
 
-# 仅存值，按房间内稳定的实体编号匹配，绝不持有旧房节点。
-# 只在实际离房或主动回祭坛时清理试摆。压住机关的配重与已溶盐块保留。
-func _keep_weight(box: CharacterBody2D) -> bool:
-	if box.collision_layer == 0:
-		return true
-	for plate in by_kind.get("Plate", []):
-		var extent: Vector2 = plate.get_meta("size")
-		if _box_on_plate(box, Rect2(plate.position - extent * 0.5, extent), plate.get_meta("crate_only", false)):
-			return true
-	return false
+func _gate_plates(gate: StaticBody2D) -> Array:
+	var keys := ["gate:" + str(gate.get_meta("iid")), "channel:" + str(gate.get_meta("fields").channel)]
+	return by_kind.get("Plate", []).filter(func(p): return _plate_target(p.get_meta("fields")) in keys)
 
+# 持续门不存开关量。只保留能独立撑开整扇门的箱组，排除角色代压、半解和倒计时。
+func _held_gate_weights(boxes: Array) -> Dictionary:
+	var keep := {}
+	for gate in by_kind.get("Gate", []):
+		var f: Dictionary = gate.get_meta("fields")
+		if gate.visible or int(f.requires_plates) <= 0 or not _momentary_gate(gate):
+			continue
+		var mode: String = f.get("gate_mode", GateMode.AUTO)
+		var plates := _gate_plates(gate)
+		if mode == GateMode.TIMED or (mode == GateMode.AUTO and plates.any(
+				func(p): return timed_plate_targets.has(_plate_target(p.get_meta("fields"))))):
+			continue
+		var weights := {}
+		var pressed := 0
+		for plate in plates:
+			var extent: Vector2 = plate.get_meta("size")
+			var area := Rect2(plate.position - extent * 0.5, extent)
+			for box in boxes:
+				if not is_zero_approx(player._box_fall.get(box, 0.0)) or player._box_slides.has(box):
+					continue
+				if _box_on_plate(box, area, plate.has_meta("crate_only")):
+					weights[box] = true
+					pressed += 1
+					break
+		if pressed >= int(f.requires_plates):
+			keep.merge(weights)
+	return keep
+
+# 升锚和托盘上的箱组必须一起保留、一起清除。单箱加玩家的临时重量不能跨房。
+func _settled_counterweights(boxes: Array) -> Dictionary:
+	var loaded := {}
+	if not is_instance_valid(counterweight_rig):
+		return loaded
+	for pair in counterweight_rig._pairs:
+		var tray: CounterweightPulley.TrayNode = pair.tray
+		var anchor: CounterweightPulley.AnchorNode = pair.anchor
+		if anchor.travel > 0.05 and not pair.falling:
+			loaded[anchor] = true
+		if tray == null or tray.required_weight <= 0 or anchor.travel > -anchor.max_travel_px + 0.05:
+			continue
+		var riders := boxes.filter(func(box): return pair.tray_riding_ids.has(box.get_instance_id()))
+		if riders.size() >= tray.required_weight:
+			loaded[anchor] = true
+			for box in riders:
+				loaded[box] = true
+	return loaded
+
+static func clear_counterweights(state: Dictionary) -> void:
+	for id in state.keys():
+		var record: Dictionary = state[id]
+		if record.get("kind") == "CounterweightAnchor" or record.get("on_tray", false):
+			state.erase(id)
+
+# 同房热重载保留现场。离房仅保留已完成的实体状态，以稳定编号匹配，不持有旧节点。
 func snapshot_puzzle(leaving := false) -> Dictionary:
 	var state := {}
+	var boxes: Array = by_kind.get("Crate", []) + by_kind.get("Salt", [])
+	var held := _held_gate_weights(boxes) if leaving else {}
+	var loaded := _settled_counterweights(boxes) if leaving else {}
 	for kind in ["Crate", "Salt", "KeyChest", "KeyDoor"]:
 		for node in by_kind.get(kind, []):
 			var id = node.get_meta("iid")
 			if kind in ["Crate", "Salt"]:
-				if leaving and not _keep_weight(node):
+				var dissolved: bool = kind == "Salt" and node.collision_layer == 0
+				if leaving and not (dissolved or held.has(node) or loaded.has(node)):
+					continue
+				if kind == "Crate" and get_meta("reset_seesaw_crates", false):
 					continue
 				state[id] = {"kind": kind, "origin": node.get_meta("origin"), "position": node.position}
+				if loaded.has(node):
+					state[id]["on_tray"] = true
 				if brain_mirror != null and kind == "Crate":
 					state[id]["gravity_sign"] = node.get_meta("gravity_sign")
 			elif (kind == "KeyChest" and node.opened) or (kind == "KeyDoor" and node.unlocked):
@@ -1056,11 +1110,16 @@ func snapshot_puzzle(leaving := false) -> Dictionary:
 			state[node.get_meta("iid")] = {"kind": "ShrimpDropPlatform", "origin": node.get_meta("origin"),
 				"size": node.get_meta("size"), "fields": node.get_meta("fields")}
 	for node: CounterweightPulley.AnchorNode in by_kind.get("CounterweightAnchor", []):
-		if node.travel > 0.05:
+		if loaded.has(node) or (not leaving and absf(node.travel) > 0.05):
 			state[node.get_meta("iid")] = {"kind": "CounterweightAnchor", "origin": node.get_meta("origin"),
 				"size": node.get_meta("size"), "fields": node.get_meta("fields"), "travel": node.travel}
-	if not toggle_phases.is_empty():
-		state["__toggle_phases"] = toggle_phases.duplicate()
+	var phases := toggle_phases.duplicate()
+	# 未解推箱房的换色墙和箱子同时归位，不影响已锁存的慢闸、码头与跨房烛。
+	if leaving and not boxes.is_empty() and held.is_empty() and loaded.is_empty() and channels.is_empty():
+		for block in by_kind.get("ToggleBlock", []):
+			phases.erase(block.channel)
+	if not phases.is_empty():
+		state["__toggle_phases"] = phases
 	return state
 
 func restore_puzzle(state: Dictionary) -> void:

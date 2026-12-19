@@ -38,8 +38,10 @@ const MEMBRANE_TUTORIAL := "tutorial:membrane"
 var saved_collected := {}
 var temp_collected := {}
 var saved_special_oranges := {}
+# 永久奖励和已提交的机关记录。临时解锁可跨房，触坛提交，回坛时回滚。
 var saved_unlocked_channels := {}
 var temp_unlocked_channels := {}
+# 本局实体快照不写盘。门锁、紫烛和跨房联动以频道为准。
 var room_puzzles := {}
 var broken_rocks := {}
 var saved_broken_rocks := {}
@@ -312,10 +314,16 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 			minimap._sync()
 		# 重开或换世界已清空 current，不能把旧房写回新一局。
 		if not current.is_empty():
-			room_puzzles[current] = room.snapshot_puzzle(current != id or at_checkpoint)
-			if room.get_meta("reset_seesaw_crates", false) or (current != id and room.by_kind.has("Act3Seesaw")):
-				for crate in room.by_kind.get("Crate", []):
-					room_puzzles[current].erase(crate.get_meta("iid"))
+			var leaving := current != id or at_checkpoint or death_pending
+			room_puzzles[current] = room.snapshot_puzzle(leaving)
+			# 必须在快照之后清理，否则同房复活会把刚丢弃的锚行程写回来。
+			if at_checkpoint:
+				for state in room_puzzles.values():
+					Room.clear_counterweights(state)
+			elif death_pending:
+				Room.clear_counterweights(room_puzzles[current])
+			elif leaving and is_instance_valid(room.counterweight_rig):
+				_restore_anchor_supports(current, broken_rocks.get(current, {}), room_puzzles[current])
 			carried_keys = room.pending_keys()
 		player.clear_room_contacts()
 		if reuse:
@@ -851,7 +859,6 @@ func _respawn(force_altar := false) -> void:
 		return
 	temp_collected.clear()
 	temp_unlocked_channels.clear()
-	_reset_counterweights_at_checkpoint(false)
 	broken_rocks = saved_broken_rocks.duplicate(true)
 	hud.orange_lit = not saved_collected.is_empty() or not saved_special_oranges.is_empty()
 	enter(checkpoint_room, "", false, Vector2.ZERO, Vector2.ZERO, true)
@@ -926,7 +933,7 @@ func begin_new_game_in_first_room() -> void:
 	if save_enabled and not _world_path.is_empty() and is_instance_valid(room):
 		checkpoint_room = current
 		checkpoint_spawn = player.room_spawn
-		_write_checkpoint(checkpoint_spawn, {}, {}, "", false)
+		_write_checkpoint(checkpoint_spawn, {}, {}, "", {}, false)
 
 func load_existing_slot(slot_idx: int) -> void:
 	_apply_slot_path(slot_idx)
@@ -1089,7 +1096,7 @@ func _cell_lists(by_room: Dictionary) -> Dictionary:
 		cells[id] = coords
 	return cells
 
-func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary, ability: String, at_altar := true) -> bool:
+func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary, ability: String, rocks: Dictionary, at_altar := true) -> bool:
 	var abilities := {}
 	for spirit in Room.SPIRITS:
 		abilities[spirit] = spirit == ability or player.get(spirit + "_unlocked")
@@ -1101,60 +1108,45 @@ func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary,
 		"abilities": abilities, "saved_collected": oranges.keys(),
 		"saved_special_oranges": saved_special_oranges.keys(),
 		"saved_unlocked_channels": unlocked.keys(), "visited_cells": _cell_lists(minimap._visited),
-		"broken_rocks": _cell_lists(broken_rocks),
+		"broken_rocks": _cell_lists(rocks),
 		"altar_rooms": altars, "crt_index": crt_index})
 
-func _reset_counterweights_at_checkpoint(refresh_current := true) -> bool:
-	for room_id in room_puzzles.keys():
-		var state: Dictionary = room_puzzles[room_id]
-		for eid in state.keys():
-			if state[eid] is Dictionary and state[eid].get("kind", "") == "CounterweightAnchor":
-				state.erase(eid)
-	var current_rocks_restored := false
-	for room_id in rooms.keys():
-		var level: Dictionary = rooms[room_id]
-		var cells: Array[Vector2i] = []
-		for layer in level.get("layerInstances", []):
-			if layer.get("__identifier", "") != "Entities":
-				continue
-			for ent in layer.get("entityInstances", []):
-				if ent.get("__identifier", "") != "CounterweightAnchor":
-					continue
-				var f: Dictionary = Room.Loader.fields(ent.get("fieldInstances"))
-				var w := float(ent.get("width", 16))
-				var h := float(ent.get("height", 21))
-				var px: Array = ent.get("px", [0, 0])
-				var pivot: Array = ent.get("__pivot", [0.5, 0.5])
-				var cx := float(px[0]) + (0.5 - float(pivot[0])) * w
-				var cy := float(px[1]) + (0.5 - float(pivot[1])) * h
-				var max_travel := float(f.get("max_travel_px", 128.0))
-				var c0 := int(floor((cx - w * 0.5 + 1.0) / 16.0))
-				var c1 := int(floor((cx + w * 0.5 - 1.0) / 16.0))
-				var r0 := int(floor((cy + h * 0.5) / 16.0))
-				var r1 := int(floor((cy + h * 0.5 + max_travel + 16.0) / 16.0))
-				for ry in range(r0, r1 + 1):
-					for rx in range(c0, c1 + 1):
-						cells.append(Vector2i(rx, ry))
-		if cells.is_empty():
+# 离房时仅复原未解锚的支撑。复活时所有锚从原位开始，支撑也必须完好。
+func _restore_anchor_supports(room_id: String, rocks: Dictionary, kept: Dictionary = {}) -> void:
+	if rocks.is_empty() or not rooms.has(room_id):
+		return
+	for layer in rooms[room_id].get("layerInstances", []):
+		if layer.get("__identifier", "") != "Entities":
 			continue
-		for bucket in [broken_rocks, saved_broken_rocks]:
-			if bucket.has(room_id):
-				for cell in cells:
-					if bucket[room_id].erase(cell) and room_id == current and bucket == broken_rocks:
-						current_rocks_restored = true
-	if refresh_current and is_instance_valid(room) and room.counterweight_rig != null:
-		room.counterweight_rig.reset_all()
-		if current_rocks_restored:
-			enter(current, entry, true)
-	return current_rocks_restored
+		for ent in layer.get("entityInstances", []):
+			if ent.get("__identifier", "") != "CounterweightAnchor" or kept.has(ent.iid):
+				continue
+			var f: Dictionary = Room.Loader.fields(ent.get("fieldInstances"))
+			var w := float(ent.get("width", 16))
+			var h := float(ent.get("height", 21))
+			var px: Array = ent.get("px", [0, 0])
+			var pivot: Array = ent.get("__pivot", [0.5, 0.5])
+			var cx := float(px[0]) + (0.5 - float(pivot[0])) * w
+			var cy := float(px[1]) + (0.5 - float(pivot[1])) * h
+			var max_travel := float(f.get("max_travel_px", 128.0))
+			var c0 := int(floor((cx - w * 0.5 + 1.0) / 16.0))
+			var c1 := int(floor((cx + w * 0.5 - 1.0) / 16.0))
+			var r0 := int(floor((cy + h * 0.5) / 16.0))
+			var r1 := int(floor((cy + h * 0.5 + max_travel + 16.0) / 16.0))
+			for ry in range(r0, r1 + 1):
+				for rx in range(c0, c1 + 1):
+					rocks.erase(Vector2i(rx, ry))
 
 func _altar(area: Area2D) -> void:
 	var f: Dictionary = area.get_meta("fields")
 	var ability := str(f.ability).to_lower()
 	var oranges := collected
 	var unlocked := saved_unlocked_channels.merged(temp_unlocked_channels)
-	var restored_current_cw := _reset_counterweights_at_checkpoint(false)
-	if save_enabled and not _write_checkpoint(player.altar_spawn, oranges, unlocked, ability):
+	# 只过滤存档副本，现场的破岩记录与碰撞保持同步，写盘失败也不回滚现场。
+	var rocks := broken_rocks.duplicate(true)
+	for id in rocks:
+		_restore_anchor_supports(id, rocks[id])
+	if save_enabled and not _write_checkpoint(player.altar_spawn, oranges, unlocked, ability, rocks):
 		player.altar_spawn = checkpoint_spawn
 		return
 	var newly_granted := (ability in Room.SPIRITS) and not bool(player.get(ability + "_unlocked"))
@@ -1165,7 +1157,7 @@ func _altar(area: Area2D) -> void:
 	saved_collected = oranges
 	temp_collected.clear()
 	saved_unlocked_channels = unlocked
-	saved_broken_rocks = broken_rocks.duplicate(true)
+	saved_broken_rocks = rocks
 	temp_unlocked_channels.clear()
 	Room.FX.play(room,&"altar_white_cleanse",area.position)
 	player.sound("altar_save_chime")
@@ -1183,10 +1175,6 @@ func _altar(area: Area2D) -> void:
 		shake_camera(2.2, 0.16)
 	area.set_meta("attuned_act",int(f.act))
 	minimap.mark_altar(current)
-	if is_instance_valid(room) and room.counterweight_rig != null:
-		room.counterweight_rig.reset_all()
-		if restored_current_cw:
-			enter(current, entry, true)
 
 func _sync_special_health_limit(refill := false) -> void:
 	var bonus_hearts := int(saved_special_oranges.size() / SPECIAL_ORANGES_PER_HEART)
@@ -1270,6 +1258,10 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("pause_game"):
 			picker.close_picker()
 			get_viewport().set_input_as_handled()
+		return
+	# R 在游玩中保留为空键。越界恢复由房间检测触发，不经过玩家输入。
+	if event is InputEventKey and GameKeys.matches(event, KEY_R):
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and GameKeys.matches(event, KEY_Q) and event.pressed and not event.echo and not get_tree().paused:
 		if camera_pan_pinned:

@@ -518,10 +518,19 @@ func return_via_gallery() -> void:
 	await walk(9.5, 1)
 	await walk(5.6, 1)
 	await walk(4.4, 2)
-	await climb_crate_ledge()
-	await walk(0, 1)
+	# 存档后托盘仍在下方。从骨台边缘跳出岩檐，向下开虾折返上层。
+	await walk(5.25, 0, 0)
+	await walk(5.85, 1, 11)
+	fire_input(Vector2.DOWN)
+	await ticks(9)
+	await walk(2.5)
+	await shoot(Vector2.LEFT)
+	await walk(0)
 	if not check(game.current == "A2_18" and game.entry == "from_A2_12", "沿内殿返程台进入观潮上廊"):
 		return
+	# 上廊东侧有脆岩，单独破开，不能破坏主井盖。
+	await walk(27.5)
+	await shoot(Vector2.LEFT)
 	await walk(22.5)
 	await walk(20.4, 2)
 	if not check(game.current == "A2_09" and game.entry == "from_A2_18_gallery" and game.broken_rocks.A2_09.is_empty(),
