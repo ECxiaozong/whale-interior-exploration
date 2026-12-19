@@ -27,6 +27,20 @@ const BODY := [
 	Vector4(24,8,-8,7), Vector4(28,6,-6,6),
 	Vector4(32,5,-6,5), Vector4(36,5,-5,4),
 	Vector4(40,6,-2,3.5), Vector4(43,8,1,3)]
+# Living profile. Keep the cutaway cage in its original bone space.
+const MELON := [
+	Vector4(-45,-2,0,3), Vector4(-44,-2,7,7),
+	Vector4(-41,-2,15,12), Vector4(-37,-2.4,22,15),
+	Vector4(-31,-3.5,27,18), Vector4(-25,-5.4,28,19),
+	Vector4(-19,-7,28,19), Vector4(-14,-8,26,18),
+	Vector4(-11,-8.5,25,17), Vector4(-9,-8.5,24,16)]
+const MANDIBLE := [
+	Vector4(-43,-8,-10,3), Vector4(-42,-8,-12,7),
+	Vector4(-39,-8,-14,11), Vector4(-36,-8,-15,14),
+	Vector4(-31,-8.5,-15.5,17), Vector4(-25,-9,-15,18),
+	Vector4(-19,-9.6,-14,18), Vector4(-14,-10,-13,17),
+	Vector4(-11,-10,-12,16.5), Vector4(-9,-10,-11,16)]
+var _living: bool
 var _rest := PackedVector3Array()
 var _open := PackedVector3Array()
 # oral lining, flipper weight, throat weight, upper gum
@@ -102,13 +116,14 @@ func _head() -> PackedInt32Array:
 	var roof := PackedInt32Array()
 	var floor_row := PackedInt32Array()
 	for i in HEAD.size():
-		var top := _arc(HEAD[i],false)
-		var jaw := _arc(CHIN[i],true)
+		var top := _arc(MELON[i] if _living else HEAD[i],false)
+		var jaw := _arc(MANDIBLE[i] if _living else CHIN[i],true)
 		var r := _lining(top,true)
 		var f := _lining(jaw,false)
 		if i == 0:
-			_cap(top + r.slice(1,M), _add(Vector3(-44.4,-5,0),Vector3(-44.4,-5,0)))
-			_cap(jaw + f.slice(1,M), _add(Vector3(-41.5,-7.5,0),Vector3(-20.4,-35.7,0),Vector4(0,0,1,0)))
+			var nose := Vector3(-45.4,-1,0) if _living else Vector3(-44.4,-5,0)
+			_cap(top + r.slice(1,M), _add(nose,nose))
+			_cap(jaw + f.slice(1,M), _add(Vector3(-43.2,-9,0) if _living else Vector3(-41.5,-7.5,0),Vector3(-20.4,-35.7,0),Vector4(0,0,1,0)))
 		else:
 			_bridge(up,top)
 			_bridge(down,jaw)
@@ -176,7 +191,16 @@ func _fin(rows: Array[PackedInt32Array], i: int, j: int, side: int) -> void:
 			var depth := -cos(a)
 			var p := center
 			var weight := 0.0
-			if side == 0:
+			if _living and side == 0:
+				var high := 12.0 if i == 10 else (6.8 if i == 0 else 5.0)
+				var width := 4.9 * (1.0-f) + 0.1
+				var sweep := 4.0 if i == 10 else 12.0
+				p += Vector3(sweep*f*f+width*chord, high*f-2.3*f*f*f-0.24*width*chord,depth*width*0.47)
+			elif _living:
+				var width := (7.8 + 2.0*sin(PI*f)) * (1.0-pow(f,2.6)) + 0.12
+				p += Vector3(5*f+12*f*f+width*chord, -22*f+width*chord*0.35, side*(18*f+depth*(2.7-2.6*f)))
+				weight = f
+			elif side == 0:
 				var high := 16.0 if i == 8 else (8.0 if i == 3 else 5.2)
 				var width := 4.1 * pow(1.0-f,1.18) + 0.32
 				p += Vector3((13 if i==8 else 6)*f*f*f+width*chord,high*f-1.4*f*f*f-0.35*width*chord,depth*(1.5*(1-f)+0.1))
@@ -211,6 +235,17 @@ func _fan(t: float, width: float, height: float, sweep: float) -> PackedInt32Arr
 		var a := TAU * (j - N/2) / COUNT
 		var s := sin(a)
 		var edge := absf(s)
+		if _living:
+			# Bank the two lobes out of the side plane, with a deep central notch.
+			var span := width*s
+			var reach := t + sweep*pow(edge,2) + 3.5*edge + 6.0*smoothstep(8,14,t)*sin(PI*edge)
+			var rise := height*cos(a) + span*1.02
+			var root := Vector3(44,5,0)
+			var tip := Vector3(0.80,0.50,0)*reach + Vector3(-0.48,0.90,0)*rise
+			tip.z = span
+			tip.y += 3.4*maxf(s,0)*smoothstep(0,7,t)
+			row.append(_add(root+tip,root+tip))
+			continue
 		var bank := 0.93 * smoothstep(-3,5,t)
 		var across := width * s
 		var along := t + sweep * pow(edge,2.15) + maxf(t,0)*0.37*minf(edge*3,1) - 2.0*smoothstep(2,7,t)*maxf(0,1-edge*4)
@@ -227,6 +262,9 @@ func _torso() -> void:
 		rows.append(_body_ring(s))
 	var fins := [Vector3i(1,24,1), Vector3i(1,42,-1), Vector3i(0,9,0), Vector3i(3,9,0),
 		Vector3i(5,9,0), Vector3i(8,9,0), Vector3i(4,33,2), Vector3i(7,33,2)]
+	if _living:
+		fins = [Vector3i(2,24,1),Vector3i(2,42,-1),Vector3i(0,9,0),
+			Vector3i(3,9,0),Vector3i(6,9,0),Vector3i(10,9,0)]
 	for i in rows.size()-1:
 		for j in COUNT:
 			var root := false
@@ -319,6 +357,13 @@ func _subdivide() -> void:
 func _sculpt(points: PackedVector3Array) -> PackedVector3Array:
 	for i in points.size():
 		var p := points[i]
+		if _living:
+			if p.x < -10 and p.y > -4 and absf(p.z) > 10:
+				var radius := (Vector2(p.x,p.y)-Vector2(-24,5.5)).length()
+				var rim := 0.85*exp(-pow((radius-7.0)/1.45,2))
+				p.z += signf(p.z)*(rim-2.3*exp(-pow(radius/5.4,2)))
+				points[i] = p
+			continue
 		if p.x < -23 or p.x > 11 or p.y < -2 or absf(p.z) < 10:
 			continue
 		var x := (p.x+9)/4.4
@@ -340,7 +385,57 @@ func _sculpt(points: PackedVector3Array) -> PackedVector3Array:
 		normals[i] = normals[i].normalized()
 	return normals
 
-func build() -> ArrayMesh:
+# Extra oral surfaces share the shell's morph and hinge weights. UV.y is
+# 1 for enamel, 2 for the recessed web behind it. UV.x remains fin sweep.
+func _oral_point(p: Vector3, lower: float, kind: int, normal: Vector3, data: Array) -> int:
+	var q := (p+Vector3(2,0,0)).rotated(Vector3.BACK,deg_to_rad(52))-Vector3(2,0,0)
+	var index := _add(p,p.lerp(q,lower))
+	data[Mesh.ARRAY_NORMAL].append(normal)
+	data[Mesh.ARRAY_CUSTOM1].append(normal.rotated(Vector3.BACK,deg_to_rad(52)*lower))
+	data[Mesh.ARRAY_TEX_UV].append(Vector2(0,kind))
+	data[Mesh.ARRAY_COLOR].append(Color(1,0,lower,0))
+	return index
+
+func _lip(profile: Array, station: float, side: int) -> Vector3:
+	var i := int(station)
+	var s: Vector4 = profile[i].lerp(profile[i+1],station-i)
+	return Vector3(s.x,s.y,side*(s.w-0.55))
+
+func _mouth(data: Array) -> void:
+	for side in [-1,1]:
+		var normal := Vector3.BACK*float(side)
+		for i in range(-1,17):
+			var roof := _lip(MELON,maxi(0,i)*0.5,side)
+			var floor_pt := _lip(MANDIBLE,maxi(0,i)*0.5,side)
+			if i < 0:
+				roof.z = 0
+				floor_pt.z = 0
+			for j in 9:
+				var t := j/8.0
+				var p := roof.lerp(floor_pt,t)
+				p.y += 1.6-2.6*t
+				p.z *= 1.0-0.50*sin(t*PI)
+				p.x += lerpf(-1.5,4.5,smoothstep(0,10,i))*sin(t*PI)
+				var k := _oral_point(p,t,2,normal,data)
+				if i >= 0 and j > 0:
+					data[Mesh.ARRAY_INDEX].append_array(PackedInt32Array([k-10,k-9,k,k,k-1,k-10]))
+		for row in 2:
+			var profile := MELON if row == 0 else MANDIBLE
+			for i in 7:
+				var u := 0.72+i+row*0.46
+				var base := _lip(profile,u,side)
+				var length := (4.6 if i%3 == 1 else 3.9)*(1.0-0.095*i)
+				var inward := Vector3.UP if row else Vector3.DOWN
+				var tip := base+inward*length+Vector3(0.45,0,-0.45*side)
+				var k := _oral_point(tip,row,1,normal,data)
+				_open[k] += inward.rotated(Vector3.BACK,deg_to_rad(52)*row)*(2.4-0.2*i)
+				for offset in [-0.39,0.39]:
+					_oral_point(_lip(profile,u+offset,side)-inward*0.65,row,1,normal,data)
+				_oral_point(base-inward*0.7-normal*1.8,row,1,normal,data)
+				data[Mesh.ARRAY_INDEX].append_array(PackedInt32Array([k,k+1,k+2,k,k+2,k+3,k,k+3,k+1]))
+
+func build(living := true) -> ArrayMesh:
+	_living = living
 	_torso()
 	for i in 2:
 		_subdivide()
@@ -356,13 +451,16 @@ func build() -> ArrayMesh:
 		sweep.append(Vector2(maxf(0,-m.w),0))
 	for f in _faces:
 		indices.append_array(PackedInt32Array([f[0],f[1],f[2],f[0],f[2],f[3]]))
-	data[Mesh.ARRAY_VERTEX] = _rest
 	data[Mesh.ARRAY_NORMAL] = normals
 	data[Mesh.ARRAY_COLOR] = colors
 	data[Mesh.ARRAY_TEX_UV] = sweep
-	data[Mesh.ARRAY_CUSTOM0] = _open.to_byte_array().to_float32_array()
-	data[Mesh.ARRAY_CUSTOM1] = opened.to_byte_array().to_float32_array()
+	data[Mesh.ARRAY_CUSTOM1] = opened
 	data[Mesh.ARRAY_INDEX] = indices
+	if _living:
+		_mouth(data)
+	data[Mesh.ARRAY_VERTEX] = _rest
+	data[Mesh.ARRAY_CUSTOM0] = _open.to_byte_array().to_float32_array()
+	data[Mesh.ARRAY_CUSTOM1] = data[Mesh.ARRAY_CUSTOM1].to_byte_array().to_float32_array()
 	var mesh := ArrayMesh.new()
 	var flags := (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data,[],{},flags)

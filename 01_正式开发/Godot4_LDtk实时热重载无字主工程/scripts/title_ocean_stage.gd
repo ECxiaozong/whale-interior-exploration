@@ -8,11 +8,21 @@ const PROPS := preload("res://assets/environment/props/props_sheet.png")
 const SEA := preload("res://scripts/title_sea.gdshader")
 const Whale3DPixelRig := preload("res://scripts/whale_3d_pixel_rig.gd")
 const NIGHT := Color("#040712")
-const SURFACE_Y := 58.0
-const SUBMERGE_T := 4.15
+const CLIFF := Vector2(330,94)
+const START_X := 426.0
+const FRUIT_X := 376.0
+const SURFACE_Y := 184.0
+const SEA_HEIGHT := 684
+const ROLL_T := 0.64
+const BOUNCE_T := 1.35
+const JUMP_T := 1.74
+const FRUIT_SPLASH_T := 2.69
+const SUBMERGE_T := 3.02
+const LANDING := Vector2(267,SURFACE_Y)
+const FRUIT_LANDING := Vector2(239,SURFACE_Y)
 const HARD_CUT_T := 10.22
-# The open gullet projects at (310, 169) on the 512×288 1:1 world pass at the 22-degree upward Jaws lunge.
-const GULLET := Vector2(310, 169)
+# The open gullet projects at (330, 151) on the 512×288 1:1 world pass at the 22-degree upward Jaws lunge.
+const GULLET := Vector2(330, 151)
 const GULLET_OFFSET := GULLET - Vector2(256, 144)
 const RINGS := [
 	["+"], ["+#", "#."], [".+.", "#.#", ".-."],
@@ -24,7 +34,7 @@ const RINGS := [
 var player: CharacterBody2D
 var camera: Camera2D
 var hero_light: PointLight2D
-var scarf: Ribbon
+var _swim_frames := SpriteFrames.new()
 var clock := 0.0
 var dive := 0.0
 var throat := Vector2.ZERO
@@ -38,8 +48,7 @@ var _flow := Node2D.new()
 var _shafts: Array[Sprite2D] = []
 var _sea := ShaderMaterial.new()
 var _fade := ColorRect.new()
-var orange_pos := Vector2(404, 59)
-var _peek_puffed := false
+var orange_pos := Vector2(FRUIT_X, cliff_y(FRUIT_X)-7)
 var _kick_left := 0.0
 var _puff_left := 0.0
 var _jump_down := false
@@ -67,13 +76,15 @@ func _ready() -> void:
 	add_child(_ambient)
 	var sea := ColorRect.new()
 	sea.position.x = -8
-	sea.size = Vector2(528, 540)
+	sea.size = Vector2(528, SEA_HEIGHT)
 	sea.z_index = -8
 	_sea.shader = SEA
+	_sea.set_shader_parameter("sea_height",float(SEA_HEIGHT))
+	_sea.set_shader_parameter("waterline",SURFACE_Y)
 	sea.material = _sea
 	add_child(sea)
 	var surface := PointLight2D.new()
-	surface.position = Vector2(401, 12)
+	surface.position = Vector2(295, SURFACE_Y-28)
 	surface.color = Atmosphere.ACT_SHAFT[1]
 	surface.energy = 0.52
 	surface.texture = Atmosphere.light_texture()
@@ -83,7 +94,7 @@ func _ready() -> void:
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	add.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	var shaft_texture := _soft_shaft()
-	for x in [316, 351, 370, 412, 425, 468, 489]:
+	for x in [174, 227, 240, 293, 318, 336, 379]:
 		var shaft := Sprite2D.new()
 		shaft.texture = shaft_texture
 		shaft.material = add
@@ -115,11 +126,11 @@ func _ready() -> void:
 	_whale.z_index = 1
 	_whale.orthographic = false
 	_whale.fov = 31.0
-	_whale.yaw = -146.0
-	_whale.pitch = -5.0
+	_whale.yaw = -139.0
+	_whale.pitch = 2.0
 	_whale.roll = -22.0
-	_whale.view_height = 95.0
-	_whale.focus = Vector3(4.0, -2.0, 0.0)
+	_whale.view_height = 85.0
+	_whale.focus = Vector3(-4.0, -3.0, 0.0)
 	_whale.turn = 0.0
 	_whale.hide()
 	for rig in [_distant, _whale]:
@@ -155,14 +166,13 @@ func bind_light(room: Node2D) -> void:
 	hero_light.shadow_enabled = false
 	hero_light.enabled = true
 
-func begin_dive() -> void:
-	player.position = Vector2(332, 65)
-	player.velocity = Vector2(11, 0)
-	player.visible = true
-	orange_pos = Vector2(404, 59)
-	_peek_puffed = false
-	_orange.position = orange_pos.round()
-	_orange.modulate = Color.WHITE
+static func cliff_y(x: float) -> float:
+	return CLIFF.y - floorf(41*smoothstep(CLIFF.x+12, START_X-4, x))
+
+func place_on_cliff() -> void:
+	player.position = Vector2(START_X,cliff_y(START_X))
+	player.velocity = Vector2.ZERO
+	player.show()
 	_orange.show()
 	var body := player.get_node("Visual/Body") as AnimatedSprite2D
 	_body_scale = body.scale
@@ -170,42 +180,36 @@ func begin_dive() -> void:
 	var aura := player.get_node("Visual/HeroGlowAura") as Sprite2D
 	_aura_visible = aura.visible
 	aura.hide()
-	var frames := SpriteFrames.new()
 	for i in 4:
 		var pose := AtlasTexture.new()
 		pose.atlas = SWIM
-		pose.region = Rect2(i * 32, 0, 32, 32)
-		frames.add_frame(&"default", pose)
-	body.sprite_frames = frames
-	body.animation = &"default"
-	body.pause()
-	body.frame = 0
+		pose.region = Rect2(i * 56, 0, 56, 56)
+		pose.filter_clip = true
+		_swim_frames.add_frame(&"default", pose)
+	body.sprite_frames = player.BASE
+	body.play(&"idle")
 	body.rotation = 0.0
 	body.light_mask = 0
 	body.scale = Vector2.ONE
-	body.position = Vector2(-16, -22)
+	body.position = Vector2(-16, -30)
 	body.modulate = Color.WHITE
 	body.flip_v = false
-	body.flip_h = false
+	body.flip_h = true
 	body.offset = Vector2.ZERO
 	player.get_node("Visual/Hat").hide()
 	player.get_node("Visual").transform = Transform2D.IDENTITY
-	scarf = Ribbon.new()
-	scarf.name = "DiveRibbon"
-	scarf.show_behind_parent = true
-	player.add_child(scarf)
+
+func begin_dive() -> void:
+	player.get_node("Visual/Body").pause()
 	_jump_down = Input.is_action_pressed("wr_jump")
 
 func end_dive() -> void:
-	_orange.hide()
-	if not is_instance_valid(scarf):
-		return
-	scarf.free()
 	var body := player.get_node("Visual/Body") as AnimatedSprite2D
 	body.scale = _body_scale
 	body.light_mask = _body_mask
 	body.sprite_frames = player.BASE
 	body.position = Vector2(-16, -31) * body.scale
+	body.flip_h = player.facing < 0
 	body.play(&"idle")
 	player.get_node("Visual/HeroGlowAura").visible = _aura_visible
 
@@ -228,42 +232,57 @@ func simulate(until: float) -> bool:
 		dive += dt
 		_swim(dt, axis)
 	var body := player.get_node("Visual/Body") as AnimatedSprite2D
-	var peeking := dive >= 2.55 and dive < 3.45
-	var paddling := absf(axis) > 0.05 and not peeking and dive >= 0.25 and dive < 9.0
-	if peeking:
-		body.flip_h = true
-		body.frame = 0
-		return kick
-	if dive < SUBMERGE_T and not paddling:
-		body.flip_h = false
-	elif paddling:
-		body.flip_h = axis < 0
-	if _kick_left > 0.0:
-		body.frame = 2 if _kick_left > 0.24 else 3
-	elif paddling or (dive < SUBMERGE_T and dive >= 3.45):
-		body.frame = 2 + int(dive * 8) % 2
+	if dive < SUBMERGE_T:
+		if dive < ROLL_T:
+			body.animation = &"idle"
+		elif dive < JUMP_T:
+			body.animation = &"walk"
+			body.frame = int(dive*12.0)%6
+		else:
+			body.animation = &"jump_fall_land"
+			body.frame = 0 if player.velocity.y < 0 else 2
 	else:
-		body.frame = int(dive * 3.0) % 2
+		if body.sprite_frames != _swim_frames:
+			body.sprite_frames = _swim_frames
+			body.animation = &"default"
+			body.position = Vector2(-28,-39)
+		if absf(axis) > 0.05 or absf(orange_pos.x-player.position.x) > 6:
+			body.flip_h = (axis > 0.05 if absf(axis) > 0.05 else orange_pos.x > player.position.x) and dive < 9.0
+		body.frame = int(dive * (11.0 if _kick_left > 0 else 6.0)) % 4
 	return kick
+
+# Each arc starts at the rim and ends exactly at the waterline. The fruit
+# leaves first, so the player is already looking up and left at takeoff.
+func _arc(start: Vector2, finish: Vector2, t: float) -> Vector2:
+	return start.lerp(finish,t) + Vector2.UP * (365.0*t*(1.0-t))
+
+func _chase() -> void:
+	var run := clampf((dive-ROLL_T)/(JUMP_T-ROLL_T),0,1)
+	var jump := clampf((dive-JUMP_T)/(SUBMERGE_T-JUMP_T),0,1)
+	var roll := clampf((dive-ROLL_T)/(BOUNCE_T-ROLL_T),0,1)
+	var bounce := clampf((dive-BOUNCE_T)/(FRUIT_SPLASH_T-BOUNCE_T),0,1)
+	var rim := CLIFF+Vector2(8,0)
+	var runner_x := lerpf(START_X,rim.x,run)
+	player.position = _arc(Vector2(runner_x,cliff_y(runner_x)),LANDING,jump)
+	if dive >= JUMP_T:
+		player.velocity = (LANDING-rim + Vector2.UP*365*(1.0-2.0*jump))/(SUBMERGE_T-JUMP_T)
+	else:
+		player.velocity.x = (rim.x-START_X)/(JUMP_T-ROLL_T) if dive >= ROLL_T else 0.0
+	var fruit_x := lerpf(FRUIT_X,CLIFF.x+2,roll)
+	orange_pos = _arc(Vector2(fruit_x,cliff_y(fruit_x)-7),FRUIT_LANDING,bounce)
+	orange_pos.y += 132.0*maxf(0,dive-FRUIT_SPLASH_T)
+	_orange.rotation = -TAU*(roll+bounce)
+	camera.position.y = 144.0
 
 func _swim(dt: float, axis: float) -> void:
 	_kick_left = maxf(0, _kick_left - dt)
 	_puff_left -= dt
 	if dive < SUBMERGE_T:
-		var peeking := dive >= 2.55 and dive < 3.45
-		if peeking and dive >= 2.82 and not _peek_puffed:
-			_peek_puffed = true
-			_puff(3)
-		var surf_vx := 0.0 if peeking else (42.0 * axis if absf(axis) > 0.05 else (20.0 if dive >= 3.45 else 11.0))
-		player.velocity.x = lerpf(player.velocity.x, surf_vx, 1.0 - exp(-6.0 * dt))
-		var target_y := (75.0 if peeking else 65.0) + 2.1 * sin(dive * 3.1)
-		player.velocity.y = (target_y - player.position.y) * 7.5
-		player.position += player.velocity * dt
-		player.position.x = clampf(player.position.x, 248.0, 392.0)
-		orange_pos.x = maxf(402.0, player.position.x + 21.0) + 2.3 * sin(dive * 2.4)
-		orange_pos.y = 59.0 + 1.8 * sin(dive * 3.1 + 0.9)
-		camera.position.y = lerpf(camera.position.y, 144.0, 1.0 - exp(-5.0 * dt))
+		_chase()
 		return
+	if dive-dt < SUBMERGE_T:
+		_chase()
+		player.velocity = Vector2(-28,142)
 	if dive >= 9.0:
 		axis = 0.0
 	if _puff_left <= 0.0 and dive < 9.9:
@@ -272,10 +291,12 @@ func _swim(dt: float, axis: float) -> void:
 	pull = smoothstep(8.2, 10.12, dive)
 	_surge = smoothstep(8.55, 9.35, dive)
 	var approach := smoothstep(5.35, 8.55, dive)
-	throat = Vector2(lerpf(-155.0, 171.0, approach), lerpf(468.0, 391.0, approach)) + Vector2(40.0, -14.0) * _surge
+	throat = Vector2(lerpf(-155.0, 171.0, approach), lerpf(594.0, 517.0, approach)) + Vector2(40.0, -14.0) * _surge
 	var plunge := 1.0 - smoothstep(SUBMERGE_T, SUBMERGE_T + 1.25, dive)
-	var sink_vy := lerpf(58.0, 148.0, plunge) if dive < 7.9 else 38.0
-	var water := Vector2(44.0 * axis if axis != 0 else 2.8 * sin(dive * 1.4), sink_vy)
+	var sink_vy := lerpf(48.0, 142.0, plunge) if dive < 7.9 else 38.0
+	sink_vy *= 1.0 - smoothstep(471,502,player.position.y)
+	var drift := clampf((orange_pos.x-player.position.x)*1.6,-33,33)
+	var water := Vector2(48.0 * axis if axis != 0 else drift, sink_vy)
 	var v := player.velocity
 	v.x = lerpf(v.x, water.x, 1.0 - exp(-5.2 * dt))
 	v.y = lerpf(v.y, water.y, 1.0 - exp(-(2.6 if _kick_left > 0 else 6.0) * dt))
@@ -287,15 +308,16 @@ func _swim(dt: float, axis: float) -> void:
 	v = v.lerp(stream, 1.0 - exp(-18 * pull * dt))
 	player.velocity = v
 	player.position += v * dt
-	var left_edge := lerpf(316, 80, pull)
+	var left_edge := lerpf(172, 316, smoothstep(4.5,8.0,dive)) - 236*pull
 	if dive > 8.2:
 		left_edge = maxf(left_edge, throat.x + 146.0 * high)
 	player.position.x = clampf(player.position.x, left_edge, 486)
 	var o_pull := smoothstep(7.95, 9.42, dive)
-	orange_pos.x = lerpf(orange_pos.x, 342.0 + 11.0 * sin(dive * 2.1), 1.0 - exp(-3.5 * dt))
-	orange_pos.y = minf(386.0, orange_pos.y + (118.0 + 96.0 * plunge) * dt)
+	var fruit_drift := FRUIT_LANDING.x + 103.0*smoothstep(3.2,7.2,dive) + 10.0*sin(dive*2.1)
+	orange_pos.x = lerpf(orange_pos.x, fruit_drift, (1.0-o_pull)*(1.0 - exp(-3.5*dt)))
+	orange_pos.y = minf(512.0, orange_pos.y + (52.0 + 82.0 * plunge) * dt)
 	orange_pos = orange_pos.lerp(throat, 1.0 - exp(-16.0 * o_pull * dt))
-	var follow := clampf(player.position.y + 18.0, 144.0, 362.0)
+	var follow := clampf(player.position.y + 18.0, 144.0, 490.0)
 	camera.position.y = lerpf(camera.position.y, follow, 1.0 - exp(-4.2 * dt))
 
 func _puff(count: int) -> void:
@@ -310,25 +332,9 @@ func advance(t: float) -> void:
 	_ambient.color = Color(0.86, 0.92, 0.98).lerp(Color(0.68, 0.77, 0.89), dread)
 	var approach := smoothstep(5.35, 8.55, dive)
 	gape = smoothstep(6.2, 8.45, dive) * (1.0 - 0.88 * smoothstep(9.98, 10.21, dive))
-	var glide := sin(clock * 0.13)
-	if dive <= 0.0:
-		_distant.yaw = -12.0
-		_distant.pitch = 5.0
-		_distant.spine_arch = 1.0
-		_distant.fog = 0.78
-		_distant.position = Vector2(354 + glide * 54, 152 + sin(clock * 0.48) * 5).round()
-		_distant.visible = true
-		_distant.modulate.a = 0.57
-	else:
-		# Jaws dorsal-fin surface fake-out: 4 dorsal spikes & V-tail slice beneath the waterline, then vanish.
-		var stalk := smoothstep(0.95, 2.72, dive)
-		_distant.yaw = -6.0
-		_distant.pitch = 2.0
-		_distant.spine_arch = 1.12
-		_distant.fog = 0.58
-		_distant.position = Vector2(lerpf(232.0, 62.0, stalk), 92.0 + sin(clock * 1.4) * 1.5).round()
-		_distant.visible = dive >= 0.95 and dive < 2.75
-		_distant.modulate.a = 0.78 * smoothstep(0.95, 1.32, dive) * (1.0 - smoothstep(2.28, 2.72, dive))
+	_distant.visible = dive < JUMP_T
+	_distant.position = Vector2(157 + sin(clock * 0.19)*63,244 + sin(clock*0.48)*6).round()
+	_distant.modulate.a = 0.5*(1.0-smoothstep(ROLL_T,JUMP_T,dive))
 	if _distant.visible:
 		_distant.swim_phase = clock * (2.2 if dive > 0.0 else 1.5)
 		_distant.apply_pose()
@@ -337,7 +343,7 @@ func advance(t: float) -> void:
 		_shafts[i].self_modulate.a = (0.24 + 0.07 * sin(clock * 1.1 + i * 7.4)) * (1.0 - 0.62 * dread)
 	if _orange.visible:
 		_orange.position = orange_pos.round()
-		_orange.modulate.a = 1.0 - smoothstep(9.20, 9.48, dive)
+		_orange.modulate.a = 1.0 - smoothstep(9.09, 9.36, dive)
 	_whale.visible = approach > 0
 	if _whale.visible:
 		_whale.position = (throat - GULLET_OFFSET).round()
@@ -349,16 +355,11 @@ func advance(t: float) -> void:
 	_flow.visible = dive > 8.0 and dive < HARD_CUT_T
 	if _flow.visible:
 		_flow.queue_redraw()
-	if scarf == null:
-		camera.position = Vector2(256, 152 + 1.5 * sin(clock * 0.6))
+	if dive <= 0:
+		camera.position = Vector2(256,144)
 	else:
 		var vis := player.get_node("Visual") as Node2D
 		vis.modulate = Color(0.98, 0.96, 0.94, 1.0 - smoothstep(9.76, 10.15, dive))
-		scarf.position = Vector2(1 if player.body_sprite.flip_h else -1, -6)
-		scarf.modulate.a = vis.modulate.a
-		scarf.flutter = clock
-		scarf.heading = (0.72 if dive < SUBMERGE_T else pull * 1.46) - 0.009 * clampf(player.velocity.x, -42, 42)
-		scarf.queue_redraw()
 	hero_light.position = player.position + Vector2(0, -7)
 	hero_light.energy = (0.15 + 0.02 * sin(clock * 2.1)) * (1.0 - smoothstep(0.0, 0.2, pull))
 	hero_light.enabled = player.visible and hero_light.energy > 0.001
@@ -374,19 +375,16 @@ func _draw() -> void:
 	_school()
 	if _flow.visible:
 		_eddy_bubbles()
-	if dive <= 0:
-		return
-	if dive < SUBMERGE_T:
-		for s in [-1, 1]:
-			var rx := roundf(player.position.x + s * (12 + fposmod(dive * 14.0, 9.0)))
-			draw_rect(Rect2(rx, roundf(SURFACE_Y + 2.0), 4, 1), Color("#b7eef5", 0.55))
-			draw_rect(Rect2(roundf(orange_pos.x - 3 + s * 7), roundf(SURFACE_Y + 1.0), 3, 1), Color("#b7eef5", 0.5))
-	elif dive < SUBMERGE_T + 1.4:
+	if camera.position.y < SURFACE_Y + 155:
+		_cliff()
+		_splash(FRUIT_LANDING,dive-FRUIT_SPLASH_T,0.43)
+		_splash(LANDING,dive-SUBMERGE_T,1.0)
+	if dive >= SUBMERGE_T and dive < SUBMERGE_T + 1.4:
 		for i in 34:
 			var age := (dive - SUBMERGE_T) - 0.012 * i
 			if age <= 0.0:
 				continue
-			var p := Vector2(player.position.x + sin(i * 7.3) * (4 + 46 * age), SURFACE_Y + 6 + age * (68 + i % 7 * 11) - 88 * age * age)
+			var p := Vector2(LANDING.x + sin(i * 7.3) * (4 + 46 * age), SURFACE_Y + 6 + age * (68 + i % 7 * 11) - 88 * age * age)
 			if p.y > SURFACE_Y + 1.0:
 				_bubble(p, 1 + i % 5, 0.92 * (1.0 - smoothstep(0.2, 1.05, age)))
 	for puff in _breath:
@@ -401,7 +399,7 @@ func _reefs() -> void:
 	for layer in 2:
 		var base := roundf((camera.position.y - 144) * (0.44 if layer == 0 else 0.12))
 		for j in 232:
-			var y := base + j * 2
+			var y := base + j * 2 + 126
 			var ledge := 14 + 8 * sin(j * 0.16) + 4 * sin(j * 0.9) + 2 * sin(j * 3.5)
 			var w := roundf(maxf(0, ledge + minf(90, j * 0.68) - 30 - 34 * layer))
 			if w <= 0 or y > camera.position.y + 64 or y < camera.position.y - 288:
@@ -429,7 +427,7 @@ func _snow() -> void:
 		var layer := float(i % 3 + 1)
 		var drift := 4.0 * sin(clock * 0.55 + i * 2.4)
 		var x := fposmod(i * 137.53 + drift - (clock * 1.6 + current) * layer, 524.0) - 6.0
-		var y := fposmod(i * i * 14.67 + i * 33.4 - clock * layer * (5.4 if i < 44 else 1.4), 552.0) - 6.0
+		var y := fposmod(i * i * 14.67 + i * 33.4 - clock * layer * (5.4 if i < 44 else 1.4), float(SEA_HEIGHT)) - 6.0
 		var p := Vector2(x, y)
 		p = throat + (p - throat).rotated(pull * layer * 0.5) * (1.0 - pull)
 		if p.y < SURFACE_Y + 3.0:
@@ -442,9 +440,9 @@ func _snow() -> void:
 
 func _school() -> void:
 	for i in 12:
-		var dart := smoothstep(1.18 + i * 0.045, 2.32 + i * 0.06, dive)
+		var dart := smoothstep(2.75 + i * 0.045, 3.65 + i * 0.06, dive)
 		var x := 232 + (i * 47 % 132) + sin(clock * 0.45 + i) * 5 + dart * 310
-		var y := (114 if dive > 0.0 else 188) + (i * 17 % 48) + sin(clock * 1.3 + i) * 2 + dart * (i % 4) * 5
+		var y := 224 + (i * 17 % 48) + sin(clock * 1.3 + i) * 2 + dart * (i % 4) * 5
 		var p := Vector2(x, y).round()
 		var c := Color("#060f24", 0.78)
 		draw_rect(Rect2(p, Vector2(6, 2)), c)
@@ -487,18 +485,66 @@ func _eddy_bubbles() -> void:
 			arc.y *= -1
 		_bubble(throat + arc * r, 1 + int(r * 4), force * smoothstep(0.31, 0.83, r) * (1.0 - smoothstep(0.83, 1.0, r)) * 0.56)
 
-class Ribbon extends Node2D:
-	var flutter := 0.0
-	var heading := 0.0
+func _cliff() -> void:
+	# Overhanging ledges, undercut at the tide line. Small strata follow
+	# the edge of each shelf instead of crossing the player's sloping turf.
+	for i in 122:
+		var y := CLIFF.y + i
+		var edge := 0.0
+		if i > 3:
+			edge = floorf(i*0.46+6*sin(i*0.14)+3*sin(i*0.47)+1.4*sin(i*1.27))
+		var x := CLIFF.x + edge
+		var wet := smoothstep(SURFACE_Y-3,SURFACE_Y+29,y)
+		var rock := Color("#182741").lerp(Color("#12325a"),wet)
+		x += floorf(140*wet*wet)
+		if x >= 520:
+			continue
+		draw_rect(Rect2(x,y,520-x,1),rock)
+		var width := floorf(9+5*sin(i*0.32)+2*sin(i*1.4))
+		draw_rect(Rect2(x,y,width,1),Color("#49728a").lerp(rock,wet))
+		draw_rect(Rect2(x+width,y,11,1),Color("#2a435f").lerp(rock,wet))
+		for j in 4:
+			var ridge := 361 + j*43 + floorf(i*0.31+6*sin(i*0.15+j)+2*sin(i*0.51+j*2.3))
+			if ridge > x+width and (i+j*13)%39 < 32:
+				draw_rect(Rect2(ridge,y,4+floorf(7+6*cos(i*0.14+j*3.2)),1),Color("#273e59").lerp(rock,wet))
+	for i in 64:
+		var x := CLIFF.x + i*3
+		var top := cliff_y(x)
+		draw_rect(Rect2(x,top,3,CLIFF.y-top),Color("#182741"))
+		var depth := floorf(6+2*sin(i*0.7)+2*cos(i*1.8))
+		draw_rect(Rect2(x,top,3,depth+3),Color("#305568"))
+		draw_rect(Rect2(x,top,3,depth),Color("#388081"))
+		draw_rect(Rect2(x,top,3,2+i%2),Color("#81c790"))
+		draw_rect(Rect2(x,top,3,1),Color("#fee6a6"))
+		if (i*7)%11 < 6:
+			continue
+		for j in 3+i%5:
+			draw_rect(Rect2(x-floorf(j*(0.6+0.3*sin(clock*2+i))),top-j-1,2,1),Color("#60ab88"))
+		if i%9 == 0:
+			draw_rect(Rect2(x-3,top-6,2,2),Color("#ffcf96"))
+	for i in 12:
+		draw_rect(Rect2(356+(i*37)%156, SURFACE_Y+roundf(sin(clock*3+i)*2)+i%5, 4+i%9,1),Color("#acebf2",0.73))
 
-	func _draw() -> void:
-		for i in 60:
-			var f := float(i) / 60
-			var wave := sin(TAU * f + flutter * 2.8)
-			var curl := (6 * wave + 5) * smoothstep(0, 0.4, f)
-			for j in range(-1, 2):
-				var pos := Vector2(curl + j, -28 * f).rotated(heading)
-				var c := Color("#ff91a8") if j == -1 else Color("#d44676")
-				if j == 0 and wave > -0.2:
-					c = Color("#ff618e")
-				draw_rect(Rect2(pos.round(), Vector2.ONE), c)
+func _splash(at: Vector2, age: float, strength: float) -> void:
+	if age < 0 or age > 0.76:
+		return
+	var opacity := 1.0-smoothstep(0.30,0.76,age)
+	for side in [-1,1]:
+		for i in 25:
+			var t := age-(i%7)*0.012
+			if t < 0:
+				continue
+			var speed := 38.0 + (i*41)%151
+			var rise := 204.0 - 0.46*speed + 48*sin(i*3.9+float(side))
+			var p := at+Vector2(side*(4+t*speed),t*(380*t-rise))*strength
+			if p.y > SURFACE_Y:
+				continue
+			var spray := Color("#dbffff" if i%4 else "#79dafa",opacity)
+			draw_rect(Rect2(p.round(),Vector2(2,2+i%3)),spray)
+			var h := roundf((SURFACE_Y-p.y)*0.5)
+			draw_rect(Rect2(p.round().x, SURFACE_Y-h, 3, h+1),Color("#80daef",0.42*opacity))
+			if i%3 == 0:
+				draw_rect(Rect2((p+Vector2(3*side,-6)).round(),Vector2.ONE),Color("#deffff",opacity))
+		for i in 8:
+			var x: float = at.x+side*(4+i*3+age*72)*strength
+			draw_rect(Rect2(roundf(x),SURFACE_Y-2+i%4,5,1),Color("#e8ffff",opacity))

@@ -89,7 +89,7 @@ func suspend_room() -> void:
 	_main.crt_mat.set_shader_parameter("glitch", 0.0)
 	_main.camera.zoom = Vector2(2, 2)
 	_main.camera.limit_right = 512
-	_main.camera.limit_bottom = 540
+	_main.camera.limit_bottom = OceanStage.SEA_HEIGHT
 	_stage.bind_light(room)
 
 func _mount_sea() -> void:
@@ -99,8 +99,7 @@ func _mount_sea() -> void:
 	_stage.camera = _main.camera
 	_stage.player = _main.player
 	_main.get_node("Source/World").add_child(_stage)
-	_main.player.hide()
-	_main.player.position = Vector2(360, -32)
+	_stage.place_on_cliff()
 	suspend_room()
 
 func _unmount_sea() -> void:
@@ -122,7 +121,8 @@ func _refresh_stage() -> void:
 	if at_sea():
 		_stage.advance(time_sec)
 	var fading := phase == Phase.INTRO and _slot_entry and intro_t < 0.64
-	_art.visible = phase == Phase.TITLE or phase == Phase.SLOTS or fading
+	_art.visible = phase == Phase.SLOTS or fading or (phase == Phase.TITLE
+		and (menu.gallery.active or menu.controls.active or menu.settings))
 	if _art.visible:
 		_art.modulate.a = 1.0 - smoothstep(0.0, 0.64, intro_t) if fading else 1.0
 		_water.set_shader_parameter("slots", phase != Phase.TITLE or menu.gallery.active or menu.controls.active)
@@ -319,13 +319,8 @@ func _drive_intro_audio() -> void:
 			if cut_audio != null and cut_audio.has_method("stop_all"):
 				cut_audio.stop_all()
 		return
-	# Beat 1: Jaws dorsal-fin surface fake-out (slow E1 -> F1 two-note warning, then peek bubble pop).
-	for note in [[1.12, 0, -2.2, 0.55], [1.70, 1, -1.6, 0.75]]:
-		if intro_t >= note[0] and not _fired_cues.has(note[0]):
-			_fired_cues[note[0]] = true
-			_heartbeat.play_note(int(note[1]), float(note[2]))
-			_main.shake_camera(float(note[3]), 0.11)
-	# Beat 2: Undertow yanks orange & hippo into the darkening abyss; BGM drops out.
+	_cue(OceanStage.JUMP_T, "jump", "hippo_jump", -4.0)
+	_cue(OceanStage.FRUIT_SPLASH_T, "fruit", "puffer_water_breach", -16.0)
 	_cue(OceanStage.SUBMERGE_T, "submerge", "puffer_water_breach", -6.5)
 	if intro_t >= OceanStage.SUBMERGE_T and not _fired_cues.has("quiet"):
 		_fired_cues["quiet"] = true
@@ -333,7 +328,7 @@ func _drive_intro_audio() -> void:
 		if a != null:
 			a.current_track = ""
 			a.set_process(true)
-	for stamp in [2.85, 4.28, 6.45, 8.92]:
+	for stamp in [3.16, 4.28, 6.45, 8.92]:
 		if intro_t >= stamp and not _fired_cues.has(stamp):
 			_fired_cues[stamp] = true
 			_bubbles.play()
@@ -533,6 +528,14 @@ class StageCanvas extends Node2D:
 		draw_rect(Rect2(pos, Vector2.ONE), Color(Color.WHITE, color.a))
 
 	func _title() -> void:
+		if ui._art.visible:
+			return
+		draw_texture(CREST,Vector2(21,7))
+		for i in 48:
+			var opacity := 0.58*smoothstep(0,26,i)
+			draw_rect(Rect2(176+i*3,44,3,136),Color(OceanStage.NIGHT,opacity))
+			for j in 8:
+				draw_rect(Rect2(176+i*3,28+j*2,3,2),Color(OceanStage.NIGHT,opacity*j/8.0))
 		for i in 8:
 			var height := fposmod(ui.time_sec * (3 + i % 3) + i * 31, 69)
 			var x := 183 + i * 15 + sin(ui.time_sec + i) * 2

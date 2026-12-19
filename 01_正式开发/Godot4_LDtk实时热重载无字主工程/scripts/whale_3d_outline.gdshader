@@ -17,6 +17,8 @@ vec3 ramp(int k) {
 	if (k == 2) { return body_dark.rgb; }
 	if (k == 3) { return body_mid.rgb; }
 	if (k == 4) { return body_lit.rgb; }
+	if (k == 6) { return vec3(118,145,176)/255.0; }
+	if (k == 7) { return vec3(183,23,30)/255.0; }
 	return rim_light.rgb;
 }
 

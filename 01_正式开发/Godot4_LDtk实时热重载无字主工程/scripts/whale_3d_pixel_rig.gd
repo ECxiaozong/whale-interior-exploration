@@ -8,8 +8,8 @@ const TOON := preload("res://scripts/whale_3d_toon.gdshader")
 const INK := preload("res://scripts/whale_3d_outline.gdshader")
 const Bones := preload("res://scripts/whale_3d_bones.gd")
 enum { LIVING, WRAITH }
-const BLUE := [Color("#060d1c"), Color("#0a172b"), Color("#152e4d"),
-	Color("#284f78"), Color("#39678e"), Color("#588cb3")]
+const BLUE := [Color("#070f20"), Color("#131d33"), Color("#273a58"),
+	Color("#3f5878"), Color("#516f90"), Color("#799cba")]
 const PENS := [&"outline_col", &"deep_shade", &"body_dark", &"body_mid", &"body_lit", &"rim_light"]
 
 @export_enum("Living", "Wraith") var mode: int = LIVING
@@ -32,7 +32,7 @@ const PENS := [&"outline_col", &"deep_shade", &"body_dark", &"body_mid", &"body_
 @export var palette: Array[Color] = [BLUE[0], BLUE[1], BLUE[2], BLUE[3], BLUE[4], BLUE[5]]
 
 # Mesh data is immutable. Share it between concurrent near/far passes.
-static var _hull: WeakRef
+static var _hulls := [null, null]
 var viewport := SubViewport.new()
 var camera := Camera3D.new()
 var sprite := Sprite2D.new()
@@ -65,11 +65,6 @@ func _ready() -> void:
 	sprite.material = _ink
 	add_child(sprite)
 	_model.name = "BodyMesh"
-	if _hull != null:
-		_model.mesh = _hull.get_ref()
-	if _model.mesh == null:
-		_model.mesh = Sculpt.new().build()
-		_hull = weakref(_model.mesh)
 	_model.material_override = _skin
 	_model.extra_cull_margin = 130
 	_skeleton.name = "SkeletonGroup"
@@ -100,6 +95,12 @@ func apply_pose() -> void:
 		focus, gape, swim_phase, spine_arch, turn, fog, stage, palette, mode, pixel_scale]
 	if pose == _last:
 		return
+	if _model.mesh == null or _skeleton.visible != (mode == WRAITH):
+		var cached: WeakRef = _hulls[mode]
+		_model.mesh = cached.get_ref() if cached != null else null
+		if _model.mesh == null:
+			_model.mesh = Sculpt.new().build(mode == LIVING)
+			_hulls[mode] = weakref(_model.mesh)
 	_last = pose.duplicate(true)
 	viewport.size = canvas_size
 	sprite.scale = Vector2.ONE * pixel_scale

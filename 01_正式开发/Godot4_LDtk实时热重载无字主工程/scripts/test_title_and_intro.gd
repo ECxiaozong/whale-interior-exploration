@@ -4,6 +4,7 @@ extends SceneTree
 const MAIN := preload("res://scenes/main.tscn")
 const Store := preload("res://scripts/save_store.gd")
 const TitleFX := preload("res://scripts/title_screen_fx.gd")
+const Ocean := TitleFX.OceanStage
 const WORLD := "../Tiled_鲸魂曲大世界关卡工程/正式关卡/正式大世界.world"
 
 var game
@@ -86,8 +87,10 @@ func check_live_whale(rig: TitleFX.OceanStage.Whale3DPixelRig, grid: Vector2i, z
 			var c := resolved.get_pixel(x,y)
 			if c.a > 0.5:
 				palette[c.to_rgba32()] = true
-	check(palette.size() >= 2 and palette.size() <= 7, "活体色阶数量 %d" % palette.size())
+	check(palette.size() >= 2 and palette.size() <= 9, "活体色阶数量 %d" % palette.size())
 	if grid == Vector2i(512, 288):
+		check(palette.has(Color("#b7171e").to_rgba32()) and palette.has(Color("#7691b0").to_rgba32()),
+			"红瞳和上下颌齿色可见")
 		var center := TitleFX.OceanStage.GULLET
 		check(is_zero_approx(rig.turn) and resolved.get_pixelv(Vector2i(center)) == Color("#040712"),
 			"无躯干畸变且真实吸力中心落在口腔深处")
@@ -133,8 +136,8 @@ func run() -> void:
 		"标题和演出进入 CRT 采样")
 	var hero: CharacterBody2D = game.player
 	var body: AnimatedSprite2D = game.player.body_sprite
-	var body_scale := body.scale
-	var body_mask := body.light_mask
+	var body_scale: Vector2 = ts._stage._body_scale
+	var body_mask: int = ts._stage._body_mask
 	var aura := hero.get_node("Visual/HeroGlowAura") as Sprite2D
 	var world := game.get_node("Source/World") as Node2D
 	check(ts._stage.get_parent() == world and ts._stage.scale == Vector2.ONE
@@ -142,7 +145,9 @@ func run() -> void:
 	check(game.camera == ts._stage.camera and game.camera.zoom == Vector2(2, 2)
 		and game.source.size == Vector2i(1024, 576), "真实单屏相机")
 	check(not game.room.visible and game.room.process_mode == Node.PROCESS_MODE_DISABLED
-		and not hero.visible and hero.position.y == -32, "标题暂停正式房间")
+		and hero.visible and hero.position.y == Ocean.cliff_y(hero.position.x) and hero.position.x > Ocean.CLIFF.x
+		and body.animation == &"idle" and body.flip_h and not ts._art.visible, "标题暂停正式房间，河马面向左侧崖边")
+	check(Ocean.SWIM.get_size() == Vector2(224,56), "重导四帧俯潜图")
 	check(game.picture.material.shader == game.SHADERS[0] and game.crt_mat.get_shader_parameter("source_rows") == 288.0,
 		"标题沿用第一幕光照与扫描线")
 	for tex in [TitleFX.CREST, TitleFX.SHRINE, TitleFX.BAR, TitleFX.OceanStage.SWIM]:
@@ -150,7 +155,21 @@ func run() -> void:
 	check(TitleFX.INTRO_DURATION + TitleFX.WAKEUP_DURATION <= 13.0
 		and TitleFX.INTRO_DURATION + TitleFX.WAKEUP_DURATION >= 11.0, "开场总时长")
 
-	await check_live_whale(ts._stage._distant, Vector2i(152,96), 1)
+	var rig: Ocean.Whale3DPixelRig = ts._stage._distant
+	await check_live_whale(rig, Vector2i(152,96), 1)
+	var shell := rig._model.mesh
+	rig.mode = rig.WRAITH
+	rig.gape = 1
+	rig.apply_pose()
+	check(rig._skeleton.visible and rig._model.mesh != shell and rig._ink.get_shader_parameter("wraith")
+		and rig._skeleton.get_node("CraniumAndSpine").mesh.get_surface_count() == 1
+		and rig._jaw.get_node("Mandible").mesh.get_surface_count() == 1
+		and is_equal_approx(rig._jaw.rotation.z, deg_to_rad(52)), "红骨鲸独立外壳、骨架和下颌联动")
+	rig.mode = rig.LIVING
+	rig.gape = 0
+	rig.apply_pose()
+	check(not rig._skeleton.visible and rig._model.mesh == shell and not rig._ink.get_shader_parameter("wraith"),
+		"切回活体仍沿用原网格")
 	check(ts.menu.selected == 1 and ts.menu.enabled(0), "有旧档时默认继续，可另建空档")
 	tap_key(KEY_DOWN)
 	tap_key(KEY_SPACE)
@@ -231,31 +250,38 @@ func run() -> void:
 	tap_key(KEY_SPACE)
 	check(ts.phase == TitleFX.Phase.INTRO, "空存档槽无缝进入开场动画")
 	check(hero == game.player and hero.visible and not hero.is_physics_processing()
-		and hero.has_node("DiveRibbon") and ts._stage.hero_light == game.room.atmosphere._hero_light,
-		"深潜绑定主角与随身光")
-	ts._process(1.8)
-	check(hero.position.y > 58 and hero.position.y < 76 and ts._stage._orange.visible
-		and ts._fired_cues.has(1.12) and ts._fired_cues.has(1.70) and ts._stage._distant.visible,
-		"第一拍海面仰泳够橘子与大白鲨二连音背棘假警报")
-	check(body.scale == Vector2.ONE and body.sprite_frames.get_frame_texture(body.animation, body.frame).get_size() == Vector2(32, 32)
-		and body.rotation == 0 and hero.rotation == 0 and hero.get_node("Visual").rotation == 0,
-		"原生像素仰漂帧且零旋转畸变")
-	ts._process(1.25)
-	check(not ts._stage._distant.visible and body.flip_h and hero.position.y > 70,
-		"假警报后远鲸消失，小河马低头窥探空海面")
-	ts._process(1.75)
-	check(hero.position.y > 120 and ts._stage.orange_pos.y > hero.position.y and not aura.visible
-		and body.light_mask == 0 and ts._stage.hero_light.energy < 0.2,
-		"第二拍暗流先拽沉橘子，小河马失足入渊且面部控光")
+		and not hero.has_node("DiveRibbon") and ts._stage.hero_light == game.room.atmosphere._hero_light,
+		"共用随身光且无额外飘带")
+	var cliff_start := hero.position
+	ts._process(1.1)
+	check(hero.position.x < cliff_start.x and hero.position.y == Ocean.cliff_y(hero.position.x)
+		and body.animation == &"walk" and body.flip_h and ts._stage.orange_pos.x < hero.position.x, "崖顶向左追橘")
+	ts._process(0.85)
+	check(ts._fired_cues.has("jump") and hero.position.x < Ocean.CLIFF.x and hero.velocity.y < 0
+		and hero.position.y < Ocean.CLIFF.y and body.animation == &"jump_fall_land"
+		and ts._stage.orange_pos.x < hero.position.x and ts._stage.orange_pos.y < hero.position.y, "从右崖起跳扑向左上橘子")
+	ts._process(0.85)
+	check(hero.velocity.y > 0 and hero.position.y < Ocean.SURFACE_Y and ts._fired_cues.has("fruit")
+		and ts._stage.orange_pos.y > Ocean.SURFACE_Y and body.sprite_frames == hero.BASE, "橘子先落海")
+	ts._process(0.35)
+	check(ts._fired_cues.has("submerge") and hero.position.y > Ocean.SURFACE_Y
+		and hero.velocity.y > 0 and not ts._stage._breath.is_empty(), "河马落水与气泡")
+	for i in 4:
+		var frame := body.sprite_frames.get_frame_texture(body.animation,i) as AtlasTexture
+		check(frame.atlas == Ocean.SWIM and frame.region == Rect2(i*56,0,56,56), "俯潜帧裁切 %d" % i)
+	ts._process(1.65)
+	check(hero.position.y > Ocean.SURFACE_Y+100 and ts._stage.orange_pos.y > hero.position.y and not aura.visible
+		and not body.flip_v and body.rotation == 0 and body.scale == Vector2.ONE
+		and body.light_mask == 0 and ts._stage.hero_light.energy < 0.2, "不翻转俯潜帧，追橘入深海")
 	var start := hero.position
 	Input.action_press("wr_right")
 	Input.action_press("wr_jump")
 	ts._process(0.05)
-	check(hero.position.y < start.y and hero.velocity.y < 0 and body.frame >= 2
+	check(hero.position.y < start.y and hero.velocity.y < 0 and ts._stage._kick_left > 0
 		and hero.get_node("Visual").rotation == 0, "正交踢水上浮")
 	Input.action_release("wr_jump")
 	ts._process(0.95)
-	check(hero.position.x > start.x + 26 and hero.velocity.y > 30 and not game.player.body_sprite.flip_h, "右划与恢复下沉")
+	check(hero.position.x > start.x + 26 and hero.velocity.y > 30 and game.player.body_sprite.flip_h, "右划与恢复下沉")
 	tap_key(KEY_SPACE)
 	tap_key(KEY_Z)
 	check(ts.skip_prompt_left == 0 and ts.phase == TitleFX.Phase.INTRO, "游泳不会触发跳过")
@@ -263,12 +289,12 @@ func run() -> void:
 	Input.action_press("wr_left")
 	var right_x := hero.position.x
 	ts._process(0.75)
-	check(hero.position.x < right_x - 10 and game.player.body_sprite.flip_h, "左划换向")
+	check(hero.position.x < right_x - 10 and not game.player.body_sprite.flip_h, "左划换向")
 	Input.action_release("wr_left")
 	Input.action_press("wr_right")
 	ts._process(1.90)
 	check(ts._fired_cues.has(4.82) and ts._fired_cues.has(5.30) and ts._fired_cues.has(7.60), "渐快半音二连低频")
-	check(ts._stage.throat.x < 175 and ts._stage.gape > 0.98 and game.camera.position.y > 320
+	check(ts._stage.throat.x < 175 and ts._stage.gape > 0.98 and game.camera.position.y > 435
 		and ts._stage._whale.roll <= -20.0,
 		"相机向下跟随，巨鲸从左下方仰冲张口")
 	check(game.crt_mat.get_shader_parameter("source_rows") == 288.0 and game.picture.material.shader == game.SHADERS[0],
@@ -282,7 +308,8 @@ func run() -> void:
 	Input.action_press("wr_jump")
 	ts._process(0.90)
 	check(hero.position.x < before_pull - 65 and hero.velocity.x < -45 and ts._fired_cues.has("inhale")
-		and ts._fired_cues.has("roar"), "逆流持续向右划仍被吞入")
+		and ts._fired_cues.has("roar") and ts._stage._orange.modulate.a < 0.15
+		and ts._stage.orange_pos.distance_to(ts._stage.throat)<10, "逆流持续向右划仍被吞入")
 	var surge: Vector2 = ts._stage._whale.position - jaw_start
 	check(surge.x >= 36 and surge.x <= 44 and surge.y < 0 and game.camera.zoom.is_equal_approx(Vector2(2.24, 2.24)),
 		"鲸头向右上仰冲，镜头同步推进")
@@ -401,7 +428,7 @@ func run() -> void:
 	Input.action_release("wr_left")
 	ts._process(0.42)
 	check(absf(hero.position.y - ts._stage.throat.y) < 10 and hero.position.x > ts._stage.throat.x,
-		"从高处被吸至鲸须下方再进入喉口")
+		"从高处被吸至尖牙下方再进入喉口")
 	tap_key(KEY_ESCAPE)
 	check(ts.phase == TitleFX.Phase.INTRO and ts.skip_prompt_left > 0.5, "首次按键弹出无字跳过提示而不误跳")
 	tap_key(KEY_ESCAPE)
