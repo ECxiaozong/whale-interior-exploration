@@ -1,25 +1,32 @@
 {
   "room": "A4_07",
-  "theme": "逆搏井",
-  "purpose": "错开两座升台的用途。东台通往侧仓，西台上方有一条裂口通向果实。",
+  "theme": "重锚拔河实验室",
+  "purpose": "让刚学会的拉法先失败，再用虾炮反冲拔重锚。",
   "required_abilities": [
-    "shrimp"
+    "shrimp",
+    "octopus"
   ],
   "design_constraints": [
-    "升降路径不放刺，错过时机可在干地等下一轮。"
+    "重锚与东闸同频道，闸顶封实。上井与侧仓均在闸后。",
+    "东翼先到时，闸后双向瓣膜接住落点，未授能也能反冲返回上层。"
   ],
   "expected_route": [
-    "下层西行回祭坛，右侧升台升到中段时向右跳进侧仓。",
-    "搭西台上行，跳起向左打碎入口，再乘台侧跳入龛。返程仍有残岩时从龛内向右击碎。"
+    "从西侧贴锚拉动，保持吸附开炮，过闸后攀上柔肉井。",
+    "从西井上攀，击碎脆岩进入五十三号橘龛。"
   ],
   "forbidden_routes": [
-    "从侧仓进入悬铃楼的主路。",
-    "从东台穿过分隔石柱取果。"
+    "单独拉动重锚打开东闸，或从橘龛绕到闸后。"
   ],
-  "checks": [],
-  "revision": "09ea079b7fb8c768787559a649a91804cad19a908051ef4bc0958c9ec8dd8fd0",
+  "checks": [
+    {
+      "spawn": "from_A4_05",
+      "target": "24,0",
+      "ability": "all",
+      "expect": "blocked"
+    }
+  ],
+  "revision": "8c14fccb1498cb1643045c497d0185829d2bfa964ef4890843cef4b86f9ce2d6",
   "playtests": [
-    "test_act4_heart_loop.gd",
-    "test_act4_secrets.gd"
+    "test_act4_onboarding_pipe.gd"
   ]
 }

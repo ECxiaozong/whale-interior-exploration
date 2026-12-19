@@ -1,18 +1,19 @@
 {
   "room": "A4_05",
-  "theme": "多腕龛",
-  "purpose": "从两翼看见暂时爬不上的直井，脚下有另一条路。",
+  "theme": "轻栓祭坛庭",
+  "purpose": "在存档点之后用一次拉动学会拔轻栓。",
   "required_abilities": [
-    "shrimp"
+    "octopus"
   ],
   "design_constraints": [
-    "保留回到上一处安全落脚点的通路。"
+    "膜上能平走到栓的左侧。上方柔肉井连续无台阶。"
   ],
   "expected_route": [
-    "普通祭坛存档，穿井底薄膜去听音。学会攀墙后从同一井口直回中殿。"
+    "祭坛存档，贴栓吸附向左拉，过东闸。",
+    "从中央瓣膜下穿到回流井，也可攀回中殿。"
   ],
   "forbidden_routes": [
-    "普通反冲跳出上井。"
+    "未取得章鱼时跳射直上中殿，或绕过轻栓穿东闸。"
   ],
   "checks": [
     {
@@ -34,8 +35,8 @@
       "expect": "blocked"
     }
   ],
-  "revision": "47e7bdaefb70d8fbc83daf5e74362fc544118a02ae5498d793d5b9451b10023d",
+  "revision": "f8875f3ae61d19c489691ae1b22dde6c4b8840bb01178883fe4b0f0ebeb82f70",
   "playtests": [
-    "test_act4_heart_loop.gd"
+    "test_act4_onboarding_pipe.gd"
   ]
 }

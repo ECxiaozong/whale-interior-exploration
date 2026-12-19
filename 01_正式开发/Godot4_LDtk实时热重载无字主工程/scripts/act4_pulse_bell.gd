@@ -73,6 +73,13 @@ func _draw() -> void:
 			draw_rect(Rect2(-2,-row,4,1), Color("#bd8771"))
 	if tether > h:
 		draw_rect(Rect2(-3,-tether,6,2), Color("#816273"))
+	var radius := maxi(w,h) + 6
+	if opened:
+		Instruments.ring(self,Vector2.ZERO,radius+2,5,Color(GOLD,0.22))
+		Instruments.ring(self,Vector2.ZERO,radius,2,GOLD)
+	if delta >= -0.26 and delta <= 0.0:
+		var approach := radius + roundi(-delta * 14.0 / 0.26)
+		Instruments.ring(self,Vector2.ZERO,approach,2,PEAK)
 	var dots := int(fields.order_index) + 1
 	for i in dots:
 		draw_rect(Rect2(4*i-2*dots+1,-h-3,2,2), MINT if active else GOLD)
@@ -100,7 +107,6 @@ func _draw() -> void:
 	draw_rect(Rect2(-2,h-3,4,2),GOLD if opened else ivory)
 	if opened:
 		draw_rect(Rect2(-1,-3,2,6),PEAK)
-		corners(Vector2(w,h)+Vector2.ONE*roundi(2+absf(delta)*48),MINT)
 	if flash > 0.0:
 		for i in 32:
 			var ray := Vector2.from_angle(i * TAU / 32)

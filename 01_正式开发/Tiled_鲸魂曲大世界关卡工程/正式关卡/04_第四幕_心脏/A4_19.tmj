@@ -2814,6 +2814,11 @@
       "value": 4
     },
     {
+      "name": "heart_core",
+      "type": "bool",
+      "value": false
+    },
+    {
       "name": "mirror_y",
       "type": "int",
       "value": -1
@@ -2826,7 +2831,17 @@
     {
       "name": "showcase_title",
       "type": "string",
-      "value": "静息廊"
+      "value": "静息圣廊"
+    },
+    {
+      "name": "intent",
+      "type": "string",
+      "value": "第四处绿洲。水蓝色祭坛前回满体力并存档，循三灵壁画下井迎战司祭，西侧拉杆可开启回程。"
+    },
+    {
+      "name": "oasis",
+      "type": "bool",
+      "value": true
     }
   ],
   "tilesets": [

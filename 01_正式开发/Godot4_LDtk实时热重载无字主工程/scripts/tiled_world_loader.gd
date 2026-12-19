@@ -9,6 +9,8 @@ const ENTITY_CLASSES := {
 	"肺腔生物风扇": "Act3LungFan", "风道机关水母": "Act3WindJelly",
 	"缓归移动机关": "Act3SlowGate", "肺腔跷跷板": "Act3Seesaw",
 	"错位倒影控制器": "Act3MirrorV14", "电母首领": "Act3JellyBoss", "搏心乐师": "Act4Pulse",
+	"交响乐器碑": "Act4Monolith", "和弦共鸣器": "Act4ChordNode",
+	"回声延时器": "Act4EchoRelay", "管风琴音阀": "Act4OrganValve",
 	"搏动心肌": "Act4PumpPad", "飞奏骨钟": "Act4PulseBell",
 	"出生点": "Spawn", "出口": "ExitDoor", "骨箱": "Crate", "压力板": "Plate", "闸门": "Gate",
 	"盐块": "Salt", "酸液浮台": "AcidRaft", "橘子": "Orange", "奇异橘子": "SpecialOrange", "祭坛": "Altar", "尖刺": "Spike",
@@ -318,6 +320,12 @@ func convert_entities(objects: Variant, cached: Dictionary) -> Array:
 			props.merge(ECHO_CONCH_DEFAULTS)
 		if kind == "DecorProp" and props.get("sprite") == "puffer_dream_tree":
 			props.merge({"flight_dx": 0.0, "flight_dy": 0.0})
+		if kind == "Act4Monolith" and props.get("channel", "") == "":
+			props["channel"] = "perm_stem_" + str(props.get("stem_id", ""))
+		if kind == "Act4ChordNode":
+			props.merge({"puffer_only":false, "hold_seconds":6.0})
+		if kind == "Act4EchoRelay":
+			props.merge({"flight_beats":2.0, "sync_beat":1.0, "window_beats":0.45})
 		if kind == "Act4PumpPad":
 			props.merge({"launch_dx":0.0, "launch_dy":-1.0, "launch_tiles":9.5, "beat_stride":2, "beat_offset":0.0})
 		if kind == "Act4PulseBell":

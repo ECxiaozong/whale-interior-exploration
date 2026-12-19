@@ -5,7 +5,8 @@ func result_name() -> String:
 	return "ACT4_ENCORE"
 
 func route_sections() -> Array[Callable]:
-	return [west_arm, east_arm, learn_grip, unlock_crown, crown_prize, face_maestro,
+	return [west_arm, earn_octopus, cross_pipe, pull_hub_plug, pull_lab_anchor, bass_detour,
+		harp_well, reflux, unlock_crown, crown_prize, face_maestro,
 		hidden_duet, replay_songs, encore_boss]
 
 func tap_key(code: Key) -> void:
@@ -32,22 +33,23 @@ func restart_song(b: bool) -> void:
 	check(game.room.channels.has(pulse.fields.channel), "重演保留通关记录")
 
 func replay_songs() -> void:
-	game.enter("A4_09","from_A4_10")
+	game.enter("A4_03","from_A4_02")
 	await ticks(12)
-	await walk(16)
+	await walk(19)
 	var pulse = game.room.by_kind.Act4Pulse[0]
+	check(pulse.fields.score == "call" and game.room.channels.has("perm_call"), "鼓厅保留原谱通关记录")
 	await restart_song(false)
 	await repeat_line([4])
-	await repeat_line([2,4,5])
+	await repeat_line([0,4])
 	check(pulse.cleared and pulse.records[0] == 3, "原谱无失误精准三星")
 	await restart_song(false)
 	await repeat_line([4],Vector2.UP,5)
-	await repeat_line([2,4,5],Vector2.UP,5)
+	await repeat_line([0,4],Vector2.UP,5)
 	check(pulse.stars == 2 and pulse.records[0] == 3, "晚五帧两星不覆盖最高成绩")
 	await restart_song(true)
 	if not await listen_for_call(1):
 		return
-	await ticks(beat_frames(11))
+	await ticks(beat_frames(19))
 	fire_input(Vector2.UP)
 	await ticks(4)
 	# ANTI_CHEESE: 只按原谱首拍不能跳过反面变奏。
@@ -60,29 +62,17 @@ func replay_songs() -> void:
 	await repeat_line([1,3,6])
 	await repeat_line([1,2,3,5,6])
 	check(pulse.cleared and pulse.records == [3,3], "正反面独立计星")
-	game.enter("A4_12","from_A4_13")
-	await ticks(12)
-	await walk(16)
-	await restart_song(true)
-	for line in [[1,3,4,6],[1,2,3,4,6],[0,1,2,3,4,6,7]]:
-		await repeat_line(line)
-	check(game.room.by_kind.Act4Pulse[0].stars == 3, "低音室七连切分")
-	await walk(32)
-	if not check(game.current == "A4_13","进入切分隙"):
-		return
+	game.enter("A4_13","from_A4_12")
+	await ticks(20)
+	check_shortcut("perm_stem_perc")
 	await walk(14.4)
 	await restart_song(true)
 	await trade([1,4,7], &"wr_right")
 	await trade([0,2,5,7], &"wr_left")
 	check(game.room.by_kind.Act4Pulse[0].stars == 3, "连续折返切分")
 	await walk(32)
-	if not check(game.current == "A4_14","进入三心祭室"):
-		return
-	await walk(14)
-	await restart_song(true)
-	for line in [[0,1,4,6],[1,2,3,5,7],[0,1,2,4,5,6,7]]:
-		await repeat_line(line)
-	check(game.room.by_kind.Act4Pulse[0].stars == 3, "体心反面静音仍要补上")
+	check(game.current == "A4_14" and game.room.channels.has("perm_stem_harp")
+		and not game.room.by_kind.has("Act4Pulse"), "重演后和弦室仍保留竖琴声部")
 
 func trade(notes: Array, direction: StringName) -> void:
 	if not await listen_for_call(notes[0]):
@@ -91,9 +81,9 @@ func trade(notes: Array, direction: StringName) -> void:
 		Input.action_press(&"wr_right")
 		await ticks(28)
 		Input.action_release(&"wr_right")
-		await ticks(beat_frames(8)-28)
+		await ticks(beat_frames(16)-28)
 	else:
-		await ticks(beat_frames(8))
+		await ticks(beat_frames(16))
 	for i in notes.size():
 		fire_input(Vector2.UP)
 		if i+1 < notes.size():
@@ -116,7 +106,7 @@ func encore_boss() -> void:
 	var hp: int = hero.half_hearts
 	if not await listen_for_call(1):
 		return
-	await ticks(beat_frames(7))
+	await ticks(beat_frames(15))
 	fire_input(Vector2.UP)
 	await ticks(116)
 	check(hero.half_hearts == hp and pulse.failures > 0, "重演错拍不伤身")

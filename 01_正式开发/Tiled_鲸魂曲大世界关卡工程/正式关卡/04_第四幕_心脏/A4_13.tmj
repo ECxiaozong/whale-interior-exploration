@@ -2428,7 +2428,7 @@
             {
               "name": "channel",
               "type": "string",
-              "value": "perm_slit"
+              "value": "perm_stem_perc"
             },
             {
               "name": "requires_plates",
@@ -2555,7 +2555,7 @@
             {
               "name": "channel",
               "type": "string",
-              "value": "perm_slit"
+              "value": "perm_stem_perc"
             },
             {
               "name": "score",
@@ -2693,7 +2693,22 @@
     {
       "name": "showcase_title",
       "type": "string",
-      "value": "切分隙"
+      "value": "双鼓切分圣坛"
+    },
+    {
+      "name": "intent",
+      "type": "string",
+      "value": "听双鼓的切分节奏，趁空拍换边回奏，开启东闸并唤醒鼓声部。"
+    },
+    {
+      "name": "oasis",
+      "type": "bool",
+      "value": false
+    },
+    {
+      "name": "heart_core",
+      "type": "bool",
+      "value": false
     }
   ],
   "tilesets": [

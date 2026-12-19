@@ -1,20 +1,19 @@
 {
   "room": "A4_09",
-  "theme": "初鸣心房",
-  "purpose": "从高井落入心房，靠近乐师时开始听答，回程沿贯穿两屏的左壁攀升。",
+  "theme": "回流心房",
+  "purpose": "中央井连接祭坛与水榭，东侧保留反向开启的回流捷径。",
   "required_abilities": [
-    "shrimp"
+    "octopus"
   ],
   "design_constraints": [
-    "保留回到上一处安全落脚点的通路。"
+    "西口常开，东下闸只认反牵室的重锚。"
   ],
   "expected_route": [
-    "青色时先回一声，再答带连击的三声，开西门。",
-    "从反牵室回来后沿东侧壁进上龛，中央井左壁直达祭坛，中段可转入支脉。"
+    "由祭坛下穿，向西进水榭。",
+    "从反牵室回流后沿中央左壁攀回祭坛，东井可转入侧仓。"
   ],
   "forbidden_routes": [
-    "在高井或门外开炮作答。",
-    "从东侧橘龛绕过回流锚。"
+    "未解开反牵室重锚就从下层穿过回流闸。"
   ],
   "checks": [
     {
@@ -22,10 +21,16 @@
       "target": "31,21",
       "ability": "shrimp,puffer",
       "expect": "blocked"
+    },
+    {
+      "spawn": "from_A4_05",
+      "target": "31,30",
+      "ability": "all",
+      "expect": "blocked"
     }
   ],
   "playtests": [
-    "test_act4_heart_loop.gd"
+    "test_act4_onboarding_pipe.gd"
   ],
-  "revision": "77f27819927183576e79773f72dcf83a4c1ba0f9cb5bf6c227a7cf7fe8614ccf"
+  "revision": "e97055d493a9cae6fae1fbd8efa16566bf91bae9bf1f48ac3bd0364b108dfbf8"
 }

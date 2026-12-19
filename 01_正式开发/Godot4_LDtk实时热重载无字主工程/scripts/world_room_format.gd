@@ -5,6 +5,10 @@ const FIELDS := {
 	"Act2Solid":["surface"], "Act2AcidPool":[],
 	"Act3FogBreath":[], "Act3PufferShrine":[], "Act3LungFan":[], "Act3WindJelly":[], # 风扇可选 reverse_on_toggle，兼容旧房
 	"Act3SlowGate":[], "Act3Seesaw":[], "Act3MirrorV14":[], "Act3JellyBoss":[], "Act4Pulse":["channel","score"],
+	"Act4Monolith":["stem_id"],
+	"Act4ChordNode":["channel","role"],
+	"Act4EchoRelay":["channel","role"],
+	"Act4OrganValve":["channel","valve_index"],
 	"Act4PumpPad":["launch_dx","launch_dy","launch_tiles","beat_stride","beat_offset"],
 	"Act4PulseBell":["channel","note_index","order_index","beat_stride","beat_offset","boost_dx","boost_dy","boost_tiles"],
 	"Spawn":["spawn_id"], "ExitDoor":["target_room","target_spawn","direction"],
@@ -33,7 +37,7 @@ const OPTIONAL_ROOM_BOOLEANS := [
 	"dark_room", "brain_mirror", "dry_horizontal_wind", "defer_cross_act",
 	"numbered_stomach", "wall_rebound", "act2_lethal_acid", "disable_shift",
 	"exit_beacon", "precise_geometry_art", "textured_solid_art", "acid_surface_effect",
-	"entry_checkpoint",
+	"entry_checkpoint", "oasis", "heart_core",
 ]
 
 static func finite_number(v: Variant) -> bool:
@@ -179,6 +183,21 @@ static func valid_entity(e: Dictionary) -> bool:
 			return false
 	if e.__identifier == "ToggleBlock" and not f.get("one_way",false) is bool:
 		return false
+	if e.__identifier == "Act4Monolith":
+		return f.stem_id in ["bass", "perc", "harp", "lead"] and f.get("channel", "") is String
+	if e.__identifier in ["Act4ChordNode", "Act4EchoRelay", "Act4OrganValve"]:
+		if not f.channel is String or f.channel.strip_edges().is_empty():
+			return false
+		match e.__identifier:
+			"Act4ChordNode":
+				return f.role in ["pedal", "harp", "chime"] and f.get("puffer_only", false) is bool \
+					and positive_dimension(f.get("hold_seconds", 6.0))
+			"Act4EchoRelay":
+				var sync: Variant = f.get("sync_beat", 1.0)
+				return f.role in ["gong", "receiver", "sync_bell"] and finite_number(sync) and sync >= 0.0 \
+					and positive_dimension(f.get("flight_beats", 2.0)) and positive_dimension(f.get("window_beats", 0.45))
+			"Act4OrganValve":
+				return integer(f.valve_index) and f.valve_index >= 0 and f.valve_index <= 3
 	if e.__identifier in ["Act4PumpPad", "Act4PulseBell"]:
 		if not integer(f.beat_stride) or f.beat_stride < 1 or not finite_number(f.beat_offset):
 			return false

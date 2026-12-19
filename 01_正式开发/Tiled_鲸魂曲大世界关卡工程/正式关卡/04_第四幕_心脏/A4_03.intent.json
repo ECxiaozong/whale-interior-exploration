@@ -1,23 +1,29 @@
 {
   "room": "A4_03",
-  "theme": "静脉回廊",
-  "purpose": "两侧踏板各给三拍。看准近瓣退去再离板，在中段辨别另一瓣的相位。",
-  "required_abilities": [],
+  "theme": "启蒙鼓厅",
+  "purpose": "在鼓厅听两句短谱，回奏后西闸放行。",
+  "required_abilities": [
+    "shrimp"
+  ],
   "design_constraints": [
-    "两瓣之间留干地，暗龛不放主线必需品。"
+    "鼓脚贴第十四行地面，西井全宽敞开。上廊只作补给。"
   ],
   "expected_route": [
-    "候近瓣退去再离板，穿过中闸。到西井后可从井口向右跳上升台，取上层补给。",
-    "两端都可退回原板刷新时间。左侧升台通向藏有小跳豆的橘龛。"
+    "从东门走到鼓前交互，先回一声、再答两声，向西步入落井。"
   ],
   "forbidden_routes": [
-    "从上廊穿过实心隔层直落出口。",
-    "松板后停在近瓣前一直等，仍可穿过中闸。"
+    "只回第一句就过闸，或经上廊越过西闸。"
   ],
-  "checks": [],
-  "revision": "0a1b27bf2bd8cb640d657deddf70b762dfccb1b724eb0e40c401c5fe5d1d726b",
+  "checks": [
+    {
+      "spawn": "from_A4_02",
+      "target": "7,17",
+      "ability": "all",
+      "expect": "blocked"
+    }
+  ],
+  "revision": "ccb883a9aba5d94ecdc9b352414ed5a90c7d3d1e53032e3c0e0025937c0879f6",
   "playtests": [
-    "test_act4_heart_loop.gd",
-    "test_act4_secrets.gd"
+    "test_act4_onboarding_pipe.gd"
   ]
 }

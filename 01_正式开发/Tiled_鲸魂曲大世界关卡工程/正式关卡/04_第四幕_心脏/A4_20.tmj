@@ -2654,6 +2654,11 @@
       "value": 4
     },
     {
+      "name": "heart_core",
+      "type": "bool",
+      "value": true
+    },
+    {
       "name": "mirror_y",
       "type": "int",
       "value": -1
