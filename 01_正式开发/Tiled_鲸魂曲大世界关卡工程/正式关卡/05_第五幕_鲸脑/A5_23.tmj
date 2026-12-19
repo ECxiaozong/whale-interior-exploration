@@ -213,19 +213,6 @@
                  "y":64
                 }, 
                 {
-                 "id":21,
-                 "name":"\u94a5\u5319\u5b9d\u7bb1",
-                 "properties":[
-                        {
-                         "name":"channel",
-                         "type":"string",
-                         "value":"a5_23_key"
-                        }],
-                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u94a5\u5319\u5b9d\u7bb1\u5957\u88c5\/\u94a5\u5319\u5b9d\u7bb1(\u6389\u94a5\u5319).tj",
-                 "x":224,
-                 "y":112
-                }, 
-                {
                  "gid":1480,
                  "height":21,
                  "id":22,
@@ -270,8 +257,8 @@
                  "type":"SpecialOrange",
                  "visible":true,
                  "width":16,
-                 "x":224,
-                 "y":480
+                 "x":240,
+                 "y":112
                 }, 
                 {
                  "gid":1073743304,
@@ -565,24 +552,6 @@
                  "width":16,
                  "x":296,
                  "y":244
-                }, 
-                {
-                 "height":40,
-                 "id":40,
-                 "name":"[\u88c5\u4fee]\u6c99\u6f0f\u6df1\u6e0a\u8840\u8165\u796d\u575b",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"sprite",
-                         "type":"string",
-                         "value":"temple_blood_altar"
-                        }],
-                 "rotation":0,
-                 "type":"\u88c5\u9970\u4e0e\u8865\u5145\u7269",
-                 "visible":true,
-                 "width":48,
-                 "x":144,
-                 "y":496
                 }, 
                 {
                  "height":28,

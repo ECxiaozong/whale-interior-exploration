@@ -218,7 +218,7 @@
                  "type":"\u538b\u529b\u677f",
                  "visible":true,
                  "width":16,
-                 "x":448,
+                 "x":432,
                  "y":144
                 }, 
                 {
@@ -501,7 +501,7 @@
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u9cb8\u8111\u955c\u50cf\u5957\u88c5\/\u9cb8\u8111\u5bf9\u79f0\u79fb\u52a8\u5e73\u53f0(\u540c\u6b65\u5012\u5f71).tj",
                  "width":48,
                  "x":224,
-                 "y":112
+                 "y":128
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -513,7 +513,6 @@
  "nextobjectid":50,
  "orientation":"orthogonal",
  "properties":[
-        {"name":"design_exemptions","type":"string","value":"open_area:\u53cc\u7bb1\u8de8\u5cb8\u7ffb\u9762\u9700\u4fdd\u6301\u5347\u964d\u53f0\u7684\u51c0\u7a7a; G03:\u4e24\u5cb8\u5171\u7528\u6a2a\u79fb\u901a\u9053\uff0c\u8d2f\u7a7f\u7acb\u67f1\u4f1a\u6321\u4f4f\u8fd0\u7bb1\u8def\u7ebf"},
         {
          "name":"act",
          "type":"int",
@@ -533,6 +532,11 @@
          "name":"camera_mode",
          "type":"string",
          "value":"lock"
+        }, 
+        {
+         "name":"design_exemptions",
+         "type":"string",
+         "value":"open_area:\u53cc\u7bb1\u8de8\u5cb8\u7ffb\u9762\u9700\u4fdd\u6301\u5347\u964d\u53f0\u7684\u51c0\u7a7a; G03:\u4e24\u5cb8\u5171\u7528\u6a2a\u79fb\u901a\u9053\uff0c\u8d2f\u7a7f\u7acb\u67f1\u4f1a\u6321\u4f4f\u8fd0\u7bb1\u8def\u7ebf"
         }, 
         {
          "name":"id",
