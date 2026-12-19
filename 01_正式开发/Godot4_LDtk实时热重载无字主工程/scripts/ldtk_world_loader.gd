@@ -13,6 +13,10 @@ static func packed_world() -> String:
 static func player_build() -> bool:
 	return not OS.has_feature("editor") or OS.has_feature("five_act")
 
+# 仅供独立测试包和本地工程。调试包仍使用五幕资源和正式开场。
+static func tools_enabled() -> bool:
+	return not player_build() or OS.has_feature("qa_tools")
+
 static func path_for_session() -> String:
 	if player_build():
 		return packed_world()

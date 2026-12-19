@@ -13,14 +13,19 @@ version=${2:-demo-local}
 target=${3:-}
 die() { echo "$*" >&2; exit 1; }
 case "$mode" in
-  --dry-run|--build|--push) ;;
-  *) die "Usage: $0 [--dry-run|--build|--push] [version] [account/game]" ;;
+  --dry-run|--build|--build-qa|--push) ;;
+  *) die "Usage: $0 [--dry-run|--build|--build-qa|--push] [version] [account/game]" ;;
 esac
 [[ $# -le 3 && "$version" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || die "Invalid release arguments"
 if [[ -n "$target" && ! "$target" =~ ^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$ ]]; then
   die "Expected lowercase account/game"
 fi
 out="$kit/releases/$version"
+# 单独目录和包标识，不生成可供 --push 读取的正式清单。
+if [[ "$mode" == --build-qa ]]; then
+  out="$kit/releases/qa/$version"
+  mkdir -p "$kit/releases/qa"
+fi
 channels=(osx-universal windows-x64 html5)
 payloads=(macos/WhaleRequiem.zip windows web)
 if [[ "$mode" == --dry-run ]]; then
@@ -95,7 +100,15 @@ mkdir -p "$project" "$pkg/macos" "$pkg/windows" "$pkg/web"
 rsync -a --exclude=.DS_Store --exclude='test_*' --exclude='capture_*' --exclude='export_*' \
   "$source_project"/{project.godot,assets,scenes,scripts} "$project/"
 python3 "$kit/stage_campaign.py" "$tiled" "$project"
-cp "$presets" "$project/export_presets.cfg"
+if [[ "$mode" == --build-qa ]]; then
+  sed -e 's/custom_features="five_act"/custom_features="five_act,qa_tools"/g' \
+      -e 's/game.whalerequiem.fiveacts"/game.whalerequiem.fiveacts.qa"/g' \
+      "$presets" > "$project/export_presets.cfg"
+  check_mode=--qa
+else
+  cp "$presets" "$project/export_presets.cfg"
+  check_mode=--retail
+fi
 "$editor" --headless --path "$project" --import
 "$editor" --headless --path "$project" --export-release macOS "$pkg/macos/WhaleRequiem.zip"
 "$editor" --headless --path "$project" --export-release "Windows Desktop" "$pkg/windows/WhaleRequiem.exe"
@@ -110,11 +123,11 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
 PYTHON
 for pack in "$stage/macos.pck" "$pkg/windows/WhaleRequiem.pck" "$pkg/web/index.pck"; do
   env -u WR_PLAYTEST_LOG -u WR_PLAYTEST_SAVE "$editor" --headless --main-pack "$pack" \
-    --script "$kit/check_campaign.gd" -- --skip-title --world-path=/missing --start-room=A5_17 \
+    --script "$kit/check_campaign.gd" -- --skip-title --world-path=/missing --start-room=A5_17 "$check_mode" \
     2>&1 | tee "$stage/check.log"
   grep -q '^CAMPAIGN_PASS ' "$stage/check.log" || die "Campaign failed to boot: $pack"
   if grep -q 'ERROR:' "$stage/check.log"; then die "Runtime errors in $pack"; fi
 done
-integrity "$pkg" write
+if [[ "$mode" != --build-qa ]]; then integrity "$pkg" write; fi
 mv "$pkg" "$out"
 printf 'Built %s\n' "$out"

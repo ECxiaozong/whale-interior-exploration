@@ -22,6 +22,7 @@ func run() -> void:
 	var game = MAIN.instantiate()
 	game.source_path = ProjectSettings.globalize_path("res://").path_join(WORLD).simplify_path()
 	game.save_enabled = false
+	game.override_path = "user://debug_picker_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 	root.add_child(game)
 	game.watcher.set_process(false)
 	game.player.set_physics_process(false)
@@ -30,6 +31,8 @@ func run() -> void:
 	if check(game.picker != null and game.minimap != null, "picker 与 minimap 必须成功加载"):
 		await exercise(game)
 
+	if FileAccess.file_exists(game.override_path):
+		DirAccess.remove_absolute(game.override_path)
 	game.free()
 	root.get_node("AudioManager").stop_all()
 	await create_timer(0.2, true, false, true).timeout
@@ -44,7 +47,28 @@ func exercise(game: Node) -> void:
 	var map = game.minimap
 	check(not picker.show_room_tag and not picker._tag_layer.visible, "默认隐藏顶部房号浮标")
 
+	var hero = game.player
+	hero.shrimp_unlocked = true
 	picker.open_picker()
+	picker.unlock_btn.pressed.emit()
+	picker.invincible_btn.pressed.emit()
+	check(hero.shrimp_unlocked and hero.puffer_unlocked and hero.octopus_unlocked, "开启临时全技能")
+	var hp: int = hero.half_hearts
+	hero._hurt(99, "spike")
+	hero._change_health(0, "acid")
+	hero._die()
+	check(hero.half_hearts == hp and not game.death_pending, "无敌阻止伤害和直接致死")
+	check(game._write_checkpoint(hero.room_spawn, {}, {}, "", {}, false), "测试槽写入")
+	var state := preload("res://scripts/save_store.gd").read_save(game._world_path, game.override_path)
+	check(state.get("abilities") == {"shrimp":true, "octopus":false, "puffer":false}, "临时能力不得写进存档")
+	picker.unlock_btn.pressed.emit()
+	picker.invincible_btn.pressed.emit()
+	check(hero.shrimp_unlocked and not hero.puffer_unlocked and not hero.octopus_unlocked, "关闭后恢复已获技能")
+	hero._hurt(1, "spike", false)
+	check(hero.half_hearts == hp - 1, "关闭无敌后恢复扣血")
+	picker.map_all_btn.pressed.emit()
+	check(not map.warp_to_room("A2_18"), "关闭全图时禁止跳关")
+	picker.map_all_btn.pressed.emit()
 	picker.room_tag_btn.pressed.emit()
 	picker.close_picker()
 	check(picker.show_room_tag and picker._tag_layer.visible, "调试面板点击按钮开启顶部房号浮标")
@@ -64,6 +88,13 @@ func exercise(game: Node) -> void:
 	await process_frame
 	await process_frame
 
+	var center: Vector2 = map._canvas.last_chart.get_center()
+	check(map.room_at_point(center) == game.current, "展开地图时居中当前房间")
+	check(not map._visited.has("A2_18"), "全图预览不增加探索进度")
+	map.set_map_zoom(map.user_zoom * 1.6)
+	map.user_pan += Vector2(123, 60)
+	map.focus_room(game.current)
+	check(map.room_at_point(center) == game.current, "缩放拖动后回到当前房间")
 	var target_rect: Rect2 = map._canvas.project(map._rooms["A2_18"].bounds)
 	var pt := target_rect.get_center()
 	var motion := InputEventMouseMotion.new()
