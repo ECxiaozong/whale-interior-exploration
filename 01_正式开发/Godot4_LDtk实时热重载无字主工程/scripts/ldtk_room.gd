@@ -56,6 +56,7 @@ const WaterFX := preload("res://scripts/interactive_water.gd")
 const Ghost := preload("res://scripts/whale_ghost.gd")
 const EYE := preload("res://assets/environment/parallax/act5_brain/abyss_eye.tscn")
 const PROPS := preload("res://assets/environment/props/props_sheet.png")
+const ALTAR_STATUES := preload("res://assets/environment/props/altar_statues_sheet.png")
 const ACT5_CANDLE := preload("res://assets/environment/act5_temple/act5_mirror_candle.png")
 const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 const SHAFT_ENTRY_GRACE := 0.18
@@ -327,6 +328,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		brain_mirror = BrainMirror.new()
 		add_child(brain_mirror)
 		brain_mirror.setup(self, player)
+	sync_altar_statues()
 
 	if by_kind.get("ToggleBlock", []).any(func(block): return str(block.get_meta("fields").get("channel", "")) == "wind_gate"):
 		var gate := WindGate.new()
@@ -884,6 +886,18 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 					shrine_art.texture = s_tex
 					shrine_art.scale = Vector2(0.78, 0.78)
 					shrine_art.position = Vector2(0.0, size.y * 0.5 - 48.0 * 0.78 * 0.5)
+			else:
+				var statue_art := node.get_node_or_null("Art") as Sprite2D
+				if statue_art != null:
+					statue_art.texture = ALTAR_STATUES
+					statue_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					statue_art.region_enabled = true
+					statue_art.region_rect = Rect2(0.0, 0.0, 56.0, 72.0)
+					statue_art.scale = Vector2(0.5, 0.5)
+					statue_art.position = Vector2(0.0, size.y * 0.5 - 36.0 * 0.5)
+					node.set_meta("seraph_statue", true)
+					node.set_meta("seraph_evil", false)
+					node.set_meta("seraph_active", false)
 			node.add_to_group("altar")
 			var marker := Marker2D.new()
 			marker.name = "Spawn"
@@ -1803,6 +1817,30 @@ func _process(dt: float) -> void:
 	_update_orange_prompt()
 	if level.has("pxHei"):
 		EnvironmentFX.move_backdrop(backdrop, get_viewport(), float(level.pxHei))
+
+func _is_evil_altar(altar: Node2D) -> bool:
+	if int(settings.get("act", 0)) != 5:
+		return false
+	if str(settings.get("act5_realm", "")) == "lower" or bool(altar.get_meta("mirror_inverted", false)):
+		return true
+	var my := mirror_y_px()
+	return my > 0.0 and altar.position.y > my
+
+func sync_altar_statues(active_room := false, active_spawn := Vector2.INF) -> void:
+	for altar in by_kind.get("Altar", []):
+		if not is_instance_valid(altar) or not bool(altar.get_meta("seraph_statue", false)):
+			continue
+		var evil := _is_evil_altar(altar)
+		altar.set_meta("seraph_evil", evil)
+		if active_room:
+			var spawn_marker := altar.get_node_or_null("Spawn") as Marker2D
+			var sp: Vector2 = spawn_marker.global_position if spawn_marker != null else Vector2(altar.position)
+			if active_spawn == Vector2.INF or sp.distance_to(active_spawn) <= 40.0:
+				altar.set_meta("seraph_active", true)
+		var s_art := altar.get_node_or_null("Art") as Sprite2D
+		if s_art != null:
+			var active := bool(altar.get_meta("seraph_active", false))
+			s_art.region_rect.position.x = (112.0 if evil else 0.0) + (56.0 if active and not evil else 0.0)
 
 func outside_gate_travel(bounds: Rect2) -> bool:
 	for gate in by_kind.get("Act3SlowGate", []):

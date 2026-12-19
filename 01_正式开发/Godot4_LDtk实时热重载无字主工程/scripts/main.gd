@@ -358,6 +358,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		checkpoint_room = current
 		checkpoint_spawn = spawn
 	player.altar_spawn = checkpoint_spawn
+	room.sync_altar_statues(current == checkpoint_room, checkpoint_spawn)
 	if not preserve or not room.clear_at(player.last_safe, hull):
 		player.last_safe = spawn
 	if direction != Vector2.ZERO:
@@ -1189,6 +1190,8 @@ func _altar(area: Area2D) -> void:
 		hud.flash_left = 0.55
 		shake_camera(2.2, 0.16)
 	area.set_meta("attuned_act",int(f.act))
+	area.set_meta("seraph_active", true)
+	room.sync_altar_statues(true, checkpoint_spawn)
 	minimap.mark_altar(current)
 
 func _sync_special_health_limit(refill := false) -> void:
