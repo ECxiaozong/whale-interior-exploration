@@ -998,6 +998,8 @@ func _restore_checkpoint(state: Dictionary) -> void:
 	checkpoint_spawn = Vector2(state.checkpoint_spawn[0], state.checkpoint_spawn[1])
 	for id in state.saved_collected:
 		saved_collected[id] = true
+	if saved_collected.has("lung_song_reward"):
+		saved_special_oranges[str(preload("res://scripts/special_orange_art.gd").WHALEWICK)] = true
 	for id in state.get("saved_special_oranges", []):
 		saved_special_oranges[str(id)] = true
 	for id in state.saved_unlocked_channels:

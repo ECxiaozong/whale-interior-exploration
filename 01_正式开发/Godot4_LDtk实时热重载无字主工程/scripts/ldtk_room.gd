@@ -1036,6 +1036,7 @@ func attach_glow(node: Node2D, kind: String, size: Vector2, custom_color: Varian
 	node.move_child(glow, 0)
 
 func mark_special_collected(node: Area2D) -> void:
+	node.set_meta("special_claimed", true)
 	if node.get_meta("fields").get("orange_id") == "lung_special_17_hidden4":
 		channels["hidden_orange_collected"] = true
 	node.collision_layer = 0

@@ -255,12 +255,12 @@
                  "y":160
                 }, 
                 {
-                 "gid":605,
+                 "gid":610,
                  "height":21,
                  "id":13,
-                 "name":"\u7b2c\u4e09\u6c14\u6ce1\u00b7\u4e09\u70db\u6a58\u5b50",
+                 "name":"鲸烛橘",
                  "opacity":1,
-                 "properties":[
+                 "properties":[{"name":"variant","type":"int","value":61},
                         {
                          "name":"orange_id",
                          "type":"string",
@@ -272,7 +272,7 @@
                          "value":true
                         }],
                  "rotation":0,
-                 "type":"Orange",
+                 "type":"SpecialOrange",
                  "visible":true,
                  "width":16,
                  "x":59.75,

@@ -1,6 +1,7 @@
 extends RefCounted
 ## 可扩展奇异橘子（16x16 锐利像素艺术 + 专属强光晕色，程序化生成零外部贴图冲突）。
 # 编号直接对应存档。果皮从暗到亮用 d、m、l、h，配饰用 a、s、t，o 描边。
+const WHALEWICK := 61
 const FRUITS := {
 	1: {"slug": "pearl", "name": "潮汐珍珠橘",
 		"pal": {".": Color.TRANSPARENT, "o": Color("#142a36"), "d": Color("#38788a"), "m": Color("#86d6de"),
@@ -617,6 +618,18 @@ const FRUITS := {
 			".odolllllllldo..", "..odomllllmodo..",
 			"...ooooddoooo...", "....odmmdmdo....",
 			"...oodmmmmddo...", "....oooooooo....",
+		]},
+	61: {"slug": "whalewick", "name": "鲸烛橘", "name_en": "Whalewick Orange",
+		"comment": "第三盏烛亮时，画里的鲸唱了一声。",
+		"comment_en": "When the third wick caught, the painted whale sang.",
+		"pal": {".": Color.TRANSPARENT, "o": Color("#8f451f"), "d": Color("#d36313"),
+			"m": Color("#f49716"), "l": Color("#ffbd37"), "h": Color("#ffe58a"),
+			"w": Color("#fff4bd"), "s": Color("#137d70"), "a": Color("#23b397"), "t": Color("#77e4bb")},
+		"rows": [
+			"..t..........t..", "..aaas....saaa..", "...saas..saas...", ".....ssaas......",
+			".......ss.......", ".....ollsslo....", "...olhhlllmmmo..", "..olhhlllmmmwmo.",
+			"..olhlllmmmwwmo.", ".ollmmmmmmmmmmdo", ".olmmmmmwmmmmmdo", ".ommmmmwwmmmmmdo",
+			"..ommwmmmmmmmdo.", "..omwwmmmmmdddo.", "...odmmmmmdddo..", ".....odddddo....",
 		]},
 }
 
