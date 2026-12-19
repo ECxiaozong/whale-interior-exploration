@@ -59,6 +59,8 @@ TILED_ENTITY_FIELDS.update({
     "Act2PhaseBlock": "channel phase",
     "Act3FogBreath": "", "Act3PufferShrine": "", "Act3LungFan": "",
     "Act3WindJelly": "", "Act3SlowGate": "", "Act3Seesaw": "",
+    "Act4Monolith": "stem_id", "Act4ChordNode": "channel role",
+    "Act4EchoRelay": "channel role", "Act4OrganValve": "channel valve_index",
     "Act4PumpPad": "launch_dx launch_dy launch_tiles beat_stride beat_offset",
     "Act4PulseBell": "channel note_index order_index beat_stride beat_offset boost_dx boost_dy boost_tiles",
     "Act3MirrorV14": "", "Act3JellyBoss": "", "Act4Pulse": "channel score",
@@ -322,7 +324,8 @@ def check_world(path, required_rooms=()):
         require(LEVEL_FIELDS <= f.keys() and 1 <= f["shader_id"] <= 8 and
                 type(f["act"]) is int and 0 <= f["act"] <= 6, f"{rid} metadata")
         check_visual_theme(f, rid)
-        require(type(f.get("brain_mirror", False)) is bool, f"{rid}: invalid brain_mirror")
+        for flag in ("brain_mirror", "oasis", "heart_core"):
+            require(type(f.get(flag, False)) is bool, f"{rid}: invalid {flag}")
         require(isinstance(f["bgm_track"], str) and type(f["mirror_y"]) is int, rid)
         for key in ("pxWid", "pxHei", "worldX", "worldY"):
             require(type(level[key]) is int, rid + "/" + key)
@@ -434,6 +437,32 @@ def tiled_object(instance, room_path, map_sets, cache):
     return obj, fields
 
 
+def check_act4_instrument(kind, fields, where):
+    def positive(key, default):
+        value = fields.get(key, default)
+        return type(value) in (int, float) and math.isfinite(value) and value > 0
+
+    if kind == "Act4Monolith":
+        require(fields.get("stem_id") in ("bass", "perc", "harp", "lead")
+                and isinstance(fields.get("channel", ""), str), f"{where}: invalid stem_id or channel")
+        return
+    channel = fields.get("channel")
+    require(isinstance(channel, str) and channel.strip(), f"{where}: missing channel")
+    if kind == "Act4ChordNode":
+        require(fields.get("role") in ("pedal", "harp", "chime")
+                and type(fields.get("puffer_only", False)) is bool and positive("hold_seconds", 6.0),
+                f"{where}: invalid chord role, puffer_only or hold_seconds")
+    elif kind == "Act4EchoRelay":
+        sync = fields.get("sync_beat", 1.0)
+        require(fields.get("role") in ("gong", "receiver", "sync_bell")
+                and type(sync) in (int, float) and math.isfinite(sync) and sync >= 0
+                and positive("flight_beats", 2.0) and positive("window_beats", .45),
+                f"{where}: invalid relay role or timing")
+    elif kind == "Act4OrganValve":
+        index = fields.get("valve_index")
+        require(type(index) is int and 0 <= index <= 3, f"{where}: invalid valve_index")
+
+
 def check_tiled_world(path, required_rooms=()):
     world = read(path)
     entries = world["maps"]
@@ -447,6 +476,8 @@ def check_tiled_world(path, required_rooms=()):
         "装饰与补充物": "DecorProp", "弹性骨栓": "LoosePlug",
         "晶泡跳台": "AeroBubble", "发光水母": "ElectricJelly", "垂吊鮟鱇灯": "AnglerLure",
         "猩红潜伏眼": "LurkingEye", "凝视深渊眼": "GazeEye", "离屏害羞门": "ShyGate", "镜像替身灵": "EchoMimic",
+        "交响乐器碑": "Act4Monolith", "和弦共鸣器": "Act4ChordNode",
+        "回声延时器": "Act4EchoRelay", "管风琴音阀": "Act4OrganValve",
         "搏动心肌": "Act4PumpPad", "飞奏骨钟": "Act4PulseBell",
         "搏心乐师": "Act4Pulse", "交替开关": "ToggleSwitch", "鲸脑翻面拉杆": "ToggleSwitch", "交替方块": "ToggleBlock", "红蓝块": "ToggleBlock",
         "鱼骨刺": "Spike", "装饰物": "DecorProp", "胃酸滴": "Act2AcidDrop", "移动平台": "Act2Platform",
@@ -473,7 +504,8 @@ def check_tiled_world(path, required_rooms=()):
                 type(props["mirror_y"]) is int and type(props["shader_id"]) is int and 1 <= props["shader_id"] <= 8 and
                 type(props["act"]) is int and 0 <= props["act"] <= 6, f"{rel}: room properties")
         check_visual_theme(props, rel)
-        require(type(props.get("brain_mirror", False)) is bool, f"{rel}: invalid brain_mirror")
+        for flag in ("brain_mirror", "oasis", "heart_core"):
+            require(type(props.get(flag, False)) is bool, f"{rel}: invalid {flag}")
         w, h = room["width"], room["height"]
         require(all(type(value) is int for value in (w, h, entry["x"], entry["y"])) and w > 0 and h > 0 and
                 room["tilewidth"] == room["tileheight"] == 16 and
@@ -535,6 +567,8 @@ def check_tiled_world(path, required_rooms=()):
                         all(type(obj.get(k)) in (int, float) for k in ("x", "y")) and
                         all(type(obj.get(k)) in (int, float) and math.isfinite(obj[k]) and obj[k] > 0
                             for k in ("width", "height")), f"{rel}: invalid entity {oid}")
+                if kind in ("Act4Monolith", "Act4ChordNode", "Act4EchoRelay", "Act4OrganValve"):
+                    check_act4_instrument(kind, fields, f"{rid} #{oid} {kind}")
                 if kind in ("Act4PumpPad", "Act4PulseBell"):
                     pad = kind == "Act4PumpPad"
                     defaults = (dict(launch_dx=0., launch_dy=-1., launch_tiles=9.5) if pad else

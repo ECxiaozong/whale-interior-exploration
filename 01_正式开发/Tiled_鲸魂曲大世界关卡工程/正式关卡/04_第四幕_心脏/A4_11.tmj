@@ -5025,24 +5025,6 @@
           "id": 14,
           "x": 320,
           "y": 480
-        },
-        {
-          "height": 48,
-          "name": "钟楼直梯与人字梯",
-          "properties": [
-            {
-              "name": "sprite",
-              "type": "string",
-              "value": "ladder_pair"
-            }
-          ],
-          "rotation": 0,
-          "type": "DecorProp",
-          "visible": true,
-          "width": 64,
-          "id": 17,
-          "x": 192,
-          "y": 176
         }
       ]
     }

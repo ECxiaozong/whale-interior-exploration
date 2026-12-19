@@ -358,6 +358,7 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 		checkpoint_room = current
 		checkpoint_spawn = spawn
 	player.altar_spawn = checkpoint_spawn
+	room.sync_altar_statues(current == checkpoint_room, checkpoint_spawn)
 	if not preserve or not room.clear_at(player.last_safe, hull):
 		player.last_safe = spawn
 	if direction != Vector2.ZERO:
@@ -425,6 +426,30 @@ func enter(id: String, spawn_id := "", preserve := false, direction := Vector2.Z
 	var conductors: Array = room.by_kind.get("Act4Pulse", [])
 	var rate: float = conductors[0].rate if not conductors.is_empty() else 1.0
 	get_node("/root/AudioManager").enter_room(str(room.settings.bgm_track), room.is_aero(), rate)
+	_sync_act4_symphony()
+
+func _sync_act4_symphony(channel := "") -> void:
+	const Symphony := preload("res://scripts/act4_symphony_audio.gd")
+	const COMPLETE := "perm_symphony_complete"
+	if not channel.is_empty() and channel.rsplit(":", true, 1)[-1] in Symphony.STEM_CHANNELS.values():
+		var reward := channel if ":" in channel else current + ":" + channel
+		if not saved_unlocked_channels.has(reward):
+			saved_unlocked_channels[reward] = true
+			_commit_reward("saved_unlocked_channels", reward)
+	var unlocked := saved_unlocked_channels.merged(temp_unlocked_channels)
+	var stems := Symphony.unlocked_stems(unlocked)
+	if stems.has_all(Symphony.MAIN_STEM_IDS):
+		temp_unlocked_channels[COMPLETE] = true
+		if not saved_unlocked_channels.has(COMPLETE):
+			saved_unlocked_channels[COMPLETE] = true
+			_commit_reward("saved_unlocked_channels", COMPLETE)
+	if current.is_empty() or not is_instance_valid(room):
+		return
+	if int(room.settings.act) == 4 and stems.has_all(Symphony.MAIN_STEM_IDS):
+		room.channels[COMPLETE] = true
+	var audio = get_node("/root/AudioManager")
+	var rate: float = audio.music.pitch_scale if is_instance_valid(audio.music) else 1.0
+	audio.sync_act4_stems(unlocked, bool(room.settings.get("oasis", false)), int(room.settings.act) == 4, rate)
 
 func _effective_shader_id() -> int:
 	if room == null:
@@ -487,13 +512,6 @@ func shake_camera(strength := 2.4, duration := 0.12) -> void:
 		shake_strength = strength
 		shake_duration = maxf(0.01, duration)
 		shake_left = duration
-
-func pulse_heart_hit(tight: bool, dir: Vector2) -> void:
-	if player.camera_pan_locked:
-		return
-	# 只动渲染偏移，保持分屏边界及物理坐标不变。
-	shake_camera(2.0 if tight else 1.2, 0.09 if tight else 0.06)
-	kick_camera(dir, 1.25 if tight else 0.8)
 
 func kick_camera(dir: Vector2, px := 3.2) -> void:
 	if dir.length() > 0.05:
@@ -709,7 +727,10 @@ func mount_shader(id: int, prologue := false) -> void:
 			1:
 				mat.set_shader_parameter("strength", 0.16)
 			4:
-				mat.set_shader_parameter("pressure", 0.56)
+				# 外围音乐王国彻底静止清透；仅心脏核心区（心肌弹射房、司祭核心、显式 heart_core）启用柔和边缘呼吸。
+				var boss_room: bool = room != null and room.by_kind.get("Act4Pulse", []).any(func(p): return p.fields.score == "boss")
+				var heart_core: bool = boss_room or (room != null and (room.by_kind.has("Act4PumpPad") or bool(room.settings.get("heart_core", false))))
+				mat.set_shader_parameter("pressure", 0.42 if boss_room else (0.24 if heart_core else 0.0))
 			5:
 				mat.set_shader_parameter("ripple_px", 1.1)
 			8:
@@ -740,16 +761,8 @@ func _process(dt: float) -> void:
 	if picture.material is ShaderMaterial and picture.material.shader == SHADERS[3]:
 		var clock: float = get_node("/root/AudioManager").beat_clock()
 		# 司祭静拍时屏边也停止搏动，音轨游标继续判拍。
-		if room.by_kind.has("Act4Pulse"):
-			var pulse = room.by_kind.Act4Pulse[0]
-			var pressure: float = picture.material.get_shader_parameter("pressure")
-			if pulse.count_in_silence():
-				clock = 0.0
-				pressure = 0.0
-			else:
-				var target := 0.56 + 0.20 * float(pulse.response_heat())
-				pressure = lerpf(maxf(0.56, pressure), target, 1.0 - exp(-9.0 * dt))
-			picture.material.set_shader_parameter("pressure", pressure)
+		if room.by_kind.has("Act4Pulse") and room.by_kind.Act4Pulse[0].count_in_silence():
+			clock = 0.0
 		picture.material.set_shader_parameter("clock_seconds", clock)
 	if _zoom_punch_hold > 0.0:
 		_zoom_punch_hold = maxf(0.0, _zoom_punch_hold - dt)
@@ -1010,8 +1023,11 @@ func _restore_checkpoint(state: Dictionary) -> void:
 			minimap.mark_visited(id, Vector2i(cell[0], cell[1]))
 	for id in state.altar_rooms:
 		minimap.mark_altar(id)
+	_sync_act4_symphony()
 
 func _remember_channel(channel: String) -> void:
+	if int(room.settings.act) == 4 and (channel.begins_with("perm_stem_") or ":perm_stem_" in channel):
+		_sync_act4_symphony(channel)
 	if current.begins_with("A4_") and channel.begins_with("perm_music_"):
 		var reward := current + ":" + channel
 		if not saved_unlocked_channels.has(reward):
@@ -1099,7 +1115,7 @@ func _cell_lists(by_room: Dictionary) -> Dictionary:
 func _write_checkpoint(feet: Vector2, oranges: Dictionary, unlocked: Dictionary, ability: String, rocks: Dictionary, at_altar := true) -> bool:
 	var abilities := {}
 	for spirit in Room.SPIRITS:
-		abilities[spirit] = spirit == ability or player.get(spirit + "_unlocked")
+		abilities[spirit] = spirit == ability or player.earned_abilities[spirit]
 	minimap._sync()
 	var altars := minimap._altars.keys()
 	if at_altar and current not in altars:
@@ -1149,7 +1165,7 @@ func _altar(area: Area2D) -> void:
 	if save_enabled and not _write_checkpoint(player.altar_spawn, oranges, unlocked, ability, rocks):
 		player.altar_spawn = checkpoint_spawn
 		return
-	var newly_granted := (ability in Room.SPIRITS) and not bool(player.get(ability + "_unlocked"))
+	var newly_granted := (ability in Room.SPIRITS) and not bool(player.earned_abilities[ability])
 	if ability in Room.SPIRITS:
 		player.set(ability + "_unlocked", true)
 	checkpoint_room = current
@@ -1174,6 +1190,8 @@ func _altar(area: Area2D) -> void:
 		hud.flash_left = 0.55
 		shake_camera(2.2, 0.16)
 	area.set_meta("attuned_act",int(f.act))
+	area.set_meta("seraph_active", true)
+	room.sync_altar_statues(true, checkpoint_spawn)
 	minimap.mark_altar(current)
 
 func _sync_special_health_limit(refill := false) -> void:

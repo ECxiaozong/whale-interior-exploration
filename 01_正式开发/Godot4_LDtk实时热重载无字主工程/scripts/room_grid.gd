@@ -1,5 +1,22 @@
 extends Node2D
 const TILESET := preload("res://assets/environment/tilesets/wall_2x2_tileset.tres")
+const ACT_WALL_SHEETS := {
+	1: preload("res://assets/environment/tilesets/wall_2x2_act1_sheet.png"),
+	2: preload("res://assets/environment/tilesets/wall_2x2_act2_sheet.png"),
+	3: preload("res://assets/environment/tilesets/wall_2x2_act3_sheet.png"),
+	4: preload("res://assets/environment/tilesets/wall_2x2_act4_sheet.png"),
+}
+static var _act_wall_tilesets: Dictionary = {}
+static var _midground_struct_shader: Shader = null
+static var _midground_struct_mat: ShaderMaterial = null
+const MIDGROUND_STRUCT_ONLY_CODE := """
+shader_type canvas_item;
+void fragment() {
+	vec2 cell = floor(UV * vec2(20.0, 20.0));
+	bool keep_prop = (cell.y >= 7.5 && cell.y < 8.5 && cell.x >= 5.5 && cell.x < 8.5);
+	COLOR = keep_prop ? COLOR : vec4(0.0);
+}
+"""
 const PATTERN := preload("res://assets/shaders/colorblind_pattern_overlay.gdshader")
 const FX := preload("res://scripts/pixel_fx.gd")
 const ArchLayer := preload("res://scripts/cavern_tile_variants.gd")
@@ -31,6 +48,7 @@ uniform vec4 brick_dark : source_color;
 uniform vec4 brick_light : source_color;
 uniform vec4 rim : source_color;
 uniform bool pearl_inlay = false;
+uniform bool direct_act_art = false;
 varying vec4 canvas_tint;
 
 void vertex() {
@@ -39,39 +57,43 @@ void vertex() {
 
 void fragment() {
 	vec4 texel = texture(TEXTURE, UV);
-	float luma = dot(texel.rgb, vec3(0.2126, 0.7152, 0.0722));
+	if (direct_act_art && !pearl_inlay && float(textureSize(TEXTURE, 0).x) >= 300.0) {
+		COLOR = texel * canvas_tint;
+	} else {
+		float luma = dot(texel.rgb, vec3(0.2126, 0.7152, 0.0722));
 
-	// 蓝在绿之上的比例区分骨砖和翡翠黏液，绿低于红的像素保留软肉原色。
-	float blue_chroma = texel.b - texel.r;
-	float blue_over_green = texel.b - texel.g;
-	float cool_bone = smoothstep(0.22, 0.36, blue_over_green / max(blue_chroma, 0.001));
-	// 低色度的亮青骨檐与骨台高光也随幕换色。
-	float pale_rim = smoothstep(0.45, 0.72, luma) * step(0.0, blue_over_green);
-	float mask = smoothstep(0.012, 0.045, blue_chroma)
-		* smoothstep(-0.01, 0.0, texel.g - texel.r) * max(cool_bone, pale_rim);
+		// 蓝在绿之上的比例区分骨砖和翡翠黏液，绿低于红的像素保留软肉原色。
+		float blue_chroma = texel.b - texel.r;
+		float blue_over_green = texel.b - texel.g;
+		float cool_bone = smoothstep(0.22, 0.36, blue_over_green / max(blue_chroma, 0.001));
+		// 低色度的亮青骨檐与骨台高光也随幕换色。
+		float pale_rim = smoothstep(0.45, 0.72, luma) * step(0.0, blue_over_green);
+		float mask = smoothstep(0.012, 0.045, blue_chroma)
+			* smoothstep(-0.01, 0.0, texel.g - texel.r) * max(cool_bone, pale_rim);
 
-	// 明度锚点对齐源图集的深缝、深砖、亮砖和高光。
-	vec3 bone = mix(seam.rgb, brick_dark.rgb, smoothstep(0.04, 0.12, luma));
-	bone = mix(bone, brick_light.rgb, smoothstep(0.12, 0.30, luma));
-	bone = mix(bone, rim.rgb, smoothstep(0.30, 0.90, luma));
-	vec3 base = mix(texel.rgb, bone, mask);
-	// 四面板图集下半部为光滑硬壁和黏液。保留原图的釉面斜纹和湿润颗粒。
-	if (pearl_inlay && UV.y >= 0.5) {
-		bool enamel = UV.x < 0.5;
-		// 从图集取格内像素，扣掉 Godot 给每块瓦片加的防渗色留边。
-		vec2 stride = round(1.0 / (TEXTURE_PIXEL_SIZE * vec2(20.0, 10.0)));
-		vec2 px = mod(floor(UV / TEXTURE_PIXEL_SIZE), stride) - (stride - 16.0) * 0.5;
-		vec3 dark = enamel ? vec3(0.86, 0.83, 0.76) : vec3(0.05, 0.39, 0.50);
-		vec3 light = enamel ? vec3(1.35, 1.23, 1.04) : vec3(0.32, 0.96, 1.05);
-		base = mix(dark, light, smoothstep(0.04, 0.44, luma));
-		if (luma > 0.50) base = mix(base, vec3(1.24, 1.42, 1.48), 0.36);
-		// 浅色顶面、侧面倒角、深色底缝。台面与相邻砖仍逐格分开。
-		if (px.y < 2.0 || px.x < 1.0) base = light;
-		if (px.y < 1.0) base *= 1.25;
-		if (px.y >= 13.0 || px.x >= 14.0) base *= 0.69;
-		if (px.y >= 15.0 || px.x >= 15.0) base = dark * 0.36;
+		// 明度锚点对齐源图集的深缝、深砖、亮砖和高光。
+		vec3 bone = mix(seam.rgb, brick_dark.rgb, smoothstep(0.04, 0.12, luma));
+		bone = mix(bone, brick_light.rgb, smoothstep(0.12, 0.30, luma));
+		bone = mix(bone, rim.rgb, smoothstep(0.30, 0.90, luma));
+		vec3 base = mix(texel.rgb, bone, mask);
+		// 四面板图集下半部为光滑硬壁和黏液。保留原图的釉面斜纹和湿润颗粒。
+		if (pearl_inlay && UV.y >= 0.5) {
+			bool enamel = UV.x < 0.5;
+			// 从图集取格内像素，扣掉 Godot 给每块瓦片加的防渗色留边。
+			vec2 stride = round(1.0 / (TEXTURE_PIXEL_SIZE * vec2(20.0, 10.0)));
+			vec2 px = mod(floor(UV / TEXTURE_PIXEL_SIZE), stride) - (stride - 16.0) * 0.5;
+			vec3 dark = enamel ? vec3(0.86, 0.83, 0.76) : vec3(0.05, 0.39, 0.50);
+			vec3 light = enamel ? vec3(1.35, 1.23, 1.04) : vec3(0.32, 0.96, 1.05);
+			base = mix(dark, light, smoothstep(0.04, 0.44, luma));
+			if (luma > 0.50) base = mix(base, vec3(1.24, 1.42, 1.48), 0.36);
+			// 浅色顶面、侧面倒角、深色底缝。台面与相邻砖仍逐格分开。
+			if (px.y < 2.0 || px.x < 1.0) base = light;
+			if (px.y < 1.0) base *= 1.25;
+			if (px.y >= 13.0 || px.x >= 14.0) base *= 0.69;
+			if (px.y >= 15.0 || px.x >= 15.0) base = dark * 0.36;
+		}
+		COLOR = vec4(base, texel.a) * canvas_tint;
 	}
-	COLOR = vec4(base, texel.a) * canvas_tint;
 }
 """
 const UPPER_SHEET := preload("res://assets/environment/act5_temple/act5_upper_materials.png")
@@ -981,9 +1003,23 @@ func _update_aero_cells() -> void:
 	else:
 		_aero_cells.update(image)
 
+static func _wall_tileset_for_act(act: int) -> TileSet:
+	if not ACT_WALL_SHEETS.has(act):
+		return TILESET
+	if _act_wall_tilesets.has(act):
+		return _act_wall_tilesets[act]
+	var ts := TILESET.duplicate(true) as TileSet
+	if ts != null and ts.has_source(0):
+		var src := ts.get_source(0) as TileSetAtlasSource
+		if src != null:
+			src.texture = ACT_WALL_SHEETS[act]
+	_act_wall_tilesets[act] = ts
+	return ts
+
 func apply_act_cavern_palette(act: int, local_lighting := false, mirror_y := -1.0, act5_realm := "") -> void:
 	_act_theme = clampi(act, 1, 6)
-	var surf: Color = ACT_SURFACE_TINTS[_act_theme]
+	var use_hand_drawn := _act_theme in [1, 2, 3, 4]
+	var surf: Color = Color.WHITE if use_hand_drawn else ACT_SURFACE_TINTS[_act_theme]
 	var bone_material: ShaderMaterial = null
 	var single_realm := act5_realm if (_act_theme == 5 and act5_realm in ["upper", "lower"]) else ""
 	_temple_axis = mirror_y if _act_theme == 5 else -1.0
@@ -1018,23 +1054,42 @@ func apply_act_cavern_palette(act: int, local_lighting := false, mirror_y := -1.
 		bone_material.set_shader_parameter("brick_dark", palette[1])
 		bone_material.set_shader_parameter("brick_light", palette[2])
 		bone_material.set_shader_parameter("rim", palette[3])
+		bone_material.set_shader_parameter("direct_act_art", use_hand_drawn)
+	terrain.tile_set = _wall_tileset_for_act(_act_theme) if use_hand_drawn else TILESET
 	terrain.modulate = surf
 	terrain.material = bone_material
 	var arch_surf := Color(0.95, 0.96, 1.0, 1.0) if _act_theme == 5 else surf
 	if temple:
 		arch_surf = Color.WHITE
+	var arch_ts := ArchLayer.tileset_for_act(_act_theme) if use_hand_drawn else ArchLayer.ensure_indexed()
 	if terrain_arch != null:
-		terrain_arch.modulate = Color.WHITE if temple else arch_surf
+		terrain_arch.tile_set = arch_ts
+		terrain_arch.modulate = Color.WHITE if (temple or use_hand_drawn) else arch_surf
 		terrain_arch.material = bone_material if temple else null
 	if trim_layer != null:
+		trim_layer.tile_set = arch_ts
 		trim_layer.visible = not temple
-		trim_layer.modulate = arch_surf
+		trim_layer.modulate = Color.WHITE if use_hand_drawn else arch_surf
 		trim_layer.material = null
 	if midground != null:
+		midground.tile_set = arch_ts
 		midground.visible = not temple
 		if not temple:
-			midground.modulate = Color(0.76, 0.78, 0.88, 1.0) if _act_theme == 5 else Color(surf.r * 0.72, surf.g * 0.76, surf.b * 0.80, 1.0)
-			midground.material = null
+			var keep_full_mid := false
+			var parent_room := get_parent()
+			if parent_room != null and ("level" in parent_room) and parent_room.level is Dictionary:
+				keep_full_mid = str(parent_room.level.get("identifier", "")) == "A2_S1"
+			if use_hand_drawn and not keep_full_mid:
+				if _midground_struct_shader == null:
+					_midground_struct_shader = Shader.new()
+					_midground_struct_shader.code = MIDGROUND_STRUCT_ONLY_CODE
+					_midground_struct_mat = ShaderMaterial.new()
+					_midground_struct_mat.shader = _midground_struct_shader
+				midground.modulate = Color(0.88, 0.92, 0.96, 0.95)
+				midground.material = _midground_struct_mat
+			else:
+				midground.modulate = Color(0.76, 0.78, 0.88, 1.0) if _act_theme == 5 else (Color(0.86, 0.90, 0.94, 0.92) if use_hand_drawn else Color(surf.r * 0.72, surf.g * 0.76, surf.b * 0.80, 1.0))
+				midground.material = null
 	for body in get_children():
 		if body.is_in_group("one_way") or body.is_in_group("brittle_rock"):
 			var part_name := "OneWayPlank" if body.is_in_group("one_way") else "BrittleCrack"

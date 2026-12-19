@@ -33,6 +33,11 @@ var panel: PanelContainer
 var world_bar: HBoxContainer
 var room_grid: GridContainer
 var tune_box: VBoxContainer
+var invincible_btn: Button
+var act_filter := 0
+var current_btn: Button
+var _legend: Control
+var _scroll: ScrollContainer
 var unlock_btn: Button
 var aim_btn: Button
 var puffer_btn: Button
@@ -57,6 +62,11 @@ var _tag_btn: Button
 
 func setup(main_node: Node) -> void:
 	main_ref = main_node
+	main_ref.minimap.reveal_all_rooms = true
+	if OS.has_feature("qa_tools"):
+		show_room_tag = true
+		main_ref.player.debug_all_skills = true
+		main_ref.player.debug_invincible = true
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
@@ -97,13 +107,28 @@ func _ensure_tag_overlay() -> void:
 	_tag_btn.add_theme_stylebox_override("disabled", box)
 	_tag_btn.add_theme_stylebox_override("normal", box)
 	bar.add_child(_tag_btn)
+	_legend = Control.new()
+	_legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tag_layer.add_child(_legend)
+	_legend.draw.connect(_draw_legend)
+
+
+func _draw_legend() -> void:
+	var chart: Rect2 = main_ref.minimap._canvas.last_chart
+	if not chart.has_area():
+		return
+	var start := Vector2(chart.get_center().x - 151, chart.end.y + 16)
+	for item in [[0, "◆ 当前位置", "#ffda72"], [70, "实线  已到访", "#68edd7"],
+			[146, "虚线  未到访", "#99b3ce"], [224, "祭坛", "#beafff"], [265, "橘子", "#ffae58"]]:
+		_legend.draw_string(ThemeDB.fallback_font, start + Vector2(item[0], 0), item[1],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(item[2]))
 
 
 func _process(_delta: float) -> void:
 	if main_ref == null:
 		return
 	var map_open: bool = main_ref.minimap != null and main_ref.minimap.is_open()
-	if show_room_tag or map_open:
+	if show_room_tag or map_open or _tag_layer.visible:
 		update_room_tag()
 
 
@@ -125,17 +150,20 @@ func update_room_tag() -> void:
 		return
 	var map: Variant = main_ref.get("minimap")
 	var map_open: bool = is_instance_valid(map) and map.is_open()
-	_tag_layer.visible = show_room_tag or map_open
+	_legend.visible = map_open
+	_tag_layer.visible = (show_room_tag or map_open) and not is_open and main_ref.epilogue == null and not (
+		main_ref.title_screen != null and main_ref.title_screen.is_blocking_gameplay())
 	if not _tag_layer.visible:
 		return
 	var rid := str(main_ref.current)
 	var cur_text := _format_room_name(rid)
-	if map_open and map.reveal_all_rooms:
-		var hovered := str(map.get("hovered_room")) if map.get("hovered_room") != null else ""
+	if map_open:
+		var hovered: String = map.hovered_room
+		var action := "左键跳房" if map.reveal_all_rooms else "迷雾模式"
 		if not hovered.is_empty():
-			_tag_btn.text = "当前: %s  |  点击跳转: %s" % [cur_text, _format_room_name(hovered)]
-		else:
-			_tag_btn.text = "当前: %s  |  滚轮缩放 · 右键拖动 · 左键点房跳关" % cur_text
+			var state := "已到访" if map._visited.has(hovered) else "未到访"
+			action = "%s · %s · %s" % [hovered, state, action]
+		_tag_btn.text = "当前 %s    |    %s    |    滚轮缩放 · 右键拖动 · 0 定位" % [rid, action]
 		return
 	var grid := Vector2i.ONE
 	if is_instance_valid(map) and map._rooms.has(rid):
@@ -162,10 +190,13 @@ func toggle() -> void:
 
 
 func open_picker() -> void:
+	if main_ref.minimap.is_open():
+		main_ref.minimap.set_open(false)
 	_ensure_ui()
 	is_open = true
 	visible = true
 	get_tree().paused = true
+	update_room_tag()
 	refresh()
 
 
@@ -174,6 +205,7 @@ func close_picker() -> void:
 	is_open = false
 	visible = false
 	get_tree().paused = false
+	update_room_tag()
 
 
 func _ensure_ui() -> void:
@@ -185,6 +217,22 @@ func _ensure_ui() -> void:
 	add_child(bg)
 
 	panel = PanelContainer.new()
+	var surface := StyleBoxFlat.new()
+	surface.bg_color = Color("#081829fb")
+	surface.border_color = Color("#427e95")
+	surface.set_border_width_all(1)
+	panel.add_theme_stylebox_override("panel", surface)
+	var skin := Theme.new()
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var face := StyleBoxFlat.new()
+		face.bg_color = Color("#102c42") if state == "normal" else Color("#225877")
+		face.border_color = Color("#25495e") if state == "normal" else Color("#78dcd9")
+		face.set_border_width_all(1)
+		face.set_content_margin_all(4)
+		face.draw_center = state != "focus"
+		skin.set_stylebox(state, "Button", face)
+	skin.set_color("font_color", "Button", Color("#ddf4ff"))
+	panel.theme = skin
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel.offset_left = 20
 	panel.offset_top = 16
@@ -206,21 +254,42 @@ func _ensure_ui() -> void:
 	root.add_child(world_bar)
 
 	var tools := GridContainer.new()
-	tools.columns = 6
+	tools.columns = 5
 	tools.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tools.add_theme_constant_override("h_separation", 6)
 	tools.add_theme_constant_override("v_separation", 4)
 	root.add_child(tools)
 
-	unlock_btn = _make_btn("一键全能力", func():
+	unlock_btn = _make_btn("全技能", func():
 		var p = main_ref.player
-		var next_state: bool = not (p.shrimp_unlocked and p.puffer_unlocked and p.octopus_unlocked)
-		p.shrimp_unlocked = next_state
-		p.puffer_unlocked = next_state
-		p.octopus_unlocked = next_state
+		if p.debug_all_skills and p.inflated and not p.earned_abilities.puffer:
+			p._try_toggle()
+		p.debug_all_skills = not p.debug_all_skills
 		refresh()
 	)
 	tools.add_child(unlock_btn)
+	invincible_btn = _make_btn("无敌模式", func():
+		main_ref.player.debug_invincible = not main_ref.player.debug_invincible
+		refresh()
+	)
+	tools.add_child(invincible_btn)
+	minimap_btn = _make_btn("地图(M)", func():
+		close_picker()
+		main_ref.minimap.toggle()
+	)
+	tools.add_child(minimap_btn)
+	room_tag_btn = _make_btn("房号浮标  关", func():
+		set_room_tag_visible(not show_room_tag)
+		refresh()
+	)
+	tools.add_child(room_tag_btn)
+	map_all_btn = _make_btn("全图跳转  开", func():
+		if main_ref.minimap != null:
+			main_ref.minimap.reveal_all_rooms = not bool(main_ref.minimap.get("reveal_all_rooms"))
+			main_ref.minimap.hovered_room = ""
+		refresh()
+	)
+	tools.add_child(map_all_btn)
 	aim_btn = _make_btn("瞄准模式", func():
 		var p = main_ref.player
 		if p.twin_stick_arrows and not p.reverse_dash_aim and not p.mouse_aim:
@@ -258,23 +327,6 @@ func _ensure_ui() -> void:
 		refresh()
 	)
 	tools.add_child(crt_btn)
-	minimap_btn = _make_btn("地图(M)", func():
-		close_picker()
-		main_ref.minimap.toggle()
-	)
-	tools.add_child(minimap_btn)
-	room_tag_btn = _make_btn("房号浮标:关", func():
-		set_room_tag_visible(not show_room_tag)
-		refresh()
-	)
-	tools.add_child(room_tag_btn)
-	map_all_btn = _make_btn("M图全开:开", func():
-		if main_ref.minimap != null:
-			main_ref.minimap.reveal_all_rooms = not bool(main_ref.minimap.get("reveal_all_rooms"))
-			main_ref.minimap._redraw()
-		refresh()
-	)
-	tools.add_child(map_all_btn)
 	tune_btn = _make_btn("手感调参", func():
 		tuning_mode = not tuning_mode
 		refresh()
@@ -298,17 +350,28 @@ func _ensure_ui() -> void:
 	tools.add_child(reset_game_btn)
 	tools.add_child(_make_btn("关闭(Tab)", close_picker))
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(scroll)
+	current_btn = _make_btn("", func():
+		act_filter = main_ref.minimap._rooms[main_ref.current].act + 1 if OS.has_feature("qa_tools") else 0
+		tuning_mode = false
+		refresh()
+		for button in room_grid.get_children():
+			if button.text.begins_with("▶"):
+				_scroll.ensure_control_visible.call_deferred(button)
+	)
+	current_btn.modulate = Color("#ffda72")
+	tools.add_child(current_btn)
+
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(_scroll)
 
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(body)
+	_scroll.add_child(body)
 
 	room_grid = GridContainer.new()
-	room_grid.columns = 2
+	room_grid.columns = 5 if OS.has_feature("qa_tools") else 2
 	room_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room_grid.add_theme_constant_override("h_separation", 6)
 	room_grid.add_theme_constant_override("v_separation", 5)
@@ -351,53 +414,67 @@ func refresh() -> void:
 		return
 	active_world_path = str(main_ref.watcher.path)
 	for c in world_bar.get_children():
+		world_bar.remove_child(c)
 		c.queue_free()
-	for w in WORLDS:
-		var abs_path := _world_abs(w.rel)
-		if not FileAccess.file_exists(abs_path):
-			continue
-		var selected := abs_path == active_world_path
-		world_bar.add_child(_make_btn(("★ " if selected else "") + w.name, func():
-			main_ref.switch_world(abs_path)
-			refresh()
-		, selected))
+	if OS.has_feature("qa_tools"):
+		for act in 6:
+			var caption := "全部房间" if act == 0 else "第 %d 幕" % act
+			world_bar.add_child(_make_btn(caption, func():
+				act_filter = act
+				tuning_mode = false
+				refresh()
+				_scroll.scroll_vertical = 0
+			, act == act_filter))
+	else:
+		for w in WORLDS:
+			var abs_path := _world_abs(w.rel)
+			if not FileAccess.file_exists(abs_path):
+				continue
+			var selected := abs_path == active_world_path
+			world_bar.add_child(_make_btn(("★ " if selected else "") + w.name, func():
+				main_ref.switch_world(abs_path)
+				refresh()
+			, selected))
 
-	var restart := _make_btn("清档重来", func():
-		close_picker()
-		main_ref.reset_save_and_restart()
-	)
-	restart.size_flags_horizontal = Control.SIZE_SHRINK_END
-	world_bar.add_child(restart)
+		var restart := _make_btn("清档重来", func():
+			close_picker()
+			main_ref.reset_save_and_restart()
+		)
+		restart.size_flags_horizontal = Control.SIZE_SHRINK_END
+		world_bar.add_child(restart)
 	_confirm_reset_game = false
 	if reset_game_btn != null:
 		reset_game_btn.text = "重置游戏"
 		reset_game_btn.modulate = Color(1.0, 0.78, 0.56)
 
+	current_btn.text = "当前  " + str(main_ref.current)
 	var p = main_ref.player
 	if default_cfg.is_empty() and p.cfg is Dictionary:
 		default_cfg = p.cfg.duplicate(true)
-	var all_on: bool = p.shrimp_unlocked and p.puffer_unlocked and p.octopus_unlocked
-	unlock_btn.text = "三能力:全开" if all_on else "三能力:正常"
+	unlock_btn.text = "全技能  开" if p.debug_all_skills else "全技能  关"
+	unlock_btn.modulate = Color("#83ffdf") if p.debug_all_skills else Color.WHITE
+	invincible_btn.text = "无敌模式  开" if p.debug_invincible else "无敌模式  关"
+	invincible_btn.modulate = Color("#83ffdf") if p.debug_invincible else Color.WHITE
 	if p.mouse_aim:
 		aim_btn.text = "瞄准:鼠标360°"
 	elif p.reverse_dash_aim:
 		aim_btn.text = "瞄准:蔚蓝反向冲"
 	elif p.twin_stick_arrows:
-		aim_btn.text = "瞄准:WASD+方向键射"
+		aim_btn.text = "瞄准  方向键"
 	else:
-		aim_btn.text = "瞄准:单手键盘8向"
+		aim_btn.text = "瞄准  单手八向"
 	puffer_btn.text = "河豚:可缓移" if p.puffer_can_walk else "河豚:禁平移"
-	zoom_btn.text = main_ref.ZOOM_LABELS[main_ref.zoom_index]
+	zoom_btn.text = main_ref.ZOOM_LABELS[main_ref.zoom_index].get_slice("(", 0)
 	var eff_cam: String = main_ref.effective_camera_mode()
 	cam_btn.text = ("%s(%s)" % [main_ref.CAMERA_OVERRIDE_LABELS[main_ref.camera_override_index], eff_cam]) if main_ref.camera_override_index == 0 else main_ref.CAMERA_OVERRIDE_LABELS[main_ref.camera_override_index]
 	crt_btn.text = main_ref.CRT_LABELS[main_ref.crt_index]
 	crt_btn.modulate = Color(0.68, 0.96, 0.85) if main_ref.crt_index > 0 else Color.WHITE
 	if room_tag_btn != null:
-		room_tag_btn.text = "房号浮标:开" if show_room_tag else "房号浮标:关"
+		room_tag_btn.text = "房号浮标  开" if show_room_tag else "房号浮标  关"
 		room_tag_btn.modulate = Color(0.55, 0.92, 1.0) if show_room_tag else Color.WHITE
 	if map_all_btn != null and main_ref.minimap != null:
 		var all_map := bool(main_ref.minimap.get("reveal_all_rooms"))
-		map_all_btn.text = "M图全开:开" if all_map else "M图全开:迷雾"
+		map_all_btn.text = "全图跳转  开" if all_map else "全图跳转  关"
 		map_all_btn.modulate = Color(0.68, 0.96, 0.85) if all_map else Color.WHITE
 	tune_btn.text = "返回选关" if tuning_mode else "手感调参"
 	tune_btn.modulate = Color(0.55, 0.92, 1.0) if tuning_mode else Color.WHITE
@@ -409,18 +486,31 @@ func refresh() -> void:
 		return
 
 	for c in room_grid.get_children():
+		room_grid.remove_child(c)
 		c.queue_free()
 	var ids: Array = main_ref.rooms.keys()
 	ids.sort()
 	for raw_id in ids:
 		var rid := str(raw_id)
+		if act_filter != 0 and main_ref.minimap._rooms[rid].act + 1 != act_filter:
+			continue
 		var title := _room_title(main_ref.rooms[rid])
-		var caption := rid if title.is_empty() else ("%s · %s" % [rid, title])
+		var caption := rid if title.is_empty() or OS.has_feature("qa_tools") else ("%s · %s" % [rid, title])
 		var is_cur := rid == str(main_ref.current)
-		room_grid.add_child(_make_btn(("▶ " if is_cur else "") + caption, func():
+		var button := _make_btn(("▶ " if is_cur else "") + caption, func():
 			close_picker()
 			main_ref.enter(rid)
-		, is_cur))
+		, is_cur)
+		button.tooltip_text = _format_room_name(rid)
+		if OS.has_feature("qa_tools"):
+			button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			if is_cur:
+				button.modulate = Color("#ffda72")
+			elif main_ref.minimap._visited.has(rid):
+				button.modulate = Color("#68edd7")
+			else:
+				button.modulate = Color("#a4c1d9")
+		room_grid.add_child(button)
 
 
 func _adjust_param(p: Node, item: Dictionary, delta: float) -> void:

@@ -4,6 +4,8 @@
 
 打包入口使用[正式工程](../../01_正式开发/Godot4_LDtk实时热重载无字主工程/project.godot)。在本目录执行 `python3 -B validate_launch_kit.py --five-act` 核验正式工程与暂存地图，再按[发布清单](05_Release_Export_Checklist_and_Itch_Manifest.md)运行 `./itch_butler_release.sh --build five-rc4`，每次选未用过的版本号。构建会从三个成品逐间加载房间，检查标题、开发快捷键与地图跳转。构建不会上传。
 
+内部测试使用 `./itch_butler_release.sh --build-qa qa-08`。输出在 `releases/qa/`，与正式版本分开，不生成上传清单。进入房间按 Tab 分幕选房、切换全技能、无敌、房号浮标或全图跳转。测试包默认开启这四项，临时技能不会写进祭坛存档。按 M 打开地图，滚轮缩放，右键拖动，0 或 Home 定位当前屏，开启全图跳转时左键选房。盲测和上架沿用 `--build`。
+
 首次从 A5_21 右下方通过三烛闸门后进入无字尾声，自动回标题。带金冠的槽可以从上次祭坛继续。开启本地试玩记录时，通关事件为 `campaign_complete`，用[正式工程复盘工具](../../01_正式开发/团队多人协作工具箱/summarize_playtest.py)统计。
 
 ## 历史演示与宣发材料

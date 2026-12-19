@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Act4OasisBackdropFX := preload("res://scripts/act4_oasis_backdrop_fx.gd")
+const Act4MusicBackdropFX := preload("res://scripts/act4_music_backdrop_fx.gd")
 const Act5TempleBackdropFX := preload("res://scripts/act5_temple_backdrop_fx.gd")
 const Atmosphere := preload("res://scripts/atmosphere_fx.gd")
 const ACT_BACKDROP_COLORS := [
@@ -41,6 +43,24 @@ static func add_backdrop(room: Node2D, act: int, room_size: Vector2) -> Node2D:
 				child.repeat_size = Vector2(320.0, 180.0)
 	room.add_child(backdrop)
 	return backdrop
+
+static func add_music_backdrop(room: Node2D, backdrop: Node2D, room_size: Vector2) -> void:
+	backdrop.hide()
+	var music := Act4MusicBackdropFX.new()
+	music.setup(room_size)
+	room.add_child(music)
+
+static func add_oasis_backdrop(room: Node2D, backdrop: Node2D, room_size: Vector2) -> void:
+	if backdrop:
+		backdrop.hide()
+	var oasis := Act4OasisBackdropFX.new()
+	oasis.extent = Vector2i(room_size)
+	room.add_child(oasis)
+
+static func add_pipe_whisper(room: Node2D, altar: Node2D) -> void:
+	var whisper := Act4MusicBackdropFX.PipeWhisper.new()
+	whisper.position = altar.position.round()
+	room.add_child(whisper)
 
 static func add_temple_backdrop(room: Node2D, backdrop: Node2D, room_size: Vector2, mirror_y: float, room_id: String = "", realm: String = "") -> void:
 	backdrop.hide()

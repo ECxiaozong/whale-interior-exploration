@@ -23,11 +23,9 @@ void fragment() {
 	float dub = (delay / 0.045) * exp(1.0 - delay / 0.045);
 	float beat = lub + 0.68 * dub;
 	vec2 center = ((p + 0.5) / dims - 0.5) * 2.0;
-	float edge = smoothstep(0.18, 1.24, length(center));
-	vec2 offset = round(center * edge * beat * pressure * 2.6);
-	src = texelFetch(TEXTURE, ivec2(clamp(p + offset, vec2(0.0), dims - 1.0)), 0);
-	float veil = edge * pressure * (0.30 + 0.48 * beat);
-	src.rgb *= 1.0 - veil * vec3(0.28, 0.92, 0.82);
-	src.rgb += vec3(0.34, 0.026, 0.055) * veil;
+	// 严禁拉扯全屏像素造成画面抽搐；仅在核心心脏区于视口最外沿呈现柔和暖光呼吸。
+	float rim = smoothstep(0.66, 1.38, length(center));
+	float glow = rim * pressure * (0.14 + 0.34 * min(beat, 1.15));
+	src.rgb += vec3(0.24, 0.055, 0.075) * glow;
 	COLOR = src * item_tint;
 }

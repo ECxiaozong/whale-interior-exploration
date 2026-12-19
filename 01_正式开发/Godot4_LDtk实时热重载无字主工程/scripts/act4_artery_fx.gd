@@ -4,6 +4,9 @@ const BEAT := 60.0 / 96.0
 const REST := Color("#62203f")
 const PULSE := Color("#fa7968")
 const PEAK := Color("#ffe4a2")
+const MUSIC_REST := Color("#2a4a63")
+const MUSIC_PULSE := Color("#63e6d6")
+const MUSIC_PEAK := Color("#ffe89e")
 const MAX_SEGMENTS := 28
 const DIRECTIONS := [Vector2i.UP,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT]
 @onready var room = get_parent()
@@ -12,8 +15,11 @@ var points := PackedVector2Array()
 var normals := PackedVector2Array()
 var waves: Array[Dictionary] = []
 var beat := 0.0
+var heart_core := false
 
 func _ready() -> void:
+	heart_core = room.by_kind.has("Act4PumpPad") or bool(room.settings.get("heart_core", false)) \
+		or room.by_kind.get("Act4Pulse", []).any(func(p): return p.fields.score == "boss")
 	z_index = 1
 	var ink := CanvasItemMaterial.new()
 	ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -85,14 +91,18 @@ func _physics_process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	var c_rest := REST if heart_core else MUSIC_REST
+	var c_pulse := PULSE if heart_core else MUSIC_PULSE
+	var c_peak := PEAK if heart_core else MUSIC_PEAK
+	var pulse_scale := 0.55 if heart_core else 0.18
 	for i in points.size():
 		var strength := 0.0
 		for wave in waves:
 			var t: float = wave.age-wave.delays[i]
 			if t >= 0:
 				strength = maxf(strength,(1.0 if wave.tight else 0.72)*(1.0-smoothstep(0.0,0.24,t)))
-		var base := REST.lerp(PULSE,0.55*beat)
-		var tint := base.lerp(PULSE,minf(1.0,strength*1.6))
+		var base := c_rest.lerp(c_pulse,pulse_scale*beat)
+		var tint := base.lerp(c_pulse,minf(1.0,strength*1.6))
 		var normal := normals[i]
 		var tangent := normal.orthogonal()
 		var p := points[i]
@@ -103,4 +113,4 @@ func _draw() -> void:
 			draw_rect(Rect2(q,Vector2.ONE),Color(tint,0.87 if absi(j)<5 else 0.5))
 		for j in 3:
 			draw_rect(Rect2(p+normal*(j+1)+tangent*j,Vector2.ONE),tint)
-		draw_rect(Rect2(p-Vector2.ONE,Vector2(2,2)),tint.lerp(PEAK,strength))
+		draw_rect(Rect2(p-Vector2.ONE,Vector2(2,2)),tint.lerp(c_peak,strength))

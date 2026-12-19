@@ -22,6 +22,9 @@ const TogglePuzzle := preload("res://scripts/toggle_block_fx.gd")
 const ShrimpDrop := preload("res://scripts/shrimp_drop_platform.gd")
 const CounterweightPulley := preload("res://scripts/counterweight_pulley_fx.gd")
 const Act1Eco := preload("res://scripts/act1_ecology_fx.gd")
+const OctoGripFX := preload("res://scripts/octo_grip_fx.gd")
+const Act4Monolith := preload("res://scripts/act4_symphony_monolith.gd")
+const Instruments := preload("res://scripts/act4_multi_instrument_fx.gd")
 const HeartPulse := preload("res://scripts/act4_pulse_fx.gd")
 const GateMode := preload("res://scripts/gate_mode_fx.gd")
 const DoorGateFX := preload("res://scripts/door_gate_fx.gd")
@@ -53,6 +56,7 @@ const WaterFX := preload("res://scripts/interactive_water.gd")
 const Ghost := preload("res://scripts/whale_ghost.gd")
 const EYE := preload("res://assets/environment/parallax/act5_brain/abyss_eye.tscn")
 const PROPS := preload("res://assets/environment/props/props_sheet.png")
+const ALTAR_STATUES := preload("res://assets/environment/props/altar_statues_sheet.png")
 const ACT5_CANDLE := preload("res://assets/environment/act5_temple/act5_mirror_candle.png")
 const DOOR_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
 const SHAFT_ENTRY_GRACE := 0.18
@@ -108,6 +112,7 @@ var by_kind := {}
 var abc_controller: Node2D
 var spawns := {}
 var channels := {}
+var instruments: Instruments
 var salt_activation_times := {}
 var timed_plate_targets := {}
 var gate_links: Array[SwitchLink] = []
@@ -199,6 +204,7 @@ func step_act2_phases() -> void:
 	act2_phase_key_down = pressed
 
 func clear_contents() -> void:
+	instruments = null
 	abc_controller = null
 	act2_phase_values.clear()
 	act2_phase_key_down = false
@@ -253,6 +259,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	special_collected = specials
 	prop_defs = JSON.parse_string(FileAccess.get_file_as_string("res://assets/environment/props/props_sheet.json")).sprites
 	var room_size := Vector2(float(data.pxWid), float(data.pxHei))
+	var oasis := int(settings.act) == 4 and bool(settings.get("oasis", false))
 	if is_aero():
 		aero_fx = Aero.new()
 		aero_fx.setup(room_size, settings.aero_tier, str(data.identifier))
@@ -275,8 +282,23 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 			for ent in layer.entityInstances:
 				make_entity(ent,offset)
 
+	add_child(OctoGripFX.new())
+	for kind in Instruments.KINDS:
+		if by_kind.has(kind):
+			instruments = Instruments.new()
+			add_child(instruments)
+			break
+	# 实体已完成解析，沿用心压着色器的核心区判据，外环统一冷色鲸骨砖。
+	var is_heart_core := false
 	if int(settings.act) == 4:
-		_mount_heart_music()
+		is_heart_core = bool(settings.get("heart_core", false)) or by_kind.has("Act4PumpPad") \
+			or by_kind.get("Act4Pulse", []).any(func(p): return p.get_meta("fields").get("score", "") == "boss")
+		_mount_heart_music(oasis)
+	var palette := (4 if is_heart_core else 3) if int(settings.act) == 4 else int(settings.act)
+	for anchor in by_kind.get("HeavyAnchor", []) + by_kind.get("LoosePlug", []):
+		var hint := preload("res://scripts/act4_anchor_fx.gd").new()
+		hint.anchor = anchor
+		add_child(hint)
 	for control in by_kind.get("ToggleSwitch", []):
 		if control is LungControl:
 			control.bind_controls(self)
@@ -306,6 +328,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		brain_mirror = BrainMirror.new()
 		add_child(brain_mirror)
 		brain_mirror.setup(self, player)
+	sync_altar_statues()
 
 	if by_kind.get("ToggleBlock", []).any(func(block): return str(block.get_meta("fields").get("channel", "")) == "wind_gate"):
 		var gate := WindGate.new()
@@ -407,7 +430,7 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		var act5_realm := str(settings.get("act5_realm", ""))
 		if int(settings.act) == 5 and (mirror_y_px() > 0.0 or act5_realm in ["upper", "lower"]):
 			EnvironmentFX.add_temple_backdrop(self, backdrop, room_size, mirror_y_px(), level.identifier, act5_realm)
-		grid.apply_act_cavern_palette(int(settings.act), by_kind.has("DarkPocket"), mirror_y_px(), act5_realm)
+		grid.apply_act_cavern_palette(palette, by_kind.has("DarkPocket"), mirror_y_px(), act5_realm)
 		if settings.visual_theme == "pearl_inlay":
 			grid.apply_pearl_inlay()
 	if level.identifier == "A3_02":
@@ -431,12 +454,12 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 		add_child(water_fx)
 	if not is_aero():
 		cavern_decor = CavernDecor.new()
-		cavern_decor.setup(grid, player, int(settings.act), Vector2(float(data.pxWid), float(data.pxHei)), self)
+		cavern_decor.setup(grid, player, palette, room_size, self)
 		add_child(cavern_decor)
 		if settings.get("precise_geometry_art", false):
 			cavern_decor.visible = false
 		atmosphere = Atmosphere.new()
-		atmosphere.setup(self, player, int(settings.act), bool(settings.dark_room), Vector2(float(data.pxWid), float(data.pxHei)))
+		atmosphere.setup(self, player, palette, bool(settings.dark_room), room_size)
 	if by_kind.has("CounterweightAnchor") or by_kind.has("CounterweightTray"):
 		counterweight_rig = CounterweightPulley.new()
 		counterweight_rig.name = "CounterweightPulleyRig"
@@ -471,10 +494,21 @@ func build(data: Dictionary, hero, oranges: Dictionary, specials: Dictionary = {
 	if data.has("identifier"):
 		PreviewOverlayFX.attach(self, str(data.identifier))
 
-func _mount_heart_music() -> void:
-	var arteries := preload("res://scripts/act4_artery_fx.gd").new()
-	arteries.name = "Act4ArteryFX"
-	add_child(arteries)
+func _mount_heart_music(oasis: bool) -> void:
+	var extent := Vector2(level.pxWid, level.pxHei)
+	add_child(preload("res://scripts/act4_snow_encore_fx.gd").new())
+	if oasis:
+		EnvironmentFX.add_oasis_backdrop(self, backdrop, extent)
+	else:
+		var arteries := preload("res://scripts/act4_artery_fx.gd").new()
+		arteries.name = "Act4ArteryFX"
+		add_child(arteries)
+		if not arteries.heart_core:
+			EnvironmentFX.add_music_backdrop(self, backdrop, extent)
+	for altar in by_kind.get("Altar", []):
+		if altar.get_meta("fields").get("ability") == "octopus":
+			EnvironmentFX.add_pipe_whisper(self, altar)
+			break
 	preload("res://scripts/act4_keys.gd").mount(self)
 	for mechanism in by_kind.get("Act2Platform", []) + by_kind.get("ToggleBlock", []):
 		var tuning: Dictionary = mechanism.get_meta("fields")
@@ -680,6 +714,10 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 			boss_camera_rect = Rect2(pos - size * 0.5, size)
 			pb.set_meta("room_space", true)
 			node = pb
+		"Act4Monolith":
+			node = Act4Monolith.new()
+		"Act4ChordNode", "Act4EchoRelay", "Act4OrganValve":
+			node = Instruments.Device.new()
 		"Act4PumpPad":
 			node = preload("res://scripts/act4_pump_pad.gd").new()
 		"Act4PulseBell":
@@ -848,6 +886,18 @@ func make_entity(e: Dictionary, offset: Vector2) -> void:
 					shrine_art.texture = s_tex
 					shrine_art.scale = Vector2(0.78, 0.78)
 					shrine_art.position = Vector2(0.0, size.y * 0.5 - 48.0 * 0.78 * 0.5)
+			else:
+				var statue_art := node.get_node_or_null("Art") as Sprite2D
+				if statue_art != null:
+					statue_art.texture = ALTAR_STATUES
+					statue_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					statue_art.region_enabled = true
+					statue_art.region_rect = Rect2(0.0, 0.0, 56.0, 72.0)
+					statue_art.scale = Vector2(0.5, 0.5)
+					statue_art.position = Vector2(0.0, size.y * 0.5 - 36.0 * 0.5)
+					node.set_meta("seraph_statue", true)
+					node.set_meta("seraph_evil", false)
+					node.set_meta("seraph_active", false)
 			node.add_to_group("altar")
 			var marker := Marker2D.new()
 			marker.name = "Spawn"
@@ -1216,6 +1266,19 @@ func restore_channels(room_id: String, unlocked: Dictionary, restore_key_channel
 	if room_id == "A3_15" and unlocked.has("A3_15:a315_exit"):
 		channels["a315_exit_a"] = true
 		channels["a315_exit_b"] = true
+	# 声部在别的房间获得，存档键含原房号。普通谜题仍按本房频道恢复。
+	if instruments or by_kind.has("Act4Monolith") or (int(settings.act) == 4 and settings.get("oasis", false)):
+		const Symphony := preload("res://scripts/act4_symphony_audio.gd")
+		var stems := Symphony.unlocked_stems(unlocked)
+		for stem in stems:
+			channels[Symphony.STEM_CHANNELS[stem]] = true
+		if stems.has_all(Symphony.MAIN_STEM_IDS):
+			channels["perm_symphony_complete"] = true
+		for kind in Instruments.KINDS + ["Act4Monolith"]:
+			for device in by_kind.get(kind, []):
+				var ch := str(device.get_meta("fields").get("channel", ""))
+				if not ch.is_empty() and (unlocked.has(ch) or unlocked.has(room_id + ":" + ch)):
+					channels[ch] = true
 	if room_id.begins_with("A4_"):
 		for conductor in by_kind.get("Act4Pulse", []):
 			conductor.restore_scores(unlocked, room_id)
@@ -1329,6 +1392,10 @@ func _on_pelican_badge_collected(ch: String) -> void:
 		_unlock_channel(ch)
 	badge_collected.emit("pelican")
 
+func unlock_channel(channel: String) -> void:
+	if not channel.is_empty() and not channels.has(channel):
+		_unlock_channel(channel)
+
 func _unlock_channel(ch: String) -> void:
 	channels[ch] = true
 	channel_unlocked.emit(ch)
@@ -1390,6 +1457,8 @@ func _heart_shot(point: Vector2) -> void:
 		player.shot_fired.connect(Callable(device, "strike").unbind(3), CONNECT_ONE_SHOT)
 
 func on_shot(target: Object, point: Vector2) -> void:
+	if instruments:
+		instruments.strike(player.body_rect().get_center(), point)
 	if by_kind.has("Act4PulseBell") or by_kind.has("Act4PumpPad"):
 		_heart_shot(point)
 	for conductor in by_kind.get("Act4Pulse", []):
@@ -1735,11 +1804,43 @@ func _process(dt: float) -> void:
 			var art := fruit.get_node_or_null("Art") as Sprite2D
 			if art != null:
 				art.position.y = roundf(sin(bob_t + float(fruit.get_meta("variant", 1)) * 0.7) * 1.4)
+	var altar_pulse_on := sin(Time.get_ticks_msec() * 0.0032) > 0.35
+	for altar in by_kind.get("Altar", []):
+		if is_instance_valid(altar) and altar.get_meta("seraph_statue", false):
+			var s_art := altar.get_node_or_null("Art") as Sprite2D
+			if s_art != null:
+				var is_evil := bool(altar.get_meta("seraph_evil", false))
+				var pulse := altar_pulse_on and (is_evil or bool(altar.get_meta("seraph_active", false)))
+				s_art.region_rect.position.x = (112.0 if is_evil else 0.0) + (56.0 if pulse else 0.0)
 	if is_instance_valid(player) and grid != null:
 		EnvironmentFX.fade_fake_walls(grid.fake_walls, grid.fake_cells, player.body_rect().get_center(), dt)
 	_update_orange_prompt()
 	if level.has("pxHei"):
 		EnvironmentFX.move_backdrop(backdrop, get_viewport(), float(level.pxHei))
+
+func _is_evil_altar(altar: Node2D) -> bool:
+	if int(settings.get("act", 0)) != 5:
+		return false
+	if str(settings.get("act5_realm", "")) == "lower" or bool(altar.get_meta("mirror_inverted", false)):
+		return true
+	var my := mirror_y_px()
+	return my > 0.0 and altar.position.y > my
+
+func sync_altar_statues(active_room := false, active_spawn := Vector2.INF) -> void:
+	for altar in by_kind.get("Altar", []):
+		if not is_instance_valid(altar) or not bool(altar.get_meta("seraph_statue", false)):
+			continue
+		var evil := _is_evil_altar(altar)
+		altar.set_meta("seraph_evil", evil)
+		if active_room:
+			var spawn_marker := altar.get_node_or_null("Spawn") as Marker2D
+			var sp: Vector2 = spawn_marker.global_position if spawn_marker != null else Vector2(altar.position)
+			if active_spawn == Vector2.INF or sp.distance_to(active_spawn) <= 40.0:
+				altar.set_meta("seraph_active", true)
+		var s_art := altar.get_node_or_null("Art") as Sprite2D
+		if s_art != null:
+			var active := bool(altar.get_meta("seraph_active", false))
+			s_art.region_rect.position.x = (112.0 if evil else 0.0) + (56.0 if active and not evil else 0.0)
 
 func outside_gate_travel(bounds: Rect2) -> bool:
 	for gate in by_kind.get("Act3SlowGate", []):
@@ -2133,6 +2234,8 @@ func _physics_process(dt: float) -> void:
 				raft.position = Vector2(raft.get_meta("origin")) + Vector2.UP * absf(f.range_px) * rise
 		elif salt_activation_times.has(str(f.channel)) or by_kind.get("Salt",[]).is_empty():
 			raft.position = Vector2(raft.get_meta("origin")) + Vector2.RIGHT*sin(elapsed)*float(f.range_px)
+	if instruments:
+		instruments.tick(dt, player.body_rect())
 	update_gates(dt)
 	# Doors get first use of the post-movement hull before guarding unlinked edges.
 	var half_width := hull.size.x * 0.5

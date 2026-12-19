@@ -1,21 +1,22 @@
 {
   "room": "A4_04",
-  "theme": "回声池",
-  "purpose": "岸上看见水底靶标，沉入池底横射开闸。东侧逆行时改用跳射。",
+  "theme": "一格管道章鱼圣龛",
+  "purpose": "从黏液井落到唯一祭坛，第一次吸附就能走完直角管。",
   "required_abilities": [
-    "shrimp"
+    "shrimp",
+    "puffer"
   ],
   "design_constraints": [
-    "水面低于东岸，回程保留两级落脚处。"
+    "双侧黏液井不能回爬。西龛与主室之间保留两格实岩，暗区仅从下方进入时点亮。",
+    "竖管第十六列、横管第四行，管内净空一格。入口与祭坛同高。"
   ],
   "expected_route": [
-    "沿池岸往东去祭坛。",
-    "学会攀爬后，从水榭左井进入独立龛室取奇异橘子，再穿膜下落。",
-    "从西井入水沉底，贴近池底靶向右射击，再跳上东岸。东翼先到时可从右龛向上射开同一闸。"
+    "从三格井口中央松开左键下落。若持续向左落在井口左肩，向右走一格入井。落地向右在祭坛取得章鱼，平走贴右壁，吸附上行到顶再向右走到东井。",
+    "回访沿东井左壁上爬。四十四号奇异橘子仅由水榭独立井口取得。"
   ],
   "forbidden_routes": [
-    "从池岸打穿整块岩壁取果。",
-    "在池岸平射或碰触靶面开门。"
+    "未授能跳射穿越竖管，或从圣龛退回鼓厅。",
+    "从东井靠反冲直上横管，或从祭坛进入西龛。"
   ],
   "checks": [
     {
@@ -23,11 +24,22 @@
       "target": "3,13",
       "ability": "shrimp,puffer",
       "expect": "blocked"
+    },
+    {
+      "spawn": "from_A4_03",
+      "target": "16,4",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
+    },
+    {
+      "spawn": "from_A4_05",
+      "target": "24,4",
+      "ability": "shrimp,puffer",
+      "expect": "blocked"
     }
   ],
-  "revision": "a4481a2ffad8d4f738087333a4072c5fcdb43ec5623a6f554757318c30844a76",
+  "revision": "d66f8181eae54f51b8c4ca59ff0aadd040e364962613ed646dd5de593fc1eb5f",
   "playtests": [
-    "test_act4_heart_loop.gd",
-    "test_act4_secrets.gd"
+    "test_act4_onboarding_pipe.gd"
   ]
 }

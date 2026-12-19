@@ -2,6 +2,12 @@ extends RefCounted
 ## 多材质前景（有机粗骨岩 / 古神白石砖 / 沉船木铁梁 / 异质单向台）与动物井式中景后壁、45° 洞角修饰图层辅助器。
 
 const SHEET := preload("res://assets/environment/tilesets/cavern_arch_midground_sheet.png")
+const ACT_SHEETS := {
+	1: preload("res://assets/environment/tilesets/cavern_arch_act1_sheet.png"),
+	2: preload("res://assets/environment/tilesets/cavern_arch_act2_sheet.png"),
+	3: preload("res://assets/environment/tilesets/cavern_arch_act3_sheet.png"),
+	4: preload("res://assets/environment/tilesets/cavern_arch_act4_sheet.png"),
+}
 const OFFSETS := [
 	Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1),
@@ -10,6 +16,7 @@ const ORG_INNER := [Vector2i(1, 1), Vector2i(7, 4), Vector2i(8, 4), Vector2i(9, 
 const TMP_INNER := [Vector2i(11, 1), Vector2i(17, 4), Vector2i(18, 4), Vector2i(19, 4)]
 
 static var _tileset: TileSet = null
+static var _act_tilesets: Dictionary = {}
 static var _sheet_img: Image = null
 static var _org_masks: Dictionary = {}
 static var _tmp_masks: Dictionary = {}
@@ -80,6 +87,26 @@ static func ensure_indexed() -> TileSet:
 
 	_tileset = ts
 	return _tileset
+
+static func tileset_for_act(act: int) -> TileSet:
+	var base := ensure_indexed()
+	if not ACT_SHEETS.has(act):
+		return base
+	if _act_tilesets.has(act):
+		return _act_tilesets[act]
+	var tex: Texture2D = ACT_SHEETS[act]
+	var img := tex.get_image()
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(16, 16)
+	var src := TileSetAtlasSource.new()
+	src.texture = tex
+	src.texture_region_size = Vector2i(16, 16)
+	for y in maxi(10, img.get_height() / 16):
+		for x in 20:
+			src.create_tile(Vector2i(x, y))
+	ts.add_source(src, 0)
+	_act_tilesets[act] = ts
+	return ts
 
 static func style_of(arch_id: int) -> int:
 	if arch_id <= 0:

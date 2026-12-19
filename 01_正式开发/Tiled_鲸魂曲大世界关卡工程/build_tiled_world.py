@@ -44,6 +44,10 @@ OBJECT_LABELS = NAMES | dict(
     Act4PumpPad="搏动心肌", Act4PulseBell="飞奏骨钟",
     CounterweightAnchor="配重锚", CounterweightTray="配重托盘",
 )
+# 第四幕新类供正式工程升级时选择导出，保持旧版 30 房参考工程的类型目录不变。
+ACT4_INSTRUMENT_LABELS = dict(
+    Act4Monolith="交响乐器碑", Act4ChordNode="和弦共鸣器", Act4EchoRelay="回声延时器", Act4OrganValve="管风琴音阀",
+)
 OBJECT_NAME_ALIASES = {"设计便签":"DesignNote","备注占位":"DesignNote","宝箱":"KeyChest","钥匙门":"KeyDoor",
                        "鲸脑翻面拉杆":"ToggleSwitch"}
 OBJECT_COLORS = {
@@ -61,6 +65,7 @@ OBJECT_COLORS = {
     "Act3FogBreath":"#596d82", "Act3PufferShrine":"#7be0c4", "Act3LungFan":"#7fd4ff",
     "Act3WindJelly":"#e988fa", "Act3SlowGate":"#ff9f7f", "Act3Seesaw":"#d6b37c",
     "Act3MirrorV14":"#91c8ff", "Act3JellyBoss":"#ff7494", "Act4Pulse":"#ff8975", "GlowSwarm":"#e988fa",
+    "Act4Monolith":"#ffe28a", "Act4ChordNode":"#7cf6e4", "Act4EchoRelay":"#ff8b78", "Act4OrganValve":"#f4b565",
     "Act4PumpPad":"#ff786d", "Act4PulseBell":"#7bffe5",
     "CounterweightAnchor":"#d9a65a", "CounterweightTray":"#83dca6",
 }
@@ -298,9 +303,15 @@ GATE_MODES = ["沿用旧配置", "持续门", "限时门", "解谜门", "永久�
 GATE_ENUM = dict(name="闸门行为", type="enum", storageType="string", values=GATE_MODES, valuesAsFlags=False)
 
 
-def editor_files(out, definitions):
+def editor_files(out, definitions, *, act4_instruments=False):
     classes = []
     members_by_kind = {
+        "Act4Monolith": [prop("stem_id", "bass"), prop("channel", "")],
+        "Act4ChordNode": [prop("channel", "perm_stem_bass"), prop("role", "pedal"),
+                          prop("puffer_only", False), prop("hold_seconds", 6.)],
+        "Act4EchoRelay": [prop("channel", "perm_stem_perc"), prop("role", "gong"),
+                          prop("flight_beats", 2.), prop("sync_beat", 1.), prop("window_beats", .45)],
+        "Act4OrganValve": [prop("channel", "perm_stem_lead"), prop("valve_index", 0)],
         "Act4PumpPad": [prop("launch_dx", 0.), prop("launch_dy", -1.), prop("launch_tiles", 9.5),
                         prop("beat_stride", 2), prop("beat_offset", 0.)],
         "Act4PulseBell": [prop("channel", ""), prop("note_index", 0), prop("order_index", 0), prop("beat_stride", 2),
@@ -339,8 +350,9 @@ def editor_files(out, definitions):
             obj["gid"] = gid-ref["firstgid"]+1
         filename = "房间出口" if kind=="ExitDoor" else label
         write(out/"templates"/(filename+".tj"),template)
-    aliases = {kind:kind for kind in OBJECT_LABELS}
-    aliases.update({label:kind for kind,label in OBJECT_LABELS.items() if label not in NAMES.values()})
+    labels = OBJECT_LABELS | ACT4_INSTRUMENT_LABELS if act4_instruments else OBJECT_LABELS
+    aliases = {kind:kind for kind in labels}
+    aliases.update({label:kind for kind,label in labels.items() if label not in NAMES.values()})
     aliases.update(OBJECT_NAME_ALIASES)
     for name,kind in aliases.items():
         classes.append(object_class(len(classes)+1,name,kind,members_by_kind.get(kind,[])))

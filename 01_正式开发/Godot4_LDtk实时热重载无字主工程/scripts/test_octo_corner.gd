@@ -1,12 +1,12 @@
 ## @playthrough_test
 extends "res://scripts/test_act4_heart_loop.gd"
-## 正式世界双向内角。用同入口直爬首次吸顶的帧作参照，避开绝对帧号和像素坐标断言。
+## 正式世界管道外角与双向内角。用同入口直爬首次吸顶的帧作参照，避开绝对帧号和像素坐标断言。
 
 func result_name() -> String:
 	return "OCTO_CORNER"
 
 func route_sections() -> Array[Callable]:
-	return [shrine_corner, crown_corner]
+	return [pipe_corner, shrine_corner, crown_corner]
 
 func approach_wall(wall: Vector2) -> void:
 	Input.action_release(&"wr_cling")
@@ -50,16 +50,34 @@ func turn_early(wall: Vector2, frames: int, overlap := false) -> void:
 	check(hero.last_cling == Vector2.UP and (hero.position.x - start_x) * wall.x < -8,
 		"转顶后能沿顶面离开墙角")
 
-func shrine_corner() -> void:
+func pipe_corner() -> void:
 	hero.shrimp_unlocked = true
 	hero.puffer_unlocked = true
-	game.enter("A4_15", "from_A4_14")
-	await ticks(30)
-	await walk(10)
-	await interact()
-	await ticks(120)
-	if not check(hero.octopus_unlocked, "圣龛授能"):
+	game.enter("A4_04", "from_A4_03")
+	await ticks(96)
+	await earn_octopus()
+	if failures:
 		return
+	await walk(16.55)
+	Input.action_press(&"wr_cling")
+	Input.action_press(&"wr_up")
+	# 持续按上，沿右壁上行，经过管顶内角贴左壁下行，再绕过管口外角。
+	var faces: Array[Vector2] = []
+	var rounded := false
+	for frame in 240:
+		await physics_frame
+		if faces.is_empty() or hero.last_cling != faces.back():
+			faces.append(hero.last_cling)
+		if faces.size() == 4 and hero.last_cling == Vector2.UP and hero.position.y > 12*16:
+			rounded = true
+			if hero.position.x < 15.5*16:
+				break
+	Input.action_release(&"wr_up")
+	Input.action_release(&"wr_cling")
+	check(faces == [Vector2.RIGHT, Vector2.UP, Vector2.LEFT, Vector2.UP]
+		and rounded and hero.position.x < 15.5*16, "沿管口外角连续转到岩檐下方")
+
+func shrine_corner() -> void:
 	var top := await first_ceiling(Vector2.RIGHT)
 	if top < 0:
 		return

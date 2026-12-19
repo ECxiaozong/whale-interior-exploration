@@ -3,6 +3,9 @@ extends Node
 signal effect_played(id: String)
 
 const MANIFEST := "res://assets/audio/audio_manifest.json"
+const SymphonyAudio := preload("res://scripts/act4_symphony_audio.gd")
+const STEM_GAINS := {"bass": 0.50, "perc": 0.38, "harp": 0.40, "lead": 0.42, "solo": 0.44}
+const STEM_FADE_SECONDS := 1.2
 # 两个重奏版都以原曲的 80 秒为读头坐标。速度还原后，拍长变而音高不变。
 const HEART_TAKES := {
 	108: preload("res://assets/audio/heart/pulse_108.ogg"),
@@ -33,6 +36,11 @@ var current_track := ""
 var _voices: Array[AudioStreamPlayer] = []
 var _last_played := {}
 var _music_players := {}
+var _symphony_players: Dictionary = {}
+var _symphony_targets: Dictionary = {}
+var _symphony_active := false
+var _custom_encore: AudioStream
+var _heart_balance := 1.0
 var _pitch_rng := RandomNumberGenerator.new()
 var bgm_volume := 1.0
 var sfx_volume := 1.0
@@ -143,6 +151,11 @@ func enter_room(track: String, daylight: bool, rate := 1.0) -> void:
 	_encounter = null
 	change_music(_room_track)
 	if current_track == ACT_TRACKS.act4_heart and not is_equal_approx(music.pitch_scale, rate):
+		# 首次换速先备齐分轨，合成期间旧版仍与主曲同步播放。
+		if _symphony_active:
+			for id in SymphonyAudio.STEM_IDS:
+				if id != "solo" or _custom_encore == null:
+					SymphonyAudio.build_take(id, rate)
 		var cursor := music.get_playback_position()
 		var take: AudioStreamOggVorbis = HEART_TAKES.get(roundi(96.0 * rate))
 		if take:
@@ -152,6 +165,81 @@ func enter_room(track: String, daylight: bool, rate := 1.0) -> void:
 			music.stream = _stream(current_track)
 		music.pitch_scale = rate
 		music.play(cursor)
+
+# 仅在创建独奏播放器时查找。与乐队同步的本地录音应为 96 BPM、八小节无缝循环。
+func _load_custom_encore_stream() -> AudioStream:
+	if FileAccess.file_exists("user://custom_encore.ogg"):
+		var ogg := AudioStreamOggVorbis.load_from_file("user://custom_encore.ogg")
+		if ogg and ogg.get_length() > 0.0:
+			ogg.loop = true
+			return ogg
+	if FileAccess.file_exists("user://custom_encore.mp3"):
+		var mp3 := AudioStreamMP3.new()
+		mp3.data = FileAccess.get_file_as_bytes("user://custom_encore.mp3")
+		if mp3.get_length() > 0.0:
+			mp3.loop = true
+			return mp3
+	if FileAccess.file_exists("user://custom_encore.wav") and ClassDB.class_has_method("AudioStreamWAV", "load_from_file"):
+		var wav := AudioStreamWAV.load_from_file("user://custom_encore.wav")
+		if wav and wav.get_length() > 0.0:
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			wav.loop_begin = 0
+			wav.loop_end = roundi(wav.get_length() * wav.mix_rate)
+			return wav
+	return null
+
+func sync_act4_stems(unlocked: Dictionary, is_oasis: bool, in_act4: bool, rate := 1.0) -> void:
+	if not in_act4:
+		_symphony_active = false
+		_heart_balance = 1.0
+		for id in _symphony_players:
+			_symphony_targets[id] = 0.0
+		if not _symphony_players.is_empty():
+			set_process(true)
+		return
+
+	var stems := SymphonyAudio.unlocked_stems(unlocked)
+	# 绿洲与任意分轨唤醒后静音收束原曲（保留读头驱动节拍），避免后 24 小节和声冲突并凸显交响清透感。
+	_heart_balance = 0.68 if stems.is_empty() and not is_oasis else 0.0
+	var restart := not _symphony_active
+	_symphony_active = true
+	for id in SymphonyAudio.STEM_IDS:
+		var target: float = STEM_GAINS[id] if stems.has(id) else 0.0
+		if id == "lead" and stems.has("lead") and stems.has("solo"):
+			target = 0.12
+		if is_oasis and id == "harp" and not stems.has(id):
+			target = 0.34
+		if is_oasis and id == "perc":
+			target *= 0.45
+		if is_oasis and id == "solo":
+			target *= 0.78
+		_symphony_targets[id] = target
+		var voice: AudioStreamPlayer = _symphony_players.get(id)
+		if not is_instance_valid(voice):
+			voice = AudioStreamPlayer.new()
+			voice.bus = MUSIC_BUS
+			voice.volume_db = SILENCE_DB
+			add_child(voice)
+			_symphony_players[id] = voice
+			if id == "solo":
+				_custom_encore = _load_custom_encore_stream()
+		if not voice.playing or not is_equal_approx(voice.pitch_scale, rate):
+			if id == "solo" and _custom_encore:
+				voice.stream = _custom_encore
+			else:
+				voice.stream = SymphonyAudio.build_stem(id) if rate == 1.0 else SymphonyAudio.build_take(id, rate)
+			voice.pitch_scale = rate
+			restart = true
+	# 先合成再读游标。只在初入、换速或重建时一起起播，解锁只推音量。
+	if restart:
+		AudioServer.lock()
+		var cursor := 0.0
+		if is_instance_valid(music) and music.playing:
+			cursor = fposmod(music.get_playback_position(), SymphonyAudio.LOOP_SECONDS)
+		for voice: AudioStreamPlayer in _symphony_players.values():
+			voice.play(fposmod(cursor, voice.stream.get_length()))
+		AudioServer.unlock()
+	set_process(true)
 
 func start_encounter(owner_node: Node, track: String) -> void:
 	_encounter = weakref(owner_node)
@@ -240,6 +328,9 @@ func change_music(id: String) -> void:
 		return
 	if current_track == id:
 		return
+	# 标题与试听画廊直接换曲，不经过房间入口。
+	if _symphony_active and id != ACT_TRACKS.act4_heart:
+		sync_act4_stems({}, false, false)
 	current_track = id
 	music = _music_players.get(id)
 	if music == null:
@@ -264,6 +355,8 @@ func _process(dt: float) -> void:
 		var voice: AudioStreamPlayer = _music_players[id]
 		var gain := db_to_linear(float(clips[id].recommended_gain_db))
 		var target := gain if id == current_track else 0.0
+		if id == ACT_TRACKS.act4_heart:
+			target *= _heart_balance
 		if _listening and id in [ACT_TRACKS.act4_heart, ACT_TRACKS.act5_brain]:
 			target *= _backing_gain
 		# 回放和静拍进入时快速收掉上一个调性的伴奏。
@@ -278,7 +371,32 @@ func _process(dt: float) -> void:
 		else:
 			voice.volume_db = linear_to_db(next)
 			fading = fading or not is_equal_approx(next, target)
+	if not _symphony_players.is_empty():
+		fading = _fade_symphony(dt) or fading
 	set_process(fading)
+
+func _fade_symphony(dt: float) -> bool:
+	var fading := false
+	for id in _symphony_players.keys():
+		var voice: AudioStreamPlayer = _symphony_players[id]
+		var target: float = _symphony_targets[id]
+		if _listening:
+			target *= _backing_gain
+		var fade := STEM_FADE_SECONDS
+		if _listening:
+			fade = 0.075 if target == 0.0 else FADE_SECONDS
+		var next := move_toward(db_to_linear(voice.volume_db), target, STEM_GAINS[id] * dt / fade)
+		if not _symphony_active and next <= db_to_linear(SILENCE_DB):
+			if id == "solo":
+				_custom_encore = null
+			_symphony_players.erase(id)
+			_symphony_targets.erase(id)
+			voice.stop()
+			voice.free()
+		else:
+			voice.volume_db = linear_to_db(next)
+			fading = fading or not is_equal_approx(next, target)
+	return fading
 
 func stop_all() -> void:
 	_listening = false
@@ -294,6 +412,11 @@ func stop_all() -> void:
 	_voices.clear()
 	_last_played.clear()
 	_music_players.clear()
+	_custom_encore = null
+	_symphony_players.clear()
+	_symphony_targets.clear()
+	_symphony_active = false
+	_heart_balance = 1.0
 	music = null
 	streams.clear()
 	current_track = ""

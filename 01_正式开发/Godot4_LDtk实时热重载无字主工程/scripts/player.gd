@@ -31,6 +31,8 @@ var slip_contact := false
 var moving_crate := false
 var in_wind := false
 var dry_horizontal_wind := false
+var wind_anchored := false
+var _wind_slipping := false
 var foot_clock := 0.0
 var pose_time := 0.0
 var pose: StringName
@@ -62,9 +64,19 @@ const PUFFER_STEER_ACCEL := 14.0
 const PUFFER_STEER_STOP := 8.0
 
 @export var room_root: Node2D
-@export var shrimp_unlocked := true
-@export var puffer_unlocked := false
-@export var octopus_unlocked := false
+# 祭坛和存档只写真实授能。临时全开不改变已取得的能力。
+var earned_abilities := {"shrimp": true, "puffer": false, "octopus": false}
+var debug_all_skills := false
+var debug_invincible := false
+@export var shrimp_unlocked := true:
+	get: return debug_all_skills or earned_abilities.shrimp
+	set(value): earned_abilities.shrimp = value
+@export var puffer_unlocked := false:
+	get: return debug_all_skills or earned_abilities.puffer
+	set(value): earned_abilities.puffer = value
+@export var octopus_unlocked := false:
+	get: return debug_all_skills or earned_abilities.octopus
+	set(value): earned_abilities.octopus = value
 var mouse_aim := false
 var twin_stick_arrows := true
 var reverse_dash_aim := false
@@ -420,7 +432,12 @@ func _physics_process(dt: float) -> void:
 		var shot_vec := _buffered_aim
 		_shot_buffer = 0.0
 		_buffered_aim = Vector2.ZERO
-		fired = _fire(shot_vec, water != null, dt)
+		var musician = _rhythm_target() if shot_clock >= 0.0 else null
+		if musician != null and musician.play_tap():
+			_cooldown = int(cfg.shrimp.cooldown_frames)
+			_squash = Vector2(1.15, 0.84)
+		else:
+			fired = _fire(shot_vec, water != null, dt)
 		shot_clock = -1.0
 		if fired:
 			mimic_shot_seq += 1
@@ -871,7 +888,7 @@ func _apply_jelly_shot_feedback(jelly: Area2D, aim: Vector2) -> void:
 	JellyFeedback.flash_between(room_root, jelly.global_position, _center())
 	JellyFeedback.shock_burst(room_root, jelly.global_position, _center(), false)
 	JellyFeedback.attach_body_sparks(self, 0.28)
-	if _invulnerable <= 0.0:
+	if not debug_invincible and _invulnerable <= 0.0:
 		_trigger_shock_fx(0.28)
 		sound("electric_shock")
 		_hurt(1, "electric_jelly_shot", false)
@@ -1045,22 +1062,38 @@ func _move_player(x: int, y: int, jump: bool, water: Area2D, dt: float) -> void:
 				velocity.y = step.y / dt
 		if x != 0 and not inflated and _pulse_left == 0 and is_on_floor() and _carry_box == null:
 			_push_box(signf(velocity.x), absf(velocity.x) * dt)
+	wind_anchored = false
+	var slipping := false
 	var wind := Vector2.ZERO
-	if not wet and (inflated or dry_horizontal_wind):
+	if not wet and (inflated or (dry_horizontal_wind and _surface_dir == Vector2.ZERO)):
 		# 风道可独立调档；恒定竖风时给定终端输送速度，不把风每帧累加到动量。
 		wind = _wind_at_body()
 		if not inflated:
 			wind.y = 0.0
 		if inflated and wind != Vector2.ZERO and not in_wind:
 			sound("puffer_wind_float")
-		_transport_vx += wind.x * tile
-		velocity.x += wind.x * tile
+		if not inflated and _hat and is_on_floor() and not is_zero_approx(wind.x):
+			slipping = _floor_is_mucus()
+			wind_anchored = not slipping
+			if slipping and not _wind_slipping and not slip_contact:
+				sound("octo_slip_mucus")
+				slipped.emit()
+			if wind_anchored and x != 0:
+				# 仅减去步行分量，完整保留本帧的虾炮反冲。
+				velocity.x -= x * float(cfg.movement.walk_speed) * tile * (1.0 - 0.68)
+				if foot_clock <= 0.0:
+					sound("octo_suction_climb", -5.0)
+					foot_clock = 0.26
+		if not wind_anchored:
+			_transport_vx += wind.x * tile
+			velocity.x += wind.x * tile
 		# 膨胀时反冲最多抵消横风，不让反向脉冲跨到风口上游。
 		if inflated and velocity.x * wind.x < 0.0:
 			_transport_vx -= velocity.x
 			velocity.x = 0.0
 		if not is_zero_approx(wind.y):
 			velocity.y = wind.y * tile
+	_wind_slipping = slipping
 	in_wind = wind != Vector2.ZERO
 	var requested_vx := velocity.x
 	var pre_vy := velocity.y
@@ -1316,6 +1349,14 @@ func _move_boxes(dt: float) -> void:
 				floor_hit = box.move_and_collide(floor_hit.get_remainder(), false, EPS)
 		_box_fall[box] = 0.0 if floor_hit != null else vy
 
+func _floor_grippable() -> bool:
+	var hit := _ray(-up_direction, float(cfg.octopus.contact_reach_tiles) + 2.0 / tile)
+	return is_on_floor() if hit.is_empty() else bool(_material(hit)[1])
+
+func _floor_is_mucus() -> bool:
+	# 黏液与釉面同样不允许吸盘咬合，沿用攀墙材质判定。
+	return is_on_floor() and not _floor_grippable()
+
 func _wind_at_body() -> Vector2:
 	var wind := Vector2.ZERO
 	for hit in _areas():
@@ -1359,7 +1400,7 @@ func _head_in_fresh_water(water: Area2D) -> bool:
 	return false
 
 func _tick_submersion(water: Area2D, dt: float) -> bool:
-	if not _head_in_fresh_water(water):
+	if debug_invincible or not _head_in_fresh_water(water):
 		submerged_seconds = 0.0
 		return false
 	submerged_seconds += dt
@@ -1392,13 +1433,15 @@ func _process_areas() -> bool:
 	# 先结算危险，再记录落脚与补给，避免把刺坑的位置写成安全点。
 	for hit in contacts:
 		var area := hit.collider as Area2D
-		if area.is_in_group("fatal_crush"):
+		if not debug_invincible and area.is_in_group("fatal_crush"):
 			_change_health(0, "crush")
 			_die()
 			return true
 		if area.is_in_group("fall_return"):
 			_respawn_at(last_safe)
 			return true
+		if debug_invincible:
+			continue
 		if area.is_in_group("acid"):
 			touching_acid = true
 			if not _inside_acid:
@@ -1492,7 +1535,7 @@ func _spike_hit() -> void:
 		_pose(&"spike_poke", 0.16)
 
 func take_urchin_poke(away: Vector2) -> void:
-	if _invulnerable > 0.0:
+	if debug_invincible or _invulnerable > 0.0:
 		return
 	velocity = away.normalized() * (tile * 8.0) + Vector2(0.0, -tile * 4.5)
 	_hurt(1, "urchin")
@@ -1504,6 +1547,8 @@ func take_whale_hit() -> void:
 	_hurt(2, "head", false)
 
 func _hurt(amount: int, cause: String, return_to_ground: bool = true) -> void:
+	if debug_invincible:
+		return
 	if _invulnerable <= 0.0:
 		_impact_flash(3, 7)
 		FX.play(room_root, &"hippo_hurt_flash", _center()).modulate.a = 1.0
@@ -1518,6 +1563,8 @@ func _hurt(amount: int, cause: String, return_to_ground: bool = true) -> void:
 		_respawn_at(last_safe)
 
 func _change_health(value: int, cause: String) -> void:
+	if debug_invincible and value < half_hearts:
+		return
 	var before := half_hearts
 	_set_health(value)
 	var data := {"cause":cause, "before":before, "after":half_hearts, "limit":health_limit}
@@ -1537,6 +1584,8 @@ func _set_health(value: int) -> void:
 	health_changed.emit(half_hearts)
 
 func _die() -> void:
+	if debug_invincible:
+		return
 	sound("hippo_death")
 	if died.has_connections():
 		died.emit()
@@ -1739,6 +1788,8 @@ func clear_room_contacts() -> void:
 	_surface_dir = Vector2.ZERO
 	last_cling = Vector2.ZERO
 	in_wind = false
+	wind_anchored = false
+	_wind_slipping = false
 	slip_contact = false
 	stable_frames = 0
 	_boxes.clear()

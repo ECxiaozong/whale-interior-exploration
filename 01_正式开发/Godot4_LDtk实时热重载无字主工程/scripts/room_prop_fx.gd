@@ -80,8 +80,8 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		art.flip_h = bool(f.get("flip_h", false))
 		art.flip_v = bool(f.get("flip_v", false))
-		var tw := float(art.texture.get_width()) if art.texture != null else 160.0
-		var th := float(art.texture.get_height()) if art.texture != null else (120.0 if sp_name == "mural_sea_academy" else 112.0)
+		var tw := float(art.texture.get_width()) if art.texture != null else (160.0 if sp_name == "mural_sea_academy" else 144.0)
+		var th := float(art.texture.get_height()) if art.texture != null else 96.0
 		art.scale = size / Vector2(tw, th)
 		art.modulate = Color(0.90, 0.90, 0.92, 0.94)
 		node.add_child(art)
@@ -95,8 +95,8 @@ static func make_decor(f: Dictionary, pos: Vector2, size: Vector2, act: int, add
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		art.flip_h = bool(f.get("flip_h", false))
 		art.flip_v = bool(f.get("flip_v", false))
-		var tw := float(art.texture.get_width()) if art.texture != null else 64.0
-		var th := float(art.texture.get_height()) if art.texture != null else 144.0
+		var tw := float(art.texture.get_width()) if art.texture != null else 32.0
+		var th := float(art.texture.get_height()) if art.texture != null else (48.0 if is_clean else 64.0)
 		art.scale = size / Vector2(tw, th)
 		art.modulate = Color(0.95, 0.96, 0.99, 0.98) if is_clean else Color(0.96, 0.92, 0.94, 0.98)
 		node.add_child(art)

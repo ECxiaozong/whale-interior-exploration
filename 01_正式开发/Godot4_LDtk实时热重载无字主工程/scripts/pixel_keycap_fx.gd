@@ -4,6 +4,7 @@ const GameKeys := preload("res://scripts/gameplay_keys.gd")
 ## 支持 E / J / K / F / R / M / Q / W / A / S / D / ESC / SHIFT / SPACE / UP / DOWN / LEFT / RIGHT / + / - / HOME。
 
 const GLYPHS := {
+	"_": ["000", "000", "000", "000", "111"],
 	"U": ["1001", "1001", "1001", "1001", "0110"],
 	"Y": ["10001", "01010", "00100", "00100", "00100"],
 	"Z": ["1111", "0001", "0010", "0100", "1111"],
@@ -62,6 +63,11 @@ const GLYPHS := {
 }
 
 static func _glyph_rows(key: String) -> Array:
+	if key == "SHIFT_FULL":
+		key = GameKeys.hint("SHIFT")
+		if key == "SH":
+			return _merge_chars(["S", "H", "I", "F", "T"], 1)
+		return _glyph_rows("SHIFT")
 	if key == "WASD":
 		var parts := []
 		for code in ["W", "A", "S", "D"]:

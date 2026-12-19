@@ -4704,60 +4704,6 @@
           "y": 393.0
         },
         {
-          "id": 2,
-          "name": "搏心乐师",
-          "type": "Act4Pulse",
-          "class": "搏心乐师",
-          "x": 304,
-          "y": 368,
-          "width": 64,
-          "height": 64,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "channel",
-              "type": "string",
-              "value": "perm_call"
-            },
-            {
-              "name": "score",
-              "type": "string",
-              "value": "call"
-            }
-          ]
-        },
-        {
-          "name": "永久捷径门",
-          "type": "Gate",
-          "class": "闸门",
-          "width": 16.0,
-          "height": 53.0,
-          "properties": [
-            {
-              "name": "channel",
-              "type": "string",
-              "value": "perm_call"
-            },
-            {
-              "name": "requires_plates",
-              "type": "int",
-              "value": 0
-            },
-            {
-              "name": "gate_mode",
-              "type": "string",
-              "value": "永久捷径门",
-              "propertytype": "闸门行为"
-            }
-          ],
-          "gid": 1610,
-          "id": 3,
-          "visible": true,
-          "x": 128.0,
-          "y": 512.0
-        },
-        {
           "name": "永久捷径门",
           "type": "Gate",
           "class": "闸门",
@@ -5091,7 +5037,7 @@
     {
       "name": "showcase_title",
       "type": "string",
-      "value": "初鸣心房"
+      "value": "回流心房"
     }
   ],
   "tilesets": [

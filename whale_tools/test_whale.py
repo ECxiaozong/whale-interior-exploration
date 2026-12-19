@@ -21,8 +21,8 @@ class Fixture(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
         formal = root / "正式关卡"
-        for act in (1, 3, 5):
-            source = storage.room_path(f"A{act}_01")
+        for sample_id in ("A1_01", "A3_01", "A5_02"):
+            source = storage.room_path(sample_id)
             folder = formal / source.parent.name
             folder.mkdir(parents=True)
             shutil.copy(source, folder)

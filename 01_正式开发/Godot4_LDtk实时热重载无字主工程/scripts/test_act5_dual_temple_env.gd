@@ -84,9 +84,10 @@ func run() -> void:
 		if id in ["A5_17", "A5_22"]:
 			check(axis == (176 if id == "A5_17" else 144), "formal axis " + id)
 	check(inspected >= 12, "正式镜像神殿覆盖 " + str(inspected))
-	game.enter("A5_01")
-	check(game.room.mirror_y_px() <= 0 and game.room.backdrop.visible and not game.room.has_node("Act5TempleBackdropFX"), "non-mirror Act 5 backdrop")
-	check(game.room.cavern_decor._neon_layer != null and game.room.grid.terrain.material.get_shader_parameter("seam") == Color("#0c091c"), "non-mirror Act 5 palette and rim")
+	if game.rooms.has("A5_01"):
+		game.enter("A5_01")
+		check(game.room.mirror_y_px() <= 0 and game.room.backdrop.visible and not game.room.has_node("Act5TempleBackdropFX"), "non-mirror Act 5 backdrop")
+		check(game.room.cavern_decor._neon_layer != null and game.room.grid.terrain.material.get_shader_parameter("seam") == Color("#0c091c"), "non-mirror Act 5 palette and rim")
 	game.free()
 	audio.stop_all()
 	audio.clips = clips

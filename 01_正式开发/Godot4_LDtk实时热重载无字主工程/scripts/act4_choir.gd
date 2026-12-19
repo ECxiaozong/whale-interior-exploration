@@ -1,17 +1,38 @@
 extends Node2D
-## 心瓣歌者。胸口跟随《双生脉搏》的主、副搏，发声和张口共用同一声部。
+## 心瓣歌者。珠光跟随《双生脉搏》的主、副搏，发声时展开声弧。
 const RATE := 22050
 const BEAT := 60.0 / 96.0
 # 与原声带 score.py 的第四轨同序。每格从低到高排列，双唱席隔拍应答。
 const FORM := [0,1,2,3,0,4,1,5, 0,2,1,3,4,0,1,5, 1,3,0,2,4,1,3,5, 0,4,2,1,3,4,1,5]
 const CHORDS := [[55,60,63],[56,60,63],[55,58,63],[53,58,62],[53,56,60],[55,59,62]]
 const COLORS := [Color("#ff9877"), Color("#ffe597"), Color("#79eed9")]
-const INK := Color("#340e30")
+const INK := Color("#0d1429")
+const MANTLE := {
+	"#": INK, ":": Color("#1e2d4f"), "+": Color("#3a5582"),
+	"*": Color("#9ab8d8"), "~": Color("#090e1c")
+}
 const BODY := [
-	"020000000000020","032200000002230","002322111223200","000133333331000",
-	"001332222233100","012233333332210","012333333333210","012333333333210",
-	"001233333332100","000122222221000","001213333312100","012012222210210",
-	"020001222100020","000000121000000","000000010000000"
+	".......###.......",
+	"......#*+:#......",
+	".....#**++:#.....",
+	"....#*+:::+:#....",
+	"...#*+:***:+:#...",
+	"...#+:*~~~*:+#...",
+	"..#*:*~~~~~*:+#..",
+	"..#+:+~~~~~+::#..",
+	"..#+:~~~~~~~::#..",
+	"..#::~~~~~~~::#..",
+	"..#+:~~~~~~~:+#..",
+	".#*++:~~~~~:+++#.",
+	".#+:++:~~~:++::#.",
+	"#*:+:*++:++*:+::#",
+	"#+:+::+***+::+::#",
+	"#:+:#:+:*:+:#:+:#",
+	".#+:#:+:::+:#:+#.",
+	".#:#.+:+:+:+.#:#.",
+	".##..#:*:+:#..##.",
+	".....#+:#:+#.....",
+	"......#...#......"
 ]
 static var notes := {}
 var seats: Array[Vector2] = []
@@ -45,23 +66,48 @@ static func vowel(midi: int, short := false, playback_rate := 1.0) -> AudioStrea
 	return wav
 
 static func singer(canvas: CanvasItem, center: Vector2, tint: Color, singing: bool, beat: float) -> void:
-	var p := center.round() - Vector2(7, 7 + int(singing))
-	var shades := [Color.TRANSPARENT, INK, tint.darkened(0.44), tint]
+	var pulse := clampf(beat, 0.0, 1.0)
+	var p := center.round() - Vector2(0, roundi(pulse))
+	var pearl := tint.lerp(Color("#ded8df"), 0.30)
+	var shine := pearl.lerp(Color("#fff9df"), 0.52 + pulse*0.45)
+	# 月白镶边只染上少许珠光。下摆在上浮时向两侧展开。
 	for y in BODY.size():
-		for x in 15:
-			var v := int(BODY[y][x])
-			if v:
-				canvas.draw_rect(Rect2(p+Vector2(x,y), Vector2.ONE), shades[v])
-	for side in [-1,1]:
-		canvas.draw_rect(Rect2(p+Vector2(7+side*3,5), Vector2(1,2)), INK)
-		if singing:
-			canvas.draw_rect(Rect2(p+Vector2(7+side*8,3),Vector2(1,3)),Color("#fff4bf"))
-	canvas.draw_rect(Rect2(p+Vector2(6,7), Vector2(3,3 if singing else 1)), INK)
+		var row: String = BODY[y]
+		var x := 0
+		while x < row.length():
+			var start := x
+			var thread: String = row[x]
+			x += 1
+			while x < row.length() and row[x] == thread:
+				x += 1
+			if thread == ".":
+				continue
+			var color: Color = MANTLE[thread]
+			if thread == "*":
+				color = color.lerp(pearl, 0.18 + pulse*0.32)
+			var drift := signi(start-8) if y >= 18 and pulse > 0.48 else 0
+			canvas.draw_rect(Rect2(p+Vector2(start-8+drift,y-10),Vector2(x-start,1)),color)
+	# 兜帽下的悬珠，发声时上下两端拉长，切面仍朝向左上。
+	var core := p + Vector2.UP
+	var height := 3 + roundi(pulse) if singing else 2
+	var radius := 3 if singing else 2
+	for y in range(-height,height+1):
+		var w := roundi(radius*(1.0-absf(y)/height))
+		canvas.draw_rect(Rect2(core+Vector2(-w,y),Vector2(w*2+1,1)),pearl.darkened(0.40))
+		canvas.draw_rect(Rect2(core+Vector2(-w,y),Vector2(w+1,1)),shine if y <= 0 else pearl)
+		if w > 0:
+			canvas.draw_rect(Rect2(core+Vector2(0,y),Vector2(w,1)),pearl if y < 0 else shine)
+	canvas.draw_rect(Rect2(core-Vector2.ONE,Vector2.ONE),Color.WHITE)
+	canvas.draw_rect(Rect2(p+Vector2(-1,4),Vector2(3,1)),pearl)
+	canvas.draw_rect(Rect2(p+Vector2(0,4),Vector2(1,2)),shine)
 	if singing:
-		canvas.draw_rect(Rect2(p+Vector2(7,8),Vector2.ONE), Color("#fff6dc"))
-	var bright := beat > 0.4
-	canvas.draw_rect(Rect2(p+Vector2(6,11),Vector2(3,1)),Color.WHITE if bright else INK)
-	canvas.draw_rect(Rect2(p+Vector2(7,10),Vector2(1,3)),Color.WHITE if bright else INK)
+		for side in [-1,1]:
+			for y in range(-5,6):
+				var arc := 10 + roundi(2*pulse) - roundi(y*y*0.12)
+				var light := Color("#94e9de").lerp(Color("#ffe398"),absf(y)*0.20)
+				canvas.draw_rect(Rect2(core+Vector2(side*arc,y),Vector2.ONE),light)
+				if absi(y) < 3:
+					canvas.draw_rect(Rect2(core+Vector2(side*(arc+2),y),Vector2.ONE),Color(shine,0.35+0.5*pulse))
 
 func _ready() -> void:
 	var ink := CanvasItemMaterial.new()

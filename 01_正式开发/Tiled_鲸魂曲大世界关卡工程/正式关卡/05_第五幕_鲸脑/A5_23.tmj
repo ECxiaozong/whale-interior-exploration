@@ -213,19 +213,6 @@
                  "y":64
                 }, 
                 {
-                 "id":20,
-                 "name":"\u94a5\u5319\u9501\u95e8",
-                 "properties":[
-                        {
-                         "name":"channel",
-                         "type":"string",
-                         "value":"a5_23_key"
-                        }],
-                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/03_\u642d\u4e92\u52a8\u673a\u5173\/\u94a5\u5319\u5b9d\u7bb1\u5957\u88c5\/\u94a5\u5319\u9501\u95e8(\u7528\u94a5\u5319\u5f00).tj",
-                 "x":256,
-                 "y":512
-                },
-                {
                  "id":21,
                  "name":"\u94a5\u5319\u5b9d\u7bb1",
                  "properties":[
