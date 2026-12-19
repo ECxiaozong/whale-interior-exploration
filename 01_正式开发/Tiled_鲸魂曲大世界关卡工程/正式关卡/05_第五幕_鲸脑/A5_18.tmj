@@ -523,12 +523,12 @@
                  "y":176
                 }, 
                 {
-                 "height":64,
+                 "height":32,
                  "id":25,
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/07_\u6446\u7eaf\u88c5\u9970\/\u58c1\u753b\u4e0e\u9057\u8ff9\/\u53cc\u754c\u62b1\u77f3\u7ae0\u9c7c\u58c1\u753b\uff08\u7b2c\u4e94\u5e55\uff09.tj",
-                 "width":80,
-                 "x":128,
-                 "y":96
+                 "width":48,
+                 "x":160,
+                 "y":80
                 }, 
                 {
                  "height":12,
