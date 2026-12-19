@@ -45,7 +45,7 @@
       "expect": "blocked"
     }
   ],
-  "revision": "d0d829be1c62a8335a481465600896b26ce55c336658d06b90117175deb5665e",
+  "revision": "888a7b0ebbe57089a961ba69fd14568c31871052fb3c75b74fe5937663c29fab",
   "playtests": [
     "test_act5_mirror_routes.gd"
   ]

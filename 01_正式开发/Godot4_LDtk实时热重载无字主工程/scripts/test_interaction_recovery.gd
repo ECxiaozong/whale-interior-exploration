@@ -1,6 +1,6 @@
 ## @playthrough_test
 extends SceneTree
-## 在四处真实交互交界按 E。用独立存档核对奖励、钥匙和脱困，禁止触碰玩家存档。
+## 在精简祭坛后的四处翻面杆按 E。用独立存档核对奖励、钥匙和脱困，禁止触碰玩家存档。
 const Store := preload("res://scripts/save_store.gd")
 const World := preload("res://scripts/ldtk_world_loader.gd")
 var slot := "user://interaction-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
@@ -64,11 +64,10 @@ func verify_interaction(id: String, entry: String, first: String, last: String) 
 	Input.action_press(direction)
 	for i in 50:
 		await ticks(1)
-		if lever.can_interact(hero) and (hero.nearby_altar() != null or hero.nearby_orange() != null):
+		if lever.can_interact(hero):
 			break
 	Input.action_release(direction)
-	check(lever.can_interact(hero) and (hero.nearby_altar() != null or hero.nearby_orange() != null),
-		id + " 必须实走到双目标范围")
+	check(lever.can_interact(hero) and hero.nearby_altar() == null, id + " 实走到翻面杆，旧祭坛已撤")
 	check(hero.interaction_target() == lever, id + " 显示拨杆提示")
 	await tap(KEY_E)
 	check(hero.gravity_sign == -previous, id + " 翻面一次")

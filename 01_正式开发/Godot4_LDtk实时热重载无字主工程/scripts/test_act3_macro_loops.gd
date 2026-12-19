@@ -35,6 +35,10 @@ func through_altar() -> void:
 	await walk(-0.1, 0, 48, 460)
 	if not check(game.current == "A3_04", "穿过壁画房进入祭坛"):
 		return
+	await walk(26.5)
+	await interact()
+	if not check(game.checkpoint_room == "A3_04" and hero.is_on_floor(), "A3_04 挑战前在入口平地按 E 存档"):
+		return
 	await candles()
 	if not check(game.current == "A3_05", "祭火打开九轮阵入口"):
 		return
@@ -138,7 +142,7 @@ func balance_return() -> void:
 	await walk(8, 1)
 	jump_input()
 	await ticks(44)
-	await walk(2.52, 0, 7, 80)
+	await walk(2.52, 1, 30, 80)
 	if not check(not hero.drop_supports().is_empty(), "越过秤轴，从西侧台下踏上瓣膜"):
 		return
 	await drop_through_gallery()

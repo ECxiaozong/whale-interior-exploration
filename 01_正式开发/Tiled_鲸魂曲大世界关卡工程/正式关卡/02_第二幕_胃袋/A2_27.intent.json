@@ -1,0 +1,26 @@
+{
+  "room": "A2_27",
+  "theme": "深胃蓝泪圣殿",
+  "purpose": "从双暗口无钥匙横渡到西岸祭坛，经顶口进入回升井。",
+  "required_abilities": [
+    "shrimp"
+  ],
+  "design_constraints": [
+    "东西岸双向通行，上层补给为可选支路，保留水母与升降台。"
+  ],
+  "expected_route": [
+    "从 A2_26 破岩进入东岸，沿低处向西，在祭坛按 E 存档。",
+    "避开水母登西井平台，借虾炮进入 A2_28。西口通往肋骨秤门斗，向上经 A2_29 回到圣井路线。",
+    "从回升井落回圣殿，可向东返回 A2_26。"
+  ],
+  "forbidden_routes": [
+    "要求从西侧先行取得钥匙或先开东门。",
+    "经回升井绕过肋骨秤双箱闸。"
+  ],
+  "checks": [],
+  "playtests": [
+    "test_act2_deep_stomach_loop.gd",
+    "test_a2_28_crumble.gd"
+  ],
+  "revision": "97654c8322cdb52c493cb0c381242c6e14b637b15390e09ba9c385509ab52dd5"
+}

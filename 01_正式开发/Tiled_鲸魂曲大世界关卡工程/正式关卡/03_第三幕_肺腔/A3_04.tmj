@@ -591,7 +591,8 @@
                  "width":16,
                  "x":0,
                  "y":224
-                }],
+                },
+                {"gid":1145,"height":21.0,"id":25,"name":"\u796d\u575b_\u666e\u901a\u5b58\u6863\u70b9","opacity":1,"properties":[{"name":"ability","type":"string","value":""},{"name":"act","type":"int","value":3}],"rotation":0,"type":"Altar","visible":true,"width":16.0,"x":416.0,"y":272.0}],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
@@ -621,7 +622,7 @@
          "y":0
         }],
  "nextlayerid":13,
- "nextobjectid":25,
+ "nextobjectid":26,
  "orientation":"orthogonal",
  "properties":[
         {"name": "design_exemptions", "type": "string", "value": "open_area:五座骸骨烛台跨满整屏，吹雾时须同时读到点火顺序; G03:横向风带覆盖五烛区域，立柱会遮断风向提示; thin_edge:上下边框围住整幅祭坛，右侧与壁画廊对接; critical_step[2,13>3,7|6,13>5,7|8,17>9,9|13,15>12,9|15,12>12,9|14,15>15,12|19,15>18,12|18,12>23,9|22,15>23,9|26,17>25,9|25,9>26,6]:烛台按祭祀次序分布，须借风与虾炮往返，不按地形高差逐级跳"},

@@ -457,12 +457,7 @@
                  "x":272,
                  "y":160
                 }, 
-                {
-                 "id":22,
-                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/05_\u5b58\u6863\u4e0e\u89e3\u9501\u80fd\u529b\/\u796d\u575b_\u666e\u901a\u5b58\u6863\u70b9.tj",
-                 "x":384,
-                 "y":128
-                }, 
+                {"height":48,"gid":504,"id":38,"name":"紫烛下方的回程闸门","opacity":1,"properties":[{"name":"channel","type":"string","value":"a5_21_from_a5_19"},{"name":"requires_plates","type":"int","value":0},{"name":"gate_mode","type":"string","value":"永久捷径门"},{"name":"unlock_key","type":"string","value":"candle_sync:a5_21_from_a5_19"}],"rotation":0,"type":"Gate","visible":true,"width":16,"x":240,"y":224},
                 {
                  "gid":506,
                  "height":21,

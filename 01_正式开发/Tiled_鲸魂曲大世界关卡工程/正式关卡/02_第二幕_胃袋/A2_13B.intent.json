@@ -1,25 +1,24 @@
 {
   "room": "A2_13B",
-  "theme": "鹈鹕前厅 · 岩下暗道",
-  "purpose": "东塔落地可向右到祭坛，向左用东塔钥匙开果龛。南井须主动下穿，东侧裂纹后藏着沉船。",
+  "theme": "鹈鹕前厅",
+  "purpose": "东岸存档备战，西侧钥匙门守果龛，主动下穿南井进入鹈鹕圣殿。",
   "required_abilities": [],
-  "design_constraints": [],
+  "design_constraints": [
+    "东壁为连续硬骨，保留折桅号旧档返回的安全落点。"
+  ],
   "expected_route": [
-    "从东塔落地，向右到祭坛存档，或用东塔钥匙向西取二十四号奇异橘。在南井瓣膜上按下加跳进入圣殿。",
-    "登上东壁矮阶，向右用虾炮打碎脚边的脆岩，穿过暗道",
-    "从船底返回时落在裂隙西侧，即使旧档没有碎岩记录也能安全回到祭坛"
+    "从东塔落地向右存档，或持东塔钥匙向西取二十四号奇异橘。",
+    "回到南井，在瓣膜上按下加跳进入圣殿。"
   ],
   "forbidden_routes": [
-    "不能直接从祭坛跑进船内",
-    "未获得虾灵不能打通暗道",
-    "不得从沉船绕过南井首领或西侧钥匙门",
+    "行走、跳跃或虾炮均不能从东壁进入折桅号。",
     "从东塔自然下落或横穿前厅时意外跌入首领房。"
   ],
   "checks": [
     {
       "spawn": "from_A2_15",
-      "target": 12,
-      "ability": "base",
+      "target": "31,12",
+      "ability": "shrimp",
       "expect": "blocked"
     }
   ],
@@ -29,7 +28,7 @@
     "test_a2_13a_east_shortcut.gd",
     "test_a2_13c_pelican_secret.gd"
   ],
-  "revision": "436049b44c8ed301158f7365aec5466d7a5d96574a902521f19948d343016677",
+  "revision": "3b8c25d9d5d767ee033e0c14b8e61bca8d570dffb794d4816857b9a2d38e7702",
   "arrivals": [
     {
       "source": "A2_HULK",
@@ -37,11 +36,5 @@
       "floor_frames": 30
     }
   ],
-  "crossings": [
-    {
-      "script": "test_gastric_branch.gd",
-      "door": 12,
-      "orders": []
-    }
-  ]
+  "crossings": []
 }

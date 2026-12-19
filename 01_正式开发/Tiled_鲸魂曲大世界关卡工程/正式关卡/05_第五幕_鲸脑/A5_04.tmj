@@ -579,19 +579,6 @@
                  "y":224
                 }, 
                 {
-                 "gid":1073742348,
-                 "id":71,
-                 "properties":[
-                        {
-                         "name":"body_height",
-                         "type":"int",
-                         "value":16
-                        }],
-                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/05_\u5b58\u6863\u4e0e\u89e3\u9501\u80fd\u529b\/\u796d\u575b_\u666e\u901a\u5b58\u6863\u70b9.tj",
-                 "x":176,
-                 "y":187
-                }, 
-                {
                  "height":56,
                  "id":125,
                  "name":"[\u6837\u677f]\u4e2d\u53f0\u7231\u7434\u6d77\u68d5\u6988\u6811",

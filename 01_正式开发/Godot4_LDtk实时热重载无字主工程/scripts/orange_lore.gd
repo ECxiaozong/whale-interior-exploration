@@ -44,6 +44,9 @@ const ENTRIES := {
 	55: ["刚拔掉瓶塞，里面就打了个哈欠。", "Spring in a Bottle", "I uncorked it. Something yawned."],
 	56: ["昨晚的梦里，也骑过这颗星。", "Dream Star", "I rode this star in a dream."],
 	57: ["蚌壳一开，滚出一颗圆圆的音符。", "Pearl Note", "A round note rolled out of the shell."],
+	58: ["浪花落下，潮声还在手里。", "Tide Anchor", "The wave fell. The tide stayed."],
+	59: ["翻过水面，露珠还挂在原处。", "Mirror Ripple", "Flip the water. The dew holds."],
+	60: ["凑近看，石壁里面藏着一口甜。", "Mirror Shard", "Look close. A sweet bite waits."],
 }
 
 static func caption(id: int, english: bool) -> Array:

@@ -2,7 +2,7 @@ extends Node2D
 ## A timed phase channel with a sealed electric jelly and room-authored cue positions.
 
 const PALETTE := [Color("#54ccff"), Color("#c691ff")]
-const ARC_SECONDS := 0.18
+const ARC_SECONDS := 0.22
 const FISH_SPOTS := [Vector2(-11, -9), Vector2(0, -11), Vector2(11, -9),
 	Vector2(11, 1), Vector2(10, 10), Vector2(0, 11), Vector2(-10, 10), Vector2(-11, 0)]
 
@@ -15,7 +15,7 @@ var player: Node2D
 var active := -1
 var beat_seconds := 2.0
 var beat_clock := 0.0
-var lit_count := 1
+var lit_count := 0
 var warning := 0.0
 var arc_left := 0.0
 var rest_position := Vector2.ZERO
@@ -81,22 +81,27 @@ func drives(block: Node2D) -> bool:
 func step(delta: float) -> void:
 	beat_clock = fposmod(beat_clock + delta, beat_seconds * 2.0)
 	_swim_fish(delta)
-	var phase := int(beat_clock / beat_seconds)
+	# 一相四拍，首帧只同步碰撞。第四拍才亮满四灯，并与实体换相共用同一时钟。
+	var quarter := beat_seconds / 4.0
+	var beat := floori(beat_clock / quarter + 0.000001) % 8
+	var phase := beat >> 2
+	var count := beat % 4
 	var progress := fposmod(beat_clock, beat_seconds)
-	var previous_lit_count := lit_count
-	lit_count = mini(4, int(progress * 4.0 / beat_seconds) + 1)
-	if phase != active or lit_count != previous_lit_count:
-		player.sound("plate_timer_tick", 9.0 if phase != active else 5.0)
-	warning = 1.0 - smoothstep(0.0, minf(0.30, beat_seconds * 0.25), beat_seconds - progress)
+	warning = smoothstep(beat_seconds - quarter, beat_seconds, progress) if count == 3 else 0.0
 	arc_left = maxf(0.0, arc_left - delta)
 	if phase != active:
 		if active >= 0:
-			arc_left = ARC_SECONDS
+			arc_left = minf(ARC_SECONDS, quarter)
+			player.sound("plate_timer_tick", 9.0)
+			player.sound("jelly_arc", 2.0)
 		active = phase
 		var boxes: Array = room.by_kind.get("Crate", []) + room.by_kind.get("Salt", [])
 		var mimics: Array = room.by_kind.get("EchoMimic", [])
 		for bank in banks:
 			bank.set_phase(active, player, boxes, mimics)
+	elif count > 0 and count != lit_count:
+		player.sound("plate_timer_tick", 5.0)
+	lit_count = 4 if count == 0 and arc_left > 0.0 else count
 	for bank in banks:
 		bank.queue_redraw()
 	queue_redraw()
@@ -112,10 +117,11 @@ func _paint_platform(node: Node2D, size: Vector2, phase: int, solid: bool, _pend
 	for x in range(4, int(size.x) - 2, 8):
 		node.draw_rect(Rect2(slab.position + Vector2(x, 5), Vector2(4, 2)), rim)
 	if flash > 0.0 and solid:
-		node.draw_rect(slab, Color(tint, flash * 0.32))
+		node.draw_rect(slab, Color(tint, flash * 0.58))
+		node.draw_rect(Rect2(slab.position, Vector2(size.x, 2)), Color(Color.WHITE, flash))
 
 func _draw() -> void:
-	if receivers.size() != 2 or not is_instance_valid(animal):
+	if active < 0 or receivers.size() != 2 or not is_instance_valid(animal):
 		return
 	_paint_tiny_whale()
 	for i in range(2):
@@ -125,27 +131,35 @@ func _draw() -> void:
 		draw_rect(Rect2(point - Vector2(1, 4), Vector2(2, 8)), hue.darkened(0.40 if i == active else 0.81))
 	var first := countdown[0].position.round()
 	var last := countdown[-1].position.round()
-	var lip := Rect2(first - Vector2(4, 2), Vector2(last.x - first.x + 8, 8))
+	var lip := Rect2(first.min(last) - Vector2(4, 2), Vector2(absf(last.x - first.x) + 8, 8))
 	var stone := Color("#192c24")
 	var bevel := Color("#2d4839")
 	draw_rect(lip, stone)
 	draw_rect(Rect2(lip.position + Vector2(1, 0), Vector2(lip.size.x - 2, 1)), bevel)
 	draw_rect(Rect2(lip.position + Vector2(1, 7), Vector2(lip.size.x - 2, 1)), Color("#10231e"))
-	var upcoming: Color = PALETTE[1 - active]
-	var lamp_on := upcoming.lerp(Color("#526362"), 0.24).darkened(0.18)
+	var lamp_on: Color = PALETTE[active] if lit_count == 4 else PALETTE[1 - active]
 	for i in range(4):
 		var point := countdown[i].position.round()
 		draw_rect(Rect2(point - Vector2(2, 1), Vector2(4, 3)), Color("#0e1c18"))
 		if i < lit_count:
-			draw_rect(Rect2(point - Vector2(1, 0), Vector2(2, 2)), lamp_on)
+			draw_rect(Rect2(point - Vector2(1, 1), Vector2(3, 3)), lamp_on)
+			draw_rect(Rect2(point, Vector2.ONE), Color.WHITE)
 	if arc_left > 0.0:
-		var direction := 1 if active == 1 else -1
 		var endpoint := receivers[active].round()
-		var start := animal.position.round() + Vector2(direction * 6, 1)
-		var bend := start.lerp(endpoint, 0.5).round()
-		var arc := PackedVector2Array([start, bend + Vector2(-direction, -2),
-			bend + Vector2(direction, 2), endpoint])
-		draw_polyline(arc, Color(PALETTE[active], 0.62 * arc_left / ARC_SECONDS), 1.0)
+		var start := animal.position.round()
+		var direction := signf(endpoint.x - start.x)
+		start.x += direction * 6
+		var pulse := arc_left / ARC_SECONDS
+		var zig := 1 if int(arc_left * 30.0) % 2 else -1
+		var arc := PackedVector2Array([start])
+		for i in range(1, 5):
+			var tip := start.lerp(endpoint, i * 0.25).round()
+			if i < 4:
+				tip.y += zig * (3 if i == 2 else -2)
+			arc.append(tip)
+		draw_polyline(arc, Color(PALETTE[active], pulse), 3.0)
+		draw_polyline(arc, Color(Color.WHITE, pulse), 1.0)
+		draw_rect(Rect2(endpoint - Vector2(2, 3), Vector2(4, 6)), Color(Color.WHITE, pulse))
 
 func _swim_fish(delta: float) -> void:
 	var remaining := fish_offset.distance_to(fish_target)

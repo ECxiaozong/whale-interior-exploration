@@ -6,7 +6,7 @@
     "shrimp"
   ],
   "design_constraints": [
-    "中庭脆岩后保留两格落脚面，两侧祭坛与上方回血龛保持可用。"
+    "中庭脆岩后保留两格落脚面，上方回血龛保持可用，西井返回 A5_06 存档。"
   ],
   "expected_route": [
     "西侧翻面跳过断口，水平破岩后在中杆回上舱。",
@@ -20,5 +20,5 @@
   "playtests": [
     "test_act5_mirror_routes.gd"
   ],
-  "revision": "47213ac5c0e986762c3b798ef2a73846f344fe95afce6762eea9a8b56ff6e2e2"
+  "revision": "79c58fef7189126e57b5c7d6fc786b598b473be3e6ae4382e9eed239a39d86b4"
 }

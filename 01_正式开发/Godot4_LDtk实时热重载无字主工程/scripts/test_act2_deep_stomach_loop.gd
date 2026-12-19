@@ -1,4 +1,4 @@
-extends "res://scripts/test_act2_shrimp_quest.gd"
+extends "res://scripts/test_stomach_loop.gd"
 ## @playthrough_test
 
 const JellyNiche := preload("res://scripts/jelly_phase_niche.gd")
@@ -7,17 +7,14 @@ func result_name() -> String:
 	return "ACT2_DEEP_STOMACH_LOOP"
 
 func route_sections() -> Array[Callable]:
-	return [locked_shortcuts, explore_chutes, enter_deep_stomach, cross_pool, cross_switchbacks,
-		cross_ribs, climb_rebound_well, climb_shard_well, open_west_exit,
-		open_side_shortcuts, jelly_beats, test_anti_cheese_a2_03_cap, western_ascent]
+	return [locked_shortcuts, explore_chutes, test_anti_cheese_a2_03_cap, enter_deep_stomach, cross_pool, cross_switchbacks,
+		cross_ribs, climb_rebound_well, climb_shard_well, open_west_exit, cross_sanctuary,
+		visit_balance_gate, ascend_stomach, climb_cap, light_upper_wick, try_locked_gate, light_lower_wick,
+		return_to_east, open_side_shortcuts, jelly_beats]
 
 func locked_shortcuts() -> void:
 	hero.shrimp_unlocked = true
-	# ANTI_CHEESE: 圣殿钥匙门在东入口内侧，朝西反走时不能进入圣殿。
-	game.enter("A2_27", "from_26")
-	await ticks(5)
-	await walk(57, 2, 30, 75)
-	check(game.current == "A2_27" and hero.position.x > 61 * 16 and not game.room.by_kind.KeyDoor[0].unlocked, "无钥匙不能从双暗口向西反走")
+	# ANTI_CHEESE: 圣殿双向开放不应解锁刺井、顶道两处单向捷径。
 	game.enter("A2_25", "lower_93")
 	await ticks(5)
 	await walk(17.5, 2, 40)
@@ -84,6 +81,8 @@ func enter_deep_stomach() -> void:
 	await walk(38.0, 0, 48, 480)
 	check(game.current == "A2_31" and hero.half_hearts == hero.health_limit, "无伤进入 A2_31")
 	await walk(5.5, 0, 55)
+	await interact()
+	check(game.checkpoint_room == "A2_31", "沿落井主路可在断池前存档")
 	await walk(0, 0, 28)
 	check(game.current == "A2_30" and hero.half_hearts == hero.health_limit, "无伤进入 A2_30")
 
@@ -207,9 +206,27 @@ func open_west_exit() -> void:
 	await walk(3.8, 0, 24)
 	await walk(0, 0, 40)
 	check(game.current == "A2_27" and hero.half_hearts == hero.health_limit, "无伤进入 A2_27")
-	check(not game.room.by_kind.KeyDoor[0].unlocked, "从双暗口进入东侧门廊不自动解锁")
-	await walk(64, 0, 40)
-	check(game.current == "A2_26", "圣殿锁门外仍可原路返回双暗口")
+
+func cross_sanctuary() -> void:
+	check(game.room.by_kind.get("KeyDoor", []).is_empty(), "东口不再需要圣殿钥匙")
+	await walk(51.5, 1)
+	await walk(37.5, 1, 12, 360)
+	await walk(27, 0, 12)
+	await walk(23.5, 1, 32)
+	await walk(20.5, 1, 24, 260)
+	await interact()
+	check(game.checkpoint_room == "A2_27" and game.room.by_kind.Altar.size() == 1, "从东岸抵达西岸祭坛并存档")
+	await walk(19.4)
+	fire_input(Vector2.DOWN)
+	await walk(17.6, 0, 0)
+	fire_input(Vector2.DOWN)
+	await ticks(50)
+	await walk(14.5, 2, 36)
+	if game.current == "A2_27":
+		await walk(14.5, 1, 30)
+	check(game.current == "A2_28" and game.entry == "from_27" and hero.half_hearts == hero.health_limit,
+		"从双暗口无钥匙、无伤连续上行至回升井")
+	await ticks(45)
 
 func open_side_shortcuts() -> void:
 	game.enter("A2_91", "tunnel_92")
@@ -231,13 +248,53 @@ func jelly_beats() -> void:
 	for pair in [["A2_92", "from_21"], ["A2_94", "from_93"]]:
 		game.enter(pair[0], pair[1])
 		await ticks(5)
-		var niche = game.room.get_children().filter(func(node): return node is JellyNiche)
-		if not check(niche.size() == 1, "%s 的水母节奏机关已加载" % pair[0]):
+		var nodes = game.room.get_children().filter(func(node): return node is JellyNiche)
+		if not check(nodes.size() == 1, "%s 的水母节奏机关已加载" % pair[0]):
 			return
-		var phase: int = niche[0].active
-		await ticks(120)
-		check(niche[0].active == 1 - phase and niche[0].banks.size() >= 2,
-			"%s 的水母两秒换相，驱动同频道踏板" % pair[0])
+		var niche: JellyNiche = nodes[0]
+		if not check(is_equal_approx(niche.beat_seconds, 1.4) and niche.banks.size() == 5, "%s 五块台共用 1.4 秒换相时钟" % pair[0]):
+			return
+		var phase := niche.active
+		for beat in range(1, 5):
+			await ticks(21)
+			if not check(niche.lit_count == beat and niche.active == (phase if beat < 4 else 1 - phase)
+					and (niche.arc_left > 0) == (beat == 4), "%s 每 0.35 秒一拍，只在第四拍放电换相" % pair[0]):
+				return
+		var shaft: bool = pair[0] == "A2_92"
+		if shaft:
+			await ticks(49)
+			await walk(11.5, 2, 43, 55)
+		else:
+			await walk(4.35)
+			await walk(5.65, 1, 36, 52)
+			for i in 170:
+				if niche.beat_clock > 2.55:
+					break
+				await ticks(1)
+			await walk(8.9, 1, 26, 55)
+		if not check(hero.is_on_floor() and absf(hero.position.y / 16 - 12) < 0.1
+				and hero.half_hearts == hero.health_limit, "%s 无伤登上第一块蓝台" % pair[0]):
+			return
+		var targets := [15.55, 18.4, 15.3, 10.15] if shaft else [11.9, 16.0, 20.35, 24.3]
+		var rows := [9, 8, 6, 5] if shaft else [10, 10, 8, 7]
+		for i in targets.size():
+			for frame in 90:
+				if niche.lit_count == 4:
+					break
+				await ticks(1)
+			if not check(niche.lit_count == 4, "等到第四拍才起跳"):
+				return
+			await walk(targets[i], 1, 19, 50)
+			if not check(game.current == pair[0] and hero.is_on_floor() and absf(hero.position.y / 16 - rows[i]) < 0.1
+					and hero.half_hearts == hero.health_limit, "%s 无伤落在第 %d 块换相台" % [pair[0], i + 2]):
+				return
+		if shaft:
+			await walk(7.65, 1, 18, 65)
+			await walk(5.75)
+		else:
+			await walk(28, 1, 36, 75)
+		check(game.saved_unlocked_channels.has("A2_95:mirror_shard_2" if shaft else "A2_95:mirror_shard_5")
+			and hero.half_hearts == hero.health_limit, "%s 无伤取得镜片" % pair[0])
 
 func test_anti_cheese_a2_03_cap() -> void:
 	game.enter("A2_03", "from_next", false)
@@ -256,47 +313,73 @@ func test_anti_cheese_a2_03_cap() -> void:
 	await shoot(Vector2.DOWN)
 	await ticks(48)
 	check(game.current == "A2_29", "获虾炮向下击碎 A2_03 脆岩盖可直接落入 A2_29")
+	# 恢复出发前的井盖，确保下路实走必须自己从下方破盖。
+	game.return_to_altar()
+	await ticks(20)
+	check(game.broken_rocks.get("A2_03", {}).is_empty(), "下路从井盖完整的存档开始")
 
-func western_ascent() -> void:
+func visit_balance_gate() -> void:
+	# 先往返肺腔侧口，再从同一座井上行，不重载房间。
+	await walk(13.55)
+	Input.action_press(&"wr_left")
+	jump_input()
+	await ticks(6)
+	fire_input(Vector2.RIGHT)
+	await ticks(25)
+	Input.action_release(&"wr_left")
+	await walk(0, 0, 24, 95)
+	if not check(game.current == "A3_07" and game.entry == "from_A2_28", "回升井西口进入肋骨秤门厅"):
+		return
+	# ANTI_CHEESE: 尚未从肺腔解开双箱闸，门厅不能直通秤台。
+	await walk(28, 0, 16, 40)
+	check(game.current == "A3_07" and hero.position.x > 31 * 16, "秤闸仍有效")
+	await walk(32, 0, 48, 40)
+	check(game.current == "A2_28", "门厅能原路退出")
+
+	# 回程贴地直走会被刺击退，从低顶下反冲横越。
+	await walk(8.45)
+	Input.action_press(&"wr_right")
+	jump_input()
+	await ticks(6)
+	fire_input(Vector2.LEFT)
+	await ticks(25)
+	Input.action_release(&"wr_right")
+	await walk(15.35, 0, 25, 220)
+	check(hero.half_hearts == hero.health_limit and hero.is_on_floor(), "从秤门厅无伤回到井底")
+
+func return_to_east() -> void:
 	game.enter("A2_27", "from_28")
 	await ticks(8)
 	await walk(41.5, 1, 24, 360)
-	await walk(41.5, 2)
-	await walk(39.5, 2)
-	await walk(32.5)
-	if not check(game.room.pending_keys().has("A2_27:key1"), "从回升井一侧登上宝箱梁取得圣殿钥匙"):
-		return
 	await walk(51.5, 0, 24, 300)
 	await walk(56, 2)
 	await walk(64)
-	if not check(game.current == "A2_26", "携钥匙开启东门回到双暗口"):
+	check(game.current == "A2_26" and not game.room.pending_keys().has("A2_27:key1"), "无钥匙从西岸返回双暗口")
+
+func climb_cap() -> void:
+	await ticks(60)
+	await walk(8.5)
+	await walk(8.5, 2)
+	await walk(8.5, 2, 14)
+	await walk(10.6)
+	await walk(7.5, 1)
+	await walk(7.5, 2, 1)
+	if not check(game.current == "A2_03", "从下方抵达井盖"):
 		return
-	await walk(0)
-	await walk(51.5, 1)
-	await walk(37.5, 1, 12, 360)
-	await walk(27, 0, 12)
-	await walk(23.5, 1, 32)
-	await walk(20.5, 1, 24, 260)
-	check(hero.try_interact_altar(), "抵达并交互 A2_27 深胃古神祭坛")
-	await ticks(6)
-	check(game.checkpoint_room == "A2_27" and game.room.by_kind.Altar.size() == 1, "A2_27 蓝泪圣殿古神祭坛存档生效")
-	game.enter("A2_27", "from_28", false)
-	await ticks(8)
-	await walk(14.5, 2, 36)
-	if game.current == "A2_27":
-		await walk(14.5, 1, 30)
-	if not check(game.current == "A2_28" and game.entry == "from_27", "A2_27 顶口直连 A2_28"):
+	fire_input(Vector2.UP)
+	await ticks(98)
+	if not check(game.current == "A2_29" and hero.is_on_floor(), "破盖后落回骨台"):
 		return
-	await ticks(45)
-	await ascend_stomach()
-	if failures:
+	fire_input(Vector2.DOWN)
+	await ticks(19)
+	fire_input(Vector2.DOWN)
+	await walk(9.75, 0, 24, 60)
+	if not check(game.current == "A2_03" and hero.is_on_floor(), "双反冲穿井并落稳在西岸"):
 		return
-	game.enter("A2_29", "from_A2_03", false)
-	await ticks(8)
-	await walk(6.5, 2, 36)
-	if game.current == "A2_29":
-		await walk(6.5, 1, 30)
-	check(game.current == "A2_03", "A2_29 顶口对齐 A2_03 破盖回归")
+	await walk(5.5, 2)
+	await walk(0, 1)
+	await walk(0, 0, 36, 350)
+	check(game.current == "A2_05", "穿西廊直达圣井")
 
 func ascend_stomach() -> void:
 	# 南口至北口连续实走。趁板还没碎，从空侧上升、越过台沿再横移。

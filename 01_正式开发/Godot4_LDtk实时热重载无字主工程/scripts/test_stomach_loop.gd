@@ -52,7 +52,7 @@ func cross_acid_terraces() -> void:
 	fire_input(Vector2.DOWN)
 	await ticks(5)
 	await walk(4.5)
-	await walk(0, 0, 32)
+	await walk(0, 1)
 	check(game.current == "A2_04" and hero.half_hearts == hp, "穿过滴酸梯田，由东口进入西廊")
 
 func explore_west_hall() -> void:

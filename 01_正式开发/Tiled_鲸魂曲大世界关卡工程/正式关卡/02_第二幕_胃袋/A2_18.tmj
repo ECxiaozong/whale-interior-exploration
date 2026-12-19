@@ -515,6 +515,7 @@
                 }, 
                 {
                  "id":139,
+                 "properties":[{"name":"orange_id","type":"string","value":"A2_18_special_58"},{"name":"variant","type":"int","value":58}],
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/06_\u653e\u8865\u7ed9\u4e0e\u6536\u85cf\/\u5947\u5f02\u6a58\u5b50\uff08\u6bcf\u79cd\u5168\u56fe\u4e00\u679a\uff09\/12_\u7834\u6653\u91d1\u6a58(\u7b2c\u516d\u5e55\u6216\u9690\u85cf\u6377\u5f84).tj",
                  "x":448,
                  "y":64

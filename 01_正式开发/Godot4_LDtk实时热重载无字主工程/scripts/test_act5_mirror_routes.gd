@@ -253,7 +253,7 @@ func red_line_route() -> void:
 		"东侧翻面也无法越过闸门")
 	await walk(26.5)
 	await interact()
-	check(hero.gravity_sign > 0 and hero.is_on_floor(), "原路翻回祭坛旁")
+	check(hero.gravity_sign > 0 and hero.is_on_floor(), "原路翻回东岸樱树旁")
 	await walk(19.75)
 	await walk(17.5, 1)
 	if not check(game.current == "A5_19" and hero.is_on_floor(), "借镜轴骨箱站稳"):
@@ -311,8 +311,13 @@ func red_line_route() -> void:
 func approach_candle_gate() -> void:
 	game.enter("A5_21", "from_A5_19")
 	await ticks(50)
-	await walk(8)
-	await walk(10.55, 1)
+	# 倒挂侧从拉杆台反冲越过镜轴缺口，落到水道上缘。
+	Input.action_press(&"wr_right")
+	jump_input()
+	await ticks(13)
+	fire_input(Vector2.UP)
+	await ticks(42)
+	Input.action_release(&"wr_right")
 	await walk(26.4, 1)
 	await walk(32, 1, 48, 100)
 
@@ -439,7 +444,7 @@ func cargo_route() -> void:
 	await ticks(12)
 	game.enter("A5_18", "from_A5_03")
 	await ticks(50)
-	await walk(7.45)
+	await walk(12.58)
 	await grip()
 	await walk(11.45)
 	await interact()

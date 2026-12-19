@@ -4836,6 +4836,31 @@
           "visible": true,
           "x": 240.0,
           "y": 425.0
+        },
+        {
+          "gid": 524,
+          "height": 21.0,
+          "id": 9,
+          "name": "祭坛_普通存档点",
+          "opacity": 1,
+          "properties": [
+            {
+              "name": "ability",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "act",
+              "type": "int",
+              "value": 2
+            }
+          ],
+          "rotation": 0,
+          "type": "Altar",
+          "visible": true,
+          "width": 16.0,
+          "x": 80.0,
+          "y": 480.0
         }
       ],
       "opacity": 1,
@@ -4846,7 +4871,7 @@
     }
   ],
   "nextlayerid": 13,
-  "nextobjectid": 9,
+  "nextobjectid": 10,
   "orientation": "orthogonal",
   "properties": [
     {

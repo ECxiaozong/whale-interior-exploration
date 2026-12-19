@@ -134,7 +134,7 @@
                         {
                          "name":"beat_seconds",
                          "type":"float",
-                         "value":2
+                         "value":1.4
                         }, 
                         {
                          "name":"channel",
@@ -163,7 +163,7 @@
                         {
                          "name":"beat_seconds",
                          "type":"float",
-                         "value":2
+                         "value":1.4
                         }, 
                         {
                          "name":"channel",
@@ -192,7 +192,7 @@
                         {
                          "name":"beat_seconds",
                          "type":"float",
-                         "value":2
+                         "value":1.4
                         }, 
                         {
                          "name":"channel",
@@ -221,7 +221,7 @@
                         {
                          "name":"beat_seconds",
                          "type":"float",
-                         "value":2
+                         "value":1.4
                         }, 
                         {
                          "name":"channel",
@@ -250,7 +250,7 @@
                         {
                          "name":"beat_seconds",
                          "type":"float",
-                         "value":2
+                         "value":1.4
                         }, 
                         {
                          "name":"channel",
@@ -642,7 +642,6 @@
                  "x":426,
                  "y":108
                 },
-            
                 {
                  "height":3,
                  "id":43,
@@ -679,12 +678,6 @@
                  "width":16,
                  "x":432.333333333333,
                  "y":207.666666666667
-                }, 
-                {
-                 "id":45,
-                 "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/05_\u5b58\u6863\u4e0e\u89e3\u9501\u80fd\u529b\/\u796d\u575b_\u666e\u901a\u5b58\u6863\u70b9.tj",
-                 "x":70.6666666666667,
-                 "y":268
                 }],
          "opacity":1,
          "type":"objectgroup",

@@ -15,11 +15,11 @@ func run() -> void:
 	current_scene = game
 	game.watcher.set_process(false)
 	hero = game.player
-	var inside := OS.get_environment("GASTRIC_LEGACY") == "1"
-	hero.shrimp_unlocked = not inside and OS.get_environment("GASTRIC_EMPTY") != "1"
+	var legacy := OS.get_environment("GASTRIC_LEGACY")
+	hero.shrimp_unlocked = legacy != "1" and OS.get_environment("GASTRIC_EMPTY") != "1"
 	physics_frame.connect(sample)
-	if inside:
-		# 旧档或测试地图直达时，前厅的裂隙可能还没有打通。
+	if legacy in ["1", "shrimp"]:
+		# 仅保留旧档从船内回到前厅的路线。
 		game.enter("A2_HULK","start")
 		await ticks(80)
 		await sail()
@@ -42,19 +42,15 @@ func run() -> void:
 	quit(int(failures>0))
 
 func check_secret_entry() -> void:
-	# ANTI_CHEESE: walk and jump against the eastern wall before shooting.
+	# ANTI_CHEESE: 在旧裂口贴墙起跳、向右开炮后再冲向东壁，均不得登船。
 	await walk(32,1,20,85)
 	if not check(game.current=="A2_13B" and hero.position.x<28*16,"普通跳与向右跑不能穿墙"): return
 	await shoot(Vector2.RIGHT)
-	if not hero.shrimp_unlocked:
-		await walk(32,1,20,85)
-		check(game.current=="A2_13B","空手不能从前厅开启暗道")
-		return
-	check(not game.room.grid.broken_cells.is_empty(),"破岩后露出暗道")
-	await walk(27.58,1)
-	await walk(32)
-	if check(game.current=="A2_HULK" and hero.half_hearts==4,"从暗道登船"):
-		await sail()
+	await walk(32,1,20,85)
+	check(game.current=="A2_13B" and hero.position.x<28*16 and game.room.grid.broken_cells.is_empty(),
+		"东壁硬骨不受虾炮破坏，不能登船")
+	await walk(23)
+	check(hero.nearby_altar()!=null,"东壁折返可到祭坛")
 
 func check_rhythm(timber: bool) -> void:
 	var rhythm = game.room.grid.get_node("GastricRhythm")
@@ -164,22 +160,6 @@ func sail() -> void:
 		check(not game.saved_special_oranges.has("41"),"空手只能沿原航线折返")
 	await walk(0,0,35)
 	check(game.current=="A2_13B" and game.entry=="from_A2_HULK" and hero.half_hearts==4,"原路无伤返抵祭坛东侧")
-	if not hero.shrimp_unlocked:
-		check(game.room.grid.broken_cells.is_empty() and hero.position.x < 28*16,"裂隙未开也能安全回到外侧")
-	if hero.shrimp_unlocked and OS.get_environment("REVISIT")=="1":
-		await walk(28,1)
-		await walk(32)
-		await walk(6.65)
-		await walk(11.7,1)
-		await walk(16,1)
-		await walk(14.5)
-		await walk(12.1,1)
-		await walk(12.1,1)
-		check(hero.is_on_floor() and hero.position.y<=8.01*16 and hero.position.x>10*16,"回访能从下方穿过倒桅")
-		await walk(19)
-		await walk(23,1)
-		await walk(32)
-		check(game.current=="A2_FOLD" and lit_wicks()==1 and hero.half_hearts==4,"回访腺谷保持已解")
-		return
+	check(game.room.grid.broken_cells.is_empty() and hero.position.x < 28*16,"从旧档安全返回硬骨墙外")
 	await walk(23)
 	check(hero.is_on_floor() and hero.position.x<24*16,"回到祭坛")

@@ -2782,7 +2782,19 @@
           "id": 88,
           "template": "../../搭图工具箱/06_放补给与收藏/奇异橘子（每种全图一枚）/12_破晓金橘(第六幕或隐藏捷径).tj",
           "x": 48,
-          "y": 176
+          "y": 176,
+          "properties": [
+            {
+              "name": "orange_id",
+              "type": "string",
+              "value": "A5_02_special_59"
+            },
+            {
+              "name": "variant",
+              "type": "int",
+              "value": 59
+            }
+          ]
         },
         {
           "gid": 1073742325,
@@ -2932,6 +2944,11 @@
       "name": "showcase_title",
       "type": "string",
       "value": "鲸脑 · 倒影渡廊"
+    },
+    {
+      "name": "design_exemptions",
+      "type": "string",
+      "value": "open_area:倒影渡廊上下两路须留足移动台的横渡行程; critical_step[3,9>2,12]:镜轴两侧重力相反，西岸换面不需要本体跨轴跳跃"
     }
   ],
   "renderorder": "right-down",

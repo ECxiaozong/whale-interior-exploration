@@ -741,7 +741,8 @@
                  "template":"..\/..\/\u642d\u56fe\u5de5\u5177\u7bb1\/01_\u653e\u706f\u4e0e\u5e03\u5149\/\u7eaf\u88c5\u9970\u8def\u6807\/\u6307\u8def\u6d77\u8475_\u5e38\u4eae\u8def\u6807.tj",
                  "x":178,
                  "y":143
-                }],
+                },
+                {"gid":524,"height":21.0,"id":35,"name":"祭坛_普通存档点","opacity":1,"properties":[{"name":"ability","type":"string","value":""},{"name":"act","type":"int","value":3}],"rotation":0,"type":"Altar","visible":true,"width":16.0,"x":96.0,"y":240.0}],
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
@@ -749,7 +750,7 @@
          "y":0
         }],
  "nextlayerid":19,
- "nextobjectid":35,
+ "nextobjectid":36,
  "orientation":"orthogonal",
  "properties":[
         {
