@@ -982,7 +982,7 @@
          "objects":[
                 {
                  "gid":606,
-                 "height":13.25,
+                 "height":17.9047619047619,
                  "id":84,
                  "name":"\u9cb8\u6b4c\u7d2b\u70db",
                  "opacity":1,
@@ -1000,9 +1000,9 @@
                  "rotation":0,
                  "type":"PurpleCandle",
                  "visible":true,
-                 "width":12.5,
-                 "x":474.765151515151,
-                 "y":239.950757575758
+                 "width":13.5,
+                 "x":475.265151515151,
+                 "y":240.10551948052
                 }, 
                 {
                  "height":6,

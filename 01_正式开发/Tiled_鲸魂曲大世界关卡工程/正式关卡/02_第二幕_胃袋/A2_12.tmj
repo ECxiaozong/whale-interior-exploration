@@ -26,7 +26,7 @@
          "name":"\u4e2d\u666f\u80cc\u666f\u5899",
          "opacity":1,
          "type":"tilelayer",
-         "visible":true,
+         "visible":false,
          "width":32,
          "x":0,
          "y":0
